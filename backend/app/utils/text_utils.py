@@ -21,7 +21,7 @@ def _load_text_native():
             raise
         if mode == "new":
             raise ImportError(
-                "Rust text utilities are required. Run python scripts/build_text_native.py."
+                "Rust text utilities are required. Run python scripts/build_native.py."
             ) from exc
         logging.getLogger(__name__).info(
             "Rust text utilities are unavailable. Using Python text utilities."
@@ -179,10 +179,46 @@ def extract_sections(text: str) -> List[tuple[str, str]]:
     return sections
 
 
+def chunk_markdown_sections(
+    text: str,
+    chunk_size: int = 400,
+    overlap: int = 80,
+) -> List[tuple[str, str]]:
+    """整篇 Markdown 一次性完成小节提取和逐节分块。
+
+    返回 `[(section_title, piece)]`，已按仓库原有规则跳过空白块。Python 回退
+    路径与 `extract_sections` + `chunk_text` 的旧循环完全一致。
+    """
+    if (
+        _native is not None
+        and type(text) is str
+        and type(chunk_size) is int
+        and type(overlap) is int
+    ):
+        try:
+            return _native.chunk_markdown_sections(text, chunk_size, overlap)
+        except (UnicodeEncodeError, OverflowError):
+            pass
+    if chunk_size <= 0:
+        raise ValueError("chunk_size must be positive")
+    if overlap < 0 or overlap >= chunk_size:
+        raise ValueError("overlap must satisfy 0 <= overlap < chunk_size")
+    output: List[tuple[str, str]] = []
+    for section_title, section_content in extract_sections(text):
+        pieces = chunk_text(section_content, chunk_size=chunk_size, overlap=overlap)
+        if not pieces:
+            pieces = [section_content]
+        for piece in pieces:
+            if piece.strip():
+                output.append((section_title, piece))
+    return output
+
+
 __all__ = [
     "tokenize_zh",
     "normalize_text",
     "chunk_text",
     "extract_title_from_markdown",
     "extract_sections",
+    "chunk_markdown_sections",
 ]

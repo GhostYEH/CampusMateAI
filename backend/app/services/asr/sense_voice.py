@@ -30,6 +30,10 @@ from array import array
 from pathlib import Path
 from typing import Any, List, Tuple
 
+from ...utils.native_units import load_native_module
+
+_native = load_native_module("app.utils._asr_native", "RUST_ANYTHING_UNIT_ASR")
+
 try:
     import numpy as np
 except ImportError:  # 可选 ASR 依赖缺失时不影响后端启动，请求阶段返回 503
@@ -101,6 +105,13 @@ def decode_wav_pcm16_mono(
 
     # 16 位小端 → -1.0..1.0 的浮点采样点；除以 32768 与 sherpa-onnx 的
     # 归一化约定一致（/2**15），避免削波时出现越界值。
+    if _native is not None and sys.byteorder == "little":
+        try:
+            samples = _native.pcm16le_to_f64(frames[: frame_count * 2])
+        except ValueError as exc:
+            raise AsrInvalidAudioError("音频数据不完整") from exc
+        return samples, sample_rate
+
     samples = array("h")
     samples.frombytes(frames[: frame_count * 2])
     if sys.byteorder != "little":
@@ -115,6 +126,20 @@ def _resample(samples: List[float], source_rate: int, target_rate: int) -> List[
     先做 Kaiser 窗低通（抑制目标 Nyquist 以上的混叠），再用 NumPy 线性插值
     取目标采样点。端点按边缘值延拓，结果仍为 float 列表以兼容 sherpa 接口。
     """
+    if source_rate == target_rate or not samples:
+        return samples
+    if _native is not None and type(samples) is list:
+        try:
+            return _native.resample(samples, source_rate, target_rate)
+        except (TypeError, OverflowError):
+            pass
+    return _resample_python(samples, source_rate, target_rate)
+
+
+def _resample_python(
+    samples: List[float], source_rate: int, target_rate: int
+) -> List[float]:
+    """NumPy implementation kept as the fallback and as the parity oracle."""
     if source_rate == target_rate or not samples:
         return samples
     if np is None:
@@ -144,6 +169,11 @@ def compute_rms(samples: List[float]) -> float:
     """整段音频的均方根能量，用于能量门控。"""
     if not samples:
         return 0.0
+    if _native is not None and type(samples) is list:
+        try:
+            return _native.rms(samples)
+        except (TypeError, OverflowError):
+            pass
     total = 0.0
     for value in samples:
         total += value * value
@@ -185,6 +215,28 @@ def bounded_analysis_gain(
     """
     if not samples:
         return samples, 1.0
+    if _native is not None and type(samples) is list:
+        try:
+            boosted = _native.bounded_analysis_gain(
+                samples, target_rms, max_gain, peak_limit
+            )
+        except (TypeError, OverflowError):
+            boosted = None
+        if boosted is None:
+            return samples, 1.0
+        return boosted[0], boosted[1]
+    return _bounded_analysis_gain_python(
+        samples, target_rms=target_rms, max_gain=max_gain, peak_limit=peak_limit
+    )
+
+
+def _bounded_analysis_gain_python(
+    samples: List[float],
+    *,
+    target_rms: float = 0.02,
+    max_gain: float = 100.0,
+    peak_limit: float = 0.95,
+) -> Tuple[List[float], float]:
     total = 0.0
     peak = 0.0
     for value in samples:
@@ -209,6 +261,11 @@ def frame_rms_values(
     frame_ms: int = 30,
 ) -> List[float]:
     """按 `frame_ms` 分帧的帧 RMS 列表（16kHz×30ms = 480 采样）。"""
+    if _native is not None and type(samples) is list:
+        try:
+            return _native.frame_rms(samples, sample_rate, frame_ms)
+        except (TypeError, OverflowError):
+            pass
     frame_length = max(1, int(sample_rate * frame_ms / 1000))
     return [
         compute_rms(samples[start : start + frame_length])
@@ -224,6 +281,11 @@ def compute_crest_factor(
     与整体增益无关，只反映"能量是否有起伏"，不能据此证明含语音。
     整段 RMS 为 0（纯静音）或帧数不足 2 时返回 None，由调用方按"无法判定"处理。
     """
+    if _native is not None and type(samples) is list:
+        try:
+            return _native.crest_factor(samples, sample_rate, frame_ms)
+        except (TypeError, OverflowError):
+            pass
     overall = compute_rms(samples)
     if overall <= 0.0:
         return None
@@ -275,6 +337,17 @@ def has_speech_content(
     以上才出现（0.2~0.35 秒噪声稳定返回空串），此时 crest 的统计意义也不足，
     放行更安全，尾巴上的标点过滤仍会兜底。
     """
+    if _native is not None and type(samples) is list:
+        try:
+            return _native.has_speech_content(
+                samples,
+                sample_rate,
+                min_rms,
+                min_crest,
+                min_dynamic_seconds,
+            )
+        except (TypeError, OverflowError):
+            pass
     rms = compute_rms(samples)
     if rms <= 0.0 or rms < min_rms:
         return False

@@ -7,6 +7,10 @@ __pycache__/
 **/*.so
 rust/utils-rs/target/
 rust/utils-rs/.rust-anything/
+rust/target/
+rust/retrieval-rs/target/
+rust/asr-rs/target/
+.rust-anything/
 *.egg-info/
 .eggs/
 .pytest_cache/

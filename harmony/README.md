@@ -41,6 +41,28 @@ $env:DEVECO_SDK_HOME = Join-Path $env:DEVECO_HOME 'sdk'
 
 行为模型的输入/输出契约、标签、校准参数、SHA-256 和 TSM 转换对齐阈值记录在 `rawfile/models/behavior/model_card.json`。
 
+### 行为图像原生预处理（待平台验收，未默认启用）
+
+`native/behavior-rs` 是 `BehaviorRoiPreprocessor.toNchw` / `BehaviorFullFramePreprocessor.toChw` 的 Rust 内核，`entry/src/main/cpp` 提供 N-API 桥接和类型声明。它保留 ROI 各边扩 10% 与裁剪、半像素双线性坐标、边缘 clamp、RGB 通道前 3、NCHW/CHW 布局、V3.4 的 ImageNet 归一化和 TSM 的 0..255 未归一化输出。
+
+构建（`DEVECO_HOME` 指向 DevEco Studio）：
+
+```powershell
+$env:DEVECO_HOME = '<DevEco Studio 安装目录>'
+python scripts/build_behavior_native.py --verify
+```
+
+产物为 `entry/libs/arm64-v8a/libbehavior_preprocess.so`，ArkTS 侧对应导入名是 `libbehavior_preprocess.so`。Rust 静态库和 N-API 产物不提交；`entry/build-profile.json5` 也尚未切到 `externalNativeOptions`，因为当前开发机只有 API 26 SDK、无在线设备，ArkTS 包本身还被既有 `AgentRuntimeModels` / `ExpressionPreprocessingLoader` 编译错误阻塞。默认仍走 ArkTS 实现；在 API 24 签名包和真机上通过逐元素、帧耗时、内存及摄像头链路验收后，才把 `BehaviorRoiPreprocessor.toNchw` / `BehaviorFullFramePreprocessor.toChw` 切到原生返回。
+
+主机对照工具（需要先构建 `native/behavior-rs` 的 `behavior-oracle`）：
+
+```powershell
+node tools/verify-behavior-parity.mjs --oracle <behavior-oracle.exe> --bench
+python tools/verify-behavior-model.py --oracle <behavior-oracle.exe>
+```
+
+前者逐元素比较 ArkTS 公式与 Rust，当前 6 组图像（纯色、渐变、单列、单像素、贴边 ROI、非方形/小数 ROI）全部 bit-exact；后者把 Rust 张量送入导出的 ONNX 模型，报告 V3.4 logits、TSM logits 和距 0.30/0.05 阈值的最近样本。ONNX Runtime 只用于主机模型对照，不等于设备 MindSpore Lite 运行时验收。
+
 ## 已接入页面
 
 - 与 Android 相同素材的全屏视频登录页、海报兜底、渐变、账号/密码校验和真实登录

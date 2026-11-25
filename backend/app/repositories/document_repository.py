@@ -1,4 +1,5 @@
 """文档仓库 — SQLite 持久化 + 内存索引协同。"""
+
 from __future__ import annotations
 
 import hashlib
@@ -8,7 +9,7 @@ from typing import List, Optional
 from ._multi_role_common import _now_iso
 from ..database.sqlite_db import Database
 from ..models.document import ChunkRow, DocumentRow
-from ..utils.text_utils import chunk_text, extract_sections, extract_title_from_markdown
+from ..utils.text_utils import chunk_markdown_sections, extract_title_from_markdown
 
 
 def _new_id(prefix: str) -> str:
@@ -92,11 +93,26 @@ class DocumentRepository:
                 ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
                 """,
                 (
-                    row.document_id, row.title, row.source_department, row.source_type,
-                    row.original_filename, row.content_hash, row.content_text, row.raw_text,
-                    row.published_at, row.updated_at, row.effective_from, row.effective_to,
-                    row.version, row.applicable_students, int(row.is_official), int(row.is_expired),
-                    int(row.is_demo), row.file_size, row.file_ext, row.imported_at,
+                    row.document_id,
+                    row.title,
+                    row.source_department,
+                    row.source_type,
+                    row.original_filename,
+                    row.content_hash,
+                    row.content_text,
+                    row.raw_text,
+                    row.published_at,
+                    row.updated_at,
+                    row.effective_from,
+                    row.effective_to,
+                    row.version,
+                    row.applicable_students,
+                    int(row.is_official),
+                    int(row.is_expired),
+                    int(row.is_demo),
+                    row.file_size,
+                    row.file_ext,
+                    row.imported_at,
                 ),
             )
         # 同步分块
@@ -158,24 +174,18 @@ class DocumentRepository:
 
     def count_demo_documents(self) -> int:
         with self._db.query() as conn:
-            cur = conn.execute(
-                "SELECT COUNT(*) AS n FROM documents WHERE is_demo = 1"
-            )
+            cur = conn.execute("SELECT COUNT(*) AS n FROM documents WHERE is_demo = 1")
             return int(cur.fetchone()["n"])
 
     def count_user_documents(self) -> int:
         with self._db.query() as conn:
-            cur = conn.execute(
-                "SELECT COUNT(*) AS n FROM documents WHERE is_demo = 0"
-            )
+            cur = conn.execute("SELECT COUNT(*) AS n FROM documents WHERE is_demo = 0")
             return int(cur.fetchone()["n"])
 
     def delete_all_user_documents(self) -> int:
         """删除所有非演示标记的受管理文档。返回删除数量。"""
         with self._db.transaction() as conn:
-            cur = conn.execute(
-                "DELETE FROM documents WHERE is_demo = 0"
-            )
+            cur = conn.execute("DELETE FROM documents WHERE is_demo = 0")
             return cur.rowcount
 
     def delete_all_documents(self) -> int:
@@ -190,33 +200,32 @@ class DocumentRepository:
         """为指定文档重新分块(先删后建)。返回新增块数。"""
         # 先删除该文档的旧分块
         with self._db.transaction() as conn:
-            conn.execute(
-                "DELETE FROM chunks WHERE document_id = ?", (document_id,)
-            )
-            sections = extract_sections(content)
+            conn.execute("DELETE FROM chunks WHERE document_id = ?", (document_id,))
             created_at = _now_iso()
             position = 0
-            for section_title, section_content in sections:
-                # 标题不单独成块；段落按字符切分
-                pieces = chunk_text(section_content, chunk_size=400, overlap=80)
-                if not pieces:
-                    pieces = [section_content]
-                for piece in pieces:
-                    if not piece.strip():
-                        continue
-                    conn.execute(
-                        """
-                        INSERT INTO chunks (
-                            chunk_id, document_id, section, position,
-                            content, page_number, created_at
-                        ) VALUES (?,?,?,?,?,?,?)
-                        """,
-                        (
-                            _new_id("chk"), document_id, section_title, position,
-                            piece, None, created_at,
-                        ),
-                    )
-                    position += 1
+            for section_title, piece in chunk_markdown_sections(
+                content, chunk_size=400, overlap=80
+            ):
+                if not piece.strip():
+                    continue
+                conn.execute(
+                    """
+                    INSERT INTO chunks (
+                        chunk_id, document_id, section, position,
+                        content, page_number, created_at
+                    ) VALUES (?,?,?,?,?,?,?)
+                    """,
+                    (
+                        _new_id("chk"),
+                        document_id,
+                        section_title,
+                        position,
+                        piece,
+                        None,
+                        created_at,
+                    ),
+                )
+                position += 1
             return position
 
     def list_chunks(self) -> List[ChunkRow]:
@@ -245,7 +254,9 @@ class DocumentRepository:
             row = cur.fetchone()
             return row["imported_at"] if row else None
 
-    def infer_title_from_content(self, content: str, fallback_filename: Optional[str]) -> str:
+    def infer_title_from_content(
+        self, content: str, fallback_filename: Optional[str]
+    ) -> str:
         title = extract_title_from_markdown(content)
         if title:
             return title[:100]

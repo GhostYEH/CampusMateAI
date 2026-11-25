@@ -1,6 +1,10 @@
 /**
  * A minimal, deliberately narrow ZIP codec built on `node:zlib` only.
  *
+ * The CRC now comes from `node:zlib.crc32` (a native implementation) with a
+ * table fallback; the Rust N-API prototype in `native/zip-rs` was not enabled
+ * because it did not beat the optimized Node path on real export sizes.
+ *
  * The managed service ships **zero npm dependencies** on purpose (its test suite
  * runs with no install, and a smaller dependency surface is a smaller supply
  * chain). `.maic.zip` is our own archive format, so the container can be read
@@ -26,7 +30,7 @@
  *   being mis-parsed into plausible-looking output.
  */
 
-import { deflateRawSync, inflateRawSync } from 'node:zlib';
+import { crc32 as zlibCrc32, deflateRawSync, inflateRawSync } from 'node:zlib';
 
 import { WorkspaceError } from '../workspace/errors.ts';
 
@@ -77,6 +81,9 @@ const CRC_TABLE = (() => {
 })();
 
 export function crc32(buffer: Buffer): number {
+  if (typeof zlibCrc32 === 'function') return zlibCrc32(buffer) >>> 0;
+  // Older Node runtimes below the supported floor still get a working
+  // table-driven fallback rather than a silently different checksum.
   let crc = 0xffffffff;
   for (let index = 0; index < buffer.length; index += 1) {
     crc = CRC_TABLE[(crc ^ buffer[index]) & 0xff] ^ (crc >>> 8);

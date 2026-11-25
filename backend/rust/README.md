@@ -1,37 +1,55 @@
-# Rust 文本工具
+# Rust 原生单元
 
-`utils-rs` 通过 PyO3 为后端提供四个文本工具，分别用于文本清洗、分块、Markdown 一级标题和小节提取。中文分词仍使用 Python jieba，以保持现有切词规则。文件解析继续使用现有 Python 解析器。
+后端有三个独立的 PyO3 扩展，共用 `backend/rust/target` 作为 Cargo 目标目录：
+
+| crate | 扩展 | 职责 |
+| --- | --- | --- |
+| `utils-rs` | `_text_native` | 文本清洗、分块、Markdown 标题/小节提取、整篇 Markdown 批量分节分块 |
+| `retrieval-rs` | `_retrieval_native` | 常驻 BM25 倒排索引、批量打分、阈值过滤、元数据排序和 Top-K |
+| `asr-rs` | `_asr_native` | PCM16LE 解码、Kaiser 低通重采样、RMS/峰值、受限分析增益、帧能量门控 |
+
+中文分词、查询拆分子查询、jieba 停用词/同义词、业务对象组装和 SQLite 事务仍在 Python；Rust 只承担可批量、可对照的数值与索引内核。任何单元不可直接迁移的输入都保留 Python 回退。
 
 ## 构建与运行
 
-需要 Rust 1.97 或更新版本、对应平台的链接器和本项目的 CPython 环境。Windows 推荐 MSVC 工具链。进入 `backend/`，用已安装后端依赖的 Python 构建：
+需要 Rust 1.97 或更新版本、对应平台链接器和本项目的 CPython 环境。Windows 推荐 MSVC 工具链。进入 `backend/`：
 
 ```sh
-python scripts/build_text_native.py
+python scripts/build_native.py            # 构建全部扩展并做导入/最小行为冒烟
+python scripts/build_native.py --ensure   # 已是最新时复用
+python scripts/build_native.py --only asr # 只构建一个单元，跳过跨单元冒烟
 ```
 
-扩展生成在 `app/utils/`，并通过实际导入和分块用例验收。`start_backend.bat` 和完整本地启动入口会主动准备扩展，优先复用已构建且未过期的文件。Docker 镜像使用固定的 Rust 1.100.0 工具链构建扩展，在运行镜像中只携带原生库，并在构建时执行文本测试。修改 Rust 源码后可重新执行上述命令。
+扩展生成在 `app/utils/`，脚本在临时目录先加载新文件，再原子替换正在使用的扩展。`build_text_native.py` 仅为兼容旧入口保留，内部调用统一脚本。
+
+`start_backend.bat`、`scripts/magicclass-local.mjs` 和 Docker 镜像都会准备全部匹配平台的原生库；Docker 在固定 Rust 1.100.0 阶段编译三个 crate，运行镜像只复制 `.so`，构建时执行文本/检索/ASR/文档分块测试。
 
 运行模式通过启动进程的环境变量控制：
 
 | 模式 | 行为 |
 | --- | --- |
-| Docker 和仓库本地启动器的默认模式 | 要求扩展可用，常规输入走 Rust。 |
-| 直接启动 Python，环境变量未设 | 有扩展时优先 Rust。仅当扩展文件缺失时自动使用 Python。 |
-| `RUST_ANYTHING_MODE=new` | 要求扩展可用。 |
-| `RUST_ANYTHING_MODE=old` 或 `RUST_ANYTHING_UNIT_UTILS=original` | 本次进程使用 Python 实现。 |
+| Docker 和仓库本地启动器的默认模式 | 要求三个扩展可用，常规输入走 Rust。 |
+| 直接启动 Python，环境变量未设 | 有扩展时优先 Rust；仅当扩展缺失时才自动使用 Python。 |
+| `RUST_ANYTHING_MODE=new` | 要求扩展可用，缺失即启动失败。 |
+| `RUST_ANYTHING_MODE=old` | 所有单元使用 Python。 |
+| `RUST_ANYTHING_UNIT_UTILS=original` | 仅文本单元使用 Python。 |
+| `RUST_ANYTHING_UNIT_RETRIEVAL=original` | 仅 BM25 使用 `rank_bm25`。 |
+| `RUST_ANYTHING_UNIT_ASR=original` | 仅 ASR 预处理使用 Python/NumPy。 |
 
-无法用 Rust 字符串或整数参数直接表示的 Python 输入仍走兼容实现。切换环境变量后需重启进程。
+无法用 Rust 字符串、整数或浮点列表参数表示的 Python 输入仍走兼容实现。切换环境变量后需重启进程。
 
 ## 验证
 
 在 `backend/` 中运行：
 
 ```sh
-cargo fmt --manifest-path rust/utils-rs/Cargo.toml --check
-cargo clippy --locked --manifest-path rust/utils-rs/Cargo.toml --all-targets -- -D warnings
-cargo test --locked --manifest-path rust/utils-rs/Cargo.toml
-python -m pytest -q tests/test_text_utils.py
+for crate in utils-rs retrieval-rs asr-rs; do
+  cargo fmt --manifest-path rust/$crate/Cargo.toml --check
+  cargo clippy --locked --manifest-path rust/$crate/Cargo.toml --all-targets -- -D warnings
+  cargo test --locked --manifest-path rust/$crate/Cargo.toml
+done
+python -m pytest -q tests/test_text_utils.py tests/test_retrieval_native_parity.py \
+  tests/test_asr_native_parity.py tests/test_document_chunking_native.py
 ```
 
-分别以 `RUST_ANYTHING_MODE=new` 和 `RUST_ANYTHING_MODE=old` 执行 pytest，可对照同一组 975 条迁移记录和新增的 Python 边界输入。
+`test_retrieval_native_parity.py` 冻结时间后逐查询比较原始 BM25 分数、候选集、顺序、ID 和返回分数；`test_asr_native_parity.py` 比较 PCM 解码、重采样、能量/峰值、增益和门控阈值；`test_document_chunking_native.py` 比较旧逐节循环与新批量调用的完整入库序列和 Python 回退。合成热查询/重建基准见 `scripts/bench_native.py`，其数字只用于同机回归，不代表生产语料。

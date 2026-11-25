@@ -26,11 +26,22 @@ fn extract_sections(text: &str) -> Vec<(&str, String)> {
     port::extract_sections(text)
 }
 
+#[pyfunction]
+#[pyo3(signature = (text, chunk_size=400, overlap=80))]
+fn chunk_markdown_sections(
+    text: &str,
+    chunk_size: i64,
+    overlap: i64,
+) -> PyResult<Vec<(String, String)>> {
+    port::chunk_markdown_sections(text, chunk_size, overlap).map_err(PyValueError::new_err)
+}
+
 #[pymodule]
 fn _text_native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(normalize_text, module)?)?;
     module.add_function(wrap_pyfunction!(chunk_text, module)?)?;
     module.add_function(wrap_pyfunction!(extract_title_from_markdown, module)?)?;
     module.add_function(wrap_pyfunction!(extract_sections, module)?)?;
+    module.add_function(wrap_pyfunction!(chunk_markdown_sections, module)?)?;
     Ok(())
 }

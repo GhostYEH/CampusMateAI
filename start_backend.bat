@@ -54,10 +54,10 @@ if errorlevel 1 (
     )
 )
 
-:: 4. prepare the native text extension before replacing the running backend
-if not "!RUST_ANYTHING_MODE!"=="old" if not "!RUST_ANYTHING_UNIT_UTILS!"=="original" (
-    echo        Preparing Rust text utilities ...
-    python scripts/build_text_native.py --ensure
+:: 4. prepare the native extensions before replacing the running backend
+if not "!RUST_ANYTHING_MODE!"=="old" (
+    echo        Preparing Rust native extensions ...
+    python scripts/build_native.py --ensure
     if errorlevel 1 exit /b 1
     set "RUST_ANYTHING_MODE=new"
 )

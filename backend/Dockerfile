@@ -1,11 +1,18 @@
 # syntax=docker/dockerfile:1
 # CampusMate FastAPI 后端镜像
 
-FROM rust:1.100.0-slim-trixie AS text-native
+FROM rust:1.100.0-slim-trixie AS native
 WORKDIR /build
-COPY rust/utils-rs/Cargo.toml rust/utils-rs/Cargo.lock rust/utils-rs/build.rs ./
-COPY rust/utils-rs/src/ ./src/
-RUN PYO3_BUILD_EXTENSION_MODULE=1 PYO3_NO_PYTHON=1 cargo build --locked --release
+COPY rust/utils-rs/Cargo.toml rust/utils-rs/Cargo.lock rust/utils-rs/build.rs ./utils-rs/
+COPY rust/utils-rs/src/ ./utils-rs/src/
+COPY rust/retrieval-rs/Cargo.toml rust/retrieval-rs/Cargo.lock ./retrieval-rs/
+COPY rust/retrieval-rs/src/ ./retrieval-rs/src/
+COPY rust/asr-rs/Cargo.toml rust/asr-rs/Cargo.lock rust/asr-rs/build.rs ./asr-rs/
+COPY rust/asr-rs/src/ ./asr-rs/src/
+RUN for crate in utils-rs retrieval-rs asr-rs; do \
+        CARGO_TARGET_DIR=/build/target PYO3_BUILD_EXTENSION_MODULE=1 PYO3_NO_PYTHON=1 \
+        cargo build --locked --release --manifest-path "$crate/Cargo.toml" || exit 1; \
+    done
 
 FROM python:3.13-slim-trixie AS runtime
 
@@ -23,8 +30,14 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # 再拷业务代码（.env / .venv / 本地 SQLite 由 .dockerignore 排除）。
 COPY . .
-COPY --from=text-native /build/target/release/lib_text_native.so app/utils/_text_native.abi3.so
-RUN python -m pytest -q -p no:cacheprovider tests/test_text_utils.py
+COPY --from=native /build/target/release/lib_text_native.so app/utils/_text_native.abi3.so
+COPY --from=native /build/target/release/lib_retrieval_native.so app/utils/_retrieval_native.abi3.so
+COPY --from=native /build/target/release/lib_asr_native.so app/utils/_asr_native.abi3.so
+RUN python -m pytest -q -p no:cacheprovider \
+    tests/test_text_utils.py \
+    tests/test_retrieval_native_parity.py \
+    tests/test_asr_native_parity.py \
+    tests/test_document_chunking_native.py
 
 # 发布资源保存在卷外；已存在的数据卷不会自动获得镜像中新加的文件。
 # 仅移动 .dockerignore 明确放行的三类资源，绝不打包本地运行期数据。

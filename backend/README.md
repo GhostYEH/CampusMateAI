@@ -137,12 +137,12 @@ cd backend
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-python scripts/build_text_native.py
+python scripts/build_native.py
 Copy-Item .env.example .env
 python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-本地启动脚本会准备 Rust 文本扩展。Docker 构建时编译扩展并运行文本兼容性测试。工具链要求、验证和回退方式见 [Rust 文本工具](rust/README.md)。
+本地启动脚本会准备 Rust 原生扩展（文本、BM25、ASR）。Docker 构建时编译三个扩展并运行兼容性测试。工具链要求、验证和逐单元回退方式见 [Rust 原生单元](rust/README.md)。
 
 默认 `LLM_PROVIDER=none`；配置示例和其他变量见 [`.env.example`](.env.example)。不要把包含密钥的 `.env` 提交到仓库。接口文档位于 `http://localhost:8000/docs`，健康检查位于 `http://localhost:8000/api/v1/health`。
 
@@ -165,7 +165,7 @@ python scripts/download_asr_model.py --with-vad --check
 
 默认 `ASR_VAD_MODEL_PATH=data/asr_models/silero_vad.onnx`，文件存在时用 VAD 判断是否含语音，阈值 `ASR_VAD_THRESHOLD=0.4`；通过后保留整段录音，避免裁掉轻声起音。文件缺失或路径留空会兼容旧能量门控，仍可能漏掉小声和长留白，已有文件损坏则返回 503。Android/iOS 不按固定正音量阈值丢弃录音；编码前做低通重采样，后端非 16k 输入使用 sherpa-onnx 原生重采样。VAD 不能分离背景人声或消除混响，强噪声下仍需实录验证。
 
-单次请求的上传体积和音频时长由 `ASR_MAX_UPLOAD_MB=10`、`ASR_MAX_AUDIO_SECONDS=60` 限制；声明 `Content-Length` 超限（含约 4KiB multipart 余量）的请求在 multipart 解析前返回 413，无长度的分块上传返回 411 `ASR_LENGTH_REQUIRED`。解码前另有 200 万采样点硬上限，避免恶意 WAV 头在 `readframes` 阶段分配巨量内存。`ASR_MAX_CONCURRENCY=2` 限制同时读取/解码/推理的请求数，超过 `ASR_QUEUE_TIMEOUT_SECONDS` 仍无空位时返回 503 `ASR_BUSY`，避免多个 10MB 音频同时放大浮点采样点。VAD 降采样使用 NumPy 低通+插值，`numpy` 已作为直接依赖固定。
+单次请求的上传体积和音频时长由 `ASR_MAX_UPLOAD_MB=10`、`ASR_MAX_AUDIO_SECONDS=60` 限制；声明 `Content-Length` 超限（含约 4KiB multipart 余量）的请求在 multipart 解析前返回 413，无长度的分块上传返回 411 `ASR_LENGTH_REQUIRED`。解码前另有 200 万采样点硬上限，避免恶意 WAV 头在 `readframes` 阶段分配巨量内存。`ASR_MAX_CONCURRENCY=2` 限制同时读取/解码/推理的请求数，超过 `ASR_QUEUE_TIMEOUT_SECONDS` 仍无空位时返回 503 `ASR_BUSY`，避免多个 10MB 音频同时放大浮点采样点。VAD 降采样与 PCM16LE 解码、RMS/峰值、受限增益默认由 `_asr_native` 一次完成；设置 `RUST_ANYTHING_UNIT_ASR=original` 可回到 NumPy/Python 实现，`numpy` 仍作为直接依赖固定。
 
 0.4 现作为实际试用的默认方案，原 0.5 路线保留为历史对照，不再优先推荐。已有 20 句新留出集上，总体 CER 从 11.71% 降至 10.37%，1% 幅度条件从 20.90% 降至 12.85%，非语音非空输出均为 3/60；成对置信区间仍触及 0，不能据此声称普遍稳健或统计显著。决策依据、局限和历史实验见[语音识别实验说明](../ml/speech_recognition/README.md)。已有环境或 `.env` 中显式设置的 `ASR_VAD_THRESHOLD=0.5` 会覆盖新默认；如需采用新默认，改为 0.4 或移除该显式配置后重启后端。阈值仍可在 `(0, 1)` 内按需配置。
 

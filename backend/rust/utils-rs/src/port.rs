@@ -138,6 +138,37 @@ pub fn extract_sections(text: &str) -> Vec<(&str, String)> {
     sections
 }
 
+/// Markdown sections plus their chunk sequence in one call.
+///
+/// This is exactly `extract_sections` followed by `chunk_text` per section, with
+/// the repository's final blank-piece filter, but it keeps the whole document in
+/// Rust and returns only `(section_title, piece)` rows ready for SQLite inserts.
+pub fn chunk_markdown_sections(
+    text: &str,
+    chunk_size: i64,
+    overlap: i64,
+) -> Result<Vec<(String, String)>, &'static str> {
+    if chunk_size <= 0 {
+        return Err("chunk_size must be positive");
+    }
+    if overlap < 0 || overlap >= chunk_size {
+        return Err("overlap must satisfy 0 <= overlap < chunk_size");
+    }
+    let mut output = Vec::new();
+    for (title, content) in extract_sections(text) {
+        let mut pieces = chunk_text(&content, chunk_size, overlap)?;
+        if pieces.is_empty() {
+            pieces.push(content);
+        }
+        for piece in pieces {
+            if !py_strip(&piece).is_empty() {
+                output.push((title.to_owned(), piece));
+            }
+        }
+    }
+    Ok(output)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -162,5 +193,31 @@ mod tests {
         assert_eq!(extract_title_from_markdown("无标题"), None);
         let sections = extract_sections("## 一\r\n内容\u{2028}# 二\n\n更多");
         assert_eq!(sections, vec![("一", "内容".into()), ("二", "更多".into())]);
+    }
+
+    #[test]
+    fn markdown_chunks_combine_sections_and_overlap() {
+        let rows =
+            chunk_markdown_sections("# 标题\n\n## 一\n\nabcdefghij\n\n## 二\n\n短内容", 4, 1)
+                .expect("valid");
+        assert_eq!(
+            rows,
+            vec![
+                ("一".to_owned(), "abcd".to_owned()),
+                ("一".to_owned(), "defg".to_owned()),
+                ("一".to_owned(), "ghij".to_owned()),
+                ("二".to_owned(), "短内容".to_owned()),
+            ]
+        );
+        assert!(
+            chunk_markdown_sections("", 400, 80)
+                .expect("valid")
+                .is_empty()
+        );
+        assert!(
+            chunk_markdown_sections("# 只有标题", 400, 80).expect("valid")
+                == vec![("正文".to_owned(), "# 只有标题".to_owned())]
+        );
+        assert!(chunk_markdown_sections("x", 0, 0).is_err());
     }
 }

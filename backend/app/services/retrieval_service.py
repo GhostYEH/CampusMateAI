@@ -13,6 +13,7 @@
 - 元数据加权合计上限 +0.30(未过期 +0.15 / 官方 +0.10 / 新鲜度 +0.05)，
   不会覆盖明显更高的语义相关性(0.6+0.30=0.9 < 1.0)。
 """
+
 from __future__ import annotations
 
 import math
@@ -25,28 +26,140 @@ from rank_bm25 import BM25Okapi
 
 from ..models.document import ChunkRow, DocumentRow, RetrievedChunk
 from ..repositories.document_repository import DocumentRepository
+from ..utils.native_units import load_native_module
 from ..utils.text_utils import tokenize_zh
+
+# Optional resident BM25 index. `None` keeps the rank_bm25 implementation.
+_native = load_native_module(
+    "app.utils._retrieval_native", "RUST_ANYTHING_UNIT_RETRIEVAL"
+)
+_MISSING_DOC = 0xFFFFFFFF
 
 
 # 中文常见停用词 — 这些词在校园文档中高频出现但区分度低，
 # 不应作为主要匹配依据。若查询分词后仅剩停用词，视为无有效关键词。
-_STOPWORDS = frozenset({
-    "是", "的", "了", "在", "和", "与", "或", "也", "都", "还", "就", "又",
-    "你", "我", "他", "她", "它", "你们", "我们", "他们", "这", "那", "这个", "那个",
-    "什么", "怎么", "为什么", "哪里", "哪个", "多少", "几", "可以", "能", "会",
-    "要", "需要", "想", "做", "办", "弄", "去", "来", "到", "给", "对", "向",
-    "把", "被", "让", "使", "为", "对于", "关于", "通过", "根据", "按照",
-    "以及", "及", "等", "之类", "什么的", "之类",
-    "年", "月", "日", "号", "今天", "明天", "昨天", "现在", "以后", "以前",
-    "因为", "所以", "但是", "不过", "虽然", "尽管", "如果", "假如", "万一",
-    "请问", "请", "麻烦", "谢谢", "感谢",
-    # 助词 / 语气词 / 量词类噪声
-    "吗", "呢", "吧", "啊", "呀", "哦", "哈", "嘿",
-    "版", "应该", "应当", "还能", "还能用", "才能", "拿到", "交到", "怎么",
-    "这个", "那个", "这些", "那些",
-    # 疑问时间词 / 元数据词(在校园文档中不承载具体语义)
-    "哪天", "哪年", "哪月", "几号", "几点", "时候", "最新", "版本", "日期",
-})
+_STOPWORDS = frozenset(
+    {
+        "是",
+        "的",
+        "了",
+        "在",
+        "和",
+        "与",
+        "或",
+        "也",
+        "都",
+        "还",
+        "就",
+        "又",
+        "你",
+        "我",
+        "他",
+        "她",
+        "它",
+        "你们",
+        "我们",
+        "他们",
+        "这",
+        "那",
+        "这个",
+        "那个",
+        "什么",
+        "怎么",
+        "为什么",
+        "哪里",
+        "哪个",
+        "多少",
+        "几",
+        "可以",
+        "能",
+        "会",
+        "要",
+        "需要",
+        "想",
+        "做",
+        "办",
+        "弄",
+        "去",
+        "来",
+        "到",
+        "给",
+        "对",
+        "向",
+        "把",
+        "被",
+        "让",
+        "使",
+        "为",
+        "对于",
+        "关于",
+        "通过",
+        "根据",
+        "按照",
+        "以及",
+        "及",
+        "等",
+        "之类",
+        "什么的",
+        "之类",
+        "年",
+        "月",
+        "日",
+        "号",
+        "今天",
+        "明天",
+        "昨天",
+        "现在",
+        "以后",
+        "以前",
+        "因为",
+        "所以",
+        "但是",
+        "不过",
+        "虽然",
+        "尽管",
+        "如果",
+        "假如",
+        "万一",
+        "请问",
+        "请",
+        "麻烦",
+        "谢谢",
+        "感谢",
+        # 助词 / 语气词 / 量词类噪声
+        "吗",
+        "呢",
+        "吧",
+        "啊",
+        "呀",
+        "哦",
+        "哈",
+        "嘿",
+        "版",
+        "应该",
+        "应当",
+        "还能",
+        "还能用",
+        "才能",
+        "拿到",
+        "交到",
+        "怎么",
+        "这个",
+        "那个",
+        "这些",
+        "那些",
+        # 疑问时间词 / 元数据词(在校园文档中不承载具体语义)
+        "哪天",
+        "哪年",
+        "哪月",
+        "几号",
+        "几点",
+        "时候",
+        "最新",
+        "版本",
+        "日期",
+    }
+)
 
 
 def _filter_query_tokens(tokens: List[str]) -> List[str]:
@@ -143,7 +256,9 @@ def _build_symmetric_synonyms(directed: dict[str, list[str]]) -> dict[str, list[
     return result
 
 
-_CAMPUS_SYNONYMS: dict[str, list[str]] = _build_symmetric_synonyms(_CAMPUS_SYNONYM_DIRECTED)
+_CAMPUS_SYNONYMS: dict[str, list[str]] = _build_symmetric_synonyms(
+    _CAMPUS_SYNONYM_DIRECTED
+)
 
 
 def _expand_synonyms(tokens: List[str]) -> List[str]:
@@ -199,12 +314,18 @@ def _parse_dt(value: Optional[str]) -> Optional[datetime]:
         return None
 
 
+def _now() -> datetime:
+    """Single clock read per query so metadata ranking is deterministic."""
+    return datetime.now(timezone.utc)
+
+
 def _freshness_bonus(
     doc: DocumentRow,
     *,
     recent_window_days: int = 30,
     decay_days: int = 365,
     max_bonus: float = 0.05,
+    now: datetime | None = None,
 ) -> float:
     """根据文档时间字段计算新鲜度加分。
 
@@ -222,7 +343,7 @@ def _freshness_bonus(
     dt = _parse_dt(doc.updated_at) or _parse_dt(doc.published_at)
     if dt is None:
         return 0.0
-    now = datetime.now(timezone.utc)
+    now = now or _now()
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=timezone.utc)
     age_days = (now - dt).total_seconds() / 86400.0
@@ -239,16 +360,34 @@ def _freshness_bonus(
 class RetrievalService:
     """BM25 检索服务(线程安全)。"""
 
-    def __init__(self, repository: DocumentRepository) -> None:
+    def __init__(
+        self, repository: DocumentRepository, *, use_native: bool | None = None
+    ) -> None:
         self._repo = repository
         self._lock = threading.RLock()
+        # `use_native` pins a comparison run; None follows the process mode.
+        self._native = None if use_native is False else _native
+        self._native_index = None
         self._bm25: BM25Okapi | None = None
         self._chunks: List[ChunkRow] = []
         self._tokenized: List[List[str]] = []
-        self._token_sets: List[set[str]] = []  # 每个 chunk 的 token 集合(用于 token overlap 检查)
+        self._token_sets: List[
+            set[str]
+        ] = []  # 每个 chunk 的 token 集合(用于 token overlap 检查)
         self._global_token_set: frozenset[str] = frozenset()
         self._doc_by_id: dict[str, DocumentRow] = {}
+        self._doc_order: List[DocumentRow] = []
+        self._chunk_doc: List[int] = []
         self._needs_rebuild = True
+        if use_native is True and self._native is None:
+            raise ImportError(
+                "Rust retrieval index requested but app.utils._retrieval_native is not installed."
+            )
+
+    def _index_ready(self) -> bool:
+        return len(self._chunks) > 0 and (
+            self._native_index is not None or self._bm25 is not None
+        )
 
     def rebuild(self) -> int:
         """重建索引。返回被索引的 chunk 数。"""
@@ -263,7 +402,7 @@ class RetrievalService:
 
     @property
     def is_ready(self) -> bool:
-        return self._bm25 is not None and len(self._chunks) > 0
+        return self._index_ready()
 
     @property
     def chunk_count(self) -> int:
@@ -272,14 +411,14 @@ class RetrievalService:
     def list_chunks_for_document(self, document_id: str) -> List[ChunkRow]:
         """返回指定文档的所有 chunk(用于同文档扩展)。"""
         with self._lock:
-            if self._needs_rebuild or self._bm25 is None:
+            if self._needs_rebuild or not self._index_ready():
                 self._rebuild_locked()
             return [c for c in self._chunks if c.document_id == document_id]
 
     def get_document(self, document_id: str) -> DocumentRow | None:
         """返回指定文档元数据。"""
         with self._lock:
-            if self._needs_rebuild or self._bm25 is None:
+            if self._needs_rebuild or not self._index_ready():
                 self._rebuild_locked()
             return self._doc_by_id.get(document_id)
 
@@ -342,6 +481,17 @@ class RetrievalService:
         sub_queries = _split_query(query)
         if not sub_queries:
             return []
+        now = _now()
+        if self._native is not None:
+            return self._search_native_batch(
+                sub_queries,
+                k=k,
+                min_score=min_score,
+                min_absolute_score=min_absolute_score,
+                min_score_ratio=min_score_ratio,
+                min_overlap_ratio=min_overlap_ratio,
+                now=now,
+            )
         merged: dict[str, RetrievedChunk] = {}
         for sq in sub_queries:
             results = self._search_single(
@@ -351,6 +501,7 @@ class RetrievalService:
                 min_absolute_score=min_absolute_score,
                 min_score_ratio=min_score_ratio,
                 min_overlap_ratio=min_overlap_ratio,
+                now=now,
             )
             for rc in results:
                 cid = rc.chunk.chunk_id
@@ -362,42 +513,30 @@ class RetrievalService:
                         merged[cid] = rc
         indexed = sorted(
             merged.values(),
-            key=lambda rc: _rank_key(rc),
+            key=lambda rc: _rank_key(rc, now),
             reverse=True,
         )
         return indexed[:k]
 
-    def _search_single(
+    def _prepare_query(
         self,
         query: str,
         *,
-        k: int,
+        global_token_set: frozenset[str],
         min_score: float,
         min_absolute_score: float,
         min_score_ratio: float,
         min_overlap_ratio: float,
-    ) -> List[RetrievedChunk]:
-        """对单个子查询执行 BM25 检索。"""
-        with self._lock:
-            if self._needs_rebuild or self._bm25 is None:
-                self._rebuild_locked()
-            if self._bm25 is None or not self._chunks:
-                return []
-            bm25 = self._bm25
-            chunks = self._chunks
-            token_sets = list(self._token_sets)
-            doc_by_id = dict(self._doc_by_id)
-            # 全局 token 集合(用于判断查询 token 是否在语料中出现)
-            global_token_set = self._global_token_set
-        # 释放锁后再做打分(纯计算)
+    ) -> dict | None:
+        """Tokenize and filter a sub-query once for both implementations."""
         tokens = tokenize_zh(query)
         if not tokens:
-            return []
+            return None
         # 过滤停用词，保留有区分度的关键词
         content_tokens = _filter_query_tokens(tokens)
         if not content_tokens:
             # 查询全部由停用词组成，无法有效检索
-            return []
+            return None
         # 查询端也做同义词扩展(让 "奖助学金" 能命中 "奖学金" 文档)
         expanded_tokens = _expand_synonyms(tokens)
         # overlap 检查使用扩展后的 token 集合，
@@ -409,7 +548,8 @@ class RetrievalService:
         # 未知 token 通常是查询的判别性关键词(如"考研""宿舍"),
         # 若存在未知 token, 提高匹配要求以避免公共词误匹配。
         unknown_content_tokens = [
-            t for t in content_tokens
+            t
+            for t in content_tokens
             if t not in global_token_set
             and not any(s in global_token_set for s in _CAMPUS_SYNONYMS.get(t, []))
         ]
@@ -430,16 +570,139 @@ class RetrievalService:
             short_absolute = min(min_absolute_score, 1.0)
         else:
             base_min = 2
-            min_overlap_count = max(base_min, math.ceil(len(content_tokens) * min_overlap_ratio))
+            min_overlap_count = max(
+                base_min, math.ceil(len(content_tokens) * min_overlap_ratio)
+            )
             short_absolute = min_absolute_score
         if has_unknown:
             min_overlap_count += 1
+        return {
+            "expanded_tokens": expanded_tokens,
+            "expanded_content_set": expanded_content_set,
+            "min_overlap_count": min_overlap_count,
+            "absolute_threshold": max(min_score, short_absolute),
+            "score_ratio": min_score_ratio,
+        }
+
+    def _search_native_batch(
+        self,
+        sub_queries: List[str],
+        *,
+        k: int,
+        min_score: float,
+        min_absolute_score: float,
+        min_score_ratio: float,
+        min_overlap_ratio: float,
+        now: datetime,
+    ) -> List[RetrievedChunk]:
+        """One Rust call for every sub-query, then the existing merge/sort."""
+        with self._lock:
+            if self._needs_rebuild or not self._index_ready():
+                self._rebuild_locked()
+            if self._native_index is None or not self._chunks:
+                return []
+            index = self._native_index
+            chunks = list(self._chunks)
+            docs = list(self._doc_order)
+            doc_by_id = dict(self._doc_by_id)
+            global_token_set = self._global_token_set
+        if k <= 0:
+            return []
+
+        prepared = [
+            self._prepare_query(
+                sq,
+                global_token_set=global_token_set,
+                min_score=min_score,
+                min_absolute_score=min_absolute_score,
+                min_score_ratio=min_score_ratio,
+                min_overlap_ratio=min_overlap_ratio,
+            )
+            for sq in sub_queries
+        ]
+        queries = [p["expanded_tokens"] if p else [] for p in prepared]
+        overlaps = [list(p["expanded_content_set"]) if p else [] for p in prepared]
+        min_overlaps = [p["min_overlap_count"] if p else 0 for p in prepared]
+        absolutes = [p["absolute_threshold"] if p else 0.0 for p in prepared]
+        expired = [bool(doc.is_expired) for doc in docs]
+        official = [bool(doc.is_official) for doc in docs]
+        freshness = [_freshness_bonus(doc, now=now) for doc in docs]
+
+        batches = index.search_batch(
+            queries,
+            overlaps,
+            min_overlaps,
+            absolutes,
+            min_score_ratio,
+            k,
+            expired,
+            official,
+            freshness,
+        )
+        merged: dict[str, RetrievedChunk] = {}
+        for results in batches:
+            for chunk_index, score in results:
+                if chunk_index >= len(chunks):
+                    continue
+                chunk = chunks[chunk_index]
+                document = doc_by_id.get(chunk.document_id)
+                if document is None:
+                    continue
+                rc = RetrievedChunk(chunk=chunk, document=document, score=float(score))
+                previous = merged.get(chunk.chunk_id)
+                if previous is None or rc.score > previous.score:
+                    merged[chunk.chunk_id] = rc
+        indexed = sorted(
+            merged.values(),
+            key=lambda rc: _rank_key(rc, now),
+            reverse=True,
+        )
+        return indexed[:k]
+
+    def _search_single(
+        self,
+        query: str,
+        *,
+        k: int,
+        min_score: float,
+        min_absolute_score: float,
+        min_score_ratio: float,
+        min_overlap_ratio: float,
+        now: datetime | None = None,
+    ) -> List[RetrievedChunk]:
+        """对单个子查询执行 BM25 检索。"""
+        with self._lock:
+            if self._needs_rebuild or self._bm25 is None:
+                self._rebuild_locked()
+            if self._bm25 is None or not self._chunks:
+                return []
+            bm25 = self._bm25
+            chunks = self._chunks
+            token_sets = list(self._token_sets)
+            doc_by_id = dict(self._doc_by_id)
+            # 全局 token 集合(用于判断查询 token 是否在语料中出现)
+            global_token_set = self._global_token_set
+        if k <= 0:
+            return []
+        prepared = self._prepare_query(
+            query,
+            global_token_set=global_token_set,
+            min_score=min_score,
+            min_absolute_score=min_absolute_score,
+            min_score_ratio=min_score_ratio,
+            min_overlap_ratio=min_overlap_ratio,
+        )
+        if prepared is None:
+            return []
+        expanded_tokens = prepared["expanded_tokens"]
+        expanded_content_set = prepared["expanded_content_set"]
+        min_overlap_count = prepared["min_overlap_count"]
         scores = bm25.get_scores(expanded_tokens)
         # 双阈值：绝对阈值 + 相对阈值
         max_score = float(max(scores)) if len(scores) > 0 else 0.0
         if max_score <= 0:
             return []
-        absolute_threshold = max(min_score, short_absolute)
+        absolute_threshold = prepared["absolute_threshold"]
         relative_threshold = max_score * min_score_ratio
         effective_threshold = max(absolute_threshold, relative_threshold)
         indexed = sorted(
@@ -454,7 +717,7 @@ class RetrievalService:
                 and doc_by_id.get(chunks[i].document_id) is not None
                 and len(token_sets[i] & expanded_content_set) >= min_overlap_count
             ),
-            key=lambda rc: _rank_key(rc),
+            key=lambda rc: _rank_key(rc, now),
             reverse=True,
         )
         return indexed[:k]
@@ -463,18 +726,37 @@ class RetrievalService:
         chunks = self._repo.list_chunks()
         docs = self._repo.list_documents()
         self._doc_by_id = {d.document_id: d for d in docs}
+        self._doc_order = list(docs)
         self._chunks = chunks
-        self._tokenized = [self._tokenize_for_index(c, self._doc_by_id.get(c.document_id)) for c in chunks]
+        self._tokenized = [
+            self._tokenize_for_index(c, self._doc_by_id.get(c.document_id))
+            for c in chunks
+        ]
         self._token_sets = [set(ts) for ts in self._tokenized]
-        self._global_token_set = frozenset(token for tokens in self._token_sets for token in tokens)
-        if chunks:
-            self._bm25 = BM25Okapi(self._tokenized)
-        else:
+        self._global_token_set = frozenset(
+            token for tokens in self._token_sets for token in tokens
+        )
+        if self._native is not None:
+            doc_index = {
+                doc.document_id: index for index, doc in enumerate(self._doc_order)
+            }
+            self._chunk_doc = [
+                doc_index.get(chunk.document_id, _MISSING_DOC) for chunk in chunks
+            ]
+            self._native_index = self._native.Bm25Index(
+                self._tokenized, self._chunk_doc
+            )
             self._bm25 = None
+        else:
+            self._native_index = None
+            if chunks:
+                self._bm25 = BM25Okapi(self._tokenized)
+            else:
+                self._bm25 = None
         self._needs_rebuild = False
 
 
-def _rank_key(rc: RetrievedChunk) -> float:
+def _rank_key(rc: RetrievedChunk, now: datetime | None = None) -> float:
     """综合排序键：相关度为主，元数据加权为辅。
 
     - 未过期 > 过期：+0.15
@@ -491,7 +773,7 @@ def _rank_key(rc: RetrievedChunk) -> float:
             score += 0.15
         if rc.document.is_official:
             score += 0.10
-        score += _freshness_bonus(rc.document)
+        score += _freshness_bonus(rc.document, now=now)
     return score
 
 

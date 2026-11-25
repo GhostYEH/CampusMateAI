@@ -481,15 +481,14 @@ async function cmdStart() {
     return 2;
   }
 
-  const textMode = process.env.RUST_ANYTHING_MODE === 'old' ||
-    process.env.RUST_ANYTHING_UNIT_UTILS === 'original' ? 'old' : 'new';
-  if (textMode === 'new') {
-    const setup = spawnSync(python, ['scripts/build_text_native.py', '--ensure'], {
+  const nativeMode = process.env.RUST_ANYTHING_MODE === 'old' ? 'old' : 'new';
+  if (nativeMode === 'new') {
+    const setup = spawnSync(python, ['scripts/build_native.py', '--ensure'], {
       cwd: BACKEND_DIR,
       stdio: 'inherit',
     });
     if (setup.error || setup.status !== 0) {
-      bad(`Rust 文本扩展准备失败${setup.error ? `：${setup.error.message}` : ''}`);
+      bad(`Rust 原生扩展准备失败${setup.error ? `：${setup.error.message}` : ''}`);
       return 2;
     }
   }

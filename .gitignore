@@ -255,6 +255,18 @@ android/lostfound.xml
 android/window.xml
 web/counselor-*.png
 
+# HarmonyOS 原生构建产物（Rust 静态库 / N-API 打包库）
+harmony/native/**/target/
+harmony/entry/src/main/cpp/rust/
+harmony/entry/libs/
+# 课堂服务 ZIP N-API 原型构建产物
+magicclass-service/native/**/target/
+magicclass-service/native/**/dist/
+magicclass-service/native/**/*.node
+# 后端 Rust 共享 target 与 rust-anything 本地分析产物
+backend/rust/target/
+.rust-anything/
+
 # Backend test temp artifacts (pytest tmpdir, jieba cache, legacy db snapshots)
 backend/.pytest_tmp/
 

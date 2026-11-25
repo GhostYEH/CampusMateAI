@@ -1,0 +1,15 @@
+[package]
+name = "behavior-preprocess"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "behavior_preprocess"
+crate-type = ["staticlib", "rlib"]
+
+[dependencies]
+
+[[bin]]
+name = "behavior-oracle"
+path = "src/bin/behavior_oracle.rs"
