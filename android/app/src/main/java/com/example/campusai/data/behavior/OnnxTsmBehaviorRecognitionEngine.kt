@@ -9,17 +9,14 @@ import android.graphics.Bitmap
 import android.util.Log
 import com.example.campusai.BuildConfig
 import java.io.File
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
-import java.nio.FloatBuffer
 
 /** Eight-frame TSM MobileNetV2 runtime. Input normalization is embedded in ONNX. */
 class OnnxTsmBehaviorRecognitionEngine(private val context: Context) : BehaviorRecognitionEngine {
     private var environment: OrtEnvironment? = null
     private var session: OrtSession? = null
     private var inputTensor: OnnxTensor? = null
-    private var inputBuffer: FloatBuffer? = null
-    private val pixelBuffer = IntArray(PIXEL_COUNT)
+    private var inputBuffer: BehaviorTensorInput? = null
+    private val pixelBuffer = IntArray(BehaviorTsmContract.INPUT_FRAME_COUNT * PIXEL_COUNT)
     @Volatile private var ready = false
 
     override val isAvailable: Boolean get() = ready
@@ -31,13 +28,15 @@ class OnnxTsmBehaviorRecognitionEngine(private val context: Context) : BehaviorR
         try {
             val env = environment ?: OrtEnvironment.getEnvironment().also { environment = it }
             val loadedSession = env.createSession(ensureModelFile().absolutePath)
-            validateContract(loadedSession)
             session = loadedSession
-            val buffer = ByteBuffer.allocateDirect(INPUT_FLOAT_COUNT * Float.SIZE_BYTES)
-                .order(ByteOrder.nativeOrder())
-                .asFloatBuffer()
+            validateContract(loadedSession)
+            val buffer = BehaviorTensorInput(
+                PIXEL_COUNT,
+                frameCount = BehaviorTsmContract.INPUT_FRAME_COUNT,
+                normalize = false,
+            )
             inputBuffer = buffer
-            inputTensor = OnnxTensor.createTensor(env, buffer, INPUT_SHAPE)
+            inputTensor = OnnxTensor.createTensor(env, buffer.floats, INPUT_SHAPE)
             ready = true
             Log.i(TAG, "TSM behavior model initialized")
         } catch (error: Throwable) {
@@ -64,9 +63,13 @@ class OnnxTsmBehaviorRecognitionEngine(private val context: Context) : BehaviorR
             val preprocessLatency = if (BuildConfig.DEBUG) System.currentTimeMillis() - preprocessStart else -1L
             val inferenceStart = if (BuildConfig.DEBUG) System.currentTimeMillis() else 0L
             activeSession.run(mapOf(INPUT_NAME to tensor)).use { output ->
-                val logitsBuffer = (output.get(0) as OnnxTensor).floatBuffer
+                val logits = output.get(0) as OnnxTensor
+                require(logits.info.shape.contentEquals(OUTPUT_SHAPE)) {
+                    "Unexpected TSM runtime output shape ${logits.info.shape.contentToString()}"
+                }
+                val logitsBuffer = logits.floatBuffer
                     ?: error("TSM output is not float")
-                require(logitsBuffer.remaining() >= OUTPUT_SIZE) {
+                require(logitsBuffer.remaining() == OUTPUT_SIZE) {
                     "Expected $OUTPUT_SIZE TSM logits, got ${logitsBuffer.remaining()}"
                 }
                 val probabilities = BehaviorTsmContract.decode(
@@ -95,18 +98,15 @@ class OnnxTsmBehaviorRecognitionEngine(private val context: Context) : BehaviorR
         frames.forEachIndexed { frameIndex, bitmap ->
             val scaled = Bitmap.createScaledBitmap(bitmap, INPUT_WIDTH, INPUT_HEIGHT, true)
             try {
-                scaled.getPixels(pixelBuffer, 0, INPUT_WIDTH, 0, 0, INPUT_WIDTH, INPUT_HEIGHT)
-                val frameOffset = frameIndex * CHANNELS * PIXEL_COUNT
-                for (pixelIndex in 0 until PIXEL_COUNT) {
-                    val pixel = pixelBuffer[pixelIndex]
-                    buffer.put(frameOffset + pixelIndex, ((pixel ushr 16) and 0xFF).toFloat())
-                    buffer.put(frameOffset + PIXEL_COUNT + pixelIndex, ((pixel ushr 8) and 0xFF).toFloat())
-                    buffer.put(frameOffset + 2 * PIXEL_COUNT + pixelIndex, (pixel and 0xFF).toFloat())
-                }
+                scaled.getPixels(
+                    pixelBuffer, frameIndex * PIXEL_COUNT, INPUT_WIDTH,
+                    0, 0, INPUT_WIDTH, INPUT_HEIGHT,
+                )
             } finally {
                 if (scaled !== bitmap && !scaled.isRecycled) scaled.recycle()
             }
         }
+        buffer.write(pixelBuffer)
     }
 
     private fun validateContract(loadedSession: OrtSession) {
@@ -117,7 +117,11 @@ class OnnxTsmBehaviorRecognitionEngine(private val context: Context) : BehaviorR
         }
         val output = loadedSession.outputInfo[OUTPUT_NAME]?.info as? TensorInfo
             ?: error("Missing TSM output '$OUTPUT_NAME'")
-        require(output.shape.size == 2 && output.shape.last() == OUTPUT_SIZE.toLong()) {
+        // The bundled export declares dynamic output dimensions; check the concrete
+        // shape after inference before decoding the five behavior scores.
+        require(output.shape.size == OUTPUT_SHAPE.size && output.shape.indices.all { dimension ->
+            output.shape[dimension] == -1L || output.shape[dimension] == OUTPUT_SHAPE[dimension]
+        }) {
             "Unexpected TSM output shape ${output.shape.contentToString()}"
         }
     }
@@ -158,8 +162,8 @@ class OnnxTsmBehaviorRecognitionEngine(private val context: Context) : BehaviorR
         const val INPUT_HEIGHT = 224
         const val CHANNELS = 3
         const val PIXEL_COUNT = INPUT_WIDTH * INPUT_HEIGHT
-        const val INPUT_FLOAT_COUNT = BehaviorTsmContract.INPUT_FRAME_COUNT * CHANNELS * PIXEL_COUNT
         const val OUTPUT_SIZE = 5
+        val OUTPUT_SHAPE = longArrayOf(1, OUTPUT_SIZE.toLong())
         val INPUT_SHAPE = longArrayOf(
             1,
             BehaviorTsmContract.INPUT_FRAME_COUNT.toLong(),

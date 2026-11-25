@@ -9,25 +9,32 @@ import java.nio.ByteOrder
 /** Owns the reusable ONNX input and its native-order byte buffer. Access is serialized by the engine. */
 internal class BehaviorTensorInput(
     private val pixelCount: Int,
+    private val frameCount: Int = 1,
+    private val normalize: Boolean = true,
     private val useRust: Boolean = BuildConfig.BEHAVIOR_RUST_PREPROCESSING,
 ) {
-    private val bytes = ByteBuffer.allocateDirect(3 * pixelCount * Float.SIZE_BYTES)
+    private val batchPixelCount = pixelCount * frameCount
+    private val bytes = ByteBuffer.allocateDirect(3 * batchPixelCount * Float.SIZE_BYTES)
         .order(ByteOrder.nativeOrder())
     val floats = bytes.asFloatBuffer()
 
     /** Returns true when the Rust path filled the tensor. */
     fun write(pixels: IntArray): Boolean {
-        require(pixels.size == pixelCount)
-        if (useRust && BehaviorRustTensor.tryWrite(pixels, bytes)) return true
+        require(pixels.size == batchPixelCount)
+        if (useRust && BehaviorRustTensor.tryWrite(pixels, bytes, frameCount, normalize)) return true
 
-        for (index in pixels.indices) {
-            val pixel = pixels[index]
-            val red = ((pixel ushr 16) and 0xFF) / 255.0f
-            val green = ((pixel ushr 8) and 0xFF) / 255.0f
-            val blue = (pixel and 0xFF) / 255.0f
-            floats.put(index, (red - 0.485f) / 0.229f)
-            floats.put(pixelCount + index, (green - 0.456f) / 0.224f)
-            floats.put(2 * pixelCount + index, (blue - 0.406f) / 0.225f)
+        for (frame in 0 until frameCount) {
+            val inputOffset = frame * pixelCount
+            val outputOffset = 3 * inputOffset
+            for (index in 0 until pixelCount) {
+                val pixel = pixels[inputOffset + index]
+                val red = (pixel ushr 16) and 0xFF
+                val green = (pixel ushr 8) and 0xFF
+                val blue = pixel and 0xFF
+                floats.put(outputOffset + index, if (normalize) (red / 255.0f - 0.485f) / 0.229f else red.toFloat())
+                floats.put(outputOffset + pixelCount + index, if (normalize) (green / 255.0f - 0.456f) / 0.224f else green.toFloat())
+                floats.put(outputOffset + 2 * pixelCount + index, if (normalize) (blue / 255.0f - 0.406f) / 0.225f else blue.toFloat())
+            }
         }
         return false
     }
@@ -44,10 +51,22 @@ internal object BehaviorRustTensor {
         false
     }
 
-    fun tryWrite(pixels: IntArray, output: ByteBuffer): Boolean {
+    fun tryWrite(pixels: IntArray, output: ByteBuffer, frameCount: Int, normalize: Boolean): Boolean {
+        return withNative { writeArgbFramesToChw(pixels, output, frameCount, normalize) }
+    }
+
+    fun tryWriteExpression(
+        pixels: IntArray,
+        output: ByteBuffer,
+        mean: DoubleArray,
+        std: DoubleArray,
+        grayscale: Boolean,
+    ): Boolean = withNative { writeArgbToNhwc(pixels, output, mean, std, grayscale) }
+
+    private inline fun withNative(write: () -> Boolean): Boolean {
         if (!loaded) return false
         return try {
-            writeArgbToChw(pixels, output)
+            write()
         } catch (error: UnsatisfiedLinkError) {
             loaded = false
             Log.w(TAG, "Using Kotlin tensor preprocessing", error)
@@ -55,5 +74,18 @@ internal object BehaviorRustTensor {
         }
     }
 
-    private external fun writeArgbToChw(pixels: IntArray, output: ByteBuffer): Boolean
+    private external fun writeArgbFramesToChw(
+        pixels: IntArray,
+        output: ByteBuffer,
+        frameCount: Int,
+        normalize: Boolean,
+    ): Boolean
+
+    private external fun writeArgbToNhwc(
+        pixels: IntArray,
+        output: ByteBuffer,
+        mean: DoubleArray,
+        std: DoubleArray,
+        grayscale: Boolean,
+    ): Boolean
 }

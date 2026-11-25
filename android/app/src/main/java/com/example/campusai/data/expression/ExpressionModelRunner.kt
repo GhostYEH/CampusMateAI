@@ -97,43 +97,13 @@ class ExpressionModelRunner(
         val input = inputBuffer ?: ByteBuffer.allocateDirect(
             4 * config.inputSize * config.inputSize * config.inputChannels,
         ).order(ByteOrder.nativeOrder()).also { inputBuffer = it }
-        input.clear()
         val pixels = pixelsBuffer ?: IntArray(config.inputSize * config.inputSize).also { pixelsBuffer = it }
-        resized.getPixels(pixels, 0, config.inputSize, 0, 0, config.inputSize, config.inputSize)
-        for (pixel in pixels) {
-            val red = pixel shr 16 and 0xFF
-            val green = pixel shr 8 and 0xFF
-            val blue = pixel and 0xFF
-            val grayscale = (0.299 * red + 0.587 * green + 0.114 * blue).toInt()
-            if (config.inputChannels == 1) {
-                input.putFloat(ExpressionMath.normalizePixel(grayscale, config.mean[0], config.std[0]))
-            } else {
-                // The FER-style training pipeline converts grayscale source images
-                // to 3 identical channels before ImageNet normalization. Keep the
-                // camera path identical instead of leaking RGB information that
-                // was never seen during training.
-                repeat(config.inputChannels) { channel ->
-                    val value = if (config.inputColorMode == "grayscale_replicated") {
-                        grayscale
-                    } else {
-                        when (channel) {
-                            0 -> red
-                            1 -> green
-                            else -> blue
-                        }
-                    }
-                    input.putFloat(
-                        ExpressionMath.normalizePixel(
-                            value,
-                            config.mean[channel],
-                            config.std[channel],
-                        ),
-                    )
-                }
-            }
+        try {
+            resized.getPixels(pixels, 0, config.inputSize, 0, 0, config.inputSize, config.inputSize)
+            writeExpressionTensor(pixels, input, config)
+        } finally {
+            if (resized !== faceBitmap) resized.recycle()
         }
-        if (resized !== faceBitmap) resized.recycle()
-        input.rewind()
         val preprocessMs = elapsedMs(preprocessStartedAt)
 
         val inferenceStartedAt = SystemClock.elapsedRealtimeNanos()

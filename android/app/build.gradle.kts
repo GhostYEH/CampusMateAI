@@ -1,3 +1,4 @@
+import java.io.File
 import java.util.Properties
 
 plugins {
@@ -7,10 +8,51 @@ plugins {
     id("org.jetbrains.kotlin.kapt")
 }
 
-val behaviorRustEnabled = providers.gradleProperty("behaviorRust")
-    .map(String::toBooleanStrict)
-    .orElse(false)
-    .get()
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use(::load)
+}
+val sdkPath = localProperties.getProperty("sdk.dir")
+    ?: providers.environmentVariable("ANDROID_HOME").orNull
+    ?: providers.environmentVariable("ANDROID_SDK_ROOT").orNull
+val ndkDirectory = providers.environmentVariable("ANDROID_NDK_HOME").orNull?.let(::file)
+    ?: sdkPath?.let { file(it).resolve("ndk") }
+        ?.listFiles()
+        ?.filter { it.resolve("source.properties").isFile }
+        ?.maxByOrNull { it.lastModified() }
+val cargoNdkPresent = providers.environmentVariable("PATH").orNull.orEmpty()
+    .split(File.pathSeparator)
+    .any { directory ->
+        directory.isNotBlank() &&
+            listOf("cargo-ndk", "cargo-ndk.exe").any { File(directory, it).isFile }
+    }
+val behaviorRustAvailable = cargoNdkPresent && ndkDirectory?.resolve("source.properties")?.isFile == true
+val behaviorRustEnabled = providers.gradleProperty("behaviorRust").orNull?.toBooleanStrict()
+    ?: behaviorRustAvailable
+val behaviorRustProbe = providers.gradleProperty("behaviorRustProbe").orNull?.toBooleanStrict() ?: false
+val behaviorRustLibs = layout.buildDirectory.dir("generated/behavior-rust-jni")
+val minAndroidSdk = 28
+
+if (behaviorRustEnabled) {
+    require(behaviorRustAvailable) {
+        "Behavior Rust requires cargo-ndk on PATH and the Android NDK in the SDK or ANDROID_NDK_HOME."
+    }
+    val crate = rootProject.file("native/behavior-tensor-rs")
+    val buildBehaviorRust = tasks.register<Exec>("buildBehaviorRust") {
+        workingDir(crate)
+        environment("ANDROID_NDK_HOME", requireNotNull(ndkDirectory).absolutePath)
+        inputs.files(fileTree(crate) { include("Cargo.toml", "Cargo.lock", "src/**/*.rs") })
+        inputs.file(requireNotNull(ndkDirectory).resolve("source.properties"))
+        inputs.property("platform", minAndroidSdk)
+        outputs.dir(behaviorRustLibs)
+        commandLine(
+            "cargo", "ndk", "-t", "arm64-v8a", "-t", "x86_64",
+            "--platform", minAndroidSdk.toString(), "-o", behaviorRustLibs.get().asFile.absolutePath,
+            "build", "--release", "--locked",
+        )
+    }
+    tasks.matching { it.name == "preBuild" }.configureEach { dependsOn(buildBehaviorRust) }
+}
 
 kotlin {
     compilerOptions {
@@ -24,15 +66,11 @@ android {
 
     defaultConfig {
         applicationId = "com.example.campusai"
-        minSdk = 28
+        minSdk = minAndroidSdk
         targetSdk = 34
         versionCode = 1
         versionName = "1.0"
 
-        val localProperties = Properties().apply {
-            val file = rootProject.file("local.properties")
-            if (file.exists()) file.inputStream().use(::load)
-        }
         // Command-line/project properties take priority. local.properties gives
         // physical devices a safe, untracked place to use the computer's LAN IP.
         val configuredApiBaseUrl = (project.findProperty("API_BASE_URL") as String?)
@@ -48,7 +86,7 @@ android {
             "$configuredApiBaseUrl/"
         }
         buildConfigField("String", "API_BASE_URL", "\"$normalizedApiBaseUrl\"")
-        buildConfigField("boolean", "BEHAVIOR_RUST_PREPROCESSING", "false")
+        buildConfigField("boolean", "BEHAVIOR_RUST_PREPROCESSING", behaviorRustEnabled.toString())
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -59,8 +97,7 @@ android {
     buildTypes {
         debug {
             buildConfigField("boolean", "DEFAULT_USE_MOCK", "false")
-            buildConfigField("boolean", "BEHAVIOR_RUST_PREPROCESSING", behaviorRustEnabled.toString())
-            if (behaviorRustEnabled) applicationIdSuffix = ".rustprobe"
+            if (behaviorRustProbe) applicationIdSuffix = ".rustprobe"
         }
         release {
             buildConfigField("boolean", "DEFAULT_USE_MOCK", "false")
@@ -82,9 +119,7 @@ android {
         }
     }
     if (behaviorRustEnabled) {
-        sourceSets.getByName("debug").jniLibs.srcDir(
-            layout.buildDirectory.dir("generated/behavior-rust-jni"),
-        )
+        sourceSets.getByName("main").jniLibs.srcDir(behaviorRustLibs)
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

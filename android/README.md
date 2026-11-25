@@ -311,21 +311,19 @@ Debug 构建可在专注页的开发者工具中采集 `idle` 与 `visible_study
 
 ### 用模拟器验证 Rust 张量转换
 
-单帧 ONNX 行为识别可以在实验 Debug 构建中用 Rust 把缩放后的 ARGB 像素批量写入现有 CHW 浮点缓冲区。Kotlin 管理 Bitmap 缩放、模型和生命周期。扩展加载失败时使用 Kotlin 转换。实验包使用 `com.example.campusai.rustprobe`，可与日常安装并存，普通构建继续使用 Kotlin。
+单帧 V3.2／V3.4 和 8 帧 TSM 行为识别通过 JNI 把缩放后的 ARGB 像素批量写入 ONNX 的浮点缓冲区。单帧做 ImageNet 归一化，TSM 按帧写入原始 0–255 RGB，归一化由模型执行。LiteRT 表情识别通过同一原生库做灰度转换和 NHWC 张量填充，按模型配置使用 RGB、单通道灰度或灰度复制。Bitmap 缩放、模型和生命周期由现有 Android 代码管理。
 
-准备 JDK 21、Android NDK 和 `cargo-ndk`。以下命令在 `android/` 下执行，适用于 x86_64 模拟器。如果 NDK 安装在自定义目录，通过 `ANDROID_NDK_HOME` 指向其根目录。
+Gradle 检测到 PATH 上的 `cargo-ndk` 和 SDK 内的 NDK 时，会在常规构建中先生成并打包 ARM64 和 x86_64 原生库。可用 `ANDROID_NDK_HOME` 指定 NDK。工具链缺失时，或显式使用 `-PbehaviorRust=false` 时，构建使用 Kotlin。运行时遇到原生库缺失或无法加载，也会回到 Kotlin 转换。
+
+准备 JDK 21、Rust、Android NDK 和 `cargo-ndk`，在 `android/` 中运行：
 
 ```powershell
-rustup target add x86_64-linux-android
-Push-Location native/behavior-tensor-rs
-try {
-    cargo ndk -t x86_64 --platform 28 -o ../../app/build/generated/behavior-rust-jni build --release --locked
-    if ($LASTEXITCODE -ne 0) { throw 'Rust Android 构建失败' }
-} finally { Pop-Location }
-.\gradlew.bat -PbehaviorRust=true :app:connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=com.example.campusai.data.behavior.BehaviorRustTensorTest"
+rustup target add aarch64-linux-android x86_64-linux-android
+.\gradlew.bat :app:assembleDebug
+.\gradlew.bat -PbehaviorRust=true -PbehaviorRustProbe=true :app:connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=com.example.campusai.data.behavior.BehaviorRustTensorTest"
 ```
 
-ARM64 设备构建可使用 `aarch64-linux-android` Rust 目标和 `cargo ndk -t arm64-v8a`。设备端测试覆盖 Kotlin 参考实现、Rust 与 Kotlin 输出逐位比对，以及使用合成图片运行仓库中打包的 V3.2 和 V3.4 单帧模型。转换耗时以 `BehaviorRustBenchmark` 为日志标签，包含 JNI 和输入复制成本，用于模拟器对比。
+`-PbehaviorRust=true` 在缺少工具链时报错。`-PbehaviorRustProbe=true` 只把 Debug 包改为 `com.example.campusai.rustprobe`，方便与日常安装并存。设备端测试覆盖单帧、8 帧和表情张量的逐位对照及打包模型的合成图像推理。日志标签 `BehaviorRustBenchmark` 的耗时包含 JNI 和输入复制，用于模拟器对比。
 
 ## 运行要求
 
