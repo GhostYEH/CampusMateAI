@@ -1,6 +1,6 @@
 {
   "schema": "rust-anything/bridge@1",
-  "root": "E:\\file\\demo1\\backend",
+  "root": "../..",
   "unit": "app/utils/",
   "language": "python",
   "kind": "pyo3",
@@ -121,3 +121,4 @@
     }
   ]
 }
+

@@ -13,13 +13,15 @@
 
 ## 构建
 
-编译产物不提交。需要时用项目 venv 的 Python 构建：
+编译产物不提交。在 `backend/` 目录下用项目 venv 的 Python 构建：
 
 ```pwsh
-$env:PYO3_PYTHON = 'E:\...\backend\.venv\Scripts\python.exe'
-$env:CARGO_TARGET_DIR = 'C:\...\ascii-target'   # 仓库路径含中文时，dlltool 需要 ASCII 输出路径
-rust-anything build backend/rust/utils-rs
+$env:PYO3_PYTHON = (Resolve-Path '.venv\Scripts\python.exe')
+rust-anything build rust/utils-rs
 ```
+
+Windows 上需要 Rust 工具链和 MSVC 链接器（MSVC 支持中文路径）。若改用 GNU 工具链，
+`dlltool` 只接受 ASCII 的输出路径，此时把 `CARGO_TARGET_DIR` 指向纯 ASCII 目录。
 
 `rust-anything build` 会把 `_native.pyd` 放进 `python/utils_rs/`。
 
@@ -34,9 +36,11 @@ $env:RUST_ANYTHING_MODE = 'old'          # 或 RUST_ANYTHING_UNIT_UTILS=original
 
 ## 验证
 
+在 `backend/` 目录下运行：
+
 ```pwsh
-rust-anything record backend/rust/utils-rs --inputs backend/rust/utils-rs/inputs.jsonl
-rust-anything diff backend/rust/utils-rs
-rust-anything fuzz backend/rust/utils-rs --time 60
-rust-anything gate backend/rust/utils-rs
+rust-anything record rust/utils-rs --inputs rust/utils-rs/inputs.jsonl
+rust-anything diff rust/utils-rs
+rust-anything fuzz rust/utils-rs --time 60
+rust-anything gate rust/utils-rs
 ```
