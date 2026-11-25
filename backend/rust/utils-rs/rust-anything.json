@@ -1,0 +1,123 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "E:\\file\\demo1\\backend",
+  "unit": "app/utils/",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "utils-rs",
+  "exports": [
+    {
+      "name": "normalize_text",
+      "file": "app/utils/text_utils.py",
+      "line": 39,
+      "params": [
+        {
+          "name": "text",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "chunk_text",
+      "file": "app/utils/text_utils.py",
+      "line": 60,
+      "params": [
+        {
+          "name": "text",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "chunk_size",
+          "ts_type": "int",
+          "optional": true,
+          "rest": false,
+          "default": "400"
+        },
+        {
+          "name": "overlap",
+          "ts_type": "int",
+          "optional": true,
+          "rest": false,
+          "default": "80"
+        }
+      ],
+      "returns": "string[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "extract_title_from_markdown",
+      "file": "app/utils/text_utils.py",
+      "line": 92,
+      "params": [
+        {
+          "name": "text",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string | undefined",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "extract_sections",
+      "file": "app/utils/text_utils.py",
+      "line": 101,
+      "params": [
+        {
+          "name": "text",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "tuple[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "get_parser",
+      "file": "app/utils/file_parsers.py",
+      "line": 90,
+      "reason": "kept on request"
+    },
+    {
+      "name": "parse_file",
+      "file": "app/utils/file_parsers.py",
+      "line": 98,
+      "reason": "kept on request"
+    },
+    {
+      "name": "FileParser",
+      "file": "app/utils/file_parsers.py",
+      "line": 11,
+      "reason": "class: `@property` method `ext`, inherits from Protocol"
+    },
+    {
+      "name": "tokenize_zh",
+      "file": "app/utils/text_utils.py",
+      "line": 20,
+      "reason": "kept on request"
+    }
+  ]
+}

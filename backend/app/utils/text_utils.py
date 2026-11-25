@@ -135,3 +135,25 @@ __all__ = [
     "extract_title_from_markdown",
     "extract_sections",
 ]
+# >>> rust-anything: utils-rs is on. `rust-anything disable ../../rust/utils-rs` removes this block.
+def _rust_anything_utils_rs():
+    import importlib, os, sys
+    mode = os.environ.get("RUST_ANYTHING_MODE")
+    if mode == "old" or os.environ.get("RUST_ANYTHING_UNIT_UTILS") == "original":
+        return
+    at = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../rust/utils-rs/python"))
+    sys.path.insert(0, at)
+    try:
+        native = importlib.import_module("utils_rs")
+    except ImportError:
+        if mode == "new":
+            raise
+        return
+    finally:
+        sys.path.remove(at)
+    globals().update({name: getattr(native, name) for name in ["normalize_text", "chunk_text", "extract_title_from_markdown", "extract_sections"]})
+
+
+_rust_anything_utils_rs()
+del _rust_anything_utils_rs
+# <<< rust-anything: utils-rs
