@@ -1,0 +1,12 @@
+[package]
+name = "behavior-tensor-rs"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+name = "behavior_tensor"
+crate-type = ["cdylib"]
+
+[dependencies]
+jni = "0.21.1"

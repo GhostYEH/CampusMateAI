@@ -7,6 +7,11 @@ plugins {
     id("org.jetbrains.kotlin.kapt")
 }
 
+val behaviorRustEnabled = providers.gradleProperty("behaviorRust")
+    .map(String::toBooleanStrict)
+    .orElse(false)
+    .get()
+
 kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
@@ -43,6 +48,7 @@ android {
             "$configuredApiBaseUrl/"
         }
         buildConfigField("String", "API_BASE_URL", "\"$normalizedApiBaseUrl\"")
+        buildConfigField("boolean", "BEHAVIOR_RUST_PREPROCESSING", "false")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -53,6 +59,8 @@ android {
     buildTypes {
         debug {
             buildConfigField("boolean", "DEFAULT_USE_MOCK", "false")
+            buildConfigField("boolean", "BEHAVIOR_RUST_PREPROCESSING", behaviorRustEnabled.toString())
+            if (behaviorRustEnabled) applicationIdSuffix = ".rustprobe"
         }
         release {
             buildConfigField("boolean", "DEFAULT_USE_MOCK", "false")
@@ -72,6 +80,11 @@ android {
             buildConfigField("boolean", "DEFAULT_USE_MOCK", "false")
             matchingFallbacks += listOf("release")
         }
+    }
+    if (behaviorRustEnabled) {
+        sourceSets.getByName("debug").jniLibs.srcDir(
+            layout.buildDirectory.dir("generated/behavior-rust-jni"),
+        )
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

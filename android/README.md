@@ -309,6 +309,24 @@ Debug 构建可在专注页的开发者工具中采集 `idle` 与 `visible_study
 
 模型训练与评估说明见 [`../ml/behavior_recognition/README.md`](../ml/behavior_recognition/README.md)。
 
+### 用模拟器验证 Rust 张量转换
+
+单帧 ONNX 行为识别可以在实验 Debug 构建中用 Rust 把缩放后的 ARGB 像素批量写入现有 CHW 浮点缓冲区。Kotlin 管理 Bitmap 缩放、模型和生命周期。扩展加载失败时使用 Kotlin 转换。实验包使用 `com.example.campusai.rustprobe`，可与日常安装并存，普通构建继续使用 Kotlin。
+
+准备 JDK 21、Android NDK 和 `cargo-ndk`。以下命令在 `android/` 下执行，适用于 x86_64 模拟器。如果 NDK 安装在自定义目录，通过 `ANDROID_NDK_HOME` 指向其根目录。
+
+```powershell
+rustup target add x86_64-linux-android
+Push-Location native/behavior-tensor-rs
+try {
+    cargo ndk -t x86_64 --platform 28 -o ../../app/build/generated/behavior-rust-jni build --release --locked
+    if ($LASTEXITCODE -ne 0) { throw 'Rust Android 构建失败' }
+} finally { Pop-Location }
+.\gradlew.bat -PbehaviorRust=true :app:connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=com.example.campusai.data.behavior.BehaviorRustTensorTest"
+```
+
+ARM64 设备构建可使用 `aarch64-linux-android` Rust 目标和 `cargo ndk -t arm64-v8a`。设备端测试覆盖 Kotlin 参考实现、Rust 与 Kotlin 输出逐位比对，以及使用合成图片运行仓库中打包的 V3.2 和 V3.4 单帧模型。转换耗时以 `BehaviorRustBenchmark` 为日志标签，包含 JNI 和输入复制成本，用于模拟器对比。
+
 ## 运行要求
 
 - Android Studio Hedgehog (2023.1.1) 或更高版本

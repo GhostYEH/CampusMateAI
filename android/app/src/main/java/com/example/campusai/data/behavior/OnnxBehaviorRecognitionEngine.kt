@@ -10,9 +10,6 @@ import android.graphics.RectF
 import android.util.Log
 import com.example.campusai.BuildConfig
 import java.io.File
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
-import java.nio.FloatBuffer
 
 /** V3.4-first ONNX engine with an explicit V3.2 full-frame fallback. */
 class OnnxBehaviorRecognitionEngine(private val context: Context) : BehaviorRecognitionEngine {
@@ -20,7 +17,7 @@ class OnnxBehaviorRecognitionEngine(private val context: Context) : BehaviorReco
     private var v34Session: OrtSession? = null
     private var v32Session: OrtSession? = null
     private var inputTensor: OnnxTensor? = null
-    private var inputBuffer: FloatBuffer? = null
+    private var inputBuffer: BehaviorTensorInput? = null
     private val pixelBuffer = IntArray(PIXEL_COUNT)
     @Volatile private var ready = false
 
@@ -35,10 +32,9 @@ class OnnxBehaviorRecognitionEngine(private val context: Context) : BehaviorReco
             v34Session = openValidatedSession(env, V34_MODEL)
             v32Session = openValidatedSession(env, V32_MODEL)
             if (v34Session == null && v32Session == null) error("No behavior model could be loaded")
-            val buffer = ByteBuffer.allocateDirect(INPUT_FLOAT_COUNT * Float.SIZE_BYTES)
-                .order(ByteOrder.nativeOrder()).asFloatBuffer()
+            val buffer = BehaviorTensorInput(PIXEL_COUNT)
             inputBuffer = buffer
-            inputTensor = OnnxTensor.createTensor(env, buffer, INPUT_SHAPE)
+            inputTensor = OnnxTensor.createTensor(env, buffer.floats, INPUT_SHAPE)
             ready = true
             Log.i(TAG, "Behavior models initialized: v34=${v34Session != null}, v32=${v32Session != null}")
         } catch (error: Throwable) {
@@ -133,15 +129,7 @@ class OnnxBehaviorRecognitionEngine(private val context: Context) : BehaviorReco
         try {
             BehaviorInputDebugExporter.export(context, bitmap, scaled, timestampMs)
             scaled.getPixels(pixelBuffer, 0, INPUT_WIDTH, 0, 0, INPUT_WIDTH, INPUT_HEIGHT)
-            for (index in 0 until PIXEL_COUNT) {
-                val pixel = pixelBuffer[index]
-                val red = ((pixel ushr 16) and 0xFF) / 255.0f
-                val green = ((pixel ushr 8) and 0xFF) / 255.0f
-                val blue = (pixel and 0xFF) / 255.0f
-                buffer.put(index, (red - MEAN_R) / STD_R)
-                buffer.put(PIXEL_COUNT + index, (green - MEAN_G) / STD_G)
-                buffer.put((2 * PIXEL_COUNT) + index, (blue - MEAN_B) / STD_B)
-            }
+            buffer.write(pixelBuffer)
         } finally {
             if (scaled !== bitmap && !scaled.isRecycled) scaled.recycle()
         }
@@ -218,13 +206,6 @@ class OnnxBehaviorRecognitionEngine(private val context: Context) : BehaviorReco
         private const val INPUT_WIDTH = 224
         private const val INPUT_HEIGHT = 224
         private const val PIXEL_COUNT = INPUT_WIDTH * INPUT_HEIGHT
-        private const val INPUT_FLOAT_COUNT = 3 * PIXEL_COUNT
         private val INPUT_SHAPE = longArrayOf(1, 3, INPUT_HEIGHT.toLong(), INPUT_WIDTH.toLong())
-        private const val MEAN_R = 0.485f
-        private const val MEAN_G = 0.456f
-        private const val MEAN_B = 0.406f
-        private const val STD_R = 0.229f
-        private const val STD_G = 0.224f
-        private const val STD_B = 0.225f
     }
 }
