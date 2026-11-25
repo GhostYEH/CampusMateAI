@@ -510,7 +510,7 @@ async function cmdStart() {
     const backend = spawnService(
       [python, '-m', 'uvicorn', 'app.main:app', '--host', '127.0.0.1', '--port', String(BACKEND_PORT)],
       BACKEND_DIR,
-      { AUTO_SEED_DEMO_USERS, RUST_ANYTHING_MODE: textMode },
+      { AUTO_SEED_DEMO_USERS, RUST_ANYTHING_MODE: nativeMode },
     );
     children.push(backend);
     await waitFor(`http://127.0.0.1:${BACKEND_PORT}/api/v1/health`, 'FastAPI', 90000);

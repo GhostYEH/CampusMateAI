@@ -107,6 +107,11 @@ def test_bounded_gain_matches_the_python_path(samples):
     )
 
 
+def test_bounded_gain_uses_python_if_native_float_conversion_overflows():
+    samples = [0.0005, -0.0005]
+    assert bounded_analysis_gain(samples, max_gain=10**400) == ([0.02, -0.02], 40.0)
+
+
 @pytest.mark.parametrize(
     "samples",
     [

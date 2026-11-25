@@ -370,14 +370,12 @@ class RetrievalService:
         self._native_index = None
         self._bm25: BM25Okapi | None = None
         self._chunks: List[ChunkRow] = []
-        self._tokenized: List[List[str]] = []
         self._token_sets: List[
             set[str]
         ] = []  # 每个 chunk 的 token 集合(用于 token overlap 检查)
         self._global_token_set: frozenset[str] = frozenset()
         self._doc_by_id: dict[str, DocumentRow] = {}
         self._doc_order: List[DocumentRow] = []
-        self._chunk_doc: List[int] = []
         self._needs_rebuild = True
         if use_native is True and self._native is None:
             raise ImportError(
@@ -723,36 +721,35 @@ class RetrievalService:
         return indexed[:k]
 
     def _rebuild_locked(self) -> None:
-        chunks = self._repo.list_chunks()
-        docs = self._repo.list_documents()
-        self._doc_by_id = {d.document_id: d for d in docs}
-        self._doc_order = list(docs)
-        self._chunks = chunks
-        self._tokenized = [
-            self._tokenize_for_index(c, self._doc_by_id.get(c.document_id))
-            for c in chunks
+        chunks = list(self._repo.list_chunks())
+        docs = list(self._repo.list_documents())
+        doc_by_id = {doc.document_id: doc for doc in docs}
+        tokenized = [
+            self._tokenize_for_index(chunk, doc_by_id.get(chunk.document_id))
+            for chunk in chunks
         ]
-        self._token_sets = [set(ts) for ts in self._tokenized]
-        self._global_token_set = frozenset(
-            token for tokens in self._token_sets for token in tokens
-        )
+        token_sets = [set(tokens) for tokens in tokenized]
+        global_token_set = frozenset(token for tokens in token_sets for token in tokens)
+        native_index = None
+        bm25 = None
         if self._native is not None:
-            doc_index = {
-                doc.document_id: index for index, doc in enumerate(self._doc_order)
-            }
-            self._chunk_doc = [
+            doc_index = {doc.document_id: index for index, doc in enumerate(docs)}
+            chunk_doc = [
                 doc_index.get(chunk.document_id, _MISSING_DOC) for chunk in chunks
             ]
-            self._native_index = self._native.Bm25Index(
-                self._tokenized, self._chunk_doc
-            )
-            self._bm25 = None
-        else:
-            self._native_index = None
-            if chunks:
-                self._bm25 = BM25Okapi(self._tokenized)
-            else:
-                self._bm25 = None
+            native_index = self._native.Bm25Index(tokenized, chunk_doc)
+        elif chunks:
+            bm25 = BM25Okapi(tokenized)
+
+        # Publish only after tokenization and index construction both succeed.
+        # Readers capture the related fields under the same lock.
+        self._chunks = chunks
+        self._doc_order = docs
+        self._doc_by_id = doc_by_id
+        self._token_sets = token_sets
+        self._global_token_set = global_token_set
+        self._native_index = native_index
+        self._bm25 = bm25
         self._needs_rebuild = False
 
 

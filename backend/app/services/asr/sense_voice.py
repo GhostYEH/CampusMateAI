@@ -221,10 +221,9 @@ def bounded_analysis_gain(
                 samples, target_rms, max_gain, peak_limit
             )
         except (TypeError, OverflowError):
-            boosted = None
-        if boosted is None:
-            return samples, 1.0
-        return boosted[0], boosted[1]
+            pass
+        else:
+            return boosted if boosted is not None else (samples, 1.0)
     return _bounded_analysis_gain_python(
         samples, target_rms=target_rms, max_gain=max_gain, peak_limit=peak_limit
     )

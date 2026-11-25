@@ -22,15 +22,15 @@ python scripts/build_native.py --only asr # 只构建一个单元，跳过跨单
 
 扩展生成在 `app/utils/`，脚本在临时目录先加载新文件，再原子替换正在使用的扩展。`build_text_native.py` 仅为兼容旧入口保留，内部调用统一脚本。
 
-`start_backend.bat`、`scripts/magicclass-local.mjs` 和 Docker 镜像都会准备全部匹配平台的原生库；Docker 在固定 Rust 1.100.0 阶段编译三个 crate，运行镜像只复制 `.so`，构建时执行文本/检索/ASR/文档分块测试。
+`start_backend.bat` 和 `scripts/magicclass-local.mjs` 只构建并检查当前启用的扩展。设置某个单元为 `original` 后，即使该原生库缺失或损坏，也能用 Python 启动该单元。显式使用 `--only` 可以单独重建回退中的扩展。Docker 在固定 Rust 1.100.0 阶段编译三个 crate，运行镜像只复制 `.so`，构建时执行文本、检索、ASR 和文档分块测试。
 
 运行模式通过启动进程的环境变量控制：
 
 | 模式 | 行为 |
 | --- | --- |
-| Docker 和仓库本地启动器的默认模式 | 要求三个扩展可用，常规输入走 Rust。 |
+| Docker 和仓库本地启动器的默认模式 | 要求启用的扩展可用，常规输入走 Rust。 |
 | 直接启动 Python，环境变量未设 | 有扩展时优先 Rust；仅当扩展缺失时才自动使用 Python。 |
-| `RUST_ANYTHING_MODE=new` | 要求扩展可用，缺失即启动失败。 |
+| `RUST_ANYTHING_MODE=new` | 要求启用的扩展可用，缺失即启动失败。 |
 | `RUST_ANYTHING_MODE=old` | 所有单元使用 Python。 |
 | `RUST_ANYTHING_UNIT_UTILS=original` | 仅文本单元使用 Python。 |
 | `RUST_ANYTHING_UNIT_RETRIEVAL=original` | 仅 BM25 使用 `rank_bm25`。 |

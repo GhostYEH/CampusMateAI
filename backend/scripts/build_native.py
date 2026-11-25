@@ -22,6 +22,7 @@ CRATES = {
     "text": {
         "crate": BACKEND / "rust" / "utils-rs",
         "lib": "_text_native",
+        "unit_env": "RUST_ANYTHING_UNIT_UTILS",
         "smoke": (
             "from app.utils import text_utils; "
             "assert text_utils._native is not None; "
@@ -32,9 +33,10 @@ CRATES = {
     "retrieval": {
         "crate": BACKEND / "rust" / "retrieval-rs",
         "lib": "_retrieval_native",
+        "unit_env": "RUST_ANYTHING_UNIT_RETRIEVAL",
         "smoke": (
-            "from app.utils import _retrieval_native as native; "
-            "index = native.Bm25Index([['a'], ['b'], ['c']], [0, 1, 2]); "
+            "from app.services import retrieval_service; "
+            "index = retrieval_service._native.Bm25Index([['a'], ['b'], ['c']], [0, 1, 2]); "
             "assert index.chunk_count == 3; "
             "assert index.search_batch([['a']], [['a']], [0], [0.0], 0.0, 1, "
             "[False, False, False], [False, False, False], [0.0, 0.0, 0.0])[0]"
@@ -43,10 +45,12 @@ CRATES = {
     "asr": {
         "crate": BACKEND / "rust" / "asr-rs",
         "lib": "_asr_native",
+        "unit_env": "RUST_ANYTHING_UNIT_ASR",
         "smoke": (
-            "from app.utils import _asr_native as native; "
-            "assert native.pcm16le_to_f64(b'\\x00\\x00\\x00\\x40') == [0.0, 0.5]; "
-            "assert native.rms([1.0, -1.0]) == 1.0"
+            "from app.services.asr import sense_voice; "
+            "assert sense_voice._native is not None; "
+            "assert sense_voice._native.pcm16le_to_f64(b'\\x00\\x00\\x00\\x40') == [0.0, 0.5]; "
+            "assert sense_voice.compute_rms([1.0, -1.0]) == 1.0"
         ),
     },
 }
@@ -133,26 +137,29 @@ def _build_one(name: str, *, ensure: bool) -> None:
 
 
 def build(*, ensure: bool, only: list[str] | None = None) -> None:
-    selected = only or list(CRATES)
+    if only is None:
+        if os.environ.get("RUST_ANYTHING_MODE") == "old":
+            return
+        selected = [
+            name
+            for name, spec in CRATES.items()
+            if os.environ.get(spec["unit_env"]) != "original"
+        ]
+    else:
+        selected = only
     for name in selected:
         if name not in CRATES:
             raise SystemExit(f"unknown native unit: {name}")
         _build_one(name, ensure=ensure)
-    if only is not None:
+    if only is not None or not selected:
         return
     subprocess.run(
-        [sys.executable, "-c", "; ".join(spec["smoke"] for spec in CRATES.values())],
+        [sys.executable, "-c", "; ".join(CRATES[name]["smoke"] for name in selected)],
         cwd=BACKEND,
-        env=os.environ
-        | {
-            "RUST_ANYTHING_MODE": "new",
-            "RUST_ANYTHING_UNIT_UTILS": "",
-            "RUST_ANYTHING_UNIT_RETRIEVAL": "",
-            "RUST_ANYTHING_UNIT_ASR": "",
-        },
+        env=os.environ | {"RUST_ANYTHING_MODE": "new"},
         check=True,
     )
-    print("Rust native extensions ready: " + ", ".join(CRATES))
+    print("Rust native extensions ready: " + ", ".join(selected))
 
 
 if __name__ == "__main__":
