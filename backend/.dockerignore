@@ -3,6 +3,10 @@
 .venv_check/
 __pycache__/
 *.py[cod]
+**/*.pyd
+**/*.so
+rust/utils-rs/target/
+rust/utils-rs/.rust-anything/
 *.egg-info/
 .eggs/
 .pytest_cache/

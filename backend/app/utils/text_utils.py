@@ -1,10 +1,35 @@
 """文本工具 — 中文分词、清洗、分块。"""
 from __future__ import annotations
 
+from importlib import import_module
+import logging
+import os
 import re
 from typing import List
 
 import jieba
+
+
+def _load_text_native():
+    mode = os.environ.get("RUST_ANYTHING_MODE")
+    if mode == "old" or os.environ.get("RUST_ANYTHING_UNIT_UTILS") == "original":
+        return None
+    try:
+        return import_module("._text_native", __package__)
+    except ModuleNotFoundError as exc:
+        if exc.name != f"{__package__}._text_native":
+            raise
+        if mode == "new":
+            raise ImportError(
+                "Rust text utilities are required. Run python scripts/build_text_native.py."
+            ) from exc
+        logging.getLogger(__name__).info(
+            "Rust text utilities are unavailable. Using Python text utilities."
+        )
+        return None
+
+
+_native = _load_text_native()
 
 # 启用 jieba 精确模式(首次调用会触发初始化，约 100ms)
 _jieba_initialized = False
@@ -43,6 +68,12 @@ def normalize_text(text: str) -> str:
     以便 markdown 标题/分块逻辑能正确识别行边界。
     连续空格(非换行)合并为单个空格。
     """
+    if _native is not None and type(text) is str:
+        try:
+            return _native.normalize_text(text)
+        except UnicodeEncodeError:
+            # Python str can store lone surrogates, which Rust str cannot represent.
+            pass
     if not text:
         return ""
     # 去 BOM
@@ -68,6 +99,16 @@ def chunk_text(
         chunk_size: 每块字符数(中文按字符计)
         overlap: 相邻块重叠字符数
     """
+    if (
+        _native is not None
+        and type(text) is str
+        and type(chunk_size) is int
+        and type(overlap) is int
+    ):
+        try:
+            return _native.chunk_text(text, chunk_size, overlap)
+        except (UnicodeEncodeError, OverflowError):
+            pass
     if chunk_size <= 0:
         raise ValueError("chunk_size must be positive")
     if overlap < 0 or overlap >= chunk_size:
@@ -91,6 +132,11 @@ def chunk_text(
 
 def extract_title_from_markdown(text: str) -> str | None:
     """从 Markdown 提取首个一级标题作为标题。"""
+    if _native is not None and type(text) is str:
+        try:
+            return _native.extract_title_from_markdown(text)
+        except UnicodeEncodeError:
+            pass
     for line in text.splitlines():
         s = line.strip()
         if s.startswith("# "):
@@ -103,6 +149,11 @@ def extract_sections(text: str) -> List[tuple[str, str]]:
 
     若无标题，整体作为一个 section。
     """
+    if _native is not None and type(text) is str:
+        try:
+            return _native.extract_sections(text)
+        except UnicodeEncodeError:
+            pass
     sections: List[tuple[str, str]] = []
     current_title = "正文"
     buffer: List[str] = []
@@ -135,25 +186,3 @@ __all__ = [
     "extract_title_from_markdown",
     "extract_sections",
 ]
-# >>> rust-anything: utils-rs is on. `rust-anything disable ../../rust/utils-rs` removes this block.
-def _rust_anything_utils_rs():
-    import importlib, os, sys
-    mode = os.environ.get("RUST_ANYTHING_MODE")
-    if mode == "old" or os.environ.get("RUST_ANYTHING_UNIT_UTILS") == "original":
-        return
-    at = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../rust/utils-rs/python"))
-    sys.path.insert(0, at)
-    try:
-        native = importlib.import_module("utils_rs")
-    except ImportError:
-        if mode == "new":
-            raise
-        return
-    finally:
-        sys.path.remove(at)
-    globals().update({name: getattr(native, name) for name in ["normalize_text", "chunk_text", "extract_title_from_markdown", "extract_sections"]})
-
-
-_rust_anything_utils_rs()
-del _rust_anything_utils_rs
-# <<< rust-anything: utils-rs

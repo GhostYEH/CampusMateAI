@@ -136,10 +136,13 @@ cd backend
 cd backend
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
+python scripts/build_text_native.py
 Copy-Item .env.example .env
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
+
+本地启动脚本会准备 Rust 文本扩展。Docker 构建时编译扩展并运行文本兼容性测试。工具链要求、验证和回退方式见 [Rust 文本工具](rust/README.md)。
 
 默认 `LLM_PROVIDER=none`；配置示例和其他变量见 [`.env.example`](.env.example)。不要把包含密钥的 `.env` 提交到仓库。接口文档位于 `http://localhost:8000/docs`，健康检查位于 `http://localhost:8000/api/v1/health`。
 

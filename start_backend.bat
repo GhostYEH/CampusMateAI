@@ -54,7 +54,15 @@ if errorlevel 1 (
     )
 )
 
-:: 4. check port 8000 occupancy, auto-kill stale uvicorn/python holding it
+:: 4. prepare the native text extension before replacing the running backend
+if not "!RUST_ANYTHING_MODE!"=="old" if not "!RUST_ANYTHING_UNIT_UTILS!"=="original" (
+    echo        Preparing Rust text utilities ...
+    python scripts/build_text_native.py --ensure
+    if errorlevel 1 exit /b 1
+    set "RUST_ANYTHING_MODE=new"
+)
+
+:: check port 8000 occupancy, auto-kill stale uvicorn/python holding it
 echo [4/4] Checking port 8000 ...
 set "PORT=8000"
 for /f "tokens=5" %%P in ('netstat -ano ^| findstr ":!PORT! " ^| findstr "LISTENING"') do (

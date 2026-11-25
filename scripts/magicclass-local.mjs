@@ -19,7 +19,7 @@
  *
  * 本脚本不写入任何密钥到版本库：密钥只落在被 .gitignore 忽略的 .env 里。
  */
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import net from 'node:net';
@@ -481,6 +481,19 @@ async function cmdStart() {
     return 2;
   }
 
+  const textMode = process.env.RUST_ANYTHING_MODE === 'old' ||
+    process.env.RUST_ANYTHING_UNIT_UTILS === 'original' ? 'old' : 'new';
+  if (textMode === 'new') {
+    const setup = spawnSync(python, ['scripts/build_text_native.py', '--ensure'], {
+      cwd: BACKEND_DIR,
+      stdio: 'inherit',
+    });
+    if (setup.error || setup.status !== 0) {
+      bad(`Rust 文本扩展准备失败${setup.error ? `：${setup.error.message}` : ''}`);
+      return 2;
+    }
+  }
+
   log('按顺序启动：magicclass-service → FastAPI → magicclass-app → Vite\n');
   const service = spawnService(
     [process.execPath, '--experimental-strip-types', 'src/main.ts'],
@@ -498,7 +511,7 @@ async function cmdStart() {
     const backend = spawnService(
       [python, '-m', 'uvicorn', 'app.main:app', '--host', '127.0.0.1', '--port', String(BACKEND_PORT)],
       BACKEND_DIR,
-      { AUTO_SEED_DEMO_USERS },
+      { AUTO_SEED_DEMO_USERS, RUST_ANYTHING_MODE: textMode },
     );
     children.push(backend);
     await waitFor(`http://127.0.0.1:${BACKEND_PORT}/api/v1/health`, 'FastAPI', 90000);
