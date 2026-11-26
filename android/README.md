@@ -309,11 +309,15 @@ Debug 构建可在专注页的开发者工具中采集 `idle` 与 `visible_study
 
 模型训练与评估说明见 [`../ml/behavior_recognition/README.md`](../ml/behavior_recognition/README.md)。
 
-### 用模拟器验证 Rust 图像预处理
+### 用模拟器验证 Android Rust 内核
 
 单帧 V3.2／V3.4 和 8 帧 TSM 行为识别通过 JNI 把缩放后的 ARGB 像素批量写入 ONNX 的浮点缓冲区。单帧做 ImageNet 归一化，TSM 按帧写入原始 0–255 RGB，归一化由模型执行。LiteRT 表情识别通过同一原生库做灰度转换和 NHWC 张量填充，按模型配置使用 RGB、单通道灰度或灰度复制。Bitmap 缩放、模型和生命周期由现有 Android 代码管理。
 
 共用相机管线也通过同一原生库，把直接缓冲区中的 `YUV_420_888` 整帧转为 ARGB。JNI 按每个平面的实际起始位置、读取范围、行步长和像素步长读取，写入既有的线程内像素缓冲。非直接缓冲区使用 Kotlin 转换。Bitmap 创建、旋转与镜像仍由 Android 处理。
+
+八帧 TSM 复用相邻窗口中同一 Bitmap 的缩放后像素。Bitmap 内容变更时重新读取，模型重置或关闭时释放缓存。Rust 按窗口顺序把各帧写入现有 ONNX 输入，保留重复帧和原始 RGB 数值。
+
+原生课堂三维模型按帧批量进行透视投影、面片剔除、光照与深度排序。Kotlin 处理课件、对象动画和交互，Compose 绘制处理后的面片。
 
 Gradle 检测到 PATH 上的 `cargo-ndk` 和 SDK 内的 NDK 时，会在常规构建中先生成并打包 ARM64 和 x86_64 原生库。可用 `ANDROID_NDK_HOME` 指定 NDK。工具链缺失时，或显式使用 `-PbehaviorRust=false` 时，构建使用 Kotlin。运行时遇到原生库缺失或无法加载，也会回到 Kotlin 转换。
 
@@ -324,11 +328,14 @@ rustup target add aarch64-linux-android x86_64-linux-android
 .\gradlew.bat :app:assembleDebug
 .\gradlew.bat -PbehaviorRust=true -PbehaviorRustProbe=true :app:connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=com.example.campusai.data.behavior.BehaviorRustTensorTest"
 .\gradlew.bat -PbehaviorRust=true -PbehaviorRustProbe=true :app:connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=com.example.campusai.data.expression.CameraYuvRustTest"
+.\gradlew.bat -PbehaviorRust=true -PbehaviorRustProbe=true :app:connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=com.example.campusai.data.behavior.ClassroomRustBatchTest"
 ```
 
 `-PbehaviorRust=true` 在缺少工具链时报错。`-PbehaviorRustProbe=true` 只把 Debug 包改为 `com.example.campusai.rustprobe`，方便与日常安装并存。设备端测试覆盖单帧、8 帧和表情张量的逐位对照及打包模型的合成图像推理。日志标签 `BehaviorRustBenchmark` 的耗时包含 JNI 和输入复制，用于模拟器对比。
 
 `CameraYuvBenchmark` 用合成的 640×480 帧比较 Kotlin 和 Rust 转换延迟，包含 JNI 和输出数组访问开销。它测量像素转换，Bitmap 创建、摄像头采集及模型推理在测量范围之外。
+
+`ClassroomRustBenchmark` 测量 16 个球体的每帧准备时间和 7 帧重叠的八帧 TSM 输入准备时间，包含 JNI 边界。Canvas 绘制和 ONNX 推理时间在测量范围之外。
 
 ## 运行要求
 

@@ -23,20 +23,29 @@ internal class BehaviorTensorInput(
         require(pixels.size == batchPixelCount)
         if (useRust && BehaviorRustTensor.tryWrite(pixels, bytes, frameCount, normalize)) return true
 
-        for (frame in 0 until frameCount) {
-            val inputOffset = frame * pixelCount
-            val outputOffset = 3 * inputOffset
-            for (index in 0 until pixelCount) {
-                val pixel = pixels[inputOffset + index]
-                val red = (pixel ushr 16) and 0xFF
-                val green = (pixel ushr 8) and 0xFF
-                val blue = pixel and 0xFF
-                floats.put(outputOffset + index, if (normalize) (red / 255.0f - 0.485f) / 0.229f else red.toFloat())
-                floats.put(outputOffset + pixelCount + index, if (normalize) (green / 255.0f - 0.456f) / 0.224f else green.toFloat())
-                floats.put(outputOffset + 2 * pixelCount + index, if (normalize) (blue / 255.0f - 0.406f) / 0.225f else blue.toFloat())
-            }
-        }
+        for (frame in 0 until frameCount) writeFrame(pixels, frame * pixelCount, frame)
         return false
+    }
+
+    /** Packs cached frame rows in playback order, including repeated frames. */
+    fun writeRawFrames(frames: Array<IntArray>): Boolean {
+        require(!normalize && frames.size == frameCount && frames.all { it.size == pixelCount })
+        if (useRust && BehaviorRustTensor.tryWriteRawFrames(frames, bytes)) return true
+        for (frame in frames.indices) writeFrame(frames[frame], 0, frame)
+        return false
+    }
+
+    private fun writeFrame(pixels: IntArray, inputOffset: Int, frame: Int) {
+        val outputOffset = 3 * frame * pixelCount
+        for (index in 0 until pixelCount) {
+            val pixel = pixels[inputOffset + index]
+            val red = (pixel ushr 16) and 0xFF
+            val green = (pixel ushr 8) and 0xFF
+            val blue = pixel and 0xFF
+            floats.put(outputOffset + index, if (normalize) (red / 255.0f - 0.485f) / 0.229f else red.toFloat())
+            floats.put(outputOffset + pixelCount + index, if (normalize) (green / 255.0f - 0.456f) / 0.224f else green.toFloat())
+            floats.put(outputOffset + 2 * pixelCount + index, if (normalize) (blue / 255.0f - 0.406f) / 0.225f else blue.toFloat())
+        }
     }
 }
 
@@ -54,6 +63,14 @@ internal object BehaviorRustTensor {
     fun tryWrite(pixels: IntArray, output: ByteBuffer, frameCount: Int, normalize: Boolean): Boolean {
         return withNative { writeArgbFramesToChw(pixels, output, frameCount, normalize) }
     }
+
+    fun tryWriteRawFrames(frames: Array<IntArray>, output: ByteBuffer): Boolean =
+        withNative { writeArgbFrameArraysToChw(frames, output) }
+
+    fun tryProjectSpatialFaces(
+        vertices: ByteBuffer, faces: ByteBuffer, output: ByteBuffer,
+        centerX: Float, centerY: Float, scale: Float,
+    ): Boolean = withNative { projectSpatialFaces(vertices, faces, output, centerX, centerY, scale) }
 
     fun tryWriteExpression(
         pixels: IntArray,
@@ -103,6 +120,13 @@ internal object BehaviorRustTensor {
         output: ByteBuffer,
         frameCount: Int,
         normalize: Boolean,
+    ): Boolean
+
+    private external fun writeArgbFrameArraysToChw(frames: Array<IntArray>, output: ByteBuffer): Boolean
+
+    private external fun projectSpatialFaces(
+        vertices: ByteBuffer, faces: ByteBuffer, output: ByteBuffer,
+        centerX: Float, centerY: Float, scale: Float,
     ): Boolean
 
     private external fun writeArgbToNhwc(

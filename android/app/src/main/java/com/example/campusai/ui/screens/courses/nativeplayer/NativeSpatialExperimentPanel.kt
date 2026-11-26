@@ -50,10 +50,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.campusai.data.classroom.nativeplayer.ClassroomSpatialExperiment
-import com.example.campusai.data.classroom.nativeplayer.ClassroomSpatialGeometry
+import com.example.campusai.data.classroom.nativeplayer.ClassroomSpatialFrame
 import com.example.campusai.data.classroom.nativeplayer.SpatialObject
 import com.example.campusai.data.classroom.nativeplayer.SpatialRotation
-import com.example.campusai.data.classroom.nativeplayer.SpatialShape
 import com.example.campusai.data.classroom.nativeplayer.SpatialVector
 import com.example.campusai.ui.theme.Accent
 import com.example.campusai.ui.theme.Background
@@ -63,7 +62,6 @@ import com.example.campusai.ui.theme.Primary
 import com.example.campusai.ui.theme.Surface
 import com.example.campusai.ui.theme.TextPrimary
 import kotlinx.coroutines.isActive
-import kotlin.math.abs
 
 private const val DefaultYaw = 35f
 private const val DefaultPitch = 19f
@@ -102,7 +100,7 @@ internal fun NativeSpatialExperimentPanel(
     highlighted: String?,
     modifier: Modifier = Modifier,
 ) {
-    val bounds = remember(experiment) { ClassroomSpatialGeometry.bounds(experiment) }
+    val frameGeometry = remember(experiment) { ClassroomSpatialFrame(experiment) }
     val highlightId = experiment.highlightedObject(highlighted)
     LaunchedEffect(spatialControls, playAnimation) {
         spatialControls.playing = playAnimation
@@ -156,15 +154,11 @@ internal fun NativeSpatialExperimentPanel(
                 val view = SpatialRotation(
                     SpatialVector(spatialControls.pitch * radians, spatialControls.yaw * radians, 0f),
                 )
-                val light = SpatialVector(-.32f, .56f, .76f)
                 val scale = size.minDimension * .43f * spatialControls.zoom
-                val worldOrigin = bounds.first
-                val worldScale = 1f / bounds.second
                 fun project(point: SpatialVector): Offset {
                     val perspective = 3.6f / (3.6f - point.z)
                     return center + Offset(point.x * scale * perspective, -point.y * scale * perspective)
                 }
-                fun viewportPoint(point: SpatialVector) = view.apply((point - worldOrigin) * worldScale)
                 val guideColor = grid.copy(alpha = .52f)
                 fun gridPoint(x: Float, z: Float) = project(view.apply(SpatialVector(x, -.65f, z)))
                 for (step in -4..4) {
@@ -173,56 +167,30 @@ internal fun NativeSpatialExperimentPanel(
                     drawLine(guideColor, gridPoint(axis, -.80f), gridPoint(axis, .80f), .65.dp.toPx())
                 }
 
-                val time = spatialControls.elapsed
-                val faces = mutableListOf<ProjectedSpatialFace>()
-                var selectedAt: Offset? = null
-                fun collectFaces(obj: SpatialObject, toWorld: (SpatialVector) -> SpatialVector) {
-                    val localPose = ClassroomSpatialGeometry.worldTransform(obj, time)
-                    fun world(point: SpatialVector) = toWorld(localPose(point))
-                    val mesh = ClassroomSpatialGeometry.meshes.getValue(obj.shape)
-                    val vertices = mesh.vertices.map { viewportPoint(world(it)) }
-                    val projected = vertices.map(::project)
-                    val selected = obj.id == highlightId
-                    if (selected) {
-                        selectedAt = project(viewportPoint(world(SpatialVector.Zero)))
-                    }
-                    val tint = Color(0xFF000000.toInt() or obj.material.rgb)
-                    for (face in mesh.faces) {
-                        val first = vertices[face[0]]
-                        val second = vertices[face[1]]
-                        val third = vertices[face[2]]
-                        var normal = (second - first).cross(third - first)
-                        if (normal.length() < 1e-7f && face.size == 4) {
-                            normal = (third - first).cross(vertices[face[3]] - first)
-                        }
-                        if (normal.length() < 1e-7f) continue
-                        if (normal.z < 0f && !obj.material.wireframe && obj.material.opacity == 1f && obj.shape != SpatialShape.PLANE) continue
-                        val lit = .47f + .53f * abs(normal.dot(light) / normal.length()).coerceAtMost(1f)
-                        val color = if (obj.material.unlit || obj.material.wireframe) tint else lerp(Color.Black, tint, lit)
-                        val depth = face.sumOf { vertices[it].z.toDouble() }.toFloat() / face.size
-                        faces.add(ProjectedSpatialFace(face, projected, depth, color.copy(alpha = obj.material.opacity), obj.material.wireframe, selected))
-                    }
-                    obj.children.forEach { collectFaces(it, ::world) }
-                }
-                experiment.objects.forEach { collectFaces(it) { point -> point } }
-                faces.sortBy { it.depth }
+                frameGeometry.update(view, spatialControls.elapsed, center.x, center.y, scale, highlightId)
                 val path = Path()
-                for (face in faces) {
-                    val first = face.points[face.indices[0]]
+                for (index in 0 until frameGeometry.visibleCount) {
+                    val face = frameGeometry.face(index)
+                    val material = face.owner.material
+                    val highlighted = face.owner.id == highlightId
+                    val tint = Color(0xFF000000.toInt() or material.rgb)
+                    val color = (if (material.unlit || material.wireframe) tint
+                        else lerp(Color.Black, tint, frameGeometry.lighting(index))).copy(alpha = material.opacity)
+                    val first = face.indices[0]
                     path.reset()
-                    path.moveTo(first.x, first.y)
-                    for (index in 1 until face.indices.size) {
-                        val vertex = face.points[face.indices[index]]
-                        path.lineTo(vertex.x, vertex.y)
+                    path.moveTo(frameGeometry.x(first), frameGeometry.y(first))
+                    for (corner in 1 until face.indices.size) {
+                        val vertex = face.indices[corner]
+                        path.lineTo(frameGeometry.x(vertex), frameGeometry.y(vertex))
                     }
                     path.close()
-                    if (!face.wireframe) drawPath(path, face.color)
-                    if (face.wireframe || face.highlighted) {
-                        drawPath(path, if (face.highlighted) highlightColor else face.color, style = Stroke(1.dp.toPx()))
+                    if (!material.wireframe) drawPath(path, color)
+                    if (material.wireframe || highlighted) {
+                        drawPath(path, if (highlighted) highlightColor else color, style = Stroke(1.dp.toPx()))
                     }
                 }
-                selectedAt?.let { point ->
-                    drawCircle(highlightColor.copy(alpha = .65f), 9.dp.toPx(), point, style = Stroke(1.1.dp.toPx()))
+                frameGeometry.selectedPoint?.let { point ->
+                    drawCircle(highlightColor.copy(alpha = .65f), 9.dp.toPx(), project(point), style = Stroke(1.1.dp.toPx()))
                 }
             }
         }
@@ -262,15 +230,6 @@ private fun SpatialAnimationButton(controls: NativeSpatialControls) {
         Text(if (controls.playing) "暂停动画" else "播放动画")
     }
 }
-
-private data class ProjectedSpatialFace(
-    val indices: IntArray,
-    val points: List<Offset>,
-    val depth: Float,
-    val color: Color,
-    val wireframe: Boolean,
-    val highlighted: Boolean,
-)
 
 private fun List<SpatialObject>.labelFor(target: String?): String? {
     if (target == null) return null

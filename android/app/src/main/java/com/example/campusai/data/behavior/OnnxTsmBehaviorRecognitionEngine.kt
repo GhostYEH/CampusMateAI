@@ -16,7 +16,7 @@ class OnnxTsmBehaviorRecognitionEngine(private val context: Context) : BehaviorR
     private var session: OrtSession? = null
     private var inputTensor: OnnxTensor? = null
     private var inputBuffer: BehaviorTensorInput? = null
-    private val pixelBuffer = IntArray(BehaviorTsmContract.INPUT_FRAME_COUNT * PIXEL_COUNT)
+    private val pixels = BehaviorTsmPixels(INPUT_WIDTH, INPUT_HEIGHT)
     @Volatile private var ready = false
 
     override val isAvailable: Boolean get() = ready
@@ -95,18 +95,7 @@ class OnnxTsmBehaviorRecognitionEngine(private val context: Context) : BehaviorR
 
     private fun preprocess(frames: List<Bitmap>) {
         val buffer = inputBuffer ?: error("TSM input buffer is unavailable")
-        frames.forEachIndexed { frameIndex, bitmap ->
-            val scaled = Bitmap.createScaledBitmap(bitmap, INPUT_WIDTH, INPUT_HEIGHT, true)
-            try {
-                scaled.getPixels(
-                    pixelBuffer, frameIndex * PIXEL_COUNT, INPUT_WIDTH,
-                    0, 0, INPUT_WIDTH, INPUT_HEIGHT,
-                )
-            } finally {
-                if (scaled !== bitmap && !scaled.isRecycled) scaled.recycle()
-            }
-        }
-        buffer.write(pixelBuffer)
+        buffer.writeRawFrames(pixels.prepare(frames))
     }
 
     private fun validateContract(loadedSession: OrtSession) {
@@ -138,12 +127,16 @@ class OnnxTsmBehaviorRecognitionEngine(private val context: Context) : BehaviorR
     }
 
     @Synchronized
+    override fun reset() = pixels.clear()
+
+    @Synchronized
     override fun close() {
         ready = false
         closeSession()
     }
 
     private fun closeSession() {
+        pixels.clear()
         try { inputTensor?.close() } catch (error: Throwable) { Log.w(TAG, "Failed closing TSM input", error) }
         try { session?.close() } catch (error: Throwable) { Log.w(TAG, "Failed closing TSM session", error) }
         inputTensor = null

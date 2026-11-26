@@ -1,8 +1,9 @@
 use jni::JNIEnv;
-use jni::objects::{JByteBuffer, JDoubleArray, JIntArray, JObject};
+use jni::objects::{JByteBuffer, JDoubleArray, JIntArray, JObject, JObjectArray};
 use jni::sys::{JNI_FALSE, JNI_TRUE, jboolean};
 
 mod camera_yuv;
+mod spatial;
 
 const fn normalized_channel(mean: f32, std: f32) -> [f32; 256] {
     let mut channel = [0.0; 256];
@@ -48,6 +49,64 @@ fn write_tensor(pixels: &[i32], output: &mut [f32], frame_size: usize, normalize
             blue[i] = blue_values[(pixel & 255) as usize];
         }
     }
+}
+
+pub(crate) fn write_raw_frames(
+    output: &mut [f32],
+    frame_count: usize,
+    mut read_frame: impl FnMut(usize, &mut [i32]) -> bool,
+) -> bool {
+    let Some(channels) = frame_count.checked_mul(3).filter(|&n| n > 0) else {
+        return false;
+    };
+    if output.is_empty() || !output.len().is_multiple_of(channels) {
+        return false;
+    }
+    let pixels = output.len() / channels;
+    let mut scratch = vec![0; pixels];
+    for (index, frame) in output.chunks_exact_mut(3 * pixels).enumerate() {
+        if !read_frame(index, &mut scratch) {
+            return false;
+        }
+        write_tensor(&scratch, frame, pixels, false);
+    }
+    true
+}
+
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_example_campusai_data_behavior_BehaviorRustTensor_writeArgbFrameArraysToChw(
+    mut env: JNIEnv<'_>,
+    _receiver: JObject<'_>,
+    frames: JObjectArray<'_>,
+    output: JByteBuffer<'_>,
+) -> jboolean {
+    let (Ok(frame_count), Ok(address), Ok(capacity)) = (
+        env.get_array_length(&frames),
+        env.get_direct_buffer_address(&output),
+        env.get_direct_buffer_capacity(&output),
+    ) else {
+        return JNI_FALSE;
+    };
+    if capacity > isize::MAX as usize
+        || !capacity.is_multiple_of(size_of::<f32>())
+        || !address.cast::<f32>().is_aligned()
+    {
+        return JNI_FALSE;
+    }
+    // SAFETY: the synchronized model engine exclusively owns this aligned direct buffer.
+    let tensor = unsafe {
+        std::slice::from_raw_parts_mut(address.cast::<f32>(), capacity / size_of::<f32>())
+    };
+    let result = write_raw_frames(tensor, frame_count as usize, |index, scratch| {
+        let Ok(frame) = env.get_object_array_element(&frames, index as i32) else {
+            return false;
+        };
+        let frame = JIntArray::from(frame);
+        env.get_array_length(&frame)
+            .is_ok_and(|n| n as usize == scratch.len())
+            && env.get_int_array_region(&frame, 0, scratch).is_ok()
+    });
+    if result { JNI_TRUE } else { JNI_FALSE }
 }
 
 fn write_expression(
