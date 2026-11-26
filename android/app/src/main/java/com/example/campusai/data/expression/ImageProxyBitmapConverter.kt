@@ -8,6 +8,8 @@ import android.graphics.Rect
 import android.graphics.YuvImage
 import android.os.SystemClock
 import androidx.camera.core.ImageProxy
+import com.example.campusai.BuildConfig
+import com.example.campusai.data.behavior.BehaviorRustTensor
 import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 
@@ -91,20 +93,21 @@ object ImageProxyBitmapConverter {
         return yuv420ToArgb(
             width = image.width,
             height = image.height,
-            yBuffer = yPlane.buffer.duplicate(),
+            yBuffer = yPlane.buffer,
             yRowStride = yPlane.rowStride,
             yPixelStride = yPlane.pixelStride,
-            uBuffer = uPlane.buffer.duplicate(),
+            uBuffer = uPlane.buffer,
             uRowStride = uPlane.rowStride,
             uPixelStride = uPlane.pixelStride,
-            vBuffer = vPlane.buffer.duplicate(),
+            vBuffer = vPlane.buffer,
             vRowStride = vPlane.rowStride,
             vPixelStride = vPlane.pixelStride,
             pixels = pixels,
+            useRust = BuildConfig.BEHAVIOR_RUST_PREPROCESSING,
         )
     }
 
-    private fun yuv420ToArgb(
+    internal fun yuv420ToArgb(
         width: Int,
         height: Int,
         yBuffer: ByteBuffer,
@@ -117,7 +120,13 @@ object ImageProxyBitmapConverter {
         vRowStride: Int,
         vPixelStride: Int,
         pixels: IntArray = IntArray(width * height),
+        useRust: Boolean = false,
     ): IntArray {
+        if (useRust && BehaviorRustTensor.tryConvertYuv420(
+                width, height, yBuffer, yRowStride, yPixelStride, uBuffer, uRowStride,
+                uPixelStride, vBuffer, vRowStride, vPixelStride, pixels,
+            )
+        ) return pixels
         val yStart = yBuffer.position()
         val uStart = uBuffer.position()
         val vStart = vBuffer.position()

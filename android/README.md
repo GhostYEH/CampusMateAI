@@ -309,9 +309,11 @@ Debug 构建可在专注页的开发者工具中采集 `idle` 与 `visible_study
 
 模型训练与评估说明见 [`../ml/behavior_recognition/README.md`](../ml/behavior_recognition/README.md)。
 
-### 用模拟器验证 Rust 张量转换
+### 用模拟器验证 Rust 图像预处理
 
 单帧 V3.2／V3.4 和 8 帧 TSM 行为识别通过 JNI 把缩放后的 ARGB 像素批量写入 ONNX 的浮点缓冲区。单帧做 ImageNet 归一化，TSM 按帧写入原始 0–255 RGB，归一化由模型执行。LiteRT 表情识别通过同一原生库做灰度转换和 NHWC 张量填充，按模型配置使用 RGB、单通道灰度或灰度复制。Bitmap 缩放、模型和生命周期由现有 Android 代码管理。
+
+共用相机管线也通过同一原生库，把直接缓冲区中的 `YUV_420_888` 整帧转为 ARGB。JNI 按每个平面的实际起始位置、读取范围、行步长和像素步长读取，写入既有的线程内像素缓冲。非直接缓冲区使用 Kotlin 转换。Bitmap 创建、旋转与镜像仍由 Android 处理。
 
 Gradle 检测到 PATH 上的 `cargo-ndk` 和 SDK 内的 NDK 时，会在常规构建中先生成并打包 ARM64 和 x86_64 原生库。可用 `ANDROID_NDK_HOME` 指定 NDK。工具链缺失时，或显式使用 `-PbehaviorRust=false` 时，构建使用 Kotlin。运行时遇到原生库缺失或无法加载，也会回到 Kotlin 转换。
 
@@ -321,9 +323,12 @@ Gradle 检测到 PATH 上的 `cargo-ndk` 和 SDK 内的 NDK 时，会在常规�
 rustup target add aarch64-linux-android x86_64-linux-android
 .\gradlew.bat :app:assembleDebug
 .\gradlew.bat -PbehaviorRust=true -PbehaviorRustProbe=true :app:connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=com.example.campusai.data.behavior.BehaviorRustTensorTest"
+.\gradlew.bat -PbehaviorRust=true -PbehaviorRustProbe=true :app:connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=com.example.campusai.data.expression.CameraYuvRustTest"
 ```
 
 `-PbehaviorRust=true` 在缺少工具链时报错。`-PbehaviorRustProbe=true` 只把 Debug 包改为 `com.example.campusai.rustprobe`，方便与日常安装并存。设备端测试覆盖单帧、8 帧和表情张量的逐位对照及打包模型的合成图像推理。日志标签 `BehaviorRustBenchmark` 的耗时包含 JNI 和输入复制，用于模拟器对比。
+
+`CameraYuvBenchmark` 用合成的 640×480 帧比较 Kotlin 和 Rust 转换延迟，包含 JNI 和输出数组访问开销。它测量像素转换，Bitmap 创建、摄像头采集及模型推理在测量范围之外。
 
 ## 运行要求
 

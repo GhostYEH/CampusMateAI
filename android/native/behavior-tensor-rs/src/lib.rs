@@ -2,6 +2,8 @@ use jni::JNIEnv;
 use jni::objects::{JByteBuffer, JDoubleArray, JIntArray, JObject};
 use jni::sys::{JNI_FALSE, JNI_TRUE, jboolean};
 
+mod camera_yuv;
+
 const fn normalized_channel(mean: f32, std: f32) -> [f32; 256] {
     let mut channel = [0.0; 256];
     let mut i = 0;

@@ -47,7 +47,7 @@ internal object BehaviorRustTensor {
         System.loadLibrary("behavior_tensor")
         true
     } catch (error: UnsatisfiedLinkError) {
-        Log.w(TAG, "Using Kotlin tensor preprocessing", error)
+        Log.w(TAG, "Using Kotlin image preprocessing", error)
         false
     }
 
@@ -63,13 +63,37 @@ internal object BehaviorRustTensor {
         grayscale: Boolean,
     ): Boolean = withNative { writeArgbToNhwc(pixels, output, mean, std, grayscale) }
 
+    fun tryConvertYuv420(
+        width: Int,
+        height: Int,
+        y: ByteBuffer,
+        yRowStride: Int,
+        yPixelStride: Int,
+        u: ByteBuffer,
+        uRowStride: Int,
+        uPixelStride: Int,
+        v: ByteBuffer,
+        vRowStride: Int,
+        vPixelStride: Int,
+        output: IntArray,
+    ): Boolean {
+        if (!y.isDirect || !u.isDirect || !v.isDirect) return false
+        // Each slice exposes exactly the readable range at the current camera plane position.
+        return withNative {
+            writeYuv420ToArgb(
+                width, height, y.slice(), yRowStride, yPixelStride,
+                u.slice(), uRowStride, uPixelStride, v.slice(), vRowStride, vPixelStride, output,
+            )
+        }
+    }
+
     private inline fun withNative(write: () -> Boolean): Boolean {
         if (!loaded) return false
         return try {
             write()
         } catch (error: UnsatisfiedLinkError) {
             loaded = false
-            Log.w(TAG, "Using Kotlin tensor preprocessing", error)
+            Log.w(TAG, "Using Kotlin image preprocessing", error)
             false
         }
     }
@@ -87,5 +111,20 @@ internal object BehaviorRustTensor {
         mean: DoubleArray,
         std: DoubleArray,
         grayscale: Boolean,
+    ): Boolean
+
+    private external fun writeYuv420ToArgb(
+        width: Int,
+        height: Int,
+        y: ByteBuffer,
+        yRowStride: Int,
+        yPixelStride: Int,
+        u: ByteBuffer,
+        uRowStride: Int,
+        uPixelStride: Int,
+        v: ByteBuffer,
+        vRowStride: Int,
+        vPixelStride: Int,
+        output: IntArray,
     ): Boolean
 }
