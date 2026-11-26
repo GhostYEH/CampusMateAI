@@ -90,6 +90,62 @@ async function startStub(handler) {
   return { server, baseUrl: `http://127.0.0.1:${port}/v1` };
 }
 
+test('worker overlaps two jobs and discards a response from a cancelled TTS attempt', { timeout: 10000 }, async () => {
+  const database = new ServiceDatabase(':memory:');
+  const jobs = new JobRepository(database);
+  const workspaces = new WorkspaceRepository(database);
+  const scope = { userId: 'user-1', courseId: 'course-1' };
+  const queueTts = (text, second) => ({ ...scope, jobId: jobs.create({
+    ...scope, kind: 'tts', mode: 'tts', request: { text }, now: `2026-01-01T00:00:0${second}Z`,
+  }).id });
+  const reply = (response) => {
+    response.setHeader('content-type', 'application/json');
+    response.end(JSON.stringify({ choices: [{ message: { audio: { data: tinyWav().toString('base64') } } }] }));
+  };
+  const firstResponse = Promise.withResolvers();
+  const retryResponse = Promise.withResolvers();
+  let attempts = 0;
+  const stub = await startStub((_request, response, raw) => {
+    if (raw.includes('held request')) (++attempts === 1 ? firstResponse : retryResponse).resolve(response);
+    else reply(response);
+  });
+  const worker = createProviderJobWorker({ database, jobs, workspaces, tts: stubConfig(stub.baseUrl, { voice: '苏打' }) });
+  try {
+    const original = queueTts('held request', 0);
+    const other = queueTts('independent request', 1);
+    const oldTick = worker.tick();
+    const oldReply = await firstResponse.promise;
+    assert.equal(await worker.tick(), true);
+    assert.equal(jobs.get(other).status, 'completed');
+    assert.equal(jobs.get(original).status, 'running');
+    const originalAttempt = jobs.get(original).attempts;
+
+    jobs.cancel(original);
+    jobs.retry(original);
+    const newTick = worker.tick();
+    const newReply = await retryResponse.promise;
+    const retryAttempt = jobs.get(original).attempts;
+    assert.ok(retryAttempt > originalAttempt);
+    const queued = queueTts('third request', 2);
+    assert.equal(await worker.tick(), false);
+    assert.equal(jobs.get(queued).status, 'queued');
+
+    reply(oldReply);
+    await oldTick;
+    assert.equal(jobs.get(original).status, 'running');
+    assert.equal(jobs.get(original).artifact_id, null);
+    reply(newReply);
+    await newTick;
+    assert.equal(jobs.get(original).status, 'completed');
+    assert.equal(jobs.get(original).attempts, retryAttempt);
+  } finally {
+    stub.server.closeAllConnections();
+    await worker.stop();
+    stub.server.close();
+    database.close();
+  }
+});
+
 test('topic generation materializes three distinct activities, repairs incomplete drafts, and reopens the saved stage', async () => {
   const themes = [
     ['圆锥与圆柱', { type: 'visualization3d', description: '绕模型旋转，比较两者从顶部和侧面观察的形状。',

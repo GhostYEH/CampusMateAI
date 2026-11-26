@@ -58,9 +58,21 @@ export function CampusmateLearningBridge() {
     publish();
     const unsubscribe = useStageStore.subscribe(publish);
     const unsubscribeMedia = useMediaGenerationStore.subscribe(publish);
+    let lastActivity = -Infinity;
+    const publishActivity = (event: Event) => {
+      if (!event.isTrusted || !pathname.startsWith('/classroom/')) return;
+      const stageId = useStageStore.getState().stage?.id;
+      const now = performance.now();
+      if (!stageId || now - lastActivity < 1000) return;
+      lastActivity = now;
+      send('activity', { stageId });
+    };
+    const activityEvents = ['pointerdown', 'keydown', 'scroll'] as const;
+    activityEvents.forEach((type) => window.addEventListener(type, publishActivity, { capture: true, passive: true }));
     return () => {
       unsubscribe();
       unsubscribeMedia();
+      activityEvents.forEach((type) => window.removeEventListener(type, publishActivity, true));
     };
   }, [pathname, send]);
 

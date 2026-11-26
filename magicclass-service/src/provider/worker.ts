@@ -38,6 +38,7 @@ export interface ProviderJobWorker {
 }
 
 const POLLABLE_KINDS = "('generation', 'tts', 'discussion', 'video')";
+const MAX_IN_FLIGHT = 2;
 
 function classify(error: unknown): ProviderErrorCode {
   if (error instanceof ProviderError) return error.code;
@@ -66,8 +67,15 @@ export function createProviderJobWorker(options: {
   const { database, jobs, workspaces } = options;
   const now = options.now ?? (() => new Date().toISOString());
   let timer: ReturnType<typeof setInterval> | undefined;
-  let inFlight = false;
+  const inFlight = new Set<Promise<void>>();
   let stopped = false;
+
+  function completeAttempt(attempt: number, input: Parameters<JobRepository['complete']>[0]): void {
+    database.transaction(() => {
+      const current = jobs.get(input);
+      if (current.status === 'running' && current.attempts === attempt) jobs.complete(input);
+    });
+  }
 
   function claimNext(): QueuedJobRef | null {
     return database.transaction(() => {
@@ -132,7 +140,7 @@ export function createProviderJobWorker(options: {
     });
   }
 
-  async function runTts(identity: { userId: string; courseId: string; jobId: string }, input: Record<string, unknown>): Promise<void> {
+  async function runTts(identity: { userId: string; courseId: string; jobId: string }, input: Record<string, unknown>, attempt: number): Promise<void> {
     if (!options.tts) throw new ProviderError('provider_rejected', 'tts provider is not configured');
     const text = typeof input.text === 'string' ? input.text.trim() : '';
     if (!text) throw new ProviderError('internal_error', 'tts job input is incomplete');
@@ -151,19 +159,19 @@ export function createProviderJobWorker(options: {
     const filename = sceneId
       ? narrationFilename(sceneTitle, sceneId)
       : `${safeFilename(text.slice(0, 40), '语音合成')}.wav`;
-    jobs.complete({
+    completeAttempt(attempt, {
       ...identity,
       artifact: { filename, mediaType: 'audio/wav', payload: wav },
       now: now(),
     });
   }
 
-  async function runDiscussionJob(identity: { userId: string; courseId: string; jobId: string }, input: Record<string, unknown>): Promise<void> {
+  async function runDiscussionJob(identity: { userId: string; courseId: string; jobId: string }, input: Record<string, unknown>, attempt: number): Promise<void> {
     if (!options.provider) throw new ProviderError('provider_rejected', 'discussion provider is not configured');
     const prompt = typeof input.prompt === 'string' ? input.prompt.trim() : '';
     if (!prompt) throw new ProviderError('internal_error', 'discussion job input is incomplete');
     const messages = await runDiscussion(options.provider, { prompt });
-    jobs.complete({
+    completeAttempt(attempt, {
       ...identity,
       artifact: {
         filename: '圆桌讨论.json',
@@ -174,7 +182,7 @@ export function createProviderJobWorker(options: {
     });
   }
 
-  async function runVideo(identity: { userId: string; courseId: string; jobId: string }, input: Record<string, unknown>): Promise<void> {
+  async function runVideo(identity: { userId: string; courseId: string; jobId: string }, input: Record<string, unknown>, attempt: number): Promise<void> {
     if (!options.render) throw new ProviderError('provider_rejected', 'render service is not configured');
     const workspaceId = typeof input.workspace_id === 'string' ? input.workspace_id : '';
     const stageId = typeof input.stage_id === 'string' ? input.stage_id : '';
@@ -182,7 +190,7 @@ export function createProviderJobWorker(options: {
     const stage = workspaces.getStage({ userId: identity.userId, courseId: identity.courseId, workspaceId, stageId });
     const video = await renderStageToMp4(options.render, stage.document);
     const title = safeFilename(stage.title, '学习内容');
-    jobs.complete({
+    completeAttempt(attempt, {
       ...identity,
       artifact: { filename: `${title}.mp4`, mediaType: 'video/mp4', payload: video },
       now: now(),
@@ -203,9 +211,9 @@ export function createProviderJobWorker(options: {
         throw new ProviderError('internal_error', 'job input is not valid JSON');
       }
       if (ref.kind === 'generation') await runGeneration(identity, input, attempt);
-      else if (ref.kind === 'tts') await runTts(identity, input);
-      else if (ref.kind === 'discussion') await runDiscussionJob(identity, input);
-      else if (ref.kind === 'video') await runVideo(identity, input);
+      else if (ref.kind === 'tts') await runTts(identity, input, attempt);
+      else if (ref.kind === 'discussion') await runDiscussionJob(identity, input, attempt);
+      else if (ref.kind === 'video') await runVideo(identity, input, attempt);
       else jobs.fail({ ...identity, errorCode: 'internal_error', now: now() });
     } catch (error) {
       try {
@@ -222,20 +230,22 @@ export function createProviderJobWorker(options: {
   }
 
   async function tick(): Promise<boolean> {
-    if (inFlight || stopped) return false;
-    inFlight = true;
+    if (inFlight.size >= MAX_IN_FLIGHT || stopped) return false;
+    const ref = claimNext();
+    if (!ref) return false;
+    const task = processJob(ref);
+    inFlight.add(task);
     try {
-      const ref = claimNext();
-      if (!ref) return false;
-      await processJob(ref);
+      await task;
       return true;
     } finally {
-      inFlight = false;
+      inFlight.delete(task);
     }
   }
 
   return {
     start(): void {
+      if (timer) return;
       stopped = false;
       timer = setInterval(() => {
         void tick();
@@ -247,9 +257,7 @@ export function createProviderJobWorker(options: {
         clearInterval(timer);
         timer = undefined;
       }
-      while (inFlight) {
-        await new Promise((resolve) => setTimeout(resolve, 20));
-      }
+      await Promise.all(inFlight);
     },
     tick,
   };

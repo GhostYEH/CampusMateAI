@@ -74,6 +74,7 @@ def main():
                 context.route("**/api/v1/**", api)
                 # Imported fixtures have no provider work; block any accidental generation.
                 context.route("**/api/generate*", lambda route: route.fulfill(status=503, json={"error": "Generation is disabled in this test"}))
+                context.route("**/api/chat/classmates", lambda route: route.fulfill(json={"events": []}))
                 context.add_init_script("""(account => {
                   if (location.origin === account.web) {
                     localStorage.setItem('campus_access_token', account.access_token);
@@ -84,6 +85,7 @@ def main():
                 page = context.new_page()
                 page.on("pageerror", lambda error: print("Browser error:", str(error).splitlines()[0]))
                 page.goto(f"{WEB}/learning-space")
+                page.get_by_role("link", name="同学一起学", exact=True).click(timeout=30000)
                 expect(page.get_by_text(account["user"]["uid"], exact=True)).to_be_visible(timeout=30000)
                 pages.append(page)
             host, guest = pages
@@ -115,13 +117,26 @@ def main():
             headers = {"Authorization": f"Bearer {users[0]['access_token']}"}
             room = client.get("/api/v1/magicclass/learning-space/rooms", headers=headers).json()["items"][0]
             # Read actual bridge state from the iframe without exposing auth credentials.
-            state_script = """() => { window.__roomState = null; window.addEventListener('message', event => {
-              if (event.data?.channel === '%s' && event.data.type === 'state') window.__roomState = event.data;
-            }); }""" % CHANNEL
+            state_script = """() => {
+              window.__roomState = null;
+              window.__roomActivity = null;
+              window.addEventListener('message', event => {
+                if (event.data?.channel !== '%s') return;
+                if (event.data.type === 'state') window.__roomState = event.data;
+                if (event.data.type === 'activity') window.__roomActivity = event.data;
+              });
+            }""" % CHANNEL
             guest.evaluate(state_script)
             guest.get_by_label("跟随发起人翻页").uncheck()
             guest_frame.get_by_role("button", name="Toggle sidebar", exact=True).click()
             guest_frame.locator('[data-testid="scene-item"]').nth(0).click()
+            stage_id = guest_frame.locator("html").evaluate("() => location.pathname.split('/').at(-1)")
+            guest.wait_for_function("stageId => window.__roomActivity?.stageId === stageId", arg=stage_id)
+            assert guest.evaluate("Object.keys(window.__roomActivity).sort()") == ["channel", "stageId", "type"]
+            expect(guest.get_by_text("我的状态：专注听课", exact=True)).to_be_visible(timeout=10000)
+            supervision = client.get(f"/api/v1/magicclass/learning-space/rooms/{room['id']}/supervision", headers=headers).json()
+            guest_state = next(member for member in supervision["members"] if member["uid"] == users[1]["user"]["uid"])
+            assert (guest_state["state"], guest_state["source"], guest_state["online"]) == ("FOCUSED", "PAGE_VISIBILITY", True)
             guest.get_by_label("跟随发起人翻页").check()
             guest.wait_for_function("window.__roomState?.sceneIndex === 1", timeout=15000)
             detail = client.get(f"/api/v1/magicclass/learning-space/rooms/{room['id']}", headers=headers).json()
@@ -149,12 +164,14 @@ def main():
             expect(guest.get_by_role("complementary", name="同学一起学")).to_be_visible()
             assert guest.evaluate("document.documentElement.scrollWidth <= innerWidth")
             frame_box = guest.locator('iframe[title="学习空间"]').bounding_box()
-            panel_box = guest.get_by_role("complementary", name="同学一起学").bounding_box()
+            tools_box = guest.get_by_role("complementary", name="课堂学习工具").bounding_box()
             assert frame_box["width"] > 300 and frame_box["height"] >= 280, frame_box
-            assert panel_box["y"] + panel_box["height"] <= 844 - 60, panel_box
+            assert tools_box["y"] + tools_box["height"] <= 844 - 60, tools_box
+            guest.get_by_role("button", name="关闭观察", exact=True).click()
+            expect(guest.get_by_text("（观察已关闭）", exact=False)).to_be_visible()
             if shots_dir:
                 guest.screenshot(path=str(Path(shots_dir) / "learning-room-mobile.png"))
-            print("PASS: UID invitation, same two-page lesson with media, two-way chat, follow navigation and host rejoin cursor")
+            print("PASS: UID invitation, shared lesson with media, two-way chat, iframe activity, supervision and follow navigation")
         finally:
             for context in contexts:
                 context.close()

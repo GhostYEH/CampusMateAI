@@ -144,19 +144,21 @@ button[aria-pressed=true]{background:#dab27a;color:#142c2b}button:focus-visible,
     const right = [Math.cos(yaw), 0, -Math.sin(yaw)];
     const up = cross(direction, right);
     const unit = Math.min(w,h) * .46 * zoom / radius;
-    const project = (point) => [w/2 + dot(point,right)*unit, h/2 - dot(point,up)*unit];
     const faces = [];
     function visit(part, parent) {
       const world = transform(part, parent);
-      const vertices = part.mesh.vertices.map((p) => diff(world(p), origin));
+      const vertices = part.mesh.vertices.map((p) => {
+        const point = diff(world(p), origin);
+        return { point, x: w/2 + dot(point,right)*unit, y: h/2 - dot(point,up)*unit, depth: dot(point,direction) };
+      });
       for (const indices of part.mesh.faces) {
         const points = indices.map((index) => vertices[index]);
+        const [a, , c, d] = points;
         // A ring face at a pole can begin with two coincident vertices.
-        const relative = points.slice(1).map((p) => diff(p, points[0]));
-        const normal = cross(relative[1], relative[2] ?? relative[0]);
+        const normal = cross(diff(c.point, a.point), diff(d.point, a.point));
         const magnitude = len(normal);
         const light = magnitude ? Math.abs(dot(normal, [-.36,.78,.5]) / magnitude) : .5;
-        faces.push({ points, light, item: part.item, depth: points.reduce((v,p) => v + dot(p,direction), 0)/points.length });
+        faces.push({ points, light, item: part.item, depth: points.reduce((v,p) => v + p.depth, 0)/points.length });
       }
       part.children.forEach((child) => visit(child, world));
     }
@@ -167,7 +169,8 @@ button[aria-pressed=true]{background:#dab27a;color:#142c2b}button:focus-visible,
       const marked = item.id === selected;
       const color = item.material.color;
       ctx.beginPath();
-      points.map(project).forEach(([x,y], i) => i ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
+      ctx.moveTo(points[0].x, points[0].y);
+      for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
       ctx.closePath();
       ctx.globalAlpha = (item.material.opacity ?? 1) * (selected && !marked ? .36 : 1);
       if (!item.material.wireframe) {

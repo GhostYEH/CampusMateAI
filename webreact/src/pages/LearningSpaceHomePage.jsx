@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import * as api from "../data/api.js";
-import { Button, PageFrame } from "../components/Primitives.jsx";
+import { Button, LinkButton, PageFrame } from "../components/Primitives.jsx";
 import SubmittedAssignmentReviews from "../components/SubmittedAssignmentReviews.jsx";
 import { itemsOf } from "../data/contracts.js";
 import { describeFusionState } from "../features/magicclass/homeModel.js";
@@ -177,6 +177,7 @@ export default function LearningSpaceHomePage() {
                 <Button type="button" variant="secondary" onClick={enterClassroom} disabled={!canEnter || !courseId || generation.busy}>
                   进入课堂 →
                 </Button>
+                <LinkButton to="/learning-space/legacy" variant="quiet">同学一起学</LinkButton>
               </div>
               {generation.error && <p className="lsn-inline-error" role="alert">{generation.error}</p>}
               {!generation.error && canEnter && !canGenerate && courseId && (

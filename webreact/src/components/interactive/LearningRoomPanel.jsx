@@ -72,6 +72,7 @@ export default function LearningRoomPanel({ origin, iframeRef }) {
     lastNudgeId.current = 0;
     nudgesInitialized.current = false;
     hiddenSince.current = null;
+    lastInteraction.current = Date.now();
     setMessages([]);
     setSupervision(null);
     setAttentionState("UNKNOWN");
@@ -92,6 +93,9 @@ export default function LearningRoomPanel({ origin, iframeRef }) {
         setNotice("");
       }
       if (data.type === "state") setFrameState(data);
+      if (data.type === "activity" && data.stageId === activeRef.current?.localStageId) {
+        lastInteraction.current = Date.now();
+      }
       if (data.type === "result") {
         const pending = pendingRequests.get(data.requestId);
         if (!pending) return;
@@ -136,12 +140,21 @@ export default function LearningRoomPanel({ origin, iframeRef }) {
   }, []);
 
   // 浏览器端监督只上报页面可见性与交互间隔，不打开摄像头。
+  const observingRoomId = frameState?.stageId === active?.localStageId ? active?.room?.id : null;
   useEffect(() => {
-    if (!active?.room?.id || !attentionEnabled) return undefined;
+    if (!observingRoomId || !attentionEnabled) return undefined;
     let current = true;
+    let sending = false;
+    let pending = false;
+    const epoch = roomEpoch.current;
+    lastInteraction.current = Date.now();
     const report = async () => {
-      const roomId = activeRef.current?.room?.id;
-      if (!roomId || !alive.current) return;
+      if (!current || !alive.current || roomEpoch.current !== epoch) return;
+      if (sending) {
+        pending = true;
+        return;
+      }
+      sending = true;
       const now = Date.now();
       const hidden = document.visibilityState === "hidden";
       if (hidden && hiddenSince.current == null) hiddenSince.current = now;
@@ -152,8 +165,8 @@ export default function LearningRoomPanel({ origin, iframeRef }) {
         idleForMs: now - lastInteraction.current,
       });
       try {
-        const result = await reportLearningAttention(roomId, state, "PAGE_VISIBILITY");
-        if (!current || !alive.current) return;
+        const result = await reportLearningAttention(observingRoomId, state, "PAGE_VISIBILITY");
+        if (!current || !alive.current || roomEpoch.current !== epoch) return;
         setAttentionState(result.state);
         if (result.teacher_reminder) {
           setTeacherNudge((old) => mergeSupervisionNudge(old, result.teacher_reminder));
@@ -161,6 +174,12 @@ export default function LearningRoomPanel({ origin, iframeRef }) {
         }
       } catch {
         // 网络或课堂已结束时保持本地状态，不打断学习。
+      } finally {
+        sending = false;
+        if (pending) {
+          pending = false;
+          void report();
+        }
       }
     };
     let hiddenTimer;
@@ -168,7 +187,7 @@ export default function LearningRoomPanel({ origin, iframeRef }) {
     const visibility = () => {
       window.clearTimeout(hiddenTimer);
       if (document.visibilityState === "hidden") {
-        hiddenSince.current = Date.now();
+        hiddenSince.current ??= Date.now();
         report();
         hiddenTimer = window.setTimeout(report, HIDDEN_AWAY_AFTER_MS + 1_000);
       } else {
@@ -191,7 +210,7 @@ export default function LearningRoomPanel({ origin, iframeRef }) {
       window.removeEventListener("scroll", interact, true);
       document.removeEventListener("visibilitychange", visibility);
     };
-  }, [active?.room?.id, attentionEnabled, speakNudge]);
+  }, [observingRoomId, attentionEnabled, speakNudge]);
 
   // A bounded, non-overlapping poll keeps invitation and chat state usable across devices.
   useEffect(() => {
