@@ -12,15 +12,15 @@ Web 的「学习空间」、课程页主题输入和课程工作台默认显式�
 {"mode":"adaptive","prompt":"比较圆柱和圆锥的空间结构"}
 ```
 
-综合课有 4–8 页。前两页分别讲概念和具体例子，中间安排 1–2 个不同类型的可操作场景，最后一页测验至少两道不同的题并附解析。动手场景按主题选择三维模型、参数模拟或可点击图示，适合项目实践的课可在测验前包含项目任务。服务端校验后生成可在既有沙箱运行的内嵌页面。空间主题可用三维，参数关系可用滑块与曲线，因果、比较或流程可用可点击的图示。
+新生成的综合课有 4–8 关。`stage.description` 提供学生角色、情境和主任务，各场景标题写出具体行动目标。前两关讲原理和例子，中间安排 1–2 个不同类型的动手关，最后用至少两道附解析的测验题检验应用。动手关可使用可旋转的三维模型、带滑块和曲线的参数实验或可点击图示。适合项目实践的课可在测验前包含项目任务。服务端校验后生成既有沙箱内嵌页面，另在 `content.widgetConfig.challenge` 交付 [动手关验证题](response-contracts.md#综合课堂动手关)。
 
 提交返回 201 和异步任务，例如 `{"workspace_id":"ws_example","source":"provider","job":{"id":"job_example","mode":"adaptive","status":"queued","artifact_id":null}}`（首页的裁剪示例）。按课程 job 接口轮询。任务 `completed` 后，读取既有 JSON artifact，其中 `stage.id` 是该工作台里实际保存的舞台 ID。Web 使用该 ID 打开刚生成或重进的课堂。若模型草稿缺少有效场景，服务会带结构反馈重试一次，仍不完整时任务状态为 `failed`，`error_code="provider_invalid_response"`。可显式调用 job retry，同 ID 重试。生成模型未配置返回 503 `MAGICCLASS_FUSION_UNAVAILABLE`。
 
 首页综合课使用同一 `Idempotency-Key` 和主题重提，返回原任务的当前状态及原 `workspace_id`，课程资料刷新或更新了其他工作台的排序也可恢复。主题比较时忽略首尾及连续空白。一个键用于不同主题或课程，返回 409 `MAGICCLASS_IDEMPOTENCY_CONFLICT`。空白主题返回 400 `MAGICCLASS_INVALID_REQUEST`。客户端使用响应里的工作台 ID 与完成产物里的 `stage.id` 配对打开课件。
 
-Web 综合课沉浸式播放的选择题按答案键评分。简答批阅未配置或不可用时，提交后展示参考解析供自评。答案及作答进度保存在当前浏览器，自评题记为 `correct=null` 和 `earned=0`，复习页的分数只统计已评分题。
+Web 动手关按验证题的答案下标判断通过。答错提示观察方法，可重试。首次答对后显示解析并发放 12 XP，浏览器记录通过状态。各关可自由浏览。最终测验至少含一道按答案键评分的选择题，提交后记为已完成。简答批阅未配置或不可用时，提交后展示参考解析供自评。答案及作答进度保存在当前浏览器，自评题记为 `correct=null` 和 `earned=0`，复习页的分数只统计已评分题。
 
-本次首页提交联调覆盖 Web。iOS 受管客户端沿用同一响应中的 `workspace_id`，原生运行尚未验证。Android、HarmonyOS 和微信小程序当前未调用 `home-generate`。
+闯关交互在 Web 受管播放器接入。历史产物可照常打开，同主题首页重提可复用历史产物。iOS 受管客户端沿用同一响应中的 `workspace_id` 和原沙箱实验，需要展示验证题时须读取可选的 `challenge` 字段，原生运行尚未验证。Android、HarmonyOS 和微信小程序当前未调用 `home-generate`。
 
 经典课程和个人自主选题的现有生成接口在 `mode="adaptive"` 且提供非空 `learning_objective` 时，同样请求先讲解、再动手、最后练习。原 `mode`、`requested_mode` 和推荐理由仍描述学习重点。大纲缺少这三类场景时上游重编一次，成品缺少环节时任务失败，以 `composition` 或实际播放场景回读结果。Android 和 iOS 沿用现有生成和播放接口，真机兼容性需单独验收。HarmonyOS 与微信小程序当前没有接入这条主题生成流程。
 
@@ -2105,7 +2105,7 @@ Web 封装：`generateMagicClassStage`（[webreact/src/data/api.js](../../webrea
 
 | 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
 | --- | --- | --- | --- | --- |
-| `mode` | string | 是 | minLength=1; maxLength=80 | `adaptive` 按主题生成综合课堂，其他支持的形态沿用既有规则 |
+| `mode` | string | 是 | minLength=1; maxLength=80 | `adaptive` 按主题生成闯关综合课堂，其他支持的形态沿用既有规则 |
 | `prompt` | string | 是 | minLength=1; maxLength=2000 | — |
 | `role_mode` | string | 否 | default="preset"; pattern="^(preset\|auto)$" | — |
 | `selected_role_ids` | array<string> | 否 | maxItems=7 | — |

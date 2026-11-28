@@ -146,17 +146,23 @@ test('worker overlaps two jobs and discards a response from a cancelled TTS atte
   }
 });
 
-test('topic generation materializes three distinct activities, repairs incomplete drafts, and reopens the saved stage', async () => {
+test('topic generation repairs missing challenges and saves playable experiments with their challenges', async () => {
   const themes = [
     ['圆锥与圆柱', { type: 'visualization3d', description: '绕模型旋转，比较两者从顶部和侧面观察的形状。',
       objects: [{ id: 'cone', name: '圆锥', type: 'cone', material: { color: '#DAB27A' } },
-        { id: 'cylinder', name: '圆柱', type: 'cylinder', position: { x: 2, y: 0, z: 0 }, material: { color: '#6BC7B1' } }] }],
+        { id: 'cylinder', name: '圆柱', type: 'cylinder', position: { x: 2, y: 0, z: 0 }, material: { color: '#6BC7B1' } }] },
+      { question: '从侧面观察，哪个模型有尖顶？', options: ['圆锥', '圆柱', '两者都有'], correctIndex: 0,
+        hint: '旋转模型，比较顶部和底部的宽度。', explanation: '圆锥的侧面轮廓向上收缩，最终汇聚到锥顶。' }],
     ['欧姆定律', { type: 'simulation', description: '固定电阻，调整电压并观察电流。',
       controls: [{ id: 'voltage', label: '电压', unit: 'V', min: 0, max: 12, step: 1, value: 6 }],
-      resultLabel: '电流', resultUnit: 'A', expression: ['voltage', 3, '/'], chartParameter: 'voltage' }],
+      resultLabel: '电流', resultUnit: 'A', expression: ['voltage', 3, '/'], chartParameter: 'voltage' },
+      { question: '把电压调到 9 V 时，电流是多少？', options: ['2 A', '3 A', '6 A'], correctIndex: 1,
+        hint: '移动电压滑块后查看电流读数。', explanation: '电阻固定为 3 Ω，9 V 除以 3 Ω 得到 3 A。' }],
     ['工业革命', { type: 'diagram', description: '点击节点，比较各项条件对工业化的作用。',
       nodes: [{ label: '技术', detail: '蒸汽机推动动力集中化。' }, { label: '市场', detail: '需求增长支持机械化投入。' },
-        { label: '运输', detail: '交通网络降低煤炭和产品运输成本。' }] }],
+        { label: '运输', detail: '交通网络降低煤炭和产品运输成本。' }] },
+      { question: '哪个节点解释了煤炭到厂成本为什么下降？', options: ['技术', '市场', '运输'], correctIndex: 2,
+        hint: '点击节点，查看各自影响了哪个环节。', explanation: '交通网络降低了煤炭从矿区运到工厂的成本。' }],
   ];
   const database = new ServiceDatabase(':memory:');
   const jobs = new JobRepository(database);
@@ -165,19 +171,23 @@ test('topic generation materializes three distinct activities, repairs incomplet
   const workspace = workspaces.createWorkspace({ ...owner, name: '主题课堂' });
   const attempts = new Map();
   const stub = await startStub((_request, response, raw) => {
-    const user = JSON.parse(raw).messages[1].content;
-    const [title, config] = themes.find(([name]) => user.includes(name));
+    const [system, user] = JSON.parse(raw).messages;
+    const [title, config, challenge] = themes.find(([name]) => user.content.includes(name));
     const count = (attempts.get(title) ?? 0) + 1;
     attempts.set(title, count);
     const output = rawModelDoc('slide', title);
-    if (count > 1) {
-      output.scenes.push({ title: '动手观察', type: 'interactive', content: {
-        type: 'interactive', widgetType: config.type, widgetConfig: config, html: '<p>旧草稿占位</p>',
-      } });
-      const quiz = rawModelDoc('quiz', title).scenes[0];
-      quiz.content.questions.push({ ...quiz.content.questions[0], question: `如何在新情境中应用${title}？` });
-      output.scenes.push(quiz);
-    }
+    output.stage.description = `你是研学小队的记录员，要用观察证据解释${title}。`;
+    output.scenes.push({ title: `验证${title}`, type: 'interactive', content: {
+      type: 'interactive', widgetType: config.type,
+      widgetConfig: { ...config, ...(count > 1 ? { challenge } : {}) },
+      html: '<p>旧草稿占位</p>',
+    } });
+    const quiz = rawModelDoc('quiz', title).scenes[0];
+    quiz.title = `提交${title}调查报告`;
+    quiz.content.questions.push({ ...quiz.content.questions[0], question: `如何在新情境中应用${title}？` });
+    output.scenes.push(quiz);
+    assert.match(system.content, /主任务/);
+    if (count > 1) assert.match(user.content, /须包含有效的 challenge/);
     response.setHeader('content-type', 'application/json');
     response.end(JSON.stringify({ choices: [{ message: { content: JSON.stringify(output) } }] }));
   });
@@ -187,7 +197,7 @@ test('topic generation materializes three distinct activities, repairs incomplet
     const { server } = createHarness({ database, routes: [...createGenerationRoutes({ database, provider }), ...createJobRoutes({ database })] });
     await withServer(server, async (base) => {
       const path = `/internal/courses/course-1/workspaces/${workspace.id}/generate`;
-      for (const [index, [title, config]] of themes.entries()) {
+      for (const [index, [title, config, challenge]] of themes.entries()) {
         const request = { body: { mode: 'adaptive', prompt: title }, scopes: ['generation:write', 'workspace:write', 'job:write'], key: `topic-${index}` };
         const enqueued = await post(base, path, request);
         assert.equal(enqueued.status, 201);
@@ -204,6 +214,7 @@ test('topic generation materializes three distinct activities, repairs incomplet
         assert.deepEqual(document.scenes.map((scene) => scene.type), ['slide', 'slide', 'interactive', 'quiz']);
         const activity = document.scenes[2].content;
         assert.equal(activity.widgetType, config.type);
+        assert.deepEqual(activity.widgetConfig.challenge, challenge);
         assert.ok(activity.html.endsWith('</html>'));
         assert.doesNotMatch(activity.html, /旧草稿占位/);
         const plan = buildPlaybackPlan(document, { workspaceId: workspace.id, revision: 1, dslVersion: row.dsl_version }, { externalCdnAvailable: false });

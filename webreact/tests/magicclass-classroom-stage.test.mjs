@@ -20,6 +20,7 @@ import { fileURLToPath } from "node:url";
 
 import "./helpers/setup-globals.mjs";
 import { sandboxPolicyFor } from "../src/features/magicclass/playerModel.js";
+import { experimentChallengeFor } from "../src/features/magicclass/sceneRuntimeModel.js";
 import { summarizeQuizReview } from "../src/magicclass/scene/lib/quiz-grading.js";
 
 const read = (rel) => readFileSync(fileURLToPath(new URL(`../${rel}`, import.meta.url)), "utf8");
@@ -358,13 +359,30 @@ test("原生测验交卷会结算课堂连击与满分成就", () => {
   // QuizRuntimePanel 调了 rewards.grade，普通测验答得再好也不会推进连击。
   assert.match(sceneRendererSource, /onQuizGraded/, "场景分发器必须把交卷结果向外传");
   assert.match(sceneRendererSource, /<QuizView[\s\S]*?onGraded=\{onQuizGraded\}/, "QuizView 必须接收交卷回调");
-  assert.match(stageSource, /onQuizGraded=\{\(payload\) => rewards\?\.grade\(\{ sceneId: scene\.id, \.\.\.payload \}\)\}/,
+  assert.match(stageSource, /onQuizGraded=\{\(payload\) => \{[^\n]*\n\s*if \(adventure\) rewards\.visit\(scene\.id\);\s*rewards\.grade\(\{ sceneId: scene\.id, \.\.\.payload \}\);/,
     "课堂必须把测验结果写进同一份 rewards 模型");
   assert.match(quizViewSource, /\{ graded \} = summarizeQuizReview\(questions, ordered\)/);
   assert.match(quizViewSource, /if \(graded\.length\) \{\s*onGradedRef\.current\?\.\(\{/,
     "有评分结果时调用结算回调");
   assert.match(quizViewSource, /correct: graded\.filter\(\(result\) => result\.correct\)\.length/);
   assert.match(quizViewSource, /total: graded\.length/, "结算总题数只统计已评分题");
+});
+
+test("动手关需要可播放的实验和有效的验证数据", () => {
+  const render = { kind: "sandbox-html", sandbox: "allow-scripts" };
+  const challenge = {
+    question: "把电压调到 9 V 时，电流是多少？",
+    options: ["2 A", "3 A", "6 A"],
+    correctIndex: 1,
+    hint: "调整滑块，查看读数。",
+    explanation: "电压除以 3 Ω 得到 3 A。",
+  };
+  const content = { type: "interactive", html: "<main>参数实验</main>", widgetConfig: { challenge } };
+  assert.equal(experimentChallengeFor(content, render), challenge);
+  assert.equal(experimentChallengeFor(content, { kind: "unsupported" }), null);
+  assert.equal(experimentChallengeFor(content, { ...render, sandbox: "allow-scripts allow-same-origin" }), null);
+  assert.equal(experimentChallengeFor({ ...content, widgetConfig: {} }, render), null);
+  assert.equal(experimentChallengeFor({ ...content, widgetConfig: { challenge: { ...challenge, correctIndex: 9 } } }, render), null);
 });
 
 test("测验得分排除自评题和历史兜底分", () => {

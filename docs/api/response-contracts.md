@@ -422,6 +422,22 @@ playback.render 为 `{kind,sandbox?,widget_type?,reason?}`；kind= sandbox-html 
 
 受管综合课堂可以在 `type="interactive"`、`widgetType="diagram"` 的场景交付 `widgetConfig`。`description` 是观察任务，最长 300 字符。`nodes` 包含 3–8 个 `{label,detail}` 对象，标签唯一，长度 1–48；解释长度 1–600。服务端生成无需外部资源的 `content.html`，学生通过点击节点查看解释。Web 及能够播放 `sandbox-html` 的客户端可读取，播放器不需要解析 `nodes` 才能显示。
 
+### 综合课堂动手关
+
+`GET /api/v1/courses/{course_id}/workspaces/{workspace_id}/stages/{stage_id}` 返回的 `document.stage.description` 是 1–220 字的任务简报。新生成的 `adaptive` 课件在各动手场景的 `content.widgetConfig.challenge` 提供可根据实验或图示作答的验证题。历史课件和其他生成模式可以省略该字段。以下是 `widgetConfig.challenge` 的示例。
+
+```json
+{
+  "question": "把电压调到 9 V 时，电流是多少？",
+  "options": ["2 A", "3 A", "6 A"],
+  "correctIndex": 1,
+  "hint": "移动电压滑块后查看电流读数。",
+  "explanation": "电阻固定为 3 Ω，9 V 除以 3 Ω 得到 3 A。"
+}
+```
+
+五个字段均为必填。`options` 是 3–4 个不同的非空字符串，每项最长 100 字。`correctIndex` 是正确选项的零基整数下标。`question`、`hint` 和 `explanation` 均为最长 200 字的非空字符串。继续按播放计划使用沙箱加载同场景的 `content.html`。Web 玩家在沙箱外提交验证题，由浏览器按下标判断并记录通过状态。
+
 ```json
 {"type":"diagram","description":"点击三个节点，比较它们对工业化的作用。","nodes":[{"label":"技术","detail":"蒸汽动力支持集中生产。"},{"label":"市场","detail":"需求增长有利于机械化投入。"},{"label":"运输","detail":"交通网络降低运输成本。"}]}
 ```

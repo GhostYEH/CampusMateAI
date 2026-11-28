@@ -1,6 +1,6 @@
 import "../../styles/magicclass-rewards.css";
 import React from "react";
-import { BookOpen, Bolt, Check, ChevronDown, Flag, Flame, Lock, Map, Route, Star, Trophy, X } from "lucide-react";
+import { BookOpen, Bolt, Check, ChevronDown, Flag, Flame, Map, Route, Star, Trophy, X } from "lucide-react";
 
 import { ACHIEVEMENTS } from "../../features/magicclass/rewardsModel.js";
 import { cn } from "../../magicclass/utils/cn.js";
@@ -181,13 +181,13 @@ export function ClassroomQuestMap({ map = [], total = 0, level, achievements = [
           <span className="cr-quest__index">{index + 1}</span>
           <span className="cr-quest__copy">
             <strong>{item.title}</strong>
-            <small>{item.current ? "当前关卡" : item.visited ? "已探索" : "未解锁"}</small>
+            <small>{item.current ? "当前关卡" : item.visited ? "已探索" : "待探索"}</small>
           </span>
           {item.visited
             ? <Check size={13} />
             : item.current
               ? <span className="cr-quest__beacon" />
-              : <Lock size={12} />}
+              : null}
         </button>
       </li>)}
       {!map.length && <li className="cr-quest__empty">本章还没有关卡。</li>}

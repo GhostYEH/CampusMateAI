@@ -275,7 +275,14 @@
   font-weight: 800;
 }
 
-/* 画布上方的关卡任务条：把当前页明确说成“第几关、目标是什么、奖励多少”。 */
+.campus-stage--adventure {
+  background-color: #112f2b;
+  background-image:
+    linear-gradient(rgba(145, 187, 165, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(145, 187, 165, 0.07) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+
 .campus-mission {
   flex: none;
   width: calc(100% - 24px);
@@ -322,17 +329,9 @@
   margin: 0;
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  font-size: 10px;
-  color: rgba(251, 249, 241, 0.66);
-}
-
-.campus-mission__label {
-  margin-right: 6px;
-  color: #dab27a;
-  font-weight: 700;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  color: #f2e8d7;
 }
 
 .campus-mission__meta {
@@ -361,16 +360,73 @@
   color: #e8c897;
 }
 
+.campus-experiment {
+  flex: none;
+  width: min(calc(100% - 24px), 960px);
+  max-height: 34vh;
+  overflow: auto;
+  margin: 4px auto;
+  padding: 0 12px;
+  border: 1px solid #9b8057;
+  border-radius: 10px;
+  background: #153b34;
+  color: #fbf9f1;
+  font-size: 14px;
+}
+
+.campus-experiment summary {
+  padding: 9px 0;
+  color: #f3d7a6;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.campus-experiment p {
+  margin: 0 0 10px;
+  overflow-wrap: anywhere;
+}
+
+.campus-experiment__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.campus-experiment__choices button {
+  max-width: 100%;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid #86ab9c;
+  border-radius: 6px;
+  background: #234e42;
+  color: inherit;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.campus-experiment__choices button:hover,
+.campus-experiment :is(summary, button):focus-visible {
+  outline: 2px solid #f3d7a6;
+  outline-offset: 2px;
+}
+
 @media (max-width: 640px) {
   .campus-mission {
     width: calc(100% - 12px);
     margin: 42px auto 0;
     padding: 5px 7px;
     gap: 6px;
+    flex-wrap: wrap;
   }
 
   .campus-mission__objective {
-    display: none;
+    flex-basis: 100%;
+    order: 1;
+  }
+
+  .campus-mission__stage {
+    flex: 1;
   }
 
   .campus-mission__stage strong {

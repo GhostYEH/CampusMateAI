@@ -10,7 +10,7 @@ import { MagicClassSceneRenderer } from "../../magicclass/scene/index.js";
 import { MagicClassSlideSurface } from "../../magicclass/slide/index.js";
 import { MagicClassRoundtable } from "../../magicclass/roundtable/index.jsx";
 import SimulationRuntimePanel from "./SimulationRuntimePanel.jsx";
-import { hasParameterExperimentHtml } from "../../features/magicclass/sceneRuntimeModel.js";
+import { experimentChallengeFor, hasParameterExperimentHtml } from "../../features/magicclass/sceneRuntimeModel.js";
 import QuizRuntimePanel from "./QuizRuntimePanel.jsx";
 import { cn } from "../../magicclass/utils/cn.js";
 import {
@@ -29,6 +29,7 @@ import { SCENE_TYPE_LABELS } from "../../features/magicclass/editorModel.js";
 import { useNarrowViewport } from "../../features/magicclass/workbenchLayoutModel.js";
 import { useSceneNarration } from "../../features/magicclass/useSceneNarration.js";
 import { useClassroomRewards } from "../../features/magicclass/useClassroomRewards.js";
+import { XP_PER_SCENE } from "../../features/magicclass/rewardsModel.js";
 import ClassroomGameHud, { ClassroomQuestMap } from "./ClassroomGameHud.jsx";
 import NativeClassmates from "./NativeClassmates.jsx";
 import NativeWhiteboard from "./NativeWhiteboard.jsx";
@@ -74,6 +75,7 @@ export default function MagicClassClassroomStage({
   // document.scenes），因此侧栏缩略图与主画布**共用同一次读取**——逐场景拉正文
   // 会让 8 个场景变成 8 次请求，而且侧栏缩略图根本拿不到内容，只能显示灰框。
   const [contentByScene, setContentByScene] = React.useState({});
+  const [stageBrief, setStageBrief] = React.useState("");
   const [whiteboard, setWhiteboard] = React.useState(() => whiteboardFromStageDocument(null));
   const [stageRevision, setStageRevision] = React.useState(null);
   const [whiteboardOpen, setWhiteboardOpen] = React.useState(false);
@@ -121,12 +123,15 @@ export default function MagicClassClassroomStage({
       setPlan(normalized);
       setIndex(normalized.startIndex);
       setContentByScene(indexScenesById(stageDocument));
+      const description = stageDocument?.document?.stage?.description;
+      setStageBrief(typeof description === "string" ? description : "");
       setWhiteboard(whiteboardFromStageDocument(stageDocument));
       setStageRevision(Number.isFinite(Number(stageDocument?.revision)) ? Number(stageDocument.revision) : null);
     } catch (failure) {
       if (mine !== epoch.current) return;
       setPlan(null);
       setContentByScene({});
+      setStageBrief("");
       setWhiteboard(whiteboardFromStageDocument(null));
       setStageRevision(null);
       setWhiteboardOpen(false);
@@ -162,9 +167,11 @@ export default function MagicClassClassroomStage({
     () => scenes.map((entry) => ({ ...entry, content: contentByScene[entry.id]?.content })),
     [scenes, contentByScene],
   );
+  const challenge = experimentChallengeFor(scene?.content, current?.render);
+  const hasChallenges = sidebarScenes.some((entry) => experimentChallengeFor(entry.content, entry.render));
 
   // ── 游戏化进度 ───────────────────────────────────────────────────────────
-  // 只认本地真实发生过的访问与交卷：首次进入某页才给 XP，重复翻页不再结算。
+  // 普通页记首次访问。动手关与最终挑战在答对验证题和提交测验时分别结算。
   const rewards = useClassroomRewards({
     courseId,
     workspaceId,
@@ -175,8 +182,8 @@ export default function MagicClassClassroomStage({
   });
   const { visit: recordVisit } = rewards;
   React.useEffect(() => {
-    if (currentId) recordVisit(currentId);
-  }, [currentId, recordVisit]);
+    if (!loading && scene && !challenge && !(hasChallenges && scene.type === "quiz")) recordVisit(scene.id);
+  }, [challenge, hasChallenges, loading, recordVisit, scene]);
 
   // ── AI 同学 ─────────────────────────────────────────────────────────────
   // 人设由服务端固定；这里只维护记忆与预算，并在换页时请求一次发言。
@@ -519,6 +526,9 @@ export default function MagicClassClassroomStage({
         stageId={stageId}
         scene={scene}
         outline={current}
+        brief={index === 0 && hasChallenges ? stageBrief : ""}
+        challenge={challenge}
+        adventure={hasChallenges}
         loading={sceneLoading}
         index={index}
         total={scenes.length}
@@ -572,6 +582,9 @@ function SceneStage({
   stageId,
   scene,
   outline,
+  brief,
+  challenge,
+  adventure,
   loading,
   index,
   total,
@@ -625,6 +638,7 @@ function SceneStage({
     body = <SimulationRuntimePanel content={scene.content} sceneId={scene.id} />;
   } else if (policy.allowIframe && (sandboxHtml || sandboxUrl)) {
     body = <iframe
+      key={scene?.id}
       className="w-full h-full border-0 bg-white"
       title={title}
       sandbox={policy.sandbox}
@@ -639,38 +653,52 @@ function SceneStage({
     body = <MagicClassSceneRenderer
       scene={scene}
       mode="playback"
-      onQuizGraded={(payload) => rewards?.grade({ sceneId: scene.id, ...payload })}
+      onQuizGraded={(payload) => {
+        if (adventure) rewards.visit(scene.id);
+        rewards.grade({ sceneId: scene.id, ...payload });
+      }}
     />;
   } else {
     body = <Fallback title={title} type={type} text="只显示标题，不用占位内容冒充正文。" />;
   }
 
   const currentProgress = rewards?.map?.find((item) => item.current);
+  const completed = currentProgress?.visited;
+  const completionLabel = challenge ? (completed ? "已通过" : "待验证")
+    : adventure && type === "quiz" ? (completed ? "已提交" : "待提交")
+      : completed ? "已探索" : "进行中";
+  const objective = brief || (challenge
+    ? "操作工作台，再提交观察结论。"
+    : type === "quiz" ? "提交作答，用所学解决问题。" : "");
   return <div className={cn(
     "relative w-full h-full flex flex-col",
     // 舞台底板：课堂不是一台“PPT 播放器”，画布外面也应该有场景感。
     // 深色模式沿用原来的 gray-900，浅色模式换成 CampusMate 的暖纸色底板。
     "campus-stage bg-[#E9E4D6] dark:bg-gray-900",
+    adventure && "campus-stage--adventure",
   )}>
     {isPresenting ? null : <div className="campus-mission">
       <div className="campus-mission__stage">
-        <span className="campus-mission__step">STAGE {String(index + 1).padStart(2, "0")}</span>
+        <span className="campus-mission__step">第 {index + 1} 关</span>
         <strong>{title || "当前关卡"}</strong>
       </div>
-      <p className="campus-mission__objective">
-        <span className="campus-mission__label">本关目标</span>
-        读懂本页重点，完成一次讲解或研讨
-      </p>
+      {objective ? <p className="campus-mission__objective">{objective}</p> : null}
       <div className="campus-mission__meta">
-        <span className={cn("campus-mission__state", currentProgress?.visited && "is-done")}>
-          {currentProgress?.visited ? "已探索" : "进行中"}
+        <span className={cn("campus-mission__state", completed && "is-done")}>
+          {completionLabel}
         </span>
-        <span className="campus-mission__xp">+12 XP</span>
+        {challenge && !completed ? <span className="campus-mission__xp">+{XP_PER_SCENE} XP</span> : null}
       </div>
     </div>}
     <div className="flex-1 min-h-0 overflow-hidden flex items-center justify-center">
       {body}
     </div>
+    {challenge && !isPresenting && !loading ? <ExperimentChallenge
+      key={scene.id}
+      challenge={challenge}
+      completed={completed}
+      onComplete={() => rewards.visit(scene.id)}
+    /> : null}
     {isPresenting || !classmates ? null : <NativeClassmates classmates={classmates} />}
     {isPresenting || !gameHud ? null : gameHud}
     {isPresenting ? null : <MagicClassRoundtable
@@ -696,6 +724,23 @@ function SceneStage({
       sceneTitle={title}
     />}
   </div>;
+}
+
+function ExperimentChallenge({ challenge, completed, onComplete }) {
+  const [tried, setTried] = React.useState(false);
+  return <details className="campus-experiment">
+    <summary>{completed ? "查看验证结果" : "提交观察结论"}</summary>
+    <p>{challenge.question}</p>
+    {completed ? <p role="status">挑战通过。{challenge.explanation}</p> : <>
+      <div className="campus-experiment__choices" role="group" aria-label="结论选项">
+        {challenge.options.map((option, index) => <button key={option} type="button" onClick={() => {
+          if (index === challenge.correctIndex) onComplete();
+          else setTried(true);
+        }}>{option}</button>)}
+      </div>
+      {tried ? <p role="status">再观察一次。{challenge.hint}</p> : null}
+    </>}
+  </details>;
 }
 
 /**

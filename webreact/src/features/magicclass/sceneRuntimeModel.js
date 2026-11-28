@@ -1,3 +1,5 @@
+import { sandboxPolicyFor } from "./playerModel.js";
+
 const SHORT_ANSWER_TYPES = new Set(["short", "short_answer", "short-answer", "text", "freeform"]);
 
 function stringValue(value) {
@@ -144,4 +146,19 @@ export function pblProgress(content, completedTaskIds = []) {
   const completed = new Set(completedTaskIds.map(stringValue));
   const count = tasks.filter((task) => completed.has(task.id)).length;
   return { completed: count, total: tasks.length, percent: tasks.length ? Math.round((count / tasks.length) * 100) : 0 };
+}
+
+export function experimentChallengeFor(content, render) {
+  if (content?.type !== "interactive" || typeof content.html !== "string" || !content.html.trim() ||
+      render?.kind !== "sandbox-html" || !sandboxPolicyFor(render).allowIframe) return null;
+  const challenge = content.widgetConfig?.challenge;
+  const options = challenge?.options;
+  if (!Array.isArray(options) || options.length < 3 || options.length > 4 ||
+      !options.every((option) => typeof option === "string" && option.trim()) ||
+      new Set(options).size !== options.length ||
+      !Number.isInteger(challenge.correctIndex) || challenge.correctIndex < 0 || challenge.correctIndex >= options.length ||
+      ![challenge.question, challenge.hint, challenge.explanation].every((value) => typeof value === "string" && value.trim())) {
+    return null;
+  }
+  return challenge;
 }

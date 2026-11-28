@@ -15,7 +15,7 @@ import { normalizeSelectedRoleIds, selectedRoles } from "../features/magicclass/
 import { formatDateTime } from "../utils/date.js";
 import { TOPIC_GENERATION_MODE } from "../features/magicclass/homeGenerationModel.js";
 
-const MODES = [[TOPIC_GENERATION_MODE, "综合课堂（自动编排）"], ["slide", "幻灯片"], ["quiz", "测验"], ["interactive", "互动课堂"], ["pbl", "项目式学习"], ["simulation", "模拟"], ["diagram", "图示"], ["code", "代码练习"], ["game", "游戏"], ["visualization3d", "3D 可视化"], ["procedural-skill", "程序技能"]];
+const MODES = [[TOPIC_GENERATION_MODE, "综合课堂（闯关）"], ["slide", "幻灯片"], ["quiz", "测验"], ["interactive", "互动课堂"], ["pbl", "项目式学习"], ["simulation", "模拟"], ["diagram", "图示"], ["code", "代码练习"], ["game", "游戏"], ["visualization3d", "3D 可视化"], ["procedural-skill", "程序技能"]];
 const dateText = (value) => formatDateTime(value, { dateStyle: "medium", timeStyle: "short" }, "时间待定");
 const errorText = (error, fallback = "工作台加载失败，请重试") => userErrorMessage(error, fallback);
 

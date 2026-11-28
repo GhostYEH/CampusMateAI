@@ -63,6 +63,9 @@ export function reviewGeneratedStage(raw: unknown, mode: GenerationMode, prompt:
     if (typeof stage.name !== 'string' || !stage.name.trim() || stage.name.trim().length > 200) {
       issues.push('综合课堂须有与主题对应的课堂名称');
     }
+    if (typeof stage.description !== 'string' || !stage.description.trim() || stage.description.trim().length > 220) {
+      issues.push('综合课堂须有不超过 220 字的任务简报，说明学生角色、情境和主任务');
+    }
     issues.push(...reviewAdaptiveLesson(scenes));
   }
   for (const [index, scene] of scenes.entries()) {
@@ -318,7 +321,7 @@ export function materializeGeneratedStage(raw: unknown, options: { agentIds?: st
   scenes = scenes.map((scene) => {
     if (scene.type !== 'interactive' || scene.content?.type !== 'interactive') return scene;
     if (options.mode === 'adaptive' || scene.content.widgetType === 'visualization3d') {
-      return { ...scene, content: materializeAdaptiveActivity(scene.content) };
+      return { ...scene, content: materializeAdaptiveActivity(scene.content, options.mode === 'adaptive') };
     }
     if (scene.content.widgetType !== 'simulation') return scene;
     const config = scene.content.widgetConfig;

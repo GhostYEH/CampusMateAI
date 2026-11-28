@@ -30,7 +30,7 @@ import { resolveGenerationPhase } from "../features/magicclass/enterClassroomMod
 import { TOPIC_GENERATION_MODE } from "../features/magicclass/homeGenerationModel.js";
 import { getGeneratedStageId } from "../features/magicclass/useTopicClassroomGeneration.js";
 
-const MODES = [[TOPIC_GENERATION_MODE, "综合课堂（自动编排）"], ["slide", "幻灯片"], ["quiz", "测验"], ["interactive", "互动课堂"], ["pbl", "项目式学习"], ["simulation", "模拟"]];
+const MODES = [[TOPIC_GENERATION_MODE, "综合课堂（闯关）"], ["slide", "幻灯片"], ["quiz", "测验"], ["interactive", "互动课堂"], ["pbl", "项目式学习"], ["simulation", "模拟"]];
 
 /**
  * 窄屏面板切换器的文案。
