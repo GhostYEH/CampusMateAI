@@ -2,6 +2,7 @@ const WORLD_NAMES = {
   observatory: "星空观测站",
   forest: "自然考察地",
   archive: "遗迹档案城",
+  workshop: "工程实验港",
 };
 
 const STATION_NAMES = {
@@ -11,7 +12,7 @@ const STATION_NAMES = {
   quiz: "挑战站",
 };
 
-const WORLD_ORIENTATIONS = { observatory: 0.68, forest: 0.48, archive: 0.81 };
+const WORLD_ORIENTATIONS = { observatory: 0.68, forest: 0.48, archive: 0.81, workshop: 0.66 };
 const WORLD_STYLE_PREFIX = "learning-world:";
 export const WORLD_LIMIT = 17;
 export const WORLD_ARRIVAL_DISTANCE = 1.6;
@@ -34,6 +35,7 @@ export function classroomWorldLocations(scenes, theme) {
       id: scene.id,
       title: scene.title,
       type: scene.type,
+      widgetType: scene.content?.widgetType,
       label: STATION_NAMES[scene.type] || "学习站",
       x: Math.cos(angle) * radius,
       z: Math.sin(angle) * radius,

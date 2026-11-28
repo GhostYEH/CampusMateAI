@@ -10,7 +10,8 @@ import {
   PARAMETER_EXPERIMENT_PROFILE,
 } from './parameter-experiment.ts';
 import { composePblProject } from '../dsl/pbl-project.ts';
-import { LEARNING_WORLD_STYLES, materializeAdaptiveActivity, reviewAdaptiveLesson } from './adaptive-lesson.ts';
+import { materializeAdaptiveActivity, reviewAdaptiveLesson } from './adaptive-lesson.ts';
+import { isLearningWorldStyle, matchLearningWorld, type LearningWorldStyle } from './learning-world.ts';
 
 export const GENERATION_MODES = [
   'adaptive', 'slide', 'quiz', 'interactive', 'pbl', 'simulation', 'diagram', 'code', 'game',
@@ -296,7 +297,7 @@ function assignContentIds(scene: Record<string, unknown>): Record<string, unknow
  * content and never identities or timestamps (the prompt forbids it), so the
  * service owns the ids, ordering and clock before the validator runs.
  */
-export function materializeGeneratedStage(raw: unknown, options: { agentIds?: string[]; mode?: GenerationMode; prompt?: string; assignmentReview?: AssignmentReviewSpec } = {}): StageAggregate & { dslVersion: string } {
+export function materializeGeneratedStage(raw: unknown, options: { agentIds?: string[]; mode?: GenerationMode; prompt?: string; assignmentReview?: AssignmentReviewSpec; worldStyle?: LearningWorldStyle } = {}): StageAggregate & { dslVersion: string } {
   const now = Date.now();
   const stageId = id(options.mode === 'adaptive' ? 'stg' : 'stage');
   const source = isObject(raw) ? raw : {};
@@ -360,7 +361,8 @@ export function materializeGeneratedStage(raw: unknown, options: { agentIds?: st
     stage: {
       ...stageInput,
       ...(options.mode === 'adaptive' ? {
-        style: LEARNING_WORLD_STYLES.find((style) => style === stageInput.style) ?? LEARNING_WORLD_STYLES[0],
+        style: options.worldStyle ?? (isLearningWorldStyle(stageInput.style) ? stageInput.style
+          : matchLearningWorld(String(stageInput.name ?? '')) ?? 'learning-world:observatory'),
       } : {}),
       id: stageId,
       createdAt: now,

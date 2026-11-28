@@ -20,6 +20,11 @@
   background: radial-gradient(ellipse at 45% 42%, #765863, #413548 75%);
 }
 
+.classroom-world[data-theme="workshop"] {
+  --world-panel: rgba(32, 47, 49, 0.93);
+  background: radial-gradient(ellipse at 45% 42%, #5e7778, #293f49 75%);
+}
+
 .classroom-world .classroom-world__canvas {
   position: absolute !important;
   inset: 0;

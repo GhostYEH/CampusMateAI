@@ -70,7 +70,8 @@ export function useTopicClassroomGeneration(courseId) {
     setPhase(null);
     try {
       const result = await api.generateMagicClassHome(courseId, {
-        mode: TOPIC_GENERATION_MODE, prompt: topic, idempotencyKey: stageGenerationIdempotencyKey(courseId, topic),
+        mode: TOPIC_GENERATION_MODE, prompt: topic,
+        idempotencyKey: `${stageGenerationIdempotencyKey(courseId, topic)}:world-v1`,
       });
       if (!scope.isCurrent(token)) return;
       const workspaceId = result?.workspace_id;

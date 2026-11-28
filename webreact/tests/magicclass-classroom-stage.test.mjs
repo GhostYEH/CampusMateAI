@@ -391,13 +391,15 @@ test("动手关需要可播放的实验和有效的验证数据", () => {
 
 test("世界只在对应课堂打开，角色到达地点后才能进入", () => {
   assert.equal(classroomWorldTheme("learning-world:forest", false), "forest");
+  assert.equal(classroomWorldTheme("learning-world:workshop", false), "workshop");
   assert.equal(classroomWorldTheme(undefined, false), "");
   assert.equal(classroomWorldTheme(undefined, true), "observatory");
   const locations = classroomWorldLocations([
     { id: "intro", title: "读取观测记录", type: "slide" },
-    { id: "lab", title: "测定轨迹", type: "interactive" },
+    { id: "lab", title: "测定轨迹", type: "interactive", content: { widgetType: "simulation" } },
   ], "forest");
   assert.equal(locations[1].label, "实验站");
+  assert.equal(locations[1].widgetType, "simulation");
   const start = { x: 0, z: 0 };
   const target = { x: locations[1].x, z: locations[1].z };
   assert.equal(nearbyWorldLocation(start, locations), null);

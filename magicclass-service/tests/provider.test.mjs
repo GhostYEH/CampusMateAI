@@ -8,6 +8,7 @@ import { ServiceDatabase } from '../src/db/database.ts';
 import { createDiscussionRoutes } from '../src/discussion/routes.ts';
 import { createGenerationRoutes } from '../src/generation/routes.ts';
 import { buildGeneratedStage } from '../src/generation/generator.ts';
+import { matchLearningWorld } from '../src/generation/learning-world.ts';
 import { createJobRoutes } from '../src/jobs/routes.ts';
 import { JobRepository } from '../src/jobs/repository.ts';
 import { buildPlaybackPlan } from '../src/player/playback.ts';
@@ -146,7 +147,16 @@ test('worker overlaps two jobs and discards a response from a cancelled TTS atte
   }
 });
 
-test('topic generation repairs missing challenges and saves playable experiments with their challenges', async () => {
+test('learning content matches worlds by subject and leaves ambiguous requests to the model', () => {
+  assert.equal(matchLearningWorld('理解开普勒定律和行星公转'), 'learning-world:observatory');
+  assert.equal(matchLearningWorld('比较不同湿地中的食物网和生物多样性'), 'learning-world:forest');
+  assert.equal(matchLearningWorld('理解工业革命的成因与历史影响'), 'learning-world:archive');
+  assert.equal(matchLearningWorld('固定电阻，记录电压和电流的变化，验证欧姆定律'), 'learning-world:workshop');
+  assert.equal(matchLearningWorld('复习第三章的第一个知识点'), undefined);
+  assert.equal(matchLearningWorld('行星与古代文明'), undefined);
+});
+
+test('topic generation matches the learner content and saves playable experiments with their challenges', async () => {
   const themes = [
     ['圆锥与圆柱', { type: 'visualization3d', description: '绕模型旋转，比较两者从顶部和侧面观察的形状。',
       objects: [{ id: 'cone', name: '圆锥', type: 'cone', material: { color: '#DAB27A' } },
@@ -189,6 +199,7 @@ test('topic generation repairs missing challenges and saves playable experiments
     quiz.content.questions.push({ ...quiz.content.questions[0], question: `如何在新情境中应用${title}？` });
     output.scenes.push(quiz);
     assert.match(system.content, /主任务/);
+    if (config.type === 'simulation') assert.match(system.content, /已经按所学内容匹配到“工程实验港”/);
     if (count > 1) assert.match(user.content, /须包含有效的 challenge/);
     response.setHeader('content-type', 'application/json');
     response.end(JSON.stringify({ choices: [{ message: { content: JSON.stringify(output) } }] }));
@@ -200,7 +211,10 @@ test('topic generation repairs missing challenges and saves playable experiments
     await withServer(server, async (base) => {
       const path = `/internal/courses/course-1/workspaces/${workspace.id}/generate`;
       for (const [index, [title, config, challenge]] of themes.entries()) {
-        const request = { body: { mode: 'adaptive', prompt: title }, scopes: ['generation:write', 'workspace:write', 'job:write'], key: `topic-${index}` };
+        const body = config.type === 'simulation'
+          ? { mode: 'adaptive', prompt: `${title}\n请结合授权课程：生态系统、湿地、流域`, home_topic: title }
+          : { mode: 'adaptive', prompt: title };
+        const request = { body, scopes: ['generation:write', 'workspace:write', 'job:write'], key: `topic-${index}` };
         const enqueued = await post(base, path, request);
         assert.equal(enqueued.status, 201);
         assert.equal(enqueued.body.job.status, 'queued');
@@ -211,7 +225,10 @@ test('topic generation repairs missing challenges and saves playable experiments
         assert.equal(attempts.get(title), 2);
         const artifact = await get(base, `/internal/courses/course-1/artifacts/${replay.body.job.artifact_id}`, ['job:read']);
         const document = JSON.parse(Buffer.from(artifact.body.content_base64, 'base64'));
-        assert.equal(document.stage.style, config.type === 'diagram' ? 'learning-world:archive' : 'learning-world:observatory');
+        const expectedStyle = {
+          diagram: 'learning-world:archive', simulation: 'learning-world:workshop', visualization3d: 'learning-world:observatory',
+        }[config.type];
+        assert.equal(document.stage.style, expectedStyle);
         const row = workspaces.getStage({ ...owner, workspaceId: workspace.id, stageId: document.stage.id });
         assert.equal(row.title, title);
         assert.deepEqual(document.scenes.map((scene) => scene.type), ['slide', 'slide', 'interactive', 'quiz']);

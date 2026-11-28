@@ -1,13 +1,13 @@
 import type { Scene } from '../dsl/contract.ts';
 import { materializeParameterExperiment, parameterExperimentHtml } from './parameter-experiment.ts';
 import { materializeSpatialExperiment, renderSpatialExperiment } from './spatial-experiment.ts';
+import { LEARNING_WORLD_GUIDE } from './learning-world.ts';
 
 const ACTIVITY_TYPES = ['simulation', 'visualization3d', 'diagram'];
-export const LEARNING_WORLD_STYLES = ['learning-world:observatory', 'learning-world:forest', 'learning-world:archive'] as const;
 
 export const ADAPTIVE_LESSON_GUIDE = [
   '综合课堂（adaptive）是一段围绕所学主题的游戏任务。stage.name 保留学习主题，stage.description 用一两句话写清学生扮演的角色、遇到的情境和需要完成的主任务（最多 220 字）。同一情境贯穿准备、观察、验证和最终挑战。每关的 title 写具体行动目标，用本课知识点和对象命名，避免只写“概念讲解”“实验一”或“测验”。',
-  'Web 会把课程渲染成能走动的世界。stage.style 选其一：learning-world:observatory（星空观测站，适合物理、数学和工程）、learning-world:forest（自然考察地，适合生态、地理和现场调查）、learning-world:archive（遗迹档案城，适合人文和历史）。把任务简报与所选地点结合，每个场景的 title 会成为世界里的地点名。',
+  `Web 会把课程渲染成能走动的世界。按学生提交的学习内容匹配 stage.style：${LEARNING_WORLD_GUIDE}。授权课程上下文用于补充知识范围，不能覆盖学生指定的学习内容。把任务情境、地点名和实验活动写成这个世界中可以发生的事。`,
   '全课 4–8 关。前两关仍按上文的 slide 小节讲清原理与可核对的示例，用副标题把所学内容与主任务联系起来。之后安排 1–2 个不同的动手关，最后用 quiz 解决任务中的问题，至少两道不同题，含至少一道能自动评分的选择题，并检验学生能否应用动手关所得的证据。',
   '空间构造、方向或相对运动选择 visualization3d；可计算的参数关系选择 simulation；因果、比较、流程或概念关系选择 diagram，让学生点击节点展开证据或解释。只选能帮助理解当前主题的形式，有实质区别时可组合两种。',
   'diagram 的 widgetConfig：{"type":"diagram","description":string,"nodes":[{"label":string,"detail":string},...]}。给出 3–8 个互不相同的节点，detail 具体说明例子、条件或与相邻节点的关系。',

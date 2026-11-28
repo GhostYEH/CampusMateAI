@@ -517,7 +517,7 @@ export default function MagicClassClassroomStage({
         theme={worldTheme}
         title={plan?.title || fallbackTitle}
         brief={stageBrief}
-        scenes={scenes}
+        scenes={sidebarScenes}
         progress={rewards.map}
         xp={rewards.level.xp}
         active={!stationOpen}

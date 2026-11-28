@@ -5,6 +5,7 @@ import { DSL_VERSION } from '../dsl/version.ts';
 import { assignmentReviewGuide, type AssignmentReviewSpec } from '../generation/assignment-review.ts';
 import { PARAMETER_EXPERIMENT_EXAMPLE, PARAMETER_EXPERIMENT_GUIDE, PARAMETER_EXPERIMENT_PROFILE } from '../generation/parameter-experiment.ts';
 import { ADAPTIVE_LESSON_GUIDE } from '../generation/adaptive-lesson.ts';
+import { learningWorldName, type LearningWorldStyle } from '../generation/learning-world.ts';
 
 /**
  * Redacted failure codes a job can end with. Messages never carry the API
@@ -111,11 +112,14 @@ const MODE_SCENE_GUIDE = [
 /** Ask the provider for a full stage document; the caller still runs prepareStage. */
 export async function generateStageDocument(
   provider: ProviderConfig,
-  input: { mode: GenerationMode; prompt: string; assignmentReview?: AssignmentReviewSpec },
+  input: { mode: GenerationMode; prompt: string; assignmentReview?: AssignmentReviewSpec; worldStyle?: LearningWorldStyle },
 ): Promise<unknown> {
   const userRequest = `生成模式：${input.mode}\n内容要求：${input.prompt}`;
-  const guide = input.assignmentReview ? assignmentReviewGuide(input.assignmentReview)
+  const modeGuide = input.assignmentReview ? assignmentReviewGuide(input.assignmentReview)
     : input.mode === 'adaptive' ? `${MODE_SCENE_GUIDE}\n${ADAPTIVE_LESSON_GUIDE}` : MODE_SCENE_GUIDE;
+  const guide = input.worldStyle
+    ? `${modeGuide}\n这次已经按所学内容匹配到“${learningWorldName(input.worldStyle)}”，使用 stage.style="${input.worldStyle}"，场景标题、任务和实验与该世界相符。`
+    : modeGuide;
   let issues: string[] = [];
   for (let attempt = 0; attempt < 2; attempt += 1) {
     const payload = await chatCompletion(provider, {

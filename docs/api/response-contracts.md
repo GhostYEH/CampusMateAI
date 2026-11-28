@@ -440,11 +440,11 @@ playback.render 为 `{kind,sandbox?,widget_type?,reason?}`；kind= sandbox-html 
 
 ### 学习世界外观
 
-新生成的受管 `adaptive` 课件通过既有的 `document.stage.style` 字符串指定 Web 世界外观。有效值为 `learning-world:observatory`（星空观测站）、`learning-world:forest`（自然考察地）、`learning-world:archive`（遗迹档案城）。生成模型省略或返回其他值时，服务选用星空观测站。
+新生成的受管 `adaptive` 课件通过既有的 `document.stage.style` 字符串指定 Web 世界外观。有效值为 `learning-world:observatory`（星空观测站）、`learning-world:forest`（自然考察地）、`learning-world:archive`（遗迹档案城）、`learning-world:workshop`（工程实验港）。服务先使用学生提交的内容匹配明确学科，再用同一世界生成相关任务和实验。内容模糊或涉及多个并列学科时，由模型结合内容选择。模型缺失或返回未知值时，按生成的课堂名重新匹配，最后回退到星空观测站。
 
 ```json
 {
-  "style": "learning-world:observatory",
+  "style": "learning-world:workshop",
   "name": "修复供电站",
   "description": "你是供电站技师。修复供电前，先验证电压和电流的关系。"
 }

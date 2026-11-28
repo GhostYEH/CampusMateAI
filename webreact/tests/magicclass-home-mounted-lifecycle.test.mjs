@@ -109,7 +109,7 @@ async function mount(MagicClassHome) {
 }
 
 async function submitTopic(host) {
-  const textarea = host.querySelector("textarea[aria-label='学习主题']");
+  const textarea = host.querySelector("textarea[aria-label='学习内容']");
   await act(async () => Simulate.change(textarea, { target: { value: "学习线性代数" } }));
   await act(async () => host.querySelector("form").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true })));
 }
@@ -123,6 +123,7 @@ test("resubmitting a failed topic retries its job and opens the stage from its a
     generateMagicClassHome: async (courseId, request) => {
       assert.equal(courseId, "course-1");
       assert.equal(request.prompt, "学习线性代数");
+      assert.match(request.idempotencyKey, /:world-v1$/);
       assert.equal(request.mode, "adaptive");
       return { workspace_id: "ws-1", job: failed };
     },
@@ -213,7 +214,7 @@ test("a newer submit keeps its own token when two submits start in one render cy
   const { default: MagicClassHome } = await vite.ssrLoadModule("/src/components/magicclass/magicclassHome.jsx");
   const view = await mount(MagicClassHome);
   try {
-    const textarea = view.host.querySelector("textarea[aria-label='学习主题']");
+    const textarea = view.host.querySelector("textarea[aria-label='学习内容']");
     await act(async () => Simulate.change(textarea, { target: { value: "学习线性代数" } }));
     await act(async () => {
       const form = view.host.querySelector("form");

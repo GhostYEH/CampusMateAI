@@ -6,15 +6,15 @@
 
 ## 按主题生成综合课堂
 
-Web 的「学习空间」、课程页主题输入和课程工作台默认显式发送 `mode="adaptive"`。生成接口是 `POST /api/v1/courses/{course_id}/home-generate` 或 `POST /api/v1/courses/{course_id}/workspaces/{workspace_id}/generate`，均需要 Bearer 登录、课程访问权限和 `Idempotency-Key`。首页工作台按学生和课程复用。`home-generate` 未传 `mode` 时仍使用既有默认值 `slide`，旧客户端可以继续显式请求单一形态。
+Web 的「学习空间」、课程页学习内容输入和课程工作台默认显式发送 `mode="adaptive"`。生成接口是 `POST /api/v1/courses/{course_id}/home-generate` 或 `POST /api/v1/courses/{course_id}/workspaces/{workspace_id}/generate`，均需要 Bearer 登录、课程访问权限和 `Idempotency-Key`。首页 `prompt` 接受知识点或最多 750 字的学习材料，工作台按学生和课程复用。`home-generate` 未传 `mode` 时仍使用既有默认值 `slide`。
 
 ```json
-{"mode":"adaptive","prompt":"比较圆柱和圆锥的空间结构"}
+{"mode":"adaptive","prompt":"学习欧姆定律。固定电阻，比较 3 V、6 V、9 V 下的电流，用实验解释电压和电流的关系。"}
 ```
 
 新生成的综合课有 4–8 关。`stage.description` 提供学生角色、情境和主任务，各场景标题写出具体行动目标。前两关讲原理和例子，中间安排 1–2 个不同类型的动手关，最后用至少两道附解析的测验题检验应用。动手关可使用可旋转的三维模型、带滑块和曲线的参数实验或可点击图示。适合项目实践的课可在测验前包含项目任务。服务端校验后生成既有沙箱内嵌页面，另在 `content.widgetConfig.challenge` 交付 [动手关验证题](response-contracts.md#综合课堂动手关)。
 
-服务在现有 `stage.style` 字段里交付 [学习世界外观](response-contracts.md#学习世界外观)。Web 打开课件后先渲染三维世界，把讲解、实验、项目、测验按照场景顺序布置为可进入的地点。学生可使用键盘移动，也可点击地面或地点，进入活动后返回原位置。浏览器无法加载三维场景时，地点列表仍可打开活动。没有外观字段的历史闯关课使用星空观测站。
+服务根据提交的学习内容自动选择 [学习世界外观](response-contracts.md#学习世界外观)，用既有的 `stage.style` 字段交付。授权课程上下文补充教学内容，明确的用户输入优先决定世界。Web 首页轮询完成后读取产物指定的舞台，直达三维世界。讲解、实验、项目和测验成为世界里可进入的地点。学生可使用键盘移动，也可点击地面或地点，进入活动后返回原位置。浏览器无法加载三维场景时，地点列表仍可打开活动。没有外观字段的历史闯关课使用星空观测站。
 
 提交返回 201 和异步任务，例如 `{"workspace_id":"ws_example","source":"provider","job":{"id":"job_example","mode":"adaptive","status":"queued","artifact_id":null}}`（首页的裁剪示例）。按课程 job 接口轮询。任务 `completed` 后，读取既有 JSON artifact，其中 `stage.id` 是该工作台里实际保存的舞台 ID。Web 使用该 ID 打开刚生成或重进的课堂。若模型草稿缺少有效场景，服务会带结构反馈重试一次，仍不完整时任务状态为 `failed`，`error_code="provider_invalid_response"`。可显式调用 job retry，同 ID 重试。生成模型未配置返回 503 `MAGICCLASS_FUSION_UNAVAILABLE`。
 
@@ -22,7 +22,7 @@ Web 的「学习空间」、课程页主题输入和课程工作台默认显式�
 
 Web 动手关按验证题的答案下标判断通过。答错提示观察方法，可重试。首次答对后显示解析并发放 12 XP，浏览器记录通过状态。各关可自由浏览。最终测验至少含一道按答案键评分的选择题，提交后记为已完成。简答批阅未配置或不可用时，提交后展示参考解析供自评。答案及作答进度保存在当前浏览器，自评题记为 `correct=null` 和 `earned=0`，复习页的分数只统计已评分题。
 
-学习世界在 Web 受管播放器接入。同主题首页重提可复用历史产物。iOS 受管客户端沿用同一响应中的 `workspace_id` 和原沙箱实验，`stage.style` 可按现有规则忽略，原生运行尚未验证。Android、HarmonyOS 和微信小程序当前未调用 `home-generate`。
+学习世界在 Web 受管播放器接入。新版 Web 首页为世界匹配使用独立的幂等键，首次重提旧内容会生成一次新版世界，之后同内容可复用新版任务。iOS 受管客户端沿用同一响应中的 `workspace_id` 和原沙箱实验，`stage.style` 可按现有规则忽略，原生运行尚未验证。Android、HarmonyOS 和微信小程序当前未调用 `home-generate`。
 
 经典课程和个人自主选题的现有生成接口在 `mode="adaptive"` 且提供非空 `learning_objective` 时，同样请求先讲解、再动手、最后练习。原 `mode`、`requested_mode` 和推荐理由仍描述学习重点。大纲缺少这三类场景时上游重编一次，成品缺少环节时任务失败，以 `composition` 或实际播放场景回读结果。Android 和 iOS 沿用现有生成和播放接口，真机兼容性需单独验收。HarmonyOS 与微信小程序当前没有接入这条主题生成流程。
 

@@ -90,7 +90,7 @@ export default function LearningSpaceHomePage() {
         <div className="lsn-hero__body">
           <span className="lsn-hero__eyebrow">学习空间</span>
           <h1>互动课堂</h1>
-          <p>选好主题，走进你的课堂</p>
+          <p>输入想学的内容，走进对应的世界</p>
           <div className="lsn-hero__stats" role="list">
             <div role="listitem">
               <strong>{courses.length}</strong>
@@ -130,14 +130,14 @@ export default function LearningSpaceHomePage() {
         <div className="lsn-grid">
           <section className="lsn-card lsn-start" aria-labelledby="lsn-start-title">
             <header className="lsn-card__head">
-              <h2 id="lsn-start-title">开始一节课</h2>
+              <h2 id="lsn-start-title">创建学习世界</h2>
               <span className={`lsn-chip ${canEnter ? "is-ready" : "is-warn"}`}>
                 {canEnter ? "服务就绪" : fusionView.label}
               </span>
             </header>
             <p className="lsn-card__hint">
               {canEnter
-                ? "输入学习主题，生成一个可以走动的 3D 世界，在不同地点学习、做实验和应战。"
+                ? "输入知识点或粘贴一段学习材料。课堂会按内容匹配环境和实验，生成后直接进入。"
                 : fusionView.detail}
             </p>
 
@@ -166,13 +166,14 @@ export default function LearningSpaceHomePage() {
 
             <form className="lsn-topic" onSubmit={(event) => { event.preventDefault(); if (canGenerate) void generation.generate(topic); }}>
               <label className="lsn-field">
-                <span>学习主题</span>
-                <textarea value={topic} onChange={(event) => setTopic(event.target.value)} rows={3} maxLength={750}
-                  placeholder="例如，比较圆柱和圆锥的空间结构" disabled={generation.busy} />
+                <span>学习内容</span>
+                <textarea value={topic} onChange={(event) => setTopic(event.target.value)} rows={4} maxLength={750}
+                  placeholder="例如：我想学习欧姆定律。固定电阻后，比较 3 V、6 V、9 V 下的电流，用数据解释电压和电流的关系。"
+                  disabled={generation.busy} />
               </label>
               <div className="lsn-topic__actions">
                 <Button type="submit" disabled={!canGenerate || !topic.trim() || generation.busy}>
-                  {generation.busy ? generation.phase?.title || "正在生成…" : "生成学习世界"}
+                  {generation.busy ? generation.phase?.title || "正在匹配学习世界…" : "自动匹配并进入"}
                 </Button>
                 <Button type="button" variant="secondary" onClick={enterClassroom} disabled={!canEnter || !courseId || generation.busy}>
                   进入课堂 →
