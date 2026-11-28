@@ -12,7 +12,12 @@ const STATION_NAMES = {
   quiz: "挑战站",
 };
 
-const WORLD_ORIENTATIONS = { observatory: 0.68, forest: 0.48, archive: 0.81, workshop: 0.66 };
+const STATION_ROUTES = {
+  observatory: [[-10, 6], [-12, -5], [-3, -12], [8, -9], [12, 1], [8, 10], [-1, 13], [-12, 1]],
+  forest: [[-8, 8], [-12, 1], [-8, -8], [0, -11], [9, -5], [13, 4], [5, 11], [-3, 13]],
+  archive: [[-12, 4], [-8, -5], [-1, -12], [9, -8], [13, 2], [6, 10], [-3, 13], [-13, -3]],
+  workshop: [[-11, 6], [-10, -4], [-2, -11], [8, -9], [12, 0], [10, 10], [-1, 12], [-13, -9]],
+};
 const WORLD_STYLE_PREFIX = "learning-world:";
 export const WORLD_LIMIT = 17;
 export const WORLD_ARRIVAL_DISTANCE = 1.6;
@@ -28,18 +33,22 @@ export function classroomWorldName(theme) {
 }
 
 export function classroomWorldLocations(scenes, theme) {
+  const route = STATION_ROUTES[theme] ?? STATION_ROUTES.observatory;
   return scenes.map((scene, index) => {
-    const angle = Math.PI * (WORLD_ORIENTATIONS[theme] + 2 * index / scenes.length);
-    const radius = 10.5 + (index % 2) * 2;
+    const legacyAngle = index / scenes.length * Math.PI * 2;
+    const legacyRadius = 10 + (index % 3) * 2.3;
+    const [x, z] = scenes.length <= route.length
+      ? route[index]
+      : [Math.cos(legacyAngle) * legacyRadius, Math.sin(legacyAngle) * legacyRadius];
     return {
       id: scene.id,
       title: scene.title,
       type: scene.type,
       widgetType: scene.content?.widgetType,
       label: STATION_NAMES[scene.type] || "学习站",
-      x: Math.cos(angle) * radius,
-      z: Math.sin(angle) * radius,
-      angle,
+      x,
+      z,
+      angle: Math.atan2(z, x),
     };
   });
 }
@@ -58,6 +67,15 @@ export function moveWorldAvatar(position, destination, distance) {
   return worldPoint(position.x + dx * distance / remaining, position.z + dz * distance / remaining);
 }
 
-export function nearbyWorldLocation(position, locations) {
-  return locations.find(({ x, z }) => Math.hypot(x - position.x, z - position.z) <= WORLD_ARRIVAL_DISTANCE) || null;
+export function nearbyWorldLocation(position, locations, destinationId) {
+  let closest = null;
+  let distance = WORLD_ARRIVAL_DISTANCE;
+  for (const location of locations) {
+    if (destinationId && location.id !== destinationId) continue;
+    const next = Math.hypot(location.x - position.x, location.z - position.z);
+    if (next > distance) continue;
+    closest = location;
+    distance = next;
+  }
+  return closest;
 }

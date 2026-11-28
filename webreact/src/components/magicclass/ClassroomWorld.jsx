@@ -30,17 +30,17 @@ export default function ClassroomWorld({ theme, title, brief, scenes, progress, 
   const enterButton = React.useRef(null);
   const destinationMenu = React.useRef(null);
   const previouslyActive = React.useRef(active);
-  const nearby = locations.find(({ id }) => id === nearbyId);
+  const nearby = locations.find(({ id }) => id === nearbyId && (!destinationId || id === destinationId));
   const completed = new Set(progress.filter((item) => item.visited).map((item) => item.id));
   const suggested = locations.find(({ id }) => !completed.has(id));
 
   const enter = React.useCallback(() => {
-    const station = nearbyWorldLocation(position.current, locations);
+    const station = nearbyWorldLocation(position.current, locations, destination.current?.stationId);
     if (station) onEnter(station.id);
   }, [locations, onEnter]);
 
   function travel(station) {
-    destination.current = { x: station.x, z: station.z };
+    destination.current = { x: station.x, z: station.z, stationId: station.id };
     setDestinationId(station.id);
     if (graphicsUnavailable) {
       position.current = destination.current;

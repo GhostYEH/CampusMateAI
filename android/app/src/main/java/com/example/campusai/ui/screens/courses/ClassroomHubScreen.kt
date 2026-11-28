@@ -28,6 +28,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.campusai.BuildConfig
+import com.example.campusai.data.classroom.ClassroomProgressReducer
 import com.example.campusai.data.classroom.nativeplayer.NativeClassroomRef
 import com.example.campusai.data.classroom.nativeplayer.NativeClassroomSource
 import com.example.campusai.data.remote.ClassroomUrlPolicy
@@ -81,6 +82,7 @@ fun ClassroomHubScreen(repository: AppRepository, onBack: () -> Unit,
     var historyLoading by remember { mutableStateOf(true) }
     var historyRefresh by remember { mutableIntStateOf(0) }
     var progress by remember { mutableStateOf<InteractiveClassroomSessionDto?>(null) }
+    var progressError by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var submitting by remember { mutableStateOf(false) }
     var viewerUrl by remember { mutableStateOf<String?>(null) }
@@ -145,15 +147,16 @@ fun ClassroomHubScreen(repository: AppRepository, onBack: () -> Unit,
             repository.selfClassroomJob(id)
                 .onSuccess { job ->
                     progress = job
+                    progressError = null
                     if (job.terminal) {
                         historyRefresh++
                         sessionId = null
                         return@LaunchedEffect
                     }
                 }
-                .onFailure { error = it.message ?: "课堂进度读取失败" }
+                .onFailure { progressError = "课堂进度暂未同步，正在重新连接。" }
         }
-        error = "生成时间较长，可稍后回到教室查看历史课堂。"
+        progressError = "生成时间较长，可稍后回到教室查看历史课堂。"
     }
     fun trusted(url: String?): String? =
         if (status?.browserEmbedAvailable != true) null
@@ -166,10 +169,12 @@ fun ClassroomHubScreen(repository: AppRepository, onBack: () -> Unit,
         }
         submitting = true
         error = null
+        progressError = null
         scope.launch {
             val objective = topic.trim().ifBlank { "围绕上传资料讲解重点并带我练习" }
-            repository.generateSelfClassroom("请以${teachingStyle}的方式授课。学习主题：$objective",
-                selectedMaterialId?.let { listOf(it) } ?: emptyList())
+            val learningObjective = if (teachingStyle == "循序讲解") objective
+                else "请以${teachingStyle}的方式授课。学习主题：$objective"
+            repository.generateSelfClassroom(learningObjective, listOfNotNull(selectedMaterialId))
                 .onSuccess { response ->
                     progress = response.session
                     sessionId = response.session.sessionId
@@ -263,7 +268,7 @@ fun ClassroomHubScreen(repository: AppRepository, onBack: () -> Unit,
                 }
                 progress?.let { job ->
                     Text(when {
-                        !job.terminal -> "正在生成 · ${job.progress}% · ${job.message.orEmpty()}"
+                        !job.terminal -> "${ClassroomProgressReducer.stepLabel(job.step)} · ${job.progress.coerceIn(0, 100)}%"
                         job.status.equals("succeeded", ignoreCase = true) -> "课堂已经准备好"
                         else -> job.message ?: job.status
                     },
@@ -282,7 +287,7 @@ fun ClassroomHubScreen(repository: AppRepository, onBack: () -> Unit,
                             modifier = Modifier.clickable { viewerUrl = safe }.padding(horizontal = 8.dp, vertical = 8.dp))
                     }
                 }
-                error?.let { Text(it, color = Color(0xFFFFBBA1), fontSize = 12.sp,
+                (error ?: progressError)?.let { Text(it, color = Color(0xFFFFBBA1), fontSize = 12.sp,
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) }
                 if (resumable != null && sessionId == null) {
                     CampusScenePrimaryButton(

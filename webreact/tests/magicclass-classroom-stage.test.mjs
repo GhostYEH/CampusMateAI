@@ -405,7 +405,22 @@ test("世界只在对应课堂打开，角色到达地点后才能进入", () =>
   assert.equal(nearbyWorldLocation(start, locations), null);
   assert.equal(nearbyWorldLocation(moveWorldAvatar(start, target, 4), locations), null);
   assert.equal(nearbyWorldLocation(moveWorldAvatar(start, target, 20), locations).id, "lab");
+  assert.equal(nearbyWorldLocation(locations[0], locations, "lab"), null);
+  assert.equal(nearbyWorldLocation(target, locations, "lab").id, "lab");
   assert.ok(Math.abs(Math.hypot(...Object.values(worldPoint(100, 100))) - WORLD_LIMIT) < 1e-9);
+});
+
+test("四种学习世界拥有独立路线，八处活动均可通过各自的入口进入", () => {
+  const scenes = Array.from({ length: 8 }, (_, index) => ({ id: String(index), title: `场景 ${index}`, type: "slide" }));
+  const themes = ["observatory", "forest", "archive", "workshop"];
+  const routes = themes.map((theme) => classroomWorldLocations(scenes, theme));
+  assert.equal(new Set(routes.map((route) => JSON.stringify(route.map(({ x, z }) => [x, z])))).size, themes.length);
+  for (const route of routes) {
+    for (const location of route) {
+      assert.ok(Math.hypot(location.x, location.z) < WORLD_LIMIT);
+      assert.equal(nearbyWorldLocation(location, route)?.id, location.id);
+    }
+  }
 });
 
 test("测验得分排除自评题和历史兜底分", () => {

@@ -149,6 +149,10 @@ test('worker overlaps two jobs and discards a response from a cancelled TTS atte
 
 test('learning content matches worlds by subject and leaves ambiguous requests to the model', () => {
   assert.equal(matchLearningWorld('理解开普勒定律和行星公转'), 'learning-world:observatory');
+  assert.equal(matchLearningWorld('请你给我讲一下杨氏双缝干涉。'), 'learning-world:observatory');
+  assert.equal(matchLearningWorld('请你给我讲一下系外行星凌星法。'), 'learning-world:observatory');
+  assert.equal(matchLearningWorld('请你给我讲一下沿岸上升流。'), 'learning-world:forest');
+  assert.equal(matchLearningWorld('请你给我讲一下串联 RLC 电路的谐振。'), 'learning-world:workshop');
   assert.equal(matchLearningWorld('比较不同湿地中的食物网和生物多样性'), 'learning-world:forest');
   assert.equal(matchLearningWorld('理解工业革命的成因与历史影响'), 'learning-world:archive');
   assert.equal(matchLearningWorld('固定电阻，记录电压和电流的变化，验证欧姆定律'), 'learning-world:workshop');
@@ -215,7 +219,11 @@ test('topic generation matches the learner content and saves playable experiment
       assert.match(user.content, /已经按所学内容匹配到“工程实验港”/);
       assert.doesNotMatch(user.content.split('内容要求：').at(-1), /生态系统|请结合以下已授权课程上下文/);
     }
-    if (count > 1) assert.match(user.content, /须包含有效的 challenge/);
+    if (count > 1) {
+      assert.match(user.content, /须包含有效的 challenge/);
+      assert.match(user.content, /同一角色与任务贯穿全课/);
+      assert.match(user.content, /diagram 对比三个以上真实数据、步骤或观测证据/);
+    }
     response.setHeader('content-type', 'application/json');
     response.end(JSON.stringify({ choices: [{ message: { content: JSON.stringify(output) } }] }));
   });

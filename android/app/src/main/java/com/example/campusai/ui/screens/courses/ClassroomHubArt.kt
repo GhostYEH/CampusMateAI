@@ -132,7 +132,7 @@ internal fun LessonBlackboard(
                 maxLines = 5,
                 decorationBox = { inner ->
                     Box {
-                        if (topic.isEmpty()) Text("例如：Linux 文件权限到底怎么用？",
+                        if (topic.isEmpty()) Text("请你给我讲一下流域分水岭。",
                             color = BoardMuted.copy(alpha = .72f), fontSize = 14.sp)
                         inner()
                     }

@@ -9,14 +9,14 @@
 Web 的「学习空间」、课程页学习内容输入和课程工作台默认显式发送 `mode="adaptive"`。生成接口是 `POST /api/v1/courses/{course_id}/home-generate` 或 `POST /api/v1/courses/{course_id}/workspaces/{workspace_id}/generate`，均需要 Bearer 登录、课程访问权限和 `Idempotency-Key`。首页 `prompt` 接受知识点或最多 750 字的学习材料，工作台按学生和课程复用。`home-generate` 未传 `mode` 时仍使用既有默认值 `slide`。
 
 ```json
-{"mode":"adaptive","prompt":"学习欧姆定律。固定电阻，比较 3 V、6 V、9 V 下的电流，用实验解释电压和电流的关系。"}
+{"mode":"adaptive","prompt":"请你给我讲一下杨氏双缝干涉。"}
 ```
 
 新生成的综合课有 4–8 关。`stage.description` 提供学生角色、情境和主任务，各场景标题写出具体行动目标。前两关讲原理和例子，中间安排 1–2 个不同类型的动手关，最后用至少两道附解析的测验题检验应用。动手关可使用可旋转的三维模型、带滑块和曲线的参数实验或可点击图示。适合项目实践的课可在测验前包含项目任务。服务端校验后生成既有沙箱内嵌页面，另在 `content.widgetConfig.challenge` 交付 [动手关验证题](response-contracts.md#综合课堂动手关)。
 
 服务根据提交的学习内容自动选择 [学习世界外观](response-contracts.md#学习世界外观)，用既有的 `stage.style` 字段交付。首页独立知识点直接按学生输入生成。只有输入明确引用本课程、课程资料或章节时，授权课程上下文才作为可选参考传给模型。例如，在英语课程下输入欧姆定律仍可生成电学课堂，并将课件保存在已选课程的工作台。Web 首页轮询完成后读取产物指定的舞台，直达三维世界。讲解、实验、项目和测验成为世界里可进入的地点。学生可使用键盘移动，也可点击地面或地点，进入活动后返回原位置。浏览器无法加载三维场景时，地点列表仍可打开活动。没有外观字段的历史闯关课使用星空观测站。
 
-提交返回 201 和异步任务，例如 `{"workspace_id":"ws_example","source":"provider","job":{"id":"job_example","mode":"adaptive","status":"queued","artifact_id":null}}`（首页的裁剪示例）。按课程 job 接口轮询。任务 `completed` 后，读取既有 JSON artifact，其中 `stage.id` 是该工作台里实际保存的舞台 ID。Web 使用该 ID 打开刚生成或重进的课堂。若模型草稿缺少有效场景，服务会带结构反馈重试一次，仍不完整时任务状态为 `failed`，`error_code="provider_invalid_response"`。可显式调用 job retry，同 ID 重试。生成模型未配置返回 503 `MAGICCLASS_FUSION_UNAVAILABLE`。
+提交返回 201 和异步任务，例如 `{"workspace_id":"ws_example","source":"provider","job":{"id":"job_example","mode":"adaptive","status":"queued","artifact_id":null}}`（首页的裁剪示例）。按课程 job 接口轮询。任务 `completed` 后，读取既有 JSON artifact，其中 `stage.id` 是该工作台里实际保存的舞台 ID。Web 使用该 ID 打开刚生成或重进的课堂。模型草稿格式错误或缺少有效场景时，服务会携带反馈重试一次，请求四关的同主题课堂，动手关可采用基于数据或观测证据的可点击图示。草稿仍不完整时任务状态为 `failed`，`error_code="provider_invalid_response"`。模型调用超时时返回失败码 `provider_timeout`。这两种失败均可显式调用 job retry，同 ID 重试。生成模型未配置返回 503 `MAGICCLASS_FUSION_UNAVAILABLE`。
 
 首页综合课使用同一 `Idempotency-Key` 和主题重提，返回原任务的当前状态及原 `workspace_id`，课程资料刷新或更新了其他工作台的排序也可恢复。主题比较时忽略首尾及连续空白。一个键用于不同主题或课程，返回 409 `MAGICCLASS_IDEMPOTENCY_CONFLICT`。空白主题返回 400 `MAGICCLASS_INVALID_REQUEST`。客户端使用响应里的工作台 ID 与完成产物里的 `stage.id` 配对打开课件。
 

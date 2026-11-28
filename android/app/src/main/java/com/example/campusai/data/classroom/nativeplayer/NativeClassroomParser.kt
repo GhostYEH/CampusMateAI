@@ -16,6 +16,7 @@ import java.util.Locale
  * - 所有顺序以服务端 order 为准，再按索引兜底。
  */
 object NativeClassroomParser {
+    private val quizAnalysisLine = Regex("""\r?\n[ \t]*(?:答案)?解析[：:][ \t]*""")
 
     fun parsePlan(dto: MagicClassStagePlaybackDto): NativePlaybackPlan {
         val scenes = dto.scenes.orEmpty()
@@ -563,6 +564,11 @@ object NativeClassroomParser {
                 .map { NativeClassroomText.stripSimple(map[it].asText()) }
                 .firstOrNull { it.isNotBlank() }
                 .orEmpty()
+            val promptParts = quizAnalysisLine.split(prompt, limit = 2)
+            val analysis = listOf("analysis", "explanation", "solution")
+                .map { NativeClassroomText.stripSimple(map[it].asText()) }
+                .firstOrNull { it.isNotBlank() }
+                ?: promptParts.getOrNull(1).orEmpty().trim()
             val options = map["options"].asList().orEmpty().mapIndexedNotNull { optionIndex, option ->
                 val optionMap = option.asMap()
                 if (optionMap != null) {
@@ -588,13 +594,10 @@ object NativeClassroomParser {
                 id = id,
                 number = index + 1,
                 type = map["type"].asText().ifBlank { "single" },
-                question = prompt,
+                question = promptParts.first().trimEnd(),
                 options = options,
                 answerKey = answerKey,
-                analysis = listOf("analysis", "explanation", "solution")
-                    .map { NativeClassroomText.stripSimple(map[it].asText()) }
-                    .firstOrNull { it.isNotBlank() }
-                    .orEmpty(),
+                analysis = analysis,
                 commentPrompt = map["commentPrompt"].asText(),
                 hasAnswer = map["hasAnswer"].asBoolean() ?: answerKey.isNotEmpty(),
                 points = map["points"].asDouble()?.takeIf { it > 0 } ?: 1.0,

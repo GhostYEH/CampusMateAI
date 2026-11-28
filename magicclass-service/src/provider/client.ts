@@ -115,7 +115,7 @@ export async function generateStageDocument(
   input: { mode: GenerationMode; prompt: string; assignmentReview?: AssignmentReviewSpec; worldStyle?: LearningWorldStyle },
 ): Promise<unknown> {
   const modeGuide = input.assignmentReview ? assignmentReviewGuide(input.assignmentReview)
-    : input.mode === 'adaptive' ? `${MODE_SCENE_GUIDE}\n${ADAPTIVE_LESSON_GUIDE}` : MODE_SCENE_GUIDE;
+    : input.mode === 'adaptive' ? ADAPTIVE_LESSON_GUIDE : MODE_SCENE_GUIDE;
   const guide = input.worldStyle
     ? `${modeGuide}\n这次已经按所学内容匹配到“${learningWorldName(input.worldStyle)}”，使用 stage.style="${input.worldStyle}"，场景标题、任务和实验与该世界相符。`
     : modeGuide;
@@ -127,12 +127,15 @@ export async function generateStageDocument(
     : contentRequest;
   let issues: string[] = [];
   for (let attempt = 0; attempt < 2; attempt += 1) {
+    const repair = attempt === 0 ? '' : `\n上一稿未达到以下要求，请重新生成完整 JSON 文档并补全：${issues.join('；')}${input.mode === 'adaptive'
+      ? '\n重写时只保留讲解两关、一个动手关和两道选择题。同一角色与任务贯穿全课。若参数或三维控件无法按契约表达现象，用可点击的 diagram 对比三个以上真实数据、步骤或观测证据，并围绕这组证据出题。所有公式用普通字符表达。'
+      : ''}`;
     const payload = await chatCompletion(provider, {
       messages: [
         { role: 'system', content: guide },
-        { role: 'user', content: attempt === 0 ? userRequest : `${userRequest}\n上一稿未达到以下要求，请重新生成完整 JSON 文档并补全：${issues.join('；')}` },
+        { role: 'user', content: `${userRequest}${repair}` },
       ],
-      temperature: 0.4,
+      temperature: input.mode === 'adaptive' ? 0.2 : 0.4,
     });
     let document: unknown;
     try {

@@ -225,6 +225,21 @@ test("a failed job reports the real reason plus retry and manual creation", () =
   assert.equal(view.canCreateManually, true, "失败必须留手动创建入口");
 });
 
+test("adaptive failures explain how to retry the same topic even when a provider detail is present", () => {
+  for (const [error_code, message] of [
+    ["provider_invalid_response", /讲解、动手活动和测验/],
+    ["provider_timeout", /模型生成超时/],
+  ]) {
+    const view = describeEntryFailure({ response: { status: 200, data: {
+      status: "failed", mode: "adaptive", error_code, error: "upstream detail",
+    } } });
+    assert.equal(view.reason, error_code);
+    assert.equal(view.canRetry, true);
+    assert.match(view.message, message);
+    assert.match(view.message, /主题/);
+  }
+});
+
 test("configuration problems are not advertised as retryable", () => {
   const disabled = describeEntryFailure({
     response: { status: 503, data: { code: "MAGICCLASS_FUSION_UNAVAILABLE", details: { reason: "fusion_disabled" } } },

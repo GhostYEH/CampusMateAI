@@ -1,7 +1,8 @@
 .classroom-world {
   --world-ink: #f7f4e9;
-  --world-panel: rgba(14, 30, 48, 0.91);
-  --world-line: rgba(216, 232, 248, 0.32);
+  --world-panel: rgba(16, 23, 43, 0.94);
+  --world-line: rgba(216, 232, 248, 0.26);
+  --world-accent: #a7e2fa;
   position: absolute;
   inset: 0;
   isolation: isolate;
@@ -11,17 +12,20 @@
 }
 
 .classroom-world[data-theme="forest"] {
-  --world-panel: rgba(24, 49, 40, 0.92);
+  --world-panel: rgba(18, 41, 35, 0.94);
+  --world-accent: #d8e9a9;
   background: radial-gradient(ellipse at 45% 42%, #466754, #263d36 75%);
 }
 
 .classroom-world[data-theme="archive"] {
-  --world-panel: rgba(52, 34, 52, 0.92);
+  --world-panel: rgba(51, 29, 39, 0.94);
+  --world-accent: #ffcf91;
   background: radial-gradient(ellipse at 45% 42%, #765863, #413548 75%);
 }
 
 .classroom-world[data-theme="workshop"] {
-  --world-panel: rgba(32, 47, 49, 0.93);
+  --world-panel: rgba(21, 41, 47, 0.94);
+  --world-accent: #ffcf93;
   background: radial-gradient(ellipse at 45% 42%, #5e7778, #293f49 75%);
 }
 
@@ -36,9 +40,9 @@
   max-width: clamp(94px, 16vw, 160px);
   min-height: 42px;
   gap: 3px;
-  border: 1px solid var(--station-color);
-  border-radius: 7px;
-  padding: 5px 9px;
+  border: 1px solid color-mix(in srgb, var(--station-color) 42%, transparent);
+  border-radius: 4px 11px 4px 11px;
+  padding: 6px 10px 7px;
   background: var(--world-panel);
   color: var(--world-ink);
   font-size: 12px;
@@ -46,13 +50,24 @@
   line-height: 1.26;
   overflow-wrap: anywhere;
   text-align: center;
-  box-shadow: 0 5px 18px #10192860;
+  box-shadow: 0 5px 18px #10192880;
   pointer-events: auto;
 }
 
 .classroom-world__marker small {
   color: var(--station-color);
   font-size: 10px;
+  letter-spacing: 0.065em;
+}
+
+.classroom-world__marker small::before {
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  margin: 0 5px 2px 0;
+  background: currentColor;
+  transform: rotate(45deg);
+  content: "";
 }
 
 .classroom-world__marker strong {
@@ -64,7 +79,8 @@
 
 .classroom-world__marker[data-nearby],
 .classroom-world__marker:hover {
-  box-shadow: 0 0 0 2px var(--station-color), 0 5px 21px #10192870;
+  border-color: var(--station-color);
+  box-shadow: 0 0 0 1px var(--station-color), 0 5px 21px #10192870;
 }
 
 .classroom-world__top,
@@ -84,13 +100,15 @@
 }
 
 .classroom-world__brief {
-  max-width: min(52ch, 76%);
+  max-width: min(53ch, 72%);
   max-height: min(31vh, 225px);
   overflow: auto;
-  padding: 13px clamp(12px, 2vw, 22px) 15px;
+  padding: 16px clamp(13px, 2.2vw, 25px) 18px;
   border: 1px solid var(--world-line);
-  border-radius: 10px;
-  background: linear-gradient(115deg, var(--world-panel), #122539dc);
+  border-inline-start: 2px solid var(--world-accent);
+  border-radius: 3px 18px 3px 18px;
+  background: var(--world-panel);
+  box-shadow: 0 12px 44px #13222b55;
   pointer-events: auto;
 }
 
@@ -101,21 +119,22 @@
   gap: 6px;
   font-size: 12px;
   font-weight: 700;
-  color: #f1d5a5;
+  color: var(--world-accent);
 }
 
 .classroom-world__brief h1 {
-  margin: 5px 0;
+  margin: 8px 0 9px;
   color: inherit;
-  font-size: clamp(17px, 3vw, 32px);
-  font-weight: 750;
-  line-height: 1.2;
+  font-family: "Noto Serif SC", "Songti SC", "SimSun", serif;
+  font-size: clamp(20px, 3.25vw, 39px);
+  font-weight: 700;
+  line-height: 1.23;
   overflow-wrap: anywhere;
 }
 
 .classroom-world__brief p {
   margin: 6px 0 0;
-  color: #e3e8ed;
+  color: #e5e9ea;
   font-size: clamp(12px, 1.25vw, 14px);
   line-height: 1.48;
   overflow-wrap: anywhere;
@@ -229,7 +248,7 @@
 }
 
 .classroom-world__interaction button {
-  background: #f3dbad;
+  background: var(--world-accent);
   color: #202f3c;
   text-align: start;
 }

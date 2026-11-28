@@ -1,6 +1,7 @@
 import React from "react";
 import { useFrame } from "@react-three/fiber";
-import { CanvasTexture, DoubleSide, ExtrudeGeometry, RepeatWrapping, Shape, SRGBColorSpace } from "three";
+import { CanvasTexture, Color, DoubleSide, ExtrudeGeometry, RepeatWrapping, Shape, ShapeGeometry, SRGBColorSpace } from "three";
+import ClassroomWorldArchitecture from "./ClassroomWorldArchitecture.jsx";
 
 function seededRandom(seed) {
   let state = seed;
@@ -10,22 +11,32 @@ function seededRandom(seed) {
   };
 }
 
-const EDGE = Array.from({ length: 48 }, (_, index) => {
-  const angle = index / 48 * Math.PI * 2;
-  const radius = 23.5 + Math.sin(angle * 7 + 1.2) * 0.78 + Math.sin(angle * 4) * 1.18;
-  return [Math.cos(angle) * radius, Math.sin(angle) * radius];
-});
+const SHORES = {
+  observatory: [1.1, 0.94, 4, 1.65],
+  forest: [1.04, 1, 3, 2.7],
+  archive: [1.12, 0.97, 5, 2.35],
+  workshop: [1.09, 0.96, 4, 1.95],
+};
+
+function shoreOutline(theme) {
+  const [wide, deep, lobes, relief] = SHORES[theme];
+  return Array.from({ length: 64 }, (_, index) => {
+    const angle = index / 64 * Math.PI * 2;
+    const radius = 23.9 + Math.sin(angle * lobes + 1.1) * relief + Math.sin(angle * 7) * 0.52;
+    return [Math.cos(angle) * radius * wide, Math.sin(angle) * radius * deep];
+  });
+}
 
 export function useWorldTerrain(colors, theme) {
   const geometry = React.useMemo(() => {
     const shape = new Shape();
-    EDGE.forEach(([x, z], index) => index ? shape.lineTo(x, -z) : shape.moveTo(x, -z));
+    shoreOutline(theme).forEach(([x, z], index) => index ? shape.lineTo(x, -z) : shape.moveTo(x, -z));
     shape.closePath();
     const island = new ExtrudeGeometry(shape, { depth: 2.65, bevelEnabled: false });
     island.rotateX(-Math.PI / 2);
     island.translate(0, -2.65, 0);
     return island;
-  }, []);
+  }, [theme]);
   const texture = React.useMemo(() => {
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = 512;
@@ -63,6 +74,50 @@ export function useWorldTerrain(colors, theme) {
   React.useEffect(() => () => geometry.dispose(), [geometry]);
   React.useEffect(() => () => texture.dispose(), [texture]);
   return { geometry, texture };
+}
+
+const WATER_VERTEX = `
+  varying vec3 worldPosition;
+  void main() {
+    worldPosition = (modelMatrix * vec4(position, 1.0)).xyz;
+    gl_Position = projectionMatrix * viewMatrix * vec4(worldPosition, 1.0);
+  }
+`;
+
+const WATER_FRAGMENT = `
+  uniform vec3 deepWater;
+  uniform vec3 tide;
+  uniform float elapsed;
+  varying vec3 worldPosition;
+  void main() {
+    vec2 pos = worldPosition.xz;
+    float distanceToLand = length(pos);
+    float shelf = 1.0 - smoothstep(17.0, 43.0, distanceToLand);
+    float flow = sin(pos.x * .30 + pos.y * .24 + sin(pos.y * .23) * 1.8 - elapsed * .14);
+    float ripples = sin(pos.y * .85 - pos.x * .08 + flow * 1.2 + elapsed * .33);
+    float foam = smoothstep(.64, .98, ripples) * (.45 + flow * .25);
+    float rings = max(0.0, sin(distanceToLand * .59 + flow * .55 - elapsed * .18));
+    vec3 color = mix(deepWater, tide, shelf * (.15 + .20 * foam + .10 * rings));
+    gl_FragColor = vec4(color, 1.0);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }
+`;
+
+export function WorldWater({ colors }) {
+  const uniforms = React.useMemo(() => ({
+    deepWater: { value: new Color(colors.water) },
+    tide: { value: new Color(colors.beacon) },
+    elapsed: { value: 0 },
+  }), [colors]);
+  const animated = React.useMemo(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
+  useFrame(({ clock }) => {
+    if (animated) uniforms.elapsed.value = clock.elapsedTime;
+  });
+  return <mesh position={[0, -1.42, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+    <planeGeometry args={[240, 240]} />
+    <shaderMaterial vertexShader={WATER_VERTEX} fragmentShader={WATER_FRAGMENT} uniforms={uniforms} />
+  </mesh>;
 }
 
 export function Box({ at = [0, 0, 0], size, color, glow = false, rotation, metalness = 0 }) {
@@ -220,7 +275,7 @@ function Tree({ size, colors, at }) {
 }
 
 function ShoreDetails({ colors, theme }) {
-  return EDGE.filter((_, index) => index % 3 === 0).map(([x, z], index) => (
+  return shoreOutline(theme).filter((_, index) => index % 4 === 0).map(([x, z], index) => (
     <group key={index} position={[x * 0.94, 0, z * 0.94]} rotation={[0, index * 1.6, 0]}>
       <mesh position={[0, 0.05, 0]} scale={[1.3, 0.42, 0.88]}>
         <dodecahedronGeometry args={[0.61 + (index % 3) * 0.22, 0]} />
@@ -276,11 +331,13 @@ function ThemeLandmark({ colors, theme, index }) {
 }
 
 export function LandscapeDetails({ locations, colors, theme }) {
+  const perimeter = [...locations].sort((first, second) => first.angle - second.angle);
   return <>
     <ShoreDetails colors={colors} theme={theme} />
-    {locations.map((site, index) => {
-      const angle = site.angle + Math.PI / locations.length;
-      const radius = index % 2 ? 20.2 : 19.8;
+    {perimeter.map((site, index) => {
+      const next = perimeter[index + 1]?.angle ?? perimeter[0].angle + Math.PI * 2;
+      const angle = (site.angle + next) / 2;
+      const radius = index % 2 ? 20.2 : 18.7;
       return <group key={site.id} position={[Math.cos(angle) * radius, 0, Math.sin(angle) * radius]} rotation={[0, -Math.PI / 2 - angle, 0]}>
         <Disc at={[0, 0.012, 0]} radius={2.45} color={colors.shore} opacity={0.42} />
         <ThemeLandmark colors={colors} theme={theme} index={index} />
@@ -289,54 +346,98 @@ export function LandscapeDetails({ locations, colors, theme }) {
   </>;
 }
 
+function WetlandPool({ at, scale = 1, color }) {
+  const geometry = React.useMemo(() => {
+    const shore = new Shape();
+    shore.moveTo(-2.2, -0.58);
+    shore.bezierCurveTo(-3.05, 1.17, -0.92, 1.99, 0.94, 1.57);
+    shore.bezierCurveTo(2.61, 1.26, 3.14, 0.0, 2.0, -0.73);
+    shore.bezierCurveTo(0.84, -1.44, -1.39, -1.66, -2.2, -0.58);
+    return new ShapeGeometry(shore, 22);
+  }, []);
+  React.useEffect(() => () => geometry.dispose(), [geometry]);
+  return <group position={at} scale={scale}>
+    <mesh geometry={geometry} position={[0, 0.045, 0]} rotation={HORIZONTAL} scale={[1.1, 1.17, 1]}>
+      <meshStandardMaterial color="#84a477" roughness={0.76} />
+    </mesh>
+    <mesh geometry={geometry} position={[0, 0.052, 0]} rotation={HORIZONTAL}>
+      <meshStandardMaterial color={color} roughness={0.37} metalness={0.15} />
+    </mesh>
+    <mesh geometry={geometry} position={[-0.24, 0.06, -0.13]} rotation={HORIZONTAL} scale={[0.74, 0.69, 1]}>
+      <meshBasicMaterial color="#204e49" transparent opacity={0.4} depthWrite={false} />
+    </mesh>
+    {[[-1.2, 0.09, -0.8], [0.18, 0.09, 0.57], [1.32, 0.09, -0.4]].map((point, index) => (
+      <Disc key={index} at={point} radius={index === 1 ? 0.33 : 0.24} color={index === 1 ? "#dce5a9" : "#92b77c"} sides={12} />
+    ))}
+  </group>;
+}
+
+function WetlandRelief() {
+  return <group rotation={[0, 0.41, 0]}>
+    <WetlandPool at={[0.7, 0, 0.68]} scale={1.19} color="#518d80" />
+    <WetlandPool at={[-2.57, 0.003, -1.3]} scale={0.83} color="#649980" />
+    <WetlandPool at={[2.63, 0.006, -2.12]} scale={0.7} color="#4d8982" />
+    {Array.from({ length: 13 }, (_, i) => {
+      const t = i / 12;
+      return <Box key={i} at={[-3.55 + t * 7.1, 0.12, 1.1 - Math.sin(t * Math.PI) * 0.93]}
+        size={[0.5, 0.118, 1.09]} color={i % 2 ? "#bf956d" : "#a9805f"} />;
+    })}
+  </group>;
+}
+
+function ObservatoryRelief({ color }) {
+  return <>
+    {[2.84, 3.67, 4.47].map((radius, index) => (
+      <mesh key={radius} position={[0, 0.024 + index * 0.001, 0]} rotation={HORIZONTAL} scale={[1.18, 0.79, 1]}>
+        <ringGeometry args={[radius - 0.027, radius, 72, 1, index * 0.48, Math.PI * 1.72]} />
+        <meshBasicMaterial color={color} transparent opacity={0.68 - index * 0.13} depthWrite={false} />
+      </mesh>
+    ))}
+    {[[-2.1, 0, 0.63], [1.2, 0, -1.32], [3.18, 0, 0.92], [-0.51, 0, 1.93]].map(([x, , z], index) => (
+      <Disc key={index} at={[x, 0.029, z]} radius={index % 2 ? 0.19 : 0.14} color={color} sides={12} />
+    ))}
+  </>;
+}
+
+function ArchiveRelief({ color }) {
+  return <group rotation={[0, 0.49, 0]}>
+    {[-1.3, -0.52, 0.42, 1.36].map((z, index) => (
+      <mesh key={z} position={[index % 2 ? 0.48 : -0.45, 0.017 + index * 0.003, z]} rotation={HORIZONTAL} scale={[1.27, 0.57, 1]}>
+        <circleGeometry args={[2.75, 35]} />
+        <meshBasicMaterial color={index % 2 ? color : "#ad745d"} transparent opacity={0.28} depthWrite={false} />
+      </mesh>
+    ))}
+    {[-2.7, -1.26, 0.2, 1.67, 2.93].map((x, index) => (
+      <Disc key={x} at={[x, 0.043, Math.sin(index * 0.68) * 0.83 - 0.31]} radius={0.19} color={color} sides={4} />
+    ))}
+  </group>;
+}
+
+function WorkshopRelief({ color }) {
+  return <group rotation={[0, -0.33, 0]}>
+    {[-0.89, 0, 0.89].map((z) => <group key={z} position={[0, 0, z]}>
+      <Box at={[0.72, 0.033, 0]} size={[6.45, 0.033, 0.061]} color={color} glow />
+      <Disc at={[-2.52, 0.056, 0]} radius={0.125} color={color} sides={6} />
+      <Disc at={[3.99, 0.056, 0]} radius={0.125} color={color} sides={6} />
+    </group>)}
+  </group>;
+}
+
+const WORLD_RELIEFS = { observatory: ObservatoryRelief, forest: WetlandRelief, archive: ArchiveRelief, workshop: WorkshopRelief };
+const RELIEF_SITES = [[10, 7], [8, 11], [12, 2], [-4, 9], [-11, 5], [4, -6]];
+
+export function WorldRelief({ locations, theme, colors }) {
+  const Relief = WORLD_RELIEFS[theme];
+  const [x, z] = RELIEF_SITES.find(([x, z]) => locations.every((station) => Math.hypot(station.x - x, station.z - z) > 5.1)) ?? RELIEF_SITES[0];
+  return <group position={[x, 0, z]}><Relief color={colors.beacon} /></group>;
+}
+
 export function StationBuilding({ station, colors, theme, color }) {
-  const lab = station.type === "interactive";
-  const summit = station.type === "quiz";
-  const wall = theme === "archive" ? colors.path : colors.facade;
   return <group position={[station.x, 0, station.z]} rotation={[0, -Math.PI / 2 - station.angle, 0]}>
-    <group position={[0, 0, -6.8]}>
-      <Disc at={[0, 0.008, -0.2]} radius={3.34} color={colors.shore} opacity={0.43} />
-      <Box at={[0, 0.11, 0]} size={[5.8, 0.22, 4.05]} color={colors.rock} />
-      <Box at={[0, 0.24, 0]} size={[5.25, 0.22, 3.52]} color={wall} />
-      <Box at={[0, 0.12, 2.12]} size={[1.8, 0.24, 0.43]} color={wall} />
-      <Box at={[0, 1.49, -0.52]} size={[4.6, 2.33, 2.42]} color={wall} />
-      <Box at={[0, 1.25, 0.73]} size={[1, 1.83, 0.09]} color={colors.shore} />
-      {[-1.57, 1.57].map((x) => <group key={x} position={[x, 0, 0]}>
-        <Box at={[0, 1.55, 0.76]} size={[1.21, 1.11, 0.105]} color={colors.shore} />
-        <Box at={[0, 1.55, 0.824]} size={[1.01, 0.88, 0.034]} color={color} glow />
-        <Box at={[0, 1.55, 0.86]} size={[0.065, 0.97, 0.05]} color={wall} />
-        <Box at={[0, 1.02, 0.87]} size={[1.37, 0.12, 0.29]} color={TRIM} />
-      </group>)}
-      <Box at={[0, 2.53, 0.81]} size={[4.88, 0.15, 0.35]} color={colors.shore} />
-      <Box at={[0, 2.26, 0.98]} size={[0.62, 0.085, 0.18]} color={color} glow />
-      {[-1.65, 0, 1.65].map((x) => <Box key={x} at={[x, 1.93, -1.74]}
-        size={[0.74, 0.19, 0.04]} color={colors.roof} />)}
-      {[-2.32, 2.32].map((x) => <group key={x} position={[x, 1.47, -0.63]}>
-        <Box size={[0.09, 0.88, 1.27]} color={colors.shore} />
-        <Box at={[Math.sign(x) * 0.05, 0.02, 0]} size={[0.035, 0.69, 1.04]} color={color} glow />
-        <Box at={[Math.sign(x) * 0.08, 0.01, 0]} size={[0.034, 0.82, 0.06]} color={wall} />
-      </group>)}
-      {theme === "archive" || summit ? <group position={[0, 0.32, 1.2]}>
-        <Arch radius={0.89} color={wall} depth={0.34} />
-        <Box at={[0, 2.43, -0.95]} size={[4.95, 0.39, 2.66]} color={colors.rock} />
-      </group> : lab && theme === "observatory" ? <>
-        <Column at={[0, 2.75, -0.48]} radii={[1.49, 1.58]} height={0.26} color="#899c9f" />
-        <mesh position={[0, 2.89, -0.48]}>
-          <sphereGeometry args={[1.4, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2]} />
-          <meshStandardMaterial color={color} roughness={0.26} metalness={0.26} />
-        </mesh>
-        <Ring at={[0, 2.9, -0.48]} radius={1.44} color={TRIM} rotation={HORIZONTAL} />
-      </> : <>
-        <Box at={[0, 2.77, -0.55]} size={[5.18, 0.24, 3.3]} color={colors.roof} />
-        {theme === "forest" ? [-1, 1].map((side) => <Box key={side} at={[0, 3.07, -0.55 + side * 0.76]}
-          size={[5.12, 0.16, 1.77]} color={side > 0 ? colors.roof : colors.rock} rotation={[side * 0.33, 0, 0]} />) : <>
-          <Box at={[0, 2.96, -0.59]} size={[4.6, 0.17, 2.77]} color={colors.rock} />
-          <Box at={[-1.25, 3.19, -0.86]} size={[0.83, 0.37, 0.84]} color={colors.facade} />
-          {[-0.42, 0, 0.42].map((offset) => <Box key={offset} at={[1.24 + offset, 3.1, -0.45]}
-            size={[0.37, 0.09, 1.07]} color={color} metalness={0.3} />)}
-        </>}
-      </>}
-      {lab ? <group position={[2.02, 0.22, 1.68]} scale={0.78}>
+    <group position={[0, 0, -4.95]}>
+      <Disc at={[0, 0.008, -0.2]} radius={3.05} color={colors.shore} opacity={0.26} />
+      <ClassroomWorldArchitecture theme={theme} station={station} color={color} />
+      {station.type === "interactive" ? <group position={[2.45, 0.24, 1.63]} scale={0.79}>
         {station.widgetType === "visualization3d" ? <Specimen color={color} />
           : station.widgetType === "diagram" ? <EvidenceBoard color={color} />
             : <CircuitConsole color={color} />}

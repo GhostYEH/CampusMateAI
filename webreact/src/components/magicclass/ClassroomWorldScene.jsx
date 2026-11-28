@@ -1,30 +1,25 @@
 import React from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
-import { Vector3 } from "three";
-import { WORLD_LIMIT } from "../../features/magicclass/classroomWorldModel.js";
-import { ArrivalPlaza, Box, Disc, LandscapeDetails, StationBuilding, useWorldTerrain } from "./ClassroomWorldScenery.jsx";
+import { BufferAttribute, BufferGeometry, DoubleSide, QuadraticBezierCurve3, Vector3 } from "three";
+import { ArrivalPlaza, Box, Disc, LandscapeDetails, StationBuilding, useWorldTerrain, WorldRelief, WorldWater } from "./ClassroomWorldScenery.jsx";
 
 const LANDSCAPES = {
   observatory: {
-    sky: "#233452", land: "#4e6876", shore: "#29384c", path: "#9d9b91", water: "#1e3b55",
-    rock: "#506477", growth: "#5e7778", light: "#d1dcef", beacon: "#8be0ee",
-    facade: "#a3aab7", roof: "#597487",
+    sky: "#231f43", land: "#475679", shore: "#2a3553", path: "#7b87a7", water: "#182743",
+    rock: "#436082", growth: "#6c7d9e", light: "#c5d1ff", beacon: "#85ecf8",
   },
   forest: {
-    sky: "#6b958a", land: "#648564", shore: "#384d42", path: "#b9996e", water: "#4c7e83",
-    rock: "#5b7262", growth: "#3d704e", light: "#fff0c1", beacon: "#d4f291",
-    facade: "#b7a482", roof: "#6d7c66",
+    sky: "#39685d", land: "#537f60", shore: "#2a5245", path: "#ad9a70", water: "#184941",
+    rock: "#6b8c76", growth: "#3a6a4a", light: "#fff4d2", beacon: "#d9efa6",
   },
   archive: {
-    sky: "#8c6b78", land: "#a48167", shore: "#634e59", path: "#d1b297", water: "#70536c",
-    rock: "#8c6b69", growth: "#806357", light: "#ffe2bb", beacon: "#ffce88",
-    facade: "#c2a585", roof: "#826c6b",
+    sky: "#6d485d", land: "#ae805e", shore: "#69404b", path: "#d9ad83", water: "#4a344c",
+    rock: "#916960", growth: "#90634c", light: "#ffdfb2", beacon: "#ffd090",
   },
   workshop: {
-    sky: "#6b8794", land: "#717975", shore: "#404f59", path: "#a9a799", water: "#3b6a7a",
-    rock: "#535d63", growth: "#738373", light: "#e9f1df", beacon: "#f6bb6f",
-    facade: "#bc9a75", roof: "#735e56",
+    sky: "#3c586a", land: "#61726f", shore: "#314d58", path: "#a5a28a", water: "#174652",
+    rock: "#4e646e", growth: "#819387", light: "#e4f5f1", beacon: "#ffc27c",
   },
 };
 
@@ -37,38 +32,68 @@ const DUST = new Float32Array(Array.from({ length: 150 }, (_, i) => {
   return [Math.cos(angle) * radius, 2 + (i * 17 % 29) / 2, Math.sin(angle) * radius];
 }).flat());
 
-function Trail({ x, z, color }) {
-  const length = Math.hypot(x, z);
-  return <group rotation={[0, Math.atan2(x, z), 0]}>
-    <mesh position={[0, 0.023, length / 2]} rotation={[-Math.PI / 2, 0, 0]}>
-      <planeGeometry args={[1.38, length]} />
-      <meshStandardMaterial color={color} roughness={0.95} />
+function Trail({ from, to, colors, spur = false }) {
+  const curve = React.useMemo(() => {
+    const start = new Vector3(from.x, 0, from.z);
+    const end = new Vector3(to.x, 0, to.z);
+    const center = start.clone().lerp(end, 0.5);
+    if (!spur) center.multiplyScalar(1.22);
+    return new QuadraticBezierCurve3(start, center, end);
+  }, [from.x, from.z, to.x, to.z, spur]);
+  const ribbon = React.useMemo(() => {
+    const positions = [];
+    const indices = [];
+    const half = spur ? 0.56 : 0.75;
+    for (let index = 0; index <= 18; index += 1) {
+      const t = index / 18;
+      const p = curve.getPoint(t);
+      const tangent = curve.getTangent(t);
+      positions.push(p.x - tangent.z * half, 0.032, p.z + tangent.x * half,
+        p.x + tangent.z * half, 0.032, p.z - tangent.x * half);
+      if (index) indices.push(index * 2 - 2, index * 2 - 1, index * 2, index * 2 - 1, index * 2 + 1, index * 2);
+    }
+    const geometry = new BufferGeometry();
+    geometry.setAttribute("position", new BufferAttribute(new Float32Array(positions), 3));
+    geometry.setIndex(indices);
+    geometry.computeVertexNormals();
+    return geometry;
+  }, [curve, spur]);
+  React.useEffect(() => () => ribbon.dispose(), [ribbon]);
+  return <>
+    <mesh geometry={ribbon}>
+      <meshStandardMaterial color={colors.path} roughness={0.88} side={DoubleSide}
+        transparent depthWrite={false} opacity={spur ? 0.6 : 0.87} />
     </mesh>
-    {[0.26, 0.45, 0.64, 0.83].map((part) => <group key={part} position={[0, 0, part * length]}>
-      {[-0.85, 0.85].map((side) => <group key={side} position={[side, 0, 0]}>
-        <Box at={[0, 0.1, 0]} size={[0.14, 0.2, 0.14]} color="#233b49" />
-        <Box at={[0, 0.22, 0]} size={[0.11, 0.06, 0.11]} color="#f8d9ac" glow />
-      </group>)}
-    </group>)}
-  </group>;
+    {(!spur ? [0.24, 0.48, 0.72] : [0.44]).map((part) => {
+      const p = curve.getPoint(part);
+      const tangent = curve.getTangent(part);
+      return <group key={part} position={[p.x + tangent.z * 0.88, 0, p.z - tangent.x * 0.88]}>
+        <Box at={[0, 0.18, 0]} size={[0.13, 0.34, 0.14]} color={DEEP_PATH} />
+        <Box at={[0, 0.36, 0]} size={[0.12, 0.055, 0.125]} color={colors.beacon} glow />
+      </group>;
+    })}
+  </>;
 }
+
+const DEEP_PATH = "#223a43";
 
 function Station({ station, colors, theme, completed, nearby, onTravel }) {
   const color = completed ? "#a4ed9b" : STATION_COLORS[station.type] || colors.beacon;
   return <>
-    <Trail x={station.x * 1.5} z={station.z * 1.5} color={colors.path} />
+    <Trail from={station} to={{ x: station.x + Math.cos(station.angle) * 3.12, z: station.z + Math.sin(station.angle) * 3.12 }}
+      colors={colors} spur />
     <StationBuilding station={station} colors={colors} theme={theme} color={color} />
     <group position={[station.x, 0, station.z]}>
-      <Disc at={[0, 0.04, 0]} radius={1.72} color={colors.shore} />
+      <Disc at={[0, 0.048, 0]} radius={1.54} color={colors.shore} sides={24} />
       <mesh position={[0, 0.06, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[1.32, 1.46, 40]} />
+        <ringGeometry args={[1.28, 1.35, 48]} />
         <meshBasicMaterial color={color} />
       </mesh>
-      <mesh position={[0, 1.56, 0]} rotation={[0.2, 0.65, 0]}>
-        <octahedronGeometry args={[0.37]} />
+      <mesh position={[0, 1.33, 0]} rotation={[0.2, 0.65, 0]}>
+        <octahedronGeometry args={[0.26]} />
         <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.68} />
       </mesh>
-      <Html position={[0, 2.65, 0]} center zIndexRange={[8, 1]}>
+      <Html position={[0, 2.35, 0]} center zIndexRange={nearby ? [9, 6] : [7, 1]}>
         <button className="classroom-world__marker" type="button" tabIndex={-1}
           data-nearby={nearby || undefined} style={{ "--station-color": color }}
           onClick={() => onTravel(station)}>
@@ -153,10 +178,7 @@ export default function ClassroomWorldScene({ theme, locations, active, position
     <hemisphereLight args={[colors.light, colors.shore, 2]} />
     <directionalLight position={[-15, 23, 13]} args={["#ffead4", 2]} />
     <directionalLight position={[8, 6, -17]} args={[colors.light, 0.83]} />
-    <mesh position={[0, -1.42, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-      <planeGeometry args={[240, 240]} />
-      <meshStandardMaterial color={colors.water} roughness={0.47} metalness={0.31} />
-    </mesh>
+    <WorldWater colors={colors} />
     <mesh geometry={geometry} onPointerDown={(event) => {
       if (active && event.button === 0) onWalk(event.point);
     }}>
@@ -164,22 +186,18 @@ export default function ClassroomWorldScene({ theme, locations, active, position
       <meshStandardMaterial attach="material-1" color={colors.shore} roughness={0.87} />
     </mesh>
     <ArrivalPlaza colors={colors} />
+    <WorldRelief locations={locations} theme={theme} colors={colors} />
     <LandscapeDetails locations={locations} colors={colors} theme={theme} />
-    {[-2, -1, 0, 1, 2].map((index) => <mesh key={index} position={[index * 17, -4, -40 - (2 - Math.abs(index)) * 6]}
-      rotation={[0.12, index * 0.8, -0.1]} scale={[1.59, index % 2 ? 1.44 : 0.98, 0.92]}>
-      <coneGeometry args={[9.2, 19, 7, 1]} />
-      <meshStandardMaterial color={colors.rock} flatShading />
-    </mesh>)}
+    {locations.map((station, index) => <Trail key={station.id}
+      from={locations[index - 1] || { x: 0, z: 0 }} to={station} colors={colors} />)}
     {locations.map((station) => <Station key={station.id} station={station} colors={colors} theme={theme}
       completed={completed.has(station.id)} nearby={nearbyId === station.id} onTravel={onTravel} />)}
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.018, 0]}>
-      <ringGeometry args={[12.07, 12.65, 80]} />
-      <meshStandardMaterial color={colors.path} transparent opacity={0.38} depthWrite={false} />
-    </mesh>
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 0]}>
-      <ringGeometry args={[WORLD_LIMIT - 0.04, WORLD_LIMIT, 64]} />
-      <meshBasicMaterial color={colors.light} transparent opacity={0.28} />
-    </mesh>
+    {theme === "observatory" ? [27.8, 31.6].map((radius, index) => (
+      <mesh key={radius} position={[-1.5, -1.39, 0]} rotation={[-Math.PI / 2, 0, 0.49]} scale={[1, 0.88, 1]}>
+        <ringGeometry args={[radius, radius + 0.055 + index * 0.04, 100, 1, index * 0.38, Math.PI * 1.6]} />
+        <meshBasicMaterial color={colors.beacon} transparent opacity={0.37 - index * 0.14} depthWrite={false} />
+      </mesh>
+    )) : null}
     <points>
       <bufferGeometry><bufferAttribute attach="attributes-position" args={[DUST, 3]} /></bufferGeometry>
       <pointsMaterial color={colors.light} size={theme === "observatory" ? 0.12 : 0.07} transparent opacity={0.65} />

@@ -627,6 +627,16 @@ private fun ClassroomViewerTrusted(url: String, onClose: () -> Unit, repository:
         pendingAudioRequest = null
         speaker.shutdown(); webView?.stopLoading(); webView?.destroy()
     } }
+    LaunchedEffect(mainFrameUrl, loading, loadError, hostActive) {
+        if (loading && loadError == null && hostActive) {
+            kotlinx.coroutines.delay(20_000)
+            if (loading && loadError == null) {
+                loadError = "课堂网页加载超时。可重新加载，或返回互动课堂。"
+                loading = false
+                webView?.stopLoading()
+            }
+        }
+    }
     LaunchedEffect(pageFinished, loadError, hostActive) {
         if (pageFinished && loadError == null && hostActive) {
             kotlinx.coroutines.delay(10000)
@@ -832,6 +842,7 @@ private fun ClassroomViewerTrusted(url: String, onClose: () -> Unit, repository:
                                     pageFinished = false
                                     mainFrameUrl = pageUrl
                                     loadError = null
+                                    pageWarning = null
                                 }
 
                                 override fun onPageFinished(view: WebView, pageUrl: String?) {

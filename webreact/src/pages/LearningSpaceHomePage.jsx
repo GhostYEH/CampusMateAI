@@ -168,7 +168,7 @@ export default function LearningSpaceHomePage() {
               <label className="lsn-field">
                 <span>学习内容</span>
                 <textarea value={topic} onChange={(event) => setTopic(event.target.value)} rows={4} maxLength={750}
-                  placeholder="例如：我想学习欧姆定律。固定电阻后，比较 3 V、6 V、9 V 下的电流，用数据解释电压和电流的关系。"
+                  placeholder="请你给我讲一下杨氏双缝干涉。"
                   disabled={generation.busy} />
               </label>
               <div className="lsn-topic__actions">

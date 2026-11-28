@@ -173,10 +173,9 @@ class NativeClassroomParserTest {
                             mapOf(
                                 "id" to "q1",
                                 "type" to "single",
-                                "prompt" to "函数在区间内单调递增的条件是？",
+                                "prompt" to "函数在区间内单调递增的条件是？\n解析：看导数符号",
                                 "options" to listOf("A", "B", "C", "D"),
                                 "answer" to 0,
-                                "analysis" to "看导数符号",
                             ),
                         ),
                     ),

@@ -302,19 +302,22 @@ export function describeEntryFailure(error) {
   const jobStatus = error?.response?.data?.status;
   if (jobStatus === "failed" || jobStatus === "cancelled") {
     const raw = String(error.response.data.error || error.response.data.error_code || "").trim();
+    const reason = String(error.response.data.error_code || "").trim() || "job_failed";
     const cancelled = jobStatus === "cancelled";
+    const adaptiveFailure = !cancelled && error.response.data.mode === "adaptive" && {
+      provider_invalid_response: "模型暂未生成完整的讲解、动手活动和测验。可重试当前主题。",
+      provider_timeout: "模型生成超时。再次提交同一主题即可重试。",
+    }[reason];
     return {
       kind: cancelled ? "cancelled" : "job-failed",
-      reason: String(error.response.data.error_code || "").trim() || "job_failed",
+      reason,
       retryable: !cancelled,
       canRetry: !cancelled,
       canCreateManually: true,
       completed: false,
       message: cancelled
         ? "生成已中断，可重新开始或手动创建工作台。"
-        : error.response.data.mode === "adaptive" && raw === "provider_invalid_response"
-          ? "模型暂未生成完整的讲解、动手活动和测验。可重试当前主题。"
-        : `生成失败：${raw || "受管服务未给出具体原因"}。可重试，或手动创建工作台。`,
+        : adaptiveFailure || `生成失败：${raw || "受管服务未给出具体原因"}。可重试，或手动创建工作台。`,
     };
   }
 
