@@ -177,6 +177,8 @@ test('topic generation repairs missing challenges and saves playable experiments
     attempts.set(title, count);
     const output = rawModelDoc('slide', title);
     output.stage.description = `你是研学小队的记录员，要用观察证据解释${title}。`;
+    if (config.type === 'diagram') output.stage.style = 'learning-world:archive';
+    if (config.type === 'simulation') output.stage.style = 'provider-invented-style';
     output.scenes.push({ title: `验证${title}`, type: 'interactive', content: {
       type: 'interactive', widgetType: config.type,
       widgetConfig: { ...config, ...(count > 1 ? { challenge } : {}) },
@@ -209,6 +211,7 @@ test('topic generation repairs missing challenges and saves playable experiments
         assert.equal(attempts.get(title), 2);
         const artifact = await get(base, `/internal/courses/course-1/artifacts/${replay.body.job.artifact_id}`, ['job:read']);
         const document = JSON.parse(Buffer.from(artifact.body.content_base64, 'base64'));
+        assert.equal(document.stage.style, config.type === 'diagram' ? 'learning-world:archive' : 'learning-world:observatory');
         const row = workspaces.getStage({ ...owner, workspaceId: workspace.id, stageId: document.stage.id });
         assert.equal(row.title, title);
         assert.deepEqual(document.scenes.map((scene) => scene.type), ['slide', 'slide', 'interactive', 'quiz']);

@@ -61,6 +61,7 @@ export function MagicClassClassroomShell({
   className,
   // 以下是可选扩展（都有默认值，只传上面那批必需 props 也能完整渲染）：
   hideHeader = false,
+  hideSidebar = false,
   isPresenting = false,
   onTogglePresentation,
   headerClassName,
@@ -83,7 +84,7 @@ export function MagicClassClassroomShell({
         className,
       )}
     >
-      {!isPresenting && <MagicClassSceneSidebar
+      {!isPresenting && !hideSidebar && <MagicClassSceneSidebar
         collapsed={sidebarCollapsed}
         onCollapseChange={(next) => {
           // 参考：onCollapseChange={setSidebarCollapsed}，侧栏只上报目标值。

@@ -438,6 +438,20 @@ playback.render 为 `{kind,sandbox?,widget_type?,reason?}`；kind= sandbox-html 
 
 五个字段均为必填。`options` 是 3–4 个不同的非空字符串，每项最长 100 字。`correctIndex` 是正确选项的零基整数下标。`question`、`hint` 和 `explanation` 均为最长 200 字的非空字符串。继续按播放计划使用沙箱加载同场景的 `content.html`。Web 玩家在沙箱外提交验证题，由浏览器按下标判断并记录通过状态。
 
+### 学习世界外观
+
+新生成的受管 `adaptive` 课件通过既有的 `document.stage.style` 字符串指定 Web 世界外观。有效值为 `learning-world:observatory`（星空观测站）、`learning-world:forest`（自然考察地）、`learning-world:archive`（遗迹档案城）。生成模型省略或返回其他值时，服务选用星空观测站。
+
+```json
+{
+  "style": "learning-world:observatory",
+  "name": "修复供电站",
+  "description": "你是供电站技师。修复供电前，先验证电压和电流的关系。"
+}
+```
+
+地点对应播放计划中的场景 ID 和标题。客户端负责地形、建筑和移动，从 stage document 读取进入地点后展示的内容，并遵循该场景的播放计划。历史产物可以省略 `style`，其他客户端可以使用原有的逐场景播放。
+
 ```json
 {"type":"diagram","description":"点击三个节点，比较它们对工业化的作用。","nodes":[{"label":"技术","detail":"蒸汽动力支持集中生产。"},{"label":"市场","detail":"需求增长有利于机械化投入。"},{"label":"运输","detail":"交通网络降低运输成本。"}]}
 ```

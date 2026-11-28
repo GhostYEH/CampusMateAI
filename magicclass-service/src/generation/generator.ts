@@ -10,7 +10,7 @@ import {
   PARAMETER_EXPERIMENT_PROFILE,
 } from './parameter-experiment.ts';
 import { composePblProject } from '../dsl/pbl-project.ts';
-import { materializeAdaptiveActivity, reviewAdaptiveLesson } from './adaptive-lesson.ts';
+import { LEARNING_WORLD_STYLES, materializeAdaptiveActivity, reviewAdaptiveLesson } from './adaptive-lesson.ts';
 
 export const GENERATION_MODES = [
   'adaptive', 'slide', 'quiz', 'interactive', 'pbl', 'simulation', 'diagram', 'code', 'game',
@@ -359,6 +359,9 @@ export function materializeGeneratedStage(raw: unknown, options: { agentIds?: st
     dslVersion: DSL_VERSION,
     stage: {
       ...stageInput,
+      ...(options.mode === 'adaptive' ? {
+        style: LEARNING_WORLD_STYLES.find((style) => style === stageInput.style) ?? LEARNING_WORLD_STYLES[0],
+      } : {}),
       id: stageId,
       createdAt: now,
       updatedAt: now,

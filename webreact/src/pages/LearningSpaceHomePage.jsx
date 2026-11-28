@@ -137,7 +137,7 @@ export default function LearningSpaceHomePage() {
             </header>
             <p className="lsn-card__hint">
               {canEnter
-                ? "选一门课程，输入学习主题，生成带任务剧情、动手实验和最终挑战的课堂。"
+                ? "输入学习主题，生成一个可以走动的 3D 世界，在不同地点学习、做实验和应战。"
                 : fusionView.detail}
             </p>
 
@@ -172,7 +172,7 @@ export default function LearningSpaceHomePage() {
               </label>
               <div className="lsn-topic__actions">
                 <Button type="submit" disabled={!canGenerate || !topic.trim() || generation.busy}>
-                  {generation.busy ? generation.phase?.title || "正在生成…" : "生成闯关课堂"}
+                  {generation.busy ? generation.phase?.title || "正在生成…" : "生成学习世界"}
                 </Button>
                 <Button type="button" variant="secondary" onClick={enterClassroom} disabled={!canEnter || !courseId || generation.busy}>
                   进入课堂 →

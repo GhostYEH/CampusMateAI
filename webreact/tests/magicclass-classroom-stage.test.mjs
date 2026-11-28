@@ -21,6 +21,9 @@ import { fileURLToPath } from "node:url";
 import "./helpers/setup-globals.mjs";
 import { sandboxPolicyFor } from "../src/features/magicclass/playerModel.js";
 import { experimentChallengeFor } from "../src/features/magicclass/sceneRuntimeModel.js";
+import {
+  classroomWorldLocations, classroomWorldTheme, moveWorldAvatar, nearbyWorldLocation, worldPoint, WORLD_LIMIT,
+} from "../src/features/magicclass/classroomWorldModel.js";
 import { summarizeQuizReview } from "../src/magicclass/scene/lib/quiz-grading.js";
 
 const read = (rel) => readFileSync(fileURLToPath(new URL(`../${rel}`, import.meta.url)), "utf8");
@@ -325,7 +328,7 @@ test("classroom accents stay on the CampusMate ink/amber/copper palette", () => 
   assert.match(classroomCss, /background: linear-gradient\(90deg, #153b34, #dab27a\)/, "生成进度条必须使用课堂主色");
 });
 
-test("desktop classroom exposes the adventure HUD, quest route and stage mission", () => {
+test("desktop classroom exposes the HUD and quest route in the classic player and progress in the world", () => {
   const hudSource = read("src/components/magicclass/ClassroomGameHud.jsx");
   const sidebarSource = read("src/magicclass/classroom/scene-sidebar.jsx");
   const classroomCss = read("src/styles/magicclass-classroom.css");
@@ -333,7 +336,8 @@ test("desktop classroom exposes the adventure HUD, quest route and stage mission
   // 游戏化不是画布角上的一枚小徽章：桌面端 HUD 必须进头栏，侧栏必须有关卡路线，
   // 画布上方必须有关卡任务条；三者都从同一个真实 rewards 模型取数。
   assert.match(stageSource, /variant=\{narrow \? "overlay" : "header"\}/, "桌面端 HUD 必须切换到头栏形态");
-  assert.match(stageSource, /headerActions=\{narrow \? undefined : classroomActions\}/, "桌面端 HUD 必须注入头栏");
+  assert.match(stageSource, /headerActions=\{narrow \? undefined : worldTheme \? whiteboardButton : classroomActions\}/, "普通播放的桌面 HUD 必须注入头栏");
+  assert.match(stageSource, /<ClassroomWorld[\s\S]*?progress=\{rewards.map\}[\s\S]*?xp=\{rewards.level.xp\}/, "学习世界显示同一份奖励进度");
   assert.match(stageSource, /const classroomActions = React\.useMemo/, "头栏动作必须聚合 HUD 与白板入口");
   assert.match(stageSource, /<ClassroomQuestMap/, "侧栏必须显示本章冒险路线");
   assert.match(stageSource, /gameSlot: questMap/, "冒险路线必须接入侧栏插槽");
@@ -383,6 +387,23 @@ test("动手关需要可播放的实验和有效的验证数据", () => {
   assert.equal(experimentChallengeFor(content, { ...render, sandbox: "allow-scripts allow-same-origin" }), null);
   assert.equal(experimentChallengeFor({ ...content, widgetConfig: {} }, render), null);
   assert.equal(experimentChallengeFor({ ...content, widgetConfig: { challenge: { ...challenge, correctIndex: 9 } } }, render), null);
+});
+
+test("世界只在对应课堂打开，角色到达地点后才能进入", () => {
+  assert.equal(classroomWorldTheme("learning-world:forest", false), "forest");
+  assert.equal(classroomWorldTheme(undefined, false), "");
+  assert.equal(classroomWorldTheme(undefined, true), "observatory");
+  const locations = classroomWorldLocations([
+    { id: "intro", title: "读取观测记录", type: "slide" },
+    { id: "lab", title: "测定轨迹", type: "interactive" },
+  ], "forest");
+  assert.equal(locations[1].label, "实验站");
+  const start = { x: 0, z: 0 };
+  const target = { x: locations[1].x, z: locations[1].z };
+  assert.equal(nearbyWorldLocation(start, locations), null);
+  assert.equal(nearbyWorldLocation(moveWorldAvatar(start, target, 4), locations), null);
+  assert.equal(nearbyWorldLocation(moveWorldAvatar(start, target, 20), locations).id, "lab");
+  assert.ok(Math.abs(Math.hypot(...Object.values(worldPoint(100, 100))) - WORLD_LIMIT) < 1e-9);
 });
 
 test("测验得分排除自评题和历史兜底分", () => {
