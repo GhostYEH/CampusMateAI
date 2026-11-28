@@ -5,7 +5,7 @@ import { DslValidationError, prepareStage } from '../dsl/validate.ts';
 import { DslVersionError } from '../dsl/version.ts';
 import { isGenerationMode, materializeGeneratedStage } from '../generation/generator.ts';
 import { isAssignmentReviewSpec } from '../generation/assignment-review.ts';
-import { matchLearningWorld } from '../generation/learning-world.ts';
+import { homeLearningPrompt, matchLearningWorld } from '../generation/learning-world.ts';
 import type { JobRepository } from '../jobs/repository.ts';
 import type { WorkspaceRepository } from '../workspace/repository.ts';
 import {
@@ -110,10 +110,12 @@ export function createProviderJobWorker(options: {
         .map((value) => value.trim()))].slice(0, 7)
       : [];
     const assignmentReview = isAssignmentReviewSpec(input.assignment_review) ? input.assignment_review : undefined;
-    const learnerContent = typeof input.home_topic === 'string' ? input.home_topic : prompt;
+    const homeTopic = mode === 'adaptive' && typeof input.home_topic === 'string' ? input.home_topic.trim() : '';
+    const learnerContent = homeTopic || prompt;
+    const contentPrompt = homeTopic ? homeLearningPrompt(homeTopic, prompt) : prompt;
     const worldStyle = mode === 'adaptive' ? matchLearningWorld(learnerContent) : undefined;
-    const raw = await generateStageDocument(options.provider, { mode, prompt, assignmentReview, worldStyle });
-    const prepared = prepareStage(materializeGeneratedStage(raw, { agentIds, mode, prompt, assignmentReview, worldStyle }));
+    const raw = await generateStageDocument(options.provider, { mode, prompt: contentPrompt, assignmentReview, worldStyle });
+    const prepared = prepareStage(materializeGeneratedStage(raw, { agentIds, mode, prompt: contentPrompt, assignmentReview, worldStyle }));
     const title = String(prepared.document.stage?.name ?? prompt).slice(0, 200);
     database.transaction(() => {
       const current = jobs.get(identity);

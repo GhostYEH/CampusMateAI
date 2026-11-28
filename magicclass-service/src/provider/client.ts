@@ -114,12 +114,17 @@ export async function generateStageDocument(
   provider: ProviderConfig,
   input: { mode: GenerationMode; prompt: string; assignmentReview?: AssignmentReviewSpec; worldStyle?: LearningWorldStyle },
 ): Promise<unknown> {
-  const userRequest = `生成模式：${input.mode}\n内容要求：${input.prompt}`;
   const modeGuide = input.assignmentReview ? assignmentReviewGuide(input.assignmentReview)
     : input.mode === 'adaptive' ? `${MODE_SCENE_GUIDE}\n${ADAPTIVE_LESSON_GUIDE}` : MODE_SCENE_GUIDE;
   const guide = input.worldStyle
     ? `${modeGuide}\n这次已经按所学内容匹配到“${learningWorldName(input.worldStyle)}”，使用 stage.style="${input.worldStyle}"，场景标题、任务和实验与该世界相符。`
     : modeGuide;
+  const contentRequest = `生成模式：${input.mode}\n内容要求：${input.prompt}`;
+  // Some OpenAI-compatible gateways drop system messages. Keep the adaptive
+  // document contract in the same message as the lesson so it survives forwarding.
+  const userRequest = input.mode === 'adaptive'
+    ? `${guide}\n\n${contentRequest}\n\n直接输出一个包含 dslVersion、stage 和 scenes 的完整 JSON 对象。`
+    : contentRequest;
   let issues: string[] = [];
   for (let attempt = 0; attempt < 2; attempt += 1) {
     const payload = await chatCompletion(provider, {

@@ -35,6 +35,18 @@ export function learningWorldName(style: LearningWorldStyle): string {
   return WORLDS[style].name;
 }
 
+const COURSE_CONTEXT_MARKER = '\n\n请结合以下已授权课程上下文生成内容：\n';
+const COURSE_REFERENCE = /本课(?:程|讲义|资料)|这门课|这节课|所选课程|课程(?:讲义|资料|大纲|章节)|第[一二三四五六七八九十百零〇\d]+(?:章|节|单元)|\b(?:this course|course materials|chapter \d+)\b/iu;
+
+export function homeLearningPrompt(learnerContent: string, gatewayPrompt: string): string {
+  const content = learnerContent.trim();
+  if (!COURSE_REFERENCE.test(content)) return content;
+  const boundary = gatewayPrompt.indexOf(COURSE_CONTEXT_MARKER, content.length);
+  if (boundary < 0) return content;
+  const context = gatewayPrompt.slice(boundary + COURSE_CONTEXT_MARKER.length).trim();
+  return context ? `${content}\n\n相关课程资料（如缺失或与学习目标无关，则使用学科通用知识完成学习内容）：\n${context}` : content;
+}
+
 /** Explicit domains in the learner's own content take precedence over course context. */
 export function matchLearningWorld(content: string): LearningWorldStyle | undefined {
   const text = content.normalize('NFKC').toLowerCase();

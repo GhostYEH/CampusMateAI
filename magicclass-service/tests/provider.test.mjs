@@ -8,7 +8,7 @@ import { ServiceDatabase } from '../src/db/database.ts';
 import { createDiscussionRoutes } from '../src/discussion/routes.ts';
 import { createGenerationRoutes } from '../src/generation/routes.ts';
 import { buildGeneratedStage } from '../src/generation/generator.ts';
-import { matchLearningWorld } from '../src/generation/learning-world.ts';
+import { homeLearningPrompt, matchLearningWorld } from '../src/generation/learning-world.ts';
 import { createJobRoutes } from '../src/jobs/routes.ts';
 import { JobRepository } from '../src/jobs/repository.ts';
 import { buildPlaybackPlan } from '../src/player/playback.ts';
@@ -156,6 +156,16 @@ test('learning content matches worlds by subject and leaves ambiguous requests t
   assert.equal(matchLearningWorld('行星与古代文明'), undefined);
 });
 
+test('selected course materials reach generation only when the student refers to the course', () => {
+  const context = '\n\n请结合以下已授权课程上下文生成内容：\n课程：大学英语；第三章：学术写作';
+  assert.equal(homeLearningPrompt('验证欧姆定律', '验证欧姆定律' + context), '验证欧姆定律');
+  const prompt = homeLearningPrompt('复习本课程第三章', '复习本课程第三章' + context);
+  assert.ok(prompt.startsWith('复习本课程第三章'));
+  assert.match(prompt, /第三章：学术写作/);
+  assert.match(prompt, /使用学科通用知识/);
+  assert.doesNotMatch(prompt, /请结合以下已授权课程上下文生成内容/);
+});
+
 test('topic generation matches the learner content and saves playable experiments with their challenges', async () => {
   const themes = [
     ['圆锥与圆柱', { type: 'visualization3d', description: '绕模型旋转，比较两者从顶部和侧面观察的形状。',
@@ -199,7 +209,12 @@ test('topic generation matches the learner content and saves playable experiment
     quiz.content.questions.push({ ...quiz.content.questions[0], question: `如何在新情境中应用${title}？` });
     output.scenes.push(quiz);
     assert.match(system.content, /主任务/);
-    if (config.type === 'simulation') assert.match(system.content, /已经按所学内容匹配到“工程实验港”/);
+    assert.match(user.content, /直接输出一个包含 dslVersion、stage 和 scenes 的完整 JSON 对象/);
+    if (config.type === 'simulation') {
+      assert.match(system.content, /已经按所学内容匹配到“工程实验港”/);
+      assert.match(user.content, /已经按所学内容匹配到“工程实验港”/);
+      assert.doesNotMatch(user.content.split('内容要求：').at(-1), /生态系统|请结合以下已授权课程上下文/);
+    }
     if (count > 1) assert.match(user.content, /须包含有效的 challenge/);
     response.setHeader('content-type', 'application/json');
     response.end(JSON.stringify({ choices: [{ message: { content: JSON.stringify(output) } }] }));
@@ -212,7 +227,7 @@ test('topic generation matches the learner content and saves playable experiment
       const path = `/internal/courses/course-1/workspaces/${workspace.id}/generate`;
       for (const [index, [title, config, challenge]] of themes.entries()) {
         const body = config.type === 'simulation'
-          ? { mode: 'adaptive', prompt: `${title}\n请结合授权课程：生态系统、湿地、流域`, home_topic: title }
+          ? { mode: 'adaptive', prompt: `${title}\n\n请结合以下已授权课程上下文生成内容：\n生态系统、湿地、流域`, home_topic: title }
           : { mode: 'adaptive', prompt: title };
         const request = { body, scopes: ['generation:write', 'workspace:write', 'job:write'], key: `topic-${index}` };
         const enqueued = await post(base, path, request);
