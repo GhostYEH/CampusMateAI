@@ -22,7 +22,7 @@ import "./helpers/setup-globals.mjs";
 import { sandboxPolicyFor } from "../src/features/magicclass/playerModel.js";
 import { experimentChallengeFor } from "../src/features/magicclass/sceneRuntimeModel.js";
 import {
-  classroomWorldLocations, classroomWorldTheme, moveWorldAvatar, nearbyWorldLocation, worldPoint, WORLD_LIMIT,
+  classroomWorldLocations, classroomWorldTheme, moveWorldAvatar, nearbyWorldLocation, stationBuildingPosition, worldPoint, WORLD_LIMIT,
 } from "../src/features/magicclass/classroomWorldModel.js";
 import { summarizeQuizReview } from "../src/magicclass/scene/lib/quiz-grading.js";
 
@@ -421,6 +421,24 @@ test("四种学习世界拥有独立路线，八处活动均可通过各自的�
       assert.equal(nearbyWorldLocation(location, route)?.id, location.id);
     }
   }
+});
+
+test("同一课堂按活动和主题选择装置，镜头目标与装置位置一致", () => {
+  const scenes = [
+    { id: "intro", title: "理解条件", type: "slide" },
+    { id: "example", title: "验证推导", type: "slide" },
+    { id: "lab", title: "调节频率", type: "interactive", content: { widgetType: "simulation" } },
+    { id: "compare", title: "对照证据", type: "interactive", content: { widgetType: "diagram" } },
+    { id: "quiz", title: "提交结论", type: "quiz" },
+  ];
+  const stations = classroomWorldLocations(scenes, "workshop", "串联 RLC 电路的谐振");
+  assert.deepEqual(stations.map((station) => station.exhibit), ["hall", "reference", "resonance", "comparison", "challenge"]);
+  assert.equal(classroomWorldLocations(scenes, "workshop", "欧姆定律")[2].exhibit, "instrument");
+  assert.equal(classroomWorldLocations(scenes, "observatory", "系外行星凌星法")[2].exhibit, "telescope");
+  assert.equal(classroomWorldLocations(scenes, "observatory", "杨氏双缝干涉")[2].exhibit, "optics");
+  const lab = stations[2];
+  const position = stationBuildingPosition(lab);
+  assert.ok(Math.hypot(position.x, position.z) > Math.hypot(lab.x, lab.z));
 });
 
 test("测验得分排除自评题和历史兜底分", () => {

@@ -21,6 +21,7 @@ const STATION_ROUTES = {
 const WORLD_STYLE_PREFIX = "learning-world:";
 export const WORLD_LIMIT = 17;
 export const WORLD_ARRIVAL_DISTANCE = 1.6;
+export const STATION_BUILDING_OFFSET = 4.95;
 
 export function classroomWorldTheme(style, hasChallenges) {
   const theme = typeof style === "string" && style.startsWith(WORLD_STYLE_PREFIX) ? style.slice(WORLD_STYLE_PREFIX.length) : "";
@@ -32,7 +33,7 @@ export function classroomWorldName(theme) {
   return WORLD_NAMES[theme];
 }
 
-export function classroomWorldLocations(scenes, theme) {
+export function classroomWorldLocations(scenes, theme, classroomTitle = "") {
   const route = STATION_ROUTES[theme] ?? STATION_ROUTES.observatory;
   return scenes.map((scene, index) => {
     const legacyAngle = index / scenes.length * Math.PI * 2;
@@ -45,12 +46,33 @@ export function classroomWorldLocations(scenes, theme) {
       title: scene.title,
       type: scene.type,
       widgetType: scene.content?.widgetType,
+      exhibit: stationExhibit(theme, scene, classroomTitle, index),
       label: STATION_NAMES[scene.type] || "学习站",
       x,
       z,
       angle: Math.atan2(z, x),
     };
   });
+}
+
+function stationExhibit(theme, scene, classroomTitle, index) {
+  if (scene.type === "quiz") return "challenge";
+  if (scene.type === "pbl") return "project";
+  if (scene.type === "slide" && index > 0) return "reference";
+  if (scene.type !== "interactive") return "hall";
+  const subject = `${classroomTitle} ${scene.title}`;
+  if (theme === "workshop" && scene.content?.widgetType === "simulation" &&
+      /\bRLC\b|谐振电路|串联谐振/i.test(subject)) return "resonance";
+  if (theme === "workshop") return scene.content?.widgetType === "diagram" ? "comparison" : "instrument";
+  if (theme === "observatory" && /双缝|干涉|衍射|折射|透镜|反射定律/.test(subject)) return "optics";
+  return { observatory: "telescope", forest: "survey", archive: "archive" }[theme] || "instrument";
+}
+
+export function stationBuildingPosition(station) {
+  return {
+    x: station.x + Math.cos(station.angle) * STATION_BUILDING_OFFSET,
+    z: station.z + Math.sin(station.angle) * STATION_BUILDING_OFFSET,
+  };
 }
 
 export function worldPoint(x, z) {

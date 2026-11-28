@@ -454,7 +454,7 @@
     font-size: 17px !important;
   }
 
-  .rt-root {
+  .rt-root:not([data-compact]) {
     height: 148px !important;
   }
 
@@ -467,13 +467,13 @@
     padding-right: 10px;
   }
 
-  .rt-root > div:first-child {
+  .rt-root:not([data-compact]) > div:first-child {
     overflow-x: auto;
     overflow-y: hidden;
     scrollbar-width: none;
   }
 
-  .rt-root > div:first-child::-webkit-scrollbar {
+  .rt-root:not([data-compact]) > div:first-child::-webkit-scrollbar {
     display: none;
   }
 }

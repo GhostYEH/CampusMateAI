@@ -1,7 +1,9 @@
 import React from "react";
 import { useFrame } from "@react-three/fiber";
 import { CanvasTexture, Color, DoubleSide, ExtrudeGeometry, RepeatWrapping, Shape, ShapeGeometry, SRGBColorSpace } from "three";
+import { STATION_BUILDING_OFFSET } from "../../features/magicclass/classroomWorldModel.js";
 import ClassroomWorldArchitecture from "./ClassroomWorldArchitecture.jsx";
+import ClassroomWorldExhibit from "./ClassroomWorldExhibits.jsx";
 
 function seededRandom(seed) {
   let state = seed;
@@ -152,38 +154,6 @@ function Ring({ at, radius, tube = 0.075, color, rotation }) {
 
 const HORIZONTAL = [-Math.PI / 2, 0, 0];
 const TRIM = "#e4d0a7";
-
-function CircuitConsole({ color }) {
-  return <group>
-    <Box at={[0, 0.68, 0]} size={[1.3, 1.3, 0.64]} color="#2a3c4a" />
-    <Box at={[0, 1.37, 0.12]} size={[1.54, 0.48, 0.72]} color="#556870" rotation={[-0.28, 0, 0]} />
-    <Box at={[0.28, 1.46, 0.48]} size={[0.67, 0.24, 0.05]} color={color} glow />
-    {[-0.55, -0.33, -0.11].map((x) => <Box key={x} at={[x, 1.35, 0.49]} size={[0.1, 0.08, 0.06]} color="#efb760" glow />)}
-    {[-0.44, 0.44].map((x) => <Column key={x} at={[x, 0.64, 0.38]} radii={[0.08, 0.08]} height={0.57} color={TRIM} />)}
-  </group>;
-}
-
-function Specimen({ color }) {
-  return <group>
-    <Column at={[0, 0.28, 0]} radii={[0.55, 0.67]} height={0.56} color="#334958" sides={8} />
-    <Ring at={[0, 1.28, 0]} radius={0.7} color={TRIM} rotation={[0.15, -0.4, 0.25]} />
-    <Ring at={[0, 1.28, 0]} radius={0.71} color={color} rotation={[1.02, 0.6, -0.3]} />
-    <mesh position={[0, 1.26, 0]} rotation={[0.3, 0.65, 0.1]}>
-      <icosahedronGeometry args={[0.43, 1]} />
-      <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.18} roughness={0.28} />
-    </mesh>
-  </group>;
-}
-
-function EvidenceBoard({ color }) {
-  return <group>
-    <Box at={[0, 1.2, 0]} size={[1.85, 1.12, 0.15]} color="#5a4f44" />
-    <Box at={[0, 1.2, 0.09]} size={[1.67, 0.94, 0.04]} color="#233743" />
-    <Box at={[0, 1.2, 0.13]} size={[1.45, 0.045, 0.04]} color={color} glow />
-    {[-0.58, 0, 0.58].map((x) => <Box key={x} at={[x, 1.2, 0.158]} size={[0.19, 0.19, 0.04]} color={TRIM} glow />)}
-    {[-0.68, 0.68].map((x) => <Box key={x} at={[x, 0.47, -0.01]} size={[0.12, 0.94, 0.2]} color="#5a4f44" />)}
-  </group>;
-}
 
 function Arch({ radius, color, depth = 0.55 }) {
   return <>
@@ -414,12 +384,27 @@ function ArchiveRelief({ color }) {
 }
 
 function WorkshopRelief({ color }) {
+  const pipeRotation = [0, 0, Math.PI / 2];
   return <group rotation={[0, -0.33, 0]}>
-    {[-0.89, 0, 0.89].map((z) => <group key={z} position={[0, 0, z]}>
-      <Box at={[0.72, 0.033, 0]} size={[6.45, 0.033, 0.061]} color={color} glow />
-      <Disc at={[-2.52, 0.056, 0]} radius={0.125} color={color} sides={6} />
-      <Disc at={[3.99, 0.056, 0]} radius={0.125} color={color} sides={6} />
+    <Box at={[0.25, 0.1, 0]} size={[8.25, 0.2, 2.94]} color="#344851" />
+    <Box at={[0.25, 0.21, 0]} size={[7.94, 0.09, 2.66]} color="#53636a" />
+    {Array.from({ length: 19 }, (_, index) => <Box key={index} at={[-3.17 + index * 0.38, 0.263, 0]}
+      size={[0.085, 0.022, 2.44]} color={index % 3 === 0 ? "#788281" : "#354852"} />)}
+    {[-0.76, 0, 0.76].map((z, index) => <group key={z} position={[0, 0, z]}>
+      <Column at={[0.32, 0.53, 0]} radii={[0.155, 0.155]} height={6.13} color={index === 1 ? "#6d8c93" : "#ad8164"}
+        sides={18} rotation={pipeRotation} />
+      {[-2.63, -1.1, 0.43, 1.94, 3.19].map((x) => <group key={x}>
+        <Box at={[x, 0.37, 0]} size={[0.24, 0.26, 0.44]} color="#303e45" />
+        <Column at={[x, 0.53, 0]} radii={[0.2, 0.2]} height={0.17} color="#c2b38c" rotation={pipeRotation} />
+      </group>)}
+      <Ring at={[1.94, 0.91, 0]} radius={0.2} tube={0.038} color={index === 1 ? color : "#c79c78"} rotation={HORIZONTAL} />
     </group>)}
+    {[-3.15, 3.66].map((x) => <group key={x} position={[x, 0, 0]}>
+      <Box at={[0, 0.61, 0]} size={[0.63, 0.85, 2.03]} color="#334850" metalness={0.29} />
+      <Box at={[0, 1.09, 0]} size={[0.77, 0.12, 2.14]} color="#759095" />
+      {[-0.57, 0, 0.57].map((z) => <Box key={z} at={[0, 1.157, z]} size={[0.29, 0.02, 0.095]} color={color} glow />)}
+    </group>)}
+    {[-1.28, 1.28].map((z) => <Box key={z} at={[0.25, 0.26, z]} size={[7.94, 0.024, 0.046]} color="#e3bd81" />)}
   </group>;
 }
 
@@ -432,16 +417,14 @@ export function WorldRelief({ locations, theme, colors }) {
   return <group position={[x, 0, z]}><Relief color={colors.beacon} /></group>;
 }
 
-export function StationBuilding({ station, colors, theme, color }) {
-  return <group position={[station.x, 0, station.z]} rotation={[0, -Math.PI / 2 - station.angle, 0]}>
-    <group position={[0, 0, -4.95]}>
+export function StationBuilding({ station, colors, theme, color, inspect, selected, onSelect, onOpen, onHover, onLeave }) {
+  return <group position={[station.x, 0, station.z]} rotation={[0, -Math.PI / 2 - station.angle, 0]}
+    onClick={onOpen} onPointerOver={onHover} onPointerOut={onLeave}>
+    <group position={[0, 0, -STATION_BUILDING_OFFSET]}>
       <Disc at={[0, 0.008, -0.2]} radius={3.05} color={colors.shore} opacity={0.26} />
-      <ClassroomWorldArchitecture theme={theme} station={station} color={color} />
-      {station.type === "interactive" ? <group position={[2.45, 0.24, 1.63]} scale={0.79}>
-        {station.widgetType === "visualization3d" ? <Specimen color={color} />
-          : station.widgetType === "diagram" ? <EvidenceBoard color={color} />
-            : <CircuitConsole color={color} />}
-      </group> : null}
+      {station.exhibit === "hall"
+        ? <ClassroomWorldArchitecture theme={theme} station={station} color={color} />
+        : <ClassroomWorldExhibit exhibit={station.exhibit} color={color} inspect={inspect} selected={selected} onSelect={onSelect} />}
     </group>
   </group>;
 }

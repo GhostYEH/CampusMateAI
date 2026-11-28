@@ -394,10 +394,18 @@ export default function MagicClassClassroomStage({
     onSelectScene(id);
     setStationOpen(true);
   }, [onSelectScene]);
-  const returnToWorld = () => {
+  const returnToWorld = React.useCallback(() => {
     setStationOpen(false);
     setIsPresenting(false);
-  };
+  }, []);
+  React.useEffect(() => {
+    if (!stationOpen || isPresenting || whiteboardOpen) return undefined;
+    function onKeyDown(event) {
+      if (event.key === "Escape" && !event.defaultPrevented) returnToWorld();
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isPresenting, returnToWorld, stationOpen, whiteboardOpen]);
   const onPrevScene = React.useMemo(() => index > 0 ? () => go(index - 1) : undefined, [go, index]);
   const onNextScene = React.useMemo(() => index < scenes.length - 1 ? () => go(index + 1) : undefined, [go, index, scenes.length]);
   const onToggleSidebar = React.useCallback(() => setCollapsed((value) => !value), []);
@@ -521,6 +529,7 @@ export default function MagicClassClassroomStage({
         progress={rewards.map}
         xp={rewards.level.xp}
         active={!stationOpen}
+        focusedSceneId={stationOpen && !isPresenting ? currentId : ""}
         onEnter={enterStation}
         onExit={onExit}
       />
@@ -530,7 +539,8 @@ export default function MagicClassClassroomStage({
       // 用 plan.title 会让翻页后正文先变、标题仍停在第一节（真实复现）。
       title={current?.title || plan?.title || fallbackTitle}
       eyebrow={worldTheme ? "地点活动" : `CHAPTER 01 · ${index + 1} / ${scenes.length}`}
-      className={worldTheme ? "classroom-world-activity" : undefined}
+      className={worldTheme ? cn("classroom-world-activity", isPresenting && "classroom-world-activity--presenting") : undefined}
+      headerClassName={worldTheme ? "classroom-world__activity-header" : undefined}
       scenes={sidebarScenes}
       currentSceneId={currentId}
       onSelectScene={onSelectScene}
@@ -739,9 +749,11 @@ function SceneStage({
       completed={completed}
       onComplete={() => rewards.visit(scene.id)}
     /> : null}
-    {isPresenting || !classmates ? null : <NativeClassmates classmates={classmates} />}
+    {isPresenting || adventure || !classmates ? null : <NativeClassmates classmates={classmates} />}
     {isPresenting || !gameHud ? null : gameHud}
     {isPresenting ? null : <MagicClassRoundtable
+      compact={adventure}
+      toolbarActions={adventure && classmates ? <NativeClassmates classmates={classmates} inline /> : null}
       toolbar={<SceneToolbar
         index={index}
         total={total}

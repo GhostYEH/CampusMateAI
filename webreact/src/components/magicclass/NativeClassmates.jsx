@@ -14,7 +14,7 @@ function initialOf(name) {
  * 收起时只占一枚小徽章；展开后是同学发言 + 点名提问。没有同学开口时明确写
  * "这次先听大家说"，而不是空白；额度用完时关闭提问而不是让请求必然失败。
  */
-export default function NativeClassmates({ classmates }) {
+export default function NativeClassmates({ classmates, inline = false }) {
   const [open, setOpen] = React.useState(false);
   const [selected, setSelected] = React.useState("");
   const [draft, setDraft] = React.useState("");
@@ -30,7 +30,7 @@ export default function NativeClassmates({ classmates }) {
     setDraft("");
   };
 
-  return <div className={cn("nc-root", open && "is-open")}>
+  return <div className={cn("nc-root", open && "is-open", inline && "nc-root--inline")}>
     <button
       type="button"
       className="nc-toggle"
@@ -49,7 +49,7 @@ export default function NativeClassmates({ classmates }) {
       {comboLabel(left, budget)}
     </button>
 
-    {!open && latest && <div className="nc-preview" aria-live="polite">
+    {!inline && !open && latest && <div className="nc-preview" aria-live="polite">
       <strong>{byId.get(latest.agentId)?.name || latest.agentId}</strong>
       <span>{latest.text}</span>
     </div>}

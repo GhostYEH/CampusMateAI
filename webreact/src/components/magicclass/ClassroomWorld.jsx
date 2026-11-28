@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowLeft, ArrowRight, Compass, Flag, MapPin } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronDown, Compass, Flag, MapPin, RotateCcw, RotateCw, ZoomIn, ZoomOut } from "lucide-react";
 import {
   classroomWorldLocations,
   classroomWorldName,
@@ -8,6 +8,7 @@ import {
   worldPoint,
 } from "../../features/magicclass/classroomWorldModel.js";
 import ClassroomWorldScene from "./ClassroomWorldScene.jsx";
+import { worldExhibitParts } from "./ClassroomWorldExhibits.jsx";
 import "../../styles/magicclass-world.css";
 
 const MOVEMENT = {
@@ -17,8 +18,8 @@ const MOVEMENT = {
   d: [1, 0], arrowright: [1, 0],
 };
 
-export default function ClassroomWorld({ theme, title, brief, scenes, progress, xp, active, onEnter, onExit }) {
-  const locations = React.useMemo(() => classroomWorldLocations(scenes, theme), [scenes, theme]);
+export default function ClassroomWorld({ theme, title, brief, scenes, progress, xp, active, focusedSceneId, onEnter, onExit }) {
+  const locations = React.useMemo(() => classroomWorldLocations(scenes, theme, title), [scenes, theme, title]);
   const position = React.useRef({ x: 0, z: 0 });
   const direction = React.useRef(0);
   const destination = React.useRef(null);
@@ -26,6 +27,11 @@ export default function ClassroomWorld({ theme, title, brief, scenes, progress, 
   const [nearbyId, setNearbyId] = React.useState("");
   const [destinationId, setDestinationId] = React.useState("");
   const [graphicsUnavailable, setGraphicsUnavailable] = React.useState(false);
+  const [orbit, setOrbit] = React.useState(0);
+  const [zoomStep, setZoomStep] = React.useState(0);
+  const [selectedPart, setSelectedPart] = React.useState(null);
+  const [briefOpen, setBriefOpen] = React.useState(false);
+  const orbitDrag = React.useRef(null);
   const disableGraphics = React.useCallback(() => setGraphicsUnavailable(true), []);
   const enterButton = React.useRef(null);
   const destinationMenu = React.useRef(null);
@@ -33,19 +39,53 @@ export default function ClassroomWorld({ theme, title, brief, scenes, progress, 
   const nearby = locations.find(({ id }) => id === nearbyId && (!destinationId || id === destinationId));
   const completed = new Set(progress.filter((item) => item.visited).map((item) => item.id));
   const suggested = locations.find(({ id }) => !completed.has(id));
+  const focused = locations.find(({ id }) => id === focusedSceneId);
+  const parts = worldExhibitParts(focused?.exhibit);
+  const part = parts[selectedPart];
+
+  function startOrbitDrag(event) {
+    if (!focused || event.target.tagName !== "CANVAS" || event.button !== 0) return;
+    orbitDrag.current = { pointerId: event.pointerId, x: event.clientX };
+    event.target.setPointerCapture(event.pointerId);
+  }
+
+  function moveOrbitDrag(event) {
+    const drag = orbitDrag.current;
+    if (!focused || drag?.pointerId !== event.pointerId) return;
+    const offset = event.clientX - drag.x;
+    if (Math.abs(offset) < 3) return;
+    drag.x = event.clientX;
+    setOrbit((value) => value - offset * 0.012);
+  }
+
+  function stopOrbitDrag(event) {
+    if (orbitDrag.current?.pointerId === event.pointerId) orbitDrag.current = null;
+  }
+
+  const open = React.useCallback((station) => {
+    destination.current = null;
+    position.current = { x: station.x, z: station.z };
+    lastNearby.current = station.id;
+    setNearbyId(station.id);
+    setDestinationId("");
+    setOrbit(0);
+    setZoomStep(0);
+    setSelectedPart(null);
+    onEnter(station.id);
+  }, [onEnter]);
 
   const enter = React.useCallback(() => {
     const station = nearbyWorldLocation(position.current, locations, destination.current?.stationId);
-    if (station) onEnter(station.id);
-  }, [locations, onEnter]);
+    if (station) open(station);
+  }, [locations, open]);
 
   function travel(station) {
+    if (graphicsUnavailable) {
+      open(station);
+      return;
+    }
     destination.current = { x: station.x, z: station.z, stationId: station.id };
     setDestinationId(station.id);
-    if (graphicsUnavailable) {
-      position.current = destination.current;
-      setNearbyId(station.id);
-    }
     if (destinationMenu.current) destinationMenu.current.open = false;
   }
 
@@ -120,7 +160,10 @@ export default function ClassroomWorld({ theme, title, brief, scenes, progress, 
     };
   }, [active, enter, graphicsUnavailable, locations]);
 
-  return <section className="classroom-world" aria-label="学习世界" aria-hidden={!active || undefined} inert={active ? undefined : ""} data-theme={theme}>
+  return <section className="classroom-world" aria-label="学习世界" data-theme={theme}
+    data-focused={focused?.id} data-no-graphics={graphicsUnavailable || undefined}
+    onPointerDown={startOrbitDrag} onPointerMove={moveOrbitDrag}
+    onPointerUp={stopOrbitDrag} onPointerCancel={stopOrbitDrag} onLostPointerCapture={stopOrbitDrag}>
     {!graphicsUnavailable ? <WorldGraphicsBoundary onError={disableGraphics}>
       <ClassroomWorldScene
         theme={theme}
@@ -130,16 +173,38 @@ export default function ClassroomWorld({ theme, title, brief, scenes, progress, 
         direction={direction}
         completed={completed}
         nearbyId={nearbyId}
-        onTravel={travel}
+        focused={focused}
+        orbit={orbit}
+        zoom={1 + zoomStep * 0.15}
+        selectedPart={selectedPart}
+        onPart={setSelectedPart}
+        onOpen={open}
         onWalk={walkTo}
         onUnavailable={disableGraphics}
       />
     </WorldGraphicsBoundary> : null}
-    <div className="classroom-world__top">
-      <div className="classroom-world__brief">
+    {focused && !graphicsUnavailable ? <aside className="classroom-world__inspection" aria-label="装置视图">
+      <div className="classroom-world__model-controls" role="group" aria-label="调整装置视角">
+        <button type="button" aria-label="向左旋转装置" onClick={() => setOrbit((value) => value - Math.PI / 6)}><RotateCcw size={17} /></button>
+        <button type="button" aria-label="向右旋转装置" onClick={() => setOrbit((value) => value + Math.PI / 6)}><RotateCw size={17} /></button>
+        <button type="button" aria-label="放大装置" disabled={zoomStep === 2} onClick={() => setZoomStep((value) => value + 1)}><ZoomIn size={17} /></button>
+        <button type="button" aria-label="缩小装置" disabled={zoomStep === 0} onClick={() => setZoomStep((value) => value - 1)}><ZoomOut size={17} /></button>
+      </div>
+      {parts.length > 0 ? <div className="classroom-world__readout" aria-live="polite">
+        {part ? <><strong>{part.name}</strong><p>{part.detail}</p></> : <p>选择装置上的编号查看部件</p>}
+      </div> : null}
+    </aside> : null}
+    {active ? <><div className="classroom-world__top">
+      <div className="classroom-world__brief" data-expanded={briefOpen || undefined}>
         <span><Compass size={16} />{classroomWorldName(theme)}</span>
         <h1>{title}</h1>
-        {brief ? <p>{brief}</p> : null}
+        {brief ? <>
+          <button type="button" className="classroom-world__brief-toggle" aria-expanded={briefOpen}
+            aria-label={briefOpen ? "收起任务简报" : "展开任务简报"} onClick={() => setBriefOpen((value) => !value)}>
+            <ChevronDown size={17} />
+          </button>
+          <p>{brief}</p>
+        </> : null}
       </div>
       <div className="classroom-world__tools">
         <span className="classroom-world__progress"><Flag size={15} />{completed.size}/{locations.length} 已完成 · {xp} XP</span>
@@ -166,8 +231,9 @@ export default function ClassroomWorld({ theme, title, brief, scenes, progress, 
       </div>
       <p className="classroom-world__controls">{graphicsUnavailable
         ? "从地点列表选择学习站。"
-        : <>点击地面移动 <span>· WASD 或方向键 · 到达后按 E 进入</span></>}</p>
+        : <>点击装置打开活动 <span>· WASD 或方向键移动 · E 进入附近地点</span></>}</p>
     </div>
+    </> : null}
   </section>;
 }
 

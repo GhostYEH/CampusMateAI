@@ -42,6 +42,8 @@ import {
  */
 export function MagicClassRoundtable({
   toolbar,
+  toolbarActions,
+  compact = false,
   messages = [],
   busy = false,
   error = "",
@@ -50,6 +52,8 @@ export function MagicClassRoundtable({
   onStart,
   sceneTitle = "",
 }) {
+  const [expanded, setExpanded] = React.useState(false);
+  const showDiscussion = !compact || expanded;
   const speakers = React.useMemo(() => discussionSpeakers(messages), [messages]);
   const errorText = typeof error === "string" ? error : "";
   const rejection = discussionRejection({ prompt, busy });
@@ -59,17 +63,23 @@ export function MagicClassRoundtable({
   React.useEffect(() => {
     const node = listRef.current;
     if (node) node.scrollTop = node.scrollHeight;
-  }, [messages.length, busy]);
+  }, [messages.length, busy, showDiscussion]);
 
   const teacher = speakers[0] ?? null;
   const participants = speakers.length > 1 ? speakers.slice(1) : [];
 
   return (
-    <div className="rt-root magicclass-root h-[192px] w-full flex flex-col relative z-10 transition-all duration-300 border-t border-gray-100 dark:border-gray-800 bg-white/60 dark:bg-gray-800/60 backdrop-blur-md">
+    <div className="rt-root magicclass-root h-[192px] w-full flex flex-col relative z-10 transition-all duration-300 border-t border-gray-100 dark:border-gray-800 bg-white/60 dark:bg-gray-800/60 backdrop-blur-md"
+      data-compact={compact || undefined} data-collapsed={!showDiscussion || undefined}>
       {/* Toolbar strip — 参考项目把画布工具栏并进了这里 */}
-      <div className="transition-opacity duration-300">{toolbar}</div>
+      <div className="rt-toolbar transition-opacity duration-300">
+        <div className="rt-toolbar__controls">{toolbar}</div>
+        {toolbarActions}
+        {compact ? <button type="button" className="rt-toolbar__toggle" aria-expanded={expanded}
+          onClick={() => setExpanded((value) => !value)}>{expanded ? "收起研讨" : "小队研讨"}</button> : null}
+      </div>
 
-      <div className="flex-1 flex items-stretch min-h-0">
+      {showDiscussion ? <div className="flex-1 flex items-stretch min-h-0">
         {/* 左：主讲人 */}
         <div className="rt-teacher w-[90px] shrink-0 flex flex-col border-r border-gray-100/50 dark:border-gray-700/50 bg-white/40 dark:bg-gray-900/40 relative overflow-hidden">
           <div className="absolute top-0 inset-x-0 h-16 bg-gradient-to-b from-[#DAB27A]/20 dark:from-[#DAB27A]/10 to-transparent pointer-events-none" />
@@ -228,7 +238,7 @@ export function MagicClassRoundtable({
             </div>
           ) : null}
         </div>
-      </div>
+      </div> : null}
     </div>
   );
 }
