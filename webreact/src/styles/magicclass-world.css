@@ -34,248 +34,12 @@
   inset: 0;
 }
 
-.classroom-world[data-focused] canvas { touch-action: none; cursor: grab; }
-.classroom-world[data-focused] canvas:active { cursor: grabbing; }
+.classroom-world canvas { touch-action: none; cursor: grab; }
+.classroom-world canvas:active { cursor: grabbing; }
 
-.classroom-world__marker {
-  display: grid;
-  width: max-content;
-  max-width: clamp(94px, 16vw, 160px);
-  min-height: 42px;
-  gap: 3px;
-  border: 1px solid color-mix(in srgb, var(--station-color) 42%, transparent);
-  border-radius: 4px 11px 4px 11px;
-  padding: 6px 10px 7px;
-  background: var(--world-panel);
-  color: var(--world-ink);
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.26;
-  overflow-wrap: anywhere;
-  text-align: center;
-  box-shadow: 0 5px 18px #10192880;
-  pointer-events: auto;
-  cursor: pointer;
-}
-
-.classroom-world__marker small {
-  color: var(--station-color);
-  font-size: 10px;
-  letter-spacing: 0.065em;
-}
-
-.classroom-world__marker small::before {
-  display: inline-block;
-  width: 4px;
-  height: 4px;
-  margin: 0 5px 2px 0;
-  background: currentColor;
-  transform: rotate(45deg);
-  content: "";
-}
-
-.classroom-world__marker strong {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-}
-
-.classroom-world__marker[data-nearby],
-.classroom-world__marker:hover {
-  border-color: var(--station-color);
-  box-shadow: 0 0 0 1px var(--station-color), 0 5px 21px #10192870;
-}
-
-.classroom-world__top,
-.classroom-world__bottom {
-  position: absolute;
-  z-index: 10;
-  inset-inline: clamp(12px, 3vw, 38px);
-  pointer-events: none;
-}
-
-.classroom-world__top {
-  top: clamp(12px, 4vh, 32px);
-  display: flex;
-  justify-content: space-between;
-  align-items: start;
-  gap: 10px;
-}
-
-.classroom-world__brief {
-  max-width: min(53ch, 72%);
-  max-height: min(31vh, 225px);
-  overflow: auto;
-  padding: 16px clamp(13px, 2.2vw, 25px) 18px;
-  border: 1px solid var(--world-line);
-  border-inline-start: 2px solid var(--world-accent);
-  border-radius: 3px 18px 3px 18px;
-  background: var(--world-panel);
-  box-shadow: 0 12px 44px #13222b55;
-  pointer-events: auto;
-}
-
-.classroom-world__brief span,
-.classroom-world__progress {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--world-accent);
-}
-
-.classroom-world__brief h1 {
-  margin: 8px 0 9px;
-  color: inherit;
-  font-family: "Noto Serif SC", "Songti SC", "SimSun", serif;
-  font-size: clamp(20px, 3.25vw, 39px);
-  font-weight: 700;
-  line-height: 1.23;
-  overflow-wrap: anywhere;
-}
-
-.classroom-world__brief p {
-  margin: 6px 0 0;
-  color: #e5e9ea;
-  font-size: clamp(12px, 1.25vw, 14px);
-  line-height: 1.48;
-  overflow-wrap: anywhere;
-}
-
-.classroom-world__brief-toggle { display: none; }
-
-.classroom-world__tools {
-  display: grid;
-  gap: 6px;
-  justify-items: end;
-  flex: none;
-}
-
-.classroom-world__progress,
-.classroom-world__tools button,
-.classroom-world__directory,
-.classroom-world__interaction > * {
-  border: 1px solid var(--world-line);
-  border-radius: 8px;
-  background: var(--world-panel);
-  pointer-events: auto;
-}
-
-.classroom-world__progress,
-.classroom-world__tools button {
-  white-space: nowrap;
-  padding: 7px 9px;
-}
-
-.classroom-world__tools button,
-.classroom-world__interaction button,
-.classroom-world__directory summary {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 43px;
-  color: inherit;
-  font-weight: 700;
-}
-
-.classroom-world__tools button {
-  font-size: 12px;
-}
-
-.classroom-world__bottom {
-  bottom: clamp(10px, 3vh, 25px);
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: end;
-  gap: 8px;
-}
-
-.classroom-world__directory {
-  position: relative;
-  width: max-content;
-}
-
-.classroom-world__directory summary {
-  padding: 0 12px;
-  list-style: none;
-  cursor: pointer;
-}
-
-.classroom-world__directory summary::-webkit-details-marker { display: none; }
-
-.classroom-world__directory ul {
-  position: absolute;
-  bottom: calc(100% + 7px);
-  inset-inline-start: 0;
-  width: min(230px, 74vw);
-  max-height: min(42vh, 315px);
-  overflow-y: auto;
-  margin: 0;
-  padding: 5px;
-  background: var(--world-panel);
-  border: 1px solid var(--world-line);
-  border-radius: 8px;
-  list-style: none;
-}
-
-.classroom-world__directory li button {
-  display: grid;
-  gap: 3px;
-  width: 100%;
-  padding: 8px 9px;
-  color: inherit;
-  text-align: start;
-  font-size: 13px;
-  overflow-wrap: anywhere;
-}
-
-.classroom-world__directory li button:hover,
-.classroom-world__tools button:hover {
-  background: #426078;
-}
-
-.classroom-world__directory li small { color: #f1d5a5; }
-
-.classroom-world__interaction {
-  max-width: min(44vw, 410px);
-}
-
-.classroom-world__interaction > * {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 7px 10px;
-  min-height: 43px;
-  font-size: 13px;
-  overflow-wrap: anywhere;
-}
-
-.classroom-world__interaction button {
-  background: var(--world-accent);
-  color: #202f3c;
-  text-align: start;
-}
-
-.classroom-world__interaction button:hover { background: #ffedc9; }
-
-.classroom-world :is(button, summary):focus-visible {
+.classroom-world button:focus-visible {
   outline: 2px solid #ffdf96;
   outline-offset: 2px;
-}
-
-.classroom-world__controls {
-  justify-self: end;
-  max-width: 23ch;
-  margin: 0;
-  padding: 6px 8px;
-  border-radius: 7px;
-  background: var(--world-panel);
-  color: #e0e7ed;
-  font-size: 11px;
-  text-align: right;
 }
 
 .classroom-world-activity {
@@ -289,8 +53,26 @@
   animation: classroom-world-open 420ms cubic-bezier(0.22, 0.8, 0.24, 1) both;
 }
 
-.classroom-world-activity .campus-mission {
-  margin-top: 10px;
+.classroom-world__lesson-nav {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 12px 2px;
+}
+
+.classroom-world__lesson-nav button {
+  min-height: 36px;
+  white-space: nowrap;
+}
+
+.classroom-world__lesson-nav span {
+  color: #f5f3e9;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .classroom-world__teacher {
@@ -486,50 +268,7 @@
 }
 
 @media (max-width: 640px) {
+  .classroom-world__lesson-nav { padding-inline: 6px; }
+  .classroom-world__lesson-nav button { min-height: 44px; }
   .classroom-world__teacher { margin-inline: 6px; }
-  .classroom-world__brief {
-    position: relative;
-    width: min(68vw, 270px);
-    max-width: 100%;
-    padding: 7px 32px 8px 10px;
-    pointer-events: none;
-  }
-  .classroom-world__brief span { font-size: 10px; }
-  .classroom-world__brief h1 { margin: 2px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; }
-  .classroom-world__brief p { display: none; }
-  .classroom-world__brief[data-expanded] { pointer-events: auto; }
-  .classroom-world__brief[data-expanded] p { display: block; }
-  .classroom-world .classroom-world__brief-toggle {
-    display: grid;
-    position: absolute;
-    inset: 0 2px auto auto;
-    width: 34px;
-    height: 40px;
-    place-items: center;
-    padding: 0;
-    background: transparent;
-    color: var(--world-ink);
-    pointer-events: auto;
-  }
-  .classroom-world__brief-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
-  .classroom-world__top { display: grid; grid-template-columns: 1fr; }
-  .classroom-world__tools {
-    grid-row: 1;
-    display: flex;
-    justify-content: space-between;
-    gap: 6px;
-  }
-  .classroom-world__bottom { grid-template-columns: auto 1fr; }
-  .classroom-world__interaction { justify-self: end; max-width: 100%; }
-  .classroom-world__controls {
-    grid-column: 1 / -1;
-    justify-self: center;
-    max-width: none;
-    text-align: center;
-  }
-  .classroom-world__marker { max-width: 94px; }
-}
-
-@media (pointer: coarse) {
-  .classroom-world__controls span { display: none; }
 }

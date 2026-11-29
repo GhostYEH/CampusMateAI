@@ -1,4 +1,5 @@
 import "../../styles/magicclass.css";
+import "../../styles/magicclass-world.css";
 import React from "react";
 import { ChevronLeft, ChevronRight, Compass, LayoutList, Pause, PenLine, Play } from "lucide-react";
 import { Button } from "../Primitives.jsx";
@@ -78,9 +79,7 @@ export default function MagicClassClassroomStage({
   // document.scenes），因此侧栏缩略图与主画布**共用同一次读取**——逐场景拉正文
   // 会让 8 个场景变成 8 次请求，而且侧栏缩略图根本拿不到内容，只能显示灰框。
   const [contentByScene, setContentByScene] = React.useState({});
-  const [stageBrief, setStageBrief] = React.useState("");
   const [stageStyle, setStageStyle] = React.useState("");
-  const [stationOpen, setStationOpen] = React.useState(false);
   const [whiteboard, setWhiteboard] = React.useState(() => whiteboardFromStageDocument(null));
   const [stageRevision, setStageRevision] = React.useState(null);
   const [whiteboardOpen, setWhiteboardOpen] = React.useState(false);
@@ -128,8 +127,6 @@ export default function MagicClassClassroomStage({
       setPlan(normalized);
       setIndex(normalized.startIndex);
       setContentByScene(indexScenesById(stageDocument));
-      const description = stageDocument?.document?.stage?.description;
-      setStageBrief(typeof description === "string" ? description : "");
       setStageStyle(stageDocument?.document?.stage?.style);
       setWhiteboard(whiteboardFromStageDocument(stageDocument));
       setStageRevision(Number.isFinite(Number(stageDocument?.revision)) ? Number(stageDocument.revision) : null);
@@ -137,7 +134,6 @@ export default function MagicClassClassroomStage({
       if (mine !== epoch.current) return;
       setPlan(null);
       setContentByScene({});
-      setStageBrief("");
       setStageStyle("");
       setWhiteboard(whiteboardFromStageDocument(null));
       setStageRevision(null);
@@ -156,7 +152,6 @@ export default function MagicClassClassroomStage({
   React.useEffect(() => {
     setIndex(0);
     setContentByScene({});
-    setStationOpen(false);
     setIsPresenting(false);
   }, [courseId, workspaceId, stageId]);
 
@@ -164,8 +159,7 @@ export default function MagicClassClassroomStage({
   const hasChallenges = React.useMemo(() => scenes.some((entry) =>
     experimentChallengeFor(contentByScene[entry.id]?.content, entry.render)), [contentByScene, scenes]);
   const worldTheme = classroomWorldTheme(stageStyle, hasChallenges);
-  const exploring = Boolean(worldTheme) && !stationOpen;
-  const current = exploring ? null : scenes[index] || null;
+  const current = scenes[index] || null;
   const currentId = current?.id || "";
   const scene = currentId ? contentByScene[currentId] || null : null;
   // 正文随舞台文档一次取回，所以**没有**逐场景的加载态：只有整体还在读时才转圈。
@@ -190,7 +184,7 @@ export default function MagicClassClassroomStage({
     stageId,
     totalScenes: scenes.length,
     scenes,
-    index: exploring ? -1 : index,
+    index,
   });
   const { visit: recordVisit } = rewards;
   React.useEffect(() => {
@@ -300,18 +294,14 @@ export default function MagicClassClassroomStage({
   }, [actionSession]);
 
   React.useEffect(() => {
-    if (exploring) return undefined;
+    if (loading || whiteboardOpen) return undefined;
     const onKeyDown = (event) => {
       if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
-      if (event.key === "Escape" && worldTheme && !isPresenting && !whiteboardOpen) {
-        setStationOpen(false);
-        return;
-      }
       if (isPlaybackShortcutTarget(event.target) || isPlaybackShortcutTarget(document.activeElement)) return;
-      if (!worldTheme && event.key === "ArrowLeft" && isPresenting) {
+      if ((worldTheme || isPresenting) && event.key === "ArrowLeft") {
         event.preventDefault();
         go(index - 1);
-      } else if (!worldTheme && event.key === "ArrowRight" && isPresenting) {
+      } else if ((worldTheme || isPresenting) && event.key === "ArrowRight") {
         event.preventDefault();
         go(index + 1);
       } else if (event.key === " " || event.key === "Spacebar") {
@@ -321,7 +311,7 @@ export default function MagicClassClassroomStage({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [exploring, go, index, isPresenting, toggleActionTimeline, whiteboardOpen, worldTheme]);
+  }, [go, index, isPresenting, loading, toggleActionTimeline, whiteboardOpen, worldTheme]);
 
   // ── 讲解音频 ─────────────────────────────────────────────────────────────
   // 按**当前场景**取音频。hook 内部以 sceneId 为键并在换场景时释放 blob，
@@ -390,22 +380,6 @@ export default function MagicClassClassroomStage({
     const next = scenes.findIndex((entry) => entry.id === id);
     if (next >= 0) go(next);
   }, [go, scenes]);
-  const enterStation = React.useCallback((id) => {
-    onSelectScene(id);
-    setStationOpen(true);
-  }, [onSelectScene]);
-  const returnToWorld = React.useCallback(() => {
-    setStationOpen(false);
-    setIsPresenting(false);
-  }, []);
-  React.useEffect(() => {
-    if (!stationOpen || isPresenting || whiteboardOpen) return undefined;
-    function onKeyDown(event) {
-      if (event.key === "Escape" && !event.defaultPrevented) returnToWorld();
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isPresenting, returnToWorld, stationOpen, whiteboardOpen]);
   const onPrevScene = React.useMemo(() => index > 0 ? () => go(index - 1) : undefined, [go, index]);
   const onNextScene = React.useMemo(() => index < scenes.length - 1 ? () => go(index + 1) : undefined, [go, index, scenes.length]);
   const onToggleSidebar = React.useCallback(() => setCollapsed((value) => !value), []);
@@ -519,26 +493,21 @@ export default function MagicClassClassroomStage({
     className="magicclass-root flex-1 min-h-0 min-w-0 flex relative"
     data-presentation-mode={isPresenting ? "true" : "false"}
   >
-    {worldTheme ? <React.Suspense fallback={<div className="flex-1 grid place-items-center" role="status">正在载入学习世界…</div>}>
+    {worldTheme && current ? <React.Suspense fallback={<div className="classroom-world" data-theme={worldTheme} data-no-graphics="true" />}>
       <ClassroomWorld
         key={stageId}
         theme={worldTheme}
         title={plan?.title || fallbackTitle}
-        brief={stageBrief}
-        scenes={sidebarScenes}
-        progress={rewards.map}
-        xp={rewards.level.xp}
-        active={!stationOpen}
-        focusedSceneId={stationOpen && !isPresenting ? currentId : ""}
-        onEnter={enterStation}
-        onExit={onExit}
+        scene={scene || current}
+        index={index}
+        presenting={isPresenting}
       />
     </React.Suspense> : null}
-    {exploring ? null : <MagicClassClassroomShell
+    <MagicClassClassroomShell
       // 头栏的标签是「当前场景」，所以这里必须是当前页标题而不是整个舞台标题；
       // 用 plan.title 会让翻页后正文先变、标题仍停在第一节（真实复现）。
       title={current?.title || plan?.title || fallbackTitle}
-      eyebrow={worldTheme ? "地点活动" : `CHAPTER 01 · ${index + 1} / ${scenes.length}`}
+      eyebrow={worldTheme ? plan?.title || fallbackTitle : `CHAPTER 01 · ${index + 1} / ${scenes.length}`}
       className={worldTheme ? cn("classroom-world-activity", isPresenting && "classroom-world-activity--presenting") : undefined}
       headerClassName={worldTheme ? "classroom-world__activity-header" : undefined}
       scenes={sidebarScenes}
@@ -557,17 +526,16 @@ export default function MagicClassClassroomStage({
       // 二进制搬进来要走 third_party 的 LICENSE/NOTICE/清单流程，不属于本次范围，
       // 所以用同槽位的文字字标替代：视觉角色一致（一行品牌标识），且不会破图。
       sidebarProps={sidebarProps}
-      backControl={worldTheme || onExit ? <Button
+      backControl={onExit ? <Button
         type="button"
         variant="secondary"
         size="sm"
         className="whitespace-nowrap shrink-0"
-        data-testid={worldTheme ? "classroom-return-to-world" : "ow-classroom-back"}
-        autoFocus={Boolean(worldTheme)}
-        onClick={worldTheme ? returnToWorld : onExit}
+        data-testid="ow-classroom-back"
+        onClick={onExit}
       >
         <Icon name="PhArrowLeft" size={14} />
-        {worldTheme ? "返回世界" : "返回编辑"}
+        返回编辑
       </Button> : undefined}
       // 页码不放在头栏：参考项目的头栏没有页码，它在工具栏左侧（见 SceneToolbar）。
       // 两边各放一个会让同一件事出现两个数字。
@@ -579,14 +547,14 @@ export default function MagicClassClassroomStage({
         scene={scene}
         outline={current}
         challenge={challenge}
-        adventure={Boolean(worldTheme)}
+        guided3d={Boolean(worldTheme)}
         loading={sceneLoading}
         index={index}
         total={scenes.length}
         sidebarCollapsed={collapsed}
         onToggleSidebar={worldTheme ? undefined : onToggleSidebar}
-        onPrev={worldTheme ? undefined : onPrevScene}
-        onNext={worldTheme ? undefined : onNextScene}
+        onPrev={onPrevScene}
+        onNext={onNextScene}
         topic={topic}
         onTopicChange={setTopic}
         onStartDiscussion={runDiscussion}
@@ -604,7 +572,7 @@ export default function MagicClassClassroomStage({
         onSelectScene={onSelectScene}
         classmates={classmates}
       />
-    </MagicClassClassroomShell>}
+    </MagicClassClassroomShell>
     {isPresenting ? <button
       type="button"
       onClick={onTogglePresentation}
@@ -634,7 +602,7 @@ function SceneStage({
   scene,
   outline,
   challenge,
-  adventure,
+  guided3d,
   loading,
   index,
   total,
@@ -704,7 +672,7 @@ function SceneStage({
       scene={scene}
       mode="playback"
       onQuizGraded={(payload) => {
-        if (adventure) rewards.visit(scene.id);
+        if (guided3d) rewards.visit(scene.id);
         rewards.grade({ sceneId: scene.id, ...payload });
       }}
     />;
@@ -715,20 +683,27 @@ function SceneStage({
   const currentProgress = rewards?.map?.find((item) => item.current);
   const completed = currentProgress?.visited;
   const completionLabel = challenge ? (completed ? "已通过" : "待验证")
-    : adventure && type === "quiz" ? (completed ? "已提交" : "待提交")
-      : completed ? "已探索" : "进行中";
+    : completed ? "已探索" : "进行中";
   const objective = challenge
     ? "操作工作台，再提交观察结论。"
     : type === "quiz" ? "提交作答，用所学解决问题。" : "";
-  const showTeacher = adventure && !loading && scene?.content?.type === "slide";
+  const showTeacher = guided3d && !loading && scene?.content?.type === "slide";
   return <div className={cn(
     "relative w-full h-full flex flex-col",
     // 舞台底板：课堂不是一台“PPT 播放器”，画布外面也应该有场景感。
     // 深色模式沿用原来的 gray-900，浅色模式换成 CampusMate 的暖纸色底板。
     "campus-stage bg-[#E9E4D6] dark:bg-gray-900",
-    adventure && "campus-stage--adventure",
+    guided3d && "campus-stage--adventure",
   )}>
-    {isPresenting ? null : <div className="campus-mission">
+    {isPresenting ? null : guided3d ? <nav className="classroom-world__lesson-nav" aria-label="课堂顺序">
+      <Button type="button" variant="secondary" size="sm" onClick={onPrev} disabled={!onPrev}>
+        <ChevronLeft className="h-4 w-4" aria-hidden="true" />上一节
+      </Button>
+      <span aria-live="polite">第 {index + 1} / {total} 节</span>
+      <Button type="button" size="sm" onClick={onNext} disabled={!onNext}>
+        下一节<ChevronRight className="h-4 w-4" aria-hidden="true" />
+      </Button>
+    </nav> : <div className="campus-mission">
       <div className="campus-mission__stage">
         <span className="campus-mission__step">第 {index + 1} 关</span>
         <strong>{title || "当前关卡"}</strong>
@@ -757,15 +732,15 @@ function SceneStage({
       completed={completed}
       onComplete={() => rewards.visit(scene.id)}
     /> : null}
-    {isPresenting || adventure || !classmates ? null : <NativeClassmates classmates={classmates} />}
+    {isPresenting || guided3d || !classmates ? null : <NativeClassmates classmates={classmates} />}
     {isPresenting || !gameHud ? null : gameHud}
     {isPresenting ? null : <MagicClassRoundtable
-      compact={adventure}
-      toolbarActions={adventure && classmates ? <NativeClassmates classmates={classmates} inline /> : null}
+      compact={guided3d}
+      toolbarActions={guided3d && classmates ? <NativeClassmates classmates={classmates} inline /> : null}
       toolbar={<SceneToolbar
         index={index}
         total={total}
-        hideNavigation={adventure}
+        hideNavigation={guided3d}
         sidebarCollapsed={sidebarCollapsed}
         onToggleSidebar={onToggleSidebar}
         onPrev={onPrev}
@@ -847,11 +822,11 @@ function SceneToolbar({ index, total, hideNavigation, sidebarCollapsed, onToggle
       >
         <LayoutList className="w-3.5 h-3.5" />
       </button> : null}
-      <span className="text-[11px] text-gray-400 dark:text-gray-500 tabular-nums select-none font-medium">
+      {hideNavigation ? null : <span className="text-[11px] text-gray-400 dark:text-gray-500 tabular-nums select-none font-medium">
         {empty ? 0 : index + 1}
         <span className="opacity-35 mx-px">/</span>
         {total}
-      </span>
+      </span>}
     </div>
 
     {onOpenWhiteboard ? <button

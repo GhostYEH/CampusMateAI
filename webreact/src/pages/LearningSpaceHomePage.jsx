@@ -90,7 +90,7 @@ export default function LearningSpaceHomePage() {
         <div className="lsn-hero__body">
           <span className="lsn-hero__eyebrow">学习空间</span>
           <h1>互动课堂</h1>
-          <p>输入想学的内容，走进对应的世界</p>
+          <p>输入想学的内容，生成一节 3D 课堂</p>
           <div className="lsn-hero__stats" role="list">
             <div role="listitem">
               <strong>{courses.length}</strong>
@@ -130,7 +130,7 @@ export default function LearningSpaceHomePage() {
         <div className="lsn-grid">
           <section className="lsn-card lsn-start" aria-labelledby="lsn-start-title">
             <header className="lsn-card__head">
-              <h2 id="lsn-start-title">创建学习世界</h2>
+              <h2 id="lsn-start-title">创建 3D 课堂</h2>
               <span className={`lsn-chip ${canEnter ? "is-ready" : "is-warn"}`}>
                 {canEnter ? "服务就绪" : fusionView.label}
               </span>
@@ -173,7 +173,7 @@ export default function LearningSpaceHomePage() {
               </label>
               <div className="lsn-topic__actions">
                 <Button type="submit" disabled={!canGenerate || !topic.trim() || generation.busy}>
-                  {generation.busy ? generation.phase?.title || "正在匹配学习世界…" : "自动匹配并进入"}
+                  {generation.busy ? generation.phase?.title || "正在准备课堂…" : "生成并进入课堂"}
                 </Button>
                 <Button type="button" variant="secondary" onClick={enterClassroom} disabled={!canEnter || !courseId || generation.busy}>
                   进入课堂 →

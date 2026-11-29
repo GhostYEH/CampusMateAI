@@ -42,9 +42,9 @@ export default function MagicClassHome({ courses = [], assignments = [], recentI
       <textarea value={prompt} onChange={(event) => setPrompt(event.target.value)} maxLength={750} placeholder={'输入知识点或粘贴学习材料，例如：\n「理解食物网，比较捕食者数量变化对生态的影响」\n「固定电阻，观察电流怎样随电压变化」'} aria-label="学习内容" />
       <div className="magicclass-reference-composer__footer">
         <div className="magicclass-reference-tools" aria-label="课堂工具"><button type="button" aria-label="附件" disabled title="附件能力尚未接通"><Icon name="PhPaperclip" size={17} /></button><button type="button" aria-label="联网搜索" disabled title="联网搜索能力尚未接通"><Icon name="PhGlobe" size={17} /></button><button type="button" aria-label={capabilityLabel} className={providerStatus?.providers?.llm ? "is-ready" : ""} disabled title="模型选择由服务端课程配置管理"><Icon name="PhSlidersHorizontal" size={17} /></button></div>
-        <div className="magicclass-reference-actions"><button type="submit" aria-label="生成学习内容" className="magicclass-reference-submit" disabled={!canGenerate || !prompt.trim() || busy}>{busy ? (phase?.title || "正在匹配学习世界…") : "自动匹配并进入"}<Icon name="PhArrowUp" size={15} /></button></div>
+        <div className="magicclass-reference-actions"><button type="submit" aria-label="生成学习内容" className="magicclass-reference-submit" disabled={!canGenerate || !prompt.trim() || busy}>{busy ? (phase?.title || "正在准备课堂…") : "生成并进入课堂"}<Icon name="PhArrowUp" size={15} /></button></div>
       </div>
-      {error ? <p className="magicclass-reference-error" role="alert">{error}</p> : <p className="magicclass-reference-hint" role="status">{canGenerate ? "根据学习内容匹配环境和实验，生成后直接进入 3D 世界。" : providerStatus?.providers?.llm ? "课程生成能力正在准备，请稍后重试。" : "需要配置课程生成模型后才能创建真实课堂。"}</p>}
+      {error ? <p className="magicclass-reference-error" role="alert">{error}</p> : <p className="magicclass-reference-hint" role="status">{canGenerate ? "根据学习内容匹配模型和实验，生成后从第一节开始。" : providerStatus?.providers?.llm ? "课程生成能力正在准备，请稍后重试。" : "需要配置课程生成模型后才能创建真实课堂。"}</p>}
     </form>
     <div className="magicclass-classroom-entry">
       <span>已选课程：{selectedCourse?.name || selectedCourse?.title || "请选择课程"}</span>

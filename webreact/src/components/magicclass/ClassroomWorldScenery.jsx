@@ -1,9 +1,6 @@
 import React from "react";
 import { useFrame } from "@react-three/fiber";
 import { CanvasTexture, Color, DoubleSide, ExtrudeGeometry, RepeatWrapping, Shape, ShapeGeometry, SRGBColorSpace } from "three";
-import { STATION_BUILDING_OFFSET } from "../../features/magicclass/classroomWorldModel.js";
-import ClassroomWorldArchitecture from "./ClassroomWorldArchitecture.jsx";
-import ClassroomWorldExhibit from "./ClassroomWorldExhibits.jsx";
 
 function seededRandom(seed) {
   let state = seed;
@@ -415,18 +412,6 @@ export function WorldRelief({ locations, theme, colors }) {
   const Relief = WORLD_RELIEFS[theme];
   const [x, z] = RELIEF_SITES.find(([x, z]) => locations.every((station) => Math.hypot(station.x - x, station.z - z) > 5.1)) ?? RELIEF_SITES[0];
   return <group position={[x, 0, z]}><Relief color={colors.beacon} /></group>;
-}
-
-export function StationBuilding({ station, colors, theme, color, inspect, selected, onSelect, onOpen, onHover, onLeave }) {
-  return <group position={[station.x, 0, station.z]} rotation={[0, -Math.PI / 2 - station.angle, 0]}
-    onClick={onOpen} onPointerOver={onHover} onPointerOut={onLeave}>
-    <group position={[0, 0, -STATION_BUILDING_OFFSET]}>
-      <Disc at={[0, 0.008, -0.2]} radius={3.05} color={colors.shore} opacity={0.26} />
-      {station.exhibit === "hall"
-        ? <ClassroomWorldArchitecture theme={theme} station={station} color={color} />
-        : <ClassroomWorldExhibit exhibit={station.exhibit} color={color} inspect={inspect} selected={selected} onSelect={onSelect} />}
-    </group>
-  </group>;
 }
 
 export function ArrivalPlaza({ colors }) {

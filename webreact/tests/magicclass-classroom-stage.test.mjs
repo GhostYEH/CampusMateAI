@@ -22,7 +22,7 @@ import "./helpers/setup-globals.mjs";
 import { sandboxPolicyFor } from "../src/features/magicclass/playerModel.js";
 import { experimentChallengeFor } from "../src/features/magicclass/sceneRuntimeModel.js";
 import {
-  classroomWorldLocations, classroomWorldTheme, moveWorldAvatar, nearbyWorldLocation, stationBuildingPosition, worldPoint, WORLD_LIMIT,
+  classroomExhibitFor, classroomWorldTheme,
 } from "../src/features/magicclass/classroomWorldModel.js";
 import { summarizeQuizReview } from "../src/magicclass/scene/lib/quiz-grading.js";
 
@@ -328,7 +328,7 @@ test("classroom accents stay on the CampusMate ink/amber/copper palette", () => 
   assert.match(classroomCss, /background: linear-gradient\(90deg, #153b34, #dab27a\)/, "生成进度条必须使用课堂主色");
 });
 
-test("desktop classroom exposes the HUD and quest route in the classic player and progress in the world", () => {
+test("desktop classroom exposes the HUD and quest route in the classic player", () => {
   const hudSource = read("src/components/magicclass/ClassroomGameHud.jsx");
   const sidebarSource = read("src/magicclass/classroom/scene-sidebar.jsx");
   const classroomCss = read("src/styles/magicclass-classroom.css");
@@ -337,7 +337,6 @@ test("desktop classroom exposes the HUD and quest route in the classic player an
   // 画布上方必须有关卡任务条；三者都从同一个真实 rewards 模型取数。
   assert.match(stageSource, /variant=\{narrow \? "overlay" : "header"\}/, "桌面端 HUD 必须切换到头栏形态");
   assert.match(stageSource, /headerActions=\{narrow \? undefined : worldTheme \? whiteboardButton : classroomActions\}/, "普通播放的桌面 HUD 必须注入头栏");
-  assert.match(stageSource, /<ClassroomWorld[\s\S]*?progress=\{rewards.map\}[\s\S]*?xp=\{rewards.level.xp\}/, "学习世界显示同一份奖励进度");
   assert.match(stageSource, /const classroomActions = React\.useMemo/, "头栏动作必须聚合 HUD 与白板入口");
   assert.match(stageSource, /<ClassroomQuestMap/, "侧栏必须显示本章冒险路线");
   assert.match(stageSource, /gameSlot: questMap/, "冒险路线必须接入侧栏插槽");
@@ -363,7 +362,7 @@ test("原生测验交卷会结算课堂连击与满分成就", () => {
   // QuizRuntimePanel 调了 rewards.grade，普通测验答得再好也不会推进连击。
   assert.match(sceneRendererSource, /onQuizGraded/, "场景分发器必须把交卷结果向外传");
   assert.match(sceneRendererSource, /<QuizView[\s\S]*?onGraded=\{onQuizGraded\}/, "QuizView 必须接收交卷回调");
-  assert.match(stageSource, /onQuizGraded=\{\(payload\) => \{[^\n]*\n\s*if \(adventure\) rewards\.visit\(scene\.id\);\s*rewards\.grade\(\{ sceneId: scene\.id, \.\.\.payload \}\);/,
+  assert.match(stageSource, /onQuizGraded=\{\(payload\) => \{[^\n]*\n\s*if \(guided3d\) rewards\.visit\(scene\.id\);\s*rewards\.grade\(\{ sceneId: scene\.id, \.\.\.payload \}\);/,
     "课堂必须把测验结果写进同一份 rewards 模型");
   assert.match(quizViewSource, /\{ graded \} = summarizeQuizReview\(questions, ordered\)/);
   assert.match(quizViewSource, /if \(graded\.length\) \{\s*onGradedRef\.current\?\.\(\{/,
@@ -389,41 +388,22 @@ test("动手关需要可播放的实验和有效的验证数据", () => {
   assert.equal(experimentChallengeFor({ ...content, widgetConfig: { challenge: { ...challenge, correctIndex: 9 } } }, render), null);
 });
 
-test("世界只在对应课堂打开，角色到达地点后才能进入", () => {
-  assert.equal(classroomWorldTheme("learning-world:forest", false), "forest");
-  assert.equal(classroomWorldTheme("learning-world:workshop", false), "workshop");
+test("3D 课堂按顺序显示课件和当前模型", () => {
+  assert.match(stageSource, /const current = scenes\[index\] \|\| null/);
+  assert.match(stageSource, /<ClassroomWorld[\s\S]*?scene=\{scene \|\| current\}[\s\S]*?index=\{index\}/);
+  assert.match(stageSource, /hideSidebar=\{Boolean\(worldTheme\)\}/);
+  assert.match(stageSource, /aria-label="课堂顺序"[\s\S]*?onClick=\{onPrev\} disabled=\{!onPrev\}[\s\S]*?onClick=\{onNext\} disabled=\{!onNext\}/);
+});
+
+test("3D 课堂识别主题并兼容旧实验课堂", () => {
+  for (const theme of ["observatory", "forest", "archive", "workshop"]) {
+    assert.equal(classroomWorldTheme(`learning-world:${theme}`, false), theme);
+  }
   assert.equal(classroomWorldTheme(undefined, false), "");
   assert.equal(classroomWorldTheme(undefined, true), "observatory");
-  const locations = classroomWorldLocations([
-    { id: "intro", title: "读取观测记录", type: "slide" },
-    { id: "lab", title: "测定轨迹", type: "interactive", content: { widgetType: "simulation" } },
-  ], "forest");
-  assert.equal(locations[1].label, "实验站");
-  assert.equal(locations[1].widgetType, "simulation");
-  const start = { x: 0, z: 0 };
-  const target = { x: locations[1].x, z: locations[1].z };
-  assert.equal(nearbyWorldLocation(start, locations), null);
-  assert.equal(nearbyWorldLocation(moveWorldAvatar(start, target, 4), locations), null);
-  assert.equal(nearbyWorldLocation(moveWorldAvatar(start, target, 20), locations).id, "lab");
-  assert.equal(nearbyWorldLocation(locations[0], locations, "lab"), null);
-  assert.equal(nearbyWorldLocation(target, locations, "lab").id, "lab");
-  assert.ok(Math.abs(Math.hypot(...Object.values(worldPoint(100, 100))) - WORLD_LIMIT) < 1e-9);
 });
 
-test("四种学习世界拥有独立路线，八处活动均可通过各自的入口进入", () => {
-  const scenes = Array.from({ length: 8 }, (_, index) => ({ id: String(index), title: `场景 ${index}`, type: "slide" }));
-  const themes = ["observatory", "forest", "archive", "workshop"];
-  const routes = themes.map((theme) => classroomWorldLocations(scenes, theme));
-  assert.equal(new Set(routes.map((route) => JSON.stringify(route.map(({ x, z }) => [x, z])))).size, themes.length);
-  for (const route of routes) {
-    for (const location of route) {
-      assert.ok(Math.hypot(location.x, location.z) < WORLD_LIMIT);
-      assert.equal(nearbyWorldLocation(location, route)?.id, location.id);
-    }
-  }
-});
-
-test("同一课堂按活动和主题选择装置，镜头目标与装置位置一致", () => {
+test("3D 课堂的装置随主题和教学环节切换", () => {
   const scenes = [
     { id: "intro", title: "理解条件", type: "slide" },
     { id: "example", title: "验证推导", type: "slide" },
@@ -431,14 +411,11 @@ test("同一课堂按活动和主题选择装置，镜头目标与装置位置�
     { id: "compare", title: "对照证据", type: "interactive", content: { widgetType: "diagram" } },
     { id: "quiz", title: "提交结论", type: "quiz" },
   ];
-  const stations = classroomWorldLocations(scenes, "workshop", "串联 RLC 电路的谐振");
-  assert.deepEqual(stations.map((station) => station.exhibit), ["hall", "reference", "resonance", "comparison", "challenge"]);
-  assert.equal(classroomWorldLocations(scenes, "workshop", "欧姆定律")[2].exhibit, "instrument");
-  assert.equal(classroomWorldLocations(scenes, "observatory", "系外行星凌星法")[2].exhibit, "telescope");
-  assert.equal(classroomWorldLocations(scenes, "observatory", "杨氏双缝干涉")[2].exhibit, "optics");
-  const lab = stations[2];
-  const position = stationBuildingPosition(lab);
-  assert.ok(Math.hypot(position.x, position.z) > Math.hypot(lab.x, lab.z));
+  assert.deepEqual(scenes.map((scene, index) => classroomExhibitFor("workshop", scene, "串联 RLC 电路的谐振", index)),
+    ["hall", "reference", "resonance", "comparison", "challenge"]);
+  assert.equal(classroomExhibitFor("workshop", scenes[2], "欧姆定律", 2), "instrument");
+  assert.equal(classroomExhibitFor("observatory", scenes[2], "系外行星凌星法", 2), "telescope");
+  assert.equal(classroomExhibitFor("observatory", scenes[2], "杨氏双缝干涉", 2), "optics");
 });
 
 test("测验得分排除自评题和历史兜底分", () => {

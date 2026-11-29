@@ -1,6 +1,7 @@
 import React from "react";
 import { Html } from "@react-three/drei";
 import { BufferAttribute, BufferGeometry } from "three";
+import ClassroomWorldArchitecture from "./ClassroomWorldArchitecture.jsx";
 
 const STEEL = "#283b43";
 const ENAMEL = "#59757b";
@@ -16,7 +17,7 @@ const EXHIBIT_PARTS = {
     { name: "电阻", detail: "理想串联 RLC 电路在谐振点的总阻抗等于电阻。用实验检查电阻改变时的电流峰值。" },
   ],
   instrument: [
-    { name: "输入面板", detail: "从右侧实验设置输入，逐个改变变量并保留一组对照。" },
+    { name: "输入面板", detail: "在本节实验设置输入，逐个改变变量并保留一组对照。" },
     { name: "测量组件", detail: "按实验说明记录测量条件，将数值与读数一起比较。" },
     { name: "读数端", detail: "在实验里读出结果，再检查它是否支持你的预测。" },
   ],
@@ -29,33 +30,40 @@ const EXHIBIT_PARTS = {
     { name: "方位基座", detail: "支架用于标记观测方向。可旋转模型换一个视角，再用工作台核对记录。" },
   ],
   optics: [
-    { name: "光源", detail: "找到光的传播方向。可改变右侧实验中的波长或其他输入，再检查结果。" },
+    { name: "光源", detail: "找到光的传播方向。可改变实验中的波长或其他输入，再检查结果。" },
     { name: "光学组件", detail: "辨认光在这段路径中遇到的元件，查看实验中哪项设置会改变观察结果。" },
     { name: "观察屏", detail: "从源和元件的相对位置出发，到工作台核对屏上或读数区的变化。" },
   ],
   survey: [
-    { name: "地形剖面", detail: "比较沙盘上的高度和坡向，再用右侧活动检查你对现象的判断。" },
+    { name: "地形剖面", detail: "比较沙盘上的高度和坡向，再用本节实验检查你对现象的判断。" },
     { name: "采样桩", detail: "把采样位置和周围环境对应起来，避免脱离观察条件解读证据。" },
   ],
   archive: [
-    { name: "展档台", detail: "展开右侧材料，核对实物、时间线与文字记录。" },
+    { name: "展档台", detail: "展开本节材料，核对实物、时间线与文字记录。" },
     { name: "索引塔", detail: "记下证据出处，方便在任务中回查细节。" },
   ],
   challenge: [
-    { name: "验收终端", detail: "用前面各站的观察和读数完成右侧挑战。" },
+    { name: "测验台", detail: "用前几节的观察和读数完成本节测验。" },
   ],
   reference: [
-    { name: "推导台", detail: "对照右侧的例子，核查从已知条件到结论的每一步。" },
+    { name: "推导台", detail: "对照课件里的例题，核查从已知条件到结论的每一步。" },
     { name: "记录桩", detail: "找出本例的条件和结论，留作后续动手活动的对照。" },
   ],
   project: [
-    { name: "任务台", detail: "打开右侧任务，查看目标和需要交付的成果。" },
+    { name: "任务台", detail: "打开本节课件，查看目标和需要交付的成果。" },
     { name: "检查点", detail: "逐项检查任务证据，核对每个阶段是否达到要求。" },
   ],
 };
 
-export function worldExhibitParts(exhibit) {
-  return EXHIBIT_PARTS[exhibit] || [];
+const DEMONSTRATION_PARTS = {
+  observatory: [{ name: "星轨仪", detail: "环面标示不同的轨道平面。旋转模型，可从侧面观察环面的倾角。" }],
+  forest: [{ name: "叶脉展台", detail: "从中央主脉向两侧观察，找出支脉与叶缘相接的位置。" }],
+  archive: [{ name: "展页模型", detail: "层叠的展页区分不同材料。旋转查看展页之间的排列关系。" }],
+  workshop: [{ name: "线圈演示台", detail: "注意线圈沿装置轴线排列，旋转模型可看清绕组与外壳的位置。" }],
+};
+
+export function worldExhibitParts(exhibit, theme) {
+  return (exhibit === "hall" ? DEMONSTRATION_PARTS[theme] : EXHIBIT_PARTS[exhibit]) || [];
 }
 
 function Panel({ at, size, color = STEEL, light = 0, rotation }) {
@@ -241,24 +249,29 @@ const MODELS = {
   survey: SampleDeck, optics: OpticsDeck, archive: SampleDeck, challenge: Checkpoint, reference: SampleDeck, project: SampleDeck,
 };
 
-function ExhibitPart({ index, tip, inspect, selected, onSelect, parts, color, children }) {
+function ExhibitPart({ index, tip, selected, onSelect, parts, color, children }) {
   const part = parts[index];
-  const choose = inspect ? (event) => { event.stopPropagation(); onSelect(index); } : undefined;
+  const choose = (event) => { event.stopPropagation(); onSelect(index); };
   return <group onClick={choose}>
     {children}
-    {inspect && part ? <Html position={tip} center zIndexRange={[9, 7]}>
+    {part ? <Html position={tip} center zIndexRange={[9, 7]}>
       <button type="button" className="classroom-world__hotspot" aria-label={part.name}
         aria-pressed={selected === index} style={{ "--part-color": color }} onClick={choose}>{index + 1}</button>
     </Html> : null}
   </group>;
 }
 
-export default function ClassroomWorldExhibit({ exhibit, color, inspect, selected, onSelect }) {
+export default function ClassroomWorldExhibit({ exhibit, scene, theme, color, selected, onSelect }) {
+  const parts = worldExhibitParts(exhibit, theme);
+  if (exhibit === "hall") {
+    return <ExhibitPart index={0} tip={[0.6, 2.95, 0.8]} selected={selected} onSelect={onSelect} parts={parts} color={color}>
+      <ClassroomWorldArchitecture theme={theme} station={scene} color={color} />
+    </ExhibitPart>;
+  }
   const Model = MODELS[exhibit];
   if (!Model) return null;
-  const parts = worldExhibitParts(exhibit);
   // A component factory would remount every mesh while opening or inspecting a part.
-  return <ExhibitPartsContext.Provider value={{ inspect, selected, onSelect, parts, color }}>
+  return <ExhibitPartsContext.Provider value={{ selected, onSelect, parts, color }}>
     <Model color={color} Part={ContextPart} landscape={exhibit === "survey"} resonance={exhibit === "resonance"} />
   </ExhibitPartsContext.Provider>;
 }
