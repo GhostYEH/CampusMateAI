@@ -68,8 +68,8 @@ test("provider status uses the CampusMate route and does not need an exposed key
   assert.equal(mock.lastRequest().url, "/magicclass/fusion/providers");
 });
 
-test("courses home fetches provider status independently from course content", async () => {
-  const source = await import("node:fs").then(({ readFileSync }) => readFileSync(new URL("../src/pages/ParityPages.jsx", import.meta.url), "utf8"));
+test("classroom hub fetches provider status independently from course content", async () => {
+  const source = await import("node:fs").then(({ readFileSync }) => readFileSync(new URL("../src/pages/LearningSpaceHomePage.jsx", import.meta.url), "utf8"));
   assert.match(source, /api\.getMagicClassProviderStatus\(\)/);
   assert.match(source, /providerStatus/);
 });

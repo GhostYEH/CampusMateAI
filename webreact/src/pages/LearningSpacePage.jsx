@@ -1,6 +1,6 @@
 import "../styles/learning-space.css";
 /**
- * LearningSpacePage — 导航栏「学习空间」（/learning-space）。
+ * LearningSpacePage — 「同学一起学」（/learning-space/legacy）。
  *
  * 学习空间是上游 magic class 应用以**独立进程、独立 Origin** 运行的那一份
  * （仓库根目录 `magicclass-app/`，版本与 `third_party/magicclass/` 固定的来源一致）。

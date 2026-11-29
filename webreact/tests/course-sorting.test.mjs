@@ -31,19 +31,18 @@ test("sorts courses by the newest available date in both directions", () => {
   assert.deepEqual(oldestFirst.map((course) => course.id), ["english", "algorithms", "missing-date", "art"]);
 });
 
-test("the courses page renders the native magic class command and real course rail", () => {
-  assert.match(pageSource, /MagicClassHome/);
+test("the courses page lists real courses and links to the shared classroom hub", () => {
   assert.match(pageSource, /api\.getCourses\(\)/);
-  assert.match(pageSource, /api\.getAssignments\(\)/);
-  assert.doesNotMatch(pageSource, /<AnimatedList/);
-  assert.match(fs.readFileSync(new URL("../src/components/magicclass/magicclassHome.jsx", import.meta.url), "utf8"), /我的课程/);
+  assert.match(pageSource, /courses\.map\(/);
+  assert.match(pageSource, /to="\/classroom"/);
+  assert.doesNotMatch(pageSource, /MagicClassHome|<AnimatedList/);
 });
 
 test("the courses home gates import and folder entries on real server capabilities", () => {
   const homeSource = fs.readFileSync(new URL("../src/components/magicclass/magicclassHome.jsx", import.meta.url), "utf8");
   // 入口是否可点只由服务端上报的 capability 决定，不出现"正在接入"这类占位文案，
   // 也不出现点了没反应的按钮。
-  assert.match(homeSource, /magicclass-home--reference/);
+  assert.match(homeSource, /lsn-compose/);
   assert.match(homeSource, /useTopicClassroomGeneration/);
   assert.match(homeSource, /providerStatus\?\.providers\?\.llm/);
   assert.doesNotMatch(homeSource, /正在接入/);

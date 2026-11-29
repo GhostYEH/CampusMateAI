@@ -55,11 +55,12 @@ test("the entry refuses to invent a course", () => {
   assert.throws(() => enterClassroomHref(null), /课程/);
 });
 
-test("the classroom entry is a real route and the course rail links to it", () => {
+test("the hub exposes both topic lessons and the course-guidance compatibility route", () => {
   assert.match(appSource, /path="\/courses\/:courseId\/classroom"/);
-  // 直达入口挂在 CourseRail 的「进入课堂」上，与快速提问是两条独立入口。
+  assert.match(appSource, /path="\/classroom"/);
+  assert.match(read("src/pages/LearningSpaceHomePage.jsx"), /enterClassroomHref\(courseId\)/);
   assert.match(homeSource, /useTopicClassroomGeneration/);
-  assert.match(homeSource, /进入课堂/);
+  assert.match(homeSource, /生成并上课/);
 });
 
 test("the classroom entry opens the workbench in learning mode, not the editor", () => {

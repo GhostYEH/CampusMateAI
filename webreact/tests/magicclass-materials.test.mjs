@@ -219,7 +219,7 @@ test("the material entry point opens only when the service reports the capabilit
 });
 
 test("the home only mounts the materials panel behind the capability", () => {
-  assert.match(homeSource, /magicclass-home--reference/);
+  assert.match(homeSource, /lsn-compose/);
   assert.doesNotMatch(homeSource, /<MaterialsPanel/);
 });
 

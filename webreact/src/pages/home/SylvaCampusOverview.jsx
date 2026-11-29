@@ -46,6 +46,9 @@ export default function SylvaCampusOverview({ state, onNavigate, onOpenDue }) {
               <Icon name={command?.secondaryAction?.icon || "PhSparkle"} size={16} />
               {command?.secondaryAction?.label || "整理本周计划"}
             </LiquidMetalButton>
+            <button type="button" className="sylva-agent-entry sylva-classroom-entry" onClick={() => onNavigate?.("/classroom")}>
+              <Icon name="PhChalkboardTeacher" size={17} weight="bold" />在线课堂
+            </button>
             {/* Agent 工作台入口:与首屏按钮同排,避免被上升的第二层遮挡。 */}
             {[
               { label: "期末复习", path: "/agent/final-review", icon: "PhBookOpen" },

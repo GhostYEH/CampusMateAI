@@ -10,6 +10,7 @@ test("课程入口和学习空间保留 CampusMate 全局导航与搜索", () =>
   assert.equal(isMagicClassImmersivePath("/courses"), false);
   assert.equal(isMagicClassImmersivePath("/courses/course-1"), false);
   assert.equal(isMagicClassImmersivePath("/learning-space"), false);
+  assert.equal(isMagicClassImmersivePath("/classroom"), false);
 });
 
 test("只有课堂工作台和生成预览启用沉浸式壳层", () => {

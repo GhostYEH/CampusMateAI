@@ -90,8 +90,8 @@ export default function AppShell() {
   const navigate = useNavigate();
   const [systemReducedMotion, setSystemReducedMotion] = useState(() => window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false);
 
-  const isCourses = location.pathname.startsWith("/courses");
   const isMagicClassImmersive = isMagicClassImmersivePath(location.pathname);
+  const isCourses = location.pathname.startsWith("/courses") && !isMagicClassImmersive;
   const isCounselor = location.pathname.startsWith("/counselor");
   const isProfile = location.pathname === "/profile";
   const isStudy = ["/study", "/island", "/plans", "/docs", "/statistics"].some((route) => location.pathname === route || location.pathname.startsWith(`${route}/`));

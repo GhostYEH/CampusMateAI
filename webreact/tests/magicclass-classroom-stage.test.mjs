@@ -337,7 +337,7 @@ test("desktop classroom exposes the HUD and quest route in the classic player", 
   // 游戏化不是画布角上的一枚小徽章：桌面端 HUD 必须进头栏，侧栏必须有关卡路线，
   // 画布上方必须有关卡任务条；三者都从同一个真实 rewards 模型取数。
   assert.match(stageSource, /variant=\{narrow \? "overlay" : "header"\}/, "桌面端 HUD 必须切换到头栏形态");
-  assert.match(stageSource, /headerActions=\{narrow \? undefined : worldTheme \? whiteboardButton : classroomActions\}/, "普通播放的桌面 HUD 必须注入头栏");
+  assert.match(stageSource, /headerActions=\{narrow \? undefined : worldTheme \? <>\{whiteboardButton\}\{backControl\}<\/> : <>\{classroomActions\}/, "普通播放的桌面 HUD 必须注入头栏");
   assert.match(stageSource, /const classroomActions = React\.useMemo/, "头栏动作必须聚合 HUD 与白板入口");
   assert.match(stageSource, /<ClassroomQuestMap/, "侧栏必须显示本章冒险路线");
   assert.match(stageSource, /gameSlot: questMap/, "冒险路线必须接入侧栏插槽");
@@ -348,14 +348,10 @@ test("desktop classroom exposes the HUD and quest route in the classic player", 
   assert.match(classroomCss, /\.campus-mission \{/, "关卡任务条必须有样式");
 });
 
-test("the classroom header follows the current scene, not the stage title", () => {
-  // 头栏文案是「当前场景」。绑定 plan.title 时，翻页后正文与侧栏都变了，
-  // 头栏仍停在第一节标题（真实浏览器复现）。
-  assert.match(
-    stageSource,
-    /title=\{current\?\.title \|\| plan\?\.title \|\| fallbackTitle\}/,
-    "头栏标题必须优先取当前场景标题",
-  );
+test("the reader shows the course in the header and the current section in the body", () => {
+  assert.match(stageSource, /title=\{worldTheme \? title : current\?\.title \|\| title\}/);
+  assert.match(stageSource, /<h2 id="campus-fallback-title"[^>]*>\{readerLesson\.title\}/);
+  assert.match(stageSource, /aria-label="返回在线课堂"/);
 });
 
 test("原生测验交卷会结算课堂连击与满分成就", () => {
@@ -391,7 +387,10 @@ test("动手关需要可播放的实验和有效的验证数据", () => {
 
 test("教学板和装置共用同一个三维场景，原版课件独立播放", () => {
   assert.match(stageSource, /const current = scenes\[index\] \|\| null/);
-  assert.match(stageSource, /isSpatial \? <React\.Suspense[\s\S]*?<ClassroomWorld[\s\S]*?lesson=\{lesson\}[\s\S]*?<\/React\.Suspense> : <MagicClassClassroomShell/);
+  assert.match(stageSource, /currentId === spatialSceneId/);
+  assert.match(stageSource, /setSpatialSceneId\(currentId\)/);
+  assert.match(stageSource, /isSpatial \? <React\.Suspense[\s\S]*?<ClassroomWorld[\s\S]*?lesson=\{lesson\}/);
+  assert.match(stageSource, /className=\{isSpatial \? "classroom-reader--hidden" : undefined\}/);
   assert.match(stageSource, /hideSidebar=\{Boolean\(worldTheme\)\}/);
   assert.match(stageSource, /aria-label="课堂顺序"[\s\S]*?onClick=\{onPrev\} disabled=\{!onPrev\}[\s\S]*?onClick=\{onNext\} disabled=\{!onNext\}/);
   const world = read("src/components/magicclass/ClassroomWorldScene.jsx");

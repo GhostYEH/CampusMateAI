@@ -22,6 +22,10 @@ import { describeWorkspaceError } from "./workspaceModel.js";
 /** 直达入口路由。与 `App.jsx` 里的 `path` 必须逐字一致。 */
 export const ENTER_CLASSROOM_PATH = "/courses/:courseId/classroom";
 
+export function classroomHubHref(courseId) {
+  return courseId ? `/classroom?course=${encodeURIComponent(courseId)}` : "/classroom";
+}
+
 /**
  * 「进入课堂」的目标地址。
  *

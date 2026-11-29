@@ -84,7 +84,7 @@ def main():
                 })(%s)""" % json.dumps({**account, "web": WEB}))
                 page = context.new_page()
                 page.on("pageerror", lambda error: print("Browser error:", str(error).splitlines()[0]))
-                page.goto(f"{WEB}/learning-space")
+                page.goto(f"{WEB}/learning-space/legacy")
                 page.get_by_role("link", name="同学一起学", exact=True).click(timeout=30000)
                 expect(page.get_by_text(account["user"]["uid"], exact=True)).to_be_visible(timeout=30000)
                 pages.append(page)

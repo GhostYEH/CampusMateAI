@@ -33,7 +33,7 @@ export function useTopicClassroomGeneration(courseId) {
 
   async function openCompleted(workspaceId, job, token) {
     const stageId = job.mode === TOPIC_GENERATION_MODE ? await getGeneratedStageId(courseId, job) : "";
-    if (scope.isCurrent(token)) navigate(workspaceHref(courseId, workspaceId, "", { mode: "playback", stageId }), { replace: true });
+    if (scope.isCurrent(token)) navigate(workspaceHref(courseId, workspaceId, "", { mode: "playback", stageId }));
   }
 
   async function waitForJob(jobId, workspaceId, token) {

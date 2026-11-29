@@ -154,9 +154,8 @@ test("an unknown failure is retryable and never leaks the raw error text", () =>
 
 // ===== 组合契约（源码级） =====
 
-test("the reference composer keeps discovery tools explicitly unavailable", () => {
-  assert.match(homeSource, /magicclass-reference-tools/);
-  assert.match(homeSource, /title="联网搜索能力尚未接通"/);
+test("the topic composer leaves discovery tools in the workspace", () => {
+  assert.doesNotMatch(homeSource, /联网搜索|magicclass-reference-tools/);
   assert.match(panelSource, /if \(!canBrowseFolders && !canSearch\) return null;/);
 });
 
@@ -213,5 +212,5 @@ test("the filing controls only exist when the folder capability was reported", (
 test("the home only offers filing when the server reported the folder capability", () => {
   const homeSource = read("src/components/magicclass/magicclassHome.jsx");
   assert.doesNotMatch(homeSource, /canFile=\{/);
-  assert.match(homeSource, /magicclass-home--reference/);
+  assert.match(homeSource, /lsn-compose/);
 });

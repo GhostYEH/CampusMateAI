@@ -54,13 +54,10 @@ test("keeps course identity, teaching information and progress in the redesigned
   );
 });
 
-test("the live courses route uses the native magic class home and no legacy card grid", () => {
-  assert.match(parityPageSource, /MagicClassHome/);
-  // 最近内容走服务端聚合接口，不再对前 N 门课程逐个发历史请求
-  assert.match(parityPageSource, /api\.getMagicClassRecent\(/);
-  assert.doesNotMatch(parityPageSource, /api\.listInteractiveClassrooms/);
-  assert.doesNotMatch(parityPageSource, /<AnimatedList/);
-  assert.doesNotMatch(parityPageSource, /asset-page-hero/);
+test("the courses list leads to course details and the online classroom hub", () => {
+  assert.match(parityPageSource, /to="\/classroom"/);
+  assert.match(parityPageSource, /courses\.map\(/);
+  assert.doesNotMatch(parityPageSource, /MagicClassHome|api\.getMagicClassRecent|<AnimatedList/);
 });
 
 test("the courses page keeps its Iridescence background without mounting it on the Sylva homepage", () => {

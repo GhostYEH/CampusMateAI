@@ -1,51 +1,24 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import * as api from "../data/api.js";
 import { itemsOf } from "../data/contracts.js";
 import { examDetailFields } from "../data/alignment.js";
-import { AsyncState, BackLink, Button, PageFrame, Panel, SectionHeading } from "../components/Primitives.jsx";
+import { AsyncState, BackLink, Button, LinkButton, PageFrame, Panel, SectionHeading } from "../components/Primitives.jsx";
 import { Icon } from "../components/Icon.jsx";
-import MagicClassHome from "../components/magicclass/magicclassHome.jsx";
-import { normalizeRecentItems } from "../features/magicclass/homeModel.js";
 
 const list = itemsOf;
 
 
-/** 最近内容的默认条数；上限由服务端固定（50）。 */
-const RECENT_LIMIT = 20;
-
 export function CoursesParityPage() {
   const [courses, setCourses] = useState([]);
-  const [assignments, setAssignments] = useState([]);
-  const [recentItems, setRecentItems] = useState([]);
-  const [recentError, setRecentError] = useState("");
-  const [fusion, setFusion] = useState(null);
-  const [providerStatus, setProviderStatus] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   async function load() {
     setLoading(true);
     setError("");
-    setRecentError("");
     try {
-      const [coursePayload, assignmentPayload] = await Promise.all([api.getCourses(), api.getAssignments()]);
-      setCourses(list(coursePayload));
-      setAssignments(list(assignmentPayload));
-      // 两个辅助请求各自独立降级：任一失败都不该让课程列表整页失败。
-      const [recentResult, fusionResult, providerResult] = await Promise.allSettled([
-        api.getMagicClassRecent(RECENT_LIMIT),
-        api.getMagicClassFusionStatus(),
-        api.getMagicClassProviderStatus(),
-      ]);
-      if (recentResult.status === "fulfilled") {
-        setRecentItems(normalizeRecentItems(recentResult.value));
-      } else {
-        setRecentItems([]);
-        setRecentError("受管服务暂时不可用，请稍后重试。");
-      }
-      setFusion(fusionResult.status === "fulfilled" ? fusionResult.value : null);
-      setProviderStatus(providerResult.status === "fulfilled" ? providerResult.value : null);
+      setCourses(list(await api.getCourses()));
     } catch (err) {
       setError(err?.response?.data?.detail || err?.message || "课程加载失败，请重试。");
     } finally {
@@ -55,16 +28,19 @@ export function CoursesParityPage() {
 
   useEffect(() => { void load(); }, []);
 
-  return <PageFrame className="courses-page" eyebrow="课程" title="学习内容" description="选择课程后直接进入课堂，并在其中继续学习和编辑内容。" actions={<Button variant="secondary" icon="PhArrowClockwise" onClick={load} disabled={loading}>{loading ? "同步中…" : "刷新"}</Button>}>
+  return <PageFrame className="courses-page" title="我的课程" description="查看课程资料、作业和成绩。" actions={<>
+    <LinkButton to="/classroom" variant="primary" icon="PhChalkboardTeacher">在线课堂</LinkButton>
+    <Button variant="secondary" icon="PhArrowClockwise" onClick={load} disabled={loading}>刷新课程</Button>
+  </>}>
     <AsyncState loading={loading} error={error} empty={!courses.length ? "暂时没有已选课程" : null} onRetry={load}>
-      <MagicClassHome
-        courses={courses}
-        assignments={assignments}
-        recentItems={recentItems}
-        recentError={recentError}
-        fusion={fusion}
-        providerStatus={providerStatus}
-      />
+      <Panel className="list-stack">
+        {courses.map((course) => <Link key={course.id} className="list-row" to={`/courses/${encodeURIComponent(course.id)}`}>
+          <span className="row-icon tone-green"><Icon name="PhBookOpen" size={20} /></span>
+          <span className="row-copy"><strong>{course.name || course.title || "未命名课程"}</strong>
+            <small>{[course.code, course.teacher_name || course.teacher, course.semester].filter(Boolean).join(" · ")}</small></span>
+          <Icon name="PhCaretRight" size={16} />
+        </Link>)}
+      </Panel>
     </AsyncState>
   </PageFrame>;
 }

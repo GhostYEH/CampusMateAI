@@ -204,7 +204,7 @@ test("export and import each open only on their own capability", () => {
 });
 
 test("the home keeps archive tools out of the reference composer", () => {
-  assert.match(homeSource, /magicclass-home--reference/);
+  assert.match(homeSource, /lsn-compose/);
   assert.doesNotMatch(homeSource, /<WorkspacePanel/);
 });
 

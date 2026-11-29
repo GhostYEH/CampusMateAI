@@ -12,6 +12,7 @@ import {
 } from "../src/features/magicclass/homeModel.js";
 
 const pageSource = fs.readFileSync(new URL("../src/pages/ParityPages.jsx", import.meta.url), "utf8");
+const hubSource = fs.readFileSync(new URL("../src/pages/LearningSpaceHomePage.jsx", import.meta.url), "utf8");
 const homeSource = fs.readFileSync(new URL("../src/components/magicclass/magicclassHome.jsx", import.meta.url), "utf8");
 const roleSource = fs.readFileSync(new URL("../src/features/magicclass/roleModel.js", import.meta.url), "utf8");
 const courseDetailSource = fs.readFileSync(new URL("../src/pages/CourseDetailPage.jsx", import.meta.url), "utf8");
@@ -110,21 +111,17 @@ test("home search filters only records supplied by the server", () => {
   assert.deepEqual(filterMagicClassHomeItems([], "数据"), []);
 });
 
-test("courses route calls the aggregate endpoints instead of per-course history", () => {
-  assert.match(pageSource, /MagicClassHome/);
-  assert.match(pageSource, /api\.getMagicClassRecent\(/);
-  assert.match(pageSource, /api\.getMagicClassFusionStatus\(/);
-  assert.match(pageSource, /api\.getCourses\(\)/);
-  assert.match(pageSource, /api\.getAssignments\(\)/);
-  // 旧的"对前 12 门课程各发一次历史请求"必须消失
-  assert.doesNotMatch(pageSource, /listInteractiveClassrooms/);
-  assert.doesNotMatch(pageSource, /slice\(0,\s*12\)/);
-  assert.doesNotMatch(pageSource, /<AnimatedList/);
+test("the hub reads saved lessons and opens their exact playback links", () => {
+  assert.match(hubSource, /api\.listMagicClassStages\(courseId, id\)/);
+  assert.match(hubSource, /workspaceHref\(courseId, lesson.workspaceId, "", \{ mode: "playback", stageId: lesson.id \}\)/);
+  assert.match(hubSource, /api\.getMagicClassRecent\(/);
+  assert.match(hubSource, /to=\{item.href\}/);
+  assert.doesNotMatch(pageSource, /MagicClassHome|api\.listInteractiveClassrooms/);
 });
 
-test("the primary course action enters the selected classroom directly", () => {
+test("the topic form starts a lesson in the selected course", () => {
   assert.match(homeSource, /useTopicClassroomGeneration/);
-  assert.match(homeSource, /进入课堂/);
+  assert.match(homeSource, /生成并上课/);
   assert.doesNotMatch(homeSource, /快速询问/);
   assert.doesNotMatch(homeSource, /AgentRolePicker/);
   assert.doesNotMatch(pageSource, /onQuickAsk=/);
@@ -137,25 +134,19 @@ test("course context defaults to the first real course after asynchronous loadin
   assert.equal(defaultMagicClassCourseId([{ id: 42, title: "大学英语" }]), "42");
 });
 
-test("home surface exposes no placeholder entries and no iframe", () => {
-  assert.match(homeSource, /magicclass-home--reference/);
-  assert.match(homeSource, /role="listbox"/);
-  assert.match(homeSource, /aria-label="选择课程"/);
-  assert.doesNotMatch(homeSource, /<select/);
-  assert.doesNotMatch(homeSource, /正在接入/);
-  assert.doesNotMatch(homeSource, /iframe/);
+test("the classroom form uses a labelled native course selector", () => {
+  assert.match(homeSource, /<label[\s\S]*?<span>课程<\/span>[\s\S]*?<select value=\{selectedCourseId\}/);
+  assert.doesNotMatch(homeSource, /正在接入|iframe|联网搜索/);
+  assert.match(hubSource, /search\.get\("course"\)/);
 });
 
-test("home uses the reference root composition and submits a real course-bound prompt", () => {
-  assert.match(homeSource, /magicclass-home--reference/);
+test("the hub is the only topic generation form and keeps other tools available", () => {
+  assert.match(hubSource, /<MagicClassHome/);
+  assert.match(hubSource, /作业复习/);
+  assert.match(hubSource, /to="\/learning-space\/legacy"/);
   assert.match(homeSource, /<textarea/);
-  assert.match(homeSource, /生成学习内容/);
-  assert.match(homeSource, /useTopicClassroomGeneration/);
-  assert.doesNotMatch(homeSource, /api\.createMagicClassWorkspace/);
-  assert.doesNotMatch(homeSource, /api\.generateMagicClassStage/);
-  assert.match(homeSource, /最近课堂/);
-  assert.doesNotMatch(homeSource, /更多学习工具/);
-  assert.match(homeSource, /<details className="magicclass-reference-library"/);
+  assert.match(homeSource, /void generate\(prompt\)/);
+  assert.doesNotMatch(homeSource, /api\.createMagicClassWorkspace|api\.generateMagicClassStage/);
 });
 
 test("course detail honours the native deep link from the recent list", () => {

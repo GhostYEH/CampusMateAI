@@ -13,7 +13,7 @@ ROUTES = [
     "/exams/1", "/exams/1/edit", "/profile", "/profile/favorites",
     "/profile/chaoxing", "/profile/academic", "/profile/settings",
     "/learning-state", "/prediction", "/agent/final-review", "/agent/course-research",
-    "/agent/notice-workflow", "/admin/agent-runtime", "/learning-space",
+    "/agent/notice-workflow", "/admin/agent-runtime", "/classroom", "/learning-space", "/learning-space/legacy",
     "/courses/1/classroom", "/courses/1/magicclass-preview",
     "/courses/1/workspaces/1", "/courses/1/workspaces/1/legacy",
     "/plans", "/docs", "/statistics", "/island",
@@ -21,7 +21,7 @@ ROUTES = [
 
 # Embedded/immersive pages render their own content instead of PageFrame's h1.
 CUSTOM_PAGE_CONTENT = {
-    "/learning-space": ".learning-space-page [role='alert'], .learning-space-page [role='status'], .learning-space-page iframe",
+    "/learning-space/legacy": ".learning-space-page [role='alert'], .learning-space-page [role='status'], .learning-space-page iframe",
     "/courses/1/workspaces/1": ".ow-pane-title, .ow-nav[aria-label='工作台导航']",
     "/admin/agent-runtime": ".floating-nav",
 }

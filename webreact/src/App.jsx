@@ -70,6 +70,11 @@ function PageResolver({ name }) {
   return Component ? <Component /> : <Navigate to="/home" replace />;
 }
 
+function ClassroomRedirect() {
+  const { search, hash } = useLocation();
+  return <Navigate to={{ pathname: "/classroom", search, hash }} replace />;
+}
+
 export default function App() {
   useEffect(() => { document.documentElement.lang = "zh-CN"; }, []);
   return <GlassSystemProvider renderer="auto" theme={{ appearance: "light", theme: { preset: "cobalt", contrast: "high" } }}><AppProvider><TypingPlaceholderLayer /><Routes>
@@ -86,8 +91,8 @@ export default function App() {
       {/* 旧工作台页面保留为兼容深链。 */}
       <Route path="/courses/:courseId/workspaces/:workspaceId/legacy" element={<Page name="MagicClassWorkspacePage" />} />
       <Route path="/courses/:courseId" element={<Page name="CourseDetailPage" />} />
-      {/* 导航栏「学习空间」：原生课堂入口，不再内嵌上游应用。 */}
-      <Route path="/learning-space" element={<Page name="LearningSpaceHomePage" />} />
+      <Route path="/classroom" element={<Page name="LearningSpaceHomePage" />} />
+      <Route path="/learning-space" element={<ClassroomRedirect />} />
       {/* 旧内嵌版保留为显式回退入口，需要上游完整工作台时才进入。 */}
       <Route path="/learning-space/legacy" element={<Page name="LearningSpacePage" />} />
       <Route path="/tasks" element={<Page name="TasksPage" />} />

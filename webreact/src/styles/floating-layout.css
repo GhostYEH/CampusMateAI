@@ -138,4 +138,7 @@ html {
   .floating-nav-label {
     display: none;
   }
+
+  .floating-nav li[data-nav-key="classroom"] .floating-nav-button { padding-inline: 1px 8px; }
+  .floating-nav li[data-nav-key="classroom"] .floating-nav-label { display: inline; }
 }

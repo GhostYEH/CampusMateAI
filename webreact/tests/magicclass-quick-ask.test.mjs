@@ -184,26 +184,25 @@ test("the course surface uses direct classroom entry instead of the legacy quick
   assert.doesNotMatch(pageSource, /onQuickAsk=/);
   assert.doesNotMatch(pageSource, /generationPreviewHref/);
   assert.match(homeSource, /useTopicClassroomGeneration/);
-  assert.match(homeSource, /进入课堂/);
+  assert.match(homeSource, /生成并上课/);
 });
 
-test("the home surface carries the magic class branding and classroom tagline", () => {
-  assert.match(homeSource, /magicclass-reference__brand/);
-  assert.match(homeSource, /<strong>\{"magic class"\}<\/strong>/);
-  assert.match(homeSource, /Generative Learning in Multi-Agent Interactive Classroom/);
-  assert.doesNotMatch(pageSource, /MagicClass \/ Courses/);
+test("the classroom composer uses the same entry language as the hub", () => {
+  assert.match(homeSource, /生成一节课/);
+  assert.match(pageSource, /to="\/classroom"/);
+  assert.doesNotMatch(homeSource, /Generative Learning in Multi-Agent Interactive Classroom/);
 });
 
-test("the classroom entry is keyboard reachable and names its course selector", () => {
-  assert.match(homeSource, /aria-label="选择课程"/);
-  assert.match(homeSource, /magicclass-reference-submit/);
+test("the classroom entry uses native form controls and announces generation state", () => {
+  assert.match(homeSource, /<select value=\{selectedCourseId\}/);
+  assert.match(homeSource, /type="submit"/);
   assert.match(homeSource, /role="status"/);
 });
 
-test("secondary tools expose their unavailable capabilities clearly", () => {
-  assert.match(homeSource, /magicclass-reference-tools/);
-  assert.match(homeSource, /title="附件能力尚未接通"/);
-  assert.match(homeSource, /title="联网搜索能力尚未接通"/);
+test("the classroom only offers generation when the service and model are available", () => {
+  assert.match(homeSource, /availability\.canCreateWorkspace/);
+  assert.match(homeSource, /providerStatus\?\.providers\?\.llm/);
+  assert.match(homeSource, /onRetryAvailability/);
 });
 
 test("the home never renders a placeholder entry or an iframe", () => {

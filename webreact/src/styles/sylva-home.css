@@ -1234,6 +1234,8 @@
 }
 
 .sylva-agent-entry:hover { background: rgba(255, 255, 255, .2); }
+.sylva-classroom-entry { background: #f0f3e8; border-color: #f0f3e8; color: #153b34; font-weight: 700; }
+.sylva-classroom-entry:hover { background: #fff; color: #153b34; }
 .sylva-agent-entry:active { transform: scale(.97); }
 .sylva-agent-entry:focus-visible { outline: 2px solid #9a7ae4; outline-offset: 2px; }
 

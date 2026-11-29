@@ -1,266 +1,107 @@
 import "../styles/learning-space-native.css";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-
+import { Link, useSearchParams } from "react-router-dom";
 import * as api from "../data/api.js";
-import { Button, LinkButton, PageFrame } from "../components/Primitives.jsx";
+import { AsyncState, LinkButton, PageFrame } from "../components/Primitives.jsx";
+import { Icon } from "../components/Icon.jsx";
 import SubmittedAssignmentReviews from "../components/SubmittedAssignmentReviews.jsx";
+import MagicClassHome from "../components/magicclass/magicclassHome.jsx";
 import { itemsOf } from "../data/contracts.js";
-import { describeFusionState } from "../features/magicclass/homeModel.js";
-import { normalizeWorkspaceList } from "../features/magicclass/workspaceModel.js";
-import { useTopicClassroomGeneration } from "../features/magicclass/useTopicClassroomGeneration.js";
+import { defaultMagicClassCourseId, normalizeRecentItems } from "../features/magicclass/homeModel.js";
+import { enterClassroomHref } from "../features/magicclass/enterClassroomModel.js";
+import { workspaceHref } from "../features/magicclass/quickAskModel.js";
+import { normalizeStageList, normalizeWorkspaceList } from "../features/magicclass/workspaceModel.js";
+import { useAsyncResource } from "../hooks/useAsyncResource.js";
+import { formatDateTime } from "../utils/date.js";
 
-/**
- * 学习空间首页（原生版）。
- *
- * 这里**不渲染 iframe**：课堂内容与工作台都由 CampusMate 自己的页面承载，
- * 上游 magic class 只作为受管服务提供数据。视觉参考 Android 的互动课堂：
- * 深绿讲台 + 米白纸面 + 琥珀强调。
- *
- * 三条规则：
- * 1. 服务不可用时说清原因，不用一个点了没反应的按钮糊过去；
- * 2. 「最近学习」只用于回到**原生**课堂入口，不把用户带回内嵌页；
- * 3. 旧内嵌版仍保留在 `/learning-space/legacy`，可随时回退。
- */
+async function loadGenerationAvailability() {
+  const [fusion, providerStatus] = await Promise.allSettled([api.getMagicClassFusionStatus(), api.getMagicClassProviderStatus()]);
+  return { fusion: fusion.value ?? null, providerStatus: providerStatus.value ?? null };
+}
+
+async function loadSavedClassrooms(courseId) {
+  const workspaces = normalizeWorkspaceList(await api.listMagicClassWorkspaces(courseId, { limit: 12 }));
+  const results = await Promise.allSettled(workspaces.map(({ id }) => api.listMagicClassStages(courseId, id)));
+  const lessons = results.flatMap((result, index) => result.status === "fulfilled"
+    ? normalizeStageList(result.value).map((stage) => ({ ...stage, workspaceId: workspaces[index].id })) : []);
+  lessons.sort((left, right) => (Date.parse(right.updatedAt) || 0) - (Date.parse(left.updatedAt) || 0));
+  return { workspaces, lessons, incomplete: results.some((result) => result.status === "rejected") };
+}
+
+function SavedClassrooms({ courseId, canGenerateCourse }) {
+  const resource = useAsyncResource(() => courseId ? loadSavedClassrooms(courseId) : null, [courseId]);
+  const { lessons = [], workspaces = [], incomplete = false } = resource.data || {};
+  return <section className="lsn-card lsn-saved" aria-labelledby="lsn-saved-title">
+    <header className="lsn-card__heading">
+      <span className="lsn-card__icon" aria-hidden="true"><Icon name="PhBookOpen" size={23} /></span>
+      <h2 id="lsn-saved-title">已生成的课堂</h2>
+    </header>
+    {!courseId ? <p className="lsn-state">选择课程后查看课堂。</p> : <AsyncState loading={resource.loading}
+      error={resource.error && "课堂列表读取失败。"} onRetry={resource.reload}>
+      {incomplete && <div className="lsn-state" role="status">部分课堂暂未读到。<button className="text-button" type="button" onClick={resource.reload}>重试</button></div>}
+      {lessons.length ? <ul className="lsn-list">
+        {lessons.map((lesson) => <li key={`${lesson.workspaceId}-${lesson.id}`}>
+          <Link to={workspaceHref(courseId, lesson.workspaceId, "", { mode: "playback", stageId: lesson.id })} className="lsn-row">
+            <span className="lsn-row__copy"><strong>{lesson.title}</strong>
+              {lesson.updatedAt && <small>{formatDateTime(lesson.updatedAt, { dateStyle: "medium" })}</small>}
+            </span>
+            <span className="lsn-row__go">打开课堂<Icon name="PhArrowRight" size={16} /></span>
+          </Link>
+        </li>)}
+      </ul> : !incomplete && <div className="lsn-empty"><Icon name="PhBookOpenText" size={32} />这门课还没有生成课堂。</div>}
+      {workspaces.length || canGenerateCourse ? <details className="lsn-workspace-tools">
+        <summary>备课与工作台</summary>
+        {workspaces.map((workspace) => <Link key={workspace.id} to={workspaceHref(courseId, workspace.id)}>{workspace.name}</Link>)}
+        {canGenerateCourse && <Link to={enterClassroomHref(courseId)}>按课程资料生成导学</Link>}
+      </details> : null}
+    </AsyncState>}
+  </section>;
+}
+
+function ClassroomTools() {
+  const history = useAsyncResource(() => api.getMagicClassRecent(12).then(normalizeRecentItems), []);
+  return <div className="lsn-tools">
+    <details className="lsn-tool"><summary>作业复习</summary><SubmittedAssignmentReviews compact /></details>
+    <details className="lsn-tool"><summary>课程辅导记录</summary>
+      <AsyncState loading={history.loading} error={history.error && "辅导记录暂不可用。"}
+        empty={!history.data?.length ? "还没有辅导记录。" : null} onRetry={history.reload}>
+        <ul className="lsn-list">{history.data?.map((item) => <li key={`${item.kind}-${item.id}`}>
+          <Link className="lsn-row" to={item.href}><span>{item.courseName} · {item.title}</span><Icon name="PhArrowRight" size={16} /></Link>
+        </li>)}</ul>
+      </AsyncState>
+    </details>
+    <LinkButton to="/learning-space/legacy" icon="PhUsers" variant="quiet">同学一起学</LinkButton>
+  </div>;
+}
+
 export default function LearningSpaceHomePage() {
-  const navigate = useNavigate();
-  const [courses, setCourses] = useState([]);
-  const [courseId, setCourseId] = useState("");
-  const [topic, setTopic] = useState("");
-  const [workspaces, setWorkspaces] = useState([]);
-  const [recent, setRecent] = useState([]);
-  const [fusion, setFusion] = useState(null);
-  const [provider, setProvider] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [listLoading, setListLoading] = useState(false);
-  const [error, setError] = useState(null);
-  const [listError, setListError] = useState(null);
-  const generation = useTopicClassroomGeneration(courseId);
+  const [search, setSearch] = useSearchParams();
+  const courses = useAsyncResource(() => api.getCourses().then((payload) => itemsOf(payload).filter((course) => course?.id != null)), []);
+  const availability = useAsyncResource(loadGenerationAvailability, []);
+  const list = courses.data || [];
+  const requested = search.get("course");
+  const courseId = list.some((course) => String(course.id) === requested) ? requested : defaultMagicClassCourseId(list);
+  const setCourse = (id) => setSearch((previous) => {
+    const next = new URLSearchParams(previous);
+    next.set("course", id);
+    return next;
+  }, { replace: true });
+  const { fusion, providerStatus } = availability.data || {};
+  const canGenerateCourse = fusion?.state === "ready" && fusion.capabilities?.includes("workspace")
+    && fusion.capabilities.includes("generation") && providerStatus?.providers?.llm;
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const [coursePayload, recentPayload, fusionStatus, providerStatus] = await Promise.all([
-        api.getCourses(),
-        api.getMagicClassRecent(6).catch(() => []),
-        api.getMagicClassFusionStatus().catch(() => null),
-        api.getMagicClassProviderStatus().catch(() => null),
-      ]);
-      const list = itemsOf(coursePayload).filter((course) => course && course.id != null);
-      setCourses(list);
-      setCourseId((current) => current || (list[0] ? String(list[0].id) : ""));
-      setRecent(itemsOf(recentPayload).filter((item) => item && item.course_id));
-      setFusion(fusionStatus);
-      setProvider(providerStatus);
-    } catch (err) {
-      setError(err);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => { load(); }, [load]);
-
-  useEffect(() => {
-    if (!courseId) { setWorkspaces([]); return; }
-    let alive = true;
-    setListLoading(true);
-    setListError(null);
-    api.listMagicClassWorkspaces(courseId, { limit: 12 })
-      .then((payload) => { if (alive) setWorkspaces(normalizeWorkspaceList(payload)); })
-      .catch((err) => { if (alive) { setWorkspaces([]); setListError(err); } })
-      .finally(() => { if (alive) setListLoading(false); });
-    return () => { alive = false; };
-  }, [courseId]);
-
-  const fusionView = useMemo(() => describeFusionState(fusion), [fusion]);
-  const canEnter = !loading && fusionView.state === "ready" && fusionView.canCreateWorkspace;
-  const canGenerate = Boolean(courseId && canEnter && fusion?.capabilities?.includes("generation") && provider?.providers?.llm);
-  const currentCourse = courses.find((course) => String(course.id) === courseId) || null;
-
-  const enterClassroom = useCallback(() => {
-    if (!courseId) return;
-    navigate(`/courses/${courseId}/classroom`);
-  }, [courseId, navigate]);
-
-  return (
-    <PageFrame className="lsn-page" showHeading={false}>
-      <section className="lsn-hero" aria-label="互动课堂">
-        <div className="lsn-hero__body">
-          <span className="lsn-hero__eyebrow">学习空间</span>
-          <h1>互动课堂</h1>
-          <p>输入想学的内容，生成一节 3D 课堂</p>
-          <div className="lsn-hero__stats" role="list">
-            <div role="listitem">
-              <strong>{courses.length}</strong>
-              <span>门课程</span>
-            </div>
-            <div role="listitem">
-              <strong>{recent.length}</strong>
-              <span>节最近课堂</span>
-            </div>
-            <div role="listitem">
-              <strong>{workspaces.length}</strong>
-              <span>个学习工作台</span>
-            </div>
-          </div>
-        </div>
-        <div className="lsn-hero__art" aria-hidden="true">
-          <span className="lsn-hero__board" />
-          <span className="lsn-hero__glow" />
-        </div>
-      </section>
-
-      {loading && (
-        <div className="lsn-state" aria-busy="true">
-          <span className="loading-orb" />
-          <p>正在读取你的课堂…</p>
-        </div>
-      )}
-
-      {!loading && error && (
-        <div className="lsn-state is-error" role="alert">
-          <p>课堂数据读取失败：{String(error?.message || error)}</p>
-          <Button variant="secondary" onClick={load}>重试</Button>
-        </div>
-      )}
-
-      {!loading && !error && (
-        <div className="lsn-grid">
-          <section className="lsn-card lsn-start" aria-labelledby="lsn-start-title">
-            <header className="lsn-card__head">
-              <h2 id="lsn-start-title">创建 3D 课堂</h2>
-              <span className={`lsn-chip ${canEnter ? "is-ready" : "is-warn"}`}>
-                {canEnter ? "服务就绪" : fusionView.label}
-              </span>
-            </header>
-            <p className="lsn-card__hint">
-              {canEnter
-                ? "输入知识点或粘贴一段学习材料。课堂会按内容匹配环境和实验，生成后直接进入。"
-                : fusionView.detail}
-            </p>
-
-            <label className="lsn-field">
-              <span>课程</span>
-              <select
-                value={courseId}
-                onChange={(event) => setCourseId(event.target.value)}
-                disabled={!courses.length || generation.busy}
-              >
-                {!courses.length && <option value="">暂无可见课程</option>}
-                {courses.map((course) => (
-                  <option key={course.id} value={String(course.id)}>
-                    {course.name || course.title || `课程 ${course.id}`}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            {currentCourse && (
-              <p className="lsn-course__meta">
-                {currentCourse.code ? `${currentCourse.code} · ` : ""}
-                {currentCourse.teacher_name || currentCourse.teacher || "教师信息待同步"}
-              </p>
-            )}
-
-            <form className="lsn-topic" onSubmit={(event) => { event.preventDefault(); if (canGenerate) void generation.generate(topic); }}>
-              <label className="lsn-field">
-                <span>学习内容</span>
-                <textarea value={topic} onChange={(event) => setTopic(event.target.value)} rows={4} maxLength={750}
-                  placeholder="请你给我讲一下杨氏双缝干涉。"
-                  disabled={generation.busy} />
-              </label>
-              <div className="lsn-topic__actions">
-                <Button type="submit" disabled={!canGenerate || !topic.trim() || generation.busy}>
-                  {generation.busy ? generation.phase?.title || "正在准备课堂…" : "生成并进入课堂"}
-                </Button>
-                <Button type="button" variant="secondary" onClick={enterClassroom} disabled={!canEnter || !courseId || generation.busy}>
-                  进入课堂 →
-                </Button>
-                <LinkButton to="/learning-space/legacy" variant="quiet">同学一起学</LinkButton>
-              </div>
-              {generation.error && <p className="lsn-inline-error" role="alert">{generation.error}</p>}
-              {!generation.error && canEnter && !canGenerate && courseId && (
-                <p className="lsn-card__hint" role="status">课堂生成模型暂不可用，已有课堂仍可打开。</p>
-              )}
-            </form>
-
-            {listError && (
-              <p className="lsn-inline-error" role="status">
-                工作台列表读取失败：{String(listError?.response?.data?.message || listError?.message || listError)}
-              </p>
-            )}
-          </section>
-
-          <section className="lsn-card lsn-workspaces" aria-labelledby="lsn-ws-title">
-            <header className="lsn-card__head">
-              <h2 id="lsn-ws-title">我的课堂</h2>
-              {listLoading && <span className="lsn-chip">读取中…</span>}
-            </header>
-            {!listLoading && !workspaces.length ? (
-              <div className="lsn-empty">
-                <p>这门课还没有学习工作台。</p>
-                <Button variant="secondary" onClick={enterClassroom} disabled={!canEnter || !courseId}>
-                  现场生成一节
-                </Button>
-              </div>
-            ) : (
-              <ul className="lsn-list">
-                {workspaces.map((workspace) => (
-                  <li key={workspace.id}>
-                    <Link to={`/courses/${courseId}/workspaces/${workspace.id}?mode=playback`} className="lsn-row">
-                      <span className="lsn-row__title">{workspace.name}</span>
-                      <span className="lsn-row__meta">
-                        {workspace.description || "继续上次的课堂内容"}
-                      </span>
-                      <span className="lsn-row__go">继续学习 →</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-
-          <section className="lsn-card lsn-recent" aria-labelledby="lsn-recent-title">
-            <header className="lsn-card__head">
-              <h2 id="lsn-recent-title">最近学习</h2>
-              <span className="lsn-card__aside">回到对应课程的课堂</span>
-            </header>
-            {!recent.length ? (
-              <div className="lsn-empty"><p>还没有完成的课堂记录。</p></div>
-            ) : (
-              <ul className="lsn-list">
-                {recent.map((item) => (
-                  <li key={`${item.course_id}-${item.id}`}>
-                    <button
-                      type="button"
-                      className="lsn-row"
-                      onClick={() => navigate(`/courses/${item.course_id}/classroom`)}
-                    >
-                      <span className="lsn-row__title">
-                        {item.course_name} · {item.title || "学习课堂"}
-                      </span>
-                      <span className="lsn-row__meta">
-                        {item.scenes_count ? `${item.scenes_count} 页 · ` : ""}
-                        {item.updated_at ? new Date(item.updated_at).toLocaleString() : ""}
-                      </span>
-                      <span className="lsn-row__go">回到课程 →</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-
-          <section className="lsn-card lsn-tools" aria-label="课堂学习工具">
-            <header className="lsn-card__head">
-              <h2>学习工具</h2>
-            </header>
-            <SubmittedAssignmentReviews compact />
-          </section>
-        </div>
-      )}
-    </PageFrame>
-  );
+  return <PageFrame className="lsn-page" showHeading={false}>
+    <header className="lsn-page-header">
+      <h1>在线课堂</h1>
+      <p>用一句话生成讲解、实验和测验，或继续已有的课堂。</p>
+    </header>
+    <AsyncState loading={courses.loading} error={courses.error && "课程列表读取失败。"} onRetry={courses.reload}>
+      <div className="lsn-grid">
+        <MagicClassHome courses={list} selectedCourseId={courseId} onSelectCourse={setCourse}
+          fusion={fusion} providerStatus={providerStatus} checkingAvailability={availability.loading}
+          onRetryAvailability={availability.reload} />
+        <SavedClassrooms key={courseId} courseId={courseId} canGenerateCourse={canGenerateCourse} />
+      </div>
+    </AsyncState>
+    <ClassroomTools />
+  </PageFrame>;
 }
