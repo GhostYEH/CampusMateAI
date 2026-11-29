@@ -24,6 +24,7 @@ import { experimentChallengeFor } from "../src/features/magicclass/sceneRuntimeM
 import {
   classroomExhibitFor, classroomWorldTheme,
 } from "../src/features/magicclass/classroomWorldModel.js";
+import { spatialExperimentResult, spatialLessonFor } from "../src/features/magicclass/spatialLessonModel.js";
 import { summarizeQuizReview } from "../src/magicclass/scene/lib/quiz-grading.js";
 
 const read = (rel) => readFileSync(fileURLToPath(new URL(`../${rel}`, import.meta.url)), "utf8");
@@ -388,11 +389,35 @@ test("动手关需要可播放的实验和有效的验证数据", () => {
   assert.equal(experimentChallengeFor({ ...content, widgetConfig: { challenge: { ...challenge, correctIndex: 9 } } }, render), null);
 });
 
-test("3D 课堂按顺序显示课件和当前模型", () => {
+test("教学板和装置共用同一个三维场景，原版课件独立播放", () => {
   assert.match(stageSource, /const current = scenes\[index\] \|\| null/);
-  assert.match(stageSource, /<ClassroomWorld[\s\S]*?scene=\{scene \|\| current\}[\s\S]*?index=\{index\}/);
+  assert.match(stageSource, /isSpatial \? <React\.Suspense[\s\S]*?<ClassroomWorld[\s\S]*?lesson=\{lesson\}[\s\S]*?<\/React\.Suspense> : <MagicClassClassroomShell/);
   assert.match(stageSource, /hideSidebar=\{Boolean\(worldTheme\)\}/);
   assert.match(stageSource, /aria-label="课堂顺序"[\s\S]*?onClick=\{onPrev\} disabled=\{!onPrev\}[\s\S]*?onClick=\{onNext\} disabled=\{!onNext\}/);
+  const world = read("src/components/magicclass/ClassroomWorldScene.jsx");
+  const board = read("src/components/magicclass/ClassroomTeachingBoard.jsx");
+  assert.match(world, /<ClassroomTeachingBoard/);
+  assert.match(board, /new CanvasTexture\(canvas\)/);
+  assert.match(board, /findRegion\(event.uv\)/);
+  assert.doesNotMatch(board, /<iframe|<Html\b/);
+});
+
+test("三维教学板使用结构化课程数据，无法转换的课件仍走原版", () => {
+  const readText = (text) => text.replace(/<[^>]+>/g, "");
+  const slide = { title: "二维变换", content: { type: "slide", canvas: { elements: [
+    { id: "title", type: "text", top: 4, left: 5, content: "<p>二维变换</p>" },
+    { id: "body", type: "text", top: 30, left: 5, content: "<p>矩阵 A 的作用</p>" },
+  ] } } };
+  assert.deepEqual(spatialLessonFor(slide, null, readText), { kind: "slide", title: "二维变换", titleId: "title",
+    blocks: [{ id: "body", text: "矩阵 A 的作用", heading: false }] });
+  slide.content.canvas.elements.push({ type: "video" });
+  assert.equal(spatialLessonFor(slide, null, readText), null);
+  const diagram = { title: "观测", content: { type: "interactive", widgetType: "diagram", html: "<script>void 0</script>",
+    widgetConfig: { nodes: [{ label: "节点", detail: "原始证据" }] } } };
+  assert.deepEqual(spatialLessonFor(diagram, null, readText).nodes, [{ title: "节点", detail: "原始证据" }]);
+  assert.equal(spatialExperimentResult(["v", "r", "/", 2, "^", "sqrt"], { v: 9, r: 3 }), 3);
+  assert.equal(spatialExperimentResult(["v", 0, "/"], { v: 9 }), null);
+  assert.equal(spatialExperimentResult(["toString"], {}), null);
 });
 
 test("3D 课堂识别主题并兼容旧实验课堂", () => {

@@ -45,8 +45,22 @@ import {
 import { useCanvasStore } from "../../magicclass/slide/index.js";
 import { whiteboardFromStageDocument } from "../../features/magicclass/whiteboardModel.js";
 import { classroomWorldTheme } from "../../features/magicclass/classroomWorldModel.js";
+import { spatialLessonFor } from "../../features/magicclass/spatialLessonModel.js";
+import { renderSafeMarkdown, sanitizeHtml } from "../../utils/safeHtml.js";
 
-const ClassroomWorld = React.lazy(() => import("./ClassroomWorld.jsx"));
+const ClassroomWorld = React.lazy(() => import("./ClassroomWorld.jsx").catch(() => ({ default: SpatialLoadFailed })));
+
+function SpatialLoadFailed({ onUnavailable }) {
+  React.useEffect(onUnavailable, [onUnavailable]);
+  return null;
+}
+
+function readBoardText(html) {
+  const element = document.createElement("template");
+  element.innerHTML = sanitizeHtml(html);
+  for (const block of element.content.querySelectorAll("p, li, br, h1, h2, h3, h4, div, tr")) block.after("\n");
+  return element.content.textContent.trim();
+}
 
 /**
  * 学习态课堂：把参考项目（清华大学学习平台 / magic class）的播放态界面接到
@@ -84,6 +98,9 @@ export default function MagicClassClassroomStage({
   const [stageRevision, setStageRevision] = React.useState(null);
   const [whiteboardOpen, setWhiteboardOpen] = React.useState(false);
   const [index, setIndex] = React.useState(0);
+  const [originalView, setOriginalView] = React.useState(false);
+  const [graphicsUnavailable, setGraphicsUnavailable] = React.useState(false);
+  const onGraphicsUnavailable = React.useCallback(() => setGraphicsUnavailable(true), []);
   // 侧栏默认宽度 220px。320px 视口下它会把主列压到 100px：头栏的返回按钮与右侧
   // 控制簇互相重叠，「返回编辑」点不到。所以窄屏（≤1023px）一进来就收起侧栏，
   // 但**跨断点时才重置**——用户在同一个断点里的手动开合不被覆盖。
@@ -153,6 +170,8 @@ export default function MagicClassClassroomStage({
     setIndex(0);
     setContentByScene({});
     setIsPresenting(false);
+    setOriginalView(false);
+    setGraphicsUnavailable(false);
   }, [courseId, workspaceId, stageId]);
 
   const scenes = React.useMemo(() => plan?.scenes || [], [plan?.scenes]);
@@ -175,6 +194,12 @@ export default function MagicClassClassroomStage({
     [scenes, contentByScene],
   );
   const challenge = experimentChallengeFor(scene?.content, current?.render);
+  const lesson = React.useMemo(() => worldTheme && spatialLessonFor(scene, challenge, readBoardText,
+    (markdown) => readBoardText(renderSafeMarkdown(markdown))), [challenge, scene, worldTheme]);
+  const isSpatial = Boolean(lesson && !originalView && !graphicsUnavailable);
+  const spotlightId = useCanvasStore.use.spotlightElementId();
+  const laserId = useCanvasStore.use.laserElementId();
+  const [boardTitleHighlighted, setBoardTitleHighlighted] = React.useState(false);
 
   // ── 游戏化进度 ───────────────────────────────────────────────────────────
   // 普通页记首次访问。动手关与最终挑战在答对验证题和提交测验时分别结算。
@@ -186,7 +211,13 @@ export default function MagicClassClassroomStage({
     scenes,
     index,
   });
-  const { visit: recordVisit } = rewards;
+  const { visit: recordVisit, grade } = rewards;
+  const challengePassed = Boolean(rewards.map.find((item) => item.current)?.visited);
+  const onChallengePassed = React.useCallback(() => recordVisit(currentId), [currentId, recordVisit]);
+  const onSpatialQuizGraded = React.useCallback((result) => {
+    recordVisit(currentId);
+    grade({ sceneId: currentId, ...result });
+  }, [currentId, grade, recordVisit]);
   React.useEffect(() => {
     if (!loading && scene && !challenge && !(worldTheme && scene.type === "quiz")) recordVisit(scene.id);
   }, [challenge, loading, recordVisit, scene, worldTheme]);
@@ -219,6 +250,7 @@ export default function MagicClassClassroomStage({
     actionSessionRef.current = null;
     setActionSession(null);
     setPlaybackNotice("");
+    setBoardTitleHighlighted(false);
     if (emphasisTimerRef.current) window.clearTimeout(emphasisTimerRef.current);
   }, []);
 
@@ -249,6 +281,11 @@ export default function MagicClassClassroomStage({
             useCanvasStore.resetEffects();
           }, 2400);
           setPlaybackNotice("本页没有预设动作，已聚焦标题 2.4 秒。");
+        } else if (isSpatial && lesson.kind === "slide") {
+          setBoardTitleHighlighted(true);
+          if (emphasisTimerRef.current) window.clearTimeout(emphasisTimerRef.current);
+          emphasisTimerRef.current = window.setTimeout(() => setBoardTitleHighlighted(false), 2400);
+          setPlaybackNotice("本页没有预设动作，已强调标题 2.4 秒。");
         } else {
           const fallbackTitle = document.getElementById("campus-fallback-title");
           if (fallbackTitle) {
@@ -271,7 +308,7 @@ export default function MagicClassClassroomStage({
     }
     actionSessionRef.current = next;
     setActionSession(next);
-  }, [current, scene]);
+  }, [current, isSpatial, lesson, scene]);
 
   React.useEffect(() => {
     if (!actionSession || actionSession.status !== "playing") return undefined;
@@ -305,6 +342,7 @@ export default function MagicClassClassroomStage({
         event.preventDefault();
         go(index + 1);
       } else if (event.key === " " || event.key === "Spacebar") {
+        if (event.target instanceof Element && event.target.closest("button, a, summary, audio, video")) return;
         event.preventDefault();
         toggleActionTimeline();
       }
@@ -489,27 +527,57 @@ export default function MagicClassClassroomStage({
     </div>;
   }
 
+  const title = plan?.title || fallbackTitle;
+  const backControl = onExit ? <Button type="button" variant="secondary" size="sm"
+    className="whitespace-nowrap shrink-0" data-testid="ow-classroom-back" onClick={onExit}>
+    <Icon name="PhArrowLeft" size={14} />返回编辑
+  </Button> : undefined;
+  const spatialToolbar = isSpatial ? <>
+    <header className="classroom-world__bar">
+      <div className="classroom-world__name">{backControl}<strong title={title}>{title}</strong></div>
+      <div className="classroom-world__actions">
+        <button type="button" onClick={() => setWhiteboardOpen(true)} aria-label="打开课堂白板"><PenLine size={16} />白板</button>
+        <button type="button" onClick={() => setOriginalView(true)}>原版课件</button>
+      </div>
+    </header>
+    <footer className="classroom-world__dock">
+      {lesson.kind === "slide" ? <section className="classroom-world__voice" aria-label="老师讲课">
+        <Icon name="PhSpeakerHigh" size={17} /><strong>老师讲课</strong>
+        <NarrationControl narration={narration} teacher />
+        <button type="button" className="classroom-world__play-actions" onClick={toggleActionTimeline}
+          aria-label={actionSession?.status === "playing" ? "暂停板书演示" : "播放板书演示"}
+          title="播放板书演示">{actionSession?.status === "playing" ? <Pause size={16} /> : <Play size={16} />}</button>
+        {playbackNotice ? <output className="sr-only">{playbackNotice}</output> : null}
+      </section> : null}
+      <LessonNavigation index={index} total={scenes.length} onPrev={onPrevScene} onNext={onNextScene} />
+    </footer>
+  </> : null;
+
   return <div
     className="magicclass-root flex-1 min-h-0 min-w-0 flex relative"
     data-presentation-mode={isPresenting ? "true" : "false"}
   >
-    {worldTheme && current ? <React.Suspense fallback={<div className="classroom-world" data-theme={worldTheme} data-no-graphics="true" />}>
+    {isSpatial ? <React.Suspense fallback={<div className="flex-1 grid place-items-center" role="status">正在载入三维课堂…</div>}>
       <ClassroomWorld
         key={stageId}
         theme={worldTheme}
-        title={plan?.title || fallbackTitle}
-        scene={scene || current}
+        title={title}
+        scene={scene}
         index={index}
-        presenting={isPresenting}
+        lesson={lesson}
+        challengePassed={challengePassed}
+        onChallengePassed={onChallengePassed}
+        onQuizGraded={onSpatialQuizGraded}
+        onUnavailable={onGraphicsUnavailable}
+        highlightId={laserId || spotlightId}
+        highlightTitle={boardTitleHighlighted}
+        toolbar={spatialToolbar}
       />
-    </React.Suspense> : null}
-    <MagicClassClassroomShell
+    </React.Suspense> : <MagicClassClassroomShell
       // 头栏的标签是「当前场景」，所以这里必须是当前页标题而不是整个舞台标题；
       // 用 plan.title 会让翻页后正文先变、标题仍停在第一节（真实复现）。
       title={current?.title || plan?.title || fallbackTitle}
       eyebrow={worldTheme ? plan?.title || fallbackTitle : `CHAPTER 01 · ${index + 1} / ${scenes.length}`}
-      className={worldTheme ? cn("classroom-world-activity", isPresenting && "classroom-world-activity--presenting") : undefined}
-      headerClassName={worldTheme ? "classroom-world__activity-header" : undefined}
       scenes={sidebarScenes}
       currentSceneId={currentId}
       onSelectScene={onSelectScene}
@@ -526,17 +594,7 @@ export default function MagicClassClassroomStage({
       // 二进制搬进来要走 third_party 的 LICENSE/NOTICE/清单流程，不属于本次范围，
       // 所以用同槽位的文字字标替代：视觉角色一致（一行品牌标识），且不会破图。
       sidebarProps={sidebarProps}
-      backControl={onExit ? <Button
-        type="button"
-        variant="secondary"
-        size="sm"
-        className="whitespace-nowrap shrink-0"
-        data-testid="ow-classroom-back"
-        onClick={onExit}
-      >
-        <Icon name="PhArrowLeft" size={14} />
-        返回编辑
-      </Button> : undefined}
+      backControl={backControl}
       // 页码不放在头栏：参考项目的头栏没有页码，它在工具栏左侧（见 SceneToolbar）。
       // 两边各放一个会让同一件事出现两个数字。
     >
@@ -571,9 +629,13 @@ export default function MagicClassClassroomStage({
         gameHud={narrow && !worldTheme ? gameHud : null}
         onSelectScene={onSelectScene}
         classmates={classmates}
+        onReturnToSpatial={lesson && originalView && !graphicsUnavailable ? () => {
+          setIsPresenting(false);
+          setOriginalView(false);
+        } : undefined}
       />
-    </MagicClassClassroomShell>
-    {isPresenting ? <button
+    </MagicClassClassroomShell>}
+    {isPresenting && !isSpatial ? <button
       type="button"
       onClick={onTogglePresentation}
       className="fixed right-4 top-4 z-[200] rounded-full border border-white/40 bg-[#153B34]/75 px-3 py-1.5 text-xs font-semibold text-[#FFF8EC] backdrop-blur transition-colors hover:bg-[#153B34] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#AD6845]"
@@ -589,6 +651,19 @@ export default function MagicClassClassroomStage({
       onClose={() => setWhiteboardOpen(false)}
     /> : null}
   </div>;
+}
+
+function LessonNavigation({ index, total, onPrev, onNext, onReturnToSpatial }) {
+  return <nav className="classroom-world__lesson-nav" aria-label="课堂顺序">
+    <Button type="button" variant="secondary" size="sm" onClick={onPrev} disabled={!onPrev}>
+      <ChevronLeft className="h-4 w-4" aria-hidden="true" />上一节
+    </Button>
+    <span aria-live="polite">第 {index + 1} / {total} 节</span>
+    <Button type="button" size="sm" onClick={onNext} disabled={!onNext}>
+      下一节<ChevronRight className="h-4 w-4" aria-hidden="true" />
+    </Button>
+    {onReturnToSpatial ? <Button type="button" variant="secondary" size="sm" onClick={onReturnToSpatial}>返回三维课堂</Button> : null}
+  </nav>;
 }
 
 /**
@@ -626,6 +701,7 @@ function SceneStage({
   gameHud,
   onSelectScene,
   classmates,
+  onReturnToSpatial,
 }) {
   const title = outline?.title || "";
   const type = outline?.type || "unknown";
@@ -695,15 +771,8 @@ function SceneStage({
     "campus-stage bg-[#E9E4D6] dark:bg-gray-900",
     guided3d && "campus-stage--adventure",
   )}>
-    {isPresenting ? null : guided3d ? <nav className="classroom-world__lesson-nav" aria-label="课堂顺序">
-      <Button type="button" variant="secondary" size="sm" onClick={onPrev} disabled={!onPrev}>
-        <ChevronLeft className="h-4 w-4" aria-hidden="true" />上一节
-      </Button>
-      <span aria-live="polite">第 {index + 1} / {total} 节</span>
-      <Button type="button" size="sm" onClick={onNext} disabled={!onNext}>
-        下一节<ChevronRight className="h-4 w-4" aria-hidden="true" />
-      </Button>
-    </nav> : <div className="campus-mission">
+    {isPresenting ? null : guided3d ? <LessonNavigation index={index} total={total}
+      onPrev={onPrev} onNext={onNext} onReturnToSpatial={onReturnToSpatial} /> : <div className="campus-mission">
       <div className="campus-mission__stage">
         <span className="campus-mission__step">第 {index + 1} 关</span>
         <strong>{title || "当前关卡"}</strong>
