@@ -720,6 +720,7 @@ function SceneStage({
   const objective = challenge
     ? "操作工作台，再提交观察结论。"
     : type === "quiz" ? "提交作答，用所学解决问题。" : "";
+  const showTeacher = adventure && !loading && scene?.content?.type === "slide";
   return <div className={cn(
     "relative w-full h-full flex flex-col",
     // 舞台底板：课堂不是一台“PPT 播放器”，画布外面也应该有场景感。
@@ -740,6 +741,13 @@ function SceneStage({
         {challenge && !completed ? <span className="campus-mission__xp">+{XP_PER_SCENE} XP</span> : null}
       </div>
     </div>}
+    {showTeacher && !isPresenting ? <section className="classroom-world__teacher" aria-label="老师讲课">
+      <div className="classroom-world__teacher-title">
+        <Icon name="PhSpeakerHigh" size={16} />
+        <strong>老师讲课</strong>
+      </div>
+      <NarrationControl narration={narration} teacher />
+    </section> : null}
     <div className="flex-1 min-h-0 overflow-hidden flex items-center justify-center">
       {body}
     </div>
@@ -762,7 +770,7 @@ function SceneStage({
         onToggleSidebar={onToggleSidebar}
         onPrev={onPrev}
         onNext={onNext}
-        narration={narration}
+        narration={showTeacher ? null : narration}
         actionSession={actionSession}
         playbackNotice={playbackNotice}
         onToggleActionTimeline={onToggleActionTimeline}
@@ -910,21 +918,21 @@ function SceneToolbar({ index, total, hideNavigation, sidebarCollapsed, onToggle
  *
  * 音频元素只在 `ready` 时挂载，因此换场景后旧音频会随组件消失，不可能串页。
  */
-function NarrationControl({ narration }) {
+function NarrationControl({ narration, teacher = false }) {
   if (!narration) return null;
   const { state, error, notice, audioUrl, generate } = narration;
   if (state === "idle") return null;
 
-  return <div className="flex items-center gap-2 min-w-0 shrink-0">
+  return <div className={cn("flex items-center gap-2 min-w-0 shrink-0", teacher && "classroom-world__teacher-controls")}>
     {state === "checking" ? <span className="text-[11px] text-gray-400 dark:text-gray-500 select-none">正在检查讲解…</span> : null}
 
     {narration.ready && audioUrl ? <audio
-      className="h-7 w-[168px] max-w-[168px] sm:w-auto sm:max-w-[240px]"
+      className="h-7 w-[168px] shrink-0 sm:w-[240px]"
       controls
       preload="none"
       src={audioUrl}
       data-testid="narration-audio"
-      aria-label="本页讲解音频"
+      aria-label={teacher ? "播放本页老师讲课" : "本页讲解音频"}
     /> : null}
 
     {state === "generating" ? <span className="flex items-center gap-1.5 text-[11px] text-gray-500 dark:text-gray-400 select-none" role="status">
@@ -940,7 +948,7 @@ function NarrationControl({ narration }) {
       title={state === "error" ? error || "重新生成这一页的讲解" : "为这一页生成讲解音频"}
     >
       <Icon name="PhSpeakerHigh" size={13} />
-      {state === "error" ? "重新生成讲解" : "生成讲解"}
+      {state === "error" ? "重新生成讲解" : teacher ? "生成语音讲解" : "生成讲解"}
     </button> : null}
 
     {state === "none" ? <span className="text-[11px] text-gray-400 dark:text-gray-500 select-none truncate" role="status">

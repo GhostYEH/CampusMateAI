@@ -113,6 +113,9 @@ test("the browser never sends narration text, only scene identifiers", () => {
 
 test("the tts artifact is a real audio element so the browser owns playback", () => {
   const source = read("src/components/magicclass/magicclassClassroomStage.jsx");
-  assert.match(source, /<audio/, "必须用真实 audio 元素播放，而不是自绘一个假控件");
-  assert.match(source, /controls/);
+  const audio = source.match(/<audio\b[^>]*\/>/)?.[0] || "";
+  assert.match(audio, /\bcontrols\b/);
+  assert.match(audio, /\bw-\[168px\].*\bsm:w-\[240px\]/, "窄屏与桌面的播放器都需要明确宽度");
+  assert.match(source, /<NarrationControl narration=\{narration\} teacher\s*\/>/);
+  assert.match(source, /narration=\{showTeacher \? null : narration\}/, "知识站在讲义上方显示一组讲课控件");
 });
