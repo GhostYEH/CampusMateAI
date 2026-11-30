@@ -501,7 +501,7 @@ export default function MagicClassClassroomStage({
     [questMap, renderSlideThumbnail, sidebarHeader],
   );
 
-  const hubLink = <LinkButton className="classroom-reader__back" to={classroomHubHref(courseId)} icon="PhArrowLeft" aria-label="返回在线课堂">在线课堂</LinkButton>;
+  const hubLink = <LinkButton className="classroom-reader__back" to={classroomHubHref(courseId, { library: true })} icon="PhArrowLeft" aria-label="返回课程课件">课程课件</LinkButton>;
 
   if (loading) {
     return <div className="magicclass-root flex-1 flex items-center justify-center bg-gray-50" aria-busy="true">

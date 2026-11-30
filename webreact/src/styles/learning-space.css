@@ -34,6 +34,15 @@
   border: 0;
 }
 
+.learning-space-page:has(.learning-space-entry-actions) {
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 8px;
+}
+
+.learning-space-entry-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.learning-space-entry-actions h1 { flex: 1; min-width: 100px; margin: 0; font-size: clamp(18px, 3vw, 24px); }
+.learning-space-stage.learning-space-stage--primary { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+
 .learning-space-tools { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: auto; background: var(--surface, #fff); }
 .learning-space-tools > .assignment-reviews { flex: 0 0 auto; }
 .learning-space-tools > .learning-room-panel { flex: 1 0 auto; overflow: visible; }
@@ -158,4 +167,7 @@
   .learning-space-feedback {
     padding: 16px;
   }
+
+  .learning-space-entry-actions { padding-inline: 10px; }
+  .learning-space-entry-actions .button { padding-inline: 6px; }
 }

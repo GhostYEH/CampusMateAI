@@ -91,7 +91,8 @@ export default function App() {
       {/* 旧工作台页面保留为兼容深链。 */}
       <Route path="/courses/:courseId/workspaces/:workspaceId/legacy" element={<Page name="MagicClassWorkspacePage" />} />
       <Route path="/courses/:courseId" element={<Page name="CourseDetailPage" />} />
-      <Route path="/classroom" element={<Page name="LearningSpaceHomePage" />} />
+      <Route path="/classroom" element={<Page name="LearningSpacePage" />} />
+      <Route path="/classroom/library" element={<Page name="LearningSpaceHomePage" />} />
       <Route path="/learning-space" element={<ClassroomRedirect />} />
       {/* 旧内嵌版保留为显式回退入口，需要上游完整工作台时才进入。 */}
       <Route path="/learning-space/legacy" element={<Page name="LearningSpacePage" />} />

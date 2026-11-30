@@ -351,7 +351,7 @@ test("desktop classroom exposes the HUD and quest route in the classic player", 
 test("the reader shows the course in the header and the current section in the body", () => {
   assert.match(stageSource, /title=\{worldTheme \? title : current\?\.title \|\| title\}/);
   assert.match(stageSource, /<h2 id="campus-fallback-title"[^>]*>\{readerLesson\.title\}/);
-  assert.match(stageSource, /aria-label="返回在线课堂"/);
+  assert.match(stageSource, /aria-label="返回课程课件"/);
 });
 
 test("原生测验交卷会结算课堂连击与满分成就", () => {

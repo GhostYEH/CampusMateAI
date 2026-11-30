@@ -1,6 +1,6 @@
 import "../styles/learning-space.css";
 /**
- * LearningSpacePage — 「同学一起学」（/learning-space/legacy）。
+ * LearningSpacePage — 主导航的在线课堂及兼容的共同学习入口。
  *
  * 学习空间是上游 magic class 应用以**独立进程、独立 Origin** 运行的那一份
  * （仓库根目录 `magicclass-app/`，版本与 `third_party/magicclass/` 固定的来源一致）。
@@ -17,13 +17,15 @@ import "../styles/learning-space.css";
  * 不在这里重新实现 magic class 的任何界面：那是它自己的产品。
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useLocation, useSearchParams } from "react-router-dom";
 
 import ClassroomEmbed from "../components/interactive/ClassroomEmbed.jsx";
 import LearningRoomPanel from "../components/interactive/LearningRoomPanel.jsx";
 import SubmittedAssignmentReviews from "../components/SubmittedAssignmentReviews.jsx";
 import { learningSpaceEmbedUrl } from "../data/learningRoomBridge.js";
 import { Icon } from "../components/Icon.jsx";
-import { Button, PageFrame } from "../components/Primitives.jsx";
+import { Button, LinkButton, PageFrame } from "../components/Primitives.jsx";
+import { classroomHubHref } from "../features/magicclass/enterClassroomModel.js";
 import {
   isSameOriginAsPage,
   isTrustedEmbedUrl,
@@ -97,6 +99,9 @@ export function blockerFor({ status, origins, origin }) {
 }
 
 export default function LearningSpacePage() {
+  const { pathname } = useLocation();
+  const [search] = useSearchParams();
+  const isClassroom = pathname === "/classroom";
   const iframeRef = useRef(null);
   const [status, setStatus] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -130,7 +135,12 @@ export default function LearningSpacePage() {
       className="learning-space-page"
       showHeading={false}
     >
-      <section className="learning-space-stage" aria-label="学习空间">
+      {isClassroom && <header className="learning-space-entry-actions">
+        <h1>在线课堂</h1>
+        <LinkButton to={classroomHubHref(search.get("course"), { library: true })} icon="PhBooks">课程课件</LinkButton>
+        <LinkButton to="/learning-space/legacy" icon="PhUsers">同学一起学</LinkButton>
+      </header>}
+      <section className={`learning-space-stage${isClassroom ? " learning-space-stage--primary" : ""}`} aria-label="学习空间">
         {loading && (
           <div className="learning-space-feedback">
             <div className="state-card loading-state" aria-busy="true">
@@ -169,14 +179,14 @@ export default function LearningSpacePage() {
             iframeRef={iframeRef}
             url={learningSpaceEmbedUrl(origin, window.location.origin)}
             trustedOrigins={origins}
-            title="学习空间"
+            title={isClassroom ? "OpenMAIC 在线课堂" : "学习空间"}
             onOpenExternal={openExternal}
           />
         )}
-        <aside className="learning-space-tools" aria-label="课堂学习工具">
+        {!isClassroom && <aside className="learning-space-tools" aria-label="课堂学习工具">
           <SubmittedAssignmentReviews compact />
           {ready && <LearningRoomPanel origin={origin} iframeRef={iframeRef} />}
-        </aside>
+        </aside>}
       </section>
 
       {ready && origin && !origin.startsWith("https:") && (

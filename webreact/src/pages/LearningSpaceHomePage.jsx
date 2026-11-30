@@ -7,7 +7,7 @@ import SubmittedAssignmentReviews from "../components/SubmittedAssignmentReviews
 import MagicClassHome from "../components/magicclass/magicclassHome.jsx";
 import { itemsOf } from "../data/contracts.js";
 import { defaultMagicClassCourseId, normalizeRecentItems } from "../features/magicclass/homeModel.js";
-import { enterClassroomHref } from "../features/magicclass/enterClassroomModel.js";
+import { classroomHubHref, enterClassroomHref } from "../features/magicclass/enterClassroomModel.js";
 import { workspaceHref } from "../features/magicclass/quickAskModel.js";
 import { normalizeStageList, normalizeWorkspaceList } from "../features/magicclass/workspaceModel.js";
 import { useAsyncResource } from "../hooks/useAsyncResource.js";
@@ -91,8 +91,9 @@ export default function LearningSpaceHomePage() {
 
   return <PageFrame className="lsn-page" showHeading={false}>
     <header className="lsn-page-header">
-      <h1>在线课堂</h1>
-      <p>用一句话生成讲解、实验和测验，或继续已有的课堂。</p>
+      <h1>课程课件</h1>
+      <p>打开本站保存的课堂、生成课程课件，或进入备课工作台。</p>
+      <div><LinkButton to={classroomHubHref(courseId)} icon="PhChalkboardTeacher">返回 OpenMAIC 在线课堂</LinkButton></div>
     </header>
     <AsyncState loading={courses.loading} error={courses.error && "课程列表读取失败。"} onRetry={courses.reload}>
       <div className="lsn-grid">

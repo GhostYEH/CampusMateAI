@@ -22,6 +22,7 @@ import { client } from "../src/data/api.js";
 import { createMockClient } from "./helpers/mock-client.mjs";
 import { getLearningSpaceStatus } from "../src/data/learningSpaceApi.js";
 import { isTrustedEmbedUrl, isSameOriginAsPage } from "../src/data/interactiveClassroom.js";
+import { classroomHubHref } from "../src/features/magicclass/enterClassroomModel.js";
 
 // setup-globals 里 location.href 为空串，pageOrigin() 需要一个合法页面地址才能
 // 参与同源判定。这里固定成 Vite 开发端口，与真实使用一致。
@@ -64,6 +65,14 @@ const readyStatus = (overrides = {}) => ({
 after(async () => { await vite.close(); });
 
 // ===== 沉浸式承载 =====
+
+test("主入口直接打开 OpenMAIC，旧课件和课程筛选保留独立入口", async () => {
+  const appSource = await readFile(new URL("../src/App.jsx", import.meta.url), "utf8");
+  assert.match(appSource, /path="\/classroom" element=\{<Page name="LearningSpacePage"/);
+  assert.match(appSource, /path="\/classroom\/library" element=\{<Page name="LearningSpaceHomePage"/);
+  assert.equal(classroomHubHref("course/test"), "/classroom?course=course%2Ftest");
+  assert.equal(classroomHubHref("course/test", { library: true }), "/classroom/library?course=course%2Ftest");
+});
 
 test("学习空间移除外层标题卡并占满全局导航下方的内容区", () => {
   assert.match(learningSpacePageSource, /<PageFrame\s+className="learning-space-page"\s+showHeading=\{false\}/);
