@@ -13,6 +13,8 @@ import { MagicClassRoundtable } from "../../magicclass/roundtable/index.jsx";
 import SimulationRuntimePanel from "./SimulationRuntimePanel.jsx";
 import { experimentChallengeFor, hasParameterExperimentHtml } from "../../features/magicclass/sceneRuntimeModel.js";
 import QuizRuntimePanel from "./QuizRuntimePanel.jsx";
+import ClassroomSlideGame from "./ClassroomSlideGame.jsx";
+import { classroomGameForSlide } from "../../features/magicclass/classroomGame.js";
 import { cn } from "../../magicclass/utils/cn.js";
 import {
   degradeNotice,
@@ -194,6 +196,7 @@ export default function MagicClassClassroomStage({
     () => scenes.map((entry) => ({ ...entry, content: contentByScene[entry.id]?.content })),
     [scenes, contentByScene],
   );
+  const gameRounds = React.useMemo(() => classroomGameForSlide(sidebarScenes, index), [sidebarScenes, index]);
   const challenge = experimentChallengeFor(scene?.content, current?.render);
   const lesson = React.useMemo(() => worldTheme && spatialLessonFor(scene, challenge, readBoardText,
     (markdown) => readBoardText(renderSafeMarkdown(markdown))), [challenge, scene, worldTheme]);
@@ -615,6 +618,7 @@ export default function MagicClassClassroomStage({
         stageId={stageId}
         scene={scene}
         outline={current}
+        gameRounds={gameRounds}
         challenge={challenge}
         guided3d={Boolean(worldTheme)}
         loading={sceneLoading}
@@ -687,6 +691,7 @@ function SceneStage({
   stageId,
   scene,
   outline,
+  gameRounds,
   challenge,
   guided3d,
   loading,
@@ -819,6 +824,9 @@ function SceneStage({
       </div>
       <NarrationControl narration={narration} teacher />
     </section> : null}
+    {!loading && scene?.content?.type === "slide" && gameRounds.length > 0 ? <div className="classroom-slide-game-toolbar">
+      <ClassroomSlideGame key={`${courseId}:${workspaceId}:${stageId}:${scene.id}`} rounds={gameRounds} />
+    </div> : null}
     <div className={cn("flex-1 min-h-0 flex", readerLesson && !isPresenting ? "classroom-reader__content" : "overflow-hidden items-center justify-center")}>
       {body}
     </div>

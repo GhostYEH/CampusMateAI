@@ -1,0 +1,80 @@
+.classroom-slide-game-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.35rem 0.75rem;
+}
+
+.classroom-slide-game {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(34rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  border: 1px solid #c5d4c6;
+  border-radius: 1rem;
+  background: #f8fbf5;
+  color: #18352b;
+  box-shadow: 0 20px 64px #10251c55;
+  overflow-wrap: anywhere;
+}
+
+.classroom-slide-game::backdrop {
+  background: #10251c99;
+}
+
+.classroom-slide-game__header,
+.classroom-slide-game__progress {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.classroom-slide-game__header {
+  padding: 1rem;
+  background: #153b34;
+  color: #fff;
+}
+
+.classroom-slide-game__header h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.classroom-slide-game__body {
+  display: grid;
+  justify-items: start;
+  gap: 0.7rem;
+  padding: 1rem;
+}
+
+.classroom-slide-game__body h3 {
+  font-weight: 700;
+}
+
+.classroom-slide-game__progress,
+.classroom-slide-game progress {
+  width: 100%;
+}
+
+.classroom-slide-game progress {
+  accent-color: #267657;
+}
+
+.classroom-slide-game__rules {
+  font-size: 0.875rem;
+}
+
+.classroom-slide-game__options {
+  display: grid;
+  width: 100%;
+  gap: 0.5rem;
+}
+
+.classroom-slide-game__options .button {
+  justify-content: flex-start;
+  white-space: normal;
+  text-align: start;
+}
