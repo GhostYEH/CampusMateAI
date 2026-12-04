@@ -58,6 +58,12 @@ test('a model-authored game config is validated and rendered as a closed runtime
   assert.doesNotMatch(html, /<script[^>]+src=/i);
 });
 
+test('a game score reflects ordered recall and mistakes, not reading time', () => {
+  const html = knowledgeGameHtml(readKnowledgeGameConfig(gameConfig));
+  assert.match(html, /score=\(\)=>Math\.max\(0,S\.n\*100-S\.miss\*25\)/);
+  assert.doesNotMatch(html, /Math\.floor\(\(Date\.now\(\)-S\.t0\)\/1000\)/);
+});
+
 test('invalid game payloads are dropped instead of rendered', () => {
   assert.equal(readKnowledgeGameConfig({ ...gameConfig, steps: [{ label: '只有一个', detail: '不够。' }] }), null);
   assert.equal(readKnowledgeGameConfig({ ...gameConfig, steps: [{ label: '重复', detail: '一' }, { label: '重复', detail: '二' }] }), null);

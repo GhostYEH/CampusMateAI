@@ -820,7 +820,7 @@ function SceneStage({
       </div>
     </div>}
     {game && !loading && !isPresenting ? <div className="classroom-game-notice" aria-label="课堂小游戏">
-      <p><strong>课堂小游戏</strong> · {gameGoal}。完成或随时跳过，都不影响继续学习。</p>
+      <p>完成或随时跳过，都不影响继续学习。</p>
       <Button type="button" variant="secondary" size="sm" onClick={onNext} disabled={!onNext} data-testid="classroom-skip-game">
         跳过游戏
       </Button>
