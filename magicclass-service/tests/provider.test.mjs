@@ -440,7 +440,15 @@ test('generation with a provider: enqueue, worker produces a DSL-valid stage, ho
   const stub = await startStub((request, response) => {
     response.setHeader('content-type', 'application/json');
     if (mode === 'doc') response.end(JSON.stringify({ choices: [{ message: { content: JSON.stringify(rawModelDoc('quiz', '函数的极限')) } }] }));
-    else if (mode === 'fenced') response.end(JSON.stringify({ choices: [{ message: { content: '```json\n' + JSON.stringify(rawModelDoc('slide', '导数')) + '\n```' } }] }));
+    else if (mode === 'fenced') {
+      const lesson = rawModelDoc('slide', '导数');
+      lesson.scenes.push({ title: '判断切线斜率', type: 'quiz', content: {
+        type: 'quiz', questions: [{ type: 'single', question: 'f(x)=x² 在 x=3 处的切线斜率是多少？',
+          options: [{ label: '3', value: 'A' }, { label: '6', value: 'B' }, { label: '9', value: 'C' }],
+          answer: ['B'], analysis: '导数为 2x，代入 x=3 得 6。', points: 1 }],
+      } });
+      response.end(JSON.stringify({ choices: [{ message: { content: '```json\n' + JSON.stringify(lesson) + '\n```' } }] }));
+    }
     else response.end(JSON.stringify({ choices: [{ message: { content: 'no json here at all' } }] }));
   });
   try {

@@ -6,6 +6,14 @@
 
 ## 按主题生成综合课堂
 
+新生成的 AI 课堂按主题安排至少一个可作答的随堂练习。练习使用课内案例、材料或观察证据，让学生先判断结果、选择依据或决定下一步，提交后查看解析。课程内受管生成的各模式均适用，已有测验的课可直接用该测验。幻灯片、实验和项目保留各自的主体场景。
+
+受管生成通过 `POST /api/v1/courses/{course_id}/home-generate` 或 `POST /api/v1/courses/{course_id}/workspaces/{workspace_id}/generate` 提交，权限和请求字段见下文。成品仍在 `GET /api/v1/courses/{course_id}/workspaces/{workspace_id}/stages/{stage_id}` 的 `document.scenes[]` 中交付，练习沿用 `type="quiz"` 和 `content.questions`。例如 `{"type":"single","question":"这两则史料年代不同，哪一项能支持事件的先后判断？","options":[{"label":"各自的记载日期","value":"A"},{"label":"展开后的篇幅","value":"B"},{"label":"字体的大小","value":"C"}],"answer":["A"],"analysis":"记载日期为判断事件先后提供了时间线索。","points":1}`。生成稿缺少练习或题目无法作答时，服务按已有流程重试，仍失败时返回任务错误 `provider_invalid_response`。
+
+Web、Android、iOS 继续使用各自已有的课堂测验渲染与作答接口。HarmonyOS 和微信小程序尚未接入这条主题生成流程。旧课件与既有任务的重用遵循原幂等规则。
+
+独立「学习空间」的普通、深度交互和一键生成会在缺少测验的大纲末尾补一页随堂练习，题目依据已有知识点生成。已规划操作实训的职业任务课堂可以用该实训承担练习环节。
+
 Web 的「学习空间」、课程页学习内容输入和课程工作台默认显式发送 `mode="adaptive"`。生成接口是 `POST /api/v1/courses/{course_id}/home-generate` 或 `POST /api/v1/courses/{course_id}/workspaces/{workspace_id}/generate`，均需要 Bearer 登录、课程访问权限和 `Idempotency-Key`。首页 `prompt` 接受知识点或最多 750 字的学习材料，工作台按学生和课程复用。`home-generate` 未传 `mode` 时仍使用既有默认值 `slide`。
 
 ```json

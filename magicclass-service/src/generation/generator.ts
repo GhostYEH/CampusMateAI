@@ -100,9 +100,8 @@ export function reviewGeneratedStage(raw: unknown, mode: GenerationMode, prompt:
       if (!explained) issues.push(`slide ${index + 1} needs a ${purpose} explanation section with substantive text`);
     }
   }
-  const needsQuiz = mode === 'quiz' || PRACTICE_REQUEST.test(prompt);
   const quizzes = scenes.filter((scene) => isObject(scene) && scene.type === 'quiz');
-  if (needsQuiz && quizzes.length === 0) issues.push('quiz scene is required for practice');
+  if (quizzes.length === 0) issues.push('quiz scene is required: add a brief, topic-specific application exercise with feedback');
   if (prompt.startsWith('作业提交后复习：')) {
     const questionCount = quizzes.reduce((count, scene) => {
       const content = isObject(scene.content) ? scene.content : {};
@@ -367,7 +366,10 @@ export function materializeGeneratedStage(raw: unknown, options: { agentIds?: st
       (scene.content?.widgetType === 'simulation' || scene.content?.widgetType === 'visualization3d'))) {
     const title = typeof stageInput.name === 'string' && stageInput.name.trim() ? stageInput.name.trim() : (options.prompt?.trim() || '交互式模拟实验');
     const content = widgetContent('simulation', title);
-    scenes.push(authoredScene(stageId, scenes.length, `${title}：交互仿真`, content, now));
+    const firstQuiz = scenes.findIndex((scene) => scene.type === 'quiz');
+    const position = firstQuiz < 0 ? scenes.length : firstQuiz;
+    scenes.splice(position, 0, authoredScene(stageId, position, `${title}：交互仿真`, content, now));
+    scenes = scenes.map((scene, order) => ({ ...scene, order }));
   }
   return {
     dslVersion: DSL_VERSION,

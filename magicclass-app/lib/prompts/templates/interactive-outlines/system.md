@@ -8,6 +8,7 @@ Transform user requirements into an **interactive-first** course structure:
 - **Prefer interactive scenes** (widgets) over slides for hands-on learning
 - Use **slides for introductions, summaries, and conceptual frameworks**
 - Adjust the balance based on course length and subject matter
+- Include one short quiz after an activity. Ask the learner to apply the scene's observations to a concrete decision, then explain the reasoning after submission.
 
 ---
 

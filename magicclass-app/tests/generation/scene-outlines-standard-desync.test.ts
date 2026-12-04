@@ -80,7 +80,11 @@ describe('scene-outlines-stream route — standard branch prompt parity on a dro
         imageMapping: { img_1: 'ast_ok', img_2: 'ast_gone' },
       }),
     );
-    await readStreamBody(response);
+    const stream = await readStreamBody(response);
+    const done = stream.split('\n').filter((line) => line.startsWith('data: '))
+      .map((line) => JSON.parse(line.slice(6))).find((event) => event.type === 'done');
+    expect(done.outlines.map((outline: { type: string }) => outline.type)).toEqual(['slide', 'quiz']);
+    expect(done.outlines[1].keyPoints).toEqual(['Inspect', 'Calibrate']);
 
     // The standard branch ran with a vision-enabled model, so the LLM call is
     // multimodal and its text half is the standard prompt's user text.

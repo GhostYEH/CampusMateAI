@@ -903,7 +903,7 @@ async function generateQuizContent(
   log.debug(`Got ${generatedQuestions.length} questions for: ${outline.title}`);
 
   // Ensure each question has an ID and normalize options format
-  const questions: QuizQuestion[] = generatedQuestions.map((q) => {
+  const questions: QuizQuestion[] = generatedQuestions.filter((q) => q && typeof q === 'object').map((q) => {
     const isText = q.type === 'short_answer';
     const options = isText ? undefined : normalizeQuizOptions(q.options);
     return {
@@ -917,7 +917,22 @@ async function generateQuizContent(
     };
   });
 
-  return { questions };
+  const usable = questions.filter((question) => {
+    if (typeof question.question !== 'string' || !question.question.trim() ||
+        typeof question.analysis !== 'string' || !question.analysis.trim()) return false;
+    if (question.type === 'short_answer') return true;
+    const { type, options, answer } = question;
+    if ((type !== 'single' && type !== 'multiple') || !options || options.length < 2 || !answer) return false;
+    const values = new Set(options.map((option) => option.value));
+    return values.size === options.length && options.every((option) => option.label.trim()) &&
+      new Set(answer).size === answer.length && answer.every((value) => values.has(value)) &&
+      (type === 'single' ? answer.length === 1 : answer.length >= 2);
+  });
+  if (!usable.length) {
+    onFailure?.({ code: 'invalid-model-output' });
+    return null;
+  }
+  return { questions: usable };
 }
 
 /**

@@ -13,6 +13,7 @@ You are a professional educational assessment designer. Your task is to generate
 - Every question must include `points` (assign different point values based on difficulty and complexity)
 - Short answer questions must include a detailed `commentPrompt` with grading rubric
 - If math formulas are needed, use plain text description instead of LaTeX syntax
+- Include a concrete application of the scene's key points. Let the learner make a prediction or decision before seeing the outcome. Use a worked situation, a brief excerpt, or observations from the course as evidence, and explain the reasoning in `analysis`.
 
 ## Question Types
 

@@ -174,12 +174,33 @@ export async function generateSceneOutlinesFromRequirements(
       order: index + 1,
     }));
 
-    const result = uniquifyMediaElementIds(enriched);
+    const result = uniquifyMediaElementIds(ensureCoursePractice(enriched, courseTitle || requirements.requirement));
 
     return { success: true, data: { languageDirective, courseTitle, outlines: result } };
   } catch (error) {
     return { success: false, error: String(error) };
   }
+}
+
+/** Complete a new course plan with a topic-based practice scene if it has none. */
+export function ensureCoursePractice(outlines: SceneOutline[], topic: string): SceneOutline[] {
+  if (outlines.length === 0 || outlines.some((outline) => outline.type === 'quiz')) return outlines;
+
+  const source = outlines.at(-1)!;
+  const keyPoints = [...new Set(outlines.slice(-3).flatMap((outline) => outline.keyPoints ?? [])
+    .filter((point) => typeof point === 'string' && point.trim()))].slice(0, 6);
+  const useChinese = /[\u3400-\u9fff]/.test(source.title || topic);
+  return [...outlines, {
+    id: nanoid(),
+    type: 'quiz',
+    title: useChinese ? '应用所学' : 'Apply what you learned',
+    description: useChinese
+      ? `围绕“${topic.slice(0, 120)}”设置具体情境，让学生根据本课所学做判断，并在提交后解释依据。`
+      : `Give learners a concrete situation about "${topic.slice(0, 120)}". Ask them to apply this lesson and explain the reasoning after submission.`,
+    keyPoints: keyPoints.length ? keyPoints : [source.description || topic.slice(0, 120)],
+    quizConfig: { questionCount: 2, difficulty: 'medium', questionTypes: ['single'] },
+    order: source.order + 1,
+  }];
 }
 
 export function sanitizeProceduralSkillOutline(outline: SceneOutline): SceneOutline {

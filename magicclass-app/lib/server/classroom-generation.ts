@@ -732,6 +732,10 @@ export async function generateClassroom(
     if (mixedLesson && !hasMixedLessonSequence(scenes.filter(hasPlayableContent))) {
       throw new Error('综合课堂缺少完整的讲解、动手活动或随堂测验，请重试当前主题。');
     }
+    if (outlines.some((outline) => outline.type === 'quiz') &&
+        !scenes.some((scene) => scene.type === 'quiz' && hasPlayableContent(scene))) {
+      throw new Error('未能生成可作答的随堂练习，请重试当前主题。');
+    }
 
     // Phase: Media generation (after all scenes generated)
     if (input.enableImageGeneration || input.enableVideoGeneration) {

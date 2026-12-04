@@ -76,6 +76,7 @@ export {
   DEFAULT_LANGUAGE_DIRECTIVE,
   applyOutlineFallbacks,
   buildOutlinePrompt,
+  ensureCoursePractice,
   generateSceneOutlinesFromRequirements,
   sanitizeProceduralSkillOutline,
 } from './outline-generator.js';

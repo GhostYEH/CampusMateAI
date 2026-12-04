@@ -31,6 +31,7 @@ test('generated lesson keeps readable explanation text after canvas composition 
 test('quality review rejects terse slides and quiz scenes without usable answer keys', () => {
   const terse = doc([{ type: 'slide', slide: { title: '极限', bullets: ['定义', '公式'] } }, example]);
   assert.ok(reviewGeneratedStage(terse, 'slide', '极限').length);
+  assert.ok(reviewGeneratedStage(doc([concept, example]), 'slide', '介绍极限').some((item) => item.includes('quiz')));
   assert.ok(reviewGeneratedStage(doc([concept, example]), 'slide', '极限选择题练习').some((item) => item.includes('quiz')));
   for (const change of [
     { answer: [] }, { answer: ['missing'] }, { analysis: '' }, { points: 0 },
@@ -50,11 +51,10 @@ test('local slide generation has explanation, worked example, and a real quiz wh
   assert.deepEqual(reviewGeneratedStage(stage, 'slide', '牛顿第二定律选择题练习'), []);
 });
 
-test('simulation mode preserves teaching slides and appends an interactive runtime when provider omits one', () => {
-  const stage = prepareStage(materializeGeneratedStage(doc([concept, example]), { mode: 'simulation', prompt: '验证牛顿第二定律的实验' })).document;
-  assert.equal(stage.scenes[0].type, 'slide');
-  assert.equal(stage.scenes.at(-1).type, 'interactive');
-  assert.equal(stage.scenes.at(-1).content.widgetType, 'simulation');
+test('simulation mode preserves teaching slides and practice when appending the missing runtime', () => {
+  const stage = prepareStage(materializeGeneratedStage(doc([concept, example, quiz]), { mode: 'simulation', prompt: '验证牛顿第二定律的实验' })).document;
+  assert.deepEqual(stage.scenes.map((scene) => scene.type), ['slide', 'slide', 'interactive', 'quiz']);
+  assert.equal(stage.scenes[2].content.widgetType, 'simulation');
   assert.deepEqual(reviewGeneratedStage(stage, 'simulation', '验证牛顿第二定律的实验'), []);
 });
 
@@ -72,7 +72,7 @@ test('provider retries a weak lesson with quality feedback before accepting the 
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   try {
     const { port } = server.address();
-    const result = await generateStageDocument({ baseUrl: `http://127.0.0.1:${port}`, apiKey: 'stub', model: 'stub', timeoutMs: 5000 }, { mode: 'slide', prompt: '极限选择题练习' });
+    const result = await generateStageDocument({ baseUrl: `http://127.0.0.1:${port}`, apiKey: 'stub', model: 'stub', timeoutMs: 5000 }, { mode: 'slide', prompt: '介绍极限' });
     assert.equal(requests.length, 2);
     assert.match(requests[1].messages[1].content, /quiz/);
     assert.equal(result.scenes[2].type, 'quiz');

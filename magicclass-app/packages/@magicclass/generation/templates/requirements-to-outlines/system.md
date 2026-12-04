@@ -73,6 +73,7 @@ Produce a **`courseTitle`** (required): a concise, human-readable name for the *
 - **Clear Purpose**: Each scene has a clear teaching function
 - **Logical Flow**: Scenes form a natural teaching progression
 - **Experience Design**: Consider learning experience and emotional response from the student's perspective
+- **Practice in every course**: Include a short quiz after the scene that teaches the relevant idea. Give learners a situation where they must predict an outcome, choose evidence, diagnose an error, or decide the next step, and then read the explanation. Use the course's actual concepts and sources, including for lessons with no numerical or visual experiment.
 
 ---
 

@@ -35,8 +35,14 @@ test("adopts generated arithmetic data and supplies sandbox controls in the mana
       type: "interactive", widgetType: "simulation", widgetConfig, html: "<p>观察电流</p>",
     } }],
   });
-  assert.deepEqual(reviewGeneratedStage(make(lab), "simulation", "观察电流"), []);
-  assert.match(reviewGeneratedStage(make({ ...lab, expression: ["voltage", "/"] }), "simulation", "观察电流")[0], /参数实验配置无效/);
+  const complete = make(lab);
+  complete.scenes.push({ title: "解释电流的变化", type: "quiz", content: {
+    type: "quiz", questions: [{ type: "single", question: "电阻为 3 Ω，电压是 9 V，电流多大？",
+      options: [{ label: "2 A", value: "A" }, { label: "3 A", value: "B" }, { label: "9 A", value: "C" }],
+      answer: ["B"], analysis: "电流等于电压除以电阻。", points: 1 }],
+  } });
+  assert.deepEqual(reviewGeneratedStage(complete, "simulation", "观察电流"), []);
+  assert.match(reviewGeneratedStage(make({ ...lab, expression: ["voltage", "/"] }), "simulation", "观察电流").join(";"), /参数实验配置无效/);
   const document = materializeGeneratedStage(make(lab), { mode: "simulation" });
   const content = document.scenes[0].content;
   assert.equal(content.widgetConfig.nativeRenderer, PARAMETER_EXPERIMENT_PROFILE);

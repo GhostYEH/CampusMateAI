@@ -21,6 +21,7 @@ import {
   formatImagePlaceholder,
   buildVisionUserContent,
   buildOutlinePrompt,
+  ensureCoursePractice,
   uniquifyMediaElementIds,
   formatTeacherPersonaForPrompt,
 } from '@magicclass/generation';
@@ -660,7 +661,12 @@ export async function POST(req: NextRequest) {
 
           if (parsedOutlines.length > 0) {
             // Replace sequential gen_img_N/gen_vid_N with globally unique IDs
-            const uniquifiedOutlines = uniquifyMediaElementIds(parsedOutlines);
+            const hasProceduralPractice = taskEngineMode && parsedOutlines.some((outline) =>
+              outline.type === 'interactive' && outline.widgetType === 'procedural-skill');
+            const completeOutlines = hasProceduralPractice
+              ? parsedOutlines
+              : ensureCoursePractice(parsedOutlines, courseTitle || requirements.requirement);
+            const uniquifiedOutlines = uniquifyMediaElementIds(completeOutlines);
             // Send done event with all outlines
             const doneEvent = JSON.stringify({
               type: 'done',
