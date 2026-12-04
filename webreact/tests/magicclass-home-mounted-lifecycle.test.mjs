@@ -39,8 +39,6 @@ const apiModule = `
   export const getMagicClassJob = (...args) => api().getMagicClassJob(...args);
   export const retryMagicClassJob = (...args) => api().retryMagicClassJob(...args);
   export const getMagicClassArtifact = (...args) => api().getMagicClassArtifact(...args);
-  export const getMagicClassStage = (...args) => api().getMagicClassStage?.(...args);
-  export const applyMagicClassStageCommands = (...args) => api().applyMagicClassStageCommands?.(...args);
 `;
 const vite = await createServer({
   root: fileURLToPath(new URL("..", import.meta.url)),
@@ -51,7 +49,7 @@ const vite = await createServer({
     name: "magicclass-home-lifecycle-test-doubles",
     enforce: "pre",
     resolveId(source, importer) {
-      if (source === "../../data/api.js" && importer?.includes("/features/magicclass/")) return "\0magic-home-lifecycle-api";
+      if (source === "../../data/api.js" && importer?.endsWith("/features/magicclass/useTopicClassroomGeneration.js")) return "\0magic-home-lifecycle-api";
       if (source === "../Icon.jsx" && importer?.endsWith("/components/magicclass/magicclassHome.jsx")) return "\0magic-home-lifecycle-icon";
     },
     load(id) {

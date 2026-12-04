@@ -101,6 +101,7 @@ const MODE_SCENE_GUIDE = [
   'quiz content: {"type": "quiz", "questions": [{"type": "single"|"multiple"|"short_answer", "question": string, "options": [{"label": string, "value": string}], "answer": [string], "analysis": string, "points": number}]} — 选择题每题 3–6 个不同选项，answer 必须是正确选项的 value（single 恰好一个，multiple 至少两个）；简答题无选项，用 analysis 给参考答案。每题题干明确、analysis 非空、points > 0；quiz 场景真正让学生作答，不能把题目写成 slide。',
   'pbl content: {"type": "pbl", "project": {"title": string, "description": string, "milestones": [{"title": string, "description": string, "tasks": [{"title": string, "description": string}]}]}} — 项目结构与阶段状态由服务端生成，你只给内容，绝不要给 id、状态或角色。2 到 5 个阶段，每阶段 1 到 5 个任务；描述都用一句话讲清"这一步要产出什么"。',
   'interactive content: {"type": "interactive", "widgetType": string, "widgetConfig": {...}}. In modes other than adaptive you may also include html: an inert fragment (headings, paragraphs, lists, inline SVG; no scripts) up to 20000 chars.',
+  '可选小游戏：只有讲解之后确实需要即时巩固时，才加入 0–2 个 type="interactive"、widgetType="game" 的场景。widgetConfig 为 {"type":"game","gameKind":"knowledge-path","title":string,"goal":string,"steps":[{"label":string,"detail":string}]}，steps 2–6 个且 label 不同；服务端负责渲染成可玩页面。不要硬加，也不要用小游戏代替测验。',
   `数值实验用 widgetType="simulation"，widgetConfig 的 type="simulation"、nativeRenderer="${PARAMETER_EXPERIMENT_PROFILE}"。服务端从参数数据生成可操作的兼容页面，模型只写 JSON 与简短的 HTML 说明。`,
   PARAMETER_EXPERIMENT_GUIDE,
   '参数实验 widgetConfig 字段示例，按课程内容更换：' + PARAMETER_EXPERIMENT_EXAMPLE,
@@ -128,7 +129,7 @@ export async function generateStageDocument(
   let issues: string[] = [];
   for (let attempt = 0; attempt < 2; attempt += 1) {
     const repair = attempt === 0 ? '' : `\n上一稿未达到以下要求，请重新生成完整 JSON 文档并补全：${issues.join('；')}${input.mode === 'adaptive'
-      ? '\n重写时只保留讲解两关、一个动手关和两道选择题。同一角色与任务贯穿全课。若参数或三维控件无法按契约表达现象，用可点击的 diagram 对比三个以上真实数据、步骤或观测证据，并围绕这组证据出题。所有公式用普通字符表达。'
+      ? '\n重写时只保留讲解两关、一个动手关和两道选择题；如确有即时巩固价值，可保留 1 个小游戏。同一角色与任务贯穿全课。若参数或三维控件无法按契约表达现象，用可点击的 diagram 对比三个以上真实数据、步骤或观测证据，并围绕这组证据出题。所有公式用普通字符表达。'
       : ''}`;
     const payload = await chatCompletion(provider, {
       messages: [

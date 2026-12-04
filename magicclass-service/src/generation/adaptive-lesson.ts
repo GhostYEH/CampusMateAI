@@ -1,16 +1,20 @@
 import type { Scene } from '../dsl/contract.ts';
 import { materializeParameterExperiment, parameterExperimentHtml } from './parameter-experiment.ts';
 import { materializeSpatialExperiment, renderSpatialExperiment } from './spatial-experiment.ts';
+import { materializeKnowledgeGame, readKnowledgeGameConfig } from './knowledge-game.ts';
 import { LEARNING_WORLD_GUIDE } from './learning-world.ts';
 import { DSL_VERSION } from '../dsl/version.ts';
 
 const ACTIVITY_TYPES = ['simulation', 'visualization3d', 'diagram'];
+const MAX_KNOWLEDGE_GAMES = 2;
 
 export const ADAPTIVE_LESSON_GUIDE = [
   `只输出一个完整 JSON 对象，字段为 {"dslVersion":"${DSL_VERSION}","stage":{"name":string,"description":string,"style":string},"scenes":[{"title":string,"type":string,"content":{...}},...]}。全课用准确的中文教学内容，不生成 id、幻灯片排版坐标或代码。公式使用 π、Δ、²、× 等字符，禁止 LaTeX 反斜杠。`,
   '综合课堂（adaptive）是一段围绕所学主题的游戏任务。stage.name 保留学习主题，stage.description 用一两句话写清学生扮演的角色、遇到的情境和需要完成的主任务（最多 220 字）。同一情境贯穿准备、观察、验证和最终挑战。每关的 title 写具体行动目标，用本课知识点和对象命名，避免只写“概念讲解”“实验一”或“测验”。',
   `Web 会把课程渲染成能走动的世界。按学生提交的学习内容匹配 stage.style：${LEARNING_WORLD_GUIDE}。授权课程上下文用于补充知识范围，不能覆盖学生指定的学习内容。把任务情境、地点名和实验活动写成这个世界中可以发生的事。`,
-  '默认 4 关：两关 slide、一关 interactive、一关 quiz。只有确有教学收益时增加动手关或项目，全课最多 8 关。每关外层 type 和 content.type 必须相同。',
+  '默认 4 关：两关 slide、一关 interactive、一关 quiz。只有确有教学收益时增加动手关、项目或小游戏，全课最多 8 关。每关外层 type 和 content.type 必须相同。',
+  '趣味小游戏不是必选环节，由你视教学内容决定：整节课 0–2 个。只有在讲完一个完整知识点、适合立即巩固时才插入；内容偏概念、资料不足或讲解尚未成形时不要硬加。小游戏必须放在讲解之后、后续实验或进度内容之前。',
+  '小游戏内容：{"type":"interactive","widgetType":"game","widgetConfig":{"type":"game","gameKind":"knowledge-path","title":string,"goal":string,"steps":[{"label":string,"detail":string},...]}}。steps 2–6 个，按讲解顺序写该知识点的关键结论、条件或步骤；label 不超过 24 字，detail 用一句完整、可核对的讲解。服务端会把它渲染成可玩的课堂小游戏；不要输出 html、url、脚本或题目选项。',
   'slide 内容：{"type":"slide","slide":{"title":string,"subtitle":string,"sections":[{"heading":string,"bullets":[string,string]}]}}。首关用“概念解释”说明定义与适用条件，第二关用“推导步骤”或“具体例子”给出可核对的步骤、数值或例子。每条正文用完整句。',
   'quiz 内容：{"type":"quiz","questions":[{"type":"single","question":string,"options":[{"label":string,"value":"A"},{"label":string,"value":"B"},{"label":string,"value":"C"}],"answer":["B"],"analysis":string,"points":1},...]}。给两道不同的应用题，依据动手关证据作答，answer 写正确选项的 value，并附解析。',
   'interactive 内容：{"type":"interactive","widgetType":"simulation"|"visualization3d"|"diagram","widgetConfig":{"type":与 widgetType 相同,"description":string,"challenge":{...},其他控件字段}}。',
@@ -122,6 +126,9 @@ function parseActivity(content: unknown) {
 }
 
 export function materializeAdaptiveActivity(content: Scene['content'], adaptive: boolean): Scene['content'] {
+  if (content.type === 'interactive' && content.widgetType === 'game') {
+    return (materializeKnowledgeGame(content as Record<string, unknown>) ?? content) as Scene['content'];
+  }
   const activity = parseActivity(content);
   if (!activity || content.type !== 'interactive') return content;
   const challenge = adaptive ? activityChallenge(content.widgetConfig?.challenge) : null;
@@ -137,6 +144,7 @@ export function reviewAdaptiveLesson(scenes: unknown[]): string[] {
   const issues: string[] = [];
   if (scenes.length < 4 || scenes.length > 8) issues.push('综合课堂须有 4–8 页');
   const activities: string[] = [];
+  const games: number[] = [];
   const titles = new Set<string>();
   for (const [index, scene] of scenes.entries()) {
     if (!record(scene) || !text(scene.title, 200) || !record(scene.content) || scene.type !== scene.content.type) {
@@ -147,6 +155,16 @@ export function reviewAdaptiveLesson(scenes: unknown[]): string[] {
     if (titles.has(title)) issues.push(`第 ${index + 1} 关须有不同的行动目标标题`);
     titles.add(title);
     if (scene.type !== 'interactive') continue;
+    if (scene.content.widgetType === 'game') {
+      if (!readKnowledgeGameConfig(scene.content.widgetConfig)) {
+        issues.push(`第 ${index + 1} 页的小游戏须有标题、目标和 2–6 条不同步的知识点`);
+      }
+      if (!scenes.slice(0, index).some((item) => record(item) && item.type === 'slide')) {
+        issues.push(`第 ${index + 1} 页的小游戏必须放在讲解之后`);
+      }
+      games.push(index);
+      continue;
+    }
     if (!parseActivity(scene.content)) {
       issues.push(`第 ${index + 1} 页须有可运行的 ${ACTIVITY_TYPES.join('、')} 数据，请按该控件契约修正`);
       continue;
@@ -155,6 +173,9 @@ export function reviewAdaptiveLesson(scenes: unknown[]): string[] {
       issues.push(`第 ${index + 1} 关须包含有效的 challenge 题目、选项、答案下标、提示和解析`);
     }
     if (index >= 2 && index < scenes.length - 1) activities.push(String(scene.content.widgetType));
+  }
+  if (games.length > MAX_KNOWLEDGE_GAMES) {
+    issues.push(`整节课最多安排 ${MAX_KNOWLEDGE_GAMES} 个小游戏，请删减到 1–2 个或移除`);
   }
   if (!activities.length || activities.length > 2 || new Set(activities).size !== activities.length) {
     issues.push('在讲解和测验之间安排 1–2 个类型各异的动手场景');

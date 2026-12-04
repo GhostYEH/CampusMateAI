@@ -29,7 +29,6 @@ import {
 import { resolveGenerationPhase } from "../features/magicclass/enterClassroomModel.js";
 import { TOPIC_GENERATION_MODE } from "../features/magicclass/homeGenerationModel.js";
 import { getGeneratedStageId } from "../features/magicclass/useTopicClassroomGeneration.js";
-import { ensureAutoClassroomGames } from "../features/magicclass/autoClassroomGames.js";
 
 const MODES = [[TOPIC_GENERATION_MODE, "主题课堂"], ["slide", "幻灯片"], ["quiz", "测验"], ["interactive", "互动课堂"], ["pbl", "项目式学习"], ["simulation", "模拟"]];
 
@@ -333,11 +332,9 @@ export default function MagicClassWorkbenchPage() {
       setStages(nextStages);
       setSelectedStageId((current) => nextStages.find((stage) => stage.id === stageToSelect)?.id
         || nextStages.find((stage) => stage.id === current)?.id || nextStages[0]?.id || "");
-      return nextStages;
     } catch (failure) {
-      if (mine !== epoch.current) return [];
+      if (mine !== epoch.current) return;
       setWorkspace(null); setStages([]); setError(errorText(failure));
-      return [];
     } finally {
       if (mine === epoch.current) setLoading(false);
     }
@@ -387,38 +384,15 @@ export default function MagicClassWorkbenchPage() {
         }, 800);
       } else if (current.status === "completed") {
         const stageId = current.mode === TOPIC_GENERATION_MODE ? await getGeneratedStageId(courseId, current) : "";
-        if (stageId) {
-          try {
-            await ensureAutoClassroomGames(courseId, workspaceId, stageId);
-          } catch (error) {
-            console.warn("[magicclass] 自动小游戏生成失败", error?.message || error);
-          }
-          if (mine !== epoch.current || routeMine !== routeEpoch.current || pollMine !== pollEpoch.current) return;
-          setNotice("学习内容已生成，并已写入当前工作台。");
-          await load(stageId);
-          return;
-        }
-        // 非主题课堂的生成任务由服务端创建新舞台，但 job 本身不带舞台 id。
-        // 重新读取工作台后，列表按 updated_at 倒序，第一个就是刚生成的那一页。
-        const nextStages = await load();
         if (mine !== epoch.current || routeMine !== routeEpoch.current || pollMine !== pollEpoch.current) return;
-        const newest = nextStages?.[0];
-        if (newest?.id) {
-          try {
-            await ensureAutoClassroomGames(courseId, workspaceId, newest.id);
-          } catch (error) {
-            console.warn("[magicclass] 自动小游戏生成失败", error?.message || error);
-          }
-          if (mine !== epoch.current || routeMine !== routeEpoch.current || pollMine !== pollEpoch.current) return;
-          setNotice("学习内容已生成，并已写入当前工作台。");
-          await load(newest.id);
-        }
+        setNotice("学习内容已生成，并已写入当前工作台。");
+        await load(stageId);
       }
     } catch (failure) {
       if (mine !== epoch.current || routeMine !== routeEpoch.current || pollMine !== pollEpoch.current) return;
       setError(errorText(failure, "生成进度读取失败"));
     }
-  }, [courseId, load, workspaceId]);
+  }, [courseId, load]);
 
   const generatePrompt = useCallback(async (value) => {
     const routeMine = routeEpoch.current;

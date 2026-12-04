@@ -5,7 +5,6 @@ import { createPollScope } from "../../data/pollScope.js";
 import { describeEntryFailure, resolveGenerationPhase, stageGenerationIdempotencyKey } from "./enterClassroomModel.js";
 import { TOPIC_GENERATION_MODE } from "./homeGenerationModel.js";
 import { workspaceHref } from "./quickAskModel.js";
-import { ensureAutoClassroomGames } from "./autoClassroomGames.js";
 
 export async function getGeneratedStageId(courseId, job) {
   if (!job?.artifact_id) throw new Error("任务已结束，但课堂产物暂不可读取。");
@@ -34,17 +33,6 @@ export function useTopicClassroomGeneration(courseId) {
 
   async function openCompleted(workspaceId, job, token) {
     const stageId = job.mode === TOPIC_GENERATION_MODE ? await getGeneratedStageId(courseId, job) : "";
-    if (stageId) {
-      if (scope.isCurrent(token)) {
-        setPhase({ title: "正在生成趣味小游戏", description: "把刚才的讲解变成课堂里的一页游戏。", percent: 99 });
-      }
-      try {
-        await ensureAutoClassroomGames(courseId, workspaceId, stageId);
-      } catch (error) {
-        // 小游戏是增强环节：插入失败时仍然让学生进入已生成的课堂。
-        console.warn("[magicclass] 自动小游戏生成失败", error?.message || error);
-      }
-    }
     if (scope.isCurrent(token)) navigate(workspaceHref(courseId, workspaceId, "", { mode: "playback", stageId }));
   }
 

@@ -11,6 +11,7 @@ import {
 } from './parameter-experiment.ts';
 import { composePblProject } from '../dsl/pbl-project.ts';
 import { materializeAdaptiveActivity, reviewAdaptiveLesson } from './adaptive-lesson.ts';
+import { readKnowledgeGameConfig } from './knowledge-game.ts';
 import { isLearningWorldStyle, matchLearningWorld, type LearningWorldStyle } from './learning-world.ts';
 
 export const GENERATION_MODES = [
@@ -68,6 +69,18 @@ export function reviewGeneratedStage(raw: unknown, mode: GenerationMode, prompt:
       issues.push('综合课堂须有不超过 220 字的任务简报，说明学生角色、情境和主任务');
     }
     issues.push(...reviewAdaptiveLesson(scenes));
+  }
+  if (mode !== 'adaptive' && !assignmentReview) {
+    const games = scenes.filter((scene) => isObject(scene) && scene.type === 'interactive'
+      && isObject(scene.content) && scene.content.widgetType === 'game');
+    if (games.length > 2) issues.push('整节课最多安排 2 个小游戏');
+    for (const [index, scene] of scenes.entries()) {
+      if (!isObject(scene) || scene.type !== 'interactive' || !isObject(scene.content)
+        || scene.content.widgetType !== 'game') continue;
+      if (!readKnowledgeGameConfig(scene.content.widgetConfig)) {
+        issues.push(`第 ${index + 1} 页小游戏须有标题、目标和 2–6 条不同步的知识点`);
+      }
+    }
   }
   for (const [index, scene] of scenes.entries()) {
     if (!isObject(scene) || scene.type !== 'interactive' || !isObject(scene.content) || scene.content.widgetType !== 'simulation') continue;
@@ -321,7 +334,7 @@ export function materializeGeneratedStage(raw: unknown, options: { agentIds?: st
   }
   scenes = scenes.map((scene) => {
     if (scene.type !== 'interactive' || scene.content?.type !== 'interactive') return scene;
-    if (options.mode === 'adaptive' || scene.content.widgetType === 'visualization3d') {
+    if (options.mode === 'adaptive' || scene.content.widgetType === 'visualization3d' || scene.content.widgetType === 'game') {
       return { ...scene, content: materializeAdaptiveActivity(scene.content, options.mode === 'adaptive') };
     }
     if (scene.content.widgetType !== 'simulation') return scene;

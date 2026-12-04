@@ -422,6 +422,29 @@ playback.render 为 `{kind,sandbox?,widget_type?,reason?}`；kind= sandbox-html 
 
 受管综合课堂可以在 `type="interactive"`、`widgetType="diagram"` 的场景交付 `widgetConfig`。`description` 是观察任务，最长 300 字符。`nodes` 包含 3–8 个 `{label,detail}` 对象，标签唯一，长度 1–48；解释长度 1–600。服务端生成无需外部资源的 `content.html`，学生通过点击节点查看解释。Web 及能够播放 `sandbox-html` 的客户端可读取，播放器不需要解析 `nodes` 才能显示。
 
+<a id="adaptive-knowledge-game"></a>
+### AI 知识小游戏
+
+自适应和幻灯片生成可以根据教学内容决定是否加入 0–2 个小游戏，不是固定模板，也不是每页必插。适合在讲完一个完整知识点、需要立即巩固时插入，位置在讲解之后、后续动手活动或正式测验之前。模型返回 `type="interactive"`、`widgetType="game"` 的场景，`content.widgetConfig` 为：
+
+```json
+{
+  "type": "game",
+  "gameKind": "knowledge-path",
+  "title": "光程差闯关",
+  "goal": "按讲解顺序点亮「双缝干涉」的 3 个知识点",
+  "steps": [
+    {"label": "相干叠加", "detail": "双缝干涉是两列相干光在屏幕上叠加形成明暗条纹。"},
+    {"label": "亮纹条件", "detail": "光程差等于波长整数倍时出现亮条纹。"},
+    {"label": "暗纹条件", "detail": "光程差等于半波长奇数倍时出现暗条纹。"}
+  ]
+}
+```
+
+`title` 最长 80 字，`goal` 最长 200 字，`steps` 必须有 2–6 条且 `label` 互不相同；`label` 最长 32 字，`detail` 最长 200 字。服务端把同一份结构化数据渲染成自包含的 `content.html`，客户端不需要解析 `steps` 才能播放。游戏仍然是普通 `interactive` 场景，播放计划返回 `sandbox-html`，脚本只在最小沙箱中运行。
+
+Web 播放器额外识别该 `widgetType/widgetConfig`：显示游戏目标、即时反馈、通关、本次得分和「再玩一次」，并在画布上方提供「跳过游戏」。游戏分数只保存在当前 iframe 的本次游玩中，不写入服务端。未适配该识别的客户端仍会把它当作普通互动场景，在沙箱内显示同一份 HTML。
+
 ### 综合课堂动手关
 
 `GET /api/v1/courses/{course_id}/workspaces/{workspace_id}/stages/{stage_id}` 返回的 `document.stage.description` 是 1–220 字的任务简报。新生成的 `adaptive` 课件在各动手场景的 `content.widgetConfig.challenge` 提供可根据实验或图示作答的验证题。历史课件和其他生成模式可以省略该字段。以下是 `widgetConfig.challenge` 的示例。
