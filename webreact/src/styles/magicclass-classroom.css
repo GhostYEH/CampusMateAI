@@ -249,8 +249,18 @@
   background: rgba(21, 59, 52, 0.9);
   color: #f2f1e8;
 }
-.classroom-game-notice p { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 12px; line-height: 1.45; }
-.classroom-game-notice .button { flex: none; }
+.classroom-game-notice p { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 13px; line-height: 1.45; }
+.classroom-game-notice .button {
+  flex: none;
+  background: transparent;
+  color: #f2f1e8;
+  box-shadow: inset 0 0 0 1px rgba(242, 241, 232, 0.42);
+}
+.classroom-game-notice .button:hover {
+  background: rgba(242, 241, 232, 0.1);
+  color: #fff;
+}
+.classroom-game-notice .button:disabled { opacity: 0.45; }
 
 /* 播放/编辑切换在面板里是可见性切换，两个子树都要占满。 */
 .magicclass-stage-editor > .magicclass-player,

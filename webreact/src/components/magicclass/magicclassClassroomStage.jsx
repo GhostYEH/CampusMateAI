@@ -803,7 +803,7 @@ function SceneStage({
   )}>
     {isPresenting ? null : guided3d ? <div className="classroom-reader__section">
       <span>{{ slide: "讲解", interactive: game ? "课堂小游戏" : "互动实验", quiz: "测验", pbl: "项目" }[type] || "课件"}</span>
-      {!readerLesson ? <h2>{title}</h2> : null}
+      {!readerLesson && !game ? <h2>{title}</h2> : null}
       {graphicsUnavailable ? <small role="status">三维演示暂不可用</small> : null}
       {onOpenSpatial ? <Button type="button" variant="secondary" icon="PhCube" onClick={onOpenSpatial}>三维演示</Button> : null}
     </div> : <div className="campus-mission">
