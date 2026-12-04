@@ -64,6 +64,15 @@ test("the classroom reads the server's render decision, not its own guess", () =
   assert.doesNotMatch(stageSource, /render\s*:\s*\{\s*kind\s*:/, "组件不得自己伪造 render.kind");
 });
 
+test("a generated game page stays inside the sandbox and offers an explicit skip", () => {
+  assert.match(stageSource, /isClassroomGameScene\(/, "小游戏页必须由场景模型识别");
+  assert.match(stageSource, /classroomGameGoal\(/, "播放器必须显示游戏目标");
+  assert.match(stageSource, /data-testid="classroom-skip-game"/, "学生必须能跳过游戏继续学习");
+  assert.match(stageSource, /data-testid=\{game \? "classroom-game-frame" : undefined\}/, "游戏必须复用沙箱 iframe");
+  assert.match(stageSource, /sandbox=\{policy\.sandbox\}/, "游戏 iframe 的 sandbox 仍由服务端决定");
+  assert.doesNotMatch(stageSource, /sandbox="[^"]*allow-same-origin/, "不得在播放器里放宽沙箱");
+});
+
 test("the classroom shows real slide thumbnails from the same document", () => {
   // 侧栏只拿到播放计划时 slide 缩略图永远是灰框（播放计划不含正文）。
   assert.match(stageSource, /sidebarScenes/, "侧栏必须收到合并了正文的场景列表");

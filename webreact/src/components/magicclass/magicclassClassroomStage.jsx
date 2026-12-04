@@ -15,6 +15,10 @@ import { experimentChallengeFor, hasParameterExperimentHtml } from "../../featur
 import QuizRuntimePanel from "./QuizRuntimePanel.jsx";
 import ClassroomSlideGame from "./ClassroomSlideGame.jsx";
 import { classroomGameForSlide } from "../../features/magicclass/classroomGame.js";
+import {
+  classroomGameGoal,
+  isClassroomGameScene,
+} from "../../features/magicclass/classroomGameScene.js";
 import { cn } from "../../magicclass/utils/cn.js";
 import {
   degradeNotice,
@@ -726,6 +730,8 @@ function SceneStage({
   const title = outline?.title || "";
   const type = outline?.type || "unknown";
   const policy = sandboxPolicyFor(outline?.render);
+  const game = isClassroomGameScene(scene);
+  const gameGoal = game ? classroomGameGoal(scene, title) : "";
 
   const sandboxHtml = typeof scene?.content?.html === "string" ? scene.content.html : "";
   const sandboxUrl = typeof scene?.content?.url === "string" ? scene.content.url : "";
@@ -765,6 +771,7 @@ function SceneStage({
       title={title}
       sandbox={policy.sandbox}
       referrerPolicy="no-referrer"
+      data-testid={game ? "classroom-game-frame" : undefined}
       {...(outline?.render?.kind === "sandbox-html" ? { srcDoc: sandboxHtml } : { src: sandboxUrl })}
     />;
   } else if (policy.allowIframe) {
@@ -790,7 +797,7 @@ function SceneStage({
     : completed ? "已探索" : "进行中";
   const objective = challenge
     ? "操作工作台，再提交观察结论。"
-    : type === "quiz" ? "提交作答，用所学解决问题。" : "";
+    : game ? gameGoal : type === "quiz" ? "提交作答，用所学解决问题。" : "";
   const showTeacher = guided3d && !loading && scene?.content?.type === "slide";
   return <div className={cn(
     "relative w-full h-full flex flex-col",
@@ -800,7 +807,7 @@ function SceneStage({
     guided3d && "classroom-reader",
   )}>
     {isPresenting ? null : guided3d ? <div className="classroom-reader__section">
-      <span>{{ slide: "讲解", interactive: "互动实验", quiz: "测验", pbl: "项目" }[type] || "课件"}</span>
+      <span>{{ slide: "讲解", interactive: game ? "课堂小游戏" : "互动实验", quiz: "测验", pbl: "项目" }[type] || "课件"}</span>
       {!readerLesson ? <h2>{title}</h2> : null}
       {graphicsUnavailable ? <small role="status">三维演示暂不可用</small> : null}
       {onOpenSpatial ? <Button type="button" variant="secondary" icon="PhCube" onClick={onOpenSpatial}>三维演示</Button> : null}
@@ -817,6 +824,12 @@ function SceneStage({
         {challenge && !completed ? <span className="campus-mission__xp">+{XP_PER_SCENE} XP</span> : null}
       </div>
     </div>}
+    {game && !loading && !isPresenting ? <div className="classroom-game-notice" aria-label="课堂小游戏">
+      <p><strong>课堂小游戏</strong> · {gameGoal}。完成或随时跳过，都不影响继续学习。</p>
+      <Button type="button" variant="secondary" size="sm" onClick={onNext} disabled={!onNext} data-testid="classroom-skip-game">
+        跳过游戏
+      </Button>
+    </div> : null}
     {showTeacher && !isPresenting ? <section className="classroom-world__teacher" aria-label="老师讲课">
       <div className="classroom-world__teacher-title">
         <Icon name="PhSpeakerHigh" size={16} />

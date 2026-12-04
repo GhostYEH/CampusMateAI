@@ -34,15 +34,24 @@ export class EditorCommandError extends Error {
 
 // ===== 命令构造器 =====
 
-export function sceneCreateCommand(sceneType, { title, afterSceneId } = {}) {
+export function sceneCreateCommand(sceneType, { title, afterSceneId, content } = {}) {
   if (!SCENE_TYPES.includes(sceneType)) {
     throw new EditorCommandError("scene_type_invalid", "sceneType", `不支持的场景类型：${sceneType}`);
+  }
+  if (sceneType === "interactive" && content === undefined) {
+    // 与服务端一致：互动场景没有正文就无法打开，本地也不能先画出来。
+    throw new EditorCommandError(
+      "interactive_content_required",
+      "content",
+      "新建互动场景必须提供 html 或 url",
+    );
   }
   return {
     type: "scene.create",
     sceneType,
     ...(title ? { title } : {}),
     ...(afterSceneId ? { afterSceneId } : {}),
+    ...(content === undefined ? {} : { content: structuredClone(content) }),
   };
 }
 
@@ -177,30 +186,50 @@ export function applyCommandLocally(document, command) {
       if (!SCENE_TYPES.includes(command.sceneType)) {
         throw new EditorCommandError("scene_type_invalid", "sceneType", "不支持的场景类型");
       }
-      if (command.sceneType === "interactive") {
+      let content;
+      if (command.content !== undefined) {
+        if (!command.content || typeof command.content !== "object" || Array.isArray(command.content)) {
+          throw new EditorCommandError("command_field_invalid", "content", "content 必须是对象");
+        }
+        if (command.content.type !== command.sceneType) {
+          throw new EditorCommandError("content_type_mismatch", "content.type", "content.type 必须与 sceneType 一致");
+        }
+        content = structuredClone(command.content);
+      } else if (command.sceneType === "interactive") {
         // 与本地不发明内容的原则一致：服务端也会拒，本地就不该先画出来。
         throw new EditorCommandError(
           "interactive_content_required",
           "content",
           "新建互动场景必须提供 html 或 url",
         );
+      } else if (command.sceneType === "slide") {
+        content = { type: "slide", canvas: {} };
+      } else if (command.sceneType === "quiz") {
+        content = { type: "quiz", questions: [] };
+      } else {
+        content = { type: "pbl" };
+      }
+      if (command.sceneType === "interactive") {
+        const hasHtml = typeof content.html === "string" && content.html.trim().length > 0;
+        const hasUrl = typeof content.url === "string" && content.url.trim().length > 0;
+        if (!hasHtml && !hasUrl) {
+          throw new EditorCommandError(
+            "interactive_content_required",
+            "content",
+            "新建互动场景必须提供 html 或 url",
+          );
+        }
       }
       const at = command.afterSceneId
         ? indexOf(command.afterSceneId) + 1
         : scenes.length;
-      const minimal =
-        command.sceneType === "slide"
-          ? { type: "slide", canvas: {} }
-          : command.sceneType === "quiz"
-            ? { type: "quiz", questions: [] }
-            : { type: "pbl" };
       const scene = {
         id: command.localId || `local_${Date.now()}_${at}`,
         stageId: document.stage?.id || "",
         title: command.title || "新场景",
         order: at,
         type: command.sceneType,
-        content: minimal,
+        content,
       };
       scenes.splice(at, 0, scene);
       return { ...document, scenes: reindex(scenes) };

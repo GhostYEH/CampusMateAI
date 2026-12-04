@@ -152,7 +152,7 @@
 
 /* ══ 场景编辑器（此前完全没有样式） ════════════════════════════════════ */
 
-.magicclass-stage-editor { display: flex; flex-direction: column; gap: 10px; height: 100%; min-height: 0; padding: 12px; }
+.magicclass-stage-editor { display: flex; flex-direction: column; gap: 10px; height: 100%; min-height: 0; padding: 12px; overflow-y: auto; overflow-x: hidden; }
 .magicclass-stage-editor__toolbar { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; flex-wrap: wrap; }
 .magicclass-stage-editor__type { height: 32px; padding: 0 9px; border: 1px solid var(--line); border-radius: 8px; font-size: 12.5px; background: #fff; }
 
@@ -232,6 +232,62 @@
   background: #fbfcfe;
 }
 .magicclass-scene-content-editor textarea:focus-visible { outline: none; border-color: #b9c7f0; box-shadow: 0 0 0 3px var(--blue-soft); }
+
+/* ══ 备课工作台：课堂小游戏 ══════════════════════════════════════════════ */
+.magicclass-game-studio {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 0 0 auto;
+  padding: 10px 12px;
+  border: 1px solid #d8e6de;
+  border-radius: 12px;
+  background: #f5faf7;
+}
+.magicclass-game-studio .magicclass-hint { margin: 0; }
+.magicclass-game-studio__row { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.magicclass-game-studio__position { display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; color: var(--muted); }
+.magicclass-game-studio__position select {
+  min-width: 240px;
+  max-width: 100%;
+  height: 32px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 12.5px;
+}
+.magicclass-game-studio__preview {
+  height: clamp(180px, 24vh, 300px);
+  overflow: hidden;
+  border-radius: 10px;
+  background: #153b34;
+  box-shadow: inset 0 0 0 1px rgba(21, 59, 52, 0.18);
+}
+.magicclass-game-studio__preview iframe { display: block; width: 100%; height: 100%; border: 0; }
+.magicclass-game-studio__existing { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.magicclass-game-studio__generate { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+/* 学生端：小游戏页顶部的目标与「跳过游戏」。翻页按钮仍在底栏，
+   这里只是在画布内再给一个明确出口，学生不必先找到工具栏。 */
+.classroom-game-notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  width: calc(100% - 24px);
+  max-width: 960px;
+  margin: 8px auto 0;
+  padding: 8px 12px;
+  border: 1px solid rgba(218, 178, 122, 0.45);
+  border-radius: 10px;
+  background: rgba(21, 59, 52, 0.9);
+  color: #f2f1e8;
+}
+.classroom-game-notice p { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 12px; line-height: 1.45; }
+.classroom-game-notice strong { color: #e8c897; }
+.classroom-game-notice .button { flex: none; }
 
 /* 播放/编辑切换在面板里是可见性切换，两个子树都要占满。 */
 .magicclass-stage-editor > .magicclass-player,

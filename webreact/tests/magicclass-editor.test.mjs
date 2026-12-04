@@ -57,11 +57,27 @@ test("a scene.create mirrors the server's minimal content and keeps orders dense
   assert.equal(document.scenes[1].content.type, "quiz");
 });
 
-test("an interactive scene is refused locally instead of being drawn and rejected later", () => {
+test("an interactive scene needs real content, while a provided sandbox payload is mirrored", () => {
   assert.throws(
-    () => applyCommandLocally(documentWith(), sceneCreateCommand("interactive")),
+    () => sceneCreateCommand("interactive"),
     (error) => error.code === "interactive_content_required",
   );
+  const content = {
+    type: "interactive",
+    widgetType: "game",
+    widgetConfig: { type: "game", gameKind: "knowledge-path" },
+    html: "<!doctype html><html><body><button>开始</button></body></html>",
+  };
+  const command = sceneCreateCommand("interactive", { title: "小游戏", afterSceneId: "s1", content });
+  assert.equal(command.content.type, "interactive");
+  const document = documentWith([
+    { id: "s1", type: "slide", title: "讲解", order: 0, content: { type: "slide", canvas: {} } },
+  ]);
+  const inserted = applyCommandLocally(document, { ...command, localId: "game" });
+  assert.deepEqual(inserted.scenes.map((scene) => scene.id), ["s1", "game"]);
+  assert.equal(inserted.scenes[1].content.widgetType, "game");
+  assert.equal(inserted.scenes[1].content.html, content.html);
+  assert.notEqual(inserted.scenes[1].content, content);
 });
 
 test("a local update cannot change a scene's type", () => {
@@ -204,7 +220,8 @@ test("duplicating locally deep-copies the payload", () => {
 
 test("every declared scene type is accepted by the command builder", () => {
   for (const type of SCENE_TYPES) {
-    assert.equal(sceneCreateCommand(type).sceneType, type);
+    const content = type === "interactive" ? { type: "interactive", html: "<main>互动</main>" } : undefined;
+    assert.equal(sceneCreateCommand(type, { content }).sceneType, type);
   }
   assert.throws(() => sceneCreateCommand("video"), (error) => error.code === "scene_type_invalid");
 });
@@ -395,6 +412,16 @@ test("editor exposes a bounded scene document editor backed by scene.update", ()
   assert.match(editorSource, /api\.getMagicClassStageScene\(/);
   assert.match(editorSource, /aria-label="场景 DSL 内容"/);
   assert.match(editorSource, /sceneUpdateCommand\(.*content/s);
+});
+
+test("the prep workbench can generate a game for the selected slide and choose its insertion point", () => {
+  assert.match(editorSource, /buildClassroomGameScene\(/);
+  assert.match(editorSource, /gameInsertionOptions\(/);
+  assert.match(editorSource, /existingGameForSlide\(/);
+  assert.match(editorSource, /aria-label="小游戏插入位置"/);
+  assert.match(editorSource, /sandbox="allow-scripts"/);
+  assert.match(editorSource, /插入到课件/);
+  assert.match(editorSource, /sceneCreateCommand\("interactive"/);
 });
 
 test("editor canvas exposes single selection, blank cancellation, and pointerup-only move wiring", () => {
