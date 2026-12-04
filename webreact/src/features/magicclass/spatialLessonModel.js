@@ -30,7 +30,7 @@ export function spatialLessonFor(scene, challenge, readText, readMarkdown = read
     if (!Array.isArray(controls) || !controls.length || controls.length > 6 || !controls.every((control) =>
       control?.id && [control.min, control.max, control.value, control.step].every(Number.isFinite) && control.min < control.max && control.step > 0)) return null;
     if (!Array.isArray(config.expression) || !config.expression.length || config.expression.length > 32) return null;
-    return { kind: "simulation", title: scene.title, config, challenge };
+    return { kind: "simulation", title: scene.title, config, challenge, comparison: spatialExperimentComparison(config) };
   }
   if (content.type === "quiz" && content.learningProfile !== "assignment_review") {
     const questions = normalizeQuizQuestions(content);
@@ -58,4 +58,30 @@ export function spatialExperimentResult(expression, values) {
     if (!Number.isFinite(stack.at(-1))) return null;
   }
   return stack.length === 1 ? stack[0] : null;
+}
+
+const experimentNumber = new Intl.NumberFormat("zh-CN", { maximumSignificantDigits: 7, useGrouping: false });
+
+export function spatialExperimentValue(value, unit) {
+  const number = value === 0 ? "0" : Math.abs(value) < 0.00001 || Math.abs(value) >= 1e8
+    ? value.toExponential(4) : experimentNumber.format(value);
+  return unit ? `${number} ${unit}` : number;
+}
+
+function spatialExperimentComparison(config) {
+  const { parameter, value, explanation } = config.comparison || {};
+  const control = config.controls.find((item) => item.id === parameter);
+  if (!control || !config.expression.includes(parameter) || !text(explanation) || !Number.isFinite(value)
+    || value === control.value || value < control.min || value > control.max) return null;
+
+  const initial = Object.fromEntries(config.controls.map((item) => [item.id, item.value]));
+  const target = { ...initial, [parameter]: value };
+  const before = spatialExperimentResult(config.expression, initial);
+  const after = spatialExperimentResult(config.expression, target);
+  if (before === null || after === null) return null;
+
+  const start = spatialExperimentValue(before, config.resultUnit);
+  const end = spatialExperimentValue(after, config.resultUnit);
+  const outcome = start === end ? "不变" : after > before ? "升高" : "降低";
+  return { control, initial, target, start, end, outcome, explanation };
 }

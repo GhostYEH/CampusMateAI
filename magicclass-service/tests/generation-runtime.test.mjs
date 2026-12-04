@@ -46,6 +46,28 @@ test("adopts generated arithmetic data and supplies sandbox controls in the mana
   const script = content.html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
   assert.ok(script);
   assert.doesNotThrow(() => new Script(script));
+
+  const comparison = { parameter: "voltage", value: 9, explanation: "电阻固定，电压升高时电流升高。" };
+  const compared = materializeGeneratedStage(make({ ...lab, comparison }), { mode: "simulation" }).scenes[0].content;
+  assert.deepEqual(compared.widgetConfig.comparison, comparison);
+  const embedded = /id="widget-config">([\s\S]*?)<\/script>/.exec(compared.html)?.[1];
+  assert.deepEqual(JSON.parse(embedded).comparison, comparison);
+
+  for (const invalid of [
+    { ...comparison, parameter: "missing" },
+    { ...comparison, value: 6 },
+    { ...comparison, value: 9.2 },
+    { ...comparison, value: 13 },
+    { ...comparison, explanation: " " },
+  ]) {
+    const fallback = materializeGeneratedStage(make({ ...lab, comparison: invalid }), { mode: "simulation" }).scenes[0].content;
+    assert.equal(fallback.widgetConfig.comparison, undefined);
+    assert.equal(fallback.widgetConfig.nativeRenderer, PARAMETER_EXPERIMENT_PROFILE);
+  }
+  const undefinedResult = materializeGeneratedStage(make({
+    ...lab, expression: [12, "voltage", "/"], comparison: { ...comparison, value: 0 },
+  }), { mode: "simulation" }).scenes[0].content;
+  assert.equal(undefinedResult.widgetConfig.comparison, undefined);
 });
 
 test("a spatial experiment satisfies a simulation request without adding an unrelated force template", () => {

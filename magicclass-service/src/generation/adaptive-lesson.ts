@@ -1,5 +1,5 @@
 import type { Scene } from '../dsl/contract.ts';
-import { materializeParameterExperiment, parameterExperimentHtml } from './parameter-experiment.ts';
+import { materializeParameterExperiment, PARAMETER_COMPARISON_GUIDE, parameterExperimentHtml } from './parameter-experiment.ts';
 import { materializeSpatialExperiment, renderSpatialExperiment } from './spatial-experiment.ts';
 import { materializeKnowledgeGame, readKnowledgeGameConfig } from './knowledge-game.ts';
 import { LEARNING_WORLD_GUIDE } from './learning-world.ts';
@@ -20,6 +20,7 @@ export const ADAPTIVE_LESSON_GUIDE = [
   'interactive 内容：{"type":"interactive","widgetType":"simulation"|"visualization3d"|"diagram","widgetConfig":{"type":与 widgetType 相同,"description":string,"challenge":{...},其他控件字段}}。',
   '空间构造、方向或相对运动选择 visualization3d；可计算的参数关系选择 simulation；因果、比较、流程或概念关系选择 diagram，让学生点击节点展开证据或解释。只选能帮助理解当前主题的形式，有实质区别时可组合两种。',
   'simulation 的 widgetConfig 增加 controls（1–6 个 {id,label,unit,min,max,step,value}）、resultLabel、resultUnit、expression、可选 chartParameter。范围可被 step 整除且最多 2000 步。expression 是最多 32 项的逆波兰数组，只允许参数 id、数值、+ - * / ^ sqrt abs sin cos，例如 ["voltage","resistance","/"]。所有输入都须得到有限结果，单位换算写进计算式。',
+  PARAMETER_COMPARISON_GUIDE,
   'visualization3d 的 widgetConfig 增加 objects（1–16 个 {id,name,type,material:{color:"#RRGGBB"},position:{x,y,z},scale}）。type 可用 box、sphere、cylinder、cone、torus、plane。坐标范围 -40 到 40，scale 范围 0.03 到 12。可加 animation:{type:"rotate"|"orbit"|"bounce"|"pulse",axis:"x"|"y"|"z",speed:0.05..6}。若简单物体不能准确表示现象，使用带定量证据的图示。',
   'diagram 的 widgetConfig：{"type":"diagram","description":string,"nodes":[{"label":string,"detail":string},...]}。给出 3–8 个互不相同的节点，detail 具体说明例子、条件或与相邻节点的关系。',
   '每个动手关的 widgetConfig.description 说明具体操作和需要观察的现象；再提供 challenge：{"question":string,"options":[string,string,string],"correctIndex":0,"hint":string,"explanation":string}。题目必须能根据该控件的实际参数、三维模型或图示证据回答。给出 3–4 个不同选项，correctIndex 是正确选项的零基下标，可在各题变化。提示指出该调整哪里、观察什么，不泄露答案。解析结合实验数据或观察结果解释原因。question、hint、explanation 各不超过 200 字，选项各不超过 100 字。',

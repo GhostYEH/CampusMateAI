@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
 import { evaluateQuiz } from "../../features/magicclass/sceneRuntimeModel.js";
-import { spatialExperimentResult } from "../../features/magicclass/spatialLessonModel.js";
+import { spatialExperimentResult, spatialExperimentValue } from "../../features/magicclass/spatialLessonModel.js";
 
-const INITIAL = { tab: 0, node: 0, problem: 0, quiz: {}, review: null, verification: "", values: {} };
+const INITIAL = { tab: 0, node: 0, problem: 0, quiz: {}, review: null, verification: "", values: {},
+  compareOpen: false, prediction: "", compared: false };
 
 export function useSpatialLesson(sceneId, lesson, { challengePassed, onChallengePassed, onQuizGraded }) {
   const [stored, setStored] = useState(INITIAL);
@@ -45,6 +46,11 @@ function lessonBoard(lesson, state, update, { challengePassed, onChallengePassed
 
   if (lesson.kind === "simulation") {
     const { config } = lesson;
+    if (lesson.comparison) {
+      board.actions.push({ label: state.compareOpen ? "自由调节" : "先预测，再验证",
+        run: () => update({ compareOpen: !state.compareOpen }) });
+      if (state.compareOpen) return comparisonBoard(board, lesson, state, update);
+    }
     const initial = Object.fromEntries(config.controls.map((item) => [item.id, item.value]));
     const values = { ...initial, ...state.values };
     const result = spatialExperimentResult(config.expression, values);
@@ -93,5 +99,26 @@ function lessonBoard(lesson, state, update, { challengePassed, onChallengePassed
         [question.id]: question.type === "multiple" ? (selected ? (selection || []).filter((item) => item !== value) : [...(selection || []), value]) : value,
       } }) };
     }),
+  };
+}
+
+function comparisonBoard(board, { config, comparison }, state, update) {
+  const { control, initial, target, start, end, outcome, explanation } = comparison;
+  const from = spatialExperimentValue(control.value, control.unit);
+  const to = spatialExperimentValue(target[control.id], control.unit);
+  board.actions.push({ label: `调到 ${to} 并比较`, disabled: !state.prediction,
+    run: () => update({ values: target, compared: true }) });
+  return {
+    ...board,
+    label: "先预测，再验证",
+    title: `${control.label}从 ${from} 调到 ${to}，${config.resultLabel}会怎样变化？`,
+    blocks: state.compared
+      ? [{ text: `${config.resultLabel}  ${start} → ${end}`, heading: true },
+        { text: `${state.prediction === outcome ? "预测正确。" : `实测：${config.resultLabel}${outcome}。`}${explanation}` }]
+      : [{ text: "其他参数保持默认值。" }],
+    choices: ["降低", "不变", "升高"].map((choice) => ({
+      label: choice, selected: state.prediction === choice,
+      run: () => update({ prediction: choice, compared: false, values: initial }),
+    })),
   };
 }

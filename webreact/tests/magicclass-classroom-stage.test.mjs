@@ -428,6 +428,28 @@ test("三维教学板使用结构化课程数据，无法转换的课件仍走�
   assert.equal(spatialExperimentResult(["toString"], {}), null);
 });
 
+test("三维教学板从实验公式计算预测反馈，并固定其他参数", () => {
+  const widgetConfig = {
+    nativeRenderer: "classroom-parameter-experiment/1",
+    controls: [
+      { id: "v", label: "电压", unit: "V", min: 0, max: 12, value: 6, step: 1 },
+      { id: "r", label: "电阻", unit: "Ω", min: 0, max: 10, value: 3, step: 1 },
+    ],
+    expression: ["v", "r", "/"],
+    resultUnit: "A",
+    comparison: { parameter: "v", value: 9, explanation: "电阻固定，电压增大时电流增大。" },
+  };
+  const scene = { title: "欧姆定律", content: { type: "interactive", widgetType: "simulation", widgetConfig } };
+  const { comparison } = spatialLessonFor(scene, null, String);
+  assert.deepEqual(comparison.initial, { v: 6, r: 3 });
+  assert.deepEqual(comparison.target, { v: 9, r: 3 });
+  assert.deepEqual([comparison.start, comparison.end, comparison.outcome], ["2 A", "3 A", "升高"]);
+  widgetConfig.comparison = { ...widgetConfig.comparison, parameter: "r", value: 0 };
+  assert.equal(spatialLessonFor(scene, null, String).comparison, null);
+  delete widgetConfig.comparison;
+  assert.equal(spatialLessonFor(scene, null, String).kind, "simulation");
+});
+
 test("3D 课堂识别主题并兼容旧实验课堂", () => {
   for (const theme of ["observatory", "forest", "archive", "workshop"]) {
     assert.equal(classroomWorldTheme(`learning-world:${theme}`, false), theme);

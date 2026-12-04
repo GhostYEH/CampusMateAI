@@ -408,7 +408,8 @@ playback.render 为 `{kind,sandbox?,widget_type?,reason?}`；kind= sandbox-html 
   "resultUnit": "A",
   "expression": ["voltage", "resistance", "/"],
   "chartParameter": "voltage",
-  "presets": [{"label": "升高电压", "values": {"voltage": 9}}]
+  "presets": [{"label": "升高电压", "values": {"voltage": 9}}],
+  "comparison": {"parameter": "voltage", "value": 9, "explanation": "电阻固定为 3 Ω，电压从 6 V 升到 9 V，电流随之升高。"}
 }
 ```
 
@@ -417,6 +418,15 @@ playback.render 为 `{kind,sandbox?,widget_type?,reason?}`；kind= sandbox-html 
 - `chartParameter` 可选，值为已声明参数的 `id`。曲线固定其他滑块的值，沿该参数范围采样。`presets` 可选，默认空数组，最多 6 组，每组的 `label` 为 1–38 字符，`values` 为非空的参数 ID 到范围内数值的映射。预设在默认值基础上覆盖指定参数。
 - `widget_highlight.payload.target` 支持 `#parameter-<id>`、`#experiment-result`，声明曲线时还支持 `#experiment-curve`。`widget_setState.payload.state` 用参数 ID 到范围内数值的平面映射覆盖当前值。常规讲解、白板和翻页沿用播放计划。Android 对已验证的参数与动作使用原生交互。需要专用控件的场景走播放计划中的兼容运行时。
 - 经典课堂通过原有播放接口的场景正文读取。受管课从 stage document 读取。Web 在同一沙箱中播放兼容页面，iOS 可以继续消费下发的 HTML，iOS、HarmonyOS 与微信小程序原生参数实验在本轮未验证。
+
+<a id="parameter-experiment-comparison"></a>
+#### 预测与对照配置
+
+`widgetConfig.comparison` 是可省略的对象。若存在，`parameter` 是 `expression` 使用的一个滑块 ID，`value` 是范围内、落在滑块步长上且不同于初值的有限数值，`explanation` 是 1–200 字符的课程语言解释。以所有滑块的默认值计算对照组，只覆盖指定参数计算实验组。两组都须得到有限结果。生成器省略无效的对照配置，保留实验。历史场景无需迁移。
+
+受管 Web 在沙箱页面及三维教学板呈现该环节。以上例为例，学生先选择电流升高、降低或不变，再操作电压从 6 V 调到 9 V，界面依据实验公式显示 2 A → 3 A 并展开解释。该环节无需提交 API，重复操作不会影响进度和 XP。
+
+受管场景继续通过 `GET /api/v1/courses/{course_id}/workspaces/{workspace_id}/stages/{stage_id}` 的 `document.scenes[].content` 或同一路径追加 `/scenes/{scene_id}` 的单个场景读取。经典课堂通过原有 `GET /api/v1/courses/{course_id}/interactive-classroom/{session_id}/playback` 的 `scenes[].content` 读取。原鉴权、归属检查和错误处理沿用接口约定。Android 与 iOS 的原生参数控件可继续读取原字段，新增环节尚未适配原生控件，具备沙箱播放能力的客户端可使用随课件下发的 HTML。HarmonyOS 与微信小程序未接入此生成流程。
 
 ### 可点击图示
 
