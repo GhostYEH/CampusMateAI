@@ -22,14 +22,7 @@ import {
   slideElementTransformCommand,
   slideElementUpdateCommand,
 } from "../../features/magicclass/editorModel.js";
-import {
-  ClassroomGameError,
-  buildClassroomGameScene,
-  existingGameForSlide,
-  gameInsertionOptions,
-  isClassroomGameScene,
-  slideKnowledgePoints,
-} from "../../features/magicclass/classroomGameScene.js";
+import { isClassroomGameScene } from "../../features/magicclass/classroomGameScene.js";
 
 /**
  * Stage 编辑器：场景目录的增删改排序。
@@ -60,12 +53,6 @@ export default function StageEditorPanel({ courseId, workspaceId, stageId, onSav
   // 正在播放的场景：播放器自己按 scene_id 恢复位置，编辑器只负责记下这一个 id。
   const [playingSceneId, setPlayingSceneId] = React.useState("");
   const [selectedElementId, setSelectedElementId] = React.useState("");
-  // 小游戏草稿只在本页内存里：生成/重试不会先写服务端，也就不会重复插页；
-  // 真正写入课件仍然走既有的命令缓冲与「保存」。
-  const [gameDraft, setGameDraft] = React.useState(null);
-  const [gameAfterSceneId, setGameAfterSceneId] = React.useState("");
-  const [gameError, setGameError] = React.useState("");
-  const [gameNotice, setGameNotice] = React.useState("");
 
   const scopeKey = `${courseId}:${workspaceId}:${stageId}`;
 
@@ -123,10 +110,6 @@ export default function StageEditorPanel({ courseId, workspaceId, stageId, onSav
     setEditingScene(null);
     setSceneDraft("");
     setNotice("");
-    setGameDraft(null);
-    setGameAfterSceneId("");
-    setGameError("");
-    setGameNotice("");
     void load();
     // scopeKey 变化即"换了一份被编辑的内容"：必须重建缓冲，否则会把上一个
     // workspace 的命令提交到这里。
@@ -143,13 +126,6 @@ export default function StageEditorPanel({ courseId, workspaceId, stageId, onSav
       ? current
       : (scenes[0]?.id || ""));
   }, [scenes]);
-
-  React.useEffect(() => {
-    // 切到另一页时，上一页的游戏草稿不能跟过来：它属于上一张讲解页。
-    setGameDraft(null);
-    setGameError("");
-    setGameNotice("");
-  }, [selectedSceneId]);
 
   function run(command) {
     setError("");
@@ -244,34 +220,6 @@ export default function StageEditorPanel({ courseId, workspaceId, stageId, onSav
     }
   }
 
-  function generateGame() {
-    if (!selectedScene) return;
-    setGameError("");
-    setGameNotice("");
-    try {
-      const draft = buildClassroomGameScene(selectedScene);
-      const positions = gameInsertionOptions(scenes, selectedScene.id);
-      setGameDraft(draft);
-      setGameAfterSceneId(positions.suggestedValue);
-    } catch (failure) {
-      setGameDraft(null);
-      setGameError(failure instanceof ClassroomGameError ? failure.message : "小游戏生成失败，请重试。");
-    }
-  }
-
-  function insertGame() {
-    if (!gameDraft) return;
-    const inserted = run(sceneCreateCommand("interactive", {
-      title: gameDraft.title,
-      afterSceneId: gameAfterSceneId || undefined,
-      content: gameDraft.content,
-    }));
-    if (!inserted) return;
-    setGameDraft(null);
-    setGameError("");
-    setGameNotice("小游戏已加入待保存编辑，点击「保存」后写入课件。");
-  }
-
   function undo() {
     buffer.current.undo();
     setView((current) => (current ? { ...current, document: buffer.current.preview() } : current));
@@ -328,23 +276,6 @@ export default function StageEditorPanel({ courseId, workspaceId, stageId, onSav
   const outline = view?.outline;
   const selectedScene = scenes.find((scene) => scene.id === selectedSceneId) || scenes[0] || null;
   const dirty = Boolean(view) && buffer.current.isDirty();
-  const gamePlan = React.useMemo(() => {
-    if (!selectedScene || selectedScene.type !== "slide") return null;
-    return {
-      points: slideKnowledgePoints(selectedScene),
-      existing: existingGameForSlide(scenes, selectedScene.id),
-      positions: gameInsertionOptions(scenes, selectedScene.id),
-    };
-  }, [scenes, selectedScene]);
-  const suggestedGameLabel = gamePlan
-    ? gamePlan.positions.options.find((option) => option.value === gamePlan.positions.suggestedValue)?.label || ""
-    : "";
-  const selectedGamePositionLabel = gamePlan
-    ? gamePlan.positions.options.find((option) => option.value === gameAfterSceneId)?.label || ""
-    : "";
-  const existingGameIndex = gamePlan?.existing
-    ? scenes.findIndex((scene) => scene.id === gamePlan.existing.id)
-    : -1;
 
   return <Panel className="magicclass-stage-editor">
     <SectionHeading
@@ -408,54 +339,6 @@ export default function StageEditorPanel({ courseId, workspaceId, stageId, onSav
         <Icon name="PhLayout" size={26} />
         <div><strong>这份内容还没有场景</strong><p>添加一个场景后即可继续编辑。</p></div>
       </div>}
-
-    {selectedScene ? <section className="magicclass-game-studio" aria-label="课堂小游戏">
-      <SectionHeading title="课堂小游戏" detail="把这一页的知识点做成课件顺序里的一页，学生翻到即可游玩。" />
-      {gameNotice ? <p className="magicclass-hint" role="status">{gameNotice}</p> : null}
-      {gameError ? <p className="magicclass-hint magicclass-hint--error" role="alert">{gameError}</p> : null}
-      {selectedScene.type !== "slide"
-        ? isClassroomGameScene(selectedScene)
-          ? <p className="magicclass-hint">
-            这是一页课堂小游戏，来源讲解页：{selectedScene.content.widgetConfig?.sourceSlideTitle || "未记录"}。
-          </p>
-          : <p className="magicclass-hint">先在左侧选中一张讲解页，再生成与之匹配的小游戏。</p>
-        : gamePlan?.existing
-          ? <div className="magicclass-game-studio__existing">
-            <p className="magicclass-hint">
-              这一页已有小游戏：第 {existingGameIndex + 1} 页《{gamePlan.existing.title}》。同一张讲解页不会重复插页。
-            </p>
-            <Button type="button" variant="secondary" onClick={() => setSelectedSceneId(gamePlan.existing.id)}>定位游戏页</Button>
-          </div>
-          : gameDraft
-            ? <div className="magicclass-game-studio__draft">
-              <div className="magicclass-game-studio__row">
-                <label className="magicclass-game-studio__position">
-                  <span>插入位置</span>
-                  <select value={gameAfterSceneId} onChange={(event) => setGameAfterSceneId(event.target.value)} aria-label="小游戏插入位置">
-                    {gamePlan.positions.options.map((option) => <option key={option.value || "start"} value={option.value}>{option.label}</option>)}
-                  </select>
-                </label>
-                <span className="magicclass-hint">建议：{suggestedGameLabel}</span>
-              </div>
-              <p className="magicclass-hint">当前选择：{selectedGamePositionLabel}。预览只用于确认内容，学生看到的是沙箱里的同一份游戏。</p>
-              <div className="magicclass-game-studio__preview">
-                <iframe title="小游戏预览" sandbox="allow-scripts" srcDoc={gameDraft.content.html} />
-              </div>
-              <div className="magicclass-stage-editor__toolbar">
-                <Button type="button" onClick={insertGame}>插入到课件</Button>
-                <Button type="button" variant="secondary" onClick={generateGame}>重新生成</Button>
-                <Button type="button" variant="quiet" onClick={() => { setGameDraft(null); setGameError(""); }}>取消</Button>
-              </div>
-            </div>
-            : <div className="magicclass-game-studio__generate">
-              <p className="magicclass-hint">
-                {gamePlan.points.length >= 2
-                  ? `已从这一页识别出 ${gamePlan.points.length} 个知识点。建议插入位置：${suggestedGameLabel}。`
-                  : "这一页还没有足够的连续知识点，先补充讲解内容再生成小游戏。"}
-              </p>
-              <Button type="button" icon="PhGameController" disabled={gamePlan.points.length < 2} onClick={generateGame}>生成小游戏</Button>
-            </div>}
-    </section> : null}
 
     {editingScene ? <section className="magicclass-scene-content-editor" aria-label="场景内容编辑器">
       <SectionHeading title={`编辑：${editingScene.title}`} detail="服务端会再次执行 DSL 校验；保存前可继续撤销。" />

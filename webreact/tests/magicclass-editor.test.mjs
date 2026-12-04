@@ -414,15 +414,9 @@ test("editor exposes a bounded scene document editor backed by scene.update", ()
   assert.match(editorSource, /sceneUpdateCommand\(.*content/s);
 });
 
-test("the prep workbench can generate a game for the selected slide and choose its insertion point", () => {
-  assert.match(editorSource, /buildClassroomGameScene\(/);
-  assert.match(editorSource, /gameInsertionOptions\(/);
-  assert.match(editorSource, /existingGameForSlide\(/);
-  assert.match(editorSource, /aria-label="小游戏插入位置"/);
-  assert.match(editorSource, /sandbox="allow-scripts"/);
-  assert.match(editorSource, /插入到课件/);
-  assert.match(editorSource, /sceneCreateCommand\("interactive"/);
+test("the prep directory labels an automatically inserted game page", () => {
   assert.match(editorSource, /isClassroomGameScene\(scene\) \? "小游戏"/);
+  assert.doesNotMatch(editorSource, /生成小游戏/, "小游戏不能依赖教师手动生成");
 });
 
 test("editor canvas exposes single selection, blank cancellation, and pointerup-only move wiring", () => {
