@@ -422,6 +422,7 @@ test("the prep workbench can generate a game for the selected slide and choose i
   assert.match(editorSource, /sandbox="allow-scripts"/);
   assert.match(editorSource, /插入到课件/);
   assert.match(editorSource, /sceneCreateCommand\("interactive"/);
+  assert.match(editorSource, /isClassroomGameScene\(scene\) \? "小游戏"/);
 });
 
 test("editor canvas exposes single selection, blank cancellation, and pointerup-only move wiring", () => {

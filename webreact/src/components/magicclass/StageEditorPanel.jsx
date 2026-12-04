@@ -382,7 +382,9 @@ export default function StageEditorPanel({ courseId, workspaceId, stageId, onSav
           key={scene.id}
         >
           <span className="magicclass-scene-item__order">{index + 1}</span>
-          <span className="magicclass-scene-item__type">{SCENE_TYPE_LABELS[scene.type] || scene.type}</span>
+          <span className="magicclass-scene-item__type">
+            {isClassroomGameScene(scene) ? "小游戏" : SCENE_TYPE_LABELS[scene.type] || scene.type}
+          </span>
           <button type="button" className="magicclass-scene-item__select" aria-label={`预览场景：${scene.title}`} aria-pressed={selectedScene?.id === scene.id} onClick={() => setSelectedSceneId(scene.id)}><span className="row-copy"><strong>{scene.title}</strong>
             <small>{Array.isArray(scene.actions) && scene.actions.length ? `${scene.actions.length} 个动作` : "暂无动作"}</small>
           </span></button>
