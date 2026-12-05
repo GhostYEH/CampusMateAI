@@ -3,7 +3,7 @@ import test from 'node:test';
 
 import { ADAPTIVE_LESSON_GUIDE, reviewAdaptiveLesson } from '../src/generation/adaptive-lesson.ts';
 import { materializeGeneratedStage, reviewGeneratedStage } from '../src/generation/generator.ts';
-import { knowledgeGameHtml, readKnowledgeGameConfig } from '../src/generation/knowledge-game.ts';
+import { knowledgeGameHtml, materializeAuthoredGame, readAuthoredGameConfig, readKnowledgeGameConfig } from '../src/generation/knowledge-game.ts';
 import { prepareStage } from '../src/dsl/validate.ts';
 
 const concept = { type: 'slide', slide: { title: '极限的概念', sections: [{ heading: '概念解释', bullets: ['极限描述自变量接近某点时函数值趋向的数值。'] }] } };
@@ -102,4 +102,43 @@ test('adaptive review rejects more than two games and a game before any lecture'
   assert.ok(reviewAdaptiveLesson(many).some((issue) => issue.includes('最多安排 2 个小游戏')));
   const early = [scene(game, 0), scene(concept, 1), scene(example, 2), scene(diagram, 3), scene(quiz, 4)];
   assert.ok(reviewAdaptiveLesson(early).some((issue) => issue.includes('必须放在讲解之后')));
+});
+
+const authoredHtml = '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
+  + '<style>body{background:#153b34;color:#f2f1e8}</style></head><body>'
+  + '<button id="go">开始挑战</button>'
+  + '<script>document.getElementById("go").onclick=function(){document.body.textContent="通关";};</script>'
+  + '</body></html>';
+const authoredConfig = { type: 'game', gameKind: 'authored-html', title: '极限挑战', goal: '调整参数逼近目标读数', html: authoredHtml };
+
+test('an authored game page is accepted when it stays inside the sandbox', () => {
+  const config = readAuthoredGameConfig(authoredConfig);
+  assert.ok(config);
+  assert.equal(config.html, authoredHtml);
+  const content = materializeAuthoredGame({
+    type: 'interactive',
+    widgetType: 'game',
+    widgetConfig: authoredConfig,
+  });
+  assert.ok(content);
+  assert.equal(content.html, authoredHtml);
+  assert.equal(content.widgetConfig.gameKind, 'authored-html');
+});
+
+test('authored games reaching outside the sandbox are rejected instead of repaired', () => {
+  const base = { type: 'game', gameKind: 'authored-html', title: '标题', goal: '目标' };
+  assert.equal(readAuthoredGameConfig({ ...base, html: '<html><script src="https://cdn.example.com/a.js"></script></html>' }), null);
+  assert.equal(readAuthoredGameConfig({ ...base, html: '<html><link rel="stylesheet" href="https://cdn.example.com/a.css"></html>' }), null);
+  assert.equal(readAuthoredGameConfig({ ...base, html: '<html><iframe src="about:blank"></iframe></html>' }), null);
+  assert.equal(readAuthoredGameConfig({ ...base, html: '<html><script>window.parent.document.title="x"</script></html>' }), null);
+  assert.equal(readAuthoredGameConfig({ ...base, html: '<div>只有片段</div>' }), null);
+  assert.equal(readAuthoredGameConfig({ ...base, html: `<html>${'x'.repeat(200001)}</html>` }), null);
+  assert.equal(readAuthoredGameConfig({ ...base, title: '', html: authoredHtml }), null);
+  assert.equal(readAuthoredGameConfig({ ...base, goal: '', html: authoredHtml }), null);
+});
+
+test('review accepts an authored game in place of the fixed-runtime steps', () => {
+  const authored = { type: 'interactive', widgetType: 'game', widgetConfig: authoredConfig };
+  const issues = reviewAdaptiveLesson([scene(concept, 0), scene(example, 1), scene(diagram, 2), scene(authored, 3), scene(quiz, 4)]);
+  assert.deepEqual(issues.filter((issue) => issue.includes('小游戏')), []);
 });

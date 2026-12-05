@@ -1,16 +1,30 @@
 /**
- * AI-authored knowledge game scenes.
+ * AI-authored classroom games.
  *
- * The model decides whether a lesson benefits from a game and writes the game's
- * teaching content (title, goal and 2–6 ordered knowledge steps). This module
- * only validates that content and renders the self-contained HTML5 runtime the
- * player loads in its sandbox. Keeping the runtime local means the model never
- * has to emit scripts and a malformed game cannot become an executable page.
+ * Two shapes are accepted, and the caller prefers the first:
+ *
+ * 1. `authored-html` — the model writes one self-contained HTML document. This
+ *    is the open path: the model picks the mechanic (drag, physics, cards,
+ *    chain, anything) instead of being squeezed into one template. The html is
+ *    still validated for size, external references and host-window access
+ *    before it reaches the player, and the player renders it in a sandbox
+ *    without `allow-same-origin`, so a broken or hostile page cannot touch the
+ *    host document.
+ *
+ * 2. `knowledge-path` — the model only writes teaching content (title, goal and
+ *    2–6 ordered steps) and this module renders a fixed runtime. It survives as
+ *    the deterministic fallback: when the authored html is missing or fails
+ *    validation, the lesson still gets a playable page.
+ *
+ * The fallback is what keeps an open generator safe: the model is allowed to
+ * fail, but never allowed to leave a lesson without anything to play.
  */
 
 export const KNOWLEDGE_GAME_WIDGET = 'game';
 export const KNOWLEDGE_GAME_KIND = 'knowledge-path';
+export const AUTHORED_GAME_KIND = 'authored-html';
 export const KNOWLEDGE_GAME_STEP_LIMIT = 6;
+export const AUTHORED_GAME_HTML_LIMIT = 200_000;
 
 export interface KnowledgeGameStep {
   label: string;
@@ -63,6 +77,56 @@ export function readKnowledgeGameConfig(raw: unknown): KnowledgeGameConfig | nul
 
 function escapeForEmbeddedJson(value: unknown): string {
   return JSON.stringify(value).replace(/</g, '\\u003c');
+}
+
+/** Patterns an authored page may not contain: they all imply reaching outside the sandbox. */
+const AUTHORED_GAME_BLOCKED = [
+  { re: /(?:src|href)\s*=\s*["']?https?:\/\//i, reason: 'external-reference' },
+  { re: /<iframe\b/i, reason: 'nested-frame' },
+  { re: /window\.(?:parent|top)\b/i, reason: 'host-window-access' },
+] as const;
+
+export interface AuthoredGameConfig {
+  type: typeof KNOWLEDGE_GAME_WIDGET;
+  gameKind: typeof AUTHORED_GAME_KIND;
+  title: string;
+  goal: string;
+  html: string;
+}
+
+/**
+ * Validate a model-authored game page. Returning null (rather than repairing)
+ * keeps the decision honest: the caller falls back to the fixed runtime, so an
+ * unusable page never reaches the player and never silently becomes a blank
+ * frame.
+ */
+export function readAuthoredGameConfig(raw: unknown): AuthoredGameConfig | null {
+  if (!record(raw) || raw.type !== KNOWLEDGE_GAME_WIDGET || raw.gameKind !== AUTHORED_GAME_KIND) return null;
+  const title = text(raw.title, 80);
+  const goal = text(raw.goal, 200);
+  if (!title || !goal) return null;
+  if (typeof raw.html !== 'string') return null;
+  const html = raw.html.trim();
+  if (!html || html.length > AUTHORED_GAME_HTML_LIMIT) return null;
+  // A fragment cannot be played on its own; require a document shell.
+  if (!/<html[\s>]/i.test(html) && !/<body[\s>]/i.test(html)) return null;
+  for (const rule of AUTHORED_GAME_BLOCKED) {
+    if (rule.re.test(html)) return null;
+  }
+  return { type: KNOWLEDGE_GAME_WIDGET, gameKind: AUTHORED_GAME_KIND, title, goal, html };
+}
+
+/** Materialize the model's own page, or null to let the caller fall back. */
+export function materializeAuthoredGame(content: Record<string, unknown>): Record<string, unknown> | null {
+  if (content.widgetType !== KNOWLEDGE_GAME_WIDGET) return null;
+  const config = readAuthoredGameConfig(content.widgetConfig);
+  if (!config) return null;
+  return {
+    ...content,
+    widgetType: KNOWLEDGE_GAME_WIDGET,
+    widgetConfig: config,
+    html: config.html,
+  };
 }
 
 /**

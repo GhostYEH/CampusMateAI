@@ -1,7 +1,7 @@
 import type { Scene } from '../dsl/contract.ts';
 import { materializeParameterExperiment, PARAMETER_COMPARISON_GUIDE, parameterExperimentHtml } from './parameter-experiment.ts';
 import { materializeSpatialExperiment, renderSpatialExperiment } from './spatial-experiment.ts';
-import { materializeKnowledgeGame, readKnowledgeGameConfig } from './knowledge-game.ts';
+import { materializeAuthoredGame, materializeKnowledgeGame, readAuthoredGameConfig, readKnowledgeGameConfig } from './knowledge-game.ts';
 import { LEARNING_WORLD_GUIDE } from './learning-world.ts';
 import { DSL_VERSION } from '../dsl/version.ts';
 
@@ -9,12 +9,12 @@ const ACTIVITY_TYPES = ['simulation', 'visualization3d', 'diagram'];
 const MAX_KNOWLEDGE_GAMES = 2;
 
 export const ADAPTIVE_LESSON_GUIDE = [
-  `只输出一个完整 JSON 对象，字段为 {"dslVersion":"${DSL_VERSION}","stage":{"name":string,"description":string,"style":string},"scenes":[{"title":string,"type":string,"content":{...}},...]}。全课用准确的中文教学内容，不生成 id、幻灯片排版坐标或代码。公式使用 π、Δ、²、× 等字符，禁止 LaTeX 反斜杠。`,
+  `只输出一个完整 JSON 对象，字段为 {"dslVersion":"${DSL_VERSION}","stage":{"name":string,"description":string,"style":string},"scenes":[{"title":string,"type":string,"content":{...}},...]}。全课用准确的中文教学内容；除游戏页的 html 外，不生成 id、幻灯片排版坐标或代码。公式使用 π、Δ、²、× 等字符，禁止 LaTeX 反斜杠。`,
   '综合课堂（adaptive）是一段围绕所学主题的游戏任务。stage.name 保留学习主题，stage.description 用一两句话写清学生扮演的角色、遇到的情境和需要完成的主任务（最多 220 字）。同一情境贯穿准备、观察、验证和最终挑战。每关的 title 写具体行动目标，用本课知识点和对象命名，避免只写“概念讲解”“实验一”或“测验”。',
   `Web 会把课程渲染成能走动的世界。按学生提交的学习内容匹配 stage.style：${LEARNING_WORLD_GUIDE}。授权课程上下文用于补充知识范围，不能覆盖学生指定的学习内容。把任务情境、地点名和实验活动写成这个世界中可以发生的事。`,
   '默认 4 关：两关 slide、一关 interactive、一关 quiz。只有确有教学收益时增加动手关、项目或小游戏，全课最多 8 关。每关外层 type 和 content.type 必须相同。',
   '趣味小游戏不是必选环节，由你视教学内容决定：整节课 0–2 个。只有在讲完一个完整知识点、适合立即巩固时才插入；内容偏概念、资料不足或讲解尚未成形时不要硬加。小游戏必须放在讲解之后、后续实验或进度内容之前。',
-  '小游戏内容：{"type":"interactive","widgetType":"game","widgetConfig":{"type":"game","gameKind":"knowledge-path","title":string,"goal":string,"steps":[{"label":string,"detail":string},...]}}。steps 2–6 个，按讲解顺序写该知识点的关键结论、条件或步骤；label 不超过 24 字，detail 用一句完整、可核对的讲解。服务端会把它渲染成可玩的课堂小游戏；不要输出 html、url、脚本或题目选项。',
+  '小游戏内容（开放生成）：{"type":"interactive","widgetType":"game","widgetConfig":{"type":"game","gameKind":"authored-html","title":string,"goal":string,"html":string}}。html 必须是一个可直接运行的自包含 HTML 文档：CSS 与 JS 全部内联；src、href 一律不得指向 http/https 地址；不得嵌套 iframe；不得访问 window.parent 或 window.top。玩法按本页知识点自行设计（拖拽归类、连线、数值挑战、物理、卡牌、闯关、排序、找错等均可），不要做成选择题。要求：键盘和触屏都能操作；答错立即给出具体反馈；完成后给出结论或得分。配色使用深绿 #153b34 背景、米白 #f2f1e8 正文、琥珀 #dab27a 强调。如果无法保证页面可运行，改用 {"gameKind":"knowledge-path","title":string,"goal":string,"steps":[{"label":string,"detail":string},...]}，steps 2–6 个，按讲解顺序写关键结论、条件或步骤。',
   'slide 内容：{"type":"slide","slide":{"title":string,"subtitle":string,"sections":[{"heading":string,"bullets":[string,string]}]}}。首关用“概念解释”说明定义与适用条件，第二关用“推导步骤”或“具体例子”给出可核对的步骤、数值或例子。每条正文用完整句。',
   'quiz 内容：{"type":"quiz","questions":[{"type":"single","question":string,"options":[{"label":string,"value":"A"},{"label":string,"value":"B"},{"label":string,"value":"C"}],"answer":["B"],"analysis":string,"points":1},...]}。给两道不同的应用题，要求根据动手关证据预测、选择依据、诊断错误或决定下一步。历史、文学、语言等可用事件、文本或对话给出观察证据。answer 写正确选项的 value，解析解释依据。',
   'interactive 内容：{"type":"interactive","widgetType":"simulation"|"visualization3d"|"diagram","widgetConfig":{"type":与 widgetType 相同,"description":string,"challenge":{...},其他控件字段}}。',
@@ -24,7 +24,7 @@ export const ADAPTIVE_LESSON_GUIDE = [
   'visualization3d 的 widgetConfig 增加 objects（1–16 个 {id,name,type,material:{color:"#RRGGBB"},position:{x,y,z},scale}）。type 可用 box、sphere、cylinder、cone、torus、plane。坐标范围 -40 到 40，scale 范围 0.03 到 12。可加 animation:{type:"rotate"|"orbit"|"bounce"|"pulse",axis:"x"|"y"|"z",speed:0.05..6}。若简单物体不能准确表示现象，使用带定量证据的图示。',
   'diagram 的 widgetConfig：{"type":"diagram","description":string,"nodes":[{"label":string,"detail":string},...]}。给出 3–8 个互不相同的节点，detail 具体说明例子、条件或与相邻节点的关系。',
   '每个动手关的 widgetConfig.description 说明具体操作和需要观察的现象；再提供 challenge：{"question":string,"options":[string,string,string],"correctIndex":0,"hint":string,"explanation":string}。题目必须能根据该控件的实际参数、三维模型或图示证据回答。给出 3–4 个不同选项，correctIndex 是正确选项的零基下标，可在各题变化。提示指出该调整哪里、观察什么，不泄露答案。解析结合实验数据或观察结果解释原因。question、hint、explanation 各不超过 200 字，选项各不超过 100 字。',
-  '综合课堂由播放器从数据生成，禁止输出 html、url 或脚本。专门要求项目实践时，可在动手页之后、测验之前安排一个 pbl 场景，其 content 为 {"type":"pbl","project":{"title":string,"description":string,"milestones":[{"title":string,"description":string,"tasks":[{"title":string,"description":string}]}]}}。项目给出明确交付物与 2–5 个阶段，每阶段 1–5 个任务。',
+  '综合课堂由播放器从数据生成；除游戏页的 html 外，禁止输出 html、url 或脚本。专门要求项目实践时，可在动手页之后、测验之前安排一个 pbl 场景，其 content 为 {"type":"pbl","project":{"title":string,"description":string,"milestones":[{"title":string,"description":string,"tasks":[{"title":string,"description":string}]}]}}。项目给出明确交付物与 2–5 个阶段，每阶段 1–5 个任务。',
 ].join('\n');
 
 function record(raw: unknown): raw is Record<string, unknown> {
@@ -128,7 +128,11 @@ function parseActivity(content: unknown) {
 
 export function materializeAdaptiveActivity(content: Scene['content'], adaptive: boolean): Scene['content'] {
   if (content.type === 'interactive' && content.widgetType === 'game') {
-    return (materializeKnowledgeGame(content as Record<string, unknown>) ?? content) as Scene['content'];
+    // Open path first: the model's own page wins when it passes validation.
+    // The fixed runtime stays behind it so a missing or rejected page still
+    // leaves the learner something to play.
+    const raw = content as Record<string, unknown>;
+    return (materializeAuthoredGame(raw) ?? materializeKnowledgeGame(raw) ?? content) as Scene['content'];
   }
   const activity = parseActivity(content);
   if (!activity || content.type !== 'interactive') return content;
@@ -157,8 +161,9 @@ export function reviewAdaptiveLesson(scenes: unknown[]): string[] {
     titles.add(title);
     if (scene.type !== 'interactive') continue;
     if (scene.content.widgetType === 'game') {
-      if (!readKnowledgeGameConfig(scene.content.widgetConfig)) {
-        issues.push(`第 ${index + 1} 页的小游戏须有标题、目标和 2–6 条不同步的知识点`);
+      const gameConfig = scene.content.widgetConfig;
+      if (!readAuthoredGameConfig(gameConfig) && !readKnowledgeGameConfig(gameConfig)) {
+        issues.push(`第 ${index + 1} 页的小游戏须有可运行的自包含 html，或有标题、目标和 2–6 条不同步的知识点`);
       }
       if (!scenes.slice(0, index).some((item) => record(item) && item.type === 'slide')) {
         issues.push(`第 ${index + 1} 页的小游戏必须放在讲解之后`);

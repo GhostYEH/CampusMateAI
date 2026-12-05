@@ -11,7 +11,7 @@ import {
 } from './parameter-experiment.ts';
 import { composePblProject } from '../dsl/pbl-project.ts';
 import { materializeAdaptiveActivity, reviewAdaptiveLesson } from './adaptive-lesson.ts';
-import { readKnowledgeGameConfig } from './knowledge-game.ts';
+import { readAuthoredGameConfig, readKnowledgeGameConfig } from './knowledge-game.ts';
 import { isLearningWorldStyle, matchLearningWorld, type LearningWorldStyle } from './learning-world.ts';
 
 export const GENERATION_MODES = [
@@ -77,8 +77,8 @@ export function reviewGeneratedStage(raw: unknown, mode: GenerationMode, prompt:
     for (const [index, scene] of scenes.entries()) {
       if (!isObject(scene) || scene.type !== 'interactive' || !isObject(scene.content)
         || scene.content.widgetType !== 'game') continue;
-      if (!readKnowledgeGameConfig(scene.content.widgetConfig)) {
-        issues.push(`第 ${index + 1} 页小游戏须有标题、目标和 2–6 条不同步的知识点`);
+      if (!readAuthoredGameConfig(scene.content.widgetConfig) && !readKnowledgeGameConfig(scene.content.widgetConfig)) {
+        issues.push(`第 ${index + 1} 页小游戏须有可运行的自包含 html，或有标题、目标和 2–6 条不同步的知识点`);
       }
     }
   }
