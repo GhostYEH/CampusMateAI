@@ -410,16 +410,35 @@ function applyFeatureEdits(dryRun) {
   return { changes, problems };
 }
 
+function featureFileContent(entry, file) {
+  if (typeof entry.content !== 'string' || !entry.content) throw new Error('content 必须是非空字符串');
+  if (isText(file) && entry.encoding === undefined) {
+    return Buffer.from(entry.content.replace(/\r\n/g, '\n'), 'utf8');
+  }
+  if (!isText(file) && entry.encoding === 'base64') {
+    const bytes = Buffer.from(entry.content, 'base64');
+    if (bytes.length > 0 && bytes.toString('base64') === entry.content) return bytes;
+    throw new Error('二进制文件的 content 必须是规范的 Base64');
+  }
+  throw new Error('新增源码使用文本，新增二进制资源使用 encoding: base64');
+}
+
+function matchesFeatureFile(entry, file, expected) {
+  const actual = entry.encoding === 'base64'
+    ? readFileSync(file)
+    : Buffer.from(readFileSync(file, 'utf8').replace(/\r\n/g, '\n'), 'utf8');
+  return expected.equals(actual);
+}
+
 function applyFeatureFiles(dryRun) {
   const changes = [];
   const problems = [];
   for (const entry of FEATURE_ADDED_FILES) {
     try {
       const file = featureFilePath(entry.file);
-      if (typeof entry.content !== 'string' || !entry.content) throw new Error('content 必须是非空文本');
+      const content = featureFileContent(entry, file);
       if (existsSync(file)) {
-        const current = readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
-        if (current !== entry.content.replace(/\r\n/g, '\n')) {
+        if (!matchesFeatureFile(entry, file, content)) {
           throw new Error('目标文件已存在但内容与补丁清单不同');
         }
         continue;
@@ -427,7 +446,7 @@ function applyFeatureFiles(dryRun) {
       changes.push(entry.file);
       if (!dryRun) {
         mkdirSync(dirname(file), { recursive: true });
-        writeFileSync(file, entry.content, 'utf8');
+        writeFileSync(file, content);
       }
     } catch (error) {
       problems.push(`${entry.file || '(未命名新增文件)'}：${error.message}`);
@@ -436,7 +455,7 @@ function applyFeatureFiles(dryRun) {
   return { changes, problems };
 }
 
-/** Every functional patch must be present on a manifest-tracked upstream text file. */
+/** Check exact upstream edits and every file added through the functional manifest. */
 export function auditFeature() {
   const problems = [];
   const manifestPaths = new Set(readFileSync(MANIFEST, 'utf8')
@@ -469,11 +488,7 @@ export function auditFeature() {
   for (const entry of FEATURE_ADDED_FILES) {
     try {
       const file = featureFilePath(entry.file);
-      if (typeof entry.content !== 'string' || !entry.content) {
-        problems.push(`${entry.file} 的功能补丁 content 必须是非空文本`);
-        continue;
-      }
-      if (!isText(file)) problems.push(`${entry.file} 不是可审计文本文件`);
+      const content = featureFileContent(entry, file);
       const upstreamPath = renameTechnical(entry.file, true);
       if (manifestPaths.has(upstreamPath)) problems.push(`${entry.file} 已属于上游来源清单，不能声明为新增文件`);
       if (addedPaths.has(entry.file)) problems.push(`${entry.file} 在新增文件补丁中重复声明`);
@@ -482,8 +497,7 @@ export function auditFeature() {
         problems.push(`缺少功能补丁新增文件：${entry.file}`);
         continue;
       }
-      const actual = readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
-      if (actual !== entry.content.replace(/\r\n/g, '\n')) {
+      if (!matchesFeatureFile(entry, file, content)) {
         problems.push(`${entry.file} 与功能补丁记录的新增文件内容不一致`);
       }
     } catch (error) {

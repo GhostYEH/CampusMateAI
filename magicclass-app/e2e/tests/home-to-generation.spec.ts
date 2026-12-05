@@ -46,6 +46,7 @@ test.describe('Home → Generation', () => {
   });
 
   test('home page loads with core UI elements and submits requirement', async ({ page }) => {
+    await page.route('**/api/generate/**', (route) => route.abort());
     const home = new HomePage(page);
     await home.goto();
 
@@ -74,5 +75,40 @@ test.describe('Home → Generation', () => {
     await page.locator('button:has(svg.lucide-settings)').first().click();
     await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
     await expectBodyScrollState(page, initialBodySpacing, true);
+  });
+
+  test('keeps model selection off the homepage for a managed provider', async ({ page }) => {
+    await page.route('**/api/server-providers', (route) =>
+      route.fulfill({
+        json: {
+          providers: { openai: { models: ['gpt-4o-mini'] } },
+          tts: {},
+          asr: {},
+          pdf: {},
+          image: {},
+          video: {},
+          webSearch: {},
+        },
+      }),
+    );
+    await page.route('**/api/generate/**', (route) => route.abort());
+    const home = new HomePage(page);
+    await home.goto();
+
+    const example = page.getByRole('button', { name: 'Computer memory' });
+    await example.click();
+    await expect(home.textarea).toBeFocused();
+    await expect(home.textarea).toHaveValue(/computer memory/i);
+    await expect(home.enterButton).toBeEnabled();
+    await expect(page.getByRole('button', { name: /^OpenAI \/ / })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Web Search', exact: true })).toBeHidden();
+
+    await page.getByRole('button', { name: 'More options' }).click();
+    await expect(page.getByRole('button', { name: 'Web Search', exact: true })).toBeVisible();
+    await page.keyboard.press('Escape');
+
+    const outlineRequest = page.waitForRequest('**/api/generate/scene-outlines-stream');
+    await home.submit();
+    expect((await outlineRequest).headers()['x-model']).toBe('openai:gpt-4o-mini');
   });
 });

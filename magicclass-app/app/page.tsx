@@ -6,7 +6,8 @@ import { useState, useEffect, useMemo, useRef, useDeferredValue } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'motion/react';
 import {
-  ArrowUp,
+  ArrowRight,
+  ArrowUpRight,
   Check,
   ChevronDown,
   ChevronRight,
@@ -98,7 +99,40 @@ import {
   workspaceResumeHref,
 } from '@/lib/workbench/workspace-session-memory';
 
+import styles from './classroom-home.module.css';
+
 const log = createLogger('Home');
+
+const homeCopy = {
+  zh: {
+    title: '把好奇心，',
+    accent: '变成一堂课',
+    description: '输入一个想学的主题，或带上你的课程资料，开启一堂可讲解、可练习的互动课。',
+    topic: '今天想学什么？',
+    placeholder: '例如：用可视化讲解计算机组成原理中的存储器',
+    examples: [
+      ['存储器的构造', '用可视化讲解计算机组成原理中的存储器构造，并配一道练习题。'],
+      ['冒泡排序', '用一组数字演示冒泡排序的每一趟交换，并让我动手练习。'],
+      ['光合作用', '用示意图讲解光合作用的两个阶段，并设计一道随堂题。'],
+    ],
+  },
+  en: {
+    title: 'Turn curiosity',
+    accent: 'into a classroom',
+    description:
+      'Bring a topic or your course materials to create an interactive lesson with explanations and practice.',
+    topic: 'What would you like to learn?',
+    placeholder: 'For example: Explain how computer memory is organized using visual examples',
+    examples: [
+      [
+        'Computer memory',
+        'Explain how computer memory is organized using visuals and a practice question.',
+      ],
+      ['Bubble sort', 'Walk through each pass of bubble sort and give me an interactive exercise.'],
+      ['Photosynthesis', 'Illustrate the two stages of photosynthesis and add a short quiz.'],
+    ],
+  },
+};
 
 const WEB_SEARCH_STORAGE_KEY = 'webSearchEnabled';
 const RECENT_OPEN_STORAGE_KEY = 'recentClassroomsOpen';
@@ -129,7 +163,8 @@ const initialFormState: FormState = {
 };
 
 function HomePage() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const copy = locale === 'zh-CN' ? homeCopy.zh : homeCopy.en;
   const { theme, setTheme } = useTheme();
   const router = useRouter();
   // Do not replay the classic hero's entrance after the route handoff already
@@ -572,7 +607,7 @@ function HomePage() {
     // No model/provider guard here: generation is gated by `canGenerate`
     // (requires a usable provider), and under the #580 invariant a usable
     // provider always has a concrete model. State A (no usable provider)
-    // surfaces through the toolbar's single Configure-Provider affordance.
+    // surfaces through the toolbar's Configure Provider action.
     if (preparingGenerate) return;
     if (!form.requirement.trim()) {
       setError(t('upload.requirementRequired'));
@@ -705,7 +740,7 @@ function HomePage() {
   };
 
   return (
-    <div className="min-h-[100dvh] w-full bg-gradient-to-b from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900 flex flex-col items-center p-4 pt-16 md:p-8 md:pt-16 overflow-x-hidden">
+    <main className="flex min-h-dvh w-full flex-col items-center bg-[#f6f9f7] px-3 pt-3 text-[#142e29] sm:px-6 sm:pt-5 dark:bg-[#111e1b] dark:text-[#e6f2ee]">
       <input
         ref={fileInputRef}
         type="file"
@@ -722,88 +757,106 @@ function HomePage() {
           className="hidden"
         />
       )}
-      {/* ═══ Top-right pill (unchanged) ═══ */}
-      <div
-        ref={toolbarRef}
-        className="fixed top-4 right-4 z-50 flex items-center gap-1 bg-white/60 dark:bg-gray-800/60 backdrop-blur-md px-2 py-1.5 rounded-full border border-gray-100/50 dark:border-gray-700/50 shadow-sm"
-      >
-        {/* Language Selector */}
-        <LanguageSwitcher onOpen={() => setThemeOpen(false)} />
-
-        <div className="w-[1px] h-4 bg-gray-200 dark:bg-gray-700" />
-
-        {/* Theme Selector */}
-        <div className="relative">
-          <button
-            onClick={() => {
-              setThemeOpen(!themeOpen);
-            }}
-            className="p-2 rounded-full text-gray-400 dark:text-gray-500 hover:bg-white dark:hover:bg-gray-700 hover:text-gray-800 dark:hover:text-gray-200 hover:shadow-sm transition-all"
-          >
-            {theme === 'light' && <Sun className="w-4 h-4" />}
-            {theme === 'dark' && <Moon className="w-4 h-4" />}
-            {theme === 'system' && <Monitor className="w-4 h-4" />}
-          </button>
-          {themeOpen && (
-            <div className="absolute top-full mt-2 right-0 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg overflow-hidden z-50 min-w-[140px]">
-              <button
-                onClick={() => {
-                  setTheme('light');
-                  setThemeOpen(false);
-                }}
-                className={cn(
-                  'w-full px-4 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex items-center gap-2',
-                  theme === 'light' &&
-                    'bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400',
-                )}
-              >
-                <Sun className="w-4 h-4" />
-                {t('settings.themeOptions.light')}
-              </button>
-              <button
-                onClick={() => {
-                  setTheme('dark');
-                  setThemeOpen(false);
-                }}
-                className={cn(
-                  'w-full px-4 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex items-center gap-2',
-                  theme === 'dark' &&
-                    'bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400',
-                )}
-              >
-                <Moon className="w-4 h-4" />
-                {t('settings.themeOptions.dark')}
-              </button>
-              <button
-                onClick={() => {
-                  setTheme('system');
-                  setThemeOpen(false);
-                }}
-                className={cn(
-                  'w-full px-4 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex items-center gap-2',
-                  theme === 'system' &&
-                    'bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400',
-                )}
-              >
-                <Monitor className="w-4 h-4" />
-                {t('settings.themeOptions.system')}
-              </button>
+      <header className="relative z-40 mb-4 flex w-full max-w-6xl items-center justify-between gap-2 sm:mb-5">
+        <div className="relative flex items-center gap-2 sm:gap-4" data-pro-morph="lockup">
+          <img
+            src="/logo-horizontal.png"
+            alt="magic class"
+            className="h-9 w-auto rounded-lg sm:h-11 dark:bg-[#edf4f0]"
+          />
+          {workbenchEntryEnabled && (
+            <div data-pro-morph="badge">
+              <ProBadge active={false} onToggle={enterWorkbench} />
             </div>
           )}
         </div>
+        <div
+          ref={toolbarRef}
+          className="flex shrink-0 items-center gap-1 rounded-full border border-border/60 bg-background/75 px-1.5 py-1 text-foreground shadow-sm"
+        >
+          {/* Language Selector */}
+          <LanguageSwitcher onOpen={() => setThemeOpen(false)} />
 
-        <div className="w-[1px] h-4 bg-gray-200 dark:bg-gray-700" />
+          <div className="w-[1px] h-4 bg-gray-200 dark:bg-gray-700" />
 
-        {/* Settings Button */}
-        <div className="relative">
-          <button
-            onClick={() => setSettingsOpen(true)}
-            className="p-2 rounded-full text-gray-400 dark:text-gray-500 hover:bg-white dark:hover:bg-gray-700 hover:text-gray-800 dark:hover:text-gray-200 hover:shadow-sm transition-all group"
-          >
-            <Settings className="w-4 h-4 group-hover:rotate-90 transition-transform duration-500" />
-          </button>
+          {/* Theme Selector */}
+          <div className="relative">
+            <button
+              type="button"
+              aria-label={t('settings.theme')}
+              aria-expanded={themeOpen}
+              onClick={() => {
+                setThemeOpen(!themeOpen);
+              }}
+              className="p-2 rounded-full text-muted-foreground hover:bg-white dark:hover:bg-gray-700 hover:text-gray-800 dark:hover:text-gray-200 hover:shadow-sm transition-all"
+            >
+              {theme === 'light' && <Sun className="w-4 h-4" />}
+              {theme === 'dark' && <Moon className="w-4 h-4" />}
+              {theme === 'system' && <Monitor className="w-4 h-4" />}
+            </button>
+            {themeOpen && (
+              <div className="absolute top-full mt-2 right-0 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg overflow-hidden z-50 min-w-[140px]">
+                <button
+                  onClick={() => {
+                    setTheme('light');
+                    setThemeOpen(false);
+                  }}
+                  className={cn(
+                    'w-full px-4 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex items-center gap-2',
+                    theme === 'light' &&
+                      'bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400',
+                  )}
+                >
+                  <Sun className="w-4 h-4" />
+                  {t('settings.themeOptions.light')}
+                </button>
+                <button
+                  onClick={() => {
+                    setTheme('dark');
+                    setThemeOpen(false);
+                  }}
+                  className={cn(
+                    'w-full px-4 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex items-center gap-2',
+                    theme === 'dark' &&
+                      'bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400',
+                  )}
+                >
+                  <Moon className="w-4 h-4" />
+                  {t('settings.themeOptions.dark')}
+                </button>
+                <button
+                  onClick={() => {
+                    setTheme('system');
+                    setThemeOpen(false);
+                  }}
+                  className={cn(
+                    'w-full px-4 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex items-center gap-2',
+                    theme === 'system' &&
+                      'bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400',
+                  )}
+                >
+                  <Monitor className="w-4 h-4" />
+                  {t('settings.themeOptions.system')}
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div className="w-[1px] h-4 bg-gray-200 dark:bg-gray-700" />
+
+          {/* Settings Button */}
+          <div className="relative">
+            <button
+              type="button"
+              aria-label={t('settings.title')}
+              onClick={() => setSettingsOpen(true)}
+              className="p-2 rounded-full text-muted-foreground hover:bg-white dark:hover:bg-gray-700 hover:text-gray-800 dark:hover:text-gray-200 hover:shadow-sm transition-all group"
+            >
+              <Settings className="w-4 h-4 group-hover:rotate-90 transition-transform duration-500" />
+            </button>
+          </div>
         </div>
-      </div>
+      </header>
       <SettingsDialog
         open={settingsOpen}
         onOpenChange={(open) => {
@@ -813,93 +866,56 @@ function HomePage() {
         initialSection={settingsSection}
       />
 
-      {/* ═══ Background Decor ═══ */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div
-          className="absolute top-0 left-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl animate-pulse"
-          style={{ animationDuration: '4s' }}
-        />
-        <div
-          className="absolute bottom-0 right-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-pulse"
-          style={{ animationDuration: '6s' }}
-        />
-      </div>
-
-      {/* ═══ Hero section: title + input (centered, wider) ═══ */}
       <motion.div
-        initial={heroEnter({ opacity: 0, y: 20 })}
+        initial={heroEnter({ opacity: 0, y: 10 })}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, ease: 'easeOut' }}
-        className={cn('relative z-20 w-full max-w-[800px] flex flex-col items-center mt-[10vh]')}
+        transition={{ duration: 0.35, ease: 'easeOut' }}
+        className="relative z-20 flex w-full max-w-6xl flex-col items-center"
       >
-        {/* ── Logo ── */}
-        <div className="relative" data-pro-morph="lockup">
-          <motion.img
-            src="/logo-horizontal.png"
-            alt="magic class"
-            initial={heroEnter({ opacity: 0, scale: 0.9 })}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{
-              delay: 0.1,
-              type: 'spring',
-              stiffness: 200,
-              damping: 20,
-            }}
-            className="h-12 md:h-16 mb-2 -ml-2 md:-ml-3"
-          />
-          {workbenchEntryEnabled ? (
-            <div
-              className="absolute left-full top-0 ml-1.5 mt-[10px] md:ml-2 md:mt-[14px]"
-              data-pro-morph="badge"
-            >
-              <ProBadge active={false} onToggle={enterWorkbench} />
-            </div>
-          ) : null}
-        </div>
+        <section className={styles.hero} aria-labelledby="classroom-home-title">
+          <div className={styles.heroCopy}>
+            <h1 id="classroom-home-title" className={styles.title}>
+              <span>{copy.title}</span> <em>{copy.accent}</em>
+            </h1>
+            <p className={styles.description}>{copy.description}</p>
+          </div>
+        </section>
 
-        {/* ── Slogan ── */}
-        <motion.p
-          initial={heroEnter({ opacity: 0 })}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.25 }}
-          className="text-sm text-muted-foreground/60 mb-8"
-        >
-          {t('home.slogan')}
-        </motion.p>
-
-        {/* ── Unified input area ── */}
-        <motion.div
-          initial={heroEnter({ opacity: 0, scale: 0.97 })}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.35 }}
-          className="w-full"
-        >
+        <div className="relative -mt-5 w-[calc(100%-1rem)] max-w-[1000px] sm:-mt-9 sm:w-[calc(100%-4rem)]">
           <div
             data-pro-morph="composer"
-            className="w-full rounded-2xl border border-border/60 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl shadow-xl shadow-black/[0.03] dark:shadow-black/20 transition-shadow focus-within:shadow-2xl focus-within:shadow-violet-500/[0.06]"
+            className="rounded-[22px] border border-[#dbe8e1] bg-white p-3 text-[#142e29] shadow-[0_12px_32px_-18px_#1f513e45] transition-shadow focus-within:ring-2 focus-within:ring-[#268967]/35 sm:p-5 dark:border-[#344b43] dark:bg-[#1b2c27] dark:text-[#e6f2ee]"
           >
-            {/* ── Greeting + Profile + Agents ── */}
-            <div className="relative z-20 flex items-start justify-between">
-              <GreetingBar />
-              <div className="pr-3 pt-3.5 shrink-0">
+            <div className="relative z-20 mb-3 flex flex-wrap items-center justify-between gap-2">
+              <label
+                htmlFor="classroom-topic"
+                className="flex items-center gap-2.5 text-base font-semibold sm:text-lg"
+              >
+                <span className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-[#e5f3eb] text-[#16654f] dark:bg-[#25473b] dark:text-[#a0dfc6]">
+                  <Sparkles className="size-4" aria-hidden="true" />
+                </span>
+                {copy.topic}
+              </label>
+              <div className="ml-auto flex items-center gap-2 text-foreground">
+                <GreetingBar />
                 <AgentBar />
               </div>
             </div>
 
-            {/* Textarea */}
             <textarea
+              id="classroom-topic"
               ref={textareaRef}
-              placeholder={t('upload.requirementPlaceholder')}
-              className="w-full resize-none border-0 bg-transparent px-4 pt-1 pb-2 text-[13px] leading-relaxed placeholder:text-muted-foreground/40 focus:outline-none min-h-[140px] max-h-[300px]"
+              placeholder={copy.placeholder}
+              className="block min-h-24 w-full resize-y rounded-[14px] border border-[#e5ede8] bg-[#f7faf8] px-3.5 py-3 text-sm leading-relaxed outline-none placeholder:text-[#60776d] focus:border-[#66a38e] sm:text-[15px] dark:border-[#344b43] dark:bg-[#152420] dark:placeholder:text-[#a0b7ad]"
               value={form.requirement}
               onChange={(e) => updateForm('requirement', e.target.value)}
               onKeyDown={handleKeyDown}
-              rows={4}
+              rows={3}
             />
 
             {/* Toolbar row */}
-            <div className="px-3 pb-3 flex items-end gap-2">
-              <div className="flex-1 min-w-0">
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <div className="min-w-0 flex-1 basis-full sm:basis-auto">
                 <GenerationToolbar
                   webSearch={form.webSearch}
                   onWebSearchChange={(v) => updateForm('webSearch', v)}
@@ -915,55 +931,73 @@ function HomePage() {
                 />
               </div>
 
-              {/* Interactive mode toggle */}
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <InteractiveModeButton
-                    pressed={form.interactiveMode}
-                    label={t('toolbar.interactiveModeLabel')}
-                    onPressedChange={(pressed) => updateForm('interactiveMode', pressed)}
-                  />
-                </TooltipTrigger>
-                <TooltipContent side="top" className="text-xs">
-                  {t('toolbar.interactiveModeHint')}
-                </TooltipContent>
-              </Tooltip>
+              <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+                {/* Interactive mode toggle */}
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <InteractiveModeButton
+                      pressed={form.interactiveMode}
+                      disabled={preparingGenerate}
+                      label={t('toolbar.interactiveModeLabel')}
+                      onPressedChange={(pressed) => updateForm('interactiveMode', pressed)}
+                    />
+                  </TooltipTrigger>
+                  <TooltipContent side="top" className="text-xs">
+                    {t('toolbar.interactiveModeHint')}
+                  </TooltipContent>
+                </Tooltip>
 
-              {/* Voice input */}
-              <SpeechButton
-                size="md"
-                onTranscription={(text) => {
-                  setForm((prev) => {
-                    const next = prev.requirement + (prev.requirement ? ' ' : '') + text;
-                    updateRequirementCache(next);
-                    return { ...prev, requirement: next };
-                  });
-                }}
-              />
+                {/* Voice input */}
+                <SpeechButton
+                  size="md"
+                  disabled={preparingGenerate}
+                  onTranscription={(text) => {
+                    setForm((prev) => {
+                      const next = prev.requirement + (prev.requirement ? ' ' : '') + text;
+                      updateRequirementCache(next);
+                      return { ...prev, requirement: next };
+                    });
+                  }}
+                />
 
-              {/* Send button */}
-              <button
-                onClick={handleGenerate}
-                disabled={!canGenerate || preparingGenerate}
-                className={cn(
-                  'shrink-0 h-8 rounded-lg flex items-center justify-center gap-1.5 transition-all px-3',
-                  canGenerate && !preparingGenerate
-                    ? 'bg-primary text-primary-foreground hover:opacity-90 shadow-sm cursor-pointer'
-                    : 'bg-muted text-muted-foreground/40 cursor-not-allowed',
-                )}
-              >
-                <span className="text-xs font-medium">
-                  {preparingGenerate ? t('stage.generating') : t('toolbar.enterClassroom')}
-                </span>
-                {preparingGenerate ? (
-                  <Loader2 className="size-3.5 animate-spin" />
-                ) : (
-                  <ArrowUp className="size-3.5" />
-                )}
-              </button>
+                {/* Send button */}
+                <button
+                  onClick={handleGenerate}
+                  disabled={!canGenerate || preparingGenerate}
+                  className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#17654f] px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#124f3e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17654f] disabled:cursor-not-allowed disabled:bg-[#e8efeb] disabled:text-[#526d61] dark:bg-[#8ad6b8] dark:text-[#12352a] dark:hover:bg-[#a7e1ca] dark:disabled:bg-[#30463e] dark:disabled:text-[#a3b9ae]"
+                >
+                  <span>
+                    {preparingGenerate ? t('stage.generating') : t('toolbar.enterClassroom')}
+                  </span>
+                  {preparingGenerate ? (
+                    <Loader2 className="size-3.5 animate-spin" />
+                  ) : (
+                    <ArrowRight className="size-4" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
             </div>
           </div>
-        </motion.div>
+
+          {!form.requirement.trim() && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {copy.examples.map(([label, prompt]) => (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => {
+                    updateForm('requirement', prompt);
+                    textareaRef.current?.focus();
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#d7e7df] bg-white px-3 py-1.5 text-xs text-[#31584a] transition-colors hover:border-[#63a88d] hover:bg-[#e8f5ee] dark:border-[#3a5349] dark:bg-[#1b2c27] dark:text-[#c0ded2] dark:hover:bg-[#284439]"
+                >
+                  {label}
+                  <ArrowUpRight className="size-3" aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
 
         {showVocationalTestUi && (
           <motion.div
@@ -1038,22 +1072,19 @@ function HomePage() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.5 }}
-          className="relative z-10 mt-10 w-full max-w-6xl flex flex-col items-center"
+          className="relative z-10 mt-6 w-full max-w-[1000px] rounded-[22px] border border-[#dbe8e1] bg-white px-3 py-3 text-foreground sm:mt-8 sm:px-5 sm:py-4 dark:border-[#344b43] dark:bg-[#1b2c27]"
         >
-          {/* Trigger — divider-line with centered text. Fixed height keeps the
-              bar geometrically stable when the New-folder action or the folder
-              path appears/disappears (entering vs leaving a folder). */}
-          <div className="group w-full flex items-center gap-4 h-9">
-            <div className="flex-1 h-px bg-border/40 group-hover:bg-border/70 transition-colors" />
-            <div className="shrink-0 flex items-center gap-3 text-[13px] text-muted-foreground/60 select-none">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex w-full flex-wrap items-center gap-2">
               <button
                 onClick={() => {
                   if (currentFolderId) setCurrentFolderId(undefined);
                   else persistRecentOpen(!recentOpen);
                 }}
-                className="flex items-center gap-2 hover:text-foreground/70 transition-colors cursor-pointer"
+                aria-expanded={currentFolderId ? undefined : recentOpen}
+                className="mr-auto flex min-h-8 min-w-0 cursor-pointer items-center gap-2 text-sm font-semibold transition-colors hover:text-[#17654f] dark:hover:text-[#8ad6b8]"
               >
-                <Clock className="size-3.5" />
+                <Clock className="size-4 text-[#24785f] dark:text-[#8ad6b8]" aria-hidden="true" />
                 {t('classroom.recentClassrooms')}
                 {currentFolder && (
                   <>
@@ -1063,7 +1094,7 @@ function HomePage() {
                     </span>
                   </>
                 )}
-                <span className="text-[11px] tabular-nums opacity-60">
+                <span className="rounded-full bg-[#eaf3ee] px-2 py-0.5 text-[11px] tabular-nums text-[#31584a] dark:bg-[#30463e] dark:text-[#c0ded2]">
                   {currentFolder ? currentFolderClassrooms.length : classrooms.length}
                 </span>
                 <motion.div
@@ -1091,7 +1122,7 @@ function HomePage() {
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.12, ease: 'easeOut' }}
-                    className="flex items-center justify-center size-6 rounded-full text-muted-foreground/50 hover:text-foreground/70 hover:bg-muted/50 transition-colors cursor-pointer"
+                    className="flex size-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                   >
                     <Search className="size-3.5" />
                   </motion.button>
@@ -1159,12 +1190,12 @@ function HomePage() {
               <button
                 onClick={triggerImport}
                 disabled={importing}
-                className="group/import grid grid-cols-[auto_0fr] hover:grid-cols-[auto_1fr] items-center gap-1 rounded-full px-1.5 py-0.5 text-[12px] text-muted-foreground/35 hover:text-muted-foreground/70 hover:bg-muted/50 transition-all duration-200 cursor-pointer"
+                aria-label={t('import.classroom')}
+                title={t('import.classroom')}
+                className="flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full px-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50"
               >
                 <Upload className="size-3" />
-                <span className="overflow-hidden opacity-0 group-hover/import:opacity-100 transition-opacity duration-200 whitespace-nowrap">
-                  {t('import.classroom')}
-                </span>
+                <span className="hidden whitespace-nowrap sm:inline">{t('import.classroom')}</span>
               </button>
               {PPTX_IMPORT_ENABLED && (
                 <button
@@ -1194,7 +1225,6 @@ function HomePage() {
                 </button>
               )}
             </div>
-            <div className="flex-1 h-px bg-border/40 group-hover:bg-border/70 transition-colors" />
           </div>
 
           {/* Expandable content */}
@@ -1208,7 +1238,8 @@ function HomePage() {
                 className="w-full overflow-hidden"
               >
                 {folders.length === 0 && classrooms.length === 0 ? (
-                  <div className="pt-8 pb-2 text-center text-[13px] text-muted-foreground/60">
+                  <div className="mt-3 flex items-center gap-3 rounded-xl border border-dashed border-[#d5e6de] bg-[#f6faf7] px-3.5 py-3 text-sm text-[#456658] dark:border-[#3a5349] dark:bg-[#152420] dark:text-[#bcd1c7]">
+                    <Folder className="size-4 shrink-0" aria-hidden="true" />
                     {t('classroom.emptyLibraryHint')}
                   </div>
                 ) : !isSearching && currentFolderId && currentFolderClassrooms.length === 0 ? (
@@ -1303,7 +1334,9 @@ function HomePage() {
                               confirmingDelete={pendingDeleteId === classroom.id}
                               onConfirmDelete={() => confirmDelete(classroom.id)}
                               onCancelDelete={() => setPendingDeleteId(null)}
-                              onClick={() => { void requestClassroomEntry(classroom.id, (url) => router.push(url)); }}
+                              onClick={() => {
+                                void requestClassroomEntry(classroom.id, (url) => router.push(url));
+                              }}
                               overlay={
                                 <>
                                   <MoveToFolderMenu
@@ -1347,10 +1380,11 @@ function HomePage() {
       />
 
       {/* Footer — flows with content, at the very end */}
-      <div className="mt-auto pt-12 pb-4 text-center text-xs text-muted-foreground/40">
+      {/* prettier-ignore */}
+      <div className="mt-auto pb-5 pt-8 text-center text-xs text-muted-foreground">
         {"magic class Open Source Project"}
       </div>
-    </div>
+    </main>
   );
 }
 
@@ -1437,7 +1471,7 @@ function GreetingBar() {
   };
 
   return (
-    <div ref={containerRef} className="relative pl-4 pr-2 pt-3.5 pb-1 w-auto">
+    <div ref={containerRef} className="min-w-0 sm:relative">
       <input
         ref={avatarInputRef}
         type="file"
@@ -1447,36 +1481,37 @@ function GreetingBar() {
       />
 
       {/* ── Collapsed pill (always in flow) ── */}
-      {!open && (
-        <div
-          className="flex items-center gap-2.5 cursor-pointer transition-all duration-200 group rounded-full px-2.5 py-1.5 border border-border/50 text-muted-foreground/70 hover:text-foreground hover:bg-muted/60 active:scale-[0.97]"
-          onClick={() => setOpen(true)}
-        >
-          <div className="shrink-0 relative">
-            <div className="size-8 rounded-full overflow-hidden ring-[1.5px] ring-border/30 group-hover:ring-violet-400/60 dark:group-hover:ring-violet-400/40 transition-all duration-300">
-              <img src={avatar} alt="" className="size-full object-cover" />
-            </div>
-            <div className="absolute -bottom-0.5 -right-0.5 size-3.5 rounded-full bg-white dark:bg-slate-800 border border-border/40 flex items-center justify-center opacity-60 group-hover:opacity-100 transition-opacity">
-              <Pencil className="size-[7px] text-muted-foreground/70" />
-            </div>
+      <button
+        type="button"
+        aria-label={t('profile.editTooltip')}
+        aria-expanded={open}
+        className="group flex cursor-pointer items-center gap-2 rounded-full border border-border/50 px-2 py-1.5 text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+        onClick={() => setOpen(!open)}
+      >
+        <div className="shrink-0 relative">
+          <div className="size-8 rounded-full overflow-hidden ring-[1.5px] ring-border/30 group-hover:ring-violet-400/60 dark:group-hover:ring-violet-400/40 transition-all duration-300">
+            <img src={avatar} alt="" className="size-full object-cover" />
           </div>
-          <div className="flex-1 min-w-0">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <span className="leading-none select-none flex items-center gap-1">
-                  <span className="text-[13px] font-semibold text-foreground/85 group-hover:text-foreground transition-colors">
-                    {t('home.greetingWithName', { name: displayName })}
-                  </span>
-                  <ChevronDown className="size-3 text-muted-foreground/30 group-hover:text-muted-foreground/60 transition-colors shrink-0" />
-                </span>
-              </TooltipTrigger>
-              <TooltipContent side="bottom" sideOffset={4}>
-                {t('profile.editTooltip')}
-              </TooltipContent>
-            </Tooltip>
+          <div className="absolute -bottom-0.5 -right-0.5 size-3.5 rounded-full bg-white dark:bg-slate-800 border border-border/40 flex items-center justify-center opacity-60 group-hover:opacity-100 transition-opacity">
+            <Pencil className="size-[7px] text-muted-foreground/70" />
           </div>
         </div>
-      )}
+        <span className="hidden min-w-0 sm:block">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span className="leading-none select-none flex items-center gap-1">
+                <span className="max-w-36 truncate text-xs font-medium text-foreground">
+                  {t('home.greetingWithName', { name: displayName })}
+                </span>
+                <ChevronDown className="size-3 text-muted-foreground/30 group-hover:text-muted-foreground/60 transition-colors shrink-0" />
+              </span>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" sideOffset={4}>
+              {t('profile.editTooltip')}
+            </TooltipContent>
+          </Tooltip>
+        </span>
+      </button>
 
       {/* ── Expanded panel (absolute, floating) ── */}
       <AnimatePresence>
@@ -1486,7 +1521,7 @@ function GreetingBar() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.97 }}
             transition={{ duration: 0.2, ease: [0.25, 0.1, 0.25, 1] }}
-            className="absolute left-4 top-3.5 z-50 w-64"
+            className="absolute right-0 top-full z-50 mt-1 w-64 max-w-full sm:max-w-none"
           >
             <div className="rounded-2xl bg-white/95 dark:bg-slate-800/95 backdrop-blur-sm ring-1 ring-black/[0.04] dark:ring-white/[0.06] shadow-[0_1px_8px_-2px_rgba(0,0,0,0.06)] dark:shadow-[0_1px_8px_-2px_rgba(0,0,0,0.3)] px-2.5 py-2">
               {/* ── Row: avatar + name ── */}
