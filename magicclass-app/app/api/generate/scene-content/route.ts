@@ -8,6 +8,10 @@
 
 import { NextRequest } from 'next/server';
 import { generateClassroomMatch, isPlannedMatch } from '@/lib/generation/classroom-match';
+import {
+  generateFunctionAnimation,
+  isPlannedFunctionAnimation,
+} from '@/lib/generation/function-animation';
 import { callLLM } from '@/lib/ai/llm';
 import {
   applyOutlineFallbacks,
@@ -322,6 +326,18 @@ export async function POST(req: NextRequest) {
 
     const userLocale = req.headers?.get('x-user-locale') ?? '';
 
+    let animationContent = null;
+    if (isPlannedFunctionAnimation(effectiveOutline)) {
+      try {
+        animationContent = generateFunctionAnimation(effectiveOutline);
+      } catch (error) {
+        log.warn(
+          `Function animation generation failed for "${effectiveOutline.title}", falling back to the standard widget:`,
+          error,
+        );
+      }
+    }
+
     let matchContent = null;
     if (isPlannedMatch(effectiveOutline)) {
       try {
@@ -339,7 +355,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const content = matchContent ?? await generateSceneContent(effectiveOutline, aiCall, {
+    const content = animationContent ?? matchContent ?? await generateSceneContent(effectiveOutline, aiCall, {
       assignedImages,
       imageMapping: visionImageMapping,
       visionEnabled: hasVision,

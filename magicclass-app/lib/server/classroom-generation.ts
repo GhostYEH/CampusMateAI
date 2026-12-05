@@ -17,6 +17,12 @@ import {
   generateClassroomMatch,
   isPlannedMatch,
 } from '@/lib/generation/classroom-match';
+import {
+  ensureFunctionAnimationOutline,
+  generateFunctionAnimation,
+  isPlannedFunctionAnimation,
+  type FunctionAnimationContent,
+} from '@/lib/generation/function-animation';
 import { generatePBLV2Project } from '@/lib/pbl/v2/agents/planner';
 import { getDefaultAgents } from '@/lib/orchestration/registry/store';
 import { createLogger } from '@/lib/logger';
@@ -615,9 +621,13 @@ export async function generateClassroom(
   // add the board deterministically before the first quiz.
   const wantsMatchGame =
     mixedLesson || requirement.includes('面向学生本人的学习任务');
+  const animatedOutlines = ensureFunctionAnimationOutline(
+    outlinesResult.data.outlines,
+    requirement,
+  );
   const outlines = wantsMatchGame
-    ? ensureClassroomMatchOutline(outlinesResult.data.outlines)
-    : outlinesResult.data.outlines;
+    ? ensureClassroomMatchOutline(animatedOutlines)
+    : animatedOutlines;
   if (mixedLesson && !hasMixedLessonSequence(outlines)) {
     throw new Error('未能编排完整的讲解、动手活动和随堂测验，请重试当前主题。');
   }
@@ -769,6 +779,17 @@ export async function generateClassroom(
         try {
           return await withGenerationRetry(
             async () => {
+              if (isPlannedFunctionAnimation(safeOutline)) {
+                try {
+                  return generateFunctionAnimation(safeOutline);
+                } catch (error) {
+                  log.warn(
+                    `Function animation generation failed for "${safeOutline.title}", falling back to the standard widget:`,
+                    error,
+                  );
+                }
+              }
+
               if (isPlannedMatch(safeOutline)) {
                 try {
                   const matchContent = await generateClassroomMatch(
@@ -821,7 +842,8 @@ export async function generateClassroom(
 
       const actionsAiCall = await getSceneActionsAiCall();
       const limitedActionsAiCall = limiter ? limitAiCall(actionsAiCall, limiter) : actionsAiCall;
-      const actions = await withGenerationRetry(
+      const plannedActions = (content as unknown as FunctionAnimationContent).actions;
+      const actions = plannedActions ?? await withGenerationRetry(
         () =>
           generateSceneActions(safeOutline, content, limitedActionsAiCall, {
             agents,
@@ -832,7 +854,9 @@ export async function generateClassroom(
           onRetry: (event) => reportSceneRetry('actions', event),
         },
       );
-      log.info(`Scene "${safeOutline.title}": ${actions.length} actions`);
+      log.info(
+        `Scene "${safeOutline.title}": ${actions.length} actions${plannedActions ? ' (animation script)' : ''}`,
+      );
 
       const sceneId = createSceneWithActions(safeOutline, content, actions, api);
       if (!sceneId) {
