@@ -1,23 +1,13 @@
 /**
  * AI-authored classroom games.
  *
- * Two shapes are accepted, and the caller prefers the first:
+ * `authored-html` is the open path: the model writes one self-contained page and
+ * picks the mechanic itself. `knowledge-path` stays as the deterministic
+ * fallback, so a rejected page still leaves the learner something to play.
  *
- * 1. `authored-html` — the model writes one self-contained HTML document. This
- *    is the open path: the model picks the mechanic (drag, physics, cards,
- *    chain, anything) instead of being squeezed into one template. The html is
- *    still validated for size, external references and host-window access
- *    before it reaches the player, and the player renders it in a sandbox
- *    without `allow-same-origin`, so a broken or hostile page cannot touch the
- *    host document.
- *
- * 2. `knowledge-path` — the model only writes teaching content (title, goal and
- *    2–6 ordered steps) and this module renders a fixed runtime. It survives as
- *    the deterministic fallback: when the authored html is missing or fails
- *    validation, the lesson still gets a playable page.
- *
- * The fallback is what keeps an open generator safe: the model is allowed to
- * fail, but never allowed to leave a lesson without anything to play.
+ * Validation only rejects pages that cannot work in the sandbox: too large, no
+ * document shell, or reaching outside (external src/href, nested iframe,
+ * window.parent/top).
  */
 
 export const KNOWLEDGE_GAME_WIDGET = 'game';
@@ -79,12 +69,12 @@ function escapeForEmbeddedJson(value: unknown): string {
   return JSON.stringify(value).replace(/</g, '\\u003c');
 }
 
-/** Patterns an authored page may not contain: they all imply reaching outside the sandbox. */
+/** A page may not reach outside the sandbox: external refs, nested frames, host window. */
 const AUTHORED_GAME_BLOCKED = [
-  { re: /(?:src|href)\s*=\s*["']?https?:\/\//i, reason: 'external-reference' },
-  { re: /<iframe\b/i, reason: 'nested-frame' },
-  { re: /window\.(?:parent|top)\b/i, reason: 'host-window-access' },
-] as const;
+  /(?:src|href)\s*=\s*["']?https?:\/\//i,
+  /<iframe\b/i,
+  /window\.(?:parent|top)\b/i,
+];
 
 export interface AuthoredGameConfig {
   type: typeof KNOWLEDGE_GAME_WIDGET;
@@ -95,10 +85,8 @@ export interface AuthoredGameConfig {
 }
 
 /**
- * Validate a model-authored game page. Returning null (rather than repairing)
- * keeps the decision honest: the caller falls back to the fixed runtime, so an
- * unusable page never reaches the player and never silently becomes a blank
- * frame.
+ * Validate a model-authored page. Returning null instead of repairing keeps the
+ * call site simple: reject, fall back, move on.
  */
 export function readAuthoredGameConfig(raw: unknown): AuthoredGameConfig | null {
   if (!record(raw) || raw.type !== KNOWLEDGE_GAME_WIDGET || raw.gameKind !== AUTHORED_GAME_KIND) return null;
@@ -110,9 +98,7 @@ export function readAuthoredGameConfig(raw: unknown): AuthoredGameConfig | null 
   if (!html || html.length > AUTHORED_GAME_HTML_LIMIT) return null;
   // A fragment cannot be played on its own; require a document shell.
   if (!/<html[\s>]/i.test(html) && !/<body[\s>]/i.test(html)) return null;
-  for (const rule of AUTHORED_GAME_BLOCKED) {
-    if (rule.re.test(html)) return null;
-  }
+  if (AUTHORED_GAME_BLOCKED.some((pattern) => pattern.test(html))) return null;
   return { type: KNOWLEDGE_GAME_WIDGET, gameKind: AUTHORED_GAME_KIND, title, goal, html };
 }
 

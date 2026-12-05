@@ -14,7 +14,7 @@ export const ADAPTIVE_LESSON_GUIDE = [
   `Web 会把课程渲染成能走动的世界。按学生提交的学习内容匹配 stage.style：${LEARNING_WORLD_GUIDE}。授权课程上下文用于补充知识范围，不能覆盖学生指定的学习内容。把任务情境、地点名和实验活动写成这个世界中可以发生的事。`,
   '默认 4 关：两关 slide、一关 interactive、一关 quiz。只有确有教学收益时增加动手关、项目或小游戏，全课最多 8 关。每关外层 type 和 content.type 必须相同。',
   '趣味小游戏不是必选环节，由你视教学内容决定：整节课 0–2 个。只有在讲完一个完整知识点、适合立即巩固时才插入；内容偏概念、资料不足或讲解尚未成形时不要硬加。小游戏必须放在讲解之后、后续实验或进度内容之前。',
-  '小游戏内容（开放生成）：{"type":"interactive","widgetType":"game","widgetConfig":{"type":"game","gameKind":"authored-html","title":string,"goal":string,"html":string}}。html 必须是一个可直接运行的自包含 HTML 文档：CSS 与 JS 全部内联；src、href 一律不得指向 http/https 地址；不得嵌套 iframe；不得访问 window.parent 或 window.top。玩法按本页知识点自行设计（拖拽归类、连线、数值挑战、物理、卡牌、闯关、排序、找错等均可），不要做成选择题。要求：键盘和触屏都能操作；答错立即给出具体反馈；完成后给出结论或得分。配色使用深绿 #153b34 背景、米白 #f2f1e8 正文、琥珀 #dab27a 强调。如果无法保证页面可运行，改用 {"gameKind":"knowledge-path","title":string,"goal":string,"steps":[{"label":string,"detail":string},...]}，steps 2–6 个，按讲解顺序写关键结论、条件或步骤。',
+  '小游戏内容：{"type":"interactive","widgetType":"game","widgetConfig":{"type":"game","gameKind":"authored-html","title":string,"goal":string,"html":string}}。html 是一个自包含的 HTML 文档，CSS 与 JS 内联，不引用 http/https 资源，不嵌套 iframe，不访问 window.parent 或 window.top。只做一个玩法、只针对本页一个知识点；所有元素控制在一屏内，不放多余装饰、说明文字和动画。不要做成选择题。配色：深绿 #153b34 背景、米白 #f2f1e8 正文、琥珀 #dab27a 强调。',
   'slide 内容：{"type":"slide","slide":{"title":string,"subtitle":string,"sections":[{"heading":string,"bullets":[string,string]}]}}。首关用“概念解释”说明定义与适用条件，第二关用“推导步骤”或“具体例子”给出可核对的步骤、数值或例子。每条正文用完整句。',
   'quiz 内容：{"type":"quiz","questions":[{"type":"single","question":string,"options":[{"label":string,"value":"A"},{"label":string,"value":"B"},{"label":string,"value":"C"}],"answer":["B"],"analysis":string,"points":1},...]}。给两道不同的应用题，要求根据动手关证据预测、选择依据、诊断错误或决定下一步。历史、文学、语言等可用事件、文本或对话给出观察证据。answer 写正确选项的 value，解析解释依据。',
   'interactive 内容：{"type":"interactive","widgetType":"simulation"|"visualization3d"|"diagram","widgetConfig":{"type":与 widgetType 相同,"description":string,"challenge":{...},其他控件字段}}。',
@@ -128,9 +128,7 @@ function parseActivity(content: unknown) {
 
 export function materializeAdaptiveActivity(content: Scene['content'], adaptive: boolean): Scene['content'] {
   if (content.type === 'interactive' && content.widgetType === 'game') {
-    // Open path first: the model's own page wins when it passes validation.
-    // The fixed runtime stays behind it so a missing or rejected page still
-    // leaves the learner something to play.
+    // Model-authored page first; fixed runtime only as the fallback.
     const raw = content as Record<string, unknown>;
     return (materializeAuthoredGame(raw) ?? materializeKnowledgeGame(raw) ?? content) as Scene['content'];
   }
