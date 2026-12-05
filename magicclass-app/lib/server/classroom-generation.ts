@@ -19,6 +19,8 @@ import { isProviderKeyRequired } from '@/lib/ai/providers';
 import { resolveClassroomWebSearchConfig } from '@/lib/server/web-search-config';
 import { resolveModel } from '@/lib/server/resolve-model';
 import { getStageModel, type LlmStage } from '@/lib/server/model-routes';
+import { getParallelSceneConcurrency } from '@/lib/server/provider-config';
+import { createAdaptiveConcurrencyLimiter, lazyBoundedMap } from '@/lib/utils/concurrency';
 import type { LanguageModel } from 'ai';
 import type { ThinkingConfig } from '@/lib/types/provider';
 import { resolveVocationalActive } from '@/lib/config/feature-flags';
@@ -39,7 +41,7 @@ import {
   generateTTSForClassroom,
 } from '@/lib/server/classroom-media-generation';
 import { buildVideoManifestFromOutlines } from '@/lib/media/video-manifest';
-import type { UserRequirements } from '@/lib/types/generation';
+import type { UserRequirements, SceneOutline } from '@/lib/types/generation';
 import type { Scene, Stage } from '@/lib/types/stage';
 import { AGENT_COLOR_PALETTE, AGENT_DEFAULT_AVATARS } from '@/lib/constants/agent-defaults';
 
@@ -105,6 +107,60 @@ export interface GenerateClassroomResult {
   scenes: Scene[];
   scenesCount: number;
   createdAt: string;
+}
+
+type SceneConcurrencyLimiter = ReturnType<typeof createAdaptiveConcurrencyLimiter>;
+
+function statusCodeOf(error: unknown): number | undefined {
+  if (typeof error !== 'object' || error === null) return undefined;
+  const record = error as Record<string, unknown>;
+  for (const key of ['statusCode', 'status', 'status_code']) {
+    const raw = record[key];
+    if (typeof raw === 'number' && Number.isFinite(raw)) return raw;
+  }
+  const response = record.response;
+  if (typeof response === 'object' && response !== null) {
+    const status = (response as Record<string, unknown>).status;
+    if (typeof status === 'number' && Number.isFinite(status)) return status;
+  }
+  return undefined;
+}
+
+function isRateLimitFailure(error: unknown): boolean {
+  if (statusCodeOf(error) === 429) return true;
+  const message = error instanceof Error ? error.message : String(error);
+  return /rate limit|too many requests/i.test(message);
+}
+
+function retryAfterMsOf(error: unknown): number | undefined {
+  if (typeof error !== 'object' || error === null) return undefined;
+  const record = error as Record<string, unknown>;
+  const retryAfterMs = record.retryAfterMs;
+  if (typeof retryAfterMs === 'number' && Number.isFinite(retryAfterMs)) return retryAfterMs;
+  const retryAfter = record.retryAfter;
+  if (typeof retryAfter === 'number' && Number.isFinite(retryAfter)) return retryAfter * 1000;
+  if (typeof retryAfter === 'string') {
+    const seconds = Number.parseFloat(retryAfter);
+    if (Number.isFinite(seconds)) return seconds * 1000;
+  }
+  return undefined;
+}
+
+/**
+ * Feed every scene LLM call through one adaptive limiter. The scene pool already
+ * bounds how many pages build at once; this additionally lowers the in-flight
+ * request cap when the provider answers 429, instead of letting the whole pool
+ * hammer the limit and retry independently.
+ */
+function limitAiCall(aiCall: AICallFn, limiter: SceneConcurrencyLimiter): AICallFn {
+  return async (systemPrompt, userPrompt, images) => {
+    try {
+      return await limiter.run(() => aiCall(systemPrompt, userPrompt, images));
+    } catch (error) {
+      if (isRateLimitFailure(error)) limiter.rateLimited(retryAfterMsOf(error));
+      throw error;
+    }
+  };
 }
 
 function createInMemoryStore(stage: Stage): StageStore {
@@ -621,20 +677,55 @@ export async function generateClassroom(
 
     log.info('Stage 2: Generating scene content and actions...');
     let generatedScenes = 0;
+    let lastReportedProgress = 0;
+    let lastReportedScenes = 0;
+    let hasFatalSceneError = false;
+    let fatalSceneError: unknown;
 
-    for (const [index, outline] of outlines.entries()) {
+    // Parallel tasks finish out of outline order. Keep the job's progress and
+    // scene count monotonic so a late-finishing early page cannot move the bar
+    // backwards, and let `onProgress` stay the only writer.
+    const reportProgress = async (event: ClassroomGenerationProgress) => {
+      if (event.progress < lastReportedProgress) return;
+      const scenesGenerated = Math.max(event.scenesGenerated, lastReportedScenes);
+      lastReportedProgress = event.progress;
+      lastReportedScenes = scenesGenerated;
+      await options.onProgress?.({ ...event, scenesGenerated });
+    };
+
+    const sceneConcurrency = getParallelSceneConcurrency();
+    const useParallelScenes = sceneConcurrency > 1 && outlines.length > 1;
+    const limiter = useParallelScenes
+      ? createAdaptiveConcurrencyLimiter(sceneConcurrency)
+      : undefined;
+    const sceneTotal = Math.max(outlines.length, 1);
+
+    /**
+     * Build one page from its outline. Content has no cross-scene dependency on
+     * this path (the browser-only `previousSpeeches` context is not passed), so
+     * every outline can run independently. Scenes are created through the
+     * store's `order` field, which keeps the final classroom in outline order
+     * even when content finishes out of order.
+     */
+    const buildScene = async (
+      index: number,
+      outline: SceneOutline,
+      reportStart: boolean,
+    ): Promise<boolean> => {
       const safeOutline = applyOutlineFallbacks(outline, true, {
         allowProceduralSkill: vocationalActive,
       });
-      const progressStart = 30 + Math.floor((index / Math.max(outlines.length, 1)) * 60);
+      const progressStart = 30 + Math.floor((index / sceneTotal) * 60);
 
-      await options.onProgress?.({
-        step: 'generating_scenes',
-        progress: Math.max(progressStart, 31),
-        message: `Generating scene ${index + 1}/${outlines.length}: ${safeOutline.title}`,
-        scenesGenerated: generatedScenes,
-        totalScenes: outlines.length,
-      });
+      if (reportStart) {
+        await reportProgress({
+          step: 'generating_scenes',
+          progress: Math.max(progressStart, 31),
+          message: `Generating scene ${index + 1}/${outlines.length}: ${safeOutline.title}`,
+          scenesGenerated: generatedScenes,
+          totalScenes: outlines.length,
+        });
+      }
 
       const reportSceneRetry = async (
         phase: 'content' | 'actions',
@@ -643,9 +734,13 @@ export async function generateClassroom(
         const nextAttempt = Math.min(event.attempt + 1, event.maxAttempts);
         const message = `Retrying scene ${index + 1}/${outlines.length} ${phase} (${nextAttempt}/${event.maxAttempts}): ${safeOutline.title}`;
         log.warn(`${message} — ${event.reason}`);
-        await options.onProgress?.({
+        await reportProgress({
           step: 'generating_scenes',
-          progress: Math.max(progressStart, 31),
+          // Parallel retries must not advance the bar by outline index: only
+          // completed scenes own forward progress there.
+          progress: useParallelScenes
+            ? Math.max(lastReportedProgress, 31)
+            : Math.max(progressStart, 31),
           message,
           scenesGenerated: generatedScenes,
           totalScenes: outlines.length,
@@ -656,11 +751,12 @@ export async function generateClassroom(
       // gets the provider-bound AICallFn and the app injects its agentic PBL loop
       // as the classified fallback, preserving single-call → loop routing.
       const contentCall = await resolveSceneContentCall(safeOutline.type);
+      const contentAiCall = limiter ? limitAiCall(contentCall.aiCall, limiter) : contentCall.aiCall;
       const content = await (async () => {
         try {
           return await withGenerationRetry(
             () =>
-              generateSceneContent(safeOutline, contentCall.aiCall, {
+              generateSceneContent(safeOutline, contentAiCall, {
                 agents,
                 languageDirective,
                 allowProceduralSkill: vocationalActive,
@@ -689,13 +785,14 @@ export async function generateClassroom(
       })();
       if (!content) {
         log.warn(`Skipping scene "${safeOutline.title}" — content generation failed`);
-        continue;
+        return false;
       }
 
       const actionsAiCall = await getSceneActionsAiCall();
+      const limitedActionsAiCall = limiter ? limitAiCall(actionsAiCall, limiter) : actionsAiCall;
       const actions = await withGenerationRetry(
         () =>
-          generateSceneActions(safeOutline, content, actionsAiCall, {
+          generateSceneActions(safeOutline, content, limitedActionsAiCall, {
             agents,
             languageDirective,
           }),
@@ -709,18 +806,67 @@ export async function generateClassroom(
       const sceneId = createSceneWithActions(safeOutline, content, actions, api);
       if (!sceneId) {
         log.warn(`Skipping scene "${safeOutline.title}" — scene creation failed`);
-        continue;
+        return false;
       }
 
       generatedScenes += 1;
-      const progressEnd = 30 + Math.floor(((index + 1) / Math.max(outlines.length, 1)) * 60);
-      await options.onProgress?.({
+      const progressEnd = Math.min(90, 30 + Math.floor((generatedScenes / sceneTotal) * 60));
+      await reportProgress({
         step: 'generating_scenes',
-        progress: Math.min(progressEnd, 90),
+        progress: progressEnd,
         message: `Generated ${generatedScenes}/${outlines.length} scenes`,
         scenesGenerated: generatedScenes,
         totalScenes: outlines.length,
       });
+      return true;
+    };
+
+    if (useParallelScenes) {
+      log.info(
+        `Generating ${outlines.length} scenes with PARALLEL_SCENE_CONCURRENCY=${sceneConcurrency}`,
+      );
+      // Pre-resolve per-type scene models once: parallel tasks would otherwise
+      // race the same lazy cache and resolve the same stage model repeatedly.
+      const sceneTypes = [...new Set(outlines.map((outline) => outline.type))];
+      await Promise.all([
+        ...sceneTypes.map((type) => resolveSceneContentCall(type)),
+        getSceneActionsAiCall(),
+      ]);
+
+      await reportProgress({
+        step: 'generating_scenes',
+        progress: 31,
+        message: `Generating ${outlines.length} scenes (up to ${sceneConcurrency} in parallel)`,
+        scenesGenerated: 0,
+        totalScenes: outlines.length,
+      });
+
+      // The pool is a barrier on purpose: every page is independent, so it is
+      // safe to let the whole outline run in parallel, and waiting here keeps
+      // the scene store, progress counts and failure reporting deterministic.
+      await Promise.all(
+        lazyBoundedMap(
+          outlines,
+          sceneConcurrency,
+          async (outline, index) => {
+            try {
+              await buildScene(index, outline, false);
+            } catch (error) {
+              if (!hasFatalSceneError) {
+                hasFatalSceneError = true;
+                fatalSceneError = error;
+              }
+            }
+          },
+          { shouldContinue: () => !hasFatalSceneError },
+        ),
+      );
+
+      if (hasFatalSceneError) throw fatalSceneError;
+    } else {
+      for (const [index, outline] of outlines.entries()) {
+        await buildScene(index, outline, true);
+      }
     }
 
     const scenes = store.getState().scenes;

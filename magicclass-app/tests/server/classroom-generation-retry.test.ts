@@ -102,18 +102,29 @@ const slideContent = {
 };
 
 async function generateWithProgress(input: Partial<GenerateClassroomInput> = {}) {
-  const progress: Array<{ message: string }> = [];
+  const progress: Array<{ message: string; progress: number }> = [];
   const { generateClassroom } = await import('@/lib/server/classroom-generation');
   const result = await generateClassroom(
     { requirement: 'Teach retry basics', ...input },
     {
       baseUrl: 'http://localhost',
       onProgress: (event) => {
-        progress.push({ message: event.message });
+        progress.push({ message: event.message, progress: event.progress });
       },
     },
   );
   return { result, progress };
+}
+
+async function withSceneConcurrency<T>(value: string, run: () => Promise<T>): Promise<T> {
+  const previous = process.env.PARALLEL_SCENE_CONCURRENCY;
+  process.env.PARALLEL_SCENE_CONCURRENCY = value;
+  try {
+    return await run();
+  } finally {
+    if (previous === undefined) delete process.env.PARALLEL_SCENE_CONCURRENCY;
+    else process.env.PARALLEL_SCENE_CONCURRENCY = previous;
+  }
 }
 
 describe('classroom scene generation retries', () => {
@@ -490,5 +501,108 @@ describe('classroom scene generation retries', () => {
     for (const scene of retry.scenes) {
       expect(scene.stageId).toBe('stagegen02');
     }
+  });
+
+  it('builds scene content concurrently when PARALLEL_SCENE_CONCURRENCY opts in', async () => {
+    await withSceneConcurrency('3', async () => {
+      const outlines = [0, 1, 2].map((index) => ({
+        ...outline,
+        id: `outline-${index}`,
+        title: `Scene ${index + 1}`,
+        order: index,
+      }));
+      mocks.generateSceneOutlinesFromRequirements.mockResolvedValue({
+        success: true,
+        data: { languageDirective: 'Use English.', outlines },
+      });
+
+      let inFlight = 0;
+      let peak = 0;
+      const releases: Array<() => void> = [];
+      mocks.generateSceneContent.mockImplementation(async () => {
+        inFlight += 1;
+        peak = Math.max(peak, inFlight);
+        await new Promise<void>((resolve) => releases.push(resolve));
+        inFlight -= 1;
+        return slideContent;
+      });
+
+      const generation = generateWithProgress();
+      await vi.waitFor(() => expect(mocks.generateSceneContent).toHaveBeenCalledTimes(3));
+      expect(peak).toBe(3);
+
+      releases.splice(0).forEach((release) => release());
+      const { result, progress } = await generation;
+
+      expect(result.scenesCount).toBe(3);
+      // Parallel completions must never move the reported progress backwards.
+      expect(
+        progress.every((event, index) => index === 0 || event.progress >= progress[index - 1].progress),
+      ).toBe(true);
+    });
+  });
+
+  it('keeps the final scene order when parallel pages finish out of order', async () => {
+    await withSceneConcurrency('3', async () => {
+      const outlines = [0, 1, 2].map((index) => ({
+        ...outline,
+        id: `outline-${index}`,
+        title: `Scene ${index + 1}`,
+        order: index,
+      }));
+      mocks.generateSceneOutlinesFromRequirements.mockResolvedValue({
+        success: true,
+        data: { languageDirective: 'Use English.', outlines },
+      });
+
+      let releaseFirst: (() => void) | undefined;
+      const firstSceneGate = new Promise<void>((resolve) => {
+        releaseFirst = resolve;
+      });
+      mocks.generateSceneContent.mockImplementation(async (sceneOutline) => {
+        if (sceneOutline.title === 'Scene 1') await firstSceneGate;
+        return slideContent;
+      });
+
+      const generation = generateWithProgress();
+      await vi.waitFor(() => expect(mocks.createSceneWithActions).toHaveBeenCalledTimes(2));
+      releaseFirst?.();
+      const { result } = await generation;
+
+      expect(result.scenes.map((scene) => scene.title)).toEqual([
+        'Scene 1',
+        'Scene 2',
+        'Scene 3',
+      ]);
+    });
+  });
+
+  it('keeps scene generation serial when PARALLEL_SCENE_CONCURRENCY=1', async () => {
+    await withSceneConcurrency('1', async () => {
+      const outlines = [0, 1, 2].map((index) => ({
+        ...outline,
+        id: `outline-${index}`,
+        title: `Scene ${index + 1}`,
+        order: index,
+      }));
+      mocks.generateSceneOutlinesFromRequirements.mockResolvedValue({
+        success: true,
+        data: { languageDirective: 'Use English.', outlines },
+      });
+
+      let inFlight = 0;
+      let peak = 0;
+      mocks.generateSceneContent.mockImplementation(async () => {
+        inFlight += 1;
+        peak = Math.max(peak, inFlight);
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        inFlight -= 1;
+        return slideContent;
+      });
+
+      await generateWithProgress();
+
+      expect(peak).toBe(1);
+    });
   });
 });
