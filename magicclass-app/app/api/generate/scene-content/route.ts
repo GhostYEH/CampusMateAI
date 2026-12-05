@@ -7,6 +7,7 @@
  */
 
 import { NextRequest } from 'next/server';
+import { generateClassroomMatch, isPlannedMatch } from '@/lib/generation/classroom-match';
 import { callLLM } from '@/lib/ai/llm';
 import {
   applyOutlineFallbacks,
@@ -321,7 +322,24 @@ export async function POST(req: NextRequest) {
 
     const userLocale = req.headers?.get('x-user-locale') ?? '';
 
-    const content = await generateSceneContent(effectiveOutline, aiCall, {
+    let matchContent = null;
+    if (isPlannedMatch(effectiveOutline)) {
+      try {
+        matchContent = await generateClassroomMatch(
+          effectiveOutline,
+          allOutlines,
+          languageDirective,
+          aiCall,
+        );
+      } catch (error) {
+        log.warn(
+          `Match board generation failed for "${effectiveOutline.title}", falling back to the standard widget:`,
+          error,
+        );
+      }
+    }
+
+    const content = matchContent ?? await generateSceneContent(effectiveOutline, aiCall, {
       assignedImages,
       imageMapping: visionImageMapping,
       visionEnabled: hasVision,

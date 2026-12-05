@@ -349,7 +349,9 @@ function PooledIframe({
 
   const rect = entry.rect;
   const clip = entry.clip ?? rect;
-  const viewport = rect ? fitGenUiViewport(rect) : null;
+  // The matching board reflows to the measured slot so touch targets stay physically tappable.
+  const responsive = useMemo(() => entry.srcDoc?.includes('<meta name="maic-match-layout" content="responsive">'), [entry.srcDoc]);
+  const viewport = rect && (responsive ? { box: rect, scale: 1 } : fitGenUiViewport(rect));
   const visibleViewport = viewport && clip ? intersectClientBoxes(viewport.box, clip) : null;
   // Require a real measured box before showing — a null or zero-size rect means
   // the slot hasn't laid out yet; showing then would flash a 0x0 iframe pinned
@@ -380,8 +382,8 @@ function PooledIframe({
     position: 'absolute',
     left: viewport && visibleViewport ? viewport.box.left - visibleViewport.left : 0,
     top: viewport && visibleViewport ? viewport.box.top - visibleViewport.top : 0,
-    width: GENUI_LOGICAL_WIDTH,
-    height: GENUI_LOGICAL_HEIGHT,
+    width: responsive ? rect?.width : GENUI_LOGICAL_WIDTH,
+    height: responsive ? rect?.height : GENUI_LOGICAL_HEIGHT,
     border: 0,
     transform: `scale(${viewport?.scale ?? 0})`,
     transformOrigin: 'top left',

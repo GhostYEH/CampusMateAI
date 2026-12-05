@@ -1,6 +1,8 @@
 'use client';
 
+import { useMemo } from 'react';
 import type { PPTTextElement } from '@magicclass/dsl';
+import { renderMathTextHtml } from '@/lib/slide/math-text-html';
 import { useElementShadow } from '../hooks/useElementShadow';
 import { ElementOutline } from '../ElementOutline';
 
@@ -14,6 +16,10 @@ export interface BaseTextElementProps {
  * Renders static text content with styling
  */
 export function BaseTextElement({ elementInfo, target }: BaseTextElementProps) {
+  const contentHtml = useMemo(
+    () => renderMathTextHtml(elementInfo.content),
+    [elementInfo.content],
+  );
   const { shadowStyle } = useElementShadow(elementInfo.shadow);
 
   return (
@@ -56,7 +62,7 @@ export function BaseTextElement({ elementInfo, target }: BaseTextElementProps) {
           />
           <div
             className={`text ProseMirror-static relative ${target === 'thumbnail' ? 'pointer-events-none' : ''}`}
-            dangerouslySetInnerHTML={{ __html: elementInfo.content }}
+            dangerouslySetInnerHTML={{ __html: contentHtml }}
           />
         </div>
       </div>

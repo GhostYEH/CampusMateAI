@@ -12,6 +12,11 @@ import {
   type AgentInfo,
 } from '@magicclass/generation';
 import { createSceneWithActions } from '@/lib/server/scene-generation';
+import {
+  ensureClassroomMatchOutline,
+  generateClassroomMatch,
+  isPlannedMatch,
+} from '@/lib/generation/classroom-match';
 import { generatePBLV2Project } from '@/lib/pbl/v2/agents/planner';
 import { getDefaultAgents } from '@/lib/orchestration/registry/store';
 import { createLogger } from '@/lib/logger';
@@ -604,7 +609,15 @@ export async function generateClassroom(
     throw new Error(outlinesResult.error || 'Failed to generate scene outlines');
   }
 
-  const { languageDirective, courseTitle, outlines } = outlinesResult.data;
+  const { languageDirective, courseTitle } = outlinesResult.data;
+  // Student-facing lessons always leave room for one matching game. The outline
+  // model may skip it; the classroom then reads as explanation + quiz only, so
+  // add the board deterministically before the first quiz.
+  const wantsMatchGame =
+    mixedLesson || requirement.includes('面向学生本人的学习任务');
+  const outlines = wantsMatchGame
+    ? ensureClassroomMatchOutline(outlinesResult.data.outlines)
+    : outlinesResult.data.outlines;
   if (mixedLesson && !hasMixedLessonSequence(outlines)) {
     throw new Error('未能编排完整的讲解、动手活动和随堂测验，请重试当前主题。');
   }
@@ -755,8 +768,25 @@ export async function generateClassroom(
       const content = await (async () => {
         try {
           return await withGenerationRetry(
-            () =>
-              generateSceneContent(safeOutline, contentAiCall, {
+            async () => {
+              if (isPlannedMatch(safeOutline)) {
+                try {
+                  const matchContent = await generateClassroomMatch(
+                    safeOutline,
+                    outlines,
+                    languageDirective,
+                    contentAiCall,
+                  );
+                  if (matchContent) return matchContent;
+                } catch (error) {
+                  log.warn(
+                    `Match board generation failed for "${safeOutline.title}", falling back to the standard widget:`,
+                    error,
+                  );
+                }
+              }
+
+              return generateSceneContent(safeOutline, contentAiCall, {
                 agents,
                 languageDirective,
                 allowProceduralSkill: vocationalActive,
@@ -772,7 +802,8 @@ export async function generateClassroom(
                         ),
                     }
                   : {}),
-              }),
+              });
+            },
             {
               label: `scene ${index + 1}/${outlines.length} content`,
               shouldRetryResult: (result) => result === null,

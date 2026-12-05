@@ -14,6 +14,7 @@
  */
 
 import { NextRequest } from 'next/server';
+import { MATCH_OUTLINE_GUIDE } from '@/lib/generation/classroom-match';
 import { streamLLM } from '@/lib/ai/llm';
 import { buildPrompt, PROMPT_IDS } from '@/lib/prompts';
 import {
@@ -456,7 +457,10 @@ export async function POST(req: NextRequest) {
       `Generating outlines: "${requirements.requirement.substring(0, 50)}" [model=${modelString}]`,
     );
 
-    // Create SSE stream with heartbeat to prevent connection timeout
+    // Offer a matching activity in the original per-scene planner alongside ordinary quiz and experiment slots.
+    if (!taskEngineMode) prompts = { ...prompts, system: [prompts.system, MATCH_OUTLINE_GUIDE].join('\n') };
+
+    // Stream incremental outlines with a heartbeat.
     const encoder = new TextEncoder();
     const HEARTBEAT_INTERVAL_MS = 15_000;
     const stream = new ReadableStream({
