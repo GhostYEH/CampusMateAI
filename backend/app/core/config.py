@@ -300,6 +300,7 @@ class Settings(BaseSettings):
     magicclass_internal_secret: str = ""
     # 仓库内受管服务的融合状态总开关；关闭时不发起内部网络请求。
     magicclass_fusion_enabled: bool = False
+    magicclass_adaptive_generation_enabled: bool = False
     magicclass_service_url: str = ""
     magicclass_service_timeout_seconds: float = 5.0
     # 目标 magic class 部署若启用了 ACCESS_CODE 保护，后端用此访问码换 cookie。

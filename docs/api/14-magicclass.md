@@ -14,7 +14,11 @@ Web、Android、iOS 继续使用各自已有的课堂测验渲染与作答接口
 
 独立「学习空间」的普通、深度交互和一键生成会在缺少测验的大纲末尾补一页随堂练习，题目依据已有知识点生成。已规划操作实训的职业任务课堂可以用该实训承担练习环节。
 
-Web 的「学习空间」、课程页学习内容输入和课程工作台默认显式发送 `mode="adaptive"`。生成接口是 `POST /api/v1/courses/{course_id}/home-generate` 或 `POST /api/v1/courses/{course_id}/workspaces/{workspace_id}/generate`，均需要 Bearer 登录、课程访问权限和 `Idempotency-Key`。首页 `prompt` 接受知识点或最多 750 字的学习材料，工作台按学生和课程复用。`home-generate` 未传 `mode` 时仍使用既有默认值 `slide`。
+受管综合课堂默认暂停。Web「课程课件」、课程导学和备课工作台默认使用 `slide`，独立 OpenMAIC 继续使用自己的生成流程。后台显式设置 `MAGICCLASS_ADAPTIVE_GENERATION_ENABLED=true` 后，Web 从就绪的受管课堂状态中读取 `adaptive-generation` 能力并开放该模式。暂停期间，受管提交与重试 `adaptive` 生成任务返回 400。已入队的任务可继续执行，历史课件可读取、编辑和播放。
+
+生成接口是 `POST /api/v1/courses/{course_id}/home-generate` 或 `POST /api/v1/courses/{course_id}/workspaces/{workspace_id}/generate`，均需要 Bearer 登录、课程访问权限和 `Idempotency-Key`。首页 `prompt` 接受知识点或最多 750 字的学习材料，工作台按学生和课程复用。`home-generate` 未传 `mode` 时默认为 `slide`。
+
+暂停时的脱敏错误示例为 `{"code":"MAGICCLASS_INVALID_REQUEST","message":"综合课堂生成已暂停","details":{"reason":"adaptive_generation_disabled"}}`。启用综合课堂后可提交：
 
 ```json
 {"mode":"adaptive","prompt":"请你给我讲一下杨氏双缝干涉。"}
@@ -26,7 +30,7 @@ Web 的「学习空间」、课程页学习内容输入和课程工作台默认�
 
 提交返回 201 和异步任务，例如 `{"workspace_id":"ws_example","source":"provider","job":{"id":"job_example","mode":"adaptive","status":"queued","artifact_id":null}}`（首页的裁剪示例）。按课程 job 接口轮询。任务 `completed` 后，读取既有 JSON artifact，其中 `stage.id` 是该工作台里实际保存的舞台 ID。Web 使用该 ID 打开刚生成或重进的课堂。模型草稿格式错误或缺少有效场景时，服务会携带反馈重试一次，请求四关的同主题课堂，动手关可采用基于数据或观测证据的可点击图示。草稿仍不完整时任务状态为 `failed`，`error_code="provider_invalid_response"`。模型调用超时时返回失败码 `provider_timeout`。这两种失败均可显式调用 job retry，同 ID 重试。生成模型未配置返回 503 `MAGICCLASS_FUSION_UNAVAILABLE`。
 
-首页综合课使用同一 `Idempotency-Key` 和主题重提，返回原任务的当前状态及原 `workspace_id`，课程资料刷新或更新了其他工作台的排序也可恢复。主题比较时忽略首尾及连续空白。一个键用于不同主题或课程，返回 409 `MAGICCLASS_IDEMPOTENCY_CONFLICT`。空白主题返回 400 `MAGICCLASS_INVALID_REQUEST`。客户端使用响应里的工作台 ID 与完成产物里的 `stage.id` 配对打开课件。
+首页的 `slide` 和 `adaptive` 生成使用同一 `Idempotency-Key` 和主题重提时，返回原任务的当前状态及原 `workspace_id`，课程资料刷新或更新了其他工作台的排序也可恢复。主题比较时忽略首尾及连续空白。一个键用于不同模式、主题或课程，返回 409 `MAGICCLASS_IDEMPOTENCY_CONFLICT`。空白主题返回 400 `MAGICCLASS_INVALID_REQUEST`。客户端使用响应里的工作台 ID 与完成产物里的 `stage.id` 配对打开新课件。旧幻灯片任务的产物若仍使用 `stage_` 开头的文档 ID，客户端按原方式打开工作台。
 
 Web 动手关按验证题的答案下标判断通过。答错提示观察方法，可重试。首次答对后显示解析并发放 12 XP，浏览器记录通过状态。各关可自由浏览。最终测验至少含一道按答案键评分的选择题，提交后记为已完成。简答批阅未配置或不可用时，提交后展示参考解析供自评。答案及作答进度保存在当前浏览器，自评题记为 `correct=null` 和 `earned=0`，复习页的分数只统计已评分题。
 
@@ -34,7 +38,7 @@ Web 动手关按验证题的答案下标判断通过。答错提示观察方法�
 
 学习世界在 Web 受管播放器接入。新版 Web 首页为世界匹配使用独立的幂等键，首次重提旧内容会生成一次新版世界，之后同内容可复用新版任务。iOS 受管客户端沿用同一响应中的 `workspace_id` 和原沙箱实验，`stage.style` 可按现有规则忽略，原生运行尚未验证。Android、HarmonyOS 和微信小程序当前未调用 `home-generate`。
 
-经典课程和个人自主选题的现有生成接口在 `mode="adaptive"` 且提供非空 `learning_objective` 时，同样请求先讲解、再动手、最后练习。原 `mode`、`requested_mode` 和推荐理由仍描述学习重点。大纲缺少这三类场景时上游重编一次，成品缺少环节时任务失败，以 `composition` 或实际播放场景回读结果。Android 和 iOS 沿用现有生成和播放接口，真机兼容性需单独验收。HarmonyOS 与微信小程序当前没有接入这条主题生成流程。
+经典课程和个人自主选题接口仍接受 `mode="adaptive"`，根据学生情况推荐既有学习方式。只有显式开启综合课堂并提供非空 `learning_objective` 时，才强制按讲解、动手和练习组织同一课堂。开关同时适用于这两类经典任务的重试。原 `mode`、`requested_mode` 和推荐理由仍描述学习重点，实际内容以 `composition` 或播放场景为准。Android 和 iOS 沿用现有生成和播放接口，真机兼容性需单独验收。HarmonyOS 与微信小程序当前没有接入这条主题生成流程。
 
 <a id="assignment-practice-profile"></a>
 ## 从已截止作业进入自主练习
@@ -583,7 +587,7 @@ Web 封装：`getMagicClassFusionStatus`（[webreact/src/data/api.js](../../webr
 | `enabled` | boolean | 是 | — | 是否启用 |
 | `available` | boolean | 是 | — | 当前能力是否可用 |
 | `state` | [FusionState](schemas.md#schema-fusionstate) | 是 | — | — |
-| `capabilities` | array<string> | 否 | — | — |
+| `capabilities` | array<string> | 否 | — | 受管生成就绪且显式开启综合课堂时包含 `adaptive-generation` |
 | `reason` | string | 是 | — | 原因 |
 
 异常：公共鉴权 / 校验错误及依赖服务错误，见 [接入约定](integration.md#errors)。
@@ -2117,7 +2121,7 @@ Web 封装：`generateMagicClassStage`（[webreact/src/data/api.js](../../webrea
 
 | 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
 | --- | --- | --- | --- | --- |
-| `mode` | string | 是 | minLength=1; maxLength=80 | `adaptive` 按主题生成闯关综合课堂，其他支持的形态沿用既有规则 |
+| `mode` | string | 是 | minLength=1; maxLength=80 | `adaptive` 按主题生成闯关综合课堂，默认暂停 |
 | `prompt` | string | 是 | minLength=1; maxLength=2000 | — |
 | `role_mode` | string | 否 | default="preset"; pattern="^(preset\|auto)$" | — |
 | `selected_role_ids` | array<string> | 否 | maxItems=7 | — |
@@ -2145,6 +2149,7 @@ Web 封装：`generateMagicClassStage`（[webreact/src/data/api.js](../../webrea
 | 503 | MAGICCLASS_FUSION_UNAVAILABLE | '课程生成模型当前不可用' |
 | 503 | MAGICCLASS_FUSION_UNAVAILABLE | '受管 magic class 服务未启用' |
 | 400 | MAGICCLASS_INVALID_REQUEST | '生成请求必须携带有效的 Idempotency-Key' |
+| 400 | MAGICCLASS_INVALID_REQUEST | `details.reason="adaptive_generation_disabled"` |
 
 ### `POST /api/v1/courses/{course_id}/home-generate`
 
@@ -2169,7 +2174,7 @@ Resolve one course homepage submission into one workspace/job pair.
 
 | 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
 | --- | --- | --- | --- | --- |
-| `mode` | string | 否 | default="slide"; minLength=1; maxLength=80 | Web 主题入口显式发送 `adaptive` |
+| `mode` | string | 否 | default="slide"; minLength=1; maxLength=80 | 受管状态公布 `adaptive-generation` 时 Web 可发送 `adaptive` |
 | `prompt` | string | 是 | minLength=1; maxLength=750 | — |
 
 请求结构示例（占位符需替换；业务约束见字段字典与流程）：
@@ -2196,7 +2201,8 @@ Resolve one course homepage submission into one workspace/job pair.
 | 503 | MAGICCLASS_FUSION_UNAVAILABLE | '受管 magic class 服务未启用' |
 | 400 | MAGICCLASS_INVALID_REQUEST | '生成请求必须携带有效的 Idempotency-Key' |
 | 400 | MAGICCLASS_INVALID_REQUEST | '请输入学习主题' |
-| 409 | MAGICCLASS_IDEMPOTENCY_CONFLICT | 同一幂等键已用于其他主题或课程 |
+| 400 | MAGICCLASS_INVALID_REQUEST | `details.reason="adaptive_generation_disabled"` |
+| 409 | MAGICCLASS_IDEMPOTENCY_CONFLICT | 同一幂等键已用于其他模式、主题或课程 |
 
 ### `GET /api/v1/courses/{course_id}/jobs/{job_id}`
 
@@ -2334,6 +2340,7 @@ Web 封装：`retryMagicClassJob`（[webreact/src/data/api.js](../../webreact/sr
 | HTTP / 分支 | code / 异常 | 原因或 message 表达式 |
 | --- | --- | --- |
 | 503 | MAGICCLASS_FUSION_UNAVAILABLE | '受管 magic class 服务未启用' |
+| 400 | MAGICCLASS_INVALID_REQUEST | `details.reason="adaptive_generation_disabled"` |
 
 ### `POST /api/v1/courses/{course_id}/tts`
 

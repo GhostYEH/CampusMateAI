@@ -27,10 +27,10 @@ import {
   useResizableWidth,
 } from "../features/magicclass/workbenchLayoutModel.js";
 import { resolveGenerationPhase } from "../features/magicclass/enterClassroomModel.js";
-import { TOPIC_GENERATION_MODE } from "../features/magicclass/homeGenerationModel.js";
+import { ADAPTIVE_GENERATION_MODE, topicGenerationMode } from "../features/magicclass/homeGenerationModel.js";
 import { getGeneratedStageId } from "../features/magicclass/useTopicClassroomGeneration.js";
 
-const MODES = [[TOPIC_GENERATION_MODE, "主题课堂"], ["slide", "幻灯片"], ["quiz", "测验"], ["interactive", "互动课堂"], ["pbl", "项目式学习"], ["simulation", "模拟"]];
+const MODES = [["slide", "幻灯片"], ["quiz", "测验"], ["interactive", "互动课堂"], ["pbl", "项目式学习"], ["simulation", "模拟"]];
 
 /**
  * 窄屏面板切换器的文案。
@@ -266,7 +266,10 @@ export default function MagicClassWorkbenchPage() {
   const [notice, setNotice] = useState("");
   const [providerStatus, setProviderStatus] = useState(null);
   const [fusionStatus, setFusionStatus] = useState(null);
-  const [mode, setMode] = useState(TOPIC_GENERATION_MODE);
+  const [selectedMode, setMode] = useState("");
+  const defaultMode = topicGenerationMode(fusionStatus);
+  const adaptiveEnabled = defaultMode === ADAPTIVE_GENERATION_MODE;
+  const mode = (!adaptiveEnabled && selectedMode === ADAPTIVE_GENERATION_MODE ? "" : selectedMode) || defaultMode;
   const [prompt, setPrompt] = useState("");
   const [job, setJob] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -383,7 +386,7 @@ export default function MagicClassWorkbenchPage() {
           if (routeMine === routeEpoch.current && pollMine === pollEpoch.current) void pollJob(jobId, routeMine, pollMine);
         }, 800);
       } else if (current.status === "completed") {
-        const stageId = current.mode === TOPIC_GENERATION_MODE ? await getGeneratedStageId(courseId, current) : "";
+        const stageId = current.mode === ADAPTIVE_GENERATION_MODE ? await getGeneratedStageId(courseId, current) : "";
         if (mine !== epoch.current || routeMine !== routeEpoch.current || pollMine !== pollEpoch.current) return;
         setNotice("学习内容已生成，并已写入当前工作台。");
         await load(stageId);
@@ -556,6 +559,7 @@ export default function MagicClassWorkbenchPage() {
             />
           </label>
           <select value={mode} onChange={(event) => setMode(event.target.value)} aria-label="学习内容类型">
+            {adaptiveEnabled && <option value={ADAPTIVE_GENERATION_MODE}>主题课堂</option>}
             {MODES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
           <Button type="submit" disabled={busy || !prompt.trim()}>{busy ? "提交中…" : "生成"}</Button>

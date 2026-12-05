@@ -1,2 +1,6 @@
-/** Topic-based generation asks the server to choose the right mix of scenes. */
-export const TOPIC_GENERATION_MODE = "adaptive";
+export const ADAPTIVE_GENERATION_MODE = "adaptive";
+
+export function topicGenerationMode(fusion) {
+  return fusion?.state === "ready" && fusion.capabilities?.includes("adaptive-generation")
+    ? ADAPTIVE_GENERATION_MODE : "slide";
+}

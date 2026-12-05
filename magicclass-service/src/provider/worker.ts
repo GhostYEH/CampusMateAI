@@ -110,9 +110,9 @@ export function createProviderJobWorker(options: {
         .map((value) => value.trim()))].slice(0, 7)
       : [];
     const assignmentReview = isAssignmentReviewSpec(input.assignment_review) ? input.assignment_review : undefined;
-    const homeTopic = mode === 'adaptive' && typeof input.home_topic === 'string' ? input.home_topic.trim() : '';
+    const homeTopic = typeof input.home_topic === 'string' ? input.home_topic.trim() : '';
     const learnerContent = homeTopic || prompt;
-    const contentPrompt = homeTopic ? homeLearningPrompt(homeTopic, prompt) : prompt;
+    const contentPrompt = mode === 'adaptive' && homeTopic ? homeLearningPrompt(homeTopic, prompt) : prompt;
     const worldStyle = mode === 'adaptive' ? matchLearningWorld(learnerContent) : undefined;
     const raw = await generateStageDocument(options.provider, { mode, prompt: contentPrompt, assignmentReview, worldStyle });
     const prepared = prepareStage(materializeGeneratedStage(raw, { agentIds, mode, prompt: contentPrompt, assignmentReview, worldStyle }));
@@ -121,10 +121,10 @@ export function createProviderJobWorker(options: {
       const current = jobs.get(identity);
       if (current.status !== 'running' || current.attempts !== attempt) return;
       const timestamp = now();
-      // The adaptive result's existing artifact identifies the saved stage,
+      // Slide and adaptive artifacts identify the saved stage,
       // even when a newer stage exists in the same workspace.
       workspaces.createStage({
-        ...(mode === 'adaptive' && { id: prepared.document.stage.id }),
+        ...((mode === 'adaptive' || mode === 'slide') && { id: prepared.document.stage.id }),
         userId: identity.userId,
         courseId: identity.courseId,
         workspaceId,

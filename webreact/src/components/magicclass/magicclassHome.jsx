@@ -2,12 +2,13 @@ import React from "react";
 import { LinkButton, Button } from "../Primitives.jsx";
 import { Icon } from "../Icon.jsx";
 import { defaultMagicClassCourseId, describeFusionState } from "../../features/magicclass/homeModel.js";
+import { topicGenerationMode } from "../../features/magicclass/homeGenerationModel.js";
 import { useTopicClassroomGeneration } from "../../features/magicclass/useTopicClassroomGeneration.js";
 
 export default function MagicClassHome({ courses, selectedCourseId = defaultMagicClassCourseId(courses), onSelectCourse,
   fusion, providerStatus, checkingAvailability, onRetryAvailability }) {
   const [prompt, setPrompt] = React.useState("");
-  const { busy, error, phase, generate } = useTopicClassroomGeneration(selectedCourseId);
+  const { busy, error, phase, generate } = useTopicClassroomGeneration(selectedCourseId, topicGenerationMode(fusion));
   const availability = describeFusionState(fusion);
   const canGenerate = availability.canCreateWorkspace && availability.capabilities.includes("generation") && providerStatus?.providers?.llm;
   const unavailableMessage = checkingAvailability ? "正在检查课堂服务…" : availability.state !== "ready"

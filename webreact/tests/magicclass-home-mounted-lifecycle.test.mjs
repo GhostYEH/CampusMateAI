@@ -116,15 +116,15 @@ async function submitTopic(host) {
 
 test("resubmitting a failed topic retries its job and opens the stage from its artifact", async () => {
   const stageId = "stg_0123456789abcdef0123456789abcdef";
-  const failed = { id: "job-topic", mode: "adaptive", status: "failed" };
+  const failed = { id: "job-topic", mode: "slide", status: "failed" };
   const completed = { ...failed, status: "completed", artifact_id: "artifact-topic" };
   const retries = [];
   globalThis.__magicHomeLifecycleApi = {
     generateMagicClassHome: async (courseId, request) => {
       assert.equal(courseId, "course-1");
       assert.equal(request.prompt, "学习线性代数");
-      assert.match(request.idempotencyKey, /:world-v1$/);
-      assert.equal(request.mode, "adaptive");
+      assert.match(request.idempotencyKey, /:slide$/);
+      assert.equal(request.mode, "slide");
       return { workspace_id: "ws-1", job: failed };
     },
     retryMagicClassJob: async (...args) => { retries.push(args); },
@@ -265,7 +265,13 @@ test("a job response arriving after unmount cannot navigate, while a current com
 
   globalThis.__magicHomeLifecycleApi = {
     generateMagicClassHome: async () => ({ workspace_id: "ws-1", job: { id: "job-2", status: "queued" } }),
-    getMagicClassJob: async () => { pollCalls += 1; return { status: "completed" }; },
+    getMagicClassJob: async () => {
+      pollCalls += 1;
+      return { status: "completed", mode: "slide", artifact_id: "artifact-legacy-slide" };
+    },
+    getMagicClassArtifact: async () => ({
+      blob: new Blob([JSON.stringify({ stage: { id: "stage_0123456789abcdef0123456789abcdef" } })]),
+    }),
   };
   const completedView = await mount(MagicClassHome);
   try {

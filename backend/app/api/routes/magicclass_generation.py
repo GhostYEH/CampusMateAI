@@ -63,6 +63,11 @@ def _require(container: ServiceContainer) -> None:
         raise FusionUnavailable("受管 magic class 服务未启用")
 
 
+def _require_generation_mode(container: ServiceContainer, mode: str) -> None:
+    if mode == "adaptive" and not container.settings.magicclass_adaptive_generation_enabled:
+        raise FusionInvalidRequest("综合课堂生成已暂停", details={"reason": "adaptive_generation_disabled"})
+
+
 def _key(value: Optional[str]) -> str:
     text = (value or "").strip()
     # The gateway appends ``:workspace`` and ``:generation`` before forwarding
@@ -171,10 +176,12 @@ async def generate_stage(
 
     - 必须携带有效 Idempotency-Key；重复提交同一键不会重复生成。
     - 生成模型不可用（返回 local-template）时返回 503，而不是假的课堂。
+    - 综合课堂默认暂停，提交 adaptive 返回 400，details.reason 为 adaptive_generation_disabled。
     - 需要已登录且对该课程有访问权限；受管服务未启用时返回 503。
     """
     _require(container)
     assert_course_access(container, user, course_id)
+    _require_generation_mode(container, body.mode)
     generated = await client.generate_stage(
         user_id=str(user.id), course_id=course_id, workspace_id=workspace_id,
         mode=body.mode, prompt=body.prompt, role_mode=body.role_mode,
@@ -240,6 +247,7 @@ async def generate_home(
 
     - 工作台按学习者与课程稳定复用，同一主题重试不会创建重复工作台。
     - 课程上下文由服务端按 course_id 重建，浏览器只提交自己的主题。
+    - 默认使用 slide。综合课堂暂停时，提交 adaptive 返回 400，details.reason 为 adaptive_generation_disabled。
     - 生成模型不可用或未返回工作台标识时返回 503。
     """
     _require(container)
@@ -248,6 +256,7 @@ async def generate_home(
     topic = body.prompt.strip()
     if not topic:
         raise FusionInvalidRequest("请输入学习主题")
+    _require_generation_mode(container, body.mode)
     provider = await client.provider_status(user_id=str(user.id))
     if not provider.get("llm"):
         raise FusionUnavailable("课程生成模型当前不可用", details={"reason": "provider_unavailable"})
@@ -272,7 +281,7 @@ async def generate_home(
     generated = await client.generate_stage(
         user_id=str(user.id), course_id=course_id, workspace_id=workspace_id,
         mode=body.mode, prompt=_course_prompt(topic, context), role_mode="preset", selected_role_ids=[],
-        home_topic=topic if body.mode == "adaptive" else None,
+        home_topic=topic if body.mode in {"slide", "adaptive"} else None,
         idempotency_key=f"{key}:generation",
     )
     if generated.get("source") == "local-template":
@@ -463,10 +472,15 @@ async def retry_job(
     """重试一个失败或已取消的生成任务。
 
     - 只有失败或已取消的任务可以重试；其他状态返回 400。
+    - 综合课堂暂停时，重试 adaptive 生成任务返回 400，details.reason 为 adaptive_generation_disabled。
     - 需要已登录且对该课程有访问权限；受管服务未启用时返回 503。
     """
     _require(container)
     assert_course_access(container, user, course_id)
+    if not container.settings.magicclass_adaptive_generation_enabled:
+        job = await client.get_job(user_id=str(user.id), course_id=course_id, job_id=job_id)
+        if job.get("kind") == "generation":
+            _require_generation_mode(container, job.get("mode", ""))
     return await client.retry_job(user_id=str(user.id), course_id=course_id, job_id=job_id)
 
 

@@ -3581,7 +3581,7 @@ def validate_value_for_type(self) -> 'ForecastOut':
 | `enabled` | boolean | 是 | — | 是否启用 |
 | `available` | boolean | 是 | — | 当前能力是否可用 |
 | `state` | [FusionState](schemas.md#schema-fusionstate) | 是 | — | — |
-| `capabilities` | array<string> | 否 | — | — |
+| `capabilities` | array<string> | 否 | — | 受管生成就绪且综合课堂已显式开启时包含 `adaptive-generation` |
 | `reason` | string | 是 | — | 原因 |
 
 <a id="schema-generationin"></a>
@@ -3591,7 +3591,7 @@ def validate_value_for_type(self) -> 'ForecastOut':
 
 | 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
 | --- | --- | --- | --- | --- |
-| `mode` | string | 是 | minLength=1; maxLength=80 | `adaptive` 根据主题生成学习世界外观、任务简报、讲解、带验证题的动手关和最终测验 |
+| `mode` | string | 是 | minLength=1; maxLength=80 | `adaptive` 需要受管服务状态公布 `adaptive-generation`，用于生成学习世界、讲解、动手活动和测验 |
 | `prompt` | string | 是 | minLength=1; maxLength=2000 | — |
 | `role_mode` | string | 否 | default="preset"; pattern="^(preset\|auto)$" | — |
 | `selected_role_ids` | array<string> | 否 | maxItems=7 | — |
@@ -3757,7 +3757,7 @@ retry from racing two separate create calls.
 
 | 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
 | --- | --- | --- | --- | --- |
-| `mode` | string | 否 | default="slide"; minLength=1; maxLength=80 | Web 主题生成显式使用 `adaptive` |
+| `mode` | string | 否 | default="slide"; minLength=1; maxLength=80 | 受管状态公布 `adaptive-generation` 时 Web 可发送 `adaptive` |
 | `prompt` | string | 是 | minLength=1; maxLength=750 | — |
 
 <a id="schema-importancerankitem"></a>

@@ -18644,7 +18644,7 @@
             "HTTPBearer": []
           }
         ],
-        "description": "读取受管 magicclass 服务的公开状态。\n\nstate 是唯一判据（disabled/unavailable/degraded/ready）；未启用时返回\nenabled=false 的状态而不联系上游。需要已登录。"
+        "description": "读取受管 magicclass 服务的公开状态。\n\nstate 是唯一判据（disabled/unavailable/degraded/ready）；未启用时返回\nenabled=false 的状态而不联系上游。需要已登录。\n生成可用且显式启用综合课堂时，capabilities 包含 adaptive-generation。"
       }
     },
     "/api/v1/magicclass/fusion/recent": {
@@ -21621,7 +21621,7 @@
             }
           }
         },
-        "description": "生成一节绑定课程与工作台的舞台内容。\n\n- 必须携带有效 Idempotency-Key；重复提交同一键不会重复生成。\n- 生成模型不可用（返回 local-template）时返回 503，而不是假的课堂。\n- 需要已登录且对该课程有访问权限；受管服务未启用时返回 503。"
+        "description": "生成一节绑定课程与工作台的舞台内容。\n\n- 必须携带有效 Idempotency-Key；重复提交同一键不会重复生成。\n- 生成模型不可用（返回 local-template）时返回 503，而不是假的课堂。\n- 综合课堂默认暂停，提交 adaptive 返回 400，details.reason 为 adaptive_generation_disabled。\n- 需要已登录且对该课程有访问权限；受管服务未启用时返回 503。"
       }
     },
     "/api/v1/courses/{course_id}/home-generate": {
@@ -21630,7 +21630,7 @@
           "课堂生成"
         ],
         "summary": "生成首页内容",
-        "description": "把一次课程首页提交收敛成一个工作台/任务对。\n\n- 工作台按学习者与课程稳定复用，同一主题重试不会创建重复工作台。\n- 课程上下文由服务端按 course_id 重建，浏览器只提交自己的主题。\n- 生成模型不可用或未返回工作台标识时返回 503。",
+        "description": "把一次课程首页提交收敛成一个工作台/任务对。\n\n- 工作台按学习者与课程稳定复用，同一主题重试不会创建重复工作台。\n- 课程上下文由服务端按 course_id 重建，浏览器只提交自己的主题。\n- 默认使用 slide。综合课堂暂停时，提交 adaptive 返回 400，details.reason 为 adaptive_generation_disabled。\n- 生成模型不可用或未返回工作台标识时返回 503。",
         "operationId": "generate_home_api_v1_courses__course_id__home_generate_post",
         "security": [
           {
@@ -21998,7 +21998,7 @@
             }
           }
         },
-        "description": "重试一个失败或已取消的生成任务。\n\n- 只有失败或已取消的任务可以重试；其他状态返回 400。\n- 需要已登录且对该课程有访问权限；受管服务未启用时返回 503。"
+        "description": "重试一个失败或已取消的生成任务。\n\n- 只有失败或已取消的任务可以重试；其他状态返回 400。\n- 综合课堂暂停时，重试 adaptive 生成任务返回 400，details.reason 为 adaptive_generation_disabled。\n- 需要已登录且对该课程有访问权限；受管服务未启用时返回 503。"
       }
     },
     "/api/v1/courses/{course_id}/tts": {

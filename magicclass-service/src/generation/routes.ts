@@ -51,7 +51,7 @@ function normalizedTopic(topic: string): string {
 }
 
 function legacyHomeTopic(input: Record<string, unknown>): string | null {
-  if (input.home_topic !== undefined || input.mode !== 'adaptive' || typeof input.prompt !== 'string' ||
+  if (input.home_topic !== undefined || typeof input.prompt !== 'string' ||
       input.role_mode !== 'preset' || !Array.isArray(input.selected_role_ids) || input.selected_role_ids.length) return null;
   const boundary = input.prompt.indexOf(COURSE_CONTEXT_SEPARATOR);
   return boundary < 0 ? null : normalizedTopic(input.prompt.slice(0, boundary));
@@ -74,8 +74,8 @@ export function createGenerationRoutes(options: { database: ServiceDatabase; pro
       const mode = body.mode;
       if (!isGenerationMode(mode)) throw new WorkspaceError('invalid_request', `mode must be one of ${GENERATION_MODES.join(', ')}`);
       const homeTopic = typeof body.home_topic === 'string' ? normalizedTopic(body.home_topic) : '';
-      if (body.home_topic !== undefined && (mode !== 'adaptive' || !homeTopic || homeTopic.length > 1500)) {
-        throw new WorkspaceError('invalid_request', 'home_topic requires adaptive mode and a valid learner topic');
+      if (body.home_topic !== undefined && (!['slide', 'adaptive'].includes(mode) || !homeTopic || homeTopic.length > 1500)) {
+        throw new WorkspaceError('invalid_request', 'home_topic requires slide or adaptive mode and a valid learner topic');
       }
       if (body.assignment_review !== undefined && (!isAssignmentReviewSpec(body.assignment_review) || mode !== 'quiz')) throw new WorkspaceError('invalid_request', 'assignment_review requires quiz mode, a positive question_count, and valid source numbers/stems');
       if (body.assignment_review && !options.provider) throw new WorkspaceError('invalid_request', 'assignment review requires a real generation provider');
@@ -107,7 +107,7 @@ export function createGenerationRoutes(options: { database: ServiceDatabase; pro
           const job = jobs.get({ userId, courseId, jobId });
           const input = JSON.parse(job.input_json ?? '{}') as Record<string, unknown>;
           const original = typeof input.workspace_id === 'string' ? input.workspace_id : '';
-          const matchesLegacy = key.endsWith(':generation') && legacyHomeTopic(input) === homeTopic;
+          const matchesLegacy = input.mode === mode && key.endsWith(':generation') && legacyHomeTopic(input) === homeTopic;
           if (job.kind !== 'generation' || !original || !replay.scope.path.endsWith(`/workspaces/${original}/generate`) ||
               (replay.requestHash !== requestHash && !matchesLegacy)) throw new WorkspaceError('idempotency_conflict');
           workspaceRepository.getWorkspace({ userId, courseId, workspaceId: original });

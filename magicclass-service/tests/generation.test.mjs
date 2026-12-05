@@ -125,14 +125,14 @@ test('home topic replays recover the original workspace after a context refresh,
   const { server } = createHarness({ database, routes: createGenerationRoutes({ database, provider }) });
   try {
     await withServer(server, async (base) => {
-      for (const olderJob of [false, true]) {
-        const key = olderJob ? 'old-home:generation' : 'current-home:generation';
+      for (const [mode, olderJob] of [['slide', false], ['adaptive', false], ['adaptive', true]]) {
+        const key = `${mode}-${olderJob ? 'old' : 'current'}-home:generation`;
         const send = (workspace, body, courseId = owner.courseId) => call(base, 'POST',
           `/internal/courses/${courseId}/workspaces/${workspace.id}/generate`, {
             body, headers: headers({ courseId, extra: { 'idempotency-key': key } }),
           });
         const topic = '圆锥 与圆柱';
-        const draft = { mode: 'adaptive', role_mode: 'preset', selected_role_ids: [],
+        const draft = { mode, role_mode: 'preset', selected_role_ids: [],
           prompt: `${topic}\n\n请结合以下已授权课程上下文生成内容：\n旧资料` };
         const first = await send(original, olderJob ? draft : { ...draft, home_topic: topic });
         assert.equal(first.status, 201);
@@ -142,13 +142,14 @@ test('home topic replays recover the original workspace after a context refresh,
         assert.equal(replay.body.workspace_id, original.id);
         assert.equal(replay.body.job.id, first.body.job.id);
         assert.equal((await send(newer, { ...updated, home_topic: '另一主题' })).status, 409);
+        assert.equal((await send(newer, { ...updated, mode: mode === 'slide' ? 'adaptive' : 'slide' })).status, 409);
         assert.equal((await send(foreign, updated, 'course-2')).status, 409);
       }
       const direct = { mode: 'adaptive', prompt: '工作台内的主题' };
       const options = () => ({ body: direct, headers: headers({ extra: { 'idempotency-key': 'direct-1' } }) });
       assert.equal((await call(base, 'POST', `/internal/courses/course-1/workspaces/${original.id}/generate`, options())).status, 201);
       assert.equal((await call(base, 'POST', `/internal/courses/course-1/workspaces/${newer.id}/generate`, options())).status, 409);
-      assert.equal((database.raw.prepare('SELECT count(*) AS count FROM jobs').get()).count, 3);
+      assert.equal((database.raw.prepare('SELECT count(*) AS count FROM jobs').get()).count, 4);
     });
   } finally {
     database.close();

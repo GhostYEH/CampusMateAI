@@ -13,6 +13,7 @@
 - `/courses/:courseId/classroom`、`/courses/:courseId/workspaces/:workspaceId`：课程内互动课堂，可创建或复用工作台、生成场景、编辑、播放和导出；实际可用性取决于受管服务及模型配置。
 - `/classroom` 从首页、主导航和课程详情打开独立部署的 OpenMAIC。完整课堂生成、实验和编辑由 OpenMAIC 提供，嵌入地址使用后端的 `MAGICCLASS_BASE_URL` 和 `MAGICCLASS_EMBED_ORIGIN` 配置。
 - `/classroom/library` 的「课程课件」可打开本站保存的受管课堂，也提供课程课件生成和备课工作台。从课程详情进入时保留课程选择。
+- 课程课件与备课工作台默认生成幻灯片。后端显式启用 `MAGICCLASS_ADAPTIVE_GENERATION_ENABLED` 并返回 `adaptive-generation` 能力后，才开放综合主题课堂生成。历史综合课堂可以继续打开。
 - 主题课堂默认先显示讲义和老师语音，再按「上一节」「下一节」进入实验或测验。支持三维展示的章节可点击「三维演示」，随时返回本节课堂。
 - `/learning-space` 转到 `/classroom`。在线课堂的「同学一起学」仍通过 `/learning-space/legacy` 打开共同学习功能。
 

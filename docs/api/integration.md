@@ -215,7 +215,7 @@ pause/resume/retry/cancel 通过 run 控制接口执行。pause/resume/retry 每
 
 受管工作台：fusion/status 与 providers → course magicclass-context → 文件夹、workspaces → stages → 生成 job → 轮询 job/events → 获取 stage、outline、playback 和 scene → 播放、编辑、测验、讲解与圆桌。状态四态 disabled/unavailable/degraded/ready；仅 ready 时 capabilities 非空，缺配置不应显示空内容冒充成功。
 
-Web 学习空间和课程页可以直接提交主题，使用 `mode="adaptive"`。任务完成后从 `artifact_id` 读取 JSON，以产物的 `stage.id` 和提交响应中的 `workspace_id` 打开对应课件。重新进入同一主题沿用任务幂等键，课程资料刷新后仍返回原任务和原工作台，已失败任务使用现有 retry 接口。场景与错误约定见[按主题生成综合课堂](14-magicclass.md#按主题生成综合课堂)。
+Web「课程课件」和课程导学默认提交 `mode="slide"`。受管状态公布 `adaptive-generation` 时可提交 `adaptive`，客户端按生成模式使用不同的幂等键。任务完成后从 `artifact_id` 读取 JSON，以产物的 `stage.id` 和提交响应中的 `workspace_id` 打开对应课件。重提同一模式的同一主题沿用任务幂等键，课程资料刷新后仍返回原任务和原工作台。失败或取消后可用现有 retry 接口重试。综合课堂暂停时提交或重试该模式返回 400 和 `details.reason="adaptive_generation_disabled"`。场景与错误约定见[按主题生成综合课堂](14-magicclass.md#按主题生成综合课堂)。
 
 | 动作 | 关键协议 |
 | --- | --- |

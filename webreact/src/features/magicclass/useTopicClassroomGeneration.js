@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import * as api from "../../data/api.js";
 import { createPollScope } from "../../data/pollScope.js";
 import { describeEntryFailure, resolveGenerationPhase, stageGenerationIdempotencyKey } from "./enterClassroomModel.js";
-import { TOPIC_GENERATION_MODE } from "./homeGenerationModel.js";
+import { ADAPTIVE_GENERATION_MODE } from "./homeGenerationModel.js";
 import { workspaceHref } from "./quickAskModel.js";
 
 export async function getGeneratedStageId(courseId, job) {
@@ -11,11 +11,12 @@ export async function getGeneratedStageId(courseId, job) {
   const { blob } = await api.getMagicClassArtifact(courseId, job.artifact_id);
   const document = JSON.parse(await blob.text());
   const id = document?.stage?.id;
+  if (job.mode === "slide" && /^stage_[a-f0-9]{32}$/.test(id)) return "";
   if (typeof id !== "string" || !/^stg_[a-f0-9]{32}$/.test(id)) throw new Error("课堂产物缺少有效标识。");
   return id;
 }
 
-export function useTopicClassroomGeneration(courseId) {
+export function useTopicClassroomGeneration(courseId, mode) {
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -32,7 +33,7 @@ export function useTopicClassroomGeneration(courseId) {
   }, [scope]);
 
   async function openCompleted(workspaceId, job, token) {
-    const stageId = job.mode === TOPIC_GENERATION_MODE ? await getGeneratedStageId(courseId, job) : "";
+    const stageId = await getGeneratedStageId(courseId, job);
     if (scope.isCurrent(token)) navigate(workspaceHref(courseId, workspaceId, "", { mode: "playback", stageId }));
   }
 
@@ -69,9 +70,10 @@ export function useTopicClassroomGeneration(courseId) {
     setError("");
     setPhase(null);
     try {
+      const keySuffix = mode === ADAPTIVE_GENERATION_MODE ? "world-v1" : "slide";
       const result = await api.generateMagicClassHome(courseId, {
-        mode: TOPIC_GENERATION_MODE, prompt: topic,
-        idempotencyKey: `${stageGenerationIdempotencyKey(courseId, topic)}:world-v1`,
+        mode, prompt: topic,
+        idempotencyKey: `${stageGenerationIdempotencyKey(courseId, topic)}:${keySuffix}`,
       });
       if (!scope.isCurrent(token)) return;
       const workspaceId = result?.workspace_id;

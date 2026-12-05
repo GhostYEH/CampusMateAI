@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-from app.api.routes import magicclass_generation
+import pytest
+
+from app.api.routes import magicclass_fusion, magicclass_generation
 from app.services.magicclass.fusion_client import MagicClassFusionClient
 
 from test_magicclass_workspaces import _setup
@@ -104,6 +106,7 @@ def test_home_generation_gateway_resolves_workspace_and_reuses_one_request_key()
     assert response.json()["source"] == "provider"
     assert transport.calls[2]["headers"]["Idempotency-Key"].startswith("home-workspace:")
     assert transport.calls[3]["headers"]["Idempotency-Key"] == "home-1:generation"
+    assert transport.calls[3]["json"]["home_topic"] == "函数极限"
     assert "[课程]" in transport.calls[3]["json"]["prompt"]
 
 
@@ -171,7 +174,7 @@ def test_adaptive_home_keeps_the_replayed_jobs_workspace_instead_of_the_latest_w
         (200, {"llm": True}),
         (200, {"items": [{"id": "ws_latest"}]}),
         (201, {"workspace_id": "ws_original", "source": "provider", "job": {"id": "job_original", "status": "completed"}}),
-    ])
+    ], magicclass_adaptive_generation_enabled=True)
     client = MagicClassFusionClient(base_url=container.settings.magicclass_service_url, secret=container.settings.magicclass_internal_secret, transport=transport)
     http.app.dependency_overrides[magicclass_generation._client] = lambda: client
     response = http.post(
@@ -184,6 +187,52 @@ def test_adaptive_home_keeps_the_replayed_jobs_workspace_instead_of_the_latest_w
     assert response.json()["job"]["id"] == "job_original"
     assert transport.calls[-1]["json"]["home_topic"] == "圆锥和圆柱"
     assert "[课程]" in transport.calls[-1]["json"]["prompt"]
+
+
+@pytest.mark.parametrize("path", ["home-generate", "workspaces/ws_1/generate"])
+def test_adaptive_generation_is_paused_before_sending_a_request(path):
+    _, transport, http, headers, course_id = _setup()
+    response = http.post(
+        f"/api/v1/courses/{course_id}/{path}",
+        json={"mode": "adaptive", "prompt": "函数极限"},
+        headers={**headers, "Idempotency-Key": "paused-generation"},
+    )
+    assert response.status_code == 400
+    assert response.json()["details"]["reason"] == "adaptive_generation_disabled"
+    assert transport.calls == []
+
+
+@pytest.mark.parametrize("mode", ["adaptive", "slide"])
+def test_retry_only_blocks_paused_generation_mode(mode):
+    job = {"id": "job_example", "kind": "generation", "mode": mode, "status": "failed"}
+    container, transport, http, headers, course_id = _setup([
+        (200, job),
+        (200, {**job, "status": "queued"}),
+    ])
+    client = MagicClassFusionClient(base_url=container.settings.magicclass_service_url, secret=container.settings.magicclass_internal_secret, transport=transport)
+    http.app.dependency_overrides[magicclass_generation._client] = lambda: client
+    response = http.post(f"/api/v1/courses/{course_id}/jobs/job_example/retry", headers=headers)
+    if mode == "adaptive":
+        assert response.status_code == 400
+        assert response.json()["details"]["reason"] == "adaptive_generation_disabled"
+        assert len(transport.calls) == 1
+    else:
+        assert response.status_code == 200
+        assert response.json()["status"] == "queued"
+        assert len(transport.calls) == 2
+
+
+@pytest.mark.parametrize("enabled", [False, True])
+def test_fusion_status_advertises_adaptive_only_when_enabled(enabled):
+    container, transport, http, headers, _ = _setup(
+        [(200, {"status": "ready", "capabilities": ["workspace", "generation"]})],
+        magicclass_adaptive_generation_enabled=enabled,
+    )
+    client = MagicClassFusionClient(base_url=container.settings.magicclass_service_url, secret=container.settings.magicclass_internal_secret, transport=transport)
+    http.app.dependency_overrides[magicclass_fusion._client] = lambda: client
+    response = http.get("/api/v1/magicclass/fusion/status", headers=headers)
+    assert response.status_code == 200
+    assert ("adaptive-generation" in response.json()["capabilities"]) is enabled
 
 
 def test_home_generation_keeps_distinct_prompts_as_distinct_provider_jobs():

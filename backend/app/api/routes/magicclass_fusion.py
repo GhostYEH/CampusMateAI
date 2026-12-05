@@ -89,10 +89,18 @@ async def fusion_status(
 
     state 是唯一判据（disabled/unavailable/degraded/ready）；未启用时返回
     enabled=false 的状态而不联系上游。需要已登录。
+    生成可用且显式启用综合课堂时，capabilities 包含 adaptive-generation。
     """
     if not container.settings.magicclass_fusion_enabled:
         return disabled_fusion_status()
-    return await client.status(user_id=str(user.id))
+    status = await client.status(user_id=str(user.id))
+    if (
+        container.settings.magicclass_adaptive_generation_enabled
+        and status.state == FusionState.READY
+        and "generation" in status.capabilities
+    ):
+        return status.model_copy(update={"capabilities": [*status.capabilities, "adaptive-generation"]})
+    return status
 
 
 @router.get(

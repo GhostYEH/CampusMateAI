@@ -311,7 +311,7 @@ function assignContentIds(scene: Record<string, unknown>): Record<string, unknow
  */
 export function materializeGeneratedStage(raw: unknown, options: { agentIds?: string[]; mode?: GenerationMode; prompt?: string; assignmentReview?: AssignmentReviewSpec; worldStyle?: LearningWorldStyle } = {}): StageAggregate & { dslVersion: string } {
   const now = Date.now();
-  const stageId = id(options.mode === 'adaptive' ? 'stg' : 'stage');
+  const stageId = id(options.mode === 'adaptive' || options.mode === 'slide' ? 'stg' : 'stage');
   const source = isObject(raw) ? raw : {};
   const stageInput = isObject(source.stage) ? source.stage : {};
   const scenesInput = Array.isArray(source.scenes) ? source.scenes : [];
