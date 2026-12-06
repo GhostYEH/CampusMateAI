@@ -19,7 +19,7 @@ const SCENE_SPOTS = Object.freeze({
   library: { position: [-6.2, 0, -5.9], ring: 4.25 },
   teaching: { position: [5.6, 0, -6.1], ring: 3.95 },
   study: { position: [-12.0, 0, 3.4], ring: 2.75 },
-  community: { position: [11.2, 0, 3.2], ring: 2.55 },
+  community: { position: [12.4, 0, -0.8], ring: 2.55 },
   profile: { position: [-12.6, 0, -5.2], ring: 2.35 },
   settings: { position: [11.4, 0, -4.2], ring: 2.45 },
 });
@@ -33,8 +33,8 @@ function CampusCamera({ reducedMotion }) {
     const mobile = size.width < 900;
     const zoom = mobile
       ? Math.min((size.width * 0.9) / 38, 14)
-      : Math.min((size.height * 0.86) / 19.2, (size.width * (size.width < 1400 ? 0.68 : 0.84)) / 30);
-    const target = mobile ? new THREE.Vector3(0, 0.8, 11) : new THREE.Vector3(-1.2, 1.7, 0.2);
+      : Math.min((size.height * 0.94) / 19.2, (size.width * 0.94) / 30);
+    const target = mobile ? new THREE.Vector3(0, 0.8, 11) : new THREE.Vector3(-0.4, 1.6, 0.2);
     return { zoom, target, mobile };
   }, [size.width, size.height]);
 

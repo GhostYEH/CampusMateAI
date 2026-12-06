@@ -7,7 +7,7 @@ import { deadlineLabel, sectionLabel } from "../../pages/home/homeTime.js";
 import { Icon } from "../Icon.jsx";
 
 const NOTICE_WALL = Object.freeze({
-  position: [-8.7, 0, 8.6],
+  position: [-7.6, 0, 8.6],
   rotation: 0,
 });
 

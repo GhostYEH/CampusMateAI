@@ -1223,6 +1223,12 @@ body:has(.campus-time-control[data-phase="night"]) .topbar-search-shortcut {
 }
 
 /* Compact HUD variant: the map owns the viewport, the command stays legible. */
+@media (min-width: 900px) {
+  .campus-tour-dock {
+    display: none;
+  }
+}
+
 .campus-hero-copy--compact {
   top: clamp(88px, 10svh, 104px);
   left: clamp(22px, 2.4vw, 38px);

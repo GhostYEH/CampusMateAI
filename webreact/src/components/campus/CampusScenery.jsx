@@ -102,7 +102,7 @@ function Paving() {
       <Path x={-11.6} z={2.7} width={1.3} depth={4.0} />
       <Path x={11.6} z={2.7} width={1.3} depth={4.0} />
       <Path x={-12.55} z={-1.15} width={1.2} depth={4.3} />
-      <Path x={11.4} z={-0.95} width={1.3} depth={4.1} />
+      <Path x={12.4} z={1.9} width={1.2} depth={2.6} />
       <Path x={0} z={-1.35} width={1.9} depth={1.0} />
 
       <mesh position={[0, 0.035, 1.0]} receiveShadow>
@@ -217,10 +217,10 @@ function FrontFence() {
   const z = 8.6;
   return (
     <group>
-      <FencePosts fromX={-4.2} toX={-1.35} z={z} />
+      <FencePosts fromX={-3.1} toX={-1.35} z={z} />
       <FencePosts fromX={1.35} toX={13.2} z={z} />
-      <FenceRail fromX={-4.2} toX={-1.35} y={0.36} z={z} />
-      <FenceRail fromX={-4.2} toX={-1.35} y={0.68} z={z} />
+      <FenceRail fromX={-3.1} toX={-1.35} y={0.36} z={z} />
+      <FenceRail fromX={-3.1} toX={-1.35} y={0.68} z={z} />
       <FenceRail fromX={1.35} toX={13.2} y={0.36} z={z} />
       <FenceRail fromX={1.35} toX={13.2} y={0.68} z={z} />
       <GatePillar x={-1.35} z={z} />
@@ -725,8 +725,8 @@ function Student({ position, rotation = 0, tone = C.roof, pose = "walk", phase =
 }
 
 function SportsField() {
-  const trackShape = useMemo(() => stadiumShape(4.3, 2.6), []);
-  const fieldShape = useMemo(() => stadiumShape(2.9, 1.36), []);
+  const trackShape = useMemo(() => stadiumShape(6.2, 3.7), []);
+  const fieldShape = useMemo(() => stadiumShape(4.2, 2.25), []);
   const trackGeo = useMemo(() => {
     const geometry = new THREE.ExtrudeGeometry(trackShape, { depth: 0.06, bevelEnabled: false, curveSegments: 32 });
     geometry.rotateX(-Math.PI / 2);
@@ -735,7 +735,7 @@ function SportsField() {
   const fieldGeo = useMemo(() => flatShapeGeometry(fieldShape), [fieldShape]);
   const laneLines = useMemo(() => {
     const groups = [];
-    for (const [width, depth] of [[3.86, 2.2], [3.42, 1.82]]) {
+    for (const [width, depth] of [[5.7, 3.22], [5.22, 2.74]]) {
       const points = stadiumShape(width, depth).getPoints(80);
       const positions = new Float32Array(points.length * 3);
       points.forEach((point, index) => {
@@ -751,9 +751,9 @@ function SportsField() {
   }, []);
 
   return (
-    <group position={[11.8, 0.02, 6.9]}>
+    <group position={[9.9, 0.02, 6.0]}>
       <mesh geometry={trackGeo} receiveShadow>
-        <meshStandardMaterial color="#cf8f6b" roughness={0.98} />
+        <meshStandardMaterial color="#bd7048" roughness={0.98} />
       </mesh>
       <mesh geometry={fieldGeo} position={[0, 0.075, 0]} receiveShadow>
         <meshStandardMaterial color="#93b25a" roughness={1} />
@@ -763,30 +763,114 @@ function SportsField() {
           <lineBasicMaterial color="#fbf7ea" transparent opacity={0.9} />
         </lineLoop>
       ))}
-      {[-1.28, 1.28].map((x) => (
-        <group key={x} position={[x, 0.08, 0]}>
-          <mesh position={[0, 0.32, 0]}>
-            <boxGeometry args={[0.05, 0.64, 0.05]} />
-            <meshStandardMaterial color="#f7f4e9" roughness={0.8} />
-          </mesh>
-          <mesh position={[x > 0 ? 0.11 : -0.11, 0.55, 0]}>
-            <boxGeometry args={[0.22, 0.3, 0.03]} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.1, 0]}>
+        <ringGeometry args={[0.48, 0.53, 36]} />
+        <meshBasicMaterial color="#fbf7ea" transparent opacity={0.86} side={THREE.DoubleSide} />
+      </mesh>
+      {[-2.1, 2.1].map((x) => (
+        <group key={`goal-${x}`} position={[x, 0.08, 0]}>
+          {[-0.95, 0.95].map((z) => (
+            <mesh key={z} position={[0, 0.4, z]}>
+              <boxGeometry args={[0.05, 0.8, 0.05]} />
+              <meshStandardMaterial color="#f7f4e9" roughness={0.8} />
+            </mesh>
+          ))}
+          <mesh position={[0, 0.8, 0]}>
+            <boxGeometry args={[0.05, 0.05, 1.94]} />
             <meshStandardMaterial color="#f7f4e9" roughness={0.8} />
           </mesh>
         </group>
       ))}
-      {[[-1.95, -1.2], [1.95, -1.2], [-1.95, 1.2], [1.95, 1.2]].map(([x, z]) => (
-        <group key={`${x}-${z}`} position={[x, 0, z]}>
-          <mesh position={[0, 0.28, 0]}>
-            <cylinderGeometry args={[0.022, 0.022, 0.56, 6]} />
-            <meshStandardMaterial color="#f2ecd9" roughness={0.8} />
+      <group position={[-3.85, 0, 0]}>
+        {[0, 1, 2, 3].map((step) => (
+          <mesh key={step} position={[-step * 0.2, 0.1 + step * 0.12, 0]} castShadow receiveShadow>
+            <boxGeometry args={[0.24, 0.12 + step * 0.24, 3.05]} />
+            <meshStandardMaterial color={step % 2 ? "#c8b49a" : "#d8c6aa"} roughness={0.94} />
           </mesh>
-          <mesh position={[0, 0.58, 0]}>
-            <boxGeometry args={[0.2, 0.1, 0.02]} />
+        ))}
+        <mesh position={[-0.55, 1.0, 0]} castShadow>
+          <boxGeometry args={[1.1, 0.08, 3.2]} />
+          <meshStandardMaterial color={C.woodDeep} roughness={0.86} />
+        </mesh>
+        {[-1.45, 1.45].map((z) => (
+          <mesh key={z} position={[-0.55, 0.5, z]}>
+            <boxGeometry args={[0.06, 1.0, 0.06]} />
+            <meshStandardMaterial color={C.woodDeep} roughness={0.86} />
+          </mesh>
+        ))}
+      </group>
+      <group position={[3.55, 0, 0]}>
+        <mesh position={[0, 1.25, 0]} castShadow>
+          <boxGeometry args={[0.16, 1.4, 2.2]} />
+          <meshStandardMaterial color={C.woodDeep} roughness={0.9} />
+        </mesh>
+        <mesh position={[0, 1.7, 0]} rotation={[0, Math.PI / 2, 0]}>
+          <boxGeometry args={[2.3, 0.9, 0.08]} />
+          <meshStandardMaterial color="#f4ead4" roughness={0.82} />
+        </mesh>
+        {[-0.8, 0.8].map((z) => (
+          <mesh key={z} position={[0, 0.55, z]}>
+            <boxGeometry args={[0.07, 1.1, 0.07]} />
+            <meshStandardMaterial color={C.woodDeep} roughness={0.86} />
+          </mesh>
+        ))}
+      </group>
+      {[[-3.4, -2.2], [3.4, -2.2]].map(([x, z]) => (
+        <group key={`light-${x}-${z}`} position={[x, 0, z]}>
+          <mesh position={[0, 1.15, 0]}>
+            <cylinderGeometry args={[0.035, 0.045, 2.3, 6]} />
+            <meshStandardMaterial color="#f2ecd9" roughness={0.82} />
+          </mesh>
+          <mesh position={[0, 2.35, 0]}>
+            <boxGeometry args={[0.24, 0.12, 0.06]} />
             <meshStandardMaterial color="#e7b16b" roughness={0.85} />
           </mesh>
         </group>
       ))}
+    </group>
+  );
+}
+
+function WestFountain({ position }) {
+  return (
+    <group position={position} scale={0.62}>
+      <Pond position={[0, 0.09, 0]} />
+    </group>
+  );
+}
+
+function SportsPavilion({ position }) {
+  return (
+    <group position={position}>
+      <RoundedBox args={[2.4, 1.2, 1.6]} radius={0.08} smoothness={2} position={[0, 0.68, 0]} castShadow receiveShadow>
+        <meshStandardMaterial color={C.cream} roughness={0.9} />
+      </RoundedBox>
+      <mesh position={[0, 1.34, 0]} castShadow>
+        <boxGeometry args={[2.7, 0.12, 1.9]} />
+        <meshStandardMaterial color={C.woodDeep} roughness={0.86} />
+      </mesh>
+      <mesh position={[0, 1.0, 0.83]} castShadow>
+        <boxGeometry args={[1.45, 0.62, 0.05]} />
+        <meshStandardMaterial color={C.woodDeep} roughness={0.84} />
+      </mesh>
+      <mesh position={[0, 1.03, 0.87]}>
+        <boxGeometry args={[1.22, 0.4, 0.035]} />
+        <meshStandardMaterial color="#f0c981" emissive="#d99a48" emissiveIntensity={0.35} roughness={0.62} />
+      </mesh>
+      <mesh position={[0, 1.58, 0.3]} castShadow>
+        <boxGeometry args={[1.8, 0.32, 0.06]} />
+        <meshStandardMaterial color={C.roof} roughness={0.8} />
+      </mesh>
+      {[-1.15, 1.15].map((x) => (
+        <mesh key={x} position={[x, 0.45, 0.55]} castShadow>
+          <boxGeometry args={[0.08, 0.9, 0.08]} />
+          <meshStandardMaterial color={C.woodDeep} roughness={0.86} />
+        </mesh>
+      ))}
+      <mesh position={[0, 0.16, 0.1]} receiveShadow>
+        <boxGeometry args={[2.7, 0.32, 1.9]} />
+        <meshStandardMaterial color={C.stoneDeep} roughness={0.96} />
+      </mesh>
     </group>
   );
 }
@@ -800,7 +884,9 @@ export default function CampusScenery({ reducedMotion = false }) {
       <Paving />
       <FrontFence />
       <SportsField />
-      <Pond position={[5.8, 0.09, 3.9]} />
+      <Pond position={[3.8, 0.09, 3.0]} />
+      <WestFountain position={[-4.6, 0.02, 1.35]} />
+      <SportsPavilion position={[4.2, 0, 8.35]} />
       <BikeRack position={[-10.9, 0, -2.9]} />
       <RockCluster items={[
         [-14.15, 3.35, 0.85, 0.4],
@@ -820,6 +906,9 @@ export default function CampusScenery({ reducedMotion = false }) {
         </mesh>
       </group>
       <Tree position={[0.1, 0.18, 0.9]} scale={1.3} tone={1} rotate={0.55} sway={!reducedMotion} />
+      <Tree position={[-6.8, 0, 0.25]} scale={0.88} tone={2} rotate={1.2} sway={!reducedMotion} />
+      <Tree position={[-2.75, 0, -2.15]} scale={0.78} tone={0} rotate={2.1} sway={!reducedMotion} />
+      <Tree position={[5.15, 0, 9.05]} scale={0.86} tone={1} rotate={0.3} sway={!reducedMotion} />
       {TREES.map((tree, index) => (
         <Tree
           key={`tree-${index}`}
@@ -835,6 +924,7 @@ export default function CampusScenery({ reducedMotion = false }) {
       ))}
       <FlowerPatch />
       <Bench position={[-3.25, 0.02, 3.1]} rotation={0.62} />
+      <Bench position={[-6.55, 0.02, 2.35]} rotation={1.25} />
       <Bench position={[6.4, 0.02, -0.25]} rotation={0.4} />
       <Bench position={[10.25, 0.02, -2.85]} rotation={-2.55} />
       <Bench position={[-13.15, 0.02, 5.6]} rotation={-0.55} />
@@ -843,6 +933,9 @@ export default function CampusScenery({ reducedMotion = false }) {
       <Student position={[0.55, 0, 2.15]} rotation={0.1} tone="#7d9fc4" pose="walk" phase={2.1} />
       <Student position={[7.25, 0, 2.35]} rotation={-1.35} tone="#e0b568" pose="read" phase={1.2} />
       <Student position={[2.65, 0, 3.6]} rotation={-0.45} tone="#93ac83" pose="stand" phase={2.7} />
+      <Student position={[-5.85, 0, 2.25]} rotation={1.1} tone="#b58fb8" pose="read" phase={0.8} />
+      <Student position={[5.65, 0, 6.9]} rotation={-1.8} tone="#d6a15f" pose="walk" phase={1.9} />
+      <Student position={[12.35, 0, 7.65]} rotation={2.4} tone="#7fa9a0" pose="stand" phase={3.1} />
       <LampPost position={[-1.45, 0, 8.15]} />
       <LampPost position={[1.45, 0, 4.85]} />
       <LampPost position={[-1.45, 0, 2.25]} />
@@ -851,6 +944,8 @@ export default function CampusScenery({ reducedMotion = false }) {
       <LampPost position={[9.35, 0, 2.2]} />
       <LampPost position={[6.25, 0, -2.75]} />
       <LampPost position={[-4.8, 0, 5.55]} />
+      <LampPost position={[-7.0, 0, 1.35]} />
+      <LampPost position={[5.45, 0, 4.35]} />
     </group>
   );
 }
