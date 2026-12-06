@@ -668,8 +668,8 @@
 }
 
 .campus-board-panel {
-  width: 180px;
-  height: 86px;
+  width: 153px;
+  height: 114px;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 2px;
@@ -1217,8 +1217,109 @@ body:has(.campus-time-control[data-phase="night"]) .topbar-search-shortcut {
   }
 
   .campus-board-panel {
-    width: 174px;
-    height: 83px;
+    width: 147px;
+    height: 110px;
+  }
+}
+
+/* Compact HUD variant: the map owns the viewport, the command stays legible. */
+.campus-hero-copy--compact {
+  top: clamp(88px, 10svh, 104px);
+  left: clamp(22px, 2.4vw, 38px);
+  width: min(318px, calc(100vw - 44px));
+  gap: 7px;
+}
+
+.campus-hero-copy--compact::before {
+  display: none;
+}
+
+.campus-hero-copy--compact .campus-brand-row {
+  gap: 7px;
+}
+
+.campus-hero-copy--compact .campus-brand-mark {
+  width: 33px;
+  height: 33px;
+  border-radius: 10px;
+}
+
+.campus-hero-copy--compact .campus-brand-copy strong {
+  font-size: 13.5px;
+}
+
+.campus-hero-copy--compact .campus-brand-copy small {
+  font-size: 9px;
+}
+
+.campus-hero-copy--compact .sylva-overview-eyebrow {
+  padding: 2px 0;
+  font-size: 9px;
+}
+
+.campus-hero-copy--compact .sylva-overview-title {
+  max-width: 12.5ch;
+  font-size: clamp(23px, 1.95vw, 29px);
+  line-height: 1.13;
+  letter-spacing: -.04em;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, .55), 0 8px 24px rgba(255, 255, 255, .5);
+}
+
+body:has(.campus-time-control[data-phase="night"]) .campus-hero-copy--compact .sylva-overview-title {
+  text-shadow: 0 2px 3px rgba(8, 16, 30, .6), 0 8px 26px rgba(8, 16, 30, .55);
+}
+
+.campus-hero-copy--compact .sylva-overview-actions {
+  gap: 6px;
+  margin-top: 1px;
+}
+
+.campus-hero-copy--compact .sylva-overview-primary,
+.campus-hero-copy--compact .sylva-overview-secondary {
+  min-height: 33px;
+  padding-inline: 12px;
+  font-size: 10.5px;
+}
+
+.campus-hero-copy--compact .campus-quick-links {
+  gap: 4px 8px;
+}
+
+.campus-hero-copy--compact .sylva-agent-entry {
+  min-height: 21px;
+  padding: 1px 7px;
+  border: 1px solid rgba(255, 255, 255, .48);
+  border-radius: 999px;
+  color: #5e6858;
+  background: rgba(255, 252, 244, .46);
+  font-size: 9px;
+}
+
+body:has(.campus-time-control[data-phase="night"]) .campus-hero-copy--compact .sylva-agent-entry {
+  border-color: rgba(255, 255, 255, .14);
+  color: rgba(226, 236, 249, .74);
+  background: rgba(17, 30, 47, .34);
+}
+
+@media (max-width: 1179px) and (min-width: 900px) {
+  .campus-hero-copy--compact {
+    width: 292px;
+  }
+}
+
+@media (max-width: 899px) {
+  .campus-hero-copy--compact {
+    top: 84px;
+    width: min(280px, calc(100vw - 34px));
+  }
+
+  .campus-hero-copy--compact .sylva-overview-title {
+    max-width: 14ch;
+    font-size: clamp(22px, 6.4vw, 27px);
+  }
+
+  .campus-hero-copy--compact .sylva-agent-entry {
+    display: none;
   }
 }
 

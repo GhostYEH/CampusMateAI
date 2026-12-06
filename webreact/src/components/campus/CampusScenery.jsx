@@ -94,6 +94,8 @@ function Paving() {
   return (
     <group>
       <Path x={0} z={5.05} width={1.9} depth={7.35} />
+      <Path x={-6.0} z={7.4} width={12.0} depth={1.0} />
+      <Path x={-8.7} z={8.6} width={9.0} depth={1.4} />
       <Path x={0} z={1.0} width={21.8} depth={1.6} />
       <Path x={-6.2} z={-1.55} width={1.4} depth={3.9} />
       <Path x={5.6} z={-1.55} width={1.4} depth={3.9} />
@@ -215,10 +217,10 @@ function FrontFence() {
   const z = 8.6;
   return (
     <group>
-      <FencePosts fromX={-13.2} toX={-1.35} z={z} />
+      <FencePosts fromX={-4.2} toX={-1.35} z={z} />
       <FencePosts fromX={1.35} toX={13.2} z={z} />
-      <FenceRail fromX={-13.2} toX={-1.35} y={0.36} z={z} />
-      <FenceRail fromX={-13.2} toX={-1.35} y={0.68} z={z} />
+      <FenceRail fromX={-4.2} toX={-1.35} y={0.36} z={z} />
+      <FenceRail fromX={-4.2} toX={-1.35} y={0.68} z={z} />
       <FenceRail fromX={1.35} toX={13.2} y={0.36} z={z} />
       <FenceRail fromX={1.35} toX={13.2} y={0.68} z={z} />
       <GatePillar x={-1.35} z={z} />

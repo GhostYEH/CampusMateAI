@@ -31,15 +31,14 @@ export default function SylvaCampusOverview({ state, onNavigate }) {
 
   return (
     <section className="sylva-campus-overview" aria-label="CampusMate 今日校园" aria-busy={state.loading}>
-      <div className="campus-hero-copy sylva-cursor-reactive">
+      <div className="campus-hero-copy campus-hero-copy--compact sylva-cursor-reactive">
         <header className="campus-brand-row">
-          <span className="campus-brand-mark"><Icon name="PhGraduationCap" size={21} weight="fill" /></span>
+          <span className="campus-brand-mark"><Icon name="PhGraduationCap" size={18} weight="fill" /></span>
           <span className="campus-brand-copy"><strong>CampusMate</strong><small>你的校园学习空间</small></span>
         </header>
 
         <span className="sylva-overview-eyebrow"><i />今日校园 · {dateLabel}</span>
         <h1 className="sylva-overview-title">{command?.headline || "给今天安排一段完整的学习时间"}</h1>
-        <p className="sylva-overview-detail">{command?.detail || "当前没有紧迫的校园事项，选一个明确目标开始今天的学习。"}</p>
 
         <div className="sylva-overview-actions">
           <button

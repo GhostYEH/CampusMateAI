@@ -6,9 +6,14 @@ import { campusEnvironment } from "../../features/campus/campusEnvironment.js";
 import { deadlineLabel, sectionLabel } from "../../pages/home/homeTime.js";
 import { Icon } from "../Icon.jsx";
 
+const NOTICE_WALL = Object.freeze({
+  position: [-8.7, 0, 8.6],
+  rotation: 0,
+});
+
 const BOARDS = Object.freeze([
-  { id: "schedule", position: [-5.4, 0, 8.95], rotation: 0.88, tone: C.roof },
-  { id: "priority", position: [5.4, 0, 8.95], rotation: 0.65, tone: "#c88368" },
+  { id: "schedule", position: [-2.25, 0, 0], rotation: 0, tone: C.roof },
+  { id: "priority", position: [2.25, 0, 0], rotation: 0, tone: "#c88368" },
 ]);
 
 const BOARD_HTML_DISTANCE = 10.33;
@@ -26,13 +31,13 @@ function BoardLamp() {
   });
 
   return (
-    <group position={[0, 3.03, 0.24]}>
+    <group position={[0, 3.46, 0.24]}>
       <mesh castShadow>
-        <boxGeometry args={[4.15, 0.08, 0.13]} />
+        <boxGeometry args={[4.3, 0.08, 0.13]} />
         <meshStandardMaterial color={C.woodDeep} roughness={0.75} />
       </mesh>
       <mesh position={[0, -0.05, 0]}>
-        <boxGeometry args={[3.85, 0.032, 0.05]} />
+        <boxGeometry args={[4.0, 0.032, 0.05]} />
         <meshStandardMaterial color="#fff3c9" emissive="#ffd58d" emissiveIntensity={1.5} roughness={0.4} />
       </mesh>
       <pointLight ref={light} position={[0, -0.13, 0.5]} intensity={0} distance={4.8} color="#ffd9a0" decay={2} />
@@ -40,21 +45,21 @@ function BoardLamp() {
   );
 }
 
-function BoardFrame({ tone }) {
+function NoticeWallFrame({ tone }) {
   return (
     <group>
       <mesh position={[0, 0.035, 0.05]} receiveShadow>
-        <boxGeometry args={[6.05, 0.07, 1.05]} />
+        <boxGeometry args={[8.9, 0.07, 1.05]} />
         <meshStandardMaterial color={C.stone} roughness={0.98} />
       </mesh>
       <mesh position={[0, 0.085, 0.05]} receiveShadow>
-        <boxGeometry args={[5.75, 0.04, 0.84]} />
+        <boxGeometry args={[8.6, 0.04, 0.84]} />
         <meshStandardMaterial color={C.stoneDeep} roughness={1} />
       </mesh>
-      {[-2.58, 2.58].map((x) => (
+      {[-4.2, 0, 4.2].map((x) => (
         <group key={x} position={[x, 0, 0]}>
-          <mesh position={[0, 1.5, 0]} castShadow>
-            <boxGeometry args={[0.16, 3.0, 0.16]} />
+          <mesh position={[0, 1.62, 0]} castShadow>
+            <boxGeometry args={[0.16, 3.24, 0.16]} />
             <meshStandardMaterial color={C.woodDeep} roughness={0.88} />
           </mesh>
           <mesh position={[0, 0.08, 0]} castShadow>
@@ -68,26 +73,32 @@ function BoardFrame({ tone }) {
         </group>
       ))}
       <mesh position={[0, 0.67, 0]} castShadow>
-        <boxGeometry args={[5.42, 0.14, 0.19]} />
+        <boxGeometry args={[8.3, 0.14, 0.19]} />
         <meshStandardMaterial color={C.woodDeep} roughness={0.86} />
       </mesh>
-      <mesh position={[0, 3.0, 0]} castShadow>
-        <boxGeometry args={[5.52, 0.14, 0.22]} />
+      <mesh position={[0, 3.24, 0]} castShadow>
+        <boxGeometry args={[8.36, 0.14, 0.22]} />
         <meshStandardMaterial color={C.woodDeep} roughness={0.86} />
       </mesh>
-      <mesh position={[0, 3.17, 0]} castShadow>
-        <boxGeometry args={[6.0, 0.09, 0.5]} />
+      <mesh position={[0, 3.42, 0]} castShadow>
+        <boxGeometry args={[8.7, 0.09, 0.5]} />
         <meshStandardMaterial color={tone} roughness={0.82} />
       </mesh>
-      <mesh position={[0, 1.84, -0.05]} receiveShadow castShadow>
-        <boxGeometry args={[5.02, 2.3, 0.09]} />
+      <mesh position={[0, 1.96, -0.05]} receiveShadow castShadow>
+        <boxGeometry args={[8.02, 2.92, 0.09]} />
         <meshStandardMaterial color={C.wood} roughness={0.92} />
       </mesh>
-      <mesh position={[0, 1.84, 0.006]}>
-        <boxGeometry args={[4.82, 2.14, 0.05]} />
-        <meshStandardMaterial color="#e7dcc3" roughness={0.96} />
-      </mesh>
-      <BoardLamp />
+      {[-2.25, 2.25].map((x) => (
+        <mesh key={x} position={[x, 1.96, 0.006]}>
+          <boxGeometry args={[3.6, 2.68, 0.05]} />
+          <meshStandardMaterial color="#e7dcc3" roughness={0.96} />
+        </mesh>
+      ))}
+      {[-2.25, 2.25].map((x) => (
+        <group key={`lamp-${x}`} position={[x, 0, 0]}>
+          <BoardLamp />
+        </group>
+      ))}
     </group>
   );
 }
@@ -97,7 +108,7 @@ function BoardHtml({ board, children, onOpen }) {
     <Html
       transform
       center
-      position={[0, 1.84, 0.13]}
+      position={[0, 1.96, 0.13]}
       distanceFactor={BOARD_HTML_DISTANCE}
       zIndexRange={[70, 0]}
       wrapperClass="campus-board-anchor"
@@ -123,7 +134,6 @@ function ScheduleBoard({ board, todayCourses, scheduleLoading, now, onNavigate }
   const courses = todayCourses.slice(0, 2);
   return (
     <group position={board.position} rotation={[0, board.rotation, 0]}>
-      <BoardFrame tone={board.tone} />
       <BoardHtml board={board} onOpen={() => onNavigate?.("/profile/academic")}>
         <span className="campus-board-head">
           <span>
@@ -162,7 +172,6 @@ function PriorityBoard({ board, priorityItems, pendingCount, now, onNavigate }) 
   const items = priorityItems.slice(0, 2);
   return (
     <group position={board.position} rotation={[0, board.rotation, 0]}>
-      <BoardFrame tone={board.tone} />
       <BoardHtml board={board} onOpen={() => onNavigate?.("/tasks")}>
         <span className="campus-board-head">
           <span>
@@ -207,21 +216,28 @@ export default function CampusBoards({
   onNavigate,
 }) {
   return (
-    <group>
-      <ScheduleBoard
-        board={BOARDS[0]}
-        todayCourses={todayCourses}
-        scheduleLoading={scheduleLoading}
-        now={now}
-        onNavigate={onNavigate}
-      />
-      <PriorityBoard
-        board={BOARDS[1]}
-        priorityItems={priorityItems}
-        pendingCount={pendingCount}
-        now={now}
-        onNavigate={onNavigate}
-      />
+    <group position={NOTICE_WALL.position} rotation={[0, NOTICE_WALL.rotation, 0]}>
+      <mesh position={[0, 0.15, 0]} receiveShadow castShadow>
+        <boxGeometry args={[9.0, 0.3, 1.7]} />
+        <meshStandardMaterial color={C.stoneDeep} roughness={0.98} />
+      </mesh>
+      <group position={[0, 0.3, 0]}>
+        <NoticeWallFrame tone={C.woodDeep} />
+        <ScheduleBoard
+          board={BOARDS[0]}
+          todayCourses={todayCourses}
+          scheduleLoading={scheduleLoading}
+          now={now}
+          onNavigate={onNavigate}
+        />
+        <PriorityBoard
+          board={BOARDS[1]}
+          priorityItems={priorityItems}
+          pendingCount={pendingCount}
+          now={now}
+          onNavigate={onNavigate}
+        />
+      </group>
     </group>
   );
 }

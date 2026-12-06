@@ -33,8 +33,8 @@ function CampusCamera({ reducedMotion }) {
     const mobile = size.width < 900;
     const zoom = mobile
       ? Math.min((size.width * 0.9) / 38, 14)
-      : Math.min((size.height * 0.72) / 19.2, (size.width * (size.width < 1400 ? 0.64 : 0.7)) / 30);
-    const target = mobile ? new THREE.Vector3(0, 0.8, 11) : new THREE.Vector3(-3.6, 0.78, 0.7);
+      : Math.min((size.height * 0.86) / 19.2, (size.width * (size.width < 1400 ? 0.68 : 0.84)) / 30);
+    const target = mobile ? new THREE.Vector3(0, 0.8, 11) : new THREE.Vector3(-1.2, 1.7, 0.2);
     return { zoom, target, mobile };
   }, [size.width, size.height]);
 
