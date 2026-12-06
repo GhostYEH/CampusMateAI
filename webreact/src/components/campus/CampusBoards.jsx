@@ -7,7 +7,7 @@ import { deadlineLabel, sectionLabel } from "../../pages/home/homeTime.js";
 import { Icon } from "../Icon.jsx";
 
 const NOTICE_WALL = Object.freeze({
-  position: [-7.6, 0, 8.6],
+  position: [-14.4, 0, 11.5],
   rotation: 0,
 });
 
@@ -216,7 +216,7 @@ export default function CampusBoards({
   onNavigate,
 }) {
   return (
-    <group position={NOTICE_WALL.position} rotation={[0, NOTICE_WALL.rotation, 0]}>
+    <group position={NOTICE_WALL.position} rotation={[0, NOTICE_WALL.rotation, 0]} scale={0.76}>
       <mesh position={[0, 0.15, 0]} receiveShadow castShadow>
         <boxGeometry args={[9.0, 0.3, 1.7]} />
         <meshStandardMaterial color={C.stoneDeep} roughness={0.98} />

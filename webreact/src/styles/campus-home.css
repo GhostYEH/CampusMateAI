@@ -1227,13 +1227,17 @@ body:has(.campus-time-control[data-phase="night"]) .topbar-search-shortcut {
   .campus-tour-dock {
     display: none;
   }
+
+  .campus-hero-copy--compact .campus-quick-links {
+    display: none;
+  }
 }
 
 .campus-hero-copy--compact {
-  top: clamp(88px, 10svh, 104px);
-  left: clamp(22px, 2.4vw, 38px);
-  width: min(318px, calc(100vw - 44px));
-  gap: 7px;
+  top: clamp(84px, 9svh, 100px);
+  left: clamp(20px, 2.2vw, 34px);
+  width: min(282px, calc(100vw - 40px));
+  gap: 6px;
 }
 
 .campus-hero-copy--compact::before {
@@ -1241,34 +1245,34 @@ body:has(.campus-time-control[data-phase="night"]) .topbar-search-shortcut {
 }
 
 .campus-hero-copy--compact .campus-brand-row {
-  gap: 7px;
+  gap: 6px;
 }
 
 .campus-hero-copy--compact .campus-brand-mark {
-  width: 33px;
-  height: 33px;
-  border-radius: 10px;
+  width: 29px;
+  height: 29px;
+  border-radius: 9px;
 }
 
 .campus-hero-copy--compact .campus-brand-copy strong {
-  font-size: 13.5px;
+  font-size: 12.5px;
 }
 
 .campus-hero-copy--compact .campus-brand-copy small {
-  font-size: 9px;
+  font-size: 8.5px;
 }
 
 .campus-hero-copy--compact .sylva-overview-eyebrow {
-  padding: 2px 0;
-  font-size: 9px;
+  padding: 1px 0;
+  font-size: 8.5px;
 }
 
 .campus-hero-copy--compact .sylva-overview-title {
-  max-width: 12.5ch;
-  font-size: clamp(23px, 1.95vw, 29px);
-  line-height: 1.13;
+  max-width: 12ch;
+  font-size: clamp(20px, 1.55vw, 24px);
+  line-height: 1.12;
   letter-spacing: -.04em;
-  text-shadow: 0 1px 2px rgba(255, 255, 255, .55), 0 8px 24px rgba(255, 255, 255, .5);
+  text-shadow: 0 1px 2px rgba(255, 255, 255, .6), 0 8px 24px rgba(255, 255, 255, .55);
 }
 
 body:has(.campus-time-control[data-phase="night"]) .campus-hero-copy--compact .sylva-overview-title {

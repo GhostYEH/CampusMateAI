@@ -662,11 +662,274 @@ export function SettingsCenter() {
   );
 }
 
+/* ── administration ───────────────────────────────────────────────── */
+
+export function Administration() {
+  const front = 2.05;
+  return (
+    <group>
+      <RoundedBox args={[6.2, 3.4, 4.2]} radius={0.1} smoothness={3} position={[0, 1.7, 0]} castShadow receiveShadow>
+        <meshStandardMaterial color={C.cream} roughness={0.9} />
+      </RoundedBox>
+      <mesh position={[0, 0.16, 0]} castShadow>
+        <boxGeometry args={[6.36, 0.32, 4.36]} />
+        <meshStandardMaterial color={C.creamDeep} roughness={0.92} />
+      </mesh>
+      <HipRoof width={6.8} depth={4.7} height={1.05} y={3.42} color={C.roofDeep} />
+
+      <group position={[0, 0, front + 0.44]}>
+        <mesh position={[0, 2.52, 0]} castShadow>
+          <boxGeometry args={[2.8, 0.18, 1.5]} />
+          <meshStandardMaterial color={C.creamDeep} roughness={0.86} />
+        </mesh>
+        {[-1.02, -0.34, 0.34, 1.02].map((x) => (
+          <mesh key={x} position={[x, 1.23, 0.22]} castShadow>
+            <cylinderGeometry args={[0.09, 0.11, 2.45, 10]} />
+            <meshStandardMaterial color={C.cream} roughness={0.88} />
+          </mesh>
+        ))}
+      </group>
+
+      <Door position={[0, 0.95, front + 0.08]} width={1.25} height={1.85} warm />
+      <EntranceSteps position={[0, 0.05, front + 0.72]} width={2.9} depth={1.0} />
+      {[-2.55, -1.78, 1.78, 2.55].map((x) => (
+        <WindowPane key={`front-${x}`} position={[x, 1.5, front + 0.02]} width={0.54} height={0.94} warm={x > 0} />
+      ))}
+      {[-2.55, -1.78, 1.78, 2.55].map((x) => (
+        <WindowPane key={`front-high-${x}`} position={[x, 2.55, front + 0.02]} width={0.54} height={0.72} warm />
+      ))}
+      {[-1.0, 0.15, 1.3].map((z) => (
+        <WindowPane key={`side-${z}`} position={[3.12, 1.75, z - 0.7]} width={0.54} height={0.9} rotation={Math.PI / 2} />
+      ))}
+
+      <group position={[0, 3.15, front + 0.05]}>
+        <mesh rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.42, 0.42, 0.1, 24]} />
+          <meshStandardMaterial color={C.creamDeep} roughness={0.82} />
+        </mesh>
+        <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.06]}>
+          <cylinderGeometry args={[0.34, 0.34, 0.04, 24]} />
+          <meshStandardMaterial color="#fbf7ea" roughness={0.7} />
+        </mesh>
+        <mesh position={[0, 0.13, 0.1]}>
+          <boxGeometry args={[0.045, 0.25, 0.02]} />
+          <meshStandardMaterial color="#4d5e57" roughness={0.6} />
+        </mesh>
+        <mesh position={[0.11, -0.02, 0.1]} rotation={[0, 0, -1.05]}>
+          <boxGeometry args={[0.03, 0.2, 0.02]} />
+          <meshStandardMaterial color="#4d5e57" roughness={0.6} />
+        </mesh>
+      </group>
+      <WallLamp position={[-1.25, 1.1, front + 0.12]} />
+      <WallLamp position={[1.25, 1.1, front + 0.12]} />
+    </group>
+  );
+}
+
+/* ── laboratory / training centre ─────────────────────────────────── */
+
+export function Laboratory() {
+  const front = 2.05;
+  return (
+    <group>
+      <RoundedBox args={[6.0, 3.0, 4.2]} radius={0.08} smoothness={3} position={[0, 1.5, 0]} castShadow receiveShadow>
+        <meshStandardMaterial color={C.cream} roughness={0.9} />
+      </RoundedBox>
+      <mesh position={[0, 0.15, 0]} castShadow>
+        <boxGeometry args={[6.16, 0.3, 4.36]} />
+        <meshStandardMaterial color={C.creamDeep} roughness={0.92} />
+      </mesh>
+      <mesh position={[0, 3.04, 0]} castShadow receiveShadow>
+        <boxGeometry args={[6.22, 0.18, 4.4]} />
+        <meshStandardMaterial color={C.creamDeep} roughness={0.9} />
+      </mesh>
+      {[[0, 3.22, -2.02, 6.3, 0.26, 0.18], [0, 3.22, 2.02, 6.3, 0.26, 0.18]].map(([x, y, z, w, h, d], index) => (
+        <mesh key={index} position={[x, y, z]} castShadow>
+          <boxGeometry args={[w, h, d]} />
+          <meshStandardMaterial color={C.cream} roughness={0.88} />
+        </mesh>
+      ))}
+      <mesh position={[-0.9, 3.36, 0]} castShadow>
+        <boxGeometry args={[2.3, 0.5, 1.7]} />
+        <meshStandardMaterial color={C.glass} emissive="#8fb8cf" emissiveIntensity={0.25} roughness={0.3} metalness={0.1} transparent opacity={0.7} />
+      </mesh>
+      <mesh position={[1.8, 3.4, -0.65]} castShadow>
+        <cylinderGeometry args={[0.24, 0.3, 0.7, 10]} />
+        <meshStandardMaterial color={C.metal} roughness={0.65} metalness={0.2} />
+      </mesh>
+      <mesh position={[2.3, 3.38, 0.1]} castShadow>
+        <boxGeometry args={[0.45, 0.42, 0.45]} />
+        <meshStandardMaterial color={C.creamDeep} roughness={0.86} />
+      </mesh>
+
+      <Door position={[0, 0.94, front + 0.06]} width={1.1} height={1.78} />
+      <EntranceSteps position={[0, 0.05, front + 0.55]} width={2.2} depth={0.86} />
+      <group position={[0, 2.42, front + 0.58]}>
+        <mesh castShadow>
+          <boxGeometry args={[2.6, 0.12, 1.0]} />
+          <meshStandardMaterial color={C.roofDeep} roughness={0.82} />
+        </mesh>
+        {[-1.05, 1.05].map((x) => (
+          <mesh key={x} position={[x, -0.9, 0.25]}>
+            <cylinderGeometry args={[0.045, 0.055, 1.75, 8]} />
+            <meshStandardMaterial color={C.cream} roughness={0.9} />
+          </mesh>
+        ))}
+      </group>
+      {[-2.45, -1.55, 1.55, 2.45].map((x) => (
+        <WindowPane key={`lab-front-${x}`} position={[x, 1.2, front + 0.02]} width={0.5} height={0.92} />
+      ))}
+      {[-2.45, -1.55, 1.55, 2.45].map((x) => (
+        <WindowPane key={`lab-front-high-${x}`} position={[x, 2.3, front + 0.02]} width={0.5} height={0.72} warm={x > 0} />
+      ))}
+      <mesh position={[0, 3.02, front + 0.04]}>
+        <boxGeometry args={[3.6, 0.22, 0.08]} />
+        <meshStandardMaterial color="#7ba7b8" roughness={0.75} />
+      </mesh>
+      {[-1.0, 0.4, 1.5].map((z) => (
+        <WindowPane key={`lab-side-${z}`} position={[3.03, 1.65, z - 0.7]} width={0.52} height={0.78} rotation={Math.PI / 2} />
+      ))}
+    </group>
+  );
+}
+
+/* ── canteen ──────────────────────────────────────────────────────── */
+
+function OutdoorTable({ position, rotation = 0 }) {
+  return (
+    <group position={position} rotation={[0, rotation, 0]}>
+      <mesh position={[0, 0.55, 0]} castShadow>
+        <cylinderGeometry args={[0.44, 0.44, 0.06, 18]} />
+        <meshStandardMaterial color={C.wood} roughness={0.82} />
+      </mesh>
+      <mesh position={[0, 0.28, 0]}>
+        <cylinderGeometry args={[0.045, 0.07, 0.55, 8]} />
+        <meshStandardMaterial color={C.woodDeep} roughness={0.86} />
+      </mesh>
+      {[-0.55, 0.55].map((x) => (
+        <group key={x} position={[x, 0, 0]}>
+          <mesh position={[0, 0.28, 0]}>
+            <cylinderGeometry args={[0.04, 0.05, 0.55, 8]} />
+            <meshStandardMaterial color={C.woodDeep} roughness={0.86} />
+          </mesh>
+          <mesh position={[0, 0.55, 0]} castShadow>
+            <boxGeometry args={[0.34, 0.06, 0.34]} />
+            <meshStandardMaterial color={C.wood} roughness={0.82} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  );
+}
+
+export function Canteen() {
+  const front = 2.0;
+  return (
+    <group>
+      <RoundedBox args={[5.8, 2.2, 4.0]} radius={0.09} smoothness={3} position={[0, 1.1, 0]} castShadow receiveShadow>
+        <meshStandardMaterial color={C.cream} roughness={0.9} />
+      </RoundedBox>
+      <mesh position={[0, 0.15, 0]} castShadow>
+        <boxGeometry args={[5.96, 0.3, 4.16]} />
+        <meshStandardMaterial color={C.creamDeep} roughness={0.92} />
+      </mesh>
+      <HipRoof width={6.4} depth={4.5} height={0.92} y={2.22} color={C.roofWarm} />
+      <mesh position={[0, 1.25, front + 0.01]}>
+        <boxGeometry args={[4.5, 1.5, 0.06]} />
+        <meshStandardMaterial color="#f6d29a" emissive="#f5c277" emissiveIntensity={0.48} roughness={0.42} />
+      </mesh>
+      <mesh position={[0, 1.25, front + 0.07]}>
+        <boxGeometry args={[4.4, 1.4, 0.03]} />
+        <meshStandardMaterial color={C.glassWarm} emissive="#ffce85" emissiveIntensity={0.26} transparent opacity={0.58} roughness={0.25} />
+      </mesh>
+      {[-1.5, -0.5, 0.5, 1.5].map((x) => (
+        <mesh key={x} position={[x, 1.25, front + 0.1]}>
+          <boxGeometry args={[0.06, 1.45, 0.05]} />
+          <meshStandardMaterial color={C.cream} roughness={0.82} />
+        </mesh>
+      ))}
+      <mesh position={[0, 2.04, front + 0.1]}>
+        <boxGeometry args={[4.6, 0.08, 0.06]} />
+        <meshStandardMaterial color={C.cream} roughness={0.82} />
+      </mesh>
+      <StripedAwning position={[0, 2.08, front + 0.45]} width={4.5} depth={0.9} />
+      <Door position={[1.95, 0.85, front + 0.08]} width={0.82} height={1.6} />
+      <mesh position={[-2.25, 2.55, -0.9]} castShadow>
+        <boxGeometry args={[0.32, 1.0, 0.32]} />
+        <meshStandardMaterial color={C.woodDeep} roughness={0.9} />
+      </mesh>
+      <OutdoorTable position={[-2.1, 0, front + 1.45]} rotation={0.35} />
+      <OutdoorTable position={[2.25, 0, front + 1.55]} rotation={-0.4} />
+      <mesh position={[0.1, 1.75, front + 0.06]}>
+        <boxGeometry args={[2.0, 0.22, 0.06]} />
+        <meshStandardMaterial color={C.roofWarm} roughness={0.8} />
+      </mesh>
+    </group>
+  );
+}
+
+/* ── activity centre ──────────────────────────────────────────────── */
+
+export function ActivityCenter() {
+  const front = 2.0;
+  return (
+    <group>
+      <RoundedBox args={[5.6, 2.6, 4.0]} radius={0.09} smoothness={3} position={[0, 1.3, 0]} castShadow receiveShadow>
+        <meshStandardMaterial color={C.cream} roughness={0.9} />
+      </RoundedBox>
+      <mesh position={[0, 0.15, 0]} castShadow>
+        <boxGeometry args={[5.76, 0.3, 4.16]} />
+        <meshStandardMaterial color={C.creamDeep} roughness={0.92} />
+      </mesh>
+      <HipRoof width={6.2} depth={4.5} height={0.9} y={2.62} color={C.roofLight} />
+      <mesh position={[-1.45, 1.45, front + 0.02]}>
+        <boxGeometry args={[2.1, 1.8, 0.05]} />
+        <meshStandardMaterial color={C.roof} roughness={0.78} />
+      </mesh>
+      <mesh position={[0.85, 1.45, front + 0.03]}>
+        <boxGeometry args={[1.8, 1.8, 0.05]} />
+        <meshStandardMaterial color={C.grassDeep} roughness={0.82} />
+      </mesh>
+      <mesh position={[-0.3, 1.3, front + 0.09]}>
+        <boxGeometry args={[2.5, 1.2, 0.04]} />
+        <meshStandardMaterial color={C.glass} emissive="#8fb8cf" emissiveIntensity={0.2} transparent opacity={0.72} roughness={0.3} />
+      </mesh>
+      <Door position={[1.85, 0.9, front + 0.08]} width={0.9} height={1.7} />
+      <mesh position={[0, 2.45, front + 0.55]} castShadow>
+        <boxGeometry args={[3.4, 0.12, 1.1]} />
+        <meshStandardMaterial color={C.creamDeep} roughness={0.84} />
+      </mesh>
+      {[-1.45, 1.45].map((x) => (
+        <mesh key={x} position={[x, 1.55, front + 0.85]}>
+          <cylinderGeometry args={[0.04, 0.05, 1.8, 8]} />
+          <meshStandardMaterial color={C.woodDeep} roughness={0.86} />
+        </mesh>
+      ))}
+      {[[-2.25, 2.9], [-1.2, 3.05], [1.2, 3.05], [2.25, 2.9]].map(([x, y], index) => (
+        <group key={index} position={[x, y, 0.1]}>
+          <mesh>
+            <cylinderGeometry args={[0.018, 0.022, 0.8, 6]} />
+            <meshStandardMaterial color={C.metal} roughness={0.6} />
+          </mesh>
+          <mesh position={[0.16, 0.3, 0]} rotation={[0, 0, -0.25]}>
+            <boxGeometry args={[0.3, 0.18, 0.02]} />
+            <meshStandardMaterial color={index % 2 ? C.roof : C.roofWarm} roughness={0.8} />
+          </mesh>
+        </group>
+      ))}
+      <mesh position={[0, 0.1, front + 1.15]} receiveShadow>
+        <boxGeometry args={[3.2, 0.14, 1.8]} />
+        <meshStandardMaterial color={C.wood} roughness={0.9} />
+      </mesh>
+    </group>
+  );
+}
+
 /* ── props ────────────────────────────────────────────────────────── */
 
 export function CampusFlag() {
   return (
-    <group position={[-2.65, 0, 8.05]}>
+    <group position={[3.2, 0, 10.8]}>
       <mesh position={[0, 1.3, 0]} castShadow>
         <cylinderGeometry args={[0.035, 0.045, 2.6, 8]} />
         <meshStandardMaterial color={C.metal} roughness={0.6} metalness={0.25} />

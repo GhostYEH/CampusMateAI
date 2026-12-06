@@ -3,6 +3,7 @@ import { useFrame } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import { CAMPUS_PALETTE as C } from "../../features/campus/campusModel.js";
+import { Dormitory } from "./CampusBuildings.jsx";
 import { campusEnvironment } from "../../features/campus/campusEnvironment.js";
 
 /* ── geometry helpers ─────────────────────────────────────────────── */
@@ -58,22 +59,22 @@ function flatShapeGeometry(shape) {
 /* ── island base ──────────────────────────────────────────────────── */
 
 function IslandBase() {
-  const grass = useMemo(() => slabGeometry(30, 19.2, 3.8, 0.3, 0.08), []);
-  const soil = useMemo(() => slabGeometry(28.8, 18.1, 3.4, 1.48, 0.2), []);
-  const rock = useMemo(() => slabGeometry(26, 16.3, 3.0, 0.3, 0.16), []);
+  const grass = useMemo(() => slabGeometry(54, 34, 7.0, 0.3, 0.1), []);
+  const soil = useMemo(() => slabGeometry(52.6, 32.8, 6.6, 1.22, 0.2), []);
+  const rock = useMemo(() => slabGeometry(49.0, 30.0, 6.0, 0.3, 0.16), []);
 
   return (
     <group>
       <mesh geometry={grass} position={[0, -0.3, 0]} receiveShadow>
         <meshStandardMaterial color={C.grass} roughness={1} />
       </mesh>
-      <mesh geometry={soil} position={[0, -1.66, 0]} receiveShadow>
+      <mesh geometry={soil} position={[0, -1.42, 0]} receiveShadow>
         <meshStandardMaterial color={C.soil} roughness={1} />
       </mesh>
-      <mesh geometry={soil} position={[0, -1.85, 0]} scale={[0.985, 1, 0.985]}>
+      <mesh geometry={soil} position={[0, -1.61, 0]} scale={[0.985, 1, 0.985]}>
         <meshStandardMaterial color={C.soilDeep} roughness={1} />
       </mesh>
-      <mesh geometry={rock} position={[0, -1.5, 0]}>
+      <mesh geometry={rock} position={[0, -1.3, 0]}>
         <meshStandardMaterial color={C.soilBottom} roughness={1} />
       </mesh>
     </group>
@@ -93,41 +94,54 @@ function Path({ x, z, width, depth }) {
 function Paving() {
   return (
     <group>
-      <Path x={0} z={5.05} width={1.9} depth={7.35} />
-      <Path x={-6.0} z={7.4} width={12.0} depth={1.0} />
-      <Path x={-8.7} z={8.6} width={9.0} depth={1.4} />
-      <Path x={0} z={1.0} width={21.8} depth={1.6} />
-      <Path x={-6.2} z={-1.55} width={1.4} depth={3.9} />
-      <Path x={5.6} z={-1.55} width={1.4} depth={3.9} />
-      <Path x={-11.6} z={2.7} width={1.3} depth={4.0} />
-      <Path x={11.6} z={2.7} width={1.3} depth={4.0} />
-      <Path x={-12.55} z={-1.15} width={1.2} depth={4.3} />
-      <Path x={12.4} z={1.9} width={1.2} depth={2.6} />
-      <Path x={0} z={-1.35} width={1.9} depth={1.0} />
+      <Path x={0} z={6.2} width={3.4} depth={10.6} />
+      <Path x={0} z={11.65} width={4.8} depth={1.2} />
+      <Path x={0} z={0} width={38} depth={3.2} />
+      <Path x={-9} z={-3.35} width={2.4} depth={5.4} />
+      <Path x={7} z={-3.45} width={2.4} depth={5.4} />
+      <Path x={0} z={-8.45} width={2.4} depth={6.0} />
+      <Path x={17.2} z={-1.05} width={2.2} depth={4.1} />
+      <Path x={17.0} z={3.15} width={2.0} depth={3.3} />
+      <Path x={8.6} z={4.05} width={2.2} depth={4.9} />
+      <Path x={9.1} z={6.8} width={1.4} depth={4.2} />
+      <Path x={-19.0} z={-4.15} width={2.0} depth={4.1} />
+      <Path x={-19.0} z={3.55} width={2.0} depth={4.0} />
+      <Path x={-12.0} z={3.6} width={2.0} depth={5.2} />
+      <Path x={-6.5} z={5.6} width={2.0} depth={2.2} />
+      <Path x={-14.6} z={0} width={10.8} depth={1.8} />
+      <Path x={13.4} z={0} width={9.2} depth={1.8} />
 
-      <mesh position={[0, 0.035, 1.0]} receiveShadow>
-        <cylinderGeometry args={[2.62, 2.62, 0.07, 56]} />
+      <mesh position={[0, 0.035, 1.2]} receiveShadow>
+        <cylinderGeometry args={[4.6, 4.6, 0.07, 64]} />
         <meshStandardMaterial color={C.plaza} roughness={0.96} />
       </mesh>
-      <mesh position={[0, 0.075, 1.0]} receiveShadow>
-        <cylinderGeometry args={[1.92, 1.92, 0.03, 48]} />
+      <mesh position={[0, 0.075, 1.2]} receiveShadow>
+        <cylinderGeometry args={[3.7, 3.7, 0.03, 56]} />
         <meshStandardMaterial color={C.plazaInner} roughness={0.96} />
       </mesh>
-      <mesh position={[0, 0.095, 1.0]}>
-        <torusGeometry args={[2.22, 0.045, 8, 64]} />
+      <mesh position={[0, 0.095, 1.2]} rotation={[-Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[4.18, 0.055, 8, 72]} />
+        <meshStandardMaterial color={C.pathBorder} roughness={0.9} />
+      </mesh>
+      <mesh position={[0, 0.095, 1.2]} rotation={[-Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[3.42, 0.035, 8, 64]} />
         <meshStandardMaterial color={C.pathBorder} roughness={0.9} />
       </mesh>
 
       {[
-        [-6.2, -3.35],
-        [5.6, -3.65],
-        [-12.0, 4.85],
-        [11.2, 4.55],
-        [-12.55, -3.35],
-        [11.4, -2.0],
+        [-9.0, -4.25],
+        [7.0, -4.35],
+        [-19.0, 1.55],
+        [8.6, 2.35],
+        [-19.0, -4.55],
+        [17.0, 2.65],
+        [0, -8.6],
+        [17.2, -1.55],
+        [-12.0, 8.2],
+        [-6.5, 5.6],
       ].map(([x, z]) => (
         <mesh key={`${x}-${z}`} position={[x, 0.075, z]} receiveShadow>
-          <cylinderGeometry args={[0.98, 0.98, 0.05, 36]} />
+          <cylinderGeometry args={[1.16, 1.16, 0.05, 40]} />
           <meshStandardMaterial color={C.pad} roughness={0.94} />
         </mesh>
       ))}
@@ -190,7 +204,7 @@ function GatePillar({ x, z }) {
 function Stairs() {
   const steps = [0, 1, 2, 3];
   return (
-    <group position={[0, 0, 9.4]}>
+    <group position={[0, 0, 12.7]}>
       <mesh position={[0, -0.05, 0.28]} receiveShadow>
         <boxGeometry args={[3.4, 0.18, 0.95]} />
         <meshStandardMaterial color={C.pathInner} roughness={0.92} />
@@ -214,17 +228,17 @@ function Stairs() {
 }
 
 function FrontFence() {
-  const z = 8.6;
+  const z = 11.9;
   return (
     <group>
-      <FencePosts fromX={-3.1} toX={-1.35} z={z} />
-      <FencePosts fromX={1.35} toX={13.2} z={z} />
-      <FenceRail fromX={-3.1} toX={-1.35} y={0.36} z={z} />
-      <FenceRail fromX={-3.1} toX={-1.35} y={0.68} z={z} />
-      <FenceRail fromX={1.35} toX={13.2} y={0.36} z={z} />
-      <FenceRail fromX={1.35} toX={13.2} y={0.68} z={z} />
-      <GatePillar x={-1.35} z={z} />
-      <GatePillar x={1.35} z={z} />
+      <FencePosts fromX={-22} toX={-1.5} z={z} />
+      <FencePosts fromX={1.5} toX={22} z={z} />
+      <FenceRail fromX={-22} toX={-1.5} y={0.36} z={z} />
+      <FenceRail fromX={-22} toX={-1.5} y={0.68} z={z} />
+      <FenceRail fromX={1.5} toX={22} y={0.36} z={z} />
+      <FenceRail fromX={1.5} toX={22} y={0.68} z={z} />
+      <GatePillar x={-1.5} z={z} />
+      <GatePillar x={1.5} z={z} />
       <group position={[0, 0, z]}>
         <mesh position={[0, 2.28, 0]} castShadow>
           <boxGeometry args={[3.24, 0.14, 0.14]} />
@@ -332,37 +346,65 @@ function Bush({ position, scale = 1, tone = 0 }) {
 }
 
 const TREES = [
-  { p: [-14.0, 0, 7.85], s: 1.05, tone: 1, r: 0.4 },
-  { p: [-12.8, 0, 8.45], s: 0.82, tone: 2, r: 1.2 },
-  { p: [13.9, 0, 8.1], s: 1.08, tone: 0, r: 0.2 },
-  { p: [14.1, 0, 1.0], s: 1.14, tone: 1, r: 2.4 },
-  { p: [13.8, 0, -8.3], s: 1.18, tone: 2, r: 0.8 },
-  { p: [1.05, 0, -9.2], s: 1.0, tone: 0, r: 1.6 },
-  { p: [-14.15, 0, 1.55], s: 1.06, tone: 3, r: 0.6 },
-  { p: [-8.9, 0, -7.85], s: 0.96, tone: 1, r: 2.0 },
-  { p: [3.1, 0, 5.7], s: 0.82, tone: 2, r: 0.9 },
-  { p: [-4.6, 0, 2.55], s: 0.82, tone: 3, r: 1.1 },
-  { p: [7.7, 0, 1.85], s: 0.9, tone: 0, r: 0.4 },
-  { p: [-12.3, 0, -8.3], s: 1.02, tone: 2, r: 2.8 },
+  { p: [-21.5, 0, -11.5], s: 1.1, tone: 1, r: 0.4 },
+  { p: [-16.8, 0, -12.2], s: 0.95, tone: 2, r: 1.2 },
+  { p: [-11.5, 0, -12.5], s: 1.05, tone: 0, r: 0.2 },
+  { p: [-4.0, 0, -12.7], s: 0.9, tone: 1, r: 2.4 },
+  { p: [3.8, 0, -12.6], s: 1.0, tone: 2, r: 0.8 },
+  { p: [11.8, 0, -12.4], s: 0.95, tone: 0, r: 1.6 },
+  { p: [19.2, 0, -11.7], s: 1.1, tone: 1, r: 0.6 },
+  { p: [-22.0, 0, -8.0], s: 1.0, tone: 3, r: 2.0 },
+  { p: [-22.0, 0, -2.8], s: 0.95, tone: 1, r: 0.9 },
+  { p: [-21.8, 0, 2.5], s: 1.0, tone: 2, r: 1.1 },
+  { p: [-21.4, 0, 7.0], s: 0.9, tone: 3, r: 0.4 },
+  { p: [-19.8, 0, 11.2], s: 1.0, tone: 0, r: 2.8 },
+  { p: [21.5, 0, -8.3], s: 1.0, tone: 2, r: 0.8 },
+  { p: [21.8, 0, -2.4], s: 1.05, tone: 0, r: 1.5 },
+  { p: [21.6, 0, 3.8], s: 0.9, tone: 1, r: 0.3 },
+  { p: [21.2, 0, 8.4], s: 1.0, tone: 3, r: 2.2 },
+  { p: [19.2, 0, 12.0], s: 0.95, tone: 2, r: 1.0 },
+  { p: [-2.5, 0, -8.6], s: 0.9, tone: 0, r: 1.8 },
+  { p: [12.8, 0, -8.4], s: 0.95, tone: 1, r: 0.7 },
+  { p: [-14.8, 0, -3.4], s: 0.9, tone: 2, r: 2.6 },
+  { p: [1.6, 0, -4.3], s: 0.82, tone: 3, r: 1.4 },
+  { p: [-14.6, 0, 0.2], s: 0.9, tone: 1, r: 0.5 },
+  { p: [-13.2, 0, 8.6], s: 0.95, tone: 0, r: 1.9 },
+  { p: [1.8, 0, 5.8], s: 0.9, tone: 2, r: 0.9 },
+  { p: [5.6, 0, 5.2], s: 0.85, tone: 1, r: 2.0 },
+  { p: [10.8, 0, 4.2], s: 0.9, tone: 0, r: 1.0 },
+  { p: [5.8, 0, 10.8], s: 0.8, tone: 3, r: 0.6 },
+  { p: [-2.2, 0, 6.3], s: 0.8, tone: 2, r: 2.3 },
+  { p: [-12.8, 0, -8.7], s: 0.98, tone: 1, r: 1.7 },
+  { p: [16.0, 0, 12.2], s: 0.86, tone: 1, r: 0.2 },
 ];
 
 const BUSHES = [
-  { p: [-0.7, 0, -2.45], s: 0.9, tone: 1 },
-  { p: [-6.25, 0, -3.0], s: 0.8, tone: 0 },
-  { p: [5.65, 0, -3.25], s: 0.82, tone: 2 },
-  { p: [-12.0, 0, 5.55], s: 0.8, tone: 1 },
-  { p: [11.2, 0, 5.15], s: 0.75, tone: 3 },
-  { p: [-12.55, 0, -2.85], s: 0.8, tone: 0 },
-  { p: [9.35, 0, 4.25], s: 0.72, tone: 2 },
-  { p: [-2.2, 0, 7.55], s: 0.7, tone: 1 },
-  { p: [2.2, 0, 7.55], s: 0.7, tone: 2 },
-  { p: [-14.0, 0, 6.15], s: 0.78, tone: 3 },
-  { p: [13.4, 0, 3.45], s: 0.72, tone: 0 },
-  { p: [-4.0, 0, 4.15], s: 0.62, tone: 1 },
-  { p: [10.0, 0, -2.95], s: 0.74, tone: 2 },
-  { p: [6.35, 0, -1.7], s: 0.7, tone: 0 },
-  { p: [-9.9, 0, 2.15], s: 0.65, tone: 3 },
-  { p: [7.1, 0, 7.85], s: 0.68, tone: 1 },
+  { p: [-2.4, 0, 4.0], s: 0.9, tone: 1 },
+  { p: [2.6, 0, 4.1], s: 0.8, tone: 0 },
+  { p: [-4.0, 0, 1.8], s: 0.82, tone: 2 },
+  { p: [4.4, 0, 1.6], s: 0.8, tone: 1 },
+  { p: [-6.8, 0, 5.3], s: 0.75, tone: 3 },
+  { p: [6.4, 0, 5.0], s: 0.8, tone: 0 },
+  { p: [-14.2, 0, 4.4], s: 0.8, tone: 2 },
+  { p: [12.5, 0, 4.0], s: 0.72, tone: 1 },
+  { p: [-14.0, 0, 7.0], s: 0.78, tone: 3 },
+  { p: [-8.5, 0, 6.4], s: 0.72, tone: 0 },
+  { p: [7.2, 0, 8.1], s: 0.68, tone: 1 },
+  { p: [9.0, 0, 6.0], s: 0.7, tone: 2 },
+  { p: [12.0, 0, -1.5], s: 0.74, tone: 0 },
+  { p: [-10.5, 0, -3.9], s: 0.65, tone: 3 },
+  { p: [-3.4, 0, -3.3], s: 0.7, tone: 1 },
+  { p: [3.8, 0, -3.0], s: 0.68, tone: 2 },
+  { p: [11.8, 0, -3.8], s: 0.7, tone: 0 },
+  { p: [19.8, 0, -7.6], s: 0.65, tone: 3 },
+  { p: [-18.0, 0, 2.3], s: 0.75, tone: 0 },
+  { p: [-17.0, 0, 8.5], s: 0.7, tone: 1 },
+  { p: [4.8, 0, 11.8], s: 0.65, tone: 2 },
+  { p: [18.5, 0, 6.2], s: 0.68, tone: 0 },
+  { p: [-21.0, 0, 4.0], s: 0.7, tone: 1 },
+  { p: [21.0, 0, 0.5], s: 0.65, tone: 2 },
+  { p: [-8.9, 0, 11.0], s: 0.62, tone: 3 },
+  { p: [2.7, 0, 7.0], s: 0.68, tone: 0 },
 ];
 
 function FlowerPatch() {
@@ -371,25 +413,15 @@ function FlowerPatch() {
 
   const flowers = useMemo(() => {
     const list = [];
-    for (let index = 0; index < 16; index += 1) {
-      const angle = (index / 16) * Math.PI * 2;
-      list.push({ x: Math.cos(angle) * 2.9, z: 1.0 + Math.sin(angle) * 2.9, s: 0.9 + (index % 3) * 0.12 });
+    for (let index = 0; index < 28; index += 1) {
+      const angle = (index / 28) * Math.PI * 2;
+      list.push({ x: Math.cos(angle) * 4.62, z: 1.2 + Math.sin(angle) * 4.62, s: 0.9 + (index % 3) * 0.12 });
     }
-    for (let index = 0; index < 7; index += 1) {
-      list.push({ x: -12.4 + index * 0.48, z: 7.9, s: 0.8 + (index % 2) * 0.16 });
+    for (let index = 0; index < 8; index += 1) {
+      list.push({ x: -9.8 + index * 0.44, z: 5.95, s: 0.8 + (index % 2) * 0.16 });
     }
-    for (let index = 0; index < 7; index += 1) {
-      list.push({ x: 9.8 + index * 0.45, z: 7.9, s: 0.82 });
-    }
-    for (let index = 0; index < 6; index += 1) {
-      list.push({ x: -8.9 + index * 0.42, z: 5.65, s: 0.85 });
-    }
-    for (let index = 0; index < 6; index += 1) {
-      list.push({ x: 4.8 + index * 0.4, z: 5.5, s: 0.82 });
-    }
-    for (let index = 0; index < 7; index += 1) {
-      const angle = (index / 7) * Math.PI * 2;
-      list.push({ x: 5.8 + Math.cos(angle) * 1.62, z: 3.9 + Math.sin(angle) * 1.62, s: 0.72 });
+    for (let index = 0; index < 8; index += 1) {
+      list.push({ x: 8.0 + index * 0.42, z: 5.35, s: 0.82 });
     }
     return list;
   }, []);
@@ -733,6 +765,7 @@ function SportsField() {
     return geometry;
   }, [trackShape]);
   const fieldGeo = useMemo(() => flatShapeGeometry(fieldShape), [fieldShape]);
+  const trackTopGeo = useMemo(() => flatShapeGeometry(trackShape), [trackShape]);
   const laneLines = useMemo(() => {
     const groups = [];
     for (const [width, depth] of [[5.7, 3.22], [5.22, 2.74]]) {
@@ -751,8 +784,11 @@ function SportsField() {
   }, []);
 
   return (
-    <group position={[9.9, 0.02, 6.0]}>
+    <group position={[15, 0.02, 7.4]} scale={1.7}>
       <mesh geometry={trackGeo} receiveShadow>
+        <meshStandardMaterial color="#bd7048" roughness={0.98} />
+      </mesh>
+      <mesh geometry={trackTopGeo} position={[0, 0.062, 0]} receiveShadow>
         <meshStandardMaterial color="#bd7048" roughness={0.98} />
       </mesh>
       <mesh geometry={fieldGeo} position={[0, 0.075, 0]} receiveShadow>
@@ -804,10 +840,20 @@ function SportsField() {
           <boxGeometry args={[0.16, 1.4, 2.2]} />
           <meshStandardMaterial color={C.woodDeep} roughness={0.9} />
         </mesh>
-        <mesh position={[0, 1.7, 0]} rotation={[0, Math.PI / 2, 0]}>
+        <mesh position={[0.11, 1.7, 0]} rotation={[0, Math.PI / 2, 0]}>
           <boxGeometry args={[2.3, 0.9, 0.08]} />
           <meshStandardMaterial color="#f4ead4" roughness={0.82} />
         </mesh>
+        <mesh position={[0.17, 1.7, 0]} rotation={[0, Math.PI / 2, 0]}>
+          <boxGeometry args={[1.85, 0.52, 0.03]} />
+          <meshStandardMaterial color="#596c62" roughness={0.74} />
+        </mesh>
+        {[-0.62, 0, 0.62].map((z) => (
+          <mesh key={`score-${z}`} position={[0.19, 1.7, z]}>
+            <boxGeometry args={[0.02, 0.3, 0.34]} />
+            <meshStandardMaterial color="#d9c68b" emissive="#a98a43" emissiveIntensity={0.35} roughness={0.7} />
+          </mesh>
+        ))}
         {[-0.8, 0.8].map((z) => (
           <mesh key={z} position={[0, 0.55, z]}>
             <boxGeometry args={[0.07, 1.1, 0.07]} />
@@ -833,8 +879,46 @@ function SportsField() {
 
 function WestFountain({ position }) {
   return (
-    <group position={position} scale={0.62}>
-      <Pond position={[0, 0.09, 0]} />
+    <group position={position}>
+      <mesh position={[0, 0.12, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[1.55, 1.68, 0.18, 28]} />
+        <meshStandardMaterial color={C.stone} roughness={0.92} />
+      </mesh>
+      <mesh position={[0, 0.24, 0]} receiveShadow>
+        <cylinderGeometry args={[1.34, 1.34, 0.07, 28]} />
+        <meshStandardMaterial color={C.waterDeep} roughness={0.55} />
+      </mesh>
+      <mesh position={[0, 0.285, 0]}>
+        <cylinderGeometry args={[1.26, 1.26, 0.035, 28]} />
+        <meshStandardMaterial color={C.water} roughness={0.32} />
+      </mesh>
+      <mesh position={[0, 0.55, 0]} castShadow>
+        <cylinderGeometry args={[0.38, 0.56, 0.62, 18]} />
+        <meshStandardMaterial color={C.stone} roughness={0.9} />
+      </mesh>
+      <mesh position={[0, 0.92, 0]} castShadow>
+        <cylinderGeometry args={[0.78, 0.58, 0.16, 22]} />
+        <meshStandardMaterial color={C.stoneDeep} roughness={0.9} />
+      </mesh>
+      <mesh position={[0, 1.36, 0]}>
+        <coneGeometry args={[0.15, 0.95, 10, 1, true]} />
+        <meshStandardMaterial
+          color={C.waterLight}
+          transparent
+          opacity={0.66}
+          roughness={0.2}
+          side={THREE.DoubleSide}
+        />
+      </mesh>
+      {[0, 1, 2, 3, 4, 5].map((i) => {
+        const angle = (i / 6) * Math.PI * 2;
+        return (
+          <mesh key={i} position={[Math.cos(angle) * 0.92, 1.35, Math.sin(angle) * 0.92]}>
+            <sphereGeometry args={[0.055, 8, 8]} />
+            <meshStandardMaterial color={C.waterLight} transparent opacity={0.9} />
+          </mesh>
+        );
+      })}
     </group>
   );
 }
@@ -884,31 +968,25 @@ export default function CampusScenery({ reducedMotion = false }) {
       <Paving />
       <FrontFence />
       <SportsField />
-      <Pond position={[3.8, 0.09, 3.0]} />
-      <WestFountain position={[-4.6, 0.02, 1.35]} />
-      <SportsPavilion position={[4.2, 0, 8.35]} />
-      <BikeRack position={[-10.9, 0, -2.9]} />
-      <RockCluster items={[
-        [-14.15, 3.35, 0.85, 0.4],
-        [14.15, -2.15, 0.7, 1.5],
-        [6.55, -8.95, 0.9, 2.2],
-        [-1.15, -9.45, 0.72, 0.9],
-        [12.95, 8.55, 0.62, 1.9],
-      ]} />
-      <group position={[0.1, 0.08, 0.9]}>
-        <mesh receiveShadow>
-          <cylinderGeometry args={[1.2, 1.32, 0.22, 36]} />
-          <meshStandardMaterial color={C.pathBorder} roughness={0.95} />
-        </mesh>
-        <mesh position={[0, 0.13, 0]} receiveShadow>
-          <cylinderGeometry args={[1.02, 1.02, 0.06, 36]} />
-          <meshStandardMaterial color={C.soil} roughness={1} />
-        </mesh>
+      <WestFountain position={[0, 0.02, 1.2]} />
+      <group position={[-5.2, 0, 9.4]} scale={1.65}>
+        <Pond position={[0, 0.09, 0]} />
       </group>
-      <Tree position={[0.1, 0.18, 0.9]} scale={1.3} tone={1} rotate={0.55} sway={!reducedMotion} />
-      <Tree position={[-6.8, 0, 0.25]} scale={0.88} tone={2} rotate={1.2} sway={!reducedMotion} />
-      <Tree position={[-2.75, 0, -2.15]} scale={0.78} tone={0} rotate={2.1} sway={!reducedMotion} />
-      <Tree position={[5.15, 0, 9.05]} scale={0.86} tone={1} rotate={0.3} sway={!reducedMotion} />
+      <SportsPavilion position={[8.2, 0, 4.9]} />
+      <group position={[-21.2, 0, -3.1]} rotation={[0, 0.12, 0]} scale={0.95}>
+        <Dormitory />
+      </group>
+      <BikeRack position={[-17.4, 0, -5.0]} />
+      <BikeRack position={[10.9, 0, -4.9]} />
+      <RockCluster items={[
+        [-21.2, -10.6, 0.9, 0.4],
+        [21.0, -5.8, 0.8, 1.5],
+        [20.6, 9.7, 0.72, 2.2],
+        [-17.9, 12.0, 0.8, 0.9],
+        [-1.9, 12.7, 0.62, 1.9],
+        [6.4, -9.8, 0.76, 2.7],
+      ]} />
+      <Tree position={[4.9, 0.18, 4.5]} scale={1.12} tone={1} rotate={0.55} sway={!reducedMotion} />
       {TREES.map((tree, index) => (
         <Tree
           key={`tree-${index}`}
@@ -923,29 +1001,42 @@ export default function CampusScenery({ reducedMotion = false }) {
         <Bush key={`bush-${index}`} position={bush.p} scale={bush.s} tone={bush.tone} />
       ))}
       <FlowerPatch />
-      <Bench position={[-3.25, 0.02, 3.1]} rotation={0.62} />
-      <Bench position={[-6.55, 0.02, 2.35]} rotation={1.25} />
-      <Bench position={[6.4, 0.02, -0.25]} rotation={0.4} />
-      <Bench position={[10.25, 0.02, -2.85]} rotation={-2.55} />
-      <Bench position={[-13.15, 0.02, 5.6]} rotation={-0.55} />
-      <Bench position={[8.15, 0.02, 7.75]} rotation={-1.15} />
-      <Student position={[-0.55, 0, 3.9]} rotation={Math.PI} tone="#d98b72" pose="walk" phase={0.2} />
-      <Student position={[0.55, 0, 2.15]} rotation={0.1} tone="#7d9fc4" pose="walk" phase={2.1} />
-      <Student position={[7.25, 0, 2.35]} rotation={-1.35} tone="#e0b568" pose="read" phase={1.2} />
-      <Student position={[2.65, 0, 3.6]} rotation={-0.45} tone="#93ac83" pose="stand" phase={2.7} />
-      <Student position={[-5.85, 0, 2.25]} rotation={1.1} tone="#b58fb8" pose="read" phase={0.8} />
-      <Student position={[5.65, 0, 6.9]} rotation={-1.8} tone="#d6a15f" pose="walk" phase={1.9} />
-      <Student position={[12.35, 0, 7.65]} rotation={2.4} tone="#7fa9a0" pose="stand" phase={3.1} />
-      <LampPost position={[-1.45, 0, 8.15]} />
-      <LampPost position={[1.45, 0, 4.85]} />
-      <LampPost position={[-1.45, 0, 2.25]} />
-      <LampPost position={[1.45, 0, 7.95]} />
-      <LampPost position={[-10.65, 0, 2.2]} />
-      <LampPost position={[9.35, 0, 2.2]} />
-      <LampPost position={[6.25, 0, -2.75]} />
-      <LampPost position={[-4.8, 0, 5.55]} />
-      <LampPost position={[-7.0, 0, 1.35]} />
-      <LampPost position={[5.45, 0, 4.35]} />
+      <Bench position={[-3.6, 0.02, 3.9]} rotation={0.3} />
+      <Bench position={[3.6, 0.02, 4.0]} rotation={-0.3} />
+      <Bench position={[-1.2, 0.02, -2.2]} rotation={0.1} />
+      <Bench position={[-7.6, 0.02, 6.7]} rotation={1.2} />
+      <Bench position={[-1.8, 0.02, 10.9]} rotation={-1.25} />
+      <Bench position={[-13.8, 0.02, 7.4]} rotation={0.6} />
+      <Bench position={[8.6, 0.02, 7.0]} rotation={-1.1} />
+      <Bench position={[18.6, 0.02, 2.8]} rotation={2.2} />
+      <Student position={[-1.0, 0, 11.2]} rotation={Math.PI} tone="#d98b72" pose="walk" phase={0.2} />
+      <Student position={[1.2, 0, 9.2]} rotation={0.1} tone="#7d9fc4" pose="walk" phase={2.1} />
+      <Student position={[-2.8, 0, 4.3]} rotation={-1.35} tone="#e0b568" pose="read" phase={1.2} />
+      <Student position={[1.8, 0, 2.8]} rotation={-0.45} tone="#93ac83" pose="stand" phase={2.7} />
+      <Student position={[-7.2, 0, -3.8]} rotation={1.1} tone="#b58fb8" pose="read" phase={0.8} />
+      <Student position={[5.4, 0, -3.4]} rotation={-1.8} tone="#d6a15f" pose="walk" phase={1.9} />
+      <Student position={[12.8, 0, -1.8]} rotation={2.4} tone="#7fa9a0" pose="stand" phase={3.1} />
+      <Student position={[18.2, 0, 4.0]} rotation={1.4} tone="#9f8cc6" pose="walk" phase={0.5} />
+      <Student position={[-15.0, 0, 8.0]} rotation={-2.1} tone="#c98c74" pose="walk" phase={1.1} />
+      <Student position={[-9.8, 0, 6.2]} rotation={0.4} tone="#7c9ec5" pose="stand" phase={2.3} />
+      <Student position={[-3.9, 0, 8.2]} rotation={-0.9} tone="#d4a55f" pose="read" phase={1.6} />
+      <Student position={[11.0, 0, 7.4]} rotation={1.7} tone="#8aa67a" pose="walk" phase={2.9} />
+      <Student position={[16.0, 0, 10.4]} rotation={-0.6} tone="#c78e9e" pose="stand" phase={0.3} />
+      <Student position={[-18.0, 0, -4.0]} rotation={0.8} tone="#7fa6b8" pose="walk" phase={1.4} />
+      <LampPost position={[2.6, 0, 2.4]} />
+      <LampPost position={[-2.6, 0, 2.4]} />
+      <LampPost position={[2.6, 0, 5.4]} />
+      <LampPost position={[-2.6, 0, 5.4]} />
+      <LampPost position={[2.6, 0, 8.4]} />
+      <LampPost position={[-2.6, 0, 8.4]} />
+      <LampPost position={[2.6, 0, 11.0]} />
+      <LampPost position={[-2.6, 0, 11.0]} />
+      <LampPost position={[-8.8, 0, 8.2]} />
+      <LampPost position={[-1.7, 0, 10.2]} />
+      <LampPost position={[9.1, 0, 6.1]} />
+      <LampPost position={[18.4, 0, 8.0]} />
+      <LampPost position={[-13.6, 0, 8.6]} />
+      <LampPost position={[15.4, 0, 0.8]} />
     </group>
   );
 }

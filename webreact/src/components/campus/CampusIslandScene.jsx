@@ -5,7 +5,7 @@ import * as THREE from "three";
 import CampusScenery from "./CampusScenery.jsx";
 import CampusAtmosphere from "./CampusAtmosphere.jsx";
 import CampusBoards from "./CampusBoards.jsx";
-import { Cafe, CampusFlag, Dormitory, Library, SettingsCenter, StudyRoom, TeachingHall } from "./CampusBuildings.jsx";
+import { Cafe, CampusFlag, Dormitory, Library, SettingsCenter, StudyRoom, TeachingHall, Administration, Laboratory, Canteen, ActivityCenter } from "./CampusBuildings.jsx";
 import { CAMPUS_BUILDINGS, findCampusBuilding } from "../../features/campus/campusModel.js";
 import { advanceCampusClock, setCampusClockPlaying } from "../../features/campus/campusClock.js";
 import {
@@ -16,12 +16,16 @@ import {
 import { Icon } from "../Icon.jsx";
 
 const SCENE_SPOTS = Object.freeze({
-  library: { position: [-6.2, 0, -5.9], ring: 4.25 },
-  teaching: { position: [5.6, 0, -6.1], ring: 3.95 },
-  study: { position: [-12.0, 0, 3.4], ring: 2.75 },
-  community: { position: [12.4, 0, -0.8], ring: 2.55 },
-  profile: { position: [-12.6, 0, -5.2], ring: 2.35 },
-  settings: { position: [11.4, 0, -4.2], ring: 2.45 },
+  library: { position: [-9.0, 0, -6.9], ring: 5.4, scale: 1.22 },
+  teaching: { position: [7.0, 0, -7.1], ring: 5.2, scale: 1.22 },
+  study: { position: [-19.0, 0, 0.2], ring: 3.5, scale: 1.12 },
+  community: { position: [8.6, 0, 0.4], ring: 3.3, scale: 1.12 },
+  profile: { position: [-19.0, 0, -6.8], ring: 3.2, scale: 1.12 },
+  settings: { position: [17.0, 0, 1.2], ring: 3.1, scale: 1.0 },
+  admin: { position: [0, 0, -11.2], ring: 3.8, scale: 1.05 },
+  lab: { position: [17.2, 0, -4.2], ring: 4.0, scale: 1.12 },
+  canteen: { position: [-12.0, 0, 6.5], ring: 4.2, scale: 1.12 },
+  activity: { position: [-6.5, 0, 4.8], ring: 3.3, scale: 1.12 },
 });
 
 function CampusCamera({ reducedMotion }) {
@@ -32,9 +36,9 @@ function CampusCamera({ reducedMotion }) {
   const view = useMemo(() => {
     const mobile = size.width < 900;
     const zoom = mobile
-      ? Math.min((size.width * 0.9) / 38, 14)
-      : Math.min((size.height * 0.94) / 19.2, (size.width * 0.94) / 30);
-    const target = mobile ? new THREE.Vector3(0, 0.8, 11) : new THREE.Vector3(-0.4, 1.6, 0.2);
+      ? Math.min((size.width * 0.9) / 40, 14)
+      : Math.min((size.height * 0.98) / 28, (size.width * 0.98) / 46);
+    const target = mobile ? new THREE.Vector3(0, 0.8, 8) : new THREE.Vector3(0, 1.5, 0.0);
     return { zoom, target, mobile };
   }, [size.width, size.height]);
 
@@ -89,7 +93,7 @@ function FloatingCampus({ reducedMotion, children }) {
   const group = useRef(null);
   useFrame((state) => {
     if (!group.current) return;
-    group.current.position.y = reducedMotion ? 0 : Math.sin(state.clock.elapsedTime * 0.55) * 0.07;
+    group.current.position.y = reducedMotion ? 0 : Math.sin(state.clock.elapsedTime * 0.55) * 0.025;
   });
   return <group ref={group}>{children}</group>;
 }
@@ -110,6 +114,7 @@ function BuildingSpot({ building, radius, children }) {
   const lift = useRef(null);
   const ring = useRef(null);
   const active = selectedId === building.id || hoveredId === building.id;
+  const spot = SCENE_SPOTS[building.id];
 
   useFrame((_, delta) => {
     const blend = 1 - Math.exp(-delta * 9);
@@ -134,12 +139,12 @@ function BuildingSpot({ building, radius, children }) {
   };
 
   return (
-    <group position={SCENE_SPOTS[building.id].position}>
+    <group position={spot.position}>
       <mesh ref={ring} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.09, 0]}>
         <ringGeometry args={[radius * 0.72, radius, 56]} />
         <meshBasicMaterial color="#ffe6a3" transparent opacity={0} depthWrite={false} side={THREE.DoubleSide} />
       </mesh>
-      <group ref={lift} onClick={select} onPointerOver={enter} onPointerOut={leave}>
+      <group ref={lift} scale={spot.scale || 1} onClick={select} onPointerOver={enter} onPointerOut={leave}>
         {children}
       </group>
     </group>
@@ -232,6 +237,10 @@ function CampusInterior({ reducedMotion, bulletin, onNavigate }) {
             {building.id === "community" ? <Cafe /> : null}
             {building.id === "profile" ? <Dormitory /> : null}
             {building.id === "settings" ? <SettingsCenter /> : null}
+            {building.id === "admin" ? <Administration /> : null}
+            {building.id === "lab" ? <Laboratory /> : null}
+            {building.id === "canteen" ? <Canteen /> : null}
+            {building.id === "activity" ? <ActivityCenter /> : null}
           </BuildingSpot>
         ))}
         <CampusFlag />
