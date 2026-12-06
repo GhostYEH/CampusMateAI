@@ -63,7 +63,7 @@ function usePrefersReducedMotion() {
   return reduced;
 }
 
-export default function SylvaHomeHero() {
+export default function SylvaHomeHero({ bulletin = null, onNavigate }) {
   const reducedMotion = usePrefersReducedMotion();
   const heroRef = useRef(null);
   const frameRef = useRef(0);
@@ -95,12 +95,12 @@ export default function SylvaHomeHero() {
   }, [reducedMotion]);
 
   return (
-    <section ref={heroRef} className="sylva-home-hero sylva-scene-background" aria-hidden="true">
+    <section ref={heroRef} className="sylva-home-hero sylva-scene-background" aria-label="CampusMate 3D 校园">
       <div className="campus-sky" />
       <div className="shader-frame campus-scene-frame">
         <CampusSceneBoundary>
           <Suspense fallback={<CampusSceneFallback />}>
-            <CampusIslandScene reducedMotion={reducedMotion} />
+            <CampusIslandScene reducedMotion={reducedMotion} bulletin={bulletin} onNavigate={onNavigate} />
           </Suspense>
         </CampusSceneBoundary>
       </div>

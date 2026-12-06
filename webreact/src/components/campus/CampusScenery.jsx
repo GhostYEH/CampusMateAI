@@ -58,9 +58,9 @@ function flatShapeGeometry(shape) {
 /* ── island base ──────────────────────────────────────────────────── */
 
 function IslandBase() {
-  const grass = useMemo(() => slabGeometry(23, 16.5, 3.2, 0.3, 0.08), []);
-  const soil = useMemo(() => slabGeometry(21.9, 15.4, 2.9, 1.38, 0.2), []);
-  const rock = useMemo(() => slabGeometry(19.4, 13, 2.6, 0.3, 0.16), []);
+  const grass = useMemo(() => slabGeometry(30, 19.2, 3.8, 0.3, 0.08), []);
+  const soil = useMemo(() => slabGeometry(28.8, 18.1, 3.4, 1.48, 0.2), []);
+  const rock = useMemo(() => slabGeometry(26, 16.3, 3.0, 0.3, 0.16), []);
 
   return (
     <group>
@@ -93,37 +93,39 @@ function Path({ x, z, width, depth }) {
 function Paving() {
   return (
     <group>
-      <Path x={0} z={4.55} width={1.7} depth={6.1} />
-      <Path x={0} z={1.0} width={16.6} depth={1.5} />
-      <Path x={-4.8} z={-0.55} width={1.3} depth={3.1} />
-      <Path x={4.7} z={-0.6} width={1.3} depth={3.2} />
-      <Path x={-6.7} z={2.95} width={1.2} depth={3.9} />
-      <Path x={4.9} z={2.95} width={1.2} depth={3.9} />
-      <Path x={-9.55} z={-0.95} width={1.1} depth={3.9} />
-      <Path x={0} z={-1.35} width={1.7} depth={1.0} />
+      <Path x={0} z={5.05} width={1.9} depth={7.35} />
+      <Path x={0} z={1.0} width={21.8} depth={1.6} />
+      <Path x={-6.2} z={-1.55} width={1.4} depth={3.9} />
+      <Path x={5.6} z={-1.55} width={1.4} depth={3.9} />
+      <Path x={-11.6} z={2.7} width={1.3} depth={4.0} />
+      <Path x={11.6} z={2.7} width={1.3} depth={4.0} />
+      <Path x={-12.55} z={-1.15} width={1.2} depth={4.3} />
+      <Path x={11.4} z={-0.95} width={1.3} depth={4.1} />
+      <Path x={0} z={-1.35} width={1.9} depth={1.0} />
 
       <mesh position={[0, 0.035, 1.0]} receiveShadow>
-        <cylinderGeometry args={[2.35, 2.35, 0.07, 56]} />
+        <cylinderGeometry args={[2.62, 2.62, 0.07, 56]} />
         <meshStandardMaterial color={C.plaza} roughness={0.96} />
       </mesh>
       <mesh position={[0, 0.075, 1.0]} receiveShadow>
-        <cylinderGeometry args={[1.72, 1.72, 0.03, 48]} />
+        <cylinderGeometry args={[1.92, 1.92, 0.03, 48]} />
         <meshStandardMaterial color={C.plazaInner} roughness={0.96} />
       </mesh>
       <mesh position={[0, 0.095, 1.0]}>
-        <torusGeometry args={[2.02, 0.045, 8, 64]} />
+        <torusGeometry args={[2.22, 0.045, 8, 64]} />
         <meshStandardMaterial color={C.pathBorder} roughness={0.9} />
       </mesh>
 
       {[
-        [-4.8, -1.85],
-        [4.7, -2.2],
-        [-6.7, 4.85],
-        [4.9, 4.85],
-        [-9.55, -2.75],
+        [-6.2, -3.35],
+        [5.6, -3.65],
+        [-12.0, 4.85],
+        [11.2, 4.55],
+        [-12.55, -3.35],
+        [11.4, -2.0],
       ].map(([x, z]) => (
         <mesh key={`${x}-${z}`} position={[x, 0.075, z]} receiveShadow>
-          <cylinderGeometry args={[0.92, 0.92, 0.05, 36]} />
+          <cylinderGeometry args={[0.98, 0.98, 0.05, 36]} />
           <meshStandardMaterial color={C.pad} roughness={0.94} />
         </mesh>
       ))}
@@ -186,23 +188,23 @@ function GatePillar({ x, z }) {
 function Stairs() {
   const steps = [0, 1, 2, 3];
   return (
-    <group position={[0, 0, 8.2]}>
+    <group position={[0, 0, 9.4]}>
       <mesh position={[0, -0.05, 0.28]} receiveShadow>
-        <boxGeometry args={[3.15, 0.18, 0.9]} />
+        <boxGeometry args={[3.4, 0.18, 0.95]} />
         <meshStandardMaterial color={C.pathInner} roughness={0.92} />
       </mesh>
       {steps.map((step) => (
         <mesh key={step} position={[0, -0.2 - step * 0.19, 0.86 + step * 0.4]} receiveShadow castShadow>
-          <boxGeometry args={[2.7 - step * 0.06, 0.18, 0.42]} />
+          <boxGeometry args={[2.9 - step * 0.06, 0.18, 0.42]} />
           <meshStandardMaterial color={step % 2 ? C.path : C.pathInner} roughness={0.92} />
         </mesh>
       ))}
-      <mesh position={[-1.45, -0.55, 1.22]} castShadow>
-        <boxGeometry args={[0.22, 1.1, 1.7]} />
+      <mesh position={[-1.55, -0.55, 1.22]} castShadow>
+        <boxGeometry args={[0.24, 1.1, 1.7]} />
         <meshStandardMaterial color={C.pathBorder} roughness={0.95} />
       </mesh>
-      <mesh position={[1.45, -0.55, 1.22]} castShadow>
-        <boxGeometry args={[0.22, 1.1, 1.7]} />
+      <mesh position={[1.55, -0.55, 1.22]} castShadow>
+        <boxGeometry args={[0.24, 1.1, 1.7]} />
         <meshStandardMaterial color={C.pathBorder} roughness={0.95} />
       </mesh>
     </group>
@@ -210,17 +212,37 @@ function Stairs() {
 }
 
 function FrontFence() {
-  const z = 7.42;
+  const z = 8.6;
   return (
     <group>
-      <FencePosts fromX={-9.9} toX={-1.25} z={z} />
-      <FencePosts fromX={1.25} toX={9.9} z={z} />
-      <FenceRail fromX={-9.9} toX={-1.25} y={0.36} z={z} />
-      <FenceRail fromX={-9.9} toX={-1.25} y={0.68} z={z} />
-      <FenceRail fromX={1.25} toX={9.9} y={0.36} z={z} />
-      <FenceRail fromX={1.25} toX={9.9} y={0.68} z={z} />
-      <GatePillar x={-1.25} z={z} />
-      <GatePillar x={1.25} z={z} />
+      <FencePosts fromX={-13.2} toX={-1.35} z={z} />
+      <FencePosts fromX={1.35} toX={13.2} z={z} />
+      <FenceRail fromX={-13.2} toX={-1.35} y={0.36} z={z} />
+      <FenceRail fromX={-13.2} toX={-1.35} y={0.68} z={z} />
+      <FenceRail fromX={1.35} toX={13.2} y={0.36} z={z} />
+      <FenceRail fromX={1.35} toX={13.2} y={0.68} z={z} />
+      <GatePillar x={-1.35} z={z} />
+      <GatePillar x={1.35} z={z} />
+      <group position={[0, 0, z]}>
+        <mesh position={[0, 2.28, 0]} castShadow>
+          <boxGeometry args={[3.24, 0.14, 0.14]} />
+          <meshStandardMaterial color={C.roofDeep} roughness={0.8} />
+        </mesh>
+        <mesh position={[0, 2.09, 0.02]} castShadow>
+          <boxGeometry args={[1.95, 0.46, 0.08]} />
+          <meshStandardMaterial color={C.cream} roughness={0.86} />
+        </mesh>
+        <mesh position={[0, 2.09, 0.075]}>
+          <torusGeometry args={[0.13, 0.035, 6, 16]} />
+          <meshStandardMaterial color={C.gold} roughness={0.45} metalness={0.3} />
+        </mesh>
+        {[-1.35, 1.35].map((x) => (
+          <mesh key={x} position={[x, 2.08, 0]}>
+            <boxGeometry args={[0.1, 0.44, 0.1]} />
+            <meshStandardMaterial color={C.creamDeep} roughness={0.86} />
+          </mesh>
+        ))}
+      </group>
       <Stairs />
     </group>
   );
@@ -308,31 +330,37 @@ function Bush({ position, scale = 1, tone = 0 }) {
 }
 
 const TREES = [
-  { p: [-10.4, 0, 6.35], s: 1.05, tone: 1, r: 0.4 },
-  { p: [-2.9, 0, 6.9], s: 0.9, tone: 2, r: 1.2 },
-  { p: [10.35, 0, 1.9], s: 1.12, tone: 0, r: 0.2 },
-  { p: [9.65, 0, -7.0], s: 1.22, tone: 1, r: 2.4 },
-  { p: [0.1, 0, -7.35], s: 0.94, tone: 2, r: 0.8 },
-  { p: [-10.8, 0, 0.15], s: 1.05, tone: 0, r: 1.6 },
-  { p: [-10.15, 0, 4.35], s: 0.78, tone: 3, r: 0.6 },
-  { p: [2.45, 0, 5.9], s: 0.8, tone: 1, r: 2.0 },
-  { p: [-3.55, 0, 4.55], s: 0.74, tone: 2, r: 0.9 },
-  { p: [7.7, 0, 0.55], s: 0.88, tone: 3, r: 1.1 },
+  { p: [-14.0, 0, 7.85], s: 1.05, tone: 1, r: 0.4 },
+  { p: [-12.8, 0, 8.45], s: 0.82, tone: 2, r: 1.2 },
+  { p: [13.9, 0, 8.1], s: 1.08, tone: 0, r: 0.2 },
+  { p: [14.1, 0, 1.0], s: 1.14, tone: 1, r: 2.4 },
+  { p: [13.8, 0, -8.3], s: 1.18, tone: 2, r: 0.8 },
+  { p: [1.05, 0, -9.2], s: 1.0, tone: 0, r: 1.6 },
+  { p: [-14.15, 0, 1.55], s: 1.06, tone: 3, r: 0.6 },
+  { p: [-8.9, 0, -7.85], s: 0.96, tone: 1, r: 2.0 },
+  { p: [3.1, 0, 5.7], s: 0.82, tone: 2, r: 0.9 },
+  { p: [-4.6, 0, 2.55], s: 0.82, tone: 3, r: 1.1 },
+  { p: [7.7, 0, 1.85], s: 0.9, tone: 0, r: 0.4 },
+  { p: [-12.3, 0, -8.3], s: 1.02, tone: 2, r: 2.8 },
 ];
 
 const BUSHES = [
-  { p: [-0.65, 0, -2.25], s: 0.9, tone: 1 },
-  { p: [-4.9, 0, -1.35], s: 0.8, tone: 0 },
-  { p: [4.7, 0, -1.45], s: 0.82, tone: 2 },
-  { p: [-6.7, 0, 5.85], s: 0.8, tone: 1 },
-  { p: [4.9, 0, 5.55], s: 0.75, tone: 3 },
-  { p: [-9.55, 0, -2.85], s: 0.8, tone: 0 },
-  { p: [8.9, 0, 4.25], s: 0.72, tone: 2 },
-  { p: [-1.95, 0, 6.95], s: 0.7, tone: 1 },
-  { p: [1.95, 0, 6.95], s: 0.7, tone: 2 },
-  { p: [-10.35, 0, 5.25], s: 0.78, tone: 3 },
-  { p: [10.0, 0, 3.45], s: 0.72, tone: 0 },
-  { p: [-3.0, 0, 4.05], s: 0.62, tone: 1 },
+  { p: [-0.7, 0, -2.45], s: 0.9, tone: 1 },
+  { p: [-6.25, 0, -3.0], s: 0.8, tone: 0 },
+  { p: [5.65, 0, -3.25], s: 0.82, tone: 2 },
+  { p: [-12.0, 0, 5.55], s: 0.8, tone: 1 },
+  { p: [11.2, 0, 5.15], s: 0.75, tone: 3 },
+  { p: [-12.55, 0, -2.85], s: 0.8, tone: 0 },
+  { p: [9.35, 0, 4.25], s: 0.72, tone: 2 },
+  { p: [-2.2, 0, 7.55], s: 0.7, tone: 1 },
+  { p: [2.2, 0, 7.55], s: 0.7, tone: 2 },
+  { p: [-14.0, 0, 6.15], s: 0.78, tone: 3 },
+  { p: [13.4, 0, 3.45], s: 0.72, tone: 0 },
+  { p: [-4.0, 0, 4.15], s: 0.62, tone: 1 },
+  { p: [10.0, 0, -2.95], s: 0.74, tone: 2 },
+  { p: [6.35, 0, -1.7], s: 0.7, tone: 0 },
+  { p: [-9.9, 0, 2.15], s: 0.65, tone: 3 },
+  { p: [7.1, 0, 7.85], s: 0.68, tone: 1 },
 ];
 
 function FlowerPatch() {
@@ -341,18 +369,25 @@ function FlowerPatch() {
 
   const flowers = useMemo(() => {
     const list = [];
-    for (let index = 0; index < 14; index += 1) {
-      const angle = (index / 14) * Math.PI * 2;
-      list.push({ x: Math.cos(angle) * 2.62, z: 1.0 + Math.sin(angle) * 2.62, s: 0.9 + (index % 3) * 0.12 });
+    for (let index = 0; index < 16; index += 1) {
+      const angle = (index / 16) * Math.PI * 2;
+      list.push({ x: Math.cos(angle) * 2.9, z: 1.0 + Math.sin(angle) * 2.9, s: 0.9 + (index % 3) * 0.12 });
     }
-    for (let index = 0; index < 9; index += 1) {
-      list.push({ x: -2.55 + index * 0.55, z: 6.85, s: 0.8 + (index % 2) * 0.16 });
+    for (let index = 0; index < 7; index += 1) {
+      list.push({ x: -12.4 + index * 0.48, z: 7.9, s: 0.8 + (index % 2) * 0.16 });
+    }
+    for (let index = 0; index < 7; index += 1) {
+      list.push({ x: 9.8 + index * 0.45, z: 7.9, s: 0.82 });
     }
     for (let index = 0; index < 6; index += 1) {
-      list.push({ x: -5.85 + index * 0.38, z: 5.65, s: 0.85 });
+      list.push({ x: -8.9 + index * 0.42, z: 5.65, s: 0.85 });
     }
     for (let index = 0; index < 6; index += 1) {
-      list.push({ x: 3.35 + index * 0.4, z: 5.55, s: 0.82 });
+      list.push({ x: 4.8 + index * 0.4, z: 5.5, s: 0.82 });
+    }
+    for (let index = 0; index < 7; index += 1) {
+      const angle = (index / 7) * Math.PI * 2;
+      list.push({ x: 5.8 + Math.cos(angle) * 1.62, z: 3.9 + Math.sin(angle) * 1.62, s: 0.72 });
     }
     return list;
   }, []);
@@ -388,6 +423,200 @@ function FlowerPatch() {
   );
 }
 
+/* ── pond + small campus props ────────────────────────────────────── */
+
+function Pond({ position }) {
+  const lilies = useMemo(() => ([
+    [0.55, 0.32, 0.22, 0.7],
+    [-0.38, 0.42, 0.18, 1.9],
+    [0.08, -0.48, 0.2, 3.4],
+    [-0.62, -0.22, 0.15, 4.8],
+    [0.62, -0.18, 0.14, 2.6],
+  ]), []);
+  const reeds = useMemo(() => [
+    [-1.55, 0.25, 0.9], [-1.38, -0.62, 1.1], [1.48, 0.5, 1.0],
+    [1.35, -0.7, 0.85], [-0.85, 1.32, 0.95], [0.85, 1.28, 0.8],
+  ], []);
+
+  return (
+    <group position={position}>
+      <mesh position={[0, 0.025, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <circleGeometry args={[1.92, 40]} />
+        <meshStandardMaterial color={C.stoneDeep} roughness={0.98} />
+      </mesh>
+      <mesh position={[0, 0.045, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <circleGeometry args={[1.62, 40]} />
+        <meshStandardMaterial color={C.waterDeep} roughness={0.24} metalness={0.08} />
+      </mesh>
+      <mesh position={[0, 0.058, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[1.5, 40]} />
+        <meshStandardMaterial color={C.water} roughness={0.16} metalness={0.1} transparent opacity={0.9} />
+      </mesh>
+      <mesh position={[0, 0.068, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[1.75, 0.075, 8, 48]} />
+        <meshStandardMaterial color={C.stone} roughness={0.94} />
+      </mesh>
+      {Array.from({ length: 10 }, (_, index) => {
+        const angle = (index / 10) * Math.PI * 2;
+        const radius = 1.86 + (index % 2) * 0.12;
+        return (
+          <mesh
+            key={index}
+            position={[Math.cos(angle) * radius, 0.1 + (index % 3) * 0.03, Math.sin(angle) * radius]}
+            rotation={[0, angle, 0]}
+            scale={[0.24 + (index % 3) * 0.07, 0.16 + (index % 2) * 0.05, 0.2 + (index % 4) * 0.04]}
+            castShadow
+          >
+            <dodecahedronGeometry args={[1, 0]} />
+            <meshStandardMaterial color={index % 2 ? C.stone : C.stoneDeep} flatShading roughness={1} />
+          </mesh>
+        );
+      })}
+      {lilies.map(([x, z, scale, rotation], index) => (
+        <group key={index} position={[x, 0.074, z]} rotation={[0, rotation, 0]} scale={scale}>
+          <mesh rotation={[-Math.PI / 2, 0, 0]}>
+            <circleGeometry args={[0.2, 12, 0.42, Math.PI * 1.72]} />
+            <meshStandardMaterial color={C.foliage[index % C.foliage.length]} roughness={0.9} side={THREE.DoubleSide} />
+          </mesh>
+          {index % 2 === 0 ? (
+            <mesh position={[0.02, 0.04, 0]}>
+              <sphereGeometry args={[0.045, 6, 5]} />
+              <meshStandardMaterial color={C.blossom} roughness={0.8} />
+            </mesh>
+          ) : null}
+        </group>
+      ))}
+      <group position={[0, 0.06, 0]}>
+        <mesh position={[0, 0.08, 0]} castShadow>
+          <cylinderGeometry args={[0.26, 0.32, 0.18, 14]} />
+          <meshStandardMaterial color={C.stone} roughness={0.95} />
+        </mesh>
+        <mesh position={[0, 0.72, 0]}>
+          <cylinderGeometry args={[0.03, 0.055, 1.26, 8]} />
+          <meshStandardMaterial color={C.waterLight} transparent opacity={0.68} roughness={0.2} />
+        </mesh>
+        <mesh position={[0, 1.38, 0]}>
+          <sphereGeometry args={[0.07, 10, 8]} />
+          <meshStandardMaterial color={C.waterLight} emissive="#9fdfe1" emissiveIntensity={0.3} roughness={0.2} />
+        </mesh>
+        <mesh position={[0, 1.38, 0]} rotation={[Math.PI, 0, 0]}>
+          <coneGeometry args={[0.44, 0.78, 14, 1, true]} />
+          <meshStandardMaterial color={C.waterLight} transparent opacity={0.34} roughness={0.08} metalness={0.05} side={THREE.DoubleSide} depthWrite={false} />
+        </mesh>
+        {Array.from({ length: 8 }, (_, index) => {
+          const angle = (index / 8) * Math.PI * 2;
+          const radius = 0.28 + (index % 3) * 0.06;
+          return (
+            <mesh key={index} position={[Math.cos(angle) * radius, 1.24 + (index % 4) * 0.12, Math.sin(angle) * radius]}>
+              <sphereGeometry args={[0.028, 6, 5]} />
+              <meshStandardMaterial color={C.waterLight} transparent opacity={0.72} roughness={0.2} />
+            </mesh>
+          );
+        })}
+        <mesh position={[0, 0.1, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.52, 0.012, 6, 32]} />
+          <meshBasicMaterial color="#d8f2f2" transparent opacity={0.55} />
+        </mesh>
+      </group>
+      {reeds.map(([x, z, scale], index) => (
+        <group key={index} position={[x, 0.06, z]} scale={scale}>
+          <mesh position={[0, 0.24, 0]} castShadow>
+            <cylinderGeometry args={[0.012, 0.02, 0.48, 5]} />
+            <meshStandardMaterial color="#6f8d4c" roughness={0.9} />
+          </mesh>
+          <mesh position={[0, 0.49, 0]}>
+            <cylinderGeometry args={[0.035, 0.04, 0.12, 6]} />
+            <meshStandardMaterial color="#9b7b4f" roughness={0.88} />
+          </mesh>
+        </group>
+      ))}
+      {[
+        [0.42, 0.26, 0.22],
+        [-0.5, -0.15, -0.5],
+      ].map(([x, z, rotation], index) => (
+        <group key={index} position={[x, 0.08, z]} rotation={[0, rotation, 0]} scale={0.85}>
+          <mesh position={[0, 0.09, 0]} scale={[1.55, 1, 1]} castShadow>
+            <sphereGeometry args={[0.12, 8, 6]} />
+            <meshStandardMaterial color={C.white} roughness={0.9} />
+          </mesh>
+          <mesh position={[0.14, 0.19, 0]}>
+            <sphereGeometry args={[0.075, 8, 6]} />
+            <meshStandardMaterial color={C.white} roughness={0.9} />
+          </mesh>
+          <mesh position={[0.22, 0.18, 0]} rotation={[0, 0, -Math.PI / 2]}>
+            <coneGeometry args={[0.032, 0.09, 6]} />
+            <meshStandardMaterial color={C.gold} roughness={0.7} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  );
+}
+
+function Bike({ position, rotation = 0, tone = C.roof }) {
+  return (
+    <group position={position} rotation={[0, rotation, 0]} scale={0.86}>
+      {[-0.36, 0.36].map((x) => (
+        <mesh key={x} position={[x, 0.3, 0]} rotation={[0, Math.PI / 2, 0]} castShadow>
+          <torusGeometry args={[0.28, 0.022, 5, 14]} />
+          <meshStandardMaterial color="#5a615b" roughness={0.65} metalness={0.2} />
+        </mesh>
+      ))}
+      <mesh position={[0, 0.43, 0]} rotation={[0, 0, 0.62]}>
+        <boxGeometry args={[0.62, 0.035, 0.035]} />
+        <meshStandardMaterial color={tone} roughness={0.65} />
+      </mesh>
+      <mesh position={[0.06, 0.56, 0]} rotation={[0, 0, -0.35]}>
+        <boxGeometry args={[0.5, 0.035, 0.035]} />
+        <meshStandardMaterial color={tone} roughness={0.65} />
+      </mesh>
+      <mesh position={[-0.4, 0.37, 0]} rotation={[0, 0, 0.2]}>
+        <boxGeometry args={[0.035, 0.36, 0.035]} />
+        <meshStandardMaterial color={tone} roughness={0.65} />
+      </mesh>
+      <mesh position={[0.42, 0.55, 0]}>
+        <boxGeometry args={[0.16, 0.035, 0.035]} />
+        <meshStandardMaterial color="#5a615b" roughness={0.65} />
+      </mesh>
+      <mesh position={[0.42, 0.61, 0]}>
+        <boxGeometry args={[0.12, 0.03, 0.16]} />
+        <meshStandardMaterial color={C.woodDeep} roughness={0.85} />
+      </mesh>
+      <mesh position={[-0.24, 0.61, 0]}>
+        <boxGeometry args={[0.2, 0.04, 0.12]} />
+        <meshStandardMaterial color={C.woodDeep} roughness={0.85} />
+      </mesh>
+    </group>
+  );
+}
+
+function BikeRack({ position }) {
+  return (
+    <group position={position} rotation={[0, 0.28, 0]}>
+      {[-0.48, 0, 0.48].map((z, index) => (
+        <Bike key={z} position={[0, 0.02, z]} tone={[C.roof, C.roofWarm, "#7f9f88"][index]} />
+      ))}
+      <mesh position={[0, 0.28, 0]}>
+        <boxGeometry args={[0.06, 0.06, 1.55]} />
+        <meshStandardMaterial color={C.metal} roughness={0.6} metalness={0.3} />
+      </mesh>
+    </group>
+  );
+}
+
+function RockCluster({ items }) {
+  return (
+    <group>
+      {items.map(([x, z, scale, rotation], index) => (
+        <mesh key={index} position={[x, 0.16 * scale, z]} rotation={[0, rotation, 0]} scale={[scale, scale * 0.72, scale * 0.88]} castShadow>
+          <dodecahedronGeometry args={[0.55, 0]} />
+          <meshStandardMaterial color={index % 2 ? C.stone : C.stoneDeep} flatShading roughness={1} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
 /* ── street furniture ─────────────────────────────────────────────── */
 
 function Bench({ position, rotation = 0 }) {
@@ -413,6 +642,82 @@ function Bench({ position, rotation = 0 }) {
           </mesh>
         </group>
       ))}
+    </group>
+  );
+}
+
+function Student({ position, rotation = 0, tone = C.roof, pose = "walk", phase = 0, scale = 1 }) {
+  const leftLeg = useRef(null);
+  const rightLeg = useRef(null);
+  const leftArm = useRef(null);
+  const rightArm = useRef(null);
+  const body = useRef(null);
+
+  useFrame((state) => {
+    const step = pose === "walk" ? Math.sin(state.clock.elapsedTime * 3.2 + phase) : 0;
+    if (leftLeg.current) leftLeg.current.rotation.x = step * 0.42;
+    if (rightLeg.current) rightLeg.current.rotation.x = -step * 0.42;
+    if (leftArm.current) leftArm.current.rotation.x = -step * 0.3;
+    if (rightArm.current) rightArm.current.rotation.x = step * 0.3;
+    if (body.current) body.current.position.y = 0.02 + (pose === "walk" ? Math.abs(Math.sin(state.clock.elapsedTime * 3.2 + phase)) * 0.018 : 0);
+  });
+
+  return (
+    <group position={position} rotation={[0, rotation, 0]} scale={scale}>
+      <group ref={body}>
+        {[-0.085, 0.085].map((x, index) => (
+          <group key={x} ref={index === 0 ? leftLeg : rightLeg} position={[x, 0.62, 0]}>
+            <mesh position={[0, -0.24, 0]} castShadow>
+              <cylinderGeometry args={[0.055, 0.045, 0.48, 6]} />
+              <meshStandardMaterial color="#4c5a66" roughness={0.9} />
+            </mesh>
+            <mesh position={[0, -0.49, 0.03]} castShadow>
+              <boxGeometry args={[0.11, 0.07, 0.19]} />
+              <meshStandardMaterial color="#3f484f" roughness={0.9} />
+            </mesh>
+          </group>
+        ))}
+        <mesh position={[0, 0.9, 0]} castShadow>
+          <cylinderGeometry args={[0.16, 0.2, 0.5, 7]} />
+          <meshStandardMaterial color={tone} roughness={0.9} />
+        </mesh>
+        <mesh position={[0, 1.16, 0]}>
+          <sphereGeometry args={[0.075, 7, 5]} />
+          <meshStandardMaterial color="#efc8a5" roughness={0.9} />
+        </mesh>
+        <group position={[0, 1.31, 0]} rotation={[pose === "read" ? 0.32 : 0, 0, 0]}>
+          <mesh castShadow>
+            <sphereGeometry args={[0.145, 9, 7]} />
+            <meshStandardMaterial color="#efc8a5" roughness={0.9} />
+          </mesh>
+          <mesh position={[0, 0.055, -0.02]} scale={[1.02, 0.65, 1.02]}>
+            <sphereGeometry args={[0.15, 9, 7]} />
+            <meshStandardMaterial color="#3d3631" roughness={0.95} />
+          </mesh>
+          {pose === "read" ? (
+            <mesh position={[0, -0.22, 0.2]} rotation={[-0.35, 0, 0]} castShadow>
+              <boxGeometry args={[0.3, 0.04, 0.22]} />
+              <meshStandardMaterial color="#f7f0dd" roughness={0.9} />
+            </mesh>
+          ) : null}
+        </group>
+        {[-0.23, 0.23].map((x, index) => (
+          <group key={x} ref={index === 0 ? leftArm : rightArm} position={[x, 1.09, 0]}>
+            <mesh position={[0, -0.17, 0]} castShadow>
+              <cylinderGeometry args={[0.045, 0.04, 0.34, 6]} />
+              <meshStandardMaterial color={tone} roughness={0.9} />
+            </mesh>
+            <mesh position={[0, -0.35, 0]}>
+              <sphereGeometry args={[0.047, 6, 5]} />
+              <meshStandardMaterial color="#efc8a5" roughness={0.9} />
+            </mesh>
+          </group>
+        ))}
+        <mesh position={[0, 0.93, -0.17]} castShadow>
+          <boxGeometry args={[0.26, 0.34, 0.15]} />
+          <meshStandardMaterial color={C.roofDeep} roughness={0.92} />
+        </mesh>
+      </group>
     </group>
   );
 }
@@ -444,7 +749,7 @@ function SportsField() {
   }, []);
 
   return (
-    <group position={[8.85, 0.02, 5.8]}>
+    <group position={[11.8, 0.02, 6.9]}>
       <mesh geometry={trackGeo} receiveShadow>
         <meshStandardMaterial color="#cf8f6b" roughness={0.98} />
       </mesh>
@@ -493,6 +798,15 @@ export default function CampusScenery({ reducedMotion = false }) {
       <Paving />
       <FrontFence />
       <SportsField />
+      <Pond position={[5.8, 0.09, 3.9]} />
+      <BikeRack position={[-10.9, 0, -2.9]} />
+      <RockCluster items={[
+        [-14.15, 3.35, 0.85, 0.4],
+        [14.15, -2.15, 0.7, 1.5],
+        [6.55, -8.95, 0.9, 2.2],
+        [-1.15, -9.45, 0.72, 0.9],
+        [12.95, 8.55, 0.62, 1.9],
+      ]} />
       <group position={[0.1, 0.08, 0.9]}>
         <mesh receiveShadow>
           <cylinderGeometry args={[1.2, 1.32, 0.22, 36]} />
@@ -518,13 +832,23 @@ export default function CampusScenery({ reducedMotion = false }) {
         <Bush key={`bush-${index}`} position={bush.p} scale={bush.s} tone={bush.tone} />
       ))}
       <FlowerPatch />
-      <Bench position={[-2.95, 0.02, 2.7]} rotation={0.6} />
-      <Bench position={[-9.15, 0.02, 5.95]} rotation={-0.5} />
-      <Bench position={[6.55, 0.02, 6.5]} rotation={-1.15} />
-      <LampPost position={[-1.35, 0, 6.2]} />
-      <LampPost position={[1.35, 0, 4.35]} />
-      <LampPost position={[-1.35, 0, 2.25]} />
-      <LampPost position={[1.35, 0, 7.05]} />
+      <Bench position={[-3.25, 0.02, 3.1]} rotation={0.62} />
+      <Bench position={[6.4, 0.02, -0.25]} rotation={0.4} />
+      <Bench position={[10.25, 0.02, -2.85]} rotation={-2.55} />
+      <Bench position={[-13.15, 0.02, 5.6]} rotation={-0.55} />
+      <Bench position={[8.15, 0.02, 7.75]} rotation={-1.15} />
+      <Student position={[-0.55, 0, 3.9]} rotation={Math.PI} tone="#d98b72" pose="walk" phase={0.2} />
+      <Student position={[0.55, 0, 2.15]} rotation={0.1} tone="#7d9fc4" pose="walk" phase={2.1} />
+      <Student position={[7.25, 0, 2.35]} rotation={-1.35} tone="#e0b568" pose="read" phase={1.2} />
+      <Student position={[2.65, 0, 3.6]} rotation={-0.45} tone="#93ac83" pose="stand" phase={2.7} />
+      <LampPost position={[-1.45, 0, 8.15]} />
+      <LampPost position={[1.45, 0, 4.85]} />
+      <LampPost position={[-1.45, 0, 2.25]} />
+      <LampPost position={[1.45, 0, 7.95]} />
+      <LampPost position={[-10.65, 0, 2.2]} />
+      <LampPost position={[9.35, 0, 2.2]} />
+      <LampPost position={[6.25, 0, -2.75]} />
+      <LampPost position={[-4.8, 0, 5.55]} />
     </group>
   );
 }

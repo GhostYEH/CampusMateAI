@@ -15,7 +15,7 @@ test("homepage sky follows the pointer locally instead of messaging an iframe", 
   assert.match(heroSource, /requestAnimationFrame/);
   assert.match(heroSource, /--campus-pointer-x/);
   assert.doesNotMatch(heroSource, /postMessage|<iframe/);
-  assert.match(pageSource, /<SylvaHomeHero\s*\/>/);
+  assert.match(pageSource, /<SylvaHomeHero\b/);
   assert.match(styles, /\.sylva-cursor-reactive::before\s*\{/);
   assert.match(styles, /var\(--campus-pointer-x/);
   assert.match(styles, /prefers-reduced-motion:\s*reduce/);

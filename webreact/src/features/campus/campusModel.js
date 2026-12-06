@@ -36,6 +36,12 @@ export const CAMPUS_PALETTE = Object.freeze({
   trunk: "#9a7350",
   flower: "#fffaf0",
   gold: "#f0c96e",
+  stone: "#d5c9b2",
+  stoneDeep: "#b4a58b",
+  water: "#8ac7cb",
+  waterDeep: "#67aeb9",
+  waterLight: "#c7eced",
+  blossom: "#efb9a6",
 });
 
 export const CAMPUS_BUILDINGS = Object.freeze([
@@ -49,8 +55,8 @@ export const CAMPUS_BUILDINGS = Object.freeze([
     icon: "PhBookOpenText",
     tags: ["课程资料", "安静座位", "学习空间"],
     color: "#6e97c9",
-    label: [-4.8, 5.9, -4.1],
-    focus: { x: -4.6, z: -3.4, zoom: 1.12 },
+    label: [-6.2, 5.9, -5.9],
+    focus: { x: -6.0, z: -5.0, zoom: 1.12 },
   },
   {
     id: "teaching",
@@ -62,8 +68,8 @@ export const CAMPUS_BUILDINGS = Object.freeze([
     icon: "PhChalkboardTeacher",
     tags: ["课程表", "在线课堂", "课堂资料"],
     color: "#5f86b8",
-    label: [4.7, 6.6, -4.5],
-    focus: { x: 4.6, z: -3.6, zoom: 1.1 },
+    label: [5.6, 6.6, -6.1],
+    focus: { x: 5.5, z: -5.2, zoom: 1.1 },
   },
   {
     id: "study",
@@ -75,8 +81,8 @@ export const CAMPUS_BUILDINGS = Object.freeze([
     icon: "PhTimer",
     tags: ["番茄钟", "白噪音", "专注记录"],
     color: "#8ba75a",
-    label: [-6.7, 4.5, 3.5],
-    focus: { x: -6.4, z: 3.2, zoom: 1.16 },
+    label: [-12.0, 4.5, 3.4],
+    focus: { x: -10.8, z: 2.8, zoom: 1.08 },
   },
   {
     id: "community",
@@ -88,8 +94,8 @@ export const CAMPUS_BUILDINGS = Object.freeze([
     icon: "PhChatsCircle",
     tags: ["校园动态", "同学互助", "校园活动"],
     color: "#c89a6a",
-    label: [4.9, 4.1, 3.7],
-    focus: { x: 4.8, z: 3.1, zoom: 1.16 },
+    label: [11.2, 4.1, 3.2],
+    focus: { x: 10.0, z: 2.5, zoom: 1.08 },
   },
   {
     id: "profile",
@@ -101,8 +107,21 @@ export const CAMPUS_BUILDINGS = Object.freeze([
     icon: "PhHouse",
     tags: ["个人资料", "课表同步", "偏好设置"],
     color: "#9b8fc4",
-    label: [-9.6, 5.9, -4.8],
-    focus: { x: -9.3, z: -4.0, zoom: 1.16 },
+    label: [-12.6, 5.9, -5.2],
+    focus: { x: -10.8, z: -3.8, zoom: 1.08 },
+  },
+  {
+    id: "settings",
+    name: "设置中心",
+    eyebrow: "校园控制台",
+    description: "外观、通知、账号与学习偏好都收在这座小控制塔里。把校园调成你顺手的样子，再继续今天的学习。",
+    action: "打开设置中心",
+    route: "/profile/settings",
+    icon: "PhGear",
+    tags: ["外观主题", "通知偏好", "账号设置"],
+    color: "#8b9dc9",
+    label: [11.4, 4.9, -4.2],
+    focus: { x: 9.6, z: -2.8, zoom: 1.08 },
   },
   {
     id: "sports",
@@ -114,8 +133,8 @@ export const CAMPUS_BUILDINGS = Object.freeze([
     icon: "PhFlagCheckered",
     tags: ["跑道", "放松一下", "学习足迹"],
     color: "#7fa68a",
-    label: [8.9, 2.3, 5.8],
-    focus: { x: 8.5, z: 5.1, zoom: 1.2 },
+    label: [11.8, 2.3, 6.9],
+    focus: { x: 10.2, z: 5.6, zoom: 1.1 },
   },
 ]);
 

@@ -116,14 +116,14 @@ function Fireflies({ reducedMotion }) {  const material = useRef(null);
       seed = (seed * 48271) % 2147483647;
       return seed / 2147483647;
     };
-    const count = 84;
+    const count = 96;
     const positions = new Float32Array(count * 3);
     for (let index = 0; index < count; index += 1) {
       const angle = random() * Math.PI * 2;
-      const radius = 4.4 + random() * 8.2;
+      const radius = 6.0 + random() * 10.5;
       positions[index * 3] = Math.cos(angle) * radius;
-      positions[index * 3 + 1] = 0.35 + random() * 2.2;
-      positions[index * 3 + 2] = Math.sin(angle) * radius * 0.72;
+      positions[index * 3 + 1] = 0.35 + random() * 2.6;
+      positions[index * 3 + 2] = Math.sin(angle) * radius * 0.7;
     }
     const buffer = new THREE.BufferGeometry();
     buffer.setAttribute("position", new THREE.BufferAttribute(positions, 3));
@@ -291,6 +291,7 @@ export default function CampusAtmosphere({ reducedMotion = false }) {
   const libraryLight = useRef(null);
   const studyLight = useRef(null);
   const cafeLight = useRef(null);
+  const settingsLight = useRef(null);
   const contactRef = useRef(null);
   const glowMaterials = useRef([]);
   const contactMaterials = useRef([]);
@@ -417,6 +418,7 @@ export default function CampusAtmosphere({ reducedMotion = false }) {
     if (libraryLight.current) libraryLight.current.intensity = warmPool * 9;
     if (studyLight.current) studyLight.current.intensity = warmPool * 7;
     if (cafeLight.current) cafeLight.current.intensity = warmPool * 6.5;
+    if (settingsLight.current) settingsLight.current.intensity = warmPool * 7;
 
     for (const entry of glowMaterials.current) {
       entry.material.emissive.copy(entry.baseColor).lerp(WARM_GLOW, view.night * 0.62);
@@ -451,21 +453,22 @@ export default function CampusAtmosphere({ reducedMotion = false }) {
         intensity={2.3}
         color="#fff5df"
         shadow-mapSize={[2048, 2048]}
-        shadow-camera-left={-17}
-        shadow-camera-right={17}
-        shadow-camera-top={17}
-        shadow-camera-bottom={-17}
+        shadow-camera-left={-22}
+        shadow-camera-right={22}
+        shadow-camera-top={22}
+        shadow-camera-bottom={-22}
         shadow-camera-near={1}
-        shadow-camera-far={70}
+        shadow-camera-far={80}
         shadow-bias={-0.00035}
         shadow-normalBias={0.035}
       />
-      <directionalLight ref={fillLight} position={[-12, 9, -9]} intensity={0.34} color="#eaf3ff" />
-      <directionalLight ref={rimLight} position={[-4, 6, 14]} intensity={0.3} color="#fff4e4" />
+      <directionalLight ref={fillLight} position={[-16, 10, -12]} intensity={0.34} color="#eaf3ff" />
+      <directionalLight ref={rimLight} position={[-5, 7, 17]} intensity={0.3} color="#fff4e4" />
 
-      <pointLight ref={libraryLight} position={[-4.8, 2.6, -1.4]} color="#ffc780" intensity={0} distance={10} decay={2} />
-      <pointLight ref={studyLight} position={[-6.6, 1.8, 5.1]} color="#ffd494" intensity={0} distance={8} decay={2} />
-      <pointLight ref={cafeLight} position={[4.9, 1.7, 5.3]} color="#ffc37a" intensity={0} distance={8} decay={2} />
+      <pointLight ref={libraryLight} position={[-6.2, 2.7, -2.9]} color="#ffc780" intensity={0} distance={11} decay={2} />
+      <pointLight ref={studyLight} position={[-12.0, 1.9, 5.3]} color="#ffd494" intensity={0} distance={9} decay={2} />
+      <pointLight ref={cafeLight} position={[11.2, 1.8, 5.0]} color="#ffc37a" intensity={0} distance={9} decay={2} />
+      <pointLight ref={settingsLight} position={[11.4, 2.6, -2.1]} color="#ffd7a1" intensity={0} distance={8} decay={2} />
 
       <StarField />
       <MoonBillboard />
@@ -474,10 +477,10 @@ export default function CampusAtmosphere({ reducedMotion = false }) {
       <group ref={contactRef}>
         <ContactShadows
           position={[0, -2.18, 0]}
-          scale={34}
-          blur={2.8}
+          scale={44}
+          blur={3.0}
           opacity={0.26}
-          far={3.4}
+          far={3.8}
           resolution={512}
           color="#7d7666"
         />

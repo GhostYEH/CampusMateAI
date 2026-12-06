@@ -4,7 +4,8 @@ import { Html, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
 import CampusScenery from "./CampusScenery.jsx";
 import CampusAtmosphere from "./CampusAtmosphere.jsx";
-import { Cafe, CampusFlag, Dormitory, Library, StudyRoom, TeachingHall } from "./CampusBuildings.jsx";
+import CampusBoards from "./CampusBoards.jsx";
+import { Cafe, CampusFlag, Dormitory, Library, SettingsCenter, StudyRoom, TeachingHall } from "./CampusBuildings.jsx";
 import { CAMPUS_BUILDINGS, findCampusBuilding } from "../../features/campus/campusModel.js";
 import { advanceCampusClock, setCampusClockPlaying } from "../../features/campus/campusClock.js";
 import {
@@ -15,11 +16,12 @@ import {
 import { Icon } from "../Icon.jsx";
 
 const SCENE_SPOTS = Object.freeze({
-  library: { position: [-4.8, 0, -4.1], ring: 4.25 },
-  teaching: { position: [4.7, 0, -4.5], ring: 3.95 },
-  study: { position: [-6.7, 0, 3.5], ring: 2.75 },
-  community: { position: [4.9, 0, 3.7], ring: 2.55 },
-  profile: { position: [-9.6, 0, -4.8], ring: 2.35 },
+  library: { position: [-6.2, 0, -5.9], ring: 4.25 },
+  teaching: { position: [5.6, 0, -6.1], ring: 3.95 },
+  study: { position: [-12.0, 0, 3.4], ring: 2.75 },
+  community: { position: [11.2, 0, 3.2], ring: 2.55 },
+  profile: { position: [-12.6, 0, -5.2], ring: 2.35 },
+  settings: { position: [11.4, 0, -4.2], ring: 2.45 },
 });
 
 function CampusCamera({ reducedMotion }) {
@@ -30,9 +32,9 @@ function CampusCamera({ reducedMotion }) {
   const view = useMemo(() => {
     const mobile = size.width < 900;
     const zoom = mobile
-      ? Math.min((size.width * 0.9) / 31, 14)
-      : Math.min((size.height * 0.7) / 18, (size.width * (size.width < 1400 ? 0.52 : 0.62)) / 24);
-    const target = mobile ? new THREE.Vector3(0, 0.8, 9) : new THREE.Vector3(0, 1.0, 1.0);
+      ? Math.min((size.width * 0.9) / 38, 14)
+      : Math.min((size.height * 0.72) / 19.2, (size.width * (size.width < 1400 ? 0.64 : 0.7)) / 30);
+    const target = mobile ? new THREE.Vector3(0, 0.8, 11) : new THREE.Vector3(-3.6, 0.78, 0.7);
     return { zoom, target, mobile };
   }, [size.width, size.height]);
 
@@ -198,7 +200,7 @@ function CampusLabels() {
   ));
 }
 
-function CampusInterior({ reducedMotion }) {
+function CampusInterior({ reducedMotion, bulletin, onNavigate }) {
   const { selectedId } = useCampusSelection();
 
   useEffect(() => {
@@ -229,9 +231,18 @@ function CampusInterior({ reducedMotion }) {
             {building.id === "study" ? <StudyRoom /> : null}
             {building.id === "community" ? <Cafe /> : null}
             {building.id === "profile" ? <Dormitory /> : null}
+            {building.id === "settings" ? <SettingsCenter /> : null}
           </BuildingSpot>
         ))}
         <CampusFlag />
+        <CampusBoards
+          todayCourses={bulletin?.todayCourses || []}
+          scheduleLoading={bulletin?.scheduleLoading}
+          priorityItems={bulletin?.priorityItems || []}
+          pendingCount={bulletin?.pendingCount || 0}
+          now={bulletin?.now || Date.now()}
+          onNavigate={onNavigate}
+        />
       </FloatingCampus>
 
       <CampusLabels />
@@ -245,7 +256,7 @@ function CampusInterior({ reducedMotion }) {
  * Code-split from the homepage chunk on purpose: three.js only loads on
  * this route, after the page shell is already interactive.
  */
-export default function CampusIslandScene({ reducedMotion = false }) {
+export default function CampusIslandScene({ reducedMotion = false, bulletin = null, onNavigate }) {
   return (
     <Canvas
       className="campus-canvas"
@@ -260,7 +271,7 @@ export default function CampusIslandScene({ reducedMotion = false }) {
       }}
       onPointerMissed={() => selectCampusBuilding(null)}
     >
-      <CampusInterior reducedMotion={reducedMotion} />
+      <CampusInterior reducedMotion={reducedMotion} bulletin={bulletin} onNavigate={onNavigate} />
     </Canvas>
   );
 }

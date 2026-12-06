@@ -456,25 +456,6 @@ function CafeTable({ position, rotation = 0 }) {
   );
 }
 
-function Parasol({ position, rotation = 0 }) {
-  return (
-    <group position={position} rotation={[0, rotation, 0]}>
-      <mesh position={[0, 1.08, 0]} castShadow>
-        <cylinderGeometry args={[0.035, 0.045, 2.15, 8]} />
-        <meshStandardMaterial color={C.woodDeep} roughness={0.85} />
-      </mesh>
-      <mesh position={[0, 2.06, 0]} castShadow>
-        <coneGeometry args={[1.12, 0.52, 10, 1, true]} />
-        <meshStandardMaterial color={C.cream} roughness={0.92} side={THREE.DoubleSide} />
-      </mesh>
-      <mesh position={[0, 2.34, 0]}>
-        <sphereGeometry args={[0.06, 10, 8]} />
-        <meshStandardMaterial color={C.roof} roughness={0.8} />
-      </mesh>
-    </group>
-  );
-}
-
 export function Cafe() {
   const front = 1.3;
   return (
@@ -501,7 +482,6 @@ export function Cafe() {
       </mesh>
       <StripedAwning position={[0, 1.78, front + 0.38]} width={3.1} depth={0.85} />
       <CafeTable position={[-2.05, 0, 1.55]} rotation={0.35} />
-      <Parasol position={[-2.05, 0, 1.55]} rotation={0.4} />
       <mesh position={[-2.6, 0.05, 2.15]} castShadow>
         <boxGeometry args={[0.5, 0.85, 0.35]} />
         <meshStandardMaterial color={C.woodDeep} roughness={0.85} />
@@ -575,11 +555,118 @@ export function Dormitory() {
   );
 }
 
+/* ── settings centre ─────────────────────────────────────────────── */
+
+function GearEmblem({ position }) {
+  return (
+    <group position={position}>
+      <mesh>
+        <torusGeometry args={[0.27, 0.065, 8, 24]} />
+        <meshStandardMaterial color={C.gold} roughness={0.4} metalness={0.35} />
+      </mesh>
+      {Array.from({ length: 8 }, (_, index) => {
+        const angle = (index / 8) * Math.PI * 2;
+        return (
+          <mesh key={index} position={[Math.cos(angle) * 0.35, Math.sin(angle) * 0.35, 0]} rotation={[0, 0, angle]}>
+            <boxGeometry args={[0.11, 0.15, 0.07]} />
+            <meshStandardMaterial color={C.gold} roughness={0.4} metalness={0.35} />
+          </mesh>
+        );
+      })}
+      <mesh position={[0, 0, 0.01]}>
+        <cylinderGeometry args={[0.11, 0.11, 0.09, 16]} />
+        <meshStandardMaterial color={C.roofDeep} roughness={0.55} metalness={0.15} />
+      </mesh>
+    </group>
+  );
+}
+
+export function SettingsCenter() {
+  const front = 1.55;
+  return (
+    <group>
+      <mesh position={[0, 0.14, 0]} receiveShadow castShadow>
+        <cylinderGeometry args={[2.05, 2.2, 0.32, 28]} />
+        <meshStandardMaterial color={C.creamDeep} roughness={0.92} />
+      </mesh>
+      <mesh position={[0, 0.92, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[1.74, 1.88, 1.36, 24]} />
+        <meshStandardMaterial color={C.cream} roughness={0.9} />
+      </mesh>
+      <mesh position={[0, 1.64, 0]} castShadow>
+        <cylinderGeometry args={[1.82, 1.86, 0.16, 24]} />
+        <meshStandardMaterial color={C.creamDeep} roughness={0.9} />
+      </mesh>
+      <mesh position={[0, 2.14, 0]}>
+        <cylinderGeometry args={[1.5, 1.58, 0.92, 24]} />
+        <meshStandardMaterial
+          color={C.glass}
+          emissive="#8fb8cf"
+          emissiveIntensity={0.18}
+          roughness={0.28}
+          metalness={0.08}
+          transparent
+          opacity={0.58}
+        />
+      </mesh>
+      {Array.from({ length: 12 }, (_, index) => {
+        const angle = (index / 12) * Math.PI * 2;
+        return (
+          <mesh key={index} position={[Math.cos(angle) * 1.55, 2.14, Math.sin(angle) * 1.55]}>
+            <boxGeometry args={[0.055, 0.96, 0.055]} />
+            <meshStandardMaterial color={C.cream} roughness={0.82} />
+          </mesh>
+        );
+      })}
+      <mesh position={[0, 2.61, 0]} scale={[1, 0.82, 1]} castShadow>
+        <sphereGeometry args={[1.72, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2]} />
+        <meshStandardMaterial color={C.roofLight} flatShading roughness={0.72} />
+      </mesh>
+      <mesh position={[0, 3.95, 0]} castShadow>
+        <cylinderGeometry args={[0.22, 0.3, 0.3, 12]} />
+        <meshStandardMaterial color={C.cream} roughness={0.86} />
+      </mesh>
+      <mesh position={[0, 4.23, 0]}>
+        <sphereGeometry args={[0.25, 18, 12]} />
+        <meshStandardMaterial color={C.gold} emissive="#ffd27c" emissiveIntensity={0.7} roughness={0.38} metalness={0.25} />
+      </mesh>
+      <mesh position={[0, 4.55, 0]}>
+        <cylinderGeometry args={[0.025, 0.035, 0.42, 8]} />
+        <meshStandardMaterial color={C.metal} roughness={0.6} metalness={0.3} />
+      </mesh>
+      <mesh position={[0, 4.8, 0]}>
+        <sphereGeometry args={[0.075, 10, 8]} />
+        <meshStandardMaterial color="#fff3c8" emissive="#ffbf66" emissiveIntensity={1.7} roughness={0.3} />
+      </mesh>
+      <GearEmblem position={[0, 1.67, front + 0.34]} />
+      <Door position={[0, 0.8, front + 0.34]} width={0.92} height={1.56} warm />
+      <EntranceSteps position={[0, 0.05, front + 0.72]} width={1.9} depth={0.86} />
+      {[-1.0, 1.0].map((side) => (
+        <WindowPane
+          key={side}
+          position={[side * 1.52, 1.22, front + 0.24]}
+          width={0.52}
+          height={0.8}
+          rotation={side * 0.18}
+          warm
+        />
+      ))}
+      {[0.78, 1.98, 3.18, 4.38].map((angle) => (
+        <group key={angle} rotation={[0, angle, 0]}>
+          <WindowPane position={[0, 1.22, 1.83]} width={0.48} height={0.76} warm />
+        </group>
+      ))}
+      <WallLamp position={[-0.78, 1.0, front + 0.4]} />
+      <WallLamp position={[0.78, 1.0, front + 0.4]} />
+    </group>
+  );
+}
+
 /* ── props ────────────────────────────────────────────────────────── */
 
 export function CampusFlag() {
   return (
-    <group position={[-2.15, 0, 6.95]}>
+    <group position={[-2.65, 0, 8.05]}>
       <mesh position={[0, 1.3, 0]} castShadow>
         <cylinderGeometry args={[0.035, 0.045, 2.6, 8]} />
         <meshStandardMaterial color={C.metal} roughness={0.6} metalness={0.25} />
@@ -599,20 +686,23 @@ export function CampusFlag() {
 export default function CampusBuildings() {
   return (
     <group>
-      <group position={[-4.8, 0, -4.1]}>
+      <group position={[-6.2, 0, -5.9]}>
         <Library />
       </group>
-      <group position={[4.7, 0, -4.5]}>
+      <group position={[5.6, 0, -6.1]}>
         <TeachingHall />
       </group>
-      <group position={[-6.7, 0, 3.5]}>
+      <group position={[-12.0, 0, 3.4]}>
         <StudyRoom />
       </group>
-      <group position={[4.9, 0, 3.7]}>
+      <group position={[11.2, 0, 3.2]}>
         <Cafe />
       </group>
-      <group position={[-9.6, 0, -4.8]}>
+      <group position={[-12.6, 0, -5.2]}>
         <Dormitory />
+      </group>
+      <group position={[11.4, 0, -4.2]}>
+        <SettingsCenter />
       </group>
       <CampusFlag />
     </group>

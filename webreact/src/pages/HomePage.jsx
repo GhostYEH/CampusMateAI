@@ -259,7 +259,16 @@ export default function HomePage() {
   }, []);
 
   return <div className="sylva-home-page">
-    <SylvaHomeHero />
+    <SylvaHomeHero
+      bulletin={{
+        todayCourses: state.todayCourses,
+        scheduleLoading: state.scheduleLoading,
+        priorityItems: state.filteredDueItems,
+        pendingCount: state.overviewMetrics.pendingCount,
+        now: state.now,
+      }}
+      onNavigate={handleNavigate}
+    />
     <section ref={stageRef} className="home-stage">
       <SylvaCampusOverview state={state} onNavigate={handleNavigate} onOpenDue={handleOpenDue} />
     </section>

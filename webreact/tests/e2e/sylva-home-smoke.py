@@ -120,18 +120,16 @@ def run():
         assert title.is_visible() and len(title.inner_text().strip()) > 0
         primary = page.locator(".sylva-overview-primary")
         assert primary.is_visible()
-        assert page.locator(".sylva-priority-card").count() == 1
-        assert page.get_by_role("heading", name="优先事项").count() == 1
-        assert page.locator(".sylva-priority-list > button").count() >= 1
-        assert page.locator(".sylva-schedule-card").count() == 1
-        assert page.locator(".sylva-schedule-card").inner_text().startswith("今日课程表")
-        assert page.locator(".sylva-schedule-days > span.today").count() == 1
-        assert page.locator(".sylva-schedule-today > button").count() == 2
-        assert page.locator(".sylva-overview-pulse").count() == 1
-        assert page.locator(".sylva-overview-pulse .home-learning-pulse").count() == 1
+        assert page.locator(".sylva-priority-card").count() == 0
+        assert page.locator(".sylva-schedule-card").count() == 0
+        assert page.locator(".sylva-overview-pulse").count() == 0
+        assert page.locator(".campus-board-panel--schedule").count() == 1
+        assert "今日课程表" in page.locator(".campus-board-panel--schedule").inner_text()
+        assert page.locator(".campus-board-panel--priority").count() == 1
+        assert "优先事项" in page.locator(".campus-board-panel--priority").inner_text()
         assert page.locator(".sylva-dashboard .simple-priority-panel").count() == 0
-        assert page.locator(".sylva-scene-stat").count() == 3
-        print("first viewport workbench verified", flush=True)
+        assert page.locator(".campus-dock-item").count() >= 7
+        print("first viewport campus verified", flush=True)
 
         # ── global liquid-glass navigation ───────────────────────────────
         global_nav = page.locator(".floating-nav")
@@ -150,19 +148,23 @@ def run():
         assert nav_color and nav_color != "rgba(0, 0, 0, 0)", nav_color
         print(f"global primary navigation color={nav_color}", flush=True)
 
-        # ── clicking a priority item opens its task route ────────────────
-        page.locator(".sylva-priority-list > button").first.click()
-        page.wait_for_url(f"{BASE_URL}/tasks/assignment/a1", timeout=10_000)
-        print("priority item route verified", flush=True)
+        # ── roadside priority board opens the task route ─────────────────
+        priority_panel = page.locator(".campus-board-panel--priority")
+        priority_box = priority_panel.bounding_box()
+        assert priority_box, "priority board has no bounding box"
+        page.mouse.click(priority_box["x"] + priority_box["width"] / 2, priority_box["y"] + priority_box["height"] / 2)
+        page.wait_for_url(f"{BASE_URL}/tasks", timeout=10_000)
+        print("priority board route verified", flush=True)
 
-        # ── schedule card leads to the academic schedule ─────────────────
+        # ── roadside schedule board opens the academic schedule ──────────
         page.goto(f"{BASE_URL}/home", wait_until="networkidle", timeout=30_000)
         page.wait_for_timeout(2500)
-        schedule_button = page.locator(".sylva-schedule-today > button").first
-        wait_visible(page, schedule_button, 10000, "schedule course button")
-        schedule_button.click()
+        schedule_panel = page.locator(".campus-board-panel--schedule")
+        schedule_box = schedule_panel.bounding_box()
+        assert schedule_box, "schedule board has no bounding box"
+        page.mouse.click(schedule_box["x"] + schedule_box["width"] / 2, schedule_box["y"] + schedule_box["height"] / 2)
         page.wait_for_url(f"{BASE_URL}/profile/academic", timeout=10_000)
-        print("schedule card route verified", flush=True)
+        print("schedule board route verified", flush=True)
 
         # ── after scrolling one viewport the background stays pinned ─────
         page.goto(f"{BASE_URL}/home", wait_until="networkidle", timeout=30_000)
@@ -194,7 +196,7 @@ def run():
         assert page.locator(".floating-nav").is_visible()
         assert page.locator(".floating-nav-button").count() == 9
         assert page.locator(".sylva-overview-primary").is_visible()
-        assert page.locator(".sylva-priority-card").is_visible()
+        assert page.locator(".campus-board-panel--schedule").count() == 1
         overflow_m = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
         assert overflow_m <= 0, f"mobile horizontal overflow: {overflow_m}"
         print("mobile scene verified", flush=True)
@@ -208,7 +210,7 @@ def run():
         narrow_box = narrow_bg.bounding_box()
         assert narrow_box and abs(narrow_box["width"] - 320) < 2
         assert page.locator(".sylva-overview-primary").is_visible()
-        assert page.locator(".sylva-schedule-card").is_visible()
+        assert page.locator(".campus-board-panel--schedule").count() == 1
         overflow_n = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
         assert overflow_n <= 0, f"narrow horizontal overflow: {overflow_n}"
         print("narrow scene verified", flush=True)

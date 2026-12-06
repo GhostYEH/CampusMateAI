@@ -32,68 +32,72 @@ test("homepage keeps a fixed living campus scene as its background", async () =>
   assert.match(heroSource, /CampusSceneFallback/);
   assert.match(heroSource, /requestAnimationFrame/);
   assert.match(heroSource, /prefers-reduced-motion/);
-  assert.match(homeSource, /<SylvaHomeHero\s*\/>/);
+  assert.match(heroSource, /bulletin=\{bulletin\}/);
+  assert.match(heroSource, /onNavigate=\{onNavigate\}/);
+  assert.match(homeSource, /<SylvaHomeHero\b/);
+  assert.match(homeSource, /bulletin=\{\{/);
   assert.match(homeSource, /id=["']campus-dashboard["']/);
   assert.match(homeSource, /<ClassicHome/);
 });
 
-test("homepage renders the CampusMate first-screen workbench above the background", async () => {
+test("homepage renders the immersive campus first screen", async () => {
   const homeSource = await readFile(new URL("src/pages/HomePage.jsx", webRoot), "utf8");
   const overviewSource = await readFile(new URL("src/pages/home/SylvaCampusOverview.jsx", webRoot), "utf8");
 
   assert.match(homeSource, /<section[^>]*className=["']home-stage["']/);
-  assert.match(homeSource, /<SylvaCampusOverview\s+state=\{state\}[^>]*onNavigate=\{handleNavigate\}[^>]*onOpenDue=\{handleOpenDue\}[^>]*\/>/);
-  assert.match(homeSource, /SylvaCampusOverview/);
-  assert.match(overviewSource, /import SylvaPriorityCard from ["']\.\/SylvaPriorityCard\.jsx["']/);
-  assert.match(overviewSource, /import SylvaScheduleCard from ["']\.\/SylvaScheduleCard\.jsx["']/);
-  assert.match(overviewSource, /learningCommand/);
-  assert.match(overviewSource, /todayCourses/);
-  assert.match(overviewSource, /overviewMetrics/);
-  assert.match(overviewSource, /todayFocusSeconds/);
-  assert.match(overviewSource, /onNavigate/);
-  assert.match(overviewSource, /onOpenDue/);
+  assert.match(homeSource, /<SylvaCampusOverview\s+state=\{state\}[^>]*onNavigate=\{handleNavigate\}[^>]*\/>/);
+  assert.match(overviewSource, /className=["']campus-hero-copy/);
+  assert.match(overviewSource, /className=["']campus-stage-center["']/);
+  assert.match(overviewSource, /className=["']campus-tour-dock["']/);
+  assert.match(overviewSource, /<CampusTimeControl\s*\/>/);
+  assert.match(overviewSource, /campus-focus-bar/);
+  assert.match(overviewSource, /CAMPUS_BUILDINGS\.map/);
+  assert.doesNotMatch(overviewSource, /SylvaPriorityCard|SylvaScheduleCard|HomeLearningPulse/);
 });
 
-test("the first-screen priority and schedule modules use real state fields", async () => {
-  const [prioritySource, scheduleSource] = await Promise.all([
-    readFile(new URL("src/pages/home/SylvaPriorityCard.jsx", webRoot), "utf8"),
-    readFile(new URL("src/pages/home/SylvaScheduleCard.jsx", webRoot), "utf8"),
+test("roadside boards expose the real schedule and priority state", async () => {
+  const [boardsSource, homeSource] = await Promise.all([
+    readFile(new URL("src/components/campus/CampusBoards.jsx", webRoot), "utf8"),
+    readFile(new URL("src/pages/HomePage.jsx", webRoot), "utf8"),
   ]);
 
-  assert.match(prioritySource, /filteredDueItems/);
-  assert.match(prioritySource, /overviewMetrics\.pendingCount/);
-  assert.match(prioritySource, /onOpenDue/);
-  assert.match(prioritySource, /onNavigate\?\.\(\s*["']\/tasks["']/);
-  assert.doesNotMatch(prioritySource, /Canopy|Native species|Explore the work/);
+  assert.match(homeSource, /todayCourses:\s*state\.todayCourses/);
+  assert.match(homeSource, /scheduleLoading:\s*state\.scheduleLoading/);
+  assert.match(homeSource, /priorityItems:\s*state\.filteredDueItems/);
+  assert.match(homeSource, /pendingCount:\s*state\.overviewMetrics\.pendingCount/);
 
-  assert.match(scheduleSource, /scheduleItems|todayCourses/);
-  assert.match(scheduleSource, /scheduleLoading/);
-  assert.match(scheduleSource, /onNavigate\?\.\(\s*["']\/profile\/academic["']/);
-  assert.match(scheduleSource, /今天没有排课|管理我的课表/);
+  assert.match(boardsSource, /todayCourses\.slice\(0,\s*2\)/);
+  assert.match(boardsSource, /priorityItems\.slice\(0,\s*2\)/);
+  assert.match(boardsSource, /scheduleLoading/);
+  assert.match(boardsSource, /deadlineLabel\(item\.due,\s*now\)/);
+  assert.match(boardsSource, /今天没有排课/);
+  assert.match(boardsSource, /没有临近截止事项/);
+  assert.match(boardsSource, /onNavigate\?\.\(\s*["']\/profile\/academic["']/);
+  assert.match(boardsSource, /onNavigate\?\.\(\s*["']\/tasks["']/);
 });
 
 test("the dashboard below changes responsibility instead of repeating the first screen", async () => {
   const classicSource = await readFile(new URL("src/pages/home/ClassicHome.jsx", webRoot), "utf8");
   const overviewSource = await readFile(new URL("src/pages/home/SylvaCampusOverview.jsx", webRoot), "utf8");
 
-  // The pulse moves into the first-screen workbench and the redundant lower
-  // command, schedule, and services blocks stay removed.
-  assert.match(overviewSource, /HomeLearningPulse/);
-  assert.match(overviewSource, /<HomeLearningPulse\s+items=\{command\.pulse\}/);
+  // The first screen is the campus itself; the lower dashboard keeps the
+  // deeper workbench instead of repeating schedule, priority and pulse cards.
+  assert.doesNotMatch(overviewSource, /HomeLearningPulse|SylvaPriorityCard|SylvaScheduleCard/);
   assert.doesNotMatch(classicSource, /HomeLearningPulse/);
   assert.doesNotMatch(classicSource, /simple-priority-panel/);
   assert.doesNotMatch(classicSource, /HomeLearningCommand|HomeSchedulePanel|simple-home-command-stack|simple-home-grid|simple-quick-section/);
   assert.match(classicSource, /<HomeFooter fixedBrand>/);
 });
 
-test("the first-screen workbench keeps a transparent campus stage between two sidebars", async () => {
+test("the first screen keeps the campus full-bleed with floating editorial controls", async () => {
   const campusStyles = await readFile(new URL("src/styles/campus-home.css", webRoot), "utf8");
 
-  assert.match(campusStyles, /grid-template-columns:\s*minmax\(300px,\s*348px\)\s+minmax\(0,\s*1fr\)\s+minmax\(292px,\s*336px\)/);
-  assert.match(campusStyles, /\.campus-stage-center\s*\{[\s\S]*?justify-content:\s*flex-end/);
-  assert.match(campusStyles, /\.campus-welcome\s*\{/);
-  assert.match(campusStyles, /\.sylva-overview-pulse\s*\{/);
-  assert.match(campusStyles, /\.campus-building-card\s*\{/);
+  assert.doesNotMatch(campusStyles, /grid-template-columns:\s*minmax\(300px/);
+  assert.match(campusStyles, /\.sylva-campus-overview\s*\{/);
+  assert.match(campusStyles, /\.campus-hero-copy\s*\{/);
+  assert.match(campusStyles, /\.campus-stage-center\s*\{/);
+  assert.match(campusStyles, /\.campus-focus-bar\s*\{/);
+  assert.match(campusStyles, /\.campus-board-panel\s*\{/);
   assert.match(campusStyles, /\.campus-tour-dock\s*\{/);
   assert.match(campusStyles, /@media\s*\(max-width:\s*899px\)/);
 });
