@@ -19,23 +19,19 @@ test("Sylva homepage keeps every registered runtime asset byte-exact", async () 
   }
 });
 
-test("homepage keeps the Sylva hero as the fixed living-scene background", async () => {
+test("homepage keeps a fixed living campus scene as its background", async () => {
   const [heroSource, homeSource] = await Promise.all([
     readFile(new URL("src/components/SylvaHomeHero.jsx", webRoot), "utf8"),
     readFile(new URL("src/pages/HomePage.jsx", webRoot), "utf8"),
   ]);
 
-  assert.match(heroSource, /import\s*\{\s*SylvaHero\s*\}\s*from\s*["']@designcodeio\/threeui\/components\/SylvaHero["']/);
-  assert.match(heroSource, /variant=["']living-green["']/);
-  assert.match(heroSource, /headingFont=["']lexend["']/);
-  assert.match(heroSource, /bodyFont=["']lexend["']/);
-  assert.match(heroSource, /headingWeight=["']300["']/);
-  assert.match(heroSource, /bodyWeight=["']300["']/);
-  assert.match(heroSource, /primaryColor=["']#ffffff["']/);
-  assert.match(heroSource, /headingSize=\{63\}/);
-  assert.match(heroSource, /bodySize=\{16\.5\}/);
-  assert.match(heroSource, /headingLetterSpacing=\{-0\.006\}/);
+  assert.match(heroSource, /lazy\(\(\)\s*=>\s*import\(["']\.\/campus\/CampusIslandScene\.jsx["']\)\)/);
+  assert.doesNotMatch(heroSource, /@designcodeio\/threeui\/components\/SylvaHero/);
+  assert.doesNotMatch(heroSource, /<iframe/);
   assert.match(heroSource, /sylva-scene-background/);
+  assert.match(heroSource, /CampusSceneFallback/);
+  assert.match(heroSource, /requestAnimationFrame/);
+  assert.match(heroSource, /prefers-reduced-motion/);
   assert.match(homeSource, /<SylvaHomeHero\s*\/>/);
   assert.match(homeSource, /id=["']campus-dashboard["']/);
   assert.match(homeSource, /<ClassicHome/);
@@ -90,13 +86,16 @@ test("the dashboard below changes responsibility instead of repeating the first 
   assert.match(classicSource, /<HomeFooter fixedBrand>/);
 });
 
-test("the first-screen workbench uses four desktop columns and larger side cards", async () => {
-  const sylvaStyles = await readFile(new URL("src/styles/sylva-home.css", webRoot), "utf8");
+test("the first-screen workbench keeps a transparent campus stage between two sidebars", async () => {
+  const campusStyles = await readFile(new URL("src/styles/campus-home.css", webRoot), "utf8");
 
-  assert.match(sylvaStyles, /grid-template-columns:\s*minmax\(280px,\s*1fr\)\s+minmax\(480px,\s*1\.25fr\)\s+minmax\(300px,\s*1fr\)\s+minmax\(300px,\s*1fr\)/);
-  assert.match(sylvaStyles, /\.sylva-priority-card[\s\S]*?min-height:\s*390px/);
-  assert.match(sylvaStyles, /\.sylva-schedule-card[\s\S]*?min-height:\s*390px/);
-  assert.match(sylvaStyles, /\.sylva-overview-pulse/);
+  assert.match(campusStyles, /grid-template-columns:\s*minmax\(300px,\s*348px\)\s+minmax\(0,\s*1fr\)\s+minmax\(292px,\s*336px\)/);
+  assert.match(campusStyles, /\.campus-stage-center\s*\{[\s\S]*?justify-content:\s*flex-end/);
+  assert.match(campusStyles, /\.campus-welcome\s*\{/);
+  assert.match(campusStyles, /\.sylva-overview-pulse\s*\{/);
+  assert.match(campusStyles, /\.campus-building-card\s*\{/);
+  assert.match(campusStyles, /\.campus-tour-dock\s*\{/);
+  assert.match(campusStyles, /@media\s*\(max-width:\s*899px\)/);
 });
 
 test("the Sylva scene hides its editorial layer and keeps only the living scene", async () => {

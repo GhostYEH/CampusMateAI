@@ -89,7 +89,7 @@ def run():
         page.wait_for_timeout(2500)
         print("desktop page loaded", flush=True)
 
-        # ── fixed background layer + three.js scene ──────────────────────
+        # ── fixed background layer + local three.js campus ───────────────
         background = page.locator(".sylva-home-hero.sylva-scene-background")
         if background.count() == 0:
             raise AssertionError(
@@ -100,23 +100,12 @@ def run():
                     "page_errors": page_errors,
                 }
             )
-        iframe = page.locator(".sylva-scene-background iframe")
-        wait_visible(page, iframe, 15000, "sylva iframe")
-        assert iframe.get_attribute("src") == "/landing-pages/inner-green-3d.html"
-
-        scene = iframe.element_handle().content_frame()
-        scene.wait_for_load_state("domcontentloaded")
-        canvas = scene.query_selector("#scene")
-        assert canvas is not None
-        scene_pixels = canvas.evaluate(
-            "canvas => ({width: canvas.width, height: canvas.height, engine: canvas.dataset.engine})"
-        )
+        canvas = page.locator(".sylva-scene-background canvas.campus-canvas")
+        wait_visible(page, canvas, 15000, "campus canvas")
+        scene_pixels = canvas.evaluate("canvas => ({width: canvas.width, height: canvas.height})")
         assert scene_pixels["width"] > 0 and scene_pixels["height"] > 0
-        assert scene_pixels["engine"] == "three.js r149"
-        headline = scene.query_selector(".headline")
-        assert headline is not None
-        assert headline.evaluate("el => getComputedStyle(el).display") == "none"
-        assert scene.query_selector(".dock-wrap") is None
+        assert page.locator(".sylva-scene-background iframe").count() == 0
+        assert page.locator(".campus-time-control").count() == 1
         bg_style = background.evaluate("el => getComputedStyle(el).position")
         assert bg_style == "fixed"
         bg_box = background.bounding_box()
@@ -197,10 +186,8 @@ def run():
         print("mobile page loaded", flush=True)
         mobile_bg = page.locator(".sylva-home-hero.sylva-scene-background")
         wait_visible(page, mobile_bg, 15000, "mobile background")
-        mobile_iframe = mobile_bg.locator("iframe")
-        mobile_scene = mobile_iframe.element_handle().content_frame()
-        mobile_scene.wait_for_load_state("domcontentloaded")
-        assert mobile_scene.query_selector("#scene") is not None
+        mobile_canvas = mobile_bg.locator("canvas.campus-canvas")
+        wait_visible(page, mobile_canvas, 15000, "mobile campus canvas")
         mobile_box = mobile_bg.bounding_box()
         assert mobile_box and abs(mobile_box["width"] - 390) < 2
         assert abs(mobile_box["height"] - 844) < 2

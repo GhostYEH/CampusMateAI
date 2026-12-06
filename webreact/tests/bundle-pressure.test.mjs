@@ -41,11 +41,20 @@ test("startup stays within the measured JavaScript and CSS budgets", () => {
   assert.ok(cssBytes < 220_000, `startup CSS: ${cssBytes} bytes`);
 });
 
-test("the homepage iframe wrapper does not fetch the separate 3D engine", () => {
-  const home = output.find((item) => item.type === "chunk" && item.facadeModuleId?.endsWith("/pages/HomePage.jsx"));
+test("the homepage shell does not fetch the separate 3D engine at startup", () => {
+  const home = output.find((item) => item.type === "chunk" && Object.keys(item.modules).some((id) => id.endsWith("/pages/HomePage.jsx")));
   assert.ok(home, "homepage chunk exists");
   const modules = dependencies(home).flatMap((chunk) => Object.keys(chunk.modules));
   assert.ok(!modules.some((id) => id.includes("node_modules/three/") || id.includes("node_modules/@react-three/")));
+});
+
+test("the campus island scene is a lazy chunk that owns the 3D engine", () => {
+  const scene = output.find((item) => item.type === "chunk" && Object.keys(item.modules).some((id) => id.endsWith("/components/campus/CampusIslandScene.jsx")));
+  assert.ok(scene, "campus scene chunk exists");
+  assert.ok(scene.isDynamicEntry, "campus scene must be a dynamic entry");
+  const modules = dependencies(scene).flatMap((chunk) => Object.keys(chunk.modules));
+  assert.ok(modules.some((id) => id.includes("node_modules/three/")), "campus scene loads three");
+  assert.ok(modules.some((id) => id.includes("node_modules/@react-three/fiber/")), "campus scene loads react-three-fiber");
 });
 
 test("the profile route no longer pulls the settings-only Three UI engine", () => {
