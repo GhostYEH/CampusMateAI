@@ -228,6 +228,35 @@
   text-shadow: 0 1px 0 rgba(255, 255, 255, .22);
 }
 
+/* The editorial column floats over the 3D sky, so its ink flips at night. */
+.sylva-campus-overview[data-campus-phase="night"] .campus-brand-copy strong,
+.sylva-campus-overview[data-campus-phase="night"] .sylva-overview-title {
+  color: #f3f7ff;
+  text-shadow: 0 1px 18px rgba(4, 12, 30, .62);
+}
+
+.sylva-campus-overview[data-campus-phase="night"] .campus-brand-copy small,
+.sylva-campus-overview[data-campus-phase="night"] .sylva-overview-eyebrow {
+  color: rgba(229, 239, 255, .72);
+  text-shadow: 0 1px 12px rgba(4, 12, 30, .55);
+}
+
+.sylva-campus-overview[data-campus-phase="night"] .campus-brand-mark {
+  border-color: rgba(226, 238, 255, .26);
+  box-shadow: 0 10px 24px -12px rgba(1, 7, 20, .9), inset 0 1px 0 rgba(255, 255, 255, .2);
+}
+
+.sylva-campus-overview[data-campus-phase="night"] .campus-cta-ghost {
+  border-color: rgba(226, 238, 255, .28);
+  color: #eef4ff;
+  background: rgba(255, 255, 255, .12);
+  text-shadow: none;
+}
+
+.sylva-campus-overview[data-campus-phase="night"] .campus-cta-ghost:hover {
+  background: rgba(255, 255, 255, .18);
+}
+
 /* ── actions ─────────────────────────────────────────────────────── */
 
 .sylva-overview-actions {
@@ -863,6 +892,22 @@
 
 /* ── scene labels ────────────────────────────────────────────────── */
 
+.campus-label-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.campus-scene-label--projected {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  will-change: transform;
+  transition: background .18s ease, color .18s ease, box-shadow .18s ease;
+}
+
 .campus-label-anchor {
   pointer-events: auto;
 }
@@ -1219,6 +1264,13 @@ body:has(.campus-time-control[data-phase="night"]) .topbar-search-shortcut {
   .campus-board-panel {
     width: 147px;
     height: 110px;
+  }
+}
+
+/* The app dock moves to the bottom below 1440px; keep the time rail above it. */
+@media (max-width: 1439px) {
+  .campus-stage-toolbar {
+    margin-bottom: calc(var(--floating-nav-bottom-clearance, 112px) + 6px);
   }
 }
 

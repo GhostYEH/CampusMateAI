@@ -5,7 +5,7 @@ import { CAMPUS_PALETTE as C } from "../../features/campus/campusModel.js";
 
 /* ── shared pieces ────────────────────────────────────────────────── */
 
-function createHipRoofGeometry(width, depth, height) {
+export function createHipRoofGeometry(width, depth, height) {
   const w = width / 2;
   const d = depth / 2;
   const ridge = Math.max(0.02, (width - depth) / 2);
@@ -30,7 +30,7 @@ function createHipRoofGeometry(width, depth, height) {
   return geometry;
 }
 
-function HipRoof({ width, depth, height, color = C.roof, y = 0 }) {
+export function HipRoof({ width, depth, height, color = C.roof, y = 0 }) {
   const geometry = useMemo(() => createHipRoofGeometry(width, depth, height), [width, depth, height]);
   return (
     <group position={[0, y, 0]}>
@@ -45,7 +45,7 @@ function HipRoof({ width, depth, height, color = C.roof, y = 0 }) {
   );
 }
 
-function archShape(width, height) {
+export function archShape(width, height) {
   const radius = width / 2;
   const shape = new THREE.Shape();
   shape.moveTo(-radius, 0);
@@ -56,7 +56,7 @@ function archShape(width, height) {
   return shape;
 }
 
-function ArchedWindow({ position, width = 1.5, height = 1.85 }) {
+export function ArchedWindow({ position, width = 1.5, height = 1.85 }) {
   const outer = useMemo(() => {
     const geometry = new THREE.ExtrudeGeometry(archShape(width + 0.22, height + 0.16), {
       depth: 0.07,
@@ -94,7 +94,7 @@ function ArchedWindow({ position, width = 1.5, height = 1.85 }) {
   );
 }
 
-function WindowPane({ position, width = 0.58, height = 0.8, rotation = 0, warm = false }) {
+export function WindowPane({ position, width = 0.58, height = 0.8, rotation = 0, warm = false }) {
   return (
     <group position={position} rotation={[0, rotation, 0]}>
       <mesh>
@@ -123,7 +123,7 @@ function WindowPane({ position, width = 0.58, height = 0.8, rotation = 0, warm =
   );
 }
 
-function Door({ position, width = 1.05, height = 1.85, warm = false }) {
+export function Door({ position, width = 1.05, height = 1.85, warm = false }) {
   return (
     <group position={position}>
       <mesh position={[0, 0, 0.015]} castShadow>
@@ -151,7 +151,7 @@ function Door({ position, width = 1.05, height = 1.85, warm = false }) {
   );
 }
 
-function EntranceSteps({ position, width = 1.9, depth = 0.9 }) {
+export function EntranceSteps({ position, width = 1.9, depth = 0.9 }) {
   return (
     <group position={position}>
       {[0, 1, 2].map((step) => (
@@ -164,7 +164,7 @@ function EntranceSteps({ position, width = 1.9, depth = 0.9 }) {
   );
 }
 
-function WallLamp({ position }) {
+export function WallLamp({ position }) {
   return (
     <group position={position}>
       <mesh position={[0, 0, 0.08]}>
@@ -179,7 +179,7 @@ function WallLamp({ position }) {
   );
 }
 
-function StripedAwning({ position, width = 2.6, depth = 0.9, rotation = 0 }) {
+export function StripedAwning({ position, width = 2.6, depth = 0.9, rotation = 0 }) {
   const slats = 7;
   return (
     <group position={position} rotation={[0, rotation, 0]}>

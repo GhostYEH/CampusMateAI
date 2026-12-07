@@ -2,14 +2,10 @@ import { useRef } from "react";
 import { Html } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { CAMPUS_PALETTE as C } from "../../features/campus/campusModel.js";
+import { NOTICE_WALL } from "../../features/campus/campusLayout.js";
 import { campusEnvironment } from "../../features/campus/campusEnvironment.js";
 import { deadlineLabel, sectionLabel } from "../../pages/home/homeTime.js";
 import { Icon } from "../Icon.jsx";
-
-const NOTICE_WALL = Object.freeze({
-  position: [-14.4, 0, 11.5],
-  rotation: 0,
-});
 
 const BOARDS = Object.freeze([
   { id: "schedule", position: [-2.25, 0, 0], rotation: 0, tone: C.roof },
@@ -216,7 +212,7 @@ export default function CampusBoards({
   onNavigate,
 }) {
   return (
-    <group position={NOTICE_WALL.position} rotation={[0, NOTICE_WALL.rotation, 0]} scale={0.76}>
+    <group position={[NOTICE_WALL.x, 0, NOTICE_WALL.z]} rotation={[0, NOTICE_WALL.rotation, 0]} scale={NOTICE_WALL.scale}>
       <mesh position={[0, 0.15, 0]} receiveShadow castShadow>
         <boxGeometry args={[9.0, 0.3, 1.7]} />
         <meshStandardMaterial color={C.stoneDeep} roughness={0.98} />

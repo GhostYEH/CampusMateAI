@@ -50,7 +50,7 @@ const SKY_FRAGMENT = `
     if (uNight > 0.02 && dir.y > 0.01) {
       vec3 cell = floor(dir * 420.0);
       float seed = hash31(cell);
-      float star = smoothstep(0.9972, 1.0, seed);
+      float star = smoothstep(0.9962, 0.9996, seed);
       float twinkle = 0.68 + 0.32 * sin(uTime * 1.6 + seed * 42.0);
       float horizonFade = smoothstep(0.02, 0.42, dir.y);
       sky += vec3(0.94, 0.95, 0.88) * star * twinkle * uNight * (0.3 + 0.7 * horizonFade);
@@ -73,15 +73,15 @@ function StarField() {
       seed = (seed * 16807) % 2147483647;
       return seed / 2147483647;
     };
-    const count = 760;
+    const count = 1000;
     const positions = new Float32Array(count * 3);
     for (let index = 0; index < count; index += 1) {
       const y = 0.04 + random() * 0.95;
       const radius = Math.sqrt(Math.max(0, 1 - y * y));
       const angle = random() * Math.PI * 2;
-      positions[index * 3] = Math.cos(angle) * radius * 102;
-      positions[index * 3 + 1] = y * 102;
-      positions[index * 3 + 2] = Math.sin(angle) * radius * 102;
+      positions[index * 3] = Math.cos(angle) * radius * 152;
+      positions[index * 3 + 1] = y * 152;
+      positions[index * 3 + 2] = Math.sin(angle) * radius * 152;
     }
     const buffer = new THREE.BufferGeometry();
     buffer.setAttribute("position", new THREE.BufferAttribute(positions, 3));
@@ -97,11 +97,12 @@ function StarField() {
       <pointsMaterial
         ref={material}
         color="#f7f2dc"
-        size={1.7}
+        size={2.1}
         sizeAttenuation={false}
         transparent
         opacity={0}
         depthWrite={false}
+        fog={false}
         toneMapped={false}
       />
     </points>
@@ -116,14 +117,16 @@ function Fireflies({ reducedMotion }) {  const material = useRef(null);
       seed = (seed * 48271) % 2147483647;
       return seed / 2147483647;
     };
-    const count = 96;
+    const count = 120;
     const positions = new Float32Array(count * 3);
     for (let index = 0; index < count; index += 1) {
+      const clusters = [[-3, 15.2, 11], [-8, 8, 7], [-13, 19, 6], [18, 17, 7]];
+      const cluster = clusters[index % clusters.length];
       const angle = random() * Math.PI * 2;
-      const radius = 6.0 + random() * 10.5;
-      positions[index * 3] = Math.cos(angle) * radius;
-      positions[index * 3 + 1] = 0.35 + random() * 2.6;
-      positions[index * 3 + 2] = Math.sin(angle) * radius * 0.7;
+      const radius = Math.sqrt(random()) * cluster[2];
+      positions[index * 3] = cluster[0] + Math.cos(angle) * radius;
+      positions[index * 3 + 1] = 0.35 + random() * 2.4;
+      positions[index * 3 + 2] = cluster[1] + Math.sin(angle) * radius * 0.72;
     }
     const buffer = new THREE.BufferGeometry();
     buffer.setAttribute("position", new THREE.BufferAttribute(positions, 3));
@@ -240,7 +243,7 @@ function MoonBillboard() {
     MOON_UP.crossVectors(MOON_RIGHT, MOON_FORWARD).normalize();
     group.current.position
       .copy(camera.position)
-      .addScaledVector(MOON_FORWARD, 86)
+      .addScaledVector(MOON_FORWARD, 122)
       .addScaledVector(MOON_UP, 8.4)
       .addScaledVector(MOON_RIGHT, 5.2);
     const night = campusEnvironment.night;
@@ -289,9 +292,13 @@ export default function CampusAtmosphere({ reducedMotion = false }) {
   const fillLight = useRef(null);
   const rimLight = useRef(null);
   const libraryLight = useRef(null);
-  const studyLight = useRef(null);
-  const cafeLight = useRef(null);
-  const settingsLight = useRef(null);
+  const canteenLight = useRef(null);
+  const plazaLight = useRef(null);
+  const lakeLight = useRef(null);
+  const sportsLight = useRef(null);
+  const gymLight = useRef(null);
+  const gateLight = useRef(null);
+  const researchLight = useRef(null);
   const contactRef = useRef(null);
   const glowMaterials = useRef([]);
   const contactMaterials = useRef([]);
@@ -309,31 +316,46 @@ export default function CampusAtmosphere({ reducedMotion = false }) {
     uTime: { value: 0 },
   }), []);
 
-  const skyGeometry = useMemo(() => new THREE.SphereGeometry(108, 48, 32), []);
+  const skyGeometry = useMemo(() => new THREE.SphereGeometry(168, 48, 32), []);
 
   useEffect(() => {
-    const glows = [];
-    const contacts = [];
-    scene.traverse((object) => {
-      if (object.isMesh) {
+    const glows = new Map();
+    const contacts = new Map();
+    const scan = () => {
+      scene.traverse((object) => {
+        if (!object.isMesh) return;
         const materials = Array.isArray(object.material) ? object.material : [object.material];
         for (const material of materials) {
           if (!material) continue;
-          if (material.isMeshStandardMaterial && material.emissive && material.emissive.getHex() !== 0) {
-            glows.push({
+          if (
+            !glows.has(material.uuid) &&
+            material.isMeshStandardMaterial &&
+            material.emissive &&
+            material.emissive.getHex() !== 0
+          ) {
+            glows.set(material.uuid, {
               material,
               baseIntensity: material.emissiveIntensity,
               baseColor: material.emissive.clone(),
             });
           }
-          if (material.opacity !== undefined && material.transparent && material.opacity > 0.05 && material.depthWrite === false) {
-            contacts.push({ material, baseOpacity: material.opacity });
+          if (
+            !contacts.has(material.uuid) &&
+            material.opacity !== undefined &&
+            material.transparent &&
+            material.opacity > 0.05 &&
+            material.depthWrite === false
+          ) {
+            contacts.set(material.uuid, { material, baseOpacity: material.opacity });
           }
         }
-      }
-    });
-    glowMaterials.current = glows;
-    contactMaterials.current = contacts;
+      });
+      glowMaterials.current = [...glows.values()];
+      contactMaterials.current = [...contacts.values()];
+    };
+    scan();
+    const timer = setInterval(scan, 1800);
+    return () => clearInterval(timer);
   }, [scene]);
 
   useFrame((state, delta) => {
@@ -415,10 +437,14 @@ export default function CampusAtmosphere({ reducedMotion = false }) {
     }
 
     const warmPool = view.night;
-    if (libraryLight.current) libraryLight.current.intensity = warmPool * 9;
-    if (studyLight.current) studyLight.current.intensity = warmPool * 7;
-    if (cafeLight.current) cafeLight.current.intensity = warmPool * 6.5;
-    if (settingsLight.current) settingsLight.current.intensity = warmPool * 7;
+    if (libraryLight.current) libraryLight.current.intensity = warmPool * 15;
+    if (canteenLight.current) canteenLight.current.intensity = warmPool * 10;
+    if (plazaLight.current) plazaLight.current.intensity = warmPool * 9;
+    if (lakeLight.current) lakeLight.current.intensity = warmPool * 11;
+    if (sportsLight.current) sportsLight.current.intensity = warmPool * 14;
+    if (gymLight.current) gymLight.current.intensity = warmPool * 9;
+    if (gateLight.current) gateLight.current.intensity = warmPool * 8;
+    if (researchLight.current) researchLight.current.intensity = warmPool * 10;
 
     for (const entry of glowMaterials.current) {
       entry.material.emissive.copy(entry.baseColor).lerp(WARM_GLOW, view.night * 0.62);
@@ -453,22 +479,26 @@ export default function CampusAtmosphere({ reducedMotion = false }) {
         intensity={2.3}
         color="#fff5df"
         shadow-mapSize={[2048, 2048]}
-        shadow-camera-left={-22}
-        shadow-camera-right={22}
-        shadow-camera-top={22}
-        shadow-camera-bottom={-22}
+        shadow-camera-left={-48}
+        shadow-camera-right={48}
+        shadow-camera-top={38}
+        shadow-camera-bottom={-38}
         shadow-camera-near={1}
-        shadow-camera-far={80}
-        shadow-bias={-0.00035}
-        shadow-normalBias={0.035}
+        shadow-camera-far={180}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.04}
       />
-      <directionalLight ref={fillLight} position={[-16, 10, -12]} intensity={0.34} color="#eaf3ff" />
-      <directionalLight ref={rimLight} position={[-5, 7, 17]} intensity={0.3} color="#fff4e4" />
+      <directionalLight ref={fillLight} position={[-22, 14, -18]} intensity={0.34} color="#eaf3ff" />
+      <directionalLight ref={rimLight} position={[-8, 10, 24]} intensity={0.3} color="#fff4e4" />
 
-      <pointLight ref={libraryLight} position={[-6.2, 2.7, -2.9]} color="#ffc780" intensity={0} distance={11} decay={2} />
-      <pointLight ref={studyLight} position={[-12.0, 1.9, 5.3]} color="#ffd494" intensity={0} distance={9} decay={2} />
-      <pointLight ref={cafeLight} position={[11.2, 1.8, 5.0]} color="#ffc37a" intensity={0} distance={9} decay={2} />
-      <pointLight ref={settingsLight} position={[11.4, 2.6, -2.1]} color="#ffd7a1" intensity={0} distance={8} decay={2} />
+      <pointLight ref={libraryLight} position={[0, 3.4, -14.5]} color="#ffc780" intensity={0} distance={18} decay={2} />
+      <pointLight ref={canteenLight} position={[-18, 2.6, 10]} color="#ffd494" intensity={0} distance={13} decay={2} />
+      <pointLight ref={plazaLight} position={[0, 2.6, 1.2]} color="#ffd7a1" intensity={0} distance={13} decay={2} />
+      <pointLight ref={lakeLight} position={[-3, 1.8, 15.2]} color="#ffcf8c" intensity={0} distance={16} decay={2} />
+      <pointLight ref={sportsLight} position={[19, 5.2, 16]} color="#fff0c8" intensity={0} distance={22} decay={2} />
+      <pointLight ref={gymLight} position={[29.5, 3.4, 17.5]} color="#ffd9a0" intensity={0} distance={13} decay={2} />
+      <pointLight ref={gateLight} position={[0, 3.8, 24.8]} color="#ffca84" intensity={0} distance={14} decay={2} />
+      <pointLight ref={researchLight} position={[26, 3.2, -11]} color="#ffd7a6" intensity={0} distance={16} decay={2} />
 
       <StarField />
       <MoonBillboard />
@@ -476,12 +506,12 @@ export default function CampusAtmosphere({ reducedMotion = false }) {
 
       <group ref={contactRef}>
         <ContactShadows
-          position={[0, -2.18, 0]}
-          scale={44}
-          blur={3.0}
-          opacity={0.26}
-          far={3.8}
-          resolution={512}
+          position={[0, -3.0, 0]}
+          scale={96}
+          blur={3.2}
+          opacity={0.24}
+          far={7}
+          resolution={768}
           color="#7d7666"
         />
       </group>

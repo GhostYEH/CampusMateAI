@@ -1,7 +1,8 @@
 import { useMemo } from "react";
 import { Icon } from "../../components/Icon.jsx";
 import CampusTimeControl from "./CampusTimeControl.jsx";
-import { CAMPUS_BUILDINGS, findCampusBuilding } from "../../features/campus/campusModel.js";
+import { useCampusClock } from "../../features/campus/campusClock.js";
+import { CAMPUS_DOCK_BUILDINGS, findCampusBuilding } from "../../features/campus/campusModel.js";
 import {
   hoverCampusBuilding,
   selectCampusBuilding,
@@ -18,6 +19,7 @@ import {
  */
 export default function SylvaCampusOverview({ state, onNavigate }) {
   const command = state.learningCommand;
+  const { phaseId } = useCampusClock();
   const { selectedId, hoveredId } = useCampusSelection();
   const selected = findCampusBuilding(selectedId);
 
@@ -30,7 +32,7 @@ export default function SylvaCampusOverview({ state, onNavigate }) {
   );
 
   return (
-    <section className="sylva-campus-overview" aria-label="CampusMate 今日校园" aria-busy={state.loading}>
+    <section className="sylva-campus-overview" data-campus-phase={phaseId} aria-label="CampusMate 今日校园" aria-busy={state.loading}>
       <div className="campus-hero-copy campus-hero-copy--compact sylva-cursor-reactive">
         <header className="campus-brand-row">
           <span className="campus-brand-mark"><Icon name="PhGraduationCap" size={18} weight="fill" /></span>
@@ -109,19 +111,24 @@ export default function SylvaCampusOverview({ state, onNavigate }) {
         ) : null}
 
         <div className="campus-stage-toolbar">
-          <span className="campus-scene-hint"><Icon name="PhMapTrifold" size={14} />拖动旋转 · 点击建筑或路边告示栏</span>
+          <span className="campus-scene-hint"><Icon name="PhMapTrifold" size={14} />拖动平移 · 滚轮缩放 · 点击建筑或路边告示栏</span>
           <CampusTimeControl />
-          {selected ? (
-            <button type="button" className="campus-scene-reset" onClick={() => selectCampusBuilding(null)}>
-              <Icon name="PhArrowCounterClockwise" size={13} />返回全景
-            </button>
-          ) : null}
+          <button
+            type="button"
+            className="campus-scene-reset"
+            onClick={() => {
+              selectCampusBuilding(null);
+              window.dispatchEvent(new CustomEvent("campus:overview"));
+            }}
+          >
+            <Icon name="PhArrowCounterClockwise" size={13} />校园总览
+          </button>
         </div>
 
         <nav className="campus-tour-dock" aria-label="校园设施导航">
           <span className="campus-dock-caption">探索校园</span>
           <div className="campus-dock-list">
-            {CAMPUS_BUILDINGS.map((building) => (
+            {CAMPUS_DOCK_BUILDINGS.map((building) => (
               <button
                 key={building.id}
                 type="button"
