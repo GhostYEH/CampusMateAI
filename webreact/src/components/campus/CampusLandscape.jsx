@@ -229,21 +229,6 @@ function LakeShore() {
         <ringGeometry args={[0.95, 1.15, 72]} />
         <meshStandardMaterial color={C.wood} roughness={0.94} />
       </mesh>
-      <mesh position={[0, 0.55, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[LAKE.radiusX + 1.0, LAKE.radiusZ + 1.0, 1]}>
-        <torusGeometry args={[1, 0.05, 6, 96]} />
-        <meshStandardMaterial color={C.woodDeep} roughness={0.9} />
-      </mesh>
-      {Array.from({ length: 18 }, (_, index) => {
-        const angle = (index / 18) * Math.PI * 2;
-        const x = Math.cos(angle) * (LAKE.radiusX + 0.85);
-        const z = Math.sin(angle) * (LAKE.radiusZ + 0.85);
-        return (
-          <mesh key={index} position={[x, 0.55, z]} castShadow>
-            <cylinderGeometry args={[0.035, 0.04, 1.0, 6]} />
-            <meshStandardMaterial color={C.woodDeep} roughness={0.9} />
-          </mesh>
-        );
-      })}
     </group>
   );
 }
@@ -278,35 +263,6 @@ function LakeBridgeAndIsland() {
           </mesh>
         ))}
       </group>
-    </group>
-  );
-}
-
-function LakeDeck() {
-  return (
-    <group position={[-8.7, 0, 13.6]} rotation={[0, 0.18, 0]}>
-      <mesh position={[0, 0.09, 0]} receiveShadow>
-        <boxGeometry args={[3.0, 0.16, 3.0]} />
-        <meshStandardMaterial color={C.wood} roughness={0.93} />
-      </mesh>
-      {Array.from({ length: 8 }, (_, index) => (
-        <mesh key={index} position={[0, 0.17, -1.3 + index * 0.36]}>
-          <boxGeometry args={[2.9, 0.015, 0.3]} />
-          <meshStandardMaterial color={index % 2 ? C.woodLight : C.wood} roughness={0.92} />
-        </mesh>
-      ))}
-      {[-1.45, 1.45].map((x) => (
-        <mesh key={x} position={[x, 0.55, 0.4]}>
-          <boxGeometry args={[0.05, 0.7, 0.05]} />
-          <meshStandardMaterial color={C.woodDeep} roughness={0.9} />
-        </mesh>
-      ))}
-      {[-1.3, 0.2, 1.4].map((z) => (
-        <mesh key={z} position={[-1.42, 0.9, z]}>
-          <boxGeometry args={[0.04, 0.04, 0.06]} />
-          <meshStandardMaterial color={C.woodDeep} roughness={0.9} />
-        </mesh>
-      ))}
     </group>
   );
 }
@@ -413,7 +369,6 @@ export default function CampusLandscape() {
       <LakeShore />
       <LakeWater />
       <LakeBridgeAndIsland />
-      <LakeDeck />
       <CentralGarden />
       <LeisurePark />
     </group>

@@ -492,15 +492,18 @@ function GatePlaza() {
 
 /* ── fences + gates ───────────────────────────────────────────────── */
 
+const FENCE_X = CAMPUS_WORLD.fenceX;
+const FENCE_Z = CAMPUS_WORLD.fenceZ;
+
 const FENCE_SEGMENTS = [
-  { axis: "x", from: -40.6, to: -3.7, fixed: 26.8 },
-  { axis: "x", from: 3.7, to: 40.6, fixed: 26.8 },
-  { axis: "x", from: -40.6, to: -2.5, fixed: -26.8 },
-  { axis: "x", from: 2.5, to: 40.6, fixed: -26.8 },
-  { axis: "z", from: -26.8, to: -2.3, fixed: -40.6 },
-  { axis: "z", from: 2.3, to: 26.8, fixed: -40.6 },
-  { axis: "z", from: -26.8, to: -2.3, fixed: 40.6 },
-  { axis: "z", from: 2.3, to: 26.8, fixed: 40.6 },
+  { axis: "x", from: -FENCE_X, to: -3.7, fixed: FENCE_Z },
+  { axis: "x", from: 3.7, to: FENCE_X, fixed: FENCE_Z },
+  { axis: "x", from: -FENCE_X, to: -2.5, fixed: -FENCE_Z },
+  { axis: "x", from: 2.5, to: FENCE_X, fixed: -FENCE_Z },
+  { axis: "z", from: -FENCE_Z, to: -2.3, fixed: -FENCE_X },
+  { axis: "z", from: 2.3, to: FENCE_Z, fixed: -FENCE_X },
+  { axis: "z", from: -FENCE_Z, to: -2.3, fixed: FENCE_X },
+  { axis: "z", from: 2.3, to: FENCE_Z, fixed: FENCE_X },
 ];
 
 function Fence() {
@@ -683,9 +686,9 @@ export default function CampusGrounds({ onSelectArea }) {
       <GatePlaza />
       <Fence />
       <SouthGate />
-      <SideGate position={[40.6, 0, 0]} rotation={-Math.PI / 2} label="东门" />
-      <SideGate position={[-40.6, 0, 0]} rotation={Math.PI / 2} label="西门" />
-      <SideGate position={[0, 0, -26.8]} rotation={Math.PI} label="北门" />
+      <SideGate position={[CAMPUS_WORLD.fenceX, 0, 0]} rotation={-Math.PI / 2} label="东门" />
+      <SideGate position={[-CAMPUS_WORLD.fenceX, 0, 0]} rotation={Math.PI / 2} label="西门" />
+      <SideGate position={[0, 0, -CAMPUS_WORLD.fenceZ]} rotation={Math.PI} label="北门" />
     </group>
   );
 }

@@ -7,6 +7,7 @@ import CampusAtmosphere from "./CampusAtmosphere.jsx";
 import CampusBoards from "./CampusBoards.jsx";
 import { CampusBuildingModel } from "./CampusBuildingRegistry.jsx";
 import {
+  BUILDING_HEIGHT_SCALE,
   BUILDING_PLAN_SCALE,
   CAMPUS_LABELLED_BUILDINGS,
   findCampusBuilding,
@@ -230,7 +231,7 @@ function BuildingSpot({ building }) {
   const lift = useRef(null);
   const active = selectedId === building.id || hoveredId === building.id;
   const footprint = BUILDING_FOOTPRINTS[building.id] || [5, 4];
-  const radius = Math.max(footprint[0], footprint[1]) * (building.scale || 1) * 0.68 + 0.5;
+  const radius = Math.max(footprint[0], footprint[1]) * (building.scale || 1) * BUILDING_PLAN_SCALE * 0.68 + 0.5;
 
   useFrame((_, delta) => {
     const blend = 1 - Math.exp(-delta * 10);
@@ -268,7 +269,7 @@ function BuildingSpot({ building }) {
         ref={lift}
         scale={[
           (building.scale || 1) * BUILDING_PLAN_SCALE,
-          building.scale || 1,
+          (building.scale || 1) * BUILDING_HEIGHT_SCALE,
           (building.scale || 1) * BUILDING_PLAN_SCALE,
         ]}
         onClick={select}

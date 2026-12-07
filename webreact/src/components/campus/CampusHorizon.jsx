@@ -44,7 +44,7 @@ function smoothstep(min, max, value) {
 }
 
 function terrainHeight(x, z) {
-  const edge = Math.max(Math.abs(x) / 45, Math.abs(z) / 31);
+  const edge = Math.max(Math.abs(x) / 48, Math.abs(z) / 31);
   const rim = smoothstep(0.99, 1.26, edge);
   let height = -0.22;
 
@@ -90,7 +90,7 @@ function Terrain() {
         const y = terrainHeight(x, z);
         positions.push(x, y, z);
 
-        const edge = Math.max(Math.abs(x) / 45, Math.abs(z) / 31);
+        const edge = Math.max(Math.abs(x) / 48, Math.abs(z) / 31);
         const meadowMix = smoothstep(0.98, 1.3, edge);
         const heightMix = smoothstep(0.2, 8, y);
         const color = meadow.clone().lerp(meadowDeep, Math.max(meadowMix * 0.68, heightMix * 0.6));
