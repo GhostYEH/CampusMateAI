@@ -27,11 +27,12 @@ const AREA_RINGS = Object.freeze({
   "bus-stop": 2.6,
 });
 
-const PAN_LIMIT_X = 26;
-const PAN_LIMIT_Z = 20;
+const PAN_LIMIT_X = 36;
+const PAN_LIMIT_Z = 27;
 const FOCUS_LIMIT_X = 40;
-const FOCUS_LIMIT_Z = 27;
+const FOCUS_LIMIT_Z = 30;
 const PAN_SPEED = 12;
+const CLOSE_ZOOM = 1.55;
 
 function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
@@ -53,7 +54,7 @@ function CampusCamera({ reducedMotion }) {
     const overviewZoom = mobile
       ? clamp(size.width / 54, 7.2, 12)
       : Math.min((size.width * 0.92) / 104, (size.height * 0.84) / 61);
-    const zoom = mobile ? overviewZoom : overviewZoom * 1.28;
+    const zoom = mobile ? overviewZoom : overviewZoom * CLOSE_ZOOM;
     const target = mobile ? new THREE.Vector3(0, 0.6, 1.2) : new THREE.Vector3(-1.8, 0.6, 1.8);
     return {
       zoom,

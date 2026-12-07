@@ -1,5 +1,6 @@
 import CampusCrowd from "./CampusCrowd.jsx";
 import CampusGrounds from "./CampusGrounds.jsx";
+import CampusHorizon from "./CampusHorizon.jsx";
 import CampusLandscape from "./CampusLandscape.jsx";
 import CampusProps from "./CampusProps.jsx";
 import CampusSports from "./CampusSports.jsx";
@@ -13,6 +14,7 @@ import CampusVegetation from "./CampusVegetation.jsx";
 export default function CampusScenery({ reducedMotion = false, onSelectArea }) {
   return (
     <group>
+      <CampusHorizon />
       <CampusGrounds onSelectArea={onSelectArea} />
       <CampusLandscape />
       <CampusSports />
