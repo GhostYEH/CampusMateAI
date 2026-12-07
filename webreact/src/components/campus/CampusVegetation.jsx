@@ -2,7 +2,7 @@ import { useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { CAMPUS_PALETTE as C } from "../../features/campus/campusModel.js";
-import { BUSH_POINTS, FLOWER_POINTS, HERO_TREES, TREE_POINTS } from "../../features/campus/campusLayout.js";
+import { BUSH_POINTS, FLOWER_POINTS, HERO_TREES, TREE_POINTS, isBlockedForPlanting, isOnRoad } from "../../features/campus/campusLayout.js";
 
 const TREE_TONES = ["#7f9f47", "#8fae51", "#a3bd60", "#75943f", "#b0c46a"];
 const PINE_TONES = ["#5f8346", "#6d9250", "#547a3e"];
@@ -154,14 +154,19 @@ export default function CampusVegetation() {
       seed = (seed * 1664525 + 1013904223) >>> 0;
       return seed / 4294967296;
     };
-    for (let index = 0; index < 90; index += 1) {
+    let grassAttempts = 0;
+    while (grassItems.length < 90 && grassAttempts < 420) {
+      grassAttempts += 1;
       const angle = random() * Math.PI * 2;
       const radius = 8 + Math.sqrt(random()) * 28;
+      const x = Math.cos(angle) * radius;
+      const z = Math.sin(angle) * radius * 0.7;
+      if (isOnRoad(x, z, 0.45) || isBlockedForPlanting(x, z, 0.35)) continue;
       grassItems.push({
-        x: Math.cos(angle) * radius,
-        z: Math.sin(angle) * radius * 0.7,
+        x,
+        z,
         scale: 0.7 + random() * 0.8,
-        instanceColor: index % 3 ? "#8fae50" : "#a9c264",
+        instanceColor: grassItems.length % 3 ? "#8fae50" : "#a9c264",
       });
     }
     buildInstances(grassRef, grassItems, (dummy, tuft) => {

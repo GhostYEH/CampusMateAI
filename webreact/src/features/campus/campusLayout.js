@@ -7,7 +7,7 @@
  * JSX.
  */
 
-import { CAMPUS_BUILDINGS, CAMPUS_ZONES } from "./campusModel.js";
+import { BUILDING_PLAN_SCALE, CAMPUS_BUILDINGS, CAMPUS_ZONES } from "./campusModel.js";
 
 export const CAMPUS_WORLD = Object.freeze({
   width: 86,
@@ -24,7 +24,7 @@ export const CAMPUS_WORLD = Object.freeze({
 });
 
 /** Approximate footprint (width × depth) for planting / pad generation. */
-export const BUILDING_FOOTPRINTS = Object.freeze({
+const BASE_BUILDING_FOOTPRINTS = {
   library: [11.5, 6.8],
   teaching: [7.7, 4.8],
   study: [4.2, 3.2],
@@ -49,7 +49,16 @@ export const BUILDING_FOOTPRINTS = Object.freeze({
   supermarket: [6, 4],
   "lakeside-cafe": [3.6, 3.2],
   gym: [7, 5.5],
-});
+};
+
+export const BUILDING_FOOTPRINTS = Object.freeze(
+  Object.fromEntries(
+    Object.entries(BASE_BUILDING_FOOTPRINTS).map(([id, [width, depth]]) => [
+      id,
+      [width * BUILDING_PLAN_SCALE, depth * BUILDING_PLAN_SCALE],
+    ]),
+  ),
+);
 
 const buildingRects = CAMPUS_BUILDINGS.filter(
   (building) => building.kind === "building" && BUILDING_FOOTPRINTS[building.id],
@@ -129,13 +138,13 @@ export const ROADS = Object.freeze([
     id: "canteen-spine",
     kind: "paving",
     width: 2.8,
-    points: [[-18.5, 4.5], [-18.5, 7.0]],
+    points: [[-18.5, 4.5], [-18.5, 9.7]],
   },
   {
     id: "canteen-front",
     kind: "paving",
     width: 2.4,
-    points: [[-18.5, 6.8], [-12.4, 6.8]],
+    points: [[-19, 9.6], [-12.4, 9.6]],
   },
   {
     id: "sports-street",
@@ -153,13 +162,13 @@ export const ROADS = Object.freeze([
     id: "dorm-a-link",
     kind: "paving",
     width: 2.0,
-    points: [[-23, 19.2], [-23, 22.4]],
+    points: [[-21.5, 20.8], [-21.5, 22.4]],
   },
   {
     id: "dorm-b-link",
     kind: "paving",
     width: 2.0,
-    points: [[-31, 18.3], [-31, 22.4]],
+    points: [[-31, 20.9], [-31, 22.4]],
   },
   {
     id: "west-gate",
@@ -189,7 +198,7 @@ export const ROADS = Object.freeze([
     id: "gym-link",
     kind: "paving",
     width: 2.2,
-    points: [[26.4, 17.5], [24.9, 17.5]],
+    points: [[25.8, 19], [27.2, 19]],
   },
 ]);
 
@@ -225,26 +234,26 @@ export const LAKE_PROMENADES = Object.freeze([
 /** Short entrance spurs from building pads to the nearest street. */
 export const CONNECTORS = Object.freeze([
   { width: 2.2, points: [[-18, -13.1], [-18, -6.8]] },
-  { width: 2, points: [[-30, -13], [-30, -6.8]] },
-  { width: 2, points: [[-23.5, -8.3], [-23.5, -6.8]] },
-  { width: 2, points: [[-31.5, -8.5], [-31.5, -6.8]] },
+  { width: 2, points: [[-30, -15.5], [-30, -6.8]] },
+  { width: 2, points: [[-25.7, -9.1], [-25.7, -6.8]] },
+  { width: 2, points: [[-31.5, -11.2], [-31.5, -6.8]] },
   { width: 2.2, points: [[0, -13.6], [0, -14.1]] },
-  { width: 2, points: [[-9.5, -14.5], [-9.5, -13.6]] },
-  { width: 2, points: [[9.5, -13.9], [9.5, -13.6]] },
+  { width: 2, points: [[-10.5, -17], [-10.5, -13.6]] },
+  { width: 2, points: [[9.5, -16.2], [9.5, -13.6]] },
   { width: 2, points: [[-8.5, -8.9], [-8.5, -6.8]] },
   { width: 2, points: [[7.5, -8.3], [7.5, -6.8]] },
-  { width: 2.2, points: [[15.5, -12.2], [15.5, -6.8]] },
-  { width: 2, points: [[28.5, -13.75], [28.5, -11.2]] },
-  { width: 2, points: [[33, -8.45], [33, -6.8]] },
-  { width: 2, points: [[24.5, -8.5], [24.5, -6.8]] },
+  { width: 2.2, points: [[17.5, -14.5], [17.5, -6.8]] },
+  { width: 2, points: [[28.5, -16], [28.5, -6.8]] },
+  { width: 2, points: [[32, -10.5], [32, -6.8]] },
+  { width: 2, points: [[23.5, -9.2], [23.5, -6.8]] },
   { width: 2, points: [[14.5, -8.2], [14.5, -6.8]] },
   { width: 2, points: [[12, -4.6], [12, -6.8]] },
-  { width: 2, points: [[9, 13.5], [9, 11.2]] },
+  { width: 2, points: [[9, 15.6], [9, 11.2]] },
   { width: 2.2, points: [[6.8, 7.75], [6.8, 6.3]] },
   { width: 2, points: [[29.5, 14.75], [29.5, 12.5]] },
-  { width: 2, points: [[-31.5, 2], [-31.5, 2.7]] },
-  { width: 2, points: [[-31, 13.75], [-31, 12.5]] },
-  { width: 2, points: [[-23, 15.3], [-23, 14.2]] },
+  { width: 2, points: [[-31.5, -0.5], [-31.5, 4.5]] },
+  { width: 2, points: [[-31, 20.9], [-31, 12.5]] },
+  { width: 2, points: [[-21.5, 20.8], [-21.5, 14.2]] },
   { width: 1.8, points: [[-29, 9.4], [-27.3, 9.4]] },
 ]);
 
@@ -423,7 +432,8 @@ export const TREE_POINTS = (() => {
       const x = cluster.x + Math.cos(angle) * radius;
       const z = cluster.z + Math.sin(angle) * radius;
       if (Math.abs(x) > 41.5 || Math.abs(z) > 27.5) continue;
-      if (isBlockedForPlanting(x, z, 0.7)) continue;
+      if (isBlockedForPlanting(x, z, 1.35)) continue;
+      if (isOnRoad(x, z, 3.0)) continue;
       const kind = cluster.kinds[Math.floor(random() * cluster.kinds.length)];
       points.push({
         x,
@@ -436,17 +446,62 @@ export const TREE_POINTS = (() => {
       placed += 1;
     }
   }
+
+  // Formal street trees on the two main avenues and the north street. Keeping
+  // them on a fixed offset gives the roads a planted verge instead of letting
+  // scatter clusters spill onto the asphalt.
+  const avenueRoads = new Set([
+    "cross-avenue-west",
+    "cross-avenue-east",
+    "north-street",
+    "main-gate",
+  ]);
+  const avenueKinds = ["broad", "blossom", "broad", "pine"];
+  for (const road of ROADS) {
+    if (!avenueRoads.has(road.id)) continue;
+    for (let segment = 0; segment < road.points.length - 1; segment += 1) {
+      const [ax, az] = road.points[segment];
+      const [bx, bz] = road.points[segment + 1];
+      const dx = bx - ax;
+      const dz = bz - az;
+      const length = Math.hypot(dx, dz) || 1;
+      const nx = -dz / length;
+      const nz = dx / length;
+      const spacing = road.id === "main-gate" ? 6 : 7.2;
+      const count = Math.max(1, Math.floor((length - 3) / spacing));
+      for (let side = -1; side <= 1; side += 2) {
+        for (let index = 0; index <= count; index += 1) {
+          const t = 0.08 + (0.84 * index) / Math.max(1, count);
+          const offset = road.width / 2 + 4.9;
+          const x = ax + dx * t + nx * offset * side;
+          const z = az + dz * t + nz * offset * side;
+          if (Math.abs(x) > 41.2 || Math.abs(z) > 27.2) continue;
+          if (isBlockedForPlanting(x, z, 0.85)) continue;
+          if (isOnRoad(x, z, 2.1)) continue;
+          const kind = avenueKinds[(index + (side > 0 ? 1 : 0) + segment) % avenueKinds.length];
+          points.push({
+            x,
+            z,
+            kind,
+            scale: 0.78 + random() * 0.24,
+            rotation: random() * Math.PI * 2,
+            tone: Math.floor(random() * 4),
+          });
+        }
+      }
+    }
+  }
   return points;
 })();
 
 /** A few hero trees keep their own gentle sway and define the skyline. */
 export const HERO_TREES = Object.freeze([
-  { x: -9.6, z: 4.9, scale: 1.04, kind: "blossom" },
-  { x: 3.4, z: -9.4, scale: 1.4, kind: "broad" },
-  { x: -20, z: -8.6, scale: 1.35, kind: "pine" },
-  { x: 20.6, z: -7.2, scale: 1.3, kind: "broad" },
-  { x: -12.8, z: 15.4, scale: 1.45, kind: "willow" },
-  { x: 19.8, z: 22.2, scale: 1.3, kind: "broad" },
+  { x: -12, z: -0.5, scale: 1.04, kind: "blossom" },
+  { x: 7, z: -2.5, scale: 1.4, kind: "broad" },
+  { x: -22, z: -20.5, scale: 1.35, kind: "pine" },
+  { x: 22, z: -15.5, scale: 1.3, kind: "broad" },
+  { x: -15.5, z: 15, scale: 1.45, kind: "willow" },
+  { x: 20, z: 21.5, scale: 1.3, kind: "broad" },
 ]);
 
 /** Hedges / low planting belts, expressed as line segments. */
@@ -508,6 +563,41 @@ export const BUSH_POINTS = (() => {
       const z = bed.z + Math.sin(angle) * radius;
       if (isOnRoad(x, z, 0.3)) continue;
       points.push({ x, z, scale: 0.36 + random() * 0.3, tone: Math.floor(random() * 4) });
+    }
+  }
+
+  // Low clipped hedges hug the kerb of the main avenues, so every arterial
+  // road reads as a planted boulevard rather than a grey ribbon.
+  const vergeRoads = new Set([
+    "cross-avenue-west",
+    "cross-avenue-east",
+    "north-street",
+    "main-gate",
+  ]);
+  for (const road of ROADS) {
+    if (!vergeRoads.has(road.id)) continue;
+    for (let segment = 0; segment < road.points.length - 1; segment += 1) {
+      const [ax, az] = road.points[segment];
+      const [bx, bz] = road.points[segment + 1];
+      const dx = bx - ax;
+      const dz = bz - az;
+      const length = Math.hypot(dx, dz) || 1;
+      const nx = -dz / length;
+      const nz = dx / length;
+      const spacing = 2.3;
+      const count = Math.max(1, Math.floor((length - 1.6) / spacing));
+      for (let side = -1; side <= 1; side += 2) {
+        for (let index = 0; index <= count; index += 1) {
+          const t = 0.05 + (0.9 * index) / Math.max(1, count);
+          const offset = road.width / 2 + 2.0;
+          const x = ax + dx * t + nx * offset * side + (random() - 0.5) * 0.16;
+          const z = az + dz * t + nz * offset * side + (random() - 0.5) * 0.16;
+          if (Math.abs(x) > 40.8 || Math.abs(z) > 26.9) continue;
+          if (isOnRoad(x, z, 0.4)) continue;
+          if (isBlockedForPlanting(x, z, 0.2)) continue;
+          points.push({ x, z, scale: 0.3 + random() * 0.14, tone: Math.floor(random() * 4) });
+        }
+      }
     }
   }
   return points;

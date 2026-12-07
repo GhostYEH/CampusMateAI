@@ -7,6 +7,7 @@ import CampusAtmosphere from "./CampusAtmosphere.jsx";
 import CampusBoards from "./CampusBoards.jsx";
 import { CampusBuildingModel } from "./CampusBuildingRegistry.jsx";
 import {
+  BUILDING_PLAN_SCALE,
   CAMPUS_LABELLED_BUILDINGS,
   findCampusBuilding,
 } from "../../features/campus/campusModel.js";
@@ -263,7 +264,17 @@ function BuildingSpot({ building }) {
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
       <SpotRing radius={radius} active={active} />
-      <group ref={lift} scale={building.scale || 1} onClick={select} onPointerOver={enter} onPointerOut={leave}>
+      <group
+        ref={lift}
+        scale={[
+          (building.scale || 1) * BUILDING_PLAN_SCALE,
+          building.scale || 1,
+          (building.scale || 1) * BUILDING_PLAN_SCALE,
+        ]}
+        onClick={select}
+        onPointerOver={enter}
+        onPointerOut={leave}
+      >
         <CampusBuildingModel id={building.id} />
       </group>
     </group>

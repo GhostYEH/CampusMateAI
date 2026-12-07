@@ -127,6 +127,18 @@ function RoadSegment({ from, to, width, kind = "paving" }) {
       <RoundedBox args={[length + width * 0.18, 0.035, width]} radius={radius} smoothness={2} position={[0, 0.043, 0]} receiveShadow>
         <meshStandardMaterial color={asphalt ? C.asphalt : C.path} roughness={0.96} />
       </RoundedBox>
+      {asphalt && length > 4 && [-1, 1].map((side) => (
+        <RoundedBox
+          key={`verge-${side}`}
+          args={[length + width * 0.16, 0.018, 1.35]}
+          radius={0.02}
+          smoothness={2}
+          position={[0, 0.006, side * (width / 2 + 1.08)]}
+          receiveShadow
+        >
+          <meshStandardMaterial color={C.grassDeep} roughness={1} />
+        </RoundedBox>
+      ))}
       {asphalt && [-1, 1].map((side) => (
         <mesh key={side} position={[0, 0.064, side * (width / 2 - 0.09)]}>
           <boxGeometry args={[length, 0.012, 0.06]} />
