@@ -111,7 +111,7 @@ export default function SylvaCampusOverview({ state, onNavigate }) {
         ) : null}
 
         <div className="campus-stage-toolbar">
-          <span className="campus-scene-hint"><Icon name="PhMapTrifold" size={14} />拖动平移 · 滚轮缩放 · 点击建筑或路边告示栏</span>
+          <span className="campus-scene-hint"><Icon name="PhMapTrifold" size={14} />拖动 / WASD 平移 · 滚轮缩放 · 点击建筑或告示栏</span>
           <CampusTimeControl />
           <button
             type="button"

@@ -27,6 +27,12 @@ const AREA_RINGS = Object.freeze({
   "bus-stop": 2.6,
 });
 
+const PAN_LIMIT_X = 26;
+const PAN_LIMIT_Z = 20;
+const FOCUS_LIMIT_X = 40;
+const FOCUS_LIMIT_Z = 27;
+const PAN_SPEED = 12;
+
 function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
 }
@@ -39,14 +45,23 @@ function CampusCamera({ reducedMotion }) {
   const { selectedId } = useCampusSelection();
   const focusUntil = useRef(0);
   const desired = useRef(null);
+  const pressedKeys = useRef(new Set());
+  const overviewMode = useRef(false);
 
   const view = useMemo(() => {
     const mobile = size.width < 880;
-    const zoom = mobile
+    const overviewZoom = mobile
       ? clamp(size.width / 54, 7.2, 12)
       : Math.min((size.width * 0.92) / 104, (size.height * 0.84) / 61);
+    const zoom = mobile ? overviewZoom : overviewZoom * 1.28;
     const target = mobile ? new THREE.Vector3(0, 0.6, 1.2) : new THREE.Vector3(-1.8, 0.6, 1.8);
-    return { zoom, target, mobile, offset: new THREE.Vector3(1, 1, 1).normalize().multiplyScalar(82) };
+    return {
+      zoom,
+      overviewZoom,
+      target,
+      mobile,
+      offset: new THREE.Vector3(1, 1, 1).normalize().multiplyScalar(82),
+    };
   }, [size.width, size.height]);
 
   useEffect(() => {
@@ -73,12 +88,42 @@ function CampusCamera({ reducedMotion }) {
   }, []);
 
   useEffect(() => {
+    const panKeys = new Set(["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]);
+    const isTyping = (target) => (
+      target instanceof HTMLElement &&
+      (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
+    );
+    const onKeyDown = (event) => {
+      if (event.metaKey || event.ctrlKey || event.altKey || isTyping(event.target)) return;
+      if (!panKeys.has(event.code)) return;
+      pressedKeys.current.add(event.code);
+      focusUntil.current = 0;
+      event.preventDefault();
+    };
+    const onKeyUp = (event) => {
+      pressedKeys.current.delete(event.code);
+    };
+    const onBlur = () => pressedKeys.current.clear();
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+    window.addEventListener("blur", onBlur);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("blur", onBlur);
+    };
+  }, []);
+
+  useEffect(() => {
     const building = view.mobile ? null : findCampusBuilding(selectedId);
     if (building) {
+      overviewMode.current = false;
       desired.current = {
         target: new THREE.Vector3(building.focus.x, 0.8, building.focus.z),
         zoom: view.zoom * building.focus.zoom,
       };
+    } else if (overviewMode.current) {
+      desired.current = { target: view.target.clone(), zoom: view.overviewZoom };
     } else {
       desired.current = { target: view.target.clone(), zoom: view.zoom };
     }
@@ -87,8 +132,9 @@ function CampusCamera({ reducedMotion }) {
 
   useEffect(() => {
     const onOverview = () => {
+      overviewMode.current = true;
       selectCampusBuilding(null);
-      desired.current = { target: view.target.clone(), zoom: view.zoom };
+      desired.current = { target: view.target.clone(), zoom: view.overviewZoom };
       focusUntil.current = performance.now() + 900;
     };
     window.addEventListener("campus:overview", onOverview);
@@ -97,22 +143,39 @@ function CampusCamera({ reducedMotion }) {
 
   useFrame((_, delta) => {
     if (!controls.current || reducedMotion) return;
+    const dt = Math.min(delta, 0.05);
     const now = performance.now();
+    const t = controls.current.target;
+
+    const keys = pressedKeys.current;
+    let panX = 0;
+    let panZ = 0;
+    if (keys.has("KeyW") || keys.has("ArrowUp")) { panX -= 1; panZ -= 1; }
+    if (keys.has("KeyS") || keys.has("ArrowDown")) { panX += 1; panZ += 1; }
+    if (keys.has("KeyA") || keys.has("ArrowLeft")) { panX -= 1; panZ += 1; }
+    if (keys.has("KeyD") || keys.has("ArrowRight")) { panX += 1; panZ -= 1; }
+    if (panX || panZ) {
+      const zoomScale = clamp(camera.zoom / view.overviewZoom, 0.9, 1.8);
+      const step = PAN_SPEED * zoomScale * dt;
+      t.x = clamp(t.x + panX * step, -PAN_LIMIT_X, PAN_LIMIT_X);
+      t.z = clamp(t.z + panZ * step, -PAN_LIMIT_Z, PAN_LIMIT_Z);
+      camera.position.copy(t).add(view.offset);
+      focusUntil.current = 0;
+    }
+
     if (desired.current && now < focusUntil.current) {
-      const blend = 1 - Math.exp(-delta * 3.6);
-      const t = controls.current.target;
+      const blend = 1 - Math.exp(-dt * 3.6);
       t.x += (desired.current.target.x - t.x) * blend;
       t.y += (desired.current.target.y - t.y) * blend;
       t.z += (desired.current.target.z - t.z) * blend;
-      t.x = clamp(t.x, -32, 32);
-      t.z = clamp(t.z, -24, 24);
+      t.x = clamp(t.x, -FOCUS_LIMIT_X, FOCUS_LIMIT_X);
+      t.z = clamp(t.z, -FOCUS_LIMIT_Z, FOCUS_LIMIT_Z);
       camera.zoom += (desired.current.zoom - camera.zoom) * blend;
       camera.updateProjectionMatrix();
       camera.position.copy(t).add(view.offset);
     } else {
-      const t = controls.current.target;
-      const nextX = clamp(t.x, -32, 32);
-      const nextZ = clamp(t.z, -24, 24);
+      const nextX = clamp(t.x, -PAN_LIMIT_X, PAN_LIMIT_X);
+      const nextZ = clamp(t.z, -PAN_LIMIT_Z, PAN_LIMIT_Z);
       if (nextX !== t.x || nextZ !== t.z) {
         camera.position.x += nextX - t.x;
         camera.position.z += nextZ - t.z;
@@ -134,7 +197,7 @@ function CampusCamera({ reducedMotion }) {
       zoomSpeed={0.85}
       enableDamping
       dampingFactor={0.085}
-      minZoom={10}
+      minZoom={view.overviewZoom}
       maxZoom={38}
       mouseButtons={{ LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN }}
       touches={{ ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_PAN }}
@@ -441,3 +504,4 @@ export default function CampusIslandScene({ reducedMotion = false, bulletin = nu
     </Canvas>
   );
 }
+
