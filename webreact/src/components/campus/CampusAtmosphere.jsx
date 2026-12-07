@@ -303,6 +303,7 @@ export default function CampusAtmosphere({ reducedMotion = false }) {
   const glowMaterials = useRef([]);
   const contactMaterials = useRef([]);
   const visual = useRef(null);
+  const shadowPlaced = useRef(false);
 
   const skyUniforms = useMemo(() => ({
     uTop: { value: new THREE.Color("#b9d9ee") },
@@ -425,7 +426,14 @@ export default function CampusAtmosphere({ reducedMotion = false }) {
     if (keyLight.current) {
       keyLight.current.color.copy(view.key);
       keyLight.current.intensity = view.keyIntensity;
-      keyLight.current.position.copy(view.sunPosition);
+      // Keep the shadow-casting sun fixed. The clock still tints the sky and
+      // changes light colour, but rotating the shadow map with it made every
+      // facade and road edge crawl several times per second.
+      if (!shadowPlaced.current) {
+        keyLight.current.position.set(2, 27, 10);
+        shadowPlaced.current = true;
+        gl.shadowMap.needsUpdate = true;
+      }
     }
     if (fillLight.current) {
       fillLight.current.color.copy(view.fill);
@@ -485,8 +493,8 @@ export default function CampusAtmosphere({ reducedMotion = false }) {
         shadow-camera-bottom={-38}
         shadow-camera-near={1}
         shadow-camera-far={180}
-        shadow-bias={-0.0004}
-        shadow-normalBias={0.04}
+        shadow-bias={-0.0007}
+        shadow-normalBias={0.07}
       />
       <directionalLight ref={fillLight} position={[-22, 14, -18]} intensity={0.34} color="#eaf3ff" />
       <directionalLight ref={rimLight} position={[-8, 10, 24]} intensity={0.3} color="#fff4e4" />

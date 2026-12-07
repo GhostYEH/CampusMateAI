@@ -186,23 +186,31 @@ export default function CampusCrowd({ count = 60 }) {
 
   return (
     <group>
-      <instancedMesh ref={torsoRef} args={[undefined, undefined, count]} castShadow frustumCulled={false}>
+      <instancedMesh ref={torsoRef} args={[undefined, undefined, count]} frustumCulled={false}>
         <capsuleGeometry args={[0.115, 0.26, 3, 8]} />
         <meshStandardMaterial color="#ffffff" roughness={0.86} />
       </instancedMesh>
-      <instancedMesh ref={headRef} args={[undefined, undefined, count]} castShadow frustumCulled={false}>
+      <instancedMesh ref={headRef} args={[undefined, undefined, count]} frustumCulled={false}>
         <sphereGeometry args={[0.105, 10, 8]} />
         <meshStandardMaterial color="#ffffff" roughness={0.8} />
       </instancedMesh>
-      <instancedMesh ref={hairRef} args={[undefined, undefined, count]} castShadow frustumCulled={false}>
+      <instancedMesh ref={hairRef} args={[undefined, undefined, count]} frustumCulled={false}>
         <sphereGeometry args={[0.108, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.65]} />
         <meshStandardMaterial color="#ffffff" roughness={0.9} />
       </instancedMesh>
-      <instancedMesh ref={legLeftRef} args={[legGeometry, undefined, count]} castShadow frustumCulled={false}>\n        <meshStandardMaterial color="#ffffff" roughness={0.9} />\n      </instancedMesh>
-      <instancedMesh ref={legRightRef} args={[legGeometry, undefined, count]} castShadow frustumCulled={false}>\n        <meshStandardMaterial color="#ffffff" roughness={0.9} />\n      </instancedMesh>
-      <instancedMesh ref={armLeftRef} args={[armGeometry, undefined, count]} castShadow frustumCulled={false}>\n        <meshStandardMaterial color="#ffffff" roughness={0.9} />\n      </instancedMesh>
-      <instancedMesh ref={armRightRef} args={[armGeometry, undefined, count]} castShadow frustumCulled={false}>\n        <meshStandardMaterial color="#ffffff" roughness={0.9} />\n      </instancedMesh>
-      <instancedMesh ref={bagRef} args={[undefined, undefined, count]} castShadow frustumCulled={false}>
+      <instancedMesh ref={legLeftRef} args={[legGeometry, undefined, count]} frustumCulled={false}>
+        <meshStandardMaterial color="#ffffff" roughness={0.9} />
+      </instancedMesh>
+      <instancedMesh ref={legRightRef} args={[legGeometry, undefined, count]} frustumCulled={false}>
+        <meshStandardMaterial color="#ffffff" roughness={0.9} />
+      </instancedMesh>
+      <instancedMesh ref={armLeftRef} args={[armGeometry, undefined, count]} frustumCulled={false}>
+        <meshStandardMaterial color="#ffffff" roughness={0.9} />
+      </instancedMesh>
+      <instancedMesh ref={armRightRef} args={[armGeometry, undefined, count]} frustumCulled={false}>
+        <meshStandardMaterial color="#ffffff" roughness={0.9} />
+      </instancedMesh>
+      <instancedMesh ref={bagRef} args={[undefined, undefined, count]} frustumCulled={false}>
         <boxGeometry args={[0.22, 0.27, 0.11]} />
         <meshStandardMaterial color="#ffffff" roughness={0.88} />
       </instancedMesh>

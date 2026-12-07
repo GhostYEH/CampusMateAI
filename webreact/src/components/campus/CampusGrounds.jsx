@@ -102,7 +102,7 @@ function LawnPatches() {
         <mesh
           key={index}
           geometry={flatShapeGeometry(roundedRectShape(patch.w, patch.d, patch.r))}
-          position={[patch.x, 0.008 + index * 0.0004, patch.z]}
+          position={[patch.x, 0.01 + index * 0.0015, patch.z]}
           receiveShadow
         >
           <meshStandardMaterial color={patch.color} roughness={1} />
@@ -114,13 +114,13 @@ function LawnPatches() {
 
 /* ── road network ─────────────────────────────────────────────────── */
 
-function RoadSegment({ from, to, width, kind = "paving" }) {
+function RoadSegment({ from, to, width, kind = "paving", lift = 0 }) {
   const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
   const angle = -Math.atan2(to[1] - from[1], to[0] - from[0]);
   const radius = 0.014;
   const asphalt = kind === "asphalt";
   return (
-    <group position={[(from[0] + to[0]) / 2, 0, (from[1] + to[1]) / 2]} rotation={[0, angle, 0]}>
+    <group position={[(from[0] + to[0]) / 2, lift, (from[1] + to[1]) / 2]} rotation={[0, angle, 0]}>
       <RoundedBox args={[length + width * 0.28, 0.045, width + 0.62]} radius={radius} smoothness={2} position={[0, 0.018, 0]} receiveShadow>
         <meshStandardMaterial color={asphalt ? C.stoneDeep : C.pathBorder} roughness={0.98} />
       </RoundedBox>
@@ -133,7 +133,7 @@ function RoadSegment({ from, to, width, kind = "paving" }) {
           args={[length + width * 0.16, 0.018, 1.35]}
           radius={0.02}
           smoothness={2}
-          position={[0, 0.006, side * (width / 2 + 1.08)]}
+          position={[0, 0.014, side * (width / 2 + 1.08)]}
           receiveShadow
         >
           <meshStandardMaterial color={C.grassDeep} roughness={1} />
@@ -162,14 +162,21 @@ function RoadNetwork() {
       {LAKE_PROMENADES.map((road) => (
         <group key={road.id}>
           {road.points.slice(0, -1).map((point, index) => (
-            <RoadSegment key={index} from={point} to={road.points[index + 1]} width={road.width} kind="paving" />
+            <RoadSegment key={index} from={point} to={road.points[index + 1]} width={road.width} kind="paving" lift={-0.0025} />
           ))}
         </group>
       ))}
       {CONNECTORS.map((road, roadIndex) => (
         <group key={roadIndex}>
           {road.points.slice(0, -1).map((point, index) => (
-            <RoadSegment key={index} from={point} to={road.points[index + 1]} width={road.width} kind="paving" />
+            <RoadSegment
+              key={index}
+              from={point}
+              to={road.points[index + 1]}
+              width={road.width}
+              kind="paving"
+              lift={-0.004 - (roadIndex % 5) * 0.0004}
+            />
           ))}
         </group>
       ))}

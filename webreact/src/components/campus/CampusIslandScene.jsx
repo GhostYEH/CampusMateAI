@@ -357,10 +357,25 @@ function intersection(a, b) {
 function CampusLabels() {
   const { camera, size } = useThree();
   const buttons = useRef(new Map());
+  const sizes = useRef(new Map());
+  const labelState = useRef(new Map());
+  const lastView = useRef(null);
+  const dirty = useRef(true);
   const register = useMemo(
     () => (id, node) => {
-      if (node) buttons.current.set(id, node);
-      else buttons.current.delete(id);
+      if (node) {
+        buttons.current.set(id, node);
+        const measure = () => {
+          if (!node.isConnected) return;
+          sizes.current.set(id, { width: node.offsetWidth || 112, height: node.offsetHeight || 30 });
+          dirty.current = true;
+        };
+        requestAnimationFrame(measure);
+      } else {
+        buttons.current.delete(id);
+        sizes.current.delete(id);
+        labelState.current.delete(id);
+      }
     },
     [],
   );
@@ -373,6 +388,26 @@ function CampusLabels() {
 
   useFrame(() => {
     if (!size.width || !size.height) return;
+    const view = lastView.current;
+    const viewChanged =
+      !view ||
+      Math.abs(view.x - camera.position.x) > 0.0005 ||
+      Math.abs(view.y - camera.position.y) > 0.0005 ||
+      Math.abs(view.z - camera.position.z) > 0.0005 ||
+      Math.abs(view.zoom - camera.zoom) > 0.0001 ||
+      view.width !== size.width ||
+      view.height !== size.height;
+    if (!viewChanged && !dirty.current) return;
+    lastView.current = {
+      x: camera.position.x,
+      y: camera.position.y,
+      z: camera.position.z,
+      zoom: camera.zoom,
+      width: size.width,
+      height: size.height,
+    };
+    dirty.current = false;
+
     const leftInset = size.width >= 1120 ? 344 : 22;
     const obstacles = [
       { left: 0, top: 0, right: size.width, bottom: 86 },
@@ -389,8 +424,9 @@ function CampusLabels() {
       const behind = point.z > 1;
       const screenX = (point.x * 0.5 + 0.5) * size.width;
       const screenY = (-point.y * 0.5 + 0.5) * size.height;
-      const width = node.offsetWidth || 112;
-      const height = node.offsetHeight || 30;
+      const cached = sizes.current.get(building.id);
+      const width = cached?.width || 112;
+      const height = cached?.height || 30;
       const x = clamp(screenX, leftInset + width / 2 + 10, size.width - width / 2 - 14);
       const y = clamp(screenY, 98 + height / 2, size.height - 78 - height / 2);
       const rect = { left: x - width / 2 - 4, right: x + width / 2 + 4, top: y - height / 2 - 4, bottom: y + height / 2 + 4 };
@@ -399,14 +435,22 @@ function CampusLabels() {
         obstacles.some((obstacle) => intersection(rect, obstacle)) ||
         placed.some((other) => intersection(rect, other));
 
+      const previous = labelState.current.get(building.id);
       if (blocked) {
-        node.style.visibility = "hidden";
-        node.style.pointerEvents = "none";
-      } else {
-        placed.push(rect);
+        if (!previous || previous.visible) {
+          node.style.visibility = "hidden";
+          node.style.pointerEvents = "none";
+          labelState.current.set(building.id, { visible: false, x, y });
+        }
+        return;
+      }
+
+      placed.push(rect);
+      if (!previous || !previous.visible || Math.abs(previous.x - x) > 0.2 || Math.abs(previous.y - y) > 0.2) {
         node.style.visibility = "visible";
         node.style.pointerEvents = "auto";
         node.style.transform = `translate(-50%, -50%) translate(${x}px, ${y}px)`;
+        labelState.current.set(building.id, { visible: true, x, y });
       }
     });
   });
@@ -424,13 +468,11 @@ function CampusLabels() {
 
 /* ── scene shell ──────────────────────────────────────────────────── */
 
-function FloatingCampus({ reducedMotion, children }) {
-  const group = useRef(null);
-  useFrame((state) => {
-    if (!group.current) return;
-    group.current.position.y = reducedMotion ? 0 : Math.sin(state.clock.elapsedTime * 0.55) * 0.02;
-  });
-  return <group ref={group}>{children}</group>;
+function FloatingCampus({ children }) {
+  // Keep the whole island rock steady. A slow vertical bob moved every roof,
+  // road edge and shadow by a fraction of a pixel each frame, which read as
+  // shimmering on high-DPI screens and fought the frozen shadow map.
+  return <group>{children}</group>;
 }
 
 function CampusClockDriver({ reducedMotion = false }) {
@@ -469,7 +511,7 @@ function CampusInterior({ reducedMotion, bulletin, onNavigate }) {
       <CampusCamera reducedMotion={reducedMotion} />
       <CampusAtmosphere reducedMotion={reducedMotion} />
 
-      <FloatingCampus reducedMotion={reducedMotion}>
+      <FloatingCampus>
         <CampusScenery reducedMotion={reducedMotion} />
         {models.map((building) => (
           <BuildingSpot key={building.id} building={building} />
@@ -506,9 +548,11 @@ export default function CampusIslandScene({ reducedMotion = false, bulletin = nu
       orthographic
       camera={{ position: [26, 26, 32], zoom: 20, near: 0.1, far: 320 }}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-      onCreated={({ gl, scene, camera }) => {
+      onCreated={({ gl }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;
         gl.toneMappingExposure = 1.04;
+        gl.shadowMap.autoUpdate = false;
+        gl.shadowMap.needsUpdate = true;
       }}
       onPointerMissed={() => selectCampusBuilding(null)}
     >

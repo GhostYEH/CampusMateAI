@@ -31,6 +31,8 @@ import {
   Supermarket,
 } from "./CampusBuildingsLiving.jsx";
 
+import StaticGeometryMerge from "./StaticGeometryMerge.jsx";
+
 const MODELS = {
   library: GrandLibrary,
   teaching: TeachingHall,
@@ -60,7 +62,11 @@ const MODELS = {
 
 export function CampusBuildingModel({ id }) {
   const Model = MODELS[id];
-  return Model ? <Model /> : null;
+  return Model ? (
+    <StaticGeometryMerge id={id}>
+      <Model />
+    </StaticGeometryMerge>
+  ) : null;
 }
 
 export function hasCampusBuildingModel(id) {
