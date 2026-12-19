@@ -77,7 +77,7 @@ function Joystick({ controls }) {
 }
 
 export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, playerName }) {
-  const { phaseId } = useCampusClock();
+  const { phaseId, playing } = useCampusClock();
   const canvas = useRef(null);
   const signs = useRef(null);
   const player = useRef(null);
@@ -92,8 +92,8 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
   const [running, setRunning] = useState(false);
   const settings = useRef(null);
   useLayoutEffect(() => {
-    settings.current = { onNavigate, reducedMotion, phaseId, open, running };
-  }, [onNavigate, reducedMotion, phaseId, open, running]);
+    settings.current = { onNavigate, reducedMotion, phaseId, playing, open, running };
+  }, [onNavigate, reducedMotion, phaseId, playing, open, running]);
 
   function toggle() {
     controls.current.motion.stop();
@@ -232,7 +232,7 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
         settings.current.onNavigate(movement.arrived.route);
         return;
       }
-      if (!previousUpdate || movement.moving || drag || now - previousUpdate > 60 || motion.entering) {
+      if (!previousUpdate || movement.moving || drag || settings.current.playing || now - previousUpdate > 60 || motion.entering) {
         const [x, z] = motion.position;
         const facing = 180 - motion.direction * 180 / Math.PI;
         player.current.setAttribute("transform", `translate(${x} ${z}) rotate(${facing})`);

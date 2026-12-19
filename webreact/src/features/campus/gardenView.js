@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import { ACADEMY } from "./academyMap.js";
+import { ACADEMY, CENTER } from "./academyMap.js";
+import { getCampusClock } from "./campusClock.js";
 import { buildGarden } from "./gardenScene.js";
 
 const floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
@@ -26,13 +27,14 @@ export async function createGardenView(canvas, hud, signal) {
     garden.dispose();
     return;
   }
-  const { scene, student, buildings, clock, mixer, actions } = garden;
+  const { scene, student, buildings, sun, night, clock, mixer, actions } = garden;
   const camera = new THREE.PerspectiveCamera(54, 1, .15, 130);
   const ray = new THREE.Raycaster();
   const point = new THREE.Vector3();
+  const lastSunPos = new THREE.Vector3(Infinity, Infinity, Infinity);
   const signs = [...hud.querySelectorAll(".academy-label")];
   const ring = circle(.62, .677, 0xffe291);
-  const shadow = circle(0, .615, 0x193d34, .27);
+  const shadow = circle(0, .58, 0x153530, .28);
   const goal = circle(.55, .66, 0xffed8c);
   const path = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({
     color: 0xfff5a9, dashSize: .38, gapSize: .23, depthTest: false, transparent: true, opacity: .95,
@@ -44,7 +46,7 @@ export async function createGardenView(canvas, hud, signal) {
   let width;
   let height;
   let action = actions.idle;
-  let phase;
+  let lastProgress = -1;
   let density = Math.min(window.devicePixelRatio || 1, 1.5);
   let slowFrames = 0;
   let rendered = 0;
@@ -110,11 +112,14 @@ export async function createGardenView(canvas, hud, signal) {
   }
 
   function draw(dt, motion, movement, view, settings) {
-    if (phase !== settings.phaseId) {
-      phase = settings.phaseId;
-      garden.setLight(phase);
+    const progress = getCampusClock().progress;
+    if (Math.abs(progress - lastProgress) > .0002) {
+      lastProgress = progress;
+      garden.setLight(progress);
     }
     if (!settings.reducedMotion) clock.value += dt;
+    garden.updateAmbient(clock.value, settings.reducedMotion);
+
     const [x, z] = motion.position;
     const next = movement.running ? actions.run : movement.moving ? actions.walk : actions.idle;
     if (action !== next) {
@@ -126,7 +131,18 @@ export async function createGardenView(canvas, hud, signal) {
     student.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * (1 - Math.exp(-24 * dt));
     student.position.set(x, .055, z);
     ring.position.set(x, .07, z);
-    shadow.position.set(x, .057, z);
+
+    // Align the student's grounded shadow ellipse opposite the current sun direction.
+    const sunDx = sun.position.x - CENTER[0];
+    const sunDz = sun.position.z - CENTER[1];
+    const horiz = Math.hypot(sunDx, sunDz) || 1;
+    const stretch = Math.min(1.88, 1 + .48 / Math.max(.26, sun.position.y / horiz));
+    const offset = (stretch - 1) * .34;
+    shadow.position.set(x - sunDx / horiz * offset, .057, z - sunDz / horiz * offset);
+    shadow.rotation.z = Math.atan2(sunDx, sunDz);
+    shadow.scale.set(.92, stretch, 1);
+    shadow.material.opacity = .29 * (.52 + .48 * (1 - night.value));
+
     student.visible = !motion.entering;
     ring.visible = shadow.visible = student.visible;
 
@@ -139,13 +155,22 @@ export async function createGardenView(canvas, hud, signal) {
     camera.updateMatrixWorld();
 
     // Cut away a foreground building only while it is between camera and student.
+    let anyCutaway = false;
     for (const model of buildings) {
       const dx = model.position.x - x;
       const dz = model.position.z - z;
       const along = dx * Math.sin(yaw) + dz * Math.cos(yaw);
       const side = dx * Math.cos(yaw) - dz * Math.sin(yaw);
       const p = model.userData.place;
-      model.visible = !(along > 0 && along < distance + 4 && Math.abs(side) < Math.min(p.halfWidth, 6.5));
+      const visible = !(along > 0 && along < distance + 4 && Math.abs(side) < Math.min(p.halfWidth, 6.5));
+      model.visible = visible;
+      if (!visible) anyCutaway = true;
+    }
+
+    // Re-bake the directional shadow map only when the sun actually moves.
+    if (!anyCutaway && sun.position.distanceToSquared(lastSunPos) > .25) {
+      renderer.shadowMap.needsUpdate = true;
+      lastSunPos.copy(sun.position);
     }
 
     path.visible = goal.visible = motion.route.length > 0;
