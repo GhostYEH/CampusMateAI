@@ -151,17 +151,17 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
       }
     }
     function start(event) {
-      if (!event.isPrimary || ![0, 2].includes(event.button)) return;
+      if (drag || ![0, 2].includes(event.button)) return;
       if (settings.current.open) { setOpen(false); return; }
       node.setPointerCapture(event.pointerId);
-      drag = { x: event.clientX, y: event.clientY, ...c.view, right: event.button === 2 };
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, ...c.view, right: event.button === 2 };
       if (drag.right) {
         issue(drag.x, drag.y);
         command = performance.now();
       }
     }
     function move(event) {
-      if (!drag || !event.isPrimary) return;
+      if (!drag || event.pointerId !== drag.id) return;
       const dx = event.clientX - drag.x;
       const dy = event.clientY - drag.y;
       if (!drag.moved && Math.hypot(dx, dy) < 6) return;
@@ -176,9 +176,12 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
       }
     }
     function end(event) {
-      if (!drag || !event.isPrimary) return;
-      if (!drag.right && !drag.moved) issue(event.clientX, event.clientY);
+      if (!drag || event.pointerId !== drag.id) return;
+      if (!drag.right && !drag.moved && Math.hypot(...c.stick) <= .08) issue(event.clientX, event.clientY);
       drag = null;
+    }
+    function cancel(event) {
+      if (drag && event.pointerId === drag.id) drag = null;
     }
     function zoom(event) {
       if (event.ctrlKey || event.altKey || event.shiftKey || window.scrollY > 5) return;
@@ -186,7 +189,7 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
       event.preventDefault();
       c.view.zoom = clamp(c.view.zoom * Math.exp(event.deltaY * .001), .55, 1.65);
     }
-    const listen = (target, name, fn) => target.addEventListener(name, fn, { signal: abort.signal });
+    const listen = (target, name, fn, options) => target.addEventListener(name, fn, { signal: abort.signal, ...options });
     listen(window, "keydown", keyDown);
     listen(window, "keyup", event => keys.delete(event.code));
     listen(window, "blur", reset);
@@ -194,9 +197,10 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
     listen(node, "pointerdown", start);
     listen(node, "pointermove", move);
     listen(node, "pointerup", end);
-    listen(node, "pointercancel", () => { drag = null; });
+    listen(node, "pointercancel", cancel);
+    listen(node, "lostpointercapture", cancel);
     listen(node, "contextmenu", event => event.preventDefault());
-    listen(node, "wheel", zoom);
+    listen(node, "wheel", zoom, { passive: false });
 
     const held = (a, b) => Number(keys.has(a) || keys.has(b));
     function tick(now) {

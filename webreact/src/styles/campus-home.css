@@ -250,7 +250,22 @@ html:has(.sylva-home-page) { scrollbar-gutter: auto; }
   display: none;
 }
 
-.app-layout:has(.sylva-home-page) .search-results { left: auto; width: min(320px, 82vw); }
+.app-layout:has(.sylva-home-page) .search-results {
+  left: 0;
+  right: 0;
+  width: 100%;
+  background: var(--campus-glass);
+  border: 1px solid var(--brass);
+  color: var(--campus-ink);
+  box-shadow: var(--campus-shadow);
+  backdrop-filter: blur(18px) saturate(130%);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+}
+.app-layout:has(.sylva-home-page) .search-results > span { color: #ccdfec; }
+.app-layout:has(.sylva-home-page) .search-results button { color: var(--gold); }
+.app-layout:has(.sylva-home-page) .search-results button:hover { background: #ffffff1f; }
+.app-layout:has(.sylva-home-page) .search-results strong { color: var(--campus-ink); }
+.app-layout:has(.sylva-home-page) .search-results small { color: #c8deef; }
 .app-layout:has(.sylva-home-page) .floating-nav .active .floating-nav-button {
   color: var(--gold);
   background: linear-gradient(#1c5c70,#0d4058);
