@@ -4,6 +4,7 @@ const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 
 function parsedTime(value) {
+  if (value == null || value === "") return Number.POSITIVE_INFINITY;
   const result = new Date(value).getTime();
   return Number.isNaN(result) ? Number.POSITIVE_INFINITY : result;
 }
@@ -85,6 +86,7 @@ export function resolveHomeLearningCommand(input = {}, now = new Date()) {
 
   if (urgent) {
     return buildCommand("deadline", {
+      priorityAgendaId: urgent.agendaId,
       eyebrow: "基于当前任务与截止时间",
       headline: `先完成：${urgent.title || "临近截止事项"}`,
       detail: `${formatDeadline(urgent.due, validNow)}。先完成最接近截止的事项，再安排后续学习。`,

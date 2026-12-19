@@ -13,7 +13,6 @@ import {
   findCampusBuilding,
 } from "../../features/campus/campusModel.js";
 import { BUILDING_FOOTPRINTS } from "../../features/campus/campusLayout.js";
-import { advanceCampusClock, setCampusClockPlaying } from "../../features/campus/campusClock.js";
 import {
   hoverCampusBuilding,
   selectCampusBuilding,
@@ -118,12 +117,12 @@ function CampusCamera({ reducedMotion }) {
   }, []);
 
   useEffect(() => {
-    const building = view.mobile ? null : findCampusBuilding(selectedId);
+    const building = findCampusBuilding(selectedId);
     if (building) {
       overviewMode.current = false;
       desired.current = {
         target: new THREE.Vector3(building.focus.x, 0.8, building.focus.z),
-        zoom: view.zoom * building.focus.zoom,
+        zoom: Math.max(view.zoom, 18) * building.focus.zoom,
       };
     } else if (overviewMode.current) {
       desired.current = { target: view.target.clone(), zoom: view.overviewZoom };
@@ -145,7 +144,7 @@ function CampusCamera({ reducedMotion }) {
   }, [view]);
 
   useFrame((_, delta) => {
-    if (!controls.current || reducedMotion) return;
+    if (!controls.current) return;
     const dt = Math.min(delta, 0.05);
     const now = performance.now();
     const t = controls.current.target;
@@ -167,7 +166,7 @@ function CampusCamera({ reducedMotion }) {
     }
 
     if (desired.current && now < focusUntil.current) {
-      const blend = 1 - Math.exp(-dt * 3.6);
+      const blend = reducedMotion ? 1 : 1 - Math.exp(-dt * 5);
       t.x += (desired.current.target.x - t.x) * blend;
       t.y += (desired.current.target.y - t.y) * blend;
       t.z += (desired.current.target.z - t.z) * blend;
@@ -192,13 +191,12 @@ function CampusCamera({ reducedMotion }) {
     <OrbitControls
       ref={controls}
       makeDefault
-      enabled={!view.mobile}
       enableRotate={false}
       enablePan
       enableZoom
       panSpeed={0.9}
       zoomSpeed={0.85}
-      enableDamping
+      enableDamping={!reducedMotion}
       dampingFactor={0.085}
       minZoom={view.overviewZoom}
       maxZoom={38}
@@ -409,11 +407,9 @@ function CampusLabels() {
     };
     dirty.current = false;
 
-    const leftInset = size.width >= 1120 ? 344 : 22;
     const obstacles = [
-      { left: 0, top: 0, right: size.width, bottom: 86 },
-      { left: 0, top: size.height - 64, right: size.width, bottom: size.height },
-      { left: 0, top: 86, right: leftInset, bottom: Math.min(size.height * 0.72, 640) },
+      { left: 0, top: 0, right: size.width, bottom: 92 },
+      { left: 0, top: size.height - (size.width < 900 ? 205 : 120), right: size.width, bottom: size.height },
     ];
     const placed = [];
     const point = new THREE.Vector3();
@@ -423,16 +419,15 @@ function CampusLabels() {
       if (!node) return;
       point.set(building.label[0], building.label[1], building.label[2]).project(camera);
       const behind = point.z > 1;
-      const screenX = (point.x * 0.5 + 0.5) * size.width;
-      const screenY = (-point.y * 0.5 + 0.5) * size.height;
+      const x = (point.x * 0.5 + 0.5) * size.width;
+      const y = (-point.y * 0.5 + 0.5) * size.height;
       const cached = sizes.current.get(building.id);
       const width = cached?.width || 112;
       const height = cached?.height || 30;
-      const x = clamp(screenX, leftInset + width / 2 + 10, size.width - width / 2 - 14);
-      const y = clamp(screenY, 98 + height / 2, size.height - 78 - height / 2);
       const rect = { left: x - width / 2 - 4, right: x + width / 2 + 4, top: y - height / 2 - 4, bottom: y + height / 2 + 4 };
       const blocked =
-        behind ||
+        behind || rect.left < 8 || rect.right > size.width - 8 ||
+        (!building.dock && camera.zoom < 25) ||
         obstacles.some((obstacle) => intersection(rect, obstacle)) ||
         placed.some((other) => intersection(rect, other));
 
@@ -476,17 +471,6 @@ function FloatingCampus({ children }) {
   return <group>{children}</group>;
 }
 
-function CampusClockDriver({ reducedMotion = false }) {
-  useEffect(() => {
-    if (reducedMotion) setCampusClockPlaying(false);
-  }, [reducedMotion]);
-
-  useFrame((_, delta) => {
-    advanceCampusClock(Math.min(delta, 0.08));
-  });
-  return null;
-}
-
 function CampusInterior({ reducedMotion, bulletin, onNavigate }) {
   const { selectedId } = useCampusSelection();
 
@@ -508,7 +492,6 @@ function CampusInterior({ reducedMotion, bulletin, onNavigate }) {
 
   return (
     <Suspense fallback={null}>
-      <CampusClockDriver reducedMotion={reducedMotion} />
       <CampusCamera reducedMotion={reducedMotion} />
       <CampusAtmosphere reducedMotion={reducedMotion} />
 

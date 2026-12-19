@@ -1,110 +1,90 @@
 import { Component, Suspense, lazy, useEffect, useRef, useState } from "react";
+import { useApp } from "../app/AppContext.jsx";
+import { advanceCampusClock, useCampusClock } from "../features/campus/campusClock.js";
+import AcademyWalk from "./campus/AcademyWalk.jsx";
+
 
 const CampusIslandScene = lazy(() => import("./campus/CampusIslandScene.jsx"));
 
-/**
- * CampusMate campus-island backdrop.
- *
- * The homepage used to show the Sylva forest ecosystem through an iframe.
- * It now renders an original low-poly campus diorama: a floating island with
- * a library, a teaching hall, a focus room, a campus square, a dorm and a
- * running track. The Three.js scene is code-split so the homepage shell stays
- * lightweight; only this route pays for the 3D engine.
- *
- * The layer is fixed and never scrolls. Interactive canvas areas pass clicks
- * through to the scene, while the foreground workbench stays on top.
- */
-
-function CampusSceneFallback() {
-  return (
-    <div className="campus-scene-fallback" aria-hidden="true">
-      <div className="campus-fallback-sun" />
-      <div className="campus-fallback-island">
-        <span className="campus-fallback-building campus-fallback-building--main" />
-        <span className="campus-fallback-building campus-fallback-building--side" />
-        <span className="campus-fallback-building campus-fallback-building--small" />
-        <span className="campus-fallback-tree campus-fallback-tree--one" />
-        <span className="campus-fallback-tree campus-fallback-tree--two" />
-      </div>
-      <span className="campus-fallback-note">正在搭建校园…</span>
-    </div>
-  );
+function CampusSceneFallback({ failed = false }) {
+  return <div className="campus-scene-fallback" role="status">
+    {failed ? "3D 沙盘不可用，请返回校园" : "正在加载 3D 校园…"}
+  </div>;
 }
 
 class CampusSceneBoundary extends Component {
-  constructor(props) {
-    super(props);
-    this.state = { failed: false };
-  }
+  state = { failed: false };
 
   static getDerivedStateFromError() {
     return { failed: true };
   }
 
   render() {
-    if (this.state.failed) return <CampusSceneFallback />;
-    return this.props.children;
+    return this.state.failed ? <CampusSceneFallback failed /> : this.props.children;
   }
 }
 
-function usePrefersReducedMotion() {
-  const [reduced, setReduced] = useState(
-    () => (typeof window === "undefined" ? false : window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false),
-  );
+export default function SylvaHomeHero({ bulletin, exploring, showLabels, onNavigate }) {
+  const { reduceMotion, session } = useApp();
+  const [systemReduced, setSystemReduced] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const reducedMotion = reduceMotion || systemReduced;
+  const { phaseId, playing } = useCampusClock();
+  const heroRef = useRef(null);
 
   useEffect(() => {
-    const media = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-    if (!media) return undefined;
-    const sync = () => setReduced(media.matches);
-    media.addEventListener?.("change", sync);
-    return () => media.removeEventListener?.("change", sync);
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setSystemReduced(media.matches);
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
   }, []);
 
-  return reduced;
-}
-
-export default function SylvaHomeHero({ bulletin = null, onNavigate }) {
-  const reducedMotion = usePrefersReducedMotion();
-  const heroRef = useRef(null);
-  const frameRef = useRef(0);
-
-  // A very light sky parallax: the canvas keeps its own orbit controls, only
-  // the ambient sky glows follow the pointer. One rAF per frame, no state.
   useEffect(() => {
-    if (reducedMotion || typeof window === "undefined") return undefined;
+    if (!playing) return undefined;
+    let last = performance.now();
+    const timer = window.setInterval(() => {
+      const now = performance.now();
+      if (!document.hidden) advanceCampusClock(Math.min(now - last, 500) / 1000);
+      last = now;
+    }, 100);
+    return () => window.clearInterval(timer);
+  }, [playing]);
+
+  useEffect(() => {
+    if (reducedMotion || exploring) return undefined;
     const hero = heroRef.current;
-    if (!hero) return undefined;
-
-    const handlePointerMove = (event) => {
-      if (frameRef.current) return;
-      frameRef.current = window.requestAnimationFrame(() => {
-        frameRef.current = 0;
-        const x = Math.max(-1, Math.min(1, (event.clientX / window.innerWidth) * 2 - 1));
-        const y = Math.max(-1, Math.min(1, (event.clientY / window.innerHeight) * 2 - 1));
-        hero.style.setProperty("--campus-pointer-x", x.toFixed(3));
-        hero.style.setProperty("--campus-pointer-y", y.toFixed(3));
+    let frame;
+    function move(event) {
+      if (frame || event.pointerType === "touch") return;
+      frame = requestAnimationFrame(() => {
+        frame = null;
+        hero.style.setProperty("--campus-pointer-x", event.clientX / window.innerWidth - 0.5);
+        hero.style.setProperty("--campus-pointer-y", event.clientY / window.innerHeight - 0.5);
       });
-    };
-
-    window.addEventListener("pointermove", handlePointerMove, { passive: true });
+    }
+    window.addEventListener("pointermove", move, { passive: true });
     return () => {
-      window.removeEventListener("pointermove", handlePointerMove);
-      if (frameRef.current) window.cancelAnimationFrame(frameRef.current);
-      frameRef.current = 0;
+      window.removeEventListener("pointermove", move);
+      cancelAnimationFrame(frame);
     };
-  }, [reducedMotion]);
+  }, [reducedMotion, exploring]);
 
   return (
-    <section ref={heroRef} className="sylva-home-hero sylva-scene-background" aria-label="CampusMate 3D 校园">
-      <div className="campus-sky" />
-      <div className="shader-frame campus-scene-frame">
-        <CampusSceneBoundary>
-          <Suspense fallback={<CampusSceneFallback />}>
-            <CampusIslandScene reducedMotion={reducedMotion} bulletin={bulletin} onNavigate={onNavigate} />
-          </Suspense>
-        </CampusSceneBoundary>
-      </div>
-      <div className="campus-scene-vignette" />
+    <section ref={heroRef} className="sylva-home-hero sylva-scene-background"
+      data-phase={phaseId} aria-label={exploring ? "3D 校园沙盘" : "校园探索"}>
+
+      {exploring ? (
+        <div className="shader-frame campus-scene-frame">
+          <CampusSceneBoundary>
+            <Suspense fallback={<CampusSceneFallback />}>
+              <CampusIslandScene reducedMotion={reducedMotion} bulletin={bulletin} onNavigate={onNavigate} />
+            </Suspense>
+          </CampusSceneBoundary>
+        </div>
+      ) : <>
+        <AcademyWalk showLabels={showLabels} onNavigate={onNavigate} reducedMotion={reducedMotion}
+          playerName={session?.name || session?.username} />
+        <div className="campus-skylight sylva-cursor-reactive" />
+      </>}
     </section>
   );
 }

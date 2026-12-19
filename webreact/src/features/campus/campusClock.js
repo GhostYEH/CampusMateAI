@@ -3,10 +3,8 @@ import { useSyncExternalStore } from "react";
 /**
  * Shared campus clock.
  *
- * The Three.js scene advances the clock inside its render loop; the DOM
- * workbench only needs the phase label and a coarse progress tick, so this
- * module intentionally has no three.js import (the homepage shell must stay
- * outside the 3D chunk).
+ * The homepage drives both views from one clock. Keep it independent of
+ * Three.js so the illustration can switch lighting without loading WebGL.
  */
 
 export const CAMPUS_CYCLE_SECONDS = 120;
@@ -42,8 +40,8 @@ export function campusClockTime(progress) {
 const phaseListeners = new Set();
 const tickListeners = new Set();
 
-const clock = { progress: 0.28, playing: true };
-let phaseSnapshot = Object.freeze({ phaseId: "day", playing: true });
+const clock = { progress: 0.28, playing: false };
+let phaseSnapshot = Object.freeze({ phaseId: "day", playing: false });
 let tickSnapshot = Object.freeze({ progress: 0.28, tick: 134 });
 
 function emit(listeners) {
@@ -73,7 +71,7 @@ function subscribeTick(listener) {
   return () => tickListeners.delete(listener);
 }
 
-/** Called once per frame by the scene; only notifies the DOM at phase/tick changes. */
+/** Only notify subscribers when the phase or displayed tick changes. */
 export function advanceCampusClock(deltaSeconds) {
   if (!clock.playing || !Number.isFinite(deltaSeconds)) return;
   clock.progress = (clock.progress + deltaSeconds / CAMPUS_CYCLE_SECONDS) % 1;

@@ -1,153 +1,188 @@
-import { useMemo } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Cube, MapPin, EyeSlash, CompassRose } from "@phosphor-icons/react";
 import { Icon } from "../../components/Icon.jsx";
-import CampusTimeControl from "./CampusTimeControl.jsx";
+import { resolveAgendaEmptyState } from "../../data/agendaModel.js";
 import { useCampusClock } from "../../features/campus/campusClock.js";
-import { CAMPUS_DOCK_BUILDINGS, findCampusBuilding } from "../../features/campus/campusModel.js";
+import { CAMPUS_BUILDINGS, findCampusBuilding } from "../../features/campus/campusModel.js";
 import {
   hoverCampusBuilding,
   selectCampusBuilding,
   useCampusSelection,
 } from "../../features/campus/campusSelection.js";
+import CampusTimeControl from "./CampusTimeControl.jsx";
+import { deadlineLabel, sectionLabel } from "./homeTime.js";
 
-/**
- * Immersive first viewport for CampusMate.
- *
- * The campus island is the page, not a panel between sidebars. Only a
- * transparent editorial column, the time rail and the facility dock float
- * above it; schedule and priorities live on the roadside boards inside the
- * 3D scene (see components/campus/CampusBoards.jsx).
- */
-export default function SylvaCampusOverview({ state, onNavigate }) {
-  const command = state.learningCommand;
-  const { phaseId } = useCampusClock();
-  const { selectedId, hoveredId } = useCampusSelection();
-  const selected = findCampusBuilding(selectedId);
+const SHORTCUTS = [
+  { label: "在线课堂", path: "/classroom", icon: "PhChalkboardTeacher", color: "#377df8" },
+  { label: "期末复习", path: "/agent/final-review", icon: "PhBookOpenText", color: "#17a781" },
+  { label: "AI 助手", path: "/counselor", icon: "PhSparkle", color: "#7957f1" },
+  { label: "课程研究", path: "/agent/course-research", icon: "PhMagnifyingGlass", color: "#ee8739" },
+  { label: "通知事务", path: "/agent/notice-workflow", icon: "PhBell", color: "#ec657a" },
+];
 
-  const dateLabel = useMemo(
-    () => new Intl.DateTimeFormat("zh-CN", { month: "long", day: "numeric", weekday: "short" })
-      .format(new Date(state.now))
-      .replace("星期", "周")
-      .replace(/(\d)(周)/, "$1 $2"),
-    [state.now],
+function BriefRow({ icon, label, count, detail, time, onClick }) {
+  return (
+    <button type="button" className="campus-brief-row" onClick={onClick}>
+      <span className="campus-brief-symbol"><Icon name={icon} size={23} weight="duotone" /></span>
+      <span className="campus-brief-text">
+        <strong>{label}{count != null && <b>{count}</b>}{time && <small>{time}</small>}</strong>
+        <small title={detail}>{detail}</small>
+      </span>
+      <Icon name="PhCaretRight" size={16} weight="bold" />
+    </button>
   );
+}
+
+function TodayBrief({ state, onNavigate }) {
+  const { todayCourses, scheduleAvailable, scheduleLoading, todayAgenda, learningCommand } = state;
+  const { primaryAction, secondaryAction, priority, nextExam } = learningCommand;
+  const course = todayCourses[0];
+  const schedule = course
+    ? [course.course_name, course.location].filter(Boolean).join(" · ")
+    : scheduleLoading ? "正在读取课表…" : scheduleAvailable ? "今天没有排课" : "课表暂不可用";
+  const item = todayAgenda?.items.find((task) => task.id === learningCommand.priorityAgendaId)
+    ?? todayAgenda?.items.find((task) => !task.done);
+  const empty = resolveAgendaEmptyState(todayAgenda, { error: state.agendaEmpty });
+  const task = item?.title || empty?.message || "今天的待办已完成";
 
   return (
-    <section className="sylva-campus-overview" data-campus-phase={phaseId} aria-label="CampusMate 今日校园" aria-busy={state.loading}>
-      <div className="campus-hero-copy campus-hero-copy--compact sylva-cursor-reactive">
-        <header className="campus-brand-row">
-          <span className="campus-brand-mark"><Icon name="PhGraduationCap" size={18} weight="fill" /></span>
-          <span className="campus-brand-copy"><strong>CampusMate</strong><small>你的校园学习空间</small></span>
-        </header>
-
-        <span className="sylva-overview-eyebrow"><i />今日校园 · {dateLabel}</span>
-        <h1 className="sylva-overview-title">{command?.headline || "给今天安排一段完整的学习时间"}</h1>
-
-        <div className="sylva-overview-actions">
-          <button
-            type="button"
-            className="sylva-overview-primary campus-cta"
-            onClick={() => onNavigate?.(command?.primaryAction?.path)}
-          >
-            {command?.primaryAction?.label || "开始专注"}
-            <Icon name={command?.primaryAction?.icon || "PhPlay"} size={17} weight="bold" />
-          </button>
-          <button
-            type="button"
-            className="sylva-overview-secondary campus-cta-ghost"
-            onClick={() => onNavigate?.(command?.secondaryAction?.path)}
-          >
-            <Icon name={command?.secondaryAction?.icon || "PhSparkle"} size={16} />
-            {command?.secondaryAction?.label || "整理本周计划"}
-          </button>
-        </div>
-
-        <div className="campus-quick-links">
-          <button type="button" className="sylva-agent-entry sylva-classroom-entry" onClick={() => onNavigate?.("/classroom")}>
-            <Icon name="PhChalkboardTeacher" size={16} weight="bold" />在线课堂
-          </button>
-          {[
-            { label: "期末复习", path: "/agent/final-review", icon: "PhBookOpen" },
-            { label: "课程研究", path: "/agent/course-research", icon: "PhMagnifyingGlass" },
-            { label: "通知事务", path: "/agent/notice-workflow", icon: "PhBell" },
-          ].map((entry) => (
-            <button
-              type="button"
-              key={entry.path}
-              className="sylva-agent-entry"
-              onClick={() => onNavigate?.(entry.path)}
-            >
-              <Icon name={entry.icon} size={14} weight="bold" />
-              {entry.label}
-            </button>
-          ))}
-        </div>
+    <div className="campus-brief">
+      <BriefRow icon="PhBookOpenText" label="今日课程" count={scheduleAvailable ? todayCourses.length : null}
+        detail={schedule} time={course && sectionLabel(course)} onClick={() => onNavigate("/profile/academic")} />
+      <BriefRow icon="PhCheckSquare" label="今日待办" count={todayAgenda?.summary.pending}
+        detail={task} time={item?.deadline && deadlineLabel(item.deadline, state.now)} onClick={() => onNavigate("/tasks")} />
+      {priority === "exam" && <p className="campus-brief-exam">{nextExam.course_name} · {nextExam.exam_date}</p>}
+      <div className="sylva-overview-actions">
+        <button type="button" className="sylva-overview-primary" onClick={() => onNavigate(primaryAction.path)}>
+          {primaryAction.label}<Icon name={primaryAction.icon} size={17} weight="bold" />
+        </button>
+        <button type="button" className="sylva-overview-secondary" onClick={() => onNavigate(secondaryAction.path)}>
+          <Icon name={secondaryAction.icon} size={17} weight="fill" />{secondaryAction.label}
+        </button>
       </div>
+    </div>
+  );
+}
 
-      <div className="campus-stage-center">
-        {selected ? (
-          <div className="campus-focus-bar" style={{ "--building-tone": selected.color }} aria-live="polite">
-            <span className="campus-focus-bar__icon"><Icon name={selected.icon} size={19} weight="bold" /></span>
-            <span className="campus-focus-bar__copy">
-              <small>{selected.eyebrow}</small>
-              <strong>{selected.name}</strong>
+function Shortcuts({ onNavigate }) {
+  return (
+    <nav className="campus-shortcuts" aria-label="学习工具">
+      {SHORTCUTS.map((entry) => (
+        <button type="button" className="sylva-agent-entry" key={entry.path}
+          style={{ "--shortcut": entry.color }} onClick={() => onNavigate?.(entry.path)}>
+          <span><Icon name={entry.icon} weight="duotone" size={25} /></span>
+          {entry.label}
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+function TourDock({ onNavigate }) {
+  const { selectedId, hoveredId } = useCampusSelection();
+  const selected = findCampusBuilding(selectedId);
+  useEffect(() => () => {
+    hoverCampusBuilding(null);
+    selectCampusBuilding(null);
+  }, []);
+
+  return (
+    <div className="campus-stage-center">
+      {selected && (
+        <div className="campus-focus-bar" aria-live="polite">
+          <Icon name={selected.icon} size={22} weight="duotone" />
+          <strong>{selected.name}</strong>
+          <button type="button" className="campus-focus-bar__go"
+            onClick={() => selected.route === "/home" ? resetView() : onNavigate(selected.route)}>
+            {selected.action}<Icon name="PhArrowUpRight" size={15} weight="bold" />
+          </button>
+          <button type="button" onClick={() => selectCampusBuilding(null)} aria-label="关闭地点详情">
+            <Icon name="PhX" size={16} />
+          </button>
+        </div>
+      )}
+      <nav className="campus-tour-dock" aria-label="校园设施导航">
+        {CAMPUS_BUILDINGS.map((building) => (
+          <button key={building.id} type="button" className="campus-dock-item"
+            style={{ "--dock-tone": building.color }}
+            aria-pressed={selectedId === building.id}
+            data-hovered={hoveredId === building.id}
+            onClick={() => selectCampusBuilding(building.id)}
+            onPointerEnter={() => hoverCampusBuilding(building.id)}
+            onPointerLeave={() => hoverCampusBuilding(null)}
+            onFocus={() => hoverCampusBuilding(building.id)}
+            onBlur={() => hoverCampusBuilding(null)}>
+            <Icon name={building.icon} size={17} weight="bold" />
+            {building.name}
+          </button>
+        ))}
+      </nav>
+    </div>
+  );
+}
+
+function resetView() {
+  selectCampusBuilding(null);
+  window.dispatchEvent(new CustomEvent("campus:overview"));
+}
+
+export default function SylvaCampusOverview({ state, onNavigate, exploring, onExplore, showLabels, onShowLabels }) {
+  const { phaseId } = useCampusClock();
+  const PinIcon = showLabels ? MapPin : EyeSlash;
+  const [panel, setPanel] = useState(null);
+  const controls = useRef(null);
+
+  useEffect(() => {
+    if (!panel) return undefined;
+    const close = (event) => {
+      if (event.key === "Escape" || !controls.current?.contains(event.target)) setPanel(null);
+    };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [panel]);
+
+  return (
+    <section className="sylva-campus-overview" data-campus-phase={phaseId} data-exploring={exploring}
+      aria-label="CampusMate 今日校园" aria-busy={state.loading}>
+      <div ref={controls} className="campus-controls">
+        <div className="campus-hero-copy">
+          <button type="button" className="campus-journal" aria-expanded={panel === "today"}
+            onClick={() => setPanel(panel === "today" ? null : "today")}>
+            <span className="campus-portrait"><CompassRose weight="duotone" size={33} /></span>
+            <span><strong className="campus-wordmark">河湾学苑 <Icon name="PhCaretRight" size={12} weight="bold" /></strong>
+              <small>课程 {state.scheduleAvailable ? state.todayCourses.length : "–"} · 待办 {state.todayAgenda?.summary.pending ?? "–"}</small>
             </span>
-            <button
-              type="button"
-              className="campus-focus-bar__go"
-              onClick={() => onNavigate?.(selected.route)}
-            >
-              {selected.action}
-              <Icon name="PhArrowUpRight" size={15} weight="bold" />
-            </button>
-            <button
-              type="button"
-              className="campus-focus-bar__close"
-              onClick={() => selectCampusBuilding(null)}
-              aria-label="返回校园全景"
-            >
-              <Icon name="PhX" size={15} />
-            </button>
-          </div>
-        ) : null}
-
-        <div className="campus-stage-toolbar">
-          <span className="campus-scene-hint"><Icon name="PhMapTrifold" size={14} />拖动 / WASD 平移 · 滚轮缩放 · 点击建筑或告示栏</span>
-          <CampusTimeControl />
-          <button
-            type="button"
-            className="campus-scene-reset"
-            onClick={() => {
-              selectCampusBuilding(null);
-              window.dispatchEvent(new CustomEvent("campus:overview"));
-            }}
-          >
-            <Icon name="PhArrowCounterClockwise" size={13} />校园总览
           </button>
+          {panel === "today" && <TodayBrief state={state} onNavigate={onNavigate} />}
         </div>
-
-        <nav className="campus-tour-dock" aria-label="校园设施导航">
-          <span className="campus-dock-caption">探索校园</span>
-          <div className="campus-dock-list">
-            {CAMPUS_DOCK_BUILDINGS.map((building) => (
-              <button
-                key={building.id}
-                type="button"
-                className={`campus-dock-item${selectedId === building.id ? " is-selected" : ""}${hoveredId === building.id ? " is-hovered" : ""}`}
-                style={{ "--dock-tone": building.color }}
-                aria-pressed={selectedId === building.id}
-                onClick={() => selectCampusBuilding(building.id)}
-                onPointerEnter={() => hoverCampusBuilding(building.id)}
-                onPointerLeave={() => hoverCampusBuilding(null)}
-                onFocus={() => hoverCampusBuilding(building.id)}
-                onBlur={() => hoverCampusBuilding(null)}
-              >
-                <span className="campus-dock-icon"><Icon name={building.icon} size={14} weight="bold" /></span>
-                {building.name}
-              </button>
-            ))}
-          </div>
-        </nav>
+        {exploring ? <TourDock onNavigate={onNavigate} /> : <Shortcuts onNavigate={onNavigate} />}
+        <div className="campus-view-switch">
+          <button type="button" onClick={() => { setPanel(null); onExplore(!exploring); }} aria-pressed={exploring}>
+            {exploring ? <Icon name="PhArrowLeft" size={18} /> : <Cube size={18} weight="duotone" />}
+            {exploring ? "返回校园" : "校园沙盘"}
+          </button>
+          {exploring ? (
+            <button type="button" onClick={resetView} title="校园总览" aria-label="校园总览">
+              <Icon name="PhArrowCounterClockwise" size={18} weight="bold" />
+            </button>
+          ) : (
+            <button type="button" onClick={() => onShowLabels(!showLabels)}
+              aria-label={showLabels ? "隐藏地标" : "显示地标"} title={showLabels ? "隐藏地标" : "显示地标"}>
+              <PinIcon size={18} weight={showLabels ? "fill" : "regular"} />
+            </button>
+          )}
+          <button type="button" aria-label="校园光线" title="校园光线" aria-expanded={panel === "time"}
+            onClick={() => setPanel(panel === "time" ? null : "time")}>
+            <Icon name="PhClock" size={19} weight="duotone" />
+          </button>
+          <div className="campus-clock-panel" hidden={panel !== "time"}><CampusTimeControl /></div>
+        </div>
       </div>
+      {exploring && <p className="campus-hint">拖动或用方向键移动 · 滚轮缩放</p>}
     </section>
   );
 }

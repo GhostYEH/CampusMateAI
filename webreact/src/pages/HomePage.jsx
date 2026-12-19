@@ -75,6 +75,7 @@ function loadHomeState(dashboardCacheKey) {
       personalTasks: personalTasks?.items || [],
       exams: Array.isArray(exams) ? exams : [],
       scheduleItems: scheduleItems?.items || [],
+      scheduleAvailable: Boolean(scheduleItems),
       searchFacts: { assignments: allAssignments?.items || [], notices: allNotices?.items || [] },
       liveOverview: { courses, pendingAssignments, pendingTasks, unreadNotices },
       hotPosts: hotPosts?.items || [],
@@ -103,6 +104,7 @@ function useStudentDashboardData(searchQuery) {
   const [personalTasks, setPersonalTasks] = useState(() => cachedHomeState?.personalTasks || []);
   const [exams, setExams] = useState(() => cachedHomeState?.exams || []);
   const [scheduleItems, setScheduleItems] = useState(() => cachedHomeState?.scheduleItems || []);
+  const [scheduleAvailable, setScheduleAvailable] = useState(() => cachedHomeState?.scheduleAvailable ?? false);
   const [searchFacts, setSearchFacts] = useState(() => cachedHomeState?.searchFacts || { assignments: [], notices: [] });
   const [scheduleLoading, setScheduleLoading] = useState(() => !cachedHomeState);
   const [liveOverview, setLiveOverview] = useState(() => cachedHomeState?.liveOverview || { courses: null, pendingAssignments: null, pendingTasks: null, unreadNotices: null });
@@ -141,6 +143,7 @@ function useStudentDashboardData(searchQuery) {
         setCourses(nextHomeState.courses);
         setStudySessions(nextHomeState.studySessions);
         setScheduleItems(nextHomeState.scheduleItems);
+        setScheduleAvailable(nextHomeState.scheduleAvailable);
         setExams(nextHomeState.exams);
         setPersonalTasks(nextHomeState.personalTasks);
         setLiveOverview(nextHomeState.liveOverview);
@@ -210,11 +213,11 @@ function useStudentDashboardData(searchQuery) {
 
   const state = useMemo(() => ({
     loading, refreshing, error, now, dashboard, courses, studySessions, personalTasks, exams, searchResults,
-    user: session, scheduleItems, scheduleLoading, normalizedSearch,
+    user: session, scheduleItems, scheduleLoading, scheduleAvailable, normalizedSearch,
     filteredDueItems, filteredCourses, overviewMetrics, todayCourses, mainQuests, filteredMainQuests,
     todayFocusSeconds, learningCommand, visibleHotPosts,
     todayAgenda, agendaNotice, agendaEmpty,
-  }), [loading, refreshing, error, now, dashboard, courses, studySessions, personalTasks, exams, searchResults, session, scheduleItems, scheduleLoading, normalizedSearch, filteredDueItems, filteredCourses, overviewMetrics, todayCourses, mainQuests, filteredMainQuests, todayFocusSeconds, learningCommand, visibleHotPosts, todayAgenda, agendaNotice, agendaEmpty]);
+  }), [loading, refreshing, error, now, dashboard, courses, studySessions, personalTasks, exams, searchResults, session, scheduleItems, scheduleLoading, scheduleAvailable, normalizedSearch, filteredDueItems, filteredCourses, overviewMetrics, todayCourses, mainQuests, filteredMainQuests, todayFocusSeconds, learningCommand, visibleHotPosts, todayAgenda, agendaNotice, agendaEmpty]);
 
   return { state, reload };
 }
@@ -224,6 +227,8 @@ export default function HomePage() {
   const [searchParams] = useSearchParams();
   const query = searchParams.get("q") || "";
   const { state, reload } = useStudentDashboardData(query);
+  const [exploring, setExploring] = useState(false);
+  const [showLabels, setShowLabels] = useState(true);
 
   function handleNavigate(path) { navigate(path); }
   function handleOpenDue(item) {
@@ -234,6 +239,10 @@ export default function HomePage() {
 
   const stageRef = useRef(null);
   const sheetRef = useRef(null);
+
+  useEffect(() => {
+    if (query) sheetRef.current?.scrollIntoView({ block: "start" });
+  }, [query]);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -260,6 +269,8 @@ export default function HomePage() {
 
   return <div className="sylva-home-page">
     <SylvaHomeHero
+      exploring={exploring}
+      showLabels={showLabels}
       bulletin={{
         todayCourses: state.todayCourses,
         scheduleLoading: state.scheduleLoading,
@@ -270,7 +281,9 @@ export default function HomePage() {
       onNavigate={handleNavigate}
     />
     <section ref={stageRef} className="home-stage">
-      <SylvaCampusOverview state={state} onNavigate={handleNavigate} onOpenDue={handleOpenDue} />
+      <SylvaCampusOverview state={state} onNavigate={handleNavigate}
+        exploring={exploring} onExplore={setExploring}
+        showLabels={showLabels} onShowLabels={setShowLabels} />
     </section>
     <section ref={sheetRef} className="rising-sheet rising-sheet--bounded" aria-label="CampusMate 学习工作台">
       <div className="rising-sheet-video" aria-hidden="true">

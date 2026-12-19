@@ -1,27 +1,11 @@
 import json
 import os
-import time
 from datetime import datetime, timedelta
 
 from playwright.sync_api import sync_playwright
 
 
 BASE_URL = os.environ.get("WEB_BASE_URL", "http://127.0.0.1:5174")
-
-
-def wait_visible(page, locator, timeout_ms=15000, what="element"):
-    """Poll until the first matching element is visible. Deterministic
-    replacement for locator.wait_for(state='visible'), which is flaky under
-    Vite dev-server latency on this setup."""
-    deadline = time.monotonic() + timeout_ms / 1000
-    while time.monotonic() < deadline:
-        try:
-            if locator.count() > 0 and locator.first.is_visible():
-                return
-        except Exception:
-            pass
-        page.wait_for_timeout(200)
-    raise AssertionError(f"{what} not visible within {timeout_ms}ms")
 
 
 def build_fixture():
@@ -53,15 +37,19 @@ def build_fixture():
 def run():
     dashboard_fixture, schedule_fixture = build_fixture()
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(headless=True)
-        page = browser.new_page(viewport={"width": 1440, "height": 900})
+        browser = playwright.chromium.launch(
+            headless=True,
+            executable_path=os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH"),
+            args=["--enable-unsafe-swiftshader"],
+        )
+        page = browser.new_page(viewport={"width": 1440, "height": 900}, has_touch=True)
         page_errors = []
         failed_local_assets = []
         page.on("pageerror", lambda error: page_errors.append(str(error)))
         page.on(
             "requestfailed",
             lambda request: failed_local_assets.append(request.url)
-            if "/landing-pages/inner-green" in request.url
+            if "/assets/campus/" in request.url and request.failure != "net::ERR_ABORTED"
             else None,
         )
 
@@ -71,67 +59,85 @@ def run():
                 route.fulfill(status=200, content_type="application/json", body=json.dumps(dashboard_fixture))
             elif "/edu/schedule/items" in url:
                 route.fulfill(status=200, content_type="application/json", body=json.dumps(schedule_fixture))
+            elif "/agenda/today" in url:
+                assignment = dashboard_fixture["due_soon_assignments"][0]
+                route.fulfill(json={
+                    "items": [{**assignment, "kind": "assignment", "route": "/tasks/assignment/a1"}],
+                    "summary": {"pending": 1, "total": 1},
+                })
+            elif "/study/sessions" in url or "/student/exams" in url:
+                route.fulfill(json=[])
             else:
-                route.fulfill(status=404, content_type="application/json", body='{"detail":"sylva smoke fixture"}')
+                route.fulfill(json={"items": []})
 
         page.route("**/api/**", api_route)
         page.add_init_script(
             """
-            // Keep the exact scene responsive under headless Chromium's software renderer.
-            window.requestAnimationFrame = callback =>
-              window.setTimeout(() => callback(performance.now()), 50);
             localStorage.setItem('campus_access_token', 'sylva-smoke-token');
             localStorage.setItem('campus_session', JSON.stringify({role: 'student', name: '测试同学'}));
             """
         )
 
-        page.goto(f"{BASE_URL}/home", wait_until="networkidle", timeout=30_000)
-        page.wait_for_timeout(2500)
-        print("desktop page loaded", flush=True)
+        def home():
+            page.goto(f"{BASE_URL}/home", wait_until="domcontentloaded")
+            page.locator('.academy-viewport[data-status="ready"]').wait_for(timeout=60000)
+            assert page.locator(".academy-world").evaluate("el => el.width > 0 && el.height > 0")
 
-        # ── fixed background layer + local three.js campus ───────────────
-        background = page.locator(".sylva-home-hero.sylva-scene-background")
-        if background.count() == 0:
-            raise AssertionError(
-                {
-                    "url": page.url,
-                    "title": page.title(),
-                    "body": page.locator("body").inner_text()[:1200],
-                    "page_errors": page_errors,
-                }
+        def position():
+            return page.locator(".academy-mini g").evaluate(
+                "el => { const m=el.transform.baseVal.getItem(0).matrix; return [m.e,m.f]; }"
             )
-        canvas = page.locator(".sylva-scene-background canvas.campus-canvas")
-        wait_visible(page, canvas, 15000, "campus canvas")
-        scene_pixels = canvas.evaluate("canvas => ({width: canvas.width, height: canvas.height})")
-        assert scene_pixels["width"] > 0 and scene_pixels["height"] > 0
-        assert page.locator(".sylva-scene-background iframe").count() == 0
-        assert page.locator(".campus-time-control").count() == 1
-        bg_style = background.evaluate("el => getComputedStyle(el).position")
-        assert bg_style == "fixed"
-        bg_box = background.bounding_box()
-        assert bg_box and abs(bg_box["x"]) < 2 and abs(bg_box["y"]) < 2
-        assert abs(bg_box["width"] - 1440) < 2 and abs(bg_box["height"] - 900) < 2
-        print("desktop scene verified", flush=True)
 
-        # ── first viewport: CampusMate workbench ─────────────────────────
-        overview = page.locator(".sylva-campus-overview")
-        wait_visible(page, overview, 10000, "campus overview")
-        title = page.locator(".sylva-overview-title")
-        assert title.is_visible() and len(title.inner_text().strip()) > 0
-        primary = page.locator(".sylva-overview-primary")
-        assert primary.is_visible()
-        assert page.locator(".sylva-priority-card").count() == 0
-        assert page.locator(".sylva-schedule-card").count() == 0
-        assert page.locator(".sylva-overview-pulse").count() == 0
-        assert page.locator(".campus-board-panel--schedule").count() == 1
-        assert "今日课程表" in page.locator(".campus-board-panel--schedule").inner_text()
-        assert page.locator(".campus-board-panel--priority").count() == 1
-        assert "优先事项" in page.locator(".campus-board-panel--priority").inner_text()
-        assert page.locator(".sylva-dashboard .simple-priority-panel").count() == 0
-        assert page.locator(".campus-dock-item").count() >= 7
-        print("first viewport campus verified", flush=True)
+        def check_trip(route):
+            assert page.url.endswith("/home")
+            page.locator('.academy-world[data-walking="true"]').wait_for()
+            page.wait_for_url(f"{BASE_URL}{route}", timeout=45000)
+            print(f"entered {route}", flush=True)
 
-        # ── global liquid-glass navigation ───────────────────────────────
+        home()
+        page.mouse.click(715, 433, button="right")
+        page.wait_for_function("() => document.querySelector('.academy-mini g').transform.baseVal.getItem(0).matrix.f < 10")
+        # Redirect before the first order finishes, then stop.
+        page.mouse.click(885, 646, button="right")
+        page.wait_for_function("() => document.querySelector('.academy-mini g').transform.baseVal.getItem(0).matrix.e > .2")
+        page.keyboard.press("Escape")
+        page.locator(".academy-trip").wait_for(state="detached")
+        rest = position()
+        page.wait_for_timeout(400)
+        assert position() == rest
+        print("right-click movement and stop verified", flush=True)
+
+        # Exercise direct mesh hit, keyboard sign selection and the map directory.
+        home()
+        page.mouse.click(715, 270, button="right")
+        check_trip("/courses")
+        home()
+        page.locator('button[data-place="library"]').press("Enter")
+        check_trip("/classroom/library")
+        for place, route in [("lab", "/learning-state"), ("community", "/community"),
+                             ("innovation", "/counselor"), ("study", "/study"), ("profile", "/profile")]:
+            home()
+            page.keyboard.press("m")
+            page.locator(f".academy-index button[data-place={place}]").click()
+            check_trip(route)
+
+        home()
+        background = page.locator(".sylva-home-hero.sylva-scene-background")
+        assert background.evaluate("el => getComputedStyle(el).position") == "fixed"
+        assert background.locator("iframe").count() == 0
+        assert page.locator(".academy-label").count() == 7
+        assert page.locator(".campus-shortcuts button").count() == 5
+        assert page.locator(".campus-wordmark").is_visible()
+        page.locator('button[aria-label="隐藏地标"]').click()
+        assert not page.locator(".academy-label:visible").count()
+        page.locator('button[aria-label="显示地标"]').click()
+        page.locator('button[aria-label="校园光线"]').click()
+        page.locator('[data-light="night"]').click()
+        assert background.get_attribute("data-phase") == "night"
+        page.locator('[data-light="day"]').click()
+        page.keyboard.press("Escape")
+        assert not page.locator(".campus-time-control").is_visible()
+
         global_nav = page.locator(".floating-nav")
         global_nav.wait_for(state="visible")
         assert global_nav.locator(".floating-nav-button").count() == 10
@@ -148,72 +154,74 @@ def run():
         assert nav_color and nav_color != "rgba(0, 0, 0, 0)", nav_color
         print(f"global primary navigation color={nav_color}", flush=True)
 
-        # ── roadside priority board opens the task route ─────────────────
-        priority_panel = page.locator(".campus-board-panel--priority")
-        priority_box = priority_panel.bounding_box()
-        assert priority_box, "priority board has no bounding box"
-        page.mouse.click(priority_box["x"] + priority_box["width"] / 2, priority_box["y"] + priority_box["height"] / 2)
-        page.wait_for_url(f"{BASE_URL}/tasks", timeout=10_000)
-        print("priority board route verified", flush=True)
+        for row, title, route in [(0, "高等数学", "/profile/academic"), (1, "高等数学作业", "/tasks")]:
+            page.locator(".campus-journal").click()
+            assert page.locator(".sylva-overview-primary").is_visible()
+            entry = page.locator(".campus-brief-row").nth(row)
+            entry.get_by_text(title, exact=False).first.wait_for()
+            entry.click()
+            page.wait_for_url(f"{BASE_URL}{route}")
+            home()
 
-        # ── roadside schedule board opens the academic schedule ──────────
-        page.goto(f"{BASE_URL}/home", wait_until="networkidle", timeout=30_000)
-        page.wait_for_timeout(2500)
-        schedule_panel = page.locator(".campus-board-panel--schedule")
-        schedule_box = schedule_panel.bounding_box()
-        assert schedule_box, "schedule board has no bounding box"
-        page.mouse.click(schedule_box["x"] + schedule_box["width"] / 2, schedule_box["y"] + schedule_box["height"] / 2)
-        page.wait_for_url(f"{BASE_URL}/profile/academic", timeout=10_000)
-        print("schedule board route verified", flush=True)
-
-        # ── after scrolling one viewport the background stays pinned ─────
-        page.goto(f"{BASE_URL}/home", wait_until="networkidle", timeout=30_000)
-        page.wait_for_timeout(2500)
-        wait_visible(page, background, 15000, "fixed background")
-        before_box = background.bounding_box()
         page.evaluate("window.scrollTo(0, window.innerHeight)")
-        page.wait_for_timeout(300)
-        after_box = background.bounding_box()
-        assert after_box and abs(after_box["x"] - before_box["x"]) < 2
-        assert after_box and abs(after_box["y"] - before_box["y"]) < 2
-        assert abs(after_box["width"] - 1440) < 2 and abs(after_box["height"] - 900) < 2
-        overflow = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
-        assert overflow <= 0, f"desktop horizontal overflow: {overflow}"
-        print("desktop scroll pinned verified", flush=True)
+        page.wait_for_function("() => window.scrollY > 100")
+        assert abs(background.bounding_box()["y"]) < 2
+        page.evaluate("window.scrollTo(0, 0)")
+        page.wait_for_function("() => window.scrollY < 1")
 
-        # ── mobile: 390×844 ──────────────────────────────────────────────
-        page.set_viewport_size({"width": 390, "height": 844})
-        page.goto(f"{BASE_URL}/home", wait_until="networkidle", timeout=30_000)
-        page.wait_for_timeout(2500)
-        print("mobile page loaded", flush=True)
-        mobile_bg = page.locator(".sylva-home-hero.sylva-scene-background")
-        wait_visible(page, mobile_bg, 15000, "mobile background")
-        mobile_canvas = mobile_bg.locator("canvas.campus-canvas")
-        wait_visible(page, mobile_canvas, 15000, "mobile campus canvas")
-        mobile_box = mobile_bg.bounding_box()
-        assert mobile_box and abs(mobile_box["width"] - 390) < 2
-        assert abs(mobile_box["height"] - 844) < 2
-        assert page.locator(".floating-nav").is_visible()
-        assert page.locator(".floating-nav-button").count() == 9
-        assert page.locator(".sylva-overview-primary").is_visible()
-        assert page.locator(".campus-board-panel--schedule").count() == 1
-        overflow_m = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
-        assert overflow_m <= 0, f"mobile horizontal overflow: {overflow_m}"
-        print("mobile scene verified", flush=True)
+        for width, height in [(1440, 900), (844, 390), (320, 720), (390, 844)]:
+            page.set_viewport_size({"width": width, "height": height})
+            box = background.bounding_box()
+            assert abs(box["width"] - width) < 2 and abs(box["height"] - height) < 2
+            assert page.locator(".floating-nav").is_visible()
+            assert page.locator(".campus-journal").is_visible()
+            assert page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
+            page.wait_for_function("""() => {
+                const labels = [...document.querySelectorAll('.academy-label:not([hidden])')];
+                return labels.length && labels.every(label => {
+                    const box = label.getBoundingClientRect();
+                    return box.left >= 0 && box.right <= innerWidth &&
+                        label.contains(document.elementFromPoint(box.x + box.width/2, box.y + box.height/2));
+                });
+            }""")
 
-        # ── narrow: 320×720 ──────────────────────────────────────────────
-        page.set_viewport_size({"width": 320, "height": 720})
-        page.goto(f"{BASE_URL}/home", wait_until="networkidle", timeout=30_000)
-        page.wait_for_timeout(2500)
-        narrow_bg = page.locator(".sylva-home-hero.sylva-scene-background")
-        wait_visible(page, narrow_bg, 15000, "narrow background")
-        narrow_box = narrow_bg.bounding_box()
-        assert narrow_box and abs(narrow_box["width"] - 320) < 2
-        assert page.locator(".sylva-overview-primary").is_visible()
-        assert page.locator(".campus-board-panel--schedule").count() == 1
-        overflow_n = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
-        assert overflow_n <= 0, f"narrow horizontal overflow: {overflow_n}"
-        print("narrow scene verified", flush=True)
+        page.locator('[aria-label="切换俯视"]').tap()
+        page.locator('[aria-label="定位角色"]').tap()
+        # Hold the touch stick, release, and then sprint through the front gate.
+        session = page.context.new_cdp_session(page)
+        stick = page.locator(".academy-stick").bounding_box()
+        def aim_north():
+            session.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{
+                "x": stick["x"] + stick["width"]/2, "y": stick["y"] + stick["height"]*.1,
+            }]})
+        def release():
+            session.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+        aim_north()
+        page.wait_for_function("() => document.querySelector('.academy-mini g').transform.baseVal.getItem(0).matrix.f < 10")
+        release()
+        page.locator('.academy-world[data-walking="false"]').wait_for()
+        rest = position()
+        page.wait_for_timeout(400)
+        assert position() == rest
+        page.locator('[aria-label="疾跑"]').tap()
+        aim_north()
+        check_trip("/courses")
+        release()
+        print("touch controls and manual entry verified", flush=True)
+
+        page.set_viewport_size({"width": 1440, "height": 900})
+        for kind, title, route in [("priority", "优先事项", "/tasks"), ("schedule", "今日课程表", "/profile/academic")]:
+            home()
+            page.get_by_role("button", name="校园沙盘").click()
+            canvas = background.locator(".campus-canvas canvas")
+            canvas.wait_for(timeout=45000)
+            assert canvas.evaluate("el => el.width > 0 && el.height > 0")
+            assert page.locator(".campus-dock-item").count() >= 7
+            board = page.locator(f".campus-board-panel--{kind}")
+            board.wait_for(timeout=45000)
+            assert title in board.inner_text()
+            board.press("Enter")
+            page.wait_for_url(f"{BASE_URL}{route}")
 
         assert not failed_local_assets, failed_local_assets
         assert not page_errors, page_errors
