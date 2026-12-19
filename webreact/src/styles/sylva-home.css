@@ -49,18 +49,6 @@
   background: #171c15;
 }
 
-.sylva-cursor-aura {
-  position: fixed;
-  z-index: 1;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(32rem circle at var(--cursor-x) var(--cursor-y), rgba(201, 227, 106, .16), transparent 68%);
-  opacity: .9;
-  mix-blend-mode: screen;
-  transform: translate3d(calc(var(--cursor-dx) * 4px), calc(var(--cursor-dy) * 3px), 0);
-  transition: opacity .35s ease;
-}
-
 .sylva-cursor-reactive {
   --pane-x: 50%;
   --pane-y: 50%;
@@ -86,505 +74,10 @@
   transition: opacity .22s ease;
 }
 
-/* ── foreground content layer ───────────────────────────────────────
-   Everything interactive lives here, above the pinned scene. */
-
-.sylva-home-foreground {
-  position: relative;
-  z-index: 1;
-  min-height: 100svh;
-}
-
-/* ── first-viewport CampusMate workbench ────────────────────────────
-   priorities (left) · today action + metrics · learning pulse · today
-   schedule (right), all arranged on the fixed scene with CSS Grid. */
+/* ── first-viewport CampusMate controls ──────────────────────────── */
 
 .sylva-campus-overview {
   position: relative;
-}
-
-.sylva-overview-layout {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(280px, 1fr) minmax(480px, 1.25fr) minmax(300px, 1fr) minmax(300px, 1fr);
-  align-items: start;
-  gap: clamp(16px, 2.2vw, 32px);
-  width: min(1800px, 100%);
-  min-height: calc(100svh - 170px);
-  margin: 0 auto;
-  padding: clamp(112px, 14svh, 160px) clamp(20px, 3.4vw, 60px) clamp(36px, 5svh, 64px);
-}
-
-/* left + right glass cards share the same material */
-
-.sylva-priority-card,
-.sylva-schedule-card {
-  width: 100%;
-  border: 1px solid rgba(255, 255, 255, .64);
-  border-radius: 24px;
-  background: linear-gradient(145deg, rgba(248, 249, 243, .94), rgba(231, 234, 224, .9));
-  box-shadow: 0 30px 72px rgba(6, 10, 5, .34), inset 0 1px 0 rgba(255, 255, 255, .96);
-  backdrop-filter: blur(22px) saturate(.9);
-  -webkit-backdrop-filter: blur(22px) saturate(.9);
-}
-
-.sylva-priority-card {
-  min-height: 390px;
-  padding: 22px 20px 18px;
-  transform: rotate(-.4deg);
-}
-
-.sylva-schedule-card {
-  min-height: 390px;
-  padding: 22px 20px 20px;
-  transform: rotate(.35deg);
-}
-
-.sylva-card-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 12px;
-}
-
-.sylva-card-head > div {
-  display: grid;
-  gap: 3px;
-  min-width: 0;
-}
-
-.sylva-card-head span {
-  color: #60724a;
-  font-size: 10px;
-  font-weight: 750;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-}
-
-.sylva-card-head h2 {
-  margin: 0;
-  color: #273023;
-  font-size: 18px;
-  letter-spacing: -.02em;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.sylva-card-link {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 12px;
-  border: 1px solid rgba(255, 255, 255, .2);
-  border-radius: 999px;
-  color: #f7f8f2;
-  background: rgba(35, 41, 32, .9);
-  font-size: 11px;
-  font-weight: 650;
-  cursor: pointer;
-  box-shadow: 0 10px 22px rgba(17, 22, 14, .22), inset 0 1px 0 rgba(255, 255, 255, .14);
-  transition: translate .2s ease, background .2s ease;
-}
-
-.sylva-card-link:hover {
-  translate: 0 -2px;
-  background: #30382b;
-}
-
-/* ── priority card ───────────────────────────────────────────────── */
-
-.sylva-priority-list {
-  display: grid;
-  gap: 8px;
-}
-
-.sylva-priority-list > button {
-  min-width: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 4px 10px;
-  padding: 13px 14px;
-  border: 1px solid rgba(92, 104, 81, .16);
-  border-radius: 14px;
-  background: rgba(255, 255, 255, .55);
-  text-align: left;
-  cursor: pointer;
-  transition: translate .2s ease, box-shadow .2s ease, background .2s ease;
-}
-
-.sylva-priority-list > button:hover {
-  translate: 0 -2px;
-  background: rgba(255, 255, 255, .86);
-  box-shadow: 0 12px 24px rgba(35, 44, 28, .14);
-}
-
-.sylva-priority-tag {
-  grid-column: 1 / -1;
-  width: max-content;
-  padding: 3px 7px;
-  border-radius: 6px;
-  background: #ffe4e5;
-  color: #ee3547;
-  font-size: 10px;
-  font-weight: 800;
-  font-style: normal;
-  line-height: 1.3;
-}
-
-.sylva-priority-copy {
-  min-width: 0;
-  display: grid;
-  gap: 3px;
-}
-
-.sylva-priority-copy strong {
-  color: #31392d;
-  font-size: 14px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.sylva-priority-copy time {
-  color: #687064;
-  font-size: 11px;
-}
-
-.sylva-priority-copy time.today {
-  color: #ef4451;
-}
-
-.sylva-priority-list > button > svg {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  color: #788a5d;
-}
-
-.sylva-priority-empty {
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-  padding: 14px 8px 6px;
-  color: #687064;
-  text-align: center;
-}
-
-.sylva-priority-empty > svg { color: #6f8a4d; }
-.sylva-priority-empty > span { font-size: 12px; }
-
-.sylva-priority-empty > button,
-.sylva-schedule-empty > button {
-  margin-top: 4px;
-  padding: 7px 12px;
-  border: 1px solid rgba(92, 104, 81, .2);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, .6);
-  color: #4e6237;
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.sylva-priority-empty > button:hover,
-.sylva-schedule-empty > button:hover { background: #fff; }
-
-.sylva-priority-more {
-  width: 100%;
-  min-height: 36px;
-  margin-top: 12px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: 8px;
-  padding: 0 12px;
-  border: 1px solid rgba(255, 255, 255, .2);
-  border-radius: 999px;
-  color: #f7f8f2;
-  background: rgba(35, 41, 32, .9);
-  font-size: 12px;
-  font-weight: 650;
-  cursor: pointer;
-  box-shadow: 0 10px 22px rgba(17, 22, 14, .22), inset 0 1px 0 rgba(255, 255, 255, .14);
-  transition: translate .2s ease, background .2s ease;
-}
-
-.sylva-priority-more i {
-  font-style: normal;
-  font-size: 11px;
-  color: rgba(247, 248, 242, .72);
-}
-
-.sylva-priority-more svg {
-  color: rgba(247, 248, 242, .9);
-}
-
-.sylva-priority-more:hover {
-  translate: 0 -2px;
-  background: #30382b;
-}
-
-/* ── schedule card ───────────────────────────────────────────────── */
-
-.sylva-schedule-week {
-  display: grid;
-  gap: 7px;
-  margin: 2px 0 12px;
-  padding-bottom: 11px;
-  border-bottom: 1px solid rgba(92, 104, 81, .16);
-}
-
-.sylva-schedule-week > small {
-  color: #687064;
-  font-size: 10px;
-}
-
-.sylva-schedule-days {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 4px;
-}
-
-.sylva-schedule-days > span {
-  display: grid;
-  gap: 1px;
-  justify-items: center;
-  padding: 4px 0 5px;
-  border-radius: 10px;
-  color: #687064;
-  font-size: 10px;
-}
-
-.sylva-schedule-days b {
-  font-weight: 600;
-}
-
-.sylva-schedule-days > span.today {
-  background: rgba(91, 103, 80, .16);
-  color: #3f5227;
-}
-
-.sylva-schedule-days > span.today b {
-  color: #4e6237;
-  font-weight: 750;
-}
-
-.sylva-schedule-loading {
-  display: grid;
-  gap: 8px;
-}
-
-.sylva-schedule-loading i {
-  height: 46px;
-  border-radius: 12px;
-  background: linear-gradient(100deg, rgba(237, 241, 235, .8) 20%, rgba(249, 251, 248, .95) 40%, rgba(237, 241, 235, .8) 60%);
-  background-size: 220% 100%;
-  animation: sylva-shimmer 1.4s infinite;
-}
-
-.sylva-schedule-today {
-  display: grid;
-  gap: 8px;
-}
-
-.sylva-schedule-today > button {
-  min-width: 0;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 9px;
-  padding: 12px 12px;
-  border: 1px solid rgba(92, 104, 81, .16);
-  border-radius: 13px;
-  background: rgba(255, 255, 255, .55);
-  text-align: left;
-  cursor: pointer;
-  transition: translate .2s ease, box-shadow .2s ease, background .2s ease;
-}
-
-.sylva-schedule-today > button:hover {
-  translate: 0 -2px;
-  background: rgba(255, 255, 255, .86);
-  box-shadow: 0 12px 24px rgba(35, 44, 28, .14);
-}
-
-.sylva-schedule-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #6f8a4d;
-  box-shadow: 0 0 0 3px rgba(111, 138, 77, .16);
-}
-
-.sylva-schedule-copy {
-  min-width: 0;
-  display: grid;
-  gap: 3px;
-}
-
-.sylva-schedule-copy strong {
-  color: #31392d;
-  font-size: 14px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.sylva-schedule-copy small {
-  color: #687064;
-  font-size: 11px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.sylva-schedule-today > button > svg {
-  color: #788a5d;
-}
-
-.sylva-schedule-empty {
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-  padding: 14px 8px 6px;
-  color: #687064;
-  text-align: center;
-}
-
-.sylva-schedule-empty > svg { color: #6f8a4d; }
-.sylva-schedule-empty > span { font-size: 12px; }
-
-/* ── learning pulse: the third first-screen column ──────────────── */
-
-.sylva-overview-pulse {
-  min-width: 0;
-  min-height: 390px;
-}
-
-.sylva-overview-pulse .home-learning-pulse {
-  display: grid;
-  height: 100%;
-  align-content: start;
-  gap: 18px;
-  padding: 22px 20px;
-  border: 1px solid rgba(255, 255, 255, .64);
-  border-radius: 24px;
-  background: linear-gradient(145deg, rgba(248, 249, 243, .94), rgba(231, 234, 224, .9));
-  box-shadow: 0 30px 72px rgba(6, 10, 5, .34), inset 0 1px 0 rgba(255, 255, 255, .96);
-  backdrop-filter: blur(22px) saturate(.9);
-  -webkit-backdrop-filter: blur(22px) saturate(.9);
-  transform: rotate(-.25deg);
-}
-
-.sylva-overview-pulse .pulse-heading {
-  align-items: start;
-  flex-direction: column;
-  gap: 7px;
-}
-
-.sylva-overview-pulse .pulse-heading h2 {
-  color: #273023;
-  font-size: 18px;
-}
-
-.sylva-overview-pulse .pulse-heading span {
-  color: #60724a;
-}
-
-.sylva-overview-pulse .pulse-heading small {
-  color: #687064;
-  line-height: 1.45;
-}
-
-.sylva-overview-pulse .pulse-grid {
-  grid-template-columns: 1fr;
-  gap: 9px;
-}
-
-.sylva-overview-pulse .pulse-grid button {
-  grid-template-columns: 38px minmax(0, 1fr) auto;
-  padding: 10px;
-  border-color: rgba(92, 104, 81, .14);
-  background: rgba(255, 255, 255, .52);
-}
-
-.sylva-overview-pulse .pulse-icon {
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  background: #e6ecd8;
-  color: #5e7543;
-}
-
-.sylva-overview-pulse .pulse-copy strong {
-  color: #31392d;
-  font-size: 16px;
-}
-
-.sylva-overview-pulse .pulse-copy small,
-.sylva-overview-pulse .pulse-copy em {
-  color: #687064;
-}
-
-.sylva-overview-pulse .pulse-arrow {
-  color: #788a5d;
-}
-
-/* ── center: the today action narrative ──────────────────────────── */
-
-.sylva-overview-copy {
-  display: grid;
-  gap: clamp(13px, 2vh, 20px);
-  justify-items: start;
-  min-width: 0;
-}
-
-.sylva-overview-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding: 7px 13px;
-  border: 1px solid rgba(255, 255, 255, .16);
-  border-radius: 999px;
-  background: rgba(18, 23, 16, .42);
-  box-shadow: 0 10px 26px rgba(10, 14, 8, .2), inset 0 1px 0 rgba(255, 255, 255, .08);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  color: rgba(238, 242, 231, .9);
-  font-size: 11px;
-  font-weight: 650;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-}
-
-.sylva-overview-eyebrow i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #c9e36a;
-  box-shadow: 0 0 0 4px rgba(201, 227, 106, .14);
-}
-
-.sylva-overview-title {
-  margin: 0;
-  color: #f3f5ec;
-  font-size: clamp(30px, 3.6vw, 48px);
-  font-weight: 300;
-  letter-spacing: -0.02em;
-  line-height: 1.12;
-  text-shadow: 0 2px 30px rgba(8, 12, 6, .55), 0 1px 2px rgba(8, 12, 6, .4);
-  overflow-wrap: anywhere;
-}
-
-.sylva-overview-detail {
-  margin: 0;
-  max-width: 560px;
-  color: rgba(238, 242, 231, .84);
-  font-size: clamp(14px, 1.3vw, 16.5px);
-  line-height: 1.75;
-  text-shadow: 0 1px 18px rgba(8, 12, 6, .55);
 }
 
 .sylva-overview-actions {
@@ -633,50 +126,6 @@
 .sylva-overview-secondary:hover {
   translate: 0 -2px;
   background: rgba(40, 49, 35, .68);
-}
-
-/* center metrics chips */
-
-.sylva-scene-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: clamp(10px, 1vw, 16px);
-  margin-top: 4px;
-}
-
-.sylva-scene-stat {
-  display: grid;
-  gap: 3px;
-  min-width: clamp(104px, 9vw, 128px);
-  padding: 9px 14px;
-  border: 1px solid rgba(255, 255, 255, .16);
-  border-radius: 15px;
-  background: rgba(18, 23, 16, .44);
-  box-shadow: 0 12px 30px rgba(10, 14, 8, .28), inset 0 1px 0 rgba(255, 255, 255, .1);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-
-.sylva-scene-stat small {
-  color: rgba(236, 241, 229, .7);
-  font-size: 10px;
-  letter-spacing: .08em;
-}
-
-.sylva-scene-stat strong {
-  color: #f4f6ef;
-  font-size: 15px;
-  font-weight: 650;
-  letter-spacing: -.01em;
-}
-
-.sylva-overview-trust {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: rgba(236, 241, 229, .7);
-  font-size: 12px;
-  text-shadow: 0 1px 12px rgba(8, 12, 6, .5);
 }
 
 /* ── dashboard: same living scene, no divider band ───────────────── */
@@ -737,25 +186,6 @@
   box-shadow: -4px 0 34px rgba(201, 227, 106, .045);
 }
 
-.sylva-dashboard .home-learning-pulse {
-  z-index: 2;
-  grid-column: 7 / 13;
-  grid-row: 2;
-  margin-top: -54px;
-  border-radius: 48px 34px 76px 38px;
-  transform: rotate(.45deg);
-}
-
-.sylva-dashboard .pulse-heading {
-  align-items: start;
-  flex-direction: column;
-  gap: 7px;
-}
-
-.sylva-dashboard .pulse-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
 .sylva-dashboard .home-search-note {
   grid-column: 2 / 11;
   margin: -18px 0 0;
@@ -781,77 +211,9 @@
   color: #314027;
 }
 
-.sylva-dashboard :is(
-  .home-learning-pulse
-) {
-  border: 1px solid rgba(255, 255, 255, .64);
-  background: linear-gradient(145deg, rgba(248, 249, 243, .94), rgba(232, 235, 225, .88));
-  box-shadow:
-    0 34px 86px rgba(6, 10, 5, .35),
-    inset 0 1px 0 rgba(255, 255, 255, .96);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-
 .sylva-dashboard .home-footer-info {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-}
-
-.sylva-dashboard .pulse-heading h2 {
-  color: #273023;
-}
-
-.sylva-dashboard .pulse-heading span {
-  color: #60724a;
-}
-
-.sylva-dashboard .pulse-heading small {
-  color: #687064;
-}
-
-.sylva-dashboard .pulse-arrow {
-  color: #788a5d;
-}
-
-.sylva-dashboard .pulse-grid button {
-  border-color: rgba(92, 104, 81, .14);
-  background: rgba(255, 255, 255, .5);
-}
-
-.sylva-dashboard .pulse-grid button {
-  transition: translate .22s ease, rotate .22s ease, box-shadow .22s ease, background .22s ease;
-}
-
-.sylva-dashboard .pulse-grid button:hover {
-  translate: 0 -4px;
-  rotate: -.35deg;
-  background: rgba(255, 255, 255, .82);
-  box-shadow: 0 16px 30px rgba(35, 44, 28, .12);
-}
-
-.sylva-dashboard .pulse-icon {
-  background: #e6ecd8;
-  color: #5e7543;
-}
-
-.sylva-dashboard .pulse-grid button:nth-child(2) .pulse-icon {
-  background: #dceadf;
-  color: #50755b;
-}
-
-.sylva-dashboard .pulse-grid button:nth-child(3) .pulse-icon {
-  background: #ede6cd;
-  color: #87743e;
-}
-
-.sylva-dashboard .pulse-grid button:nth-child(4) .pulse-icon {
-  background: #e7e3d8;
-  color: #6e6856;
-}
-
-.sylva-dashboard .pulse-copy strong {
-  color: #31392d;
 }
 
 .sylva-dashboard :is(
@@ -928,100 +290,9 @@
   background: transparent;
 }
 
-@keyframes sylva-shimmer {
-  0% { background-position: 120% 0; }
-  100% { background-position: -120% 0; }
-}
-
 /* ── responsive ──────────────────────────────────────────────────── */
 
-@media (min-width: 1280px) {
-  .sylva-overview-layout {
-    gap: clamp(12px, 1.4vw, 20px);
-    padding-inline: 10px;
-  }
-}
-
-@media (max-width: 1279px) {
-  .sylva-overview-layout {
-    grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
-  }
-
-  .sylva-overview-copy {
-    grid-column: 1;
-    grid-row: 1 / span 2;
-  }
-
-  .sylva-priority-card {
-    grid-column: 2;
-    grid-row: 1;
-  }
-
-  .sylva-overview-pulse {
-    grid-column: 2;
-    grid-row: 2;
-  }
-
-  .sylva-schedule-card {
-    grid-column: 2;
-    grid-row: 3;
-  }
-}
-
-@media (min-width: 1280px) and (max-width: 1439px) {
-  .sylva-overview-layout {
-    grid-template-columns: minmax(220px, .9fr) minmax(360px, 1.25fr) minmax(240px, .9fr) minmax(240px, .9fr);
-    gap: 16px;
-  }
-}
-
 @media (max-width: 760px) {
-  .sylva-overview-layout {
-    grid-template-columns: 1fr;
-    gap: clamp(16px, 3.4vh, 28px);
-    min-height: calc(100svh - 56px);
-    padding: clamp(104px, 17svh, 140px) 16px 40px;
-  }
-
-  .sylva-overview-copy,
-  .sylva-overview-pulse,
-  .sylva-priority-card,
-  .sylva-schedule-card {
-    grid-column: 1;
-    grid-row: auto;
-  }
-
-  .sylva-overview-copy { order: 1; }
-  .sylva-priority-card { order: 2; }
-  .sylva-overview-pulse { order: 3; }
-  .sylva-schedule-card { order: 4; }
-
-  .sylva-overview-title {
-    font-size: clamp(26px, 7.6vw, 34px);
-  }
-
-  .sylva-scene-stats {
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  .sylva-scene-stat {
-    flex: 1;
-    min-width: 0;
-    padding: 8px 10px;
-  }
-
-  .sylva-scene-stat strong {
-    font-size: 13px;
-  }
-
-  .sylva-priority-card,
-  .sylva-overview-pulse .home-learning-pulse,
-  .sylva-schedule-card {
-    transform: none;
-    border-radius: 22px;
-  }
-
   .sylva-dashboard {
     padding-top: 14px;
   }
@@ -1036,17 +307,13 @@
     gap: 16px;
   }
 
-  .sylva-dashboard :is(.home-learning-pulse, .home-search-note, .home-footer-info) {
+  .sylva-dashboard :is(.home-search-note, .home-footer-info) {
     grid-column: 1;
     grid-row: auto;
     width: 100%;
     min-height: 0;
     margin: 0;
     transform: none;
-  }
-
-  .sylva-dashboard .home-learning-pulse {
-    border-radius: 30px;
   }
 
   .sylva-dashboard .home-footer-info {
@@ -1073,41 +340,15 @@
   }
 }
 
-@media (max-width: 390px) {
-  .sylva-overview-layout {
-    padding-inline: 12px;
-    gap: 14px;
-  }
-
-  .sylva-schedule-days {
-    gap: 2px;
-  }
-
-  .sylva-schedule-days > span {
-    font-size: 9px;
-    padding-inline: 0;
-  }
-
-  .sylva-card-link {
-    padding-inline: 10px;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .sylva-home-page {
     scroll-behavior: auto;
   }
 
-  .sylva-overview-copy > *,
-  .sylva-overview-pulse,
-  .sylva-priority-card,
-  .sylva-schedule-card,
-  .sylva-schedule-loading i,
-  .sylva-dashboard :is(.home-learning-pulse, .home-footer-info) {
+  .sylva-dashboard .home-footer-info {
     animation: none;
   }
 
-  .sylva-cursor-aura,
   .sylva-cursor-reactive {
     translate: none;
     transform: none;
@@ -1234,8 +475,6 @@
 }
 
 .sylva-agent-entry:hover { background: rgba(255, 255, 255, .2); }
-.sylva-classroom-entry { background: #f0f3e8; border-color: #f0f3e8; color: #153b34; font-weight: 700; }
-.sylva-classroom-entry:hover { background: #fff; color: #153b34; }
 .sylva-agent-entry:active { transform: scale(.97); }
 .sylva-agent-entry:focus-visible { outline: 2px solid #9a7ae4; outline-offset: 2px; }
 

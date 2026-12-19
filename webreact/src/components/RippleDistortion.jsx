@@ -119,34 +119,41 @@ export default function RippleDistortion({
     let requestRender = () => {};
     let updatePlayback = () => {};
     let mediaEl = null;
-    if (useVideo) {
-      mediaEl = document.createElement("video");
-      mediaEl.src = src;
-      mediaEl.loop = true;
-      mediaEl.muted = true;
-      mediaEl.autoplay = false;
-      mediaEl.playsInline = true;
-      mediaEl.setAttribute("muted", "");
-      mediaEl.load();
-      mediaEl.addEventListener("loadeddata", () => {
-        if (disposed) return;
-        imageTexture.image = mediaEl;
-        compositeUniforms.uTextureSize.value = [mediaEl.videoWidth || 1, mediaEl.videoHeight || 1];
-        updatePlayback();
-        requestRender();
-      });
-    } else {
-      mediaEl = new window.Image();
-      mediaEl.crossOrigin = "anonymous";
-      mediaEl.decoding = "async";
-      mediaEl.onload = () => {
-        if (disposed) return;
-        imageTexture.image = mediaEl;
-        compositeUniforms.uTextureSize.value = [mediaEl.naturalWidth || 1, mediaEl.naturalHeight || 1];
-        requestRender();
-      };
-      mediaEl.src = src;
-    }
+    let mediaLoaded = false;
+    const ensureMediaLoaded = () => {
+      if (mediaLoaded || disposed) return;
+      mediaLoaded = true;
+      if (useVideo) {
+        mediaEl = document.createElement("video");
+        mediaEl.src = src;
+        mediaEl.loop = true;
+        mediaEl.muted = true;
+        mediaEl.autoplay = false;
+        mediaEl.playsInline = true;
+        mediaEl.preload = "auto";
+        mediaEl.setAttribute("muted", "");
+        mediaEl.load();
+        mediaEl.addEventListener("loadeddata", () => {
+          if (disposed) return;
+          imageTexture.image = mediaEl;
+          compositeUniforms.uTextureSize.value = [mediaEl.videoWidth || 1, mediaEl.videoHeight || 1];
+          updatePlayback();
+          requestRender();
+        });
+      } else {
+        mediaEl = new window.Image();
+        mediaEl.crossOrigin = "anonymous";
+        mediaEl.decoding = "async";
+        mediaEl.onload = () => {
+          if (disposed) return;
+          imageTexture.image = mediaEl;
+          compositeUniforms.uTextureSize.value = [mediaEl.naturalWidth || 1, mediaEl.naturalHeight || 1];
+          requestRender();
+        };
+        mediaEl.src = src;
+      }
+    };
+    if (isVisible) ensureMediaLoaded();
 
     const offsets = new Float32Array(MAX_WAVES * 2);
     const scales = new Float32Array(MAX_WAVES * 2);
@@ -215,10 +222,11 @@ export default function RippleDistortion({
       requestRender();
     };
     const visibilityObserver = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(([entry]) => {
-      isVisible = Boolean(entry?.isIntersecting);
-      if (!isVisible && raf) { cancelAnimationFrame(raf); raf = 0; previousTime = 0; }
+      isVisible = Boolean(entry?.isIntersecting && (entry.intersectionRatio > 0 || entry.boundingClientRect.top < window.innerHeight));
+      if (isVisible) ensureMediaLoaded();
+      else if (raf) { cancelAnimationFrame(raf); raf = 0; previousTime = 0; }
       updatePlayback();
-    });
+    }, { threshold: [0, 0.01] });
     visibilityObserver?.observe(mount);
     const onVisibilityChange = () => updatePlayback();
     const onScroll = () => {

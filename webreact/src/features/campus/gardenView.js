@@ -4,6 +4,7 @@ import { getCampusClock } from "./campusClock.js";
 import { buildGarden } from "./gardenScene.js";
 
 const floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+const INITIAL_ROUTE_CAPACITY = 128;
 
 function circle(inner, outer, color, opacity = 1) {
   const mesh = new THREE.Mesh(
@@ -15,8 +16,31 @@ function circle(inner, outer, color, opacity = 1) {
   return mesh;
 }
 
+// Soft radial-gradient grounded shadow under the student so it matches PCF shadows.
+function createStudentShadow() {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 64;
+  const ctx = canvas.getContext("2d");
+  const g = ctx.createRadialGradient(32, 32, 4, 32, 32, 31);
+  g.addColorStop(0, "rgba(15, 42, 38, 0.92)");
+  g.addColorStop(0.55, "rgba(18, 48, 44, 0.48)");
+  g.addColorStop(1, "rgba(18, 48, 44, 0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 64, 64);
+  const map = new THREE.CanvasTexture(canvas);
+  const mesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.5, 1.5),
+    new THREE.MeshBasicMaterial({ map, transparent: true, opacity: .38, depthWrite: false }),
+  );
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.y = .057;
+  return mesh;
+}
+
 export async function createGardenView(canvas, hud, signal) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
@@ -33,10 +57,20 @@ export async function createGardenView(canvas, hud, signal) {
   const point = new THREE.Vector3();
   const lastSunPos = new THREE.Vector3(Infinity, Infinity, Infinity);
   const signs = [...hud.querySelectorAll(".academy-label")];
+  const signState = signs.map(() => ({ blocked: null, x: NaN, y: NaN, target: null }));
+
   const ring = circle(.62, .677, 0xffe291);
-  const shadow = circle(0, .58, 0x153530, .28);
+  const shadow = createStudentShadow();
   const goal = circle(.55, .66, 0xffed8c);
-  const path = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({
+
+  // Pre-allocated reusable route geometry (no per-frame Vector3 or BufferGeometry churn).
+  let routeCapacity = INITIAL_ROUTE_CAPACITY;
+  let routePositions = new Float32Array(routeCapacity * 3);
+  let routeDistances = new Float32Array(routeCapacity);
+  const routeGeometry = new THREE.BufferGeometry();
+  routeGeometry.setAttribute("position", new THREE.BufferAttribute(routePositions, 3));
+  routeGeometry.setAttribute("lineDistance", new THREE.BufferAttribute(routeDistances, 1));
+  const path = new THREE.Line(routeGeometry, new THREE.LineDashedMaterial({
     color: 0xfff5a9, dashSize: .38, gapSize: .23, depthTest: false, transparent: true, opacity: .95,
   }));
   path.frustumCulled = false;
@@ -56,8 +90,10 @@ export async function createGardenView(canvas, hud, signal) {
     height = canvas.clientHeight;
     renderer.setPixelRatio(density);
     renderer.setSize(Math.max(1, width), Math.max(1, height), false);
+    garden.setPixelRatio(density);
     camera.aspect = width / Math.max(height, 1);
     camera.updateProjectionMatrix();
+    for (const s of signState) { s.blocked = null; s.x = NaN; s.y = NaN; }
   }
   resize();
   const observer = new ResizeObserver(resize);
@@ -91,34 +127,84 @@ export async function createGardenView(canvas, hud, signal) {
 
   function projectSigns(selected) {
     const used = [];
+    const margin = width < 700 ? 48 : 62;
+    const bottomLimit = height - (width < 900 && height > 540 ? 175 : 85);
+    const leftGuard = width < 700 ? 170 : 228;
+    const rightGuardY = width < 900 ? 222 : 300;
+    const rightGuardX = width - (width < 900 ? 160 : 246);
+
     for (let i = 0; i < signs.length; i++) {
       const p = ACADEMY[i];
       const sign = signs[i];
+      const prev = signState[i];
       point.set(p.door[0], 3.6, p.door[1]).project(camera);
       const x = Math.round((point.x + 1) * width * .5);
       const y = Math.round((1 - point.y) * height * .5);
-      const margin = width < 700 ? 48 : 62;
       const blocked = point.z > 1 || point.z < -1 || !buildings[i].visible ||
-        x < margin || x > width - margin || y < 90 || y > height - (width < 900 && height > 540 ? 175 : 85) ||
-        (y < 160 && x < (width < 700 ? 170 : 228)) ||
-        (y < (width < 900 ? 222 : 300) && x > width - (width < 900 ? 160 : 246)) ||
+        x < margin || x > width - margin || y < 90 || y > bottomLimit ||
+        (y < 160 && x < leftGuard) ||
+        (y < rightGuardY && x > rightGuardX) ||
         used.some(([a, b]) => Math.abs(a - x) < margin * 2 && Math.abs(b - y) < 48);
-      sign.hidden = blocked;
+
+      if (prev.blocked !== blocked) {
+        sign.hidden = blocked;
+        prev.blocked = blocked;
+      }
       if (blocked) continue;
       used.push([x, y]);
-      sign.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%)`;
-      sign.classList.toggle("is-target", selected === p);
+      if (prev.x !== x || prev.y !== y) {
+        sign.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%)`;
+        prev.x = x;
+        prev.y = y;
+      }
+      const isTarget = selected === p;
+      if (prev.target !== isTarget) {
+        sign.classList.toggle("is-target", isTarget);
+        prev.target = isTarget;
+      }
     }
+  }
+
+  function updateRouteLine(origin, route) {
+    const count = 1 + route.length;
+    if (count > routeCapacity) {
+      routeCapacity = Math.max(count, routeCapacity * 2);
+      routePositions = new Float32Array(routeCapacity * 3);
+      routeDistances = new Float32Array(routeCapacity);
+      routeGeometry.setAttribute("position", new THREE.BufferAttribute(routePositions, 3));
+      routeGeometry.setAttribute("lineDistance", new THREE.BufferAttribute(routeDistances, 1));
+    }
+    let px = origin[0];
+    let pz = origin[1];
+    let dist = 0;
+    routePositions[0] = px;
+    routePositions[1] = .08;
+    routePositions[2] = pz;
+    routeDistances[0] = 0;
+    for (let i = 0; i < route.length; i++) {
+      const [ax, az] = route[i];
+      const idx = (i + 1) * 3;
+      routePositions[idx] = ax;
+      routePositions[idx + 1] = .08;
+      routePositions[idx + 2] = az;
+      dist += Math.hypot(ax - px, az - pz);
+      routeDistances[i + 1] = dist;
+      px = ax;
+      pz = az;
+    }
+    routeGeometry.setDrawRange(0, count);
+    routeGeometry.attributes.position.needsUpdate = true;
+    routeGeometry.attributes.lineDistance.needsUpdate = true;
   }
 
   function draw(dt, motion, movement, view, settings) {
     const progress = getCampusClock().progress;
     if (Math.abs(progress - lastProgress) > .0002) {
       lastProgress = progress;
-      garden.setLight(progress);
+      renderer.toneMappingExposure = garden.setLight(progress);
     }
     if (!settings.reducedMotion) clock.value += dt;
-    garden.updateAmbient(clock.value, settings.reducedMotion);
+    garden.updateAmbient(clock.value, settings.reducedMotion, motion.position);
 
     const [x, z] = motion.position;
     const next = movement.running ? actions.run : movement.moving ? actions.walk : actions.idle;
@@ -132,7 +218,7 @@ export async function createGardenView(canvas, hud, signal) {
     student.position.set(x, .055, z);
     ring.position.set(x, .07, z);
 
-    // Align the student's grounded shadow ellipse opposite the current sun direction.
+    // Align the student's soft grounded shadow ellipse opposite the current sun direction.
     const sunDx = sun.position.x - CENTER[0];
     const sunDz = sun.position.z - CENTER[1];
     const horiz = Math.hypot(sunDx, sunDz) || 1;
@@ -141,15 +227,17 @@ export async function createGardenView(canvas, hud, signal) {
     shadow.position.set(x - sunDx / horiz * offset, .057, z - sunDz / horiz * offset);
     shadow.rotation.z = Math.atan2(sunDx, sunDz);
     shadow.scale.set(.92, stretch, 1);
-    shadow.material.opacity = .29 * (.52 + .48 * (1 - night.value));
+    shadow.material.opacity = .40 * (.52 + .48 * (1 - night.value));
 
     student.visible = !motion.entering;
     ring.visible = shadow.visible = student.visible;
 
     const { yaw, zoom, pitch } = view;
+    const sinYaw = Math.sin(yaw);
+    const cosYaw = Math.cos(yaw);
     const range = (width < 650 ? 18.2 : 20.8) * zoom;
     const distance = Math.cos(pitch) * range;
-    camera.position.set(x + Math.sin(yaw) * distance, Math.sin(pitch) * range, z + Math.cos(yaw) * distance);
+    camera.position.set(x + sinYaw * distance, Math.sin(pitch) * range, z + cosYaw * distance);
     camera.rotation.order = "YXZ";
     camera.rotation.set(-pitch + (height < 520 ? .114 : width < 650 ? .102 : .202), yaw, 0);
     camera.updateMatrixWorld();
@@ -159,8 +247,8 @@ export async function createGardenView(canvas, hud, signal) {
     for (const model of buildings) {
       const dx = model.position.x - x;
       const dz = model.position.z - z;
-      const along = dx * Math.sin(yaw) + dz * Math.cos(yaw);
-      const side = dx * Math.cos(yaw) - dz * Math.sin(yaw);
+      const along = dx * sinYaw + dz * cosYaw;
+      const side = dx * cosYaw - dz * sinYaw;
       const p = model.userData.place;
       const visible = !(along > 0 && along < distance + 4 && Math.abs(side) < Math.min(p.halfWidth, 6.5));
       model.visible = visible;
@@ -178,13 +266,7 @@ export async function createGardenView(canvas, hud, signal) {
       const end = motion.route.at(-1);
       goal.position.set(end[0], .085, end[1]);
       goal.scale.setScalar(.93 + .13 * Math.cos(clock.value * 6));
-      const positions = [motion.position, ...motion.route].map(([a, b]) => new THREE.Vector3(a, .08, b));
-      if (path.geometry.attributes.position?.count !== positions.length) {
-        path.geometry.dispose();
-        path.geometry = new THREE.BufferGeometry();
-      }
-      path.geometry.setFromPoints(positions);
-      path.computeLineDistances();
+      updateRouteLine(motion.position, motion.route);
     }
     projectSigns(motion.destination);
     renderer.render(scene, camera);

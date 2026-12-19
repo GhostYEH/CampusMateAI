@@ -77,7 +77,7 @@ function Joystick({ controls }) {
 }
 
 export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, playerName }) {
-  const { phaseId, playing } = useCampusClock();
+  const { playing } = useCampusClock();
   const canvas = useRef(null);
   const signs = useRef(null);
   const player = useRef(null);
@@ -92,8 +92,8 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
   const [running, setRunning] = useState(false);
   const settings = useRef(null);
   useLayoutEffect(() => {
-    settings.current = { onNavigate, reducedMotion, phaseId, playing, open, running };
-  }, [onNavigate, reducedMotion, phaseId, playing, open, running]);
+    settings.current = { onNavigate, reducedMotion, playing, open, running };
+  }, [onNavigate, reducedMotion, playing, open, running]);
 
   function toggle() {
     controls.current.motion.stop();
@@ -114,12 +114,23 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
     const { keys, motion } = c;
     const abort = new AbortController();
     const node = canvas.current;
-    let frame;
+    let frame = 0;
     let last;
     let command;
     let drag;
     let lastTrip;
     let previousUpdate = 0;
+    let paused = false;
+    let nodeHeight = node.clientHeight || window.innerHeight;
+    let lastTransform = "";
+    let lastPoints = "";
+    let lastWalking = "";
+    let lastEntering = null;
+
+    const sizeObserver = new ResizeObserver(() => {
+      nodeHeight = node.clientHeight || window.innerHeight;
+    });
+    sizeObserver.observe(node);
 
     function reset() {
       keys.clear();
@@ -127,9 +138,27 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
       drag = null;
       motion.stop();
     }
+    function schedule() {
+      if (!abort.signal.aborted && !frame && c.engine && !document.hidden) {
+        frame = requestAnimationFrame(tick);
+      }
+    }
+    function onVisibilityChange() {
+      if (document.hidden) {
+        reset();
+        if (frame) {
+          cancelAnimationFrame(frame);
+          frame = 0;
+        }
+        last = undefined;
+      } else {
+        last = undefined;
+        schedule();
+      }
+    }
     function keyDown(event) {
       if (event.target.closest("input, textarea, select, [contenteditable]") || event.ctrlKey || event.altKey || event.metaKey) return;
-      if (window.scrollY > node.clientHeight / 2) return;
+      if (window.scrollY > nodeHeight / 2) return;
       if (event.code === "Escape") {
         reset();
         setOpen(false);
@@ -193,7 +222,7 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
     listen(window, "keydown", keyDown);
     listen(window, "keyup", event => keys.delete(event.code));
     listen(window, "blur", reset);
-    listen(document, "visibilitychange", reset);
+    listen(document, "visibilitychange", onVisibilityChange);
     listen(node, "pointerdown", start);
     listen(node, "pointermove", move);
     listen(node, "pointerup", end);
@@ -204,14 +233,19 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
 
     const held = (a, b) => Number(keys.has(a) || keys.has(b));
     function tick(now) {
-      if (abort.signal.aborted) return;
+      frame = 0;
+      if (abort.signal.aborted || document.hidden) return;
       const dt = Math.min(.13, (now - (last ?? now)) / 1000);
       last = now;
-      if (document.hidden || window.scrollY >= node.clientHeight * .95) {
-        reset();
+      if (window.scrollY >= nodeHeight * .95) {
+        if (!paused) {
+          paused = true;
+          reset();
+        }
         frame = requestAnimationFrame(tick);
         return;
       }
+      paused = false;
       if (drag?.right && drag.moved && now - command > 140 && !motion.entering) {
         command = now;
         issue(drag.x, drag.y);
@@ -234,11 +268,27 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
       }
       if (!previousUpdate || movement.moving || drag || settings.current.playing || now - previousUpdate > 60 || motion.entering) {
         const [x, z] = motion.position;
-        const facing = 180 - motion.direction * 180 / Math.PI;
-        player.current.setAttribute("transform", `translate(${x} ${z}) rotate(${facing})`);
-        route.current.setAttribute("points", pointList([motion.position, ...motion.route]));
-        node.dataset.walking = String(movement.moving);
-        node.dataset.entering = motion.entering?.id || "";
+        const facing = Math.round((180 - motion.direction * 180 / Math.PI) * 10) / 10;
+        const nextTransform = `translate(${x.toFixed(2)} ${z.toFixed(2)}) rotate(${facing})`;
+        if (nextTransform !== lastTransform) {
+          player.current.setAttribute("transform", nextTransform);
+          lastTransform = nextTransform;
+        }
+        const nextPoints = motion.route.length ? pointList([motion.position, ...motion.route]) : "";
+        if (nextPoints !== lastPoints) {
+          route.current.setAttribute("points", nextPoints);
+          lastPoints = nextPoints;
+        }
+        const walkingStr = String(movement.moving);
+        if (walkingStr !== lastWalking) {
+          node.dataset.walking = walkingStr;
+          lastWalking = walkingStr;
+        }
+        const enteringId = motion.entering?.id || "";
+        if (enteringId !== lastEntering) {
+          node.dataset.entering = enteringId;
+          lastEntering = enteringId;
+        }
         const current = motion.entering || motion.destination || (motion.route.length ? true : null);
         if (current !== lastTrip) {
           setTrip(current);
@@ -266,6 +316,7 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
     }).catch(failed);
     return () => {
       abort.abort();
+      sizeObserver.disconnect();
       cancelAnimationFrame(frame);
       c.engine = null;
     };

@@ -362,8 +362,14 @@ html:has(.sylva-home-page) { scrollbar-gutter: auto; }
   max-width: calc(100vw - 48px);
   left: 0;
   top: calc(100% + 10px);
+  padding: 8px 20px 20px;
+  border-radius: 12px;
+  background: var(--campus-glass);
   color: var(--campus-ink);
   border: 1px solid var(--brass);
+  box-shadow: var(--campus-shadow);
+  backdrop-filter: blur(12px);
+  pointer-events: auto;
   overflow: auto;
   max-height: calc(100svh - 206px);
 }
@@ -371,15 +377,6 @@ html:has(.sylva-home-page) { scrollbar-gutter: auto; }
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.campus-brief {
-  padding: 8px 20px 20px;
-  border-radius: 12px;
-  background: var(--campus-glass);
-  box-shadow: var(--campus-shadow);
-  backdrop-filter: blur(12px);
-  pointer-events: auto;
 }
 
 .campus-brief-row {
@@ -921,10 +918,6 @@ html:has(.sylva-home-page) { scrollbar-gutter: auto; }
   visibility: hidden;
   will-change: transform;
   transition: background .18s ease, color .18s ease, box-shadow .18s ease;
-}
-
-.campus-label-anchor {
-  pointer-events: auto;
 }
 
 .campus-scene-label {

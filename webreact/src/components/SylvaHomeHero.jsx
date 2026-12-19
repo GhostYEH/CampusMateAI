@@ -54,7 +54,7 @@ export default function SylvaHomeHero({ bulletin, exploring, showLabels, onNavig
     const hero = heroRef.current;
     let frame;
     function move(event) {
-      if (frame || event.pointerType === "touch") return;
+      if (frame || event.pointerType === "touch" || window.scrollY >= window.innerHeight) return;
       frame = requestAnimationFrame(() => {
         frame = null;
         hero.style.setProperty("--campus-pointer-x", event.clientX / window.innerWidth - 0.5);

@@ -355,8 +355,9 @@ export default function CampusAtmosphere({ reducedMotion = false }) {
       contactMaterials.current = [...contacts.values()];
     };
     scan();
-    const timer = setInterval(scan, 1800);
-    return () => clearInterval(timer);
+    const t1 = setTimeout(scan, 400);
+    const t2 = setTimeout(scan, 1800);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
   }, [scene]);
 
   useFrame((state, delta) => {
@@ -514,6 +515,7 @@ export default function CampusAtmosphere({ reducedMotion = false }) {
 
       <group ref={contactRef}>
         <ContactShadows
+          frames={1}
           position={[0, -3.0, 0]}
           scale={96}
           blur={3.2}
