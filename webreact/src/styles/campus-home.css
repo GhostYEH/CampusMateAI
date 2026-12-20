@@ -160,6 +160,7 @@ html:has(.sylva-home-page) { scrollbar-gutter: auto; }
   gap: 8px;
 }
 .academy-zoom button { width: 42px; padding: 0; }
+.academy-zoom .academy-quality { width: 3.8em; font-size: 13px; font-weight: 600; color: var(--gold); }
 .academy-instructions { bottom: 22px; left: var(--campus-margin); font-size: 13px; }
 .academy-instructions span { color: var(--gold); max-width: 8em; text-overflow: ellipsis; overflow: hidden; }
 .academy-trip { bottom: 100px; left: 50%; translate: -50%; }

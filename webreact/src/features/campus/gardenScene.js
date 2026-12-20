@@ -4,11 +4,11 @@ import { ACADEMY, CENTER, GROVE, LAKES, LAMPS, ROADS } from "./academyMap.js";
 
 const BASE = "/assets/campus/";
 const TAU = 2 * Math.PI;
-const LEAVES = ["elm", "spruce", "blossom", "shrub", "verge_rose"];
+const LEAVES = ["elm", "spruce", "blossom", "shrub", "verge_rose", "meadow", "far_elm", "far_spruce"];
 const FLOWERS = ["verge_blue", "verge_coral", "verge_gold", "verge_rose"];
 const MODELS = new Set([
   ...ACADEMY.map(p => p.model), ...LEAVES, ...FLOWERS,
-  "lamp", "lotus", "rail_garden", "verge_bench", "rock", "balloon", "explorer_pack", "char-student-01",
+  "lamp", "lotus", "rushes", "coping", "rail_garden", "verge_bench", "rock", "balloon", "explorer_pack", "char-student-01",
 ]);
 
 const SOUTH_LAMPS = [-1, 1].flatMap(side => [[side * 2.64, 26.2], [side * 2.64, 31.2]]);
@@ -122,52 +122,116 @@ function freezeStatic(object) {
   return object;
 }
 
-function paving(ground, random) {
+// A six-metre repeat keeps the stonework sharp at walking distance without
+// allocating a high-resolution texture for the whole 96-metre landscape.
+function paving(random) {
   const tile = document.createElement("canvas");
-  tile.width = 256;
-  tile.height = 256;
+  tile.width = tile.height = 1024;
   const ctx = tile.getContext("2d");
-  ctx.fillStyle = "#b6a882";
-  ctx.fillRect(0, 0, 256, 256);
+  ctx.fillStyle = "#998d79";
+  ctx.fillRect(0, 0, 1024, 1024);
   for (let row = 0; row < 8; row++) {
-    for (let col = -1; col < 4; col++) {
-      const x = col * 64 + (row % 2) * 32;
-      const y = row * 32;
-      ctx.fillStyle = "#fff5d0";
-      ctx.fillRect(x, y, 63, 31);
-      ctx.fillStyle = ["#e4d3ae", "#f2e5c5", "#eadabb", "#ebddbe"][Math.floor(random() * 4)];
-      ctx.fillRect(x + 1, y + 2, 62, 29);
+    for (let col = 0; col < 4; col++) {
+      const x = col * 256;
+      const y = row * 128;
+      const cut = (row + col) % 2 ? 14 : 0;
+      const slab = ctx.createLinearGradient(x, y, x, y + 127);
+      slab.addColorStop(0, "#fff6db");
+      slab.addColorStop(.05, ["#ebddc1", "#e3d3b2", "#eee1c9", "#e8d6b7"][Math.floor(random() * 4)]);
+      slab.addColorStop(.97, ["#e2cfaa", "#daccaf", "#e9dabe"][Math.floor(random() * 3)]);
+      slab.addColorStop(1, "#bbab8f");
+      ctx.fillStyle = slab;
+      ctx.beginPath();
+      ctx.moveTo(x + 1 + cut, y + 1);
+      ctx.lineTo(x + 241 + cut, y + 1);
+      ctx.lineTo(x + 255, y + 15 - cut);
+      ctx.lineTo(x + 255, y + 127 - cut);
+      ctx.lineTo(x + 255 - cut, y + 127);
+      ctx.lineTo(x + 15 - cut, y + 127);
+      ctx.lineTo(x + 1, y + 113 + cut);
+      ctx.lineTo(x + 1, y + 1 + cut);
+      ctx.fill();
     }
   }
-  const pattern = ground.createPattern(tile, "repeat");
-  pattern.setTransform(new DOMMatrix().scale(1 / 44));
-  return pattern;
+  ctx.fillStyle = "#366662";
+  ctx.strokeStyle = "#f5c675";
+  ctx.lineWidth = 3;
+  for (let y = 0; y <= 8; y++) {
+    for (let x = 0; x <= 4; x++) {
+      if ((y + x) % 2 === 0) continue;
+      ctx.save();
+      ctx.translate(x * 256, y * 128);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillRect(-10, -10, 20, 20);
+      ctx.strokeRect(-9, -9, 18, 18);
+      ctx.restore();
+    }
+  }
+  for (const color of ["#79573e16", "#fffce030"]) {
+    ctx.fillStyle = color;
+    for (let i = 0; i < 16000; i++) ctx.fillRect(random() * 1024, random() * 1024, 1 + random() * 5, 1.6);
+  }
+  const texture = new THREE.CanvasTexture(tile);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 8;
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  return texture;
 }
 
-function drawCompass(ctx, x, z) {
-  ctx.save();
-  ctx.translate(x, z);
-  for (const [r, color] of [[2.48, "#a59161"], [2.39, "#225b59"], [2.14, "#e9b762"], [2.06, "#fff1c8"]]) {
+function compassRoses() {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 768;
+  const ctx = canvas.getContext("2d");
+  ctx.translate(384, 384);
+  ctx.scale(152, 152);
+  function disc(r, color) {
     ctx.beginPath();
     ctx.arc(0, 0, r, 0, TAU);
     ctx.fillStyle = color;
     ctx.fill();
   }
+  disc(2.55, "#936e3c");
+  disc(2.46, "#f4ce7b");
+  disc(2.4, "#154c4d");
+  disc(2.04, "#c38e41");
+  disc(1.98, "#fff0ce");
+  disc(1.72, "#be9055");
+  disc(1.69, "#f4dfb3");
+  for (let i = 0; i < 72; i++) {
+    ctx.fillStyle = i % 3 ? "#e2be74" : "#ffdf8e";
+    ctx.fillRect(-.023, -2.34, .046, i % 3 ? .096 : .226);
+    ctx.rotate(TAU / 72);
+  }
   for (let i = 0; i < 8; i++) {
     for (const side of [-1, 1]) {
-      ctx.fillStyle = side === 1 ? "#17615b" : "#dfaa48";
+      ctx.fillStyle = side === 1 ? "#17615b" : "#e5a448";
+      ctx.strokeStyle = "#0f4849";
+      ctx.lineWidth = .032;
       ctx.beginPath();
       ctx.moveTo(0, 0);
       ctx.lineTo(side * .39, -.64);
-      ctx.lineTo(0, i % 2 ? -1.5 : -2.27);
+      ctx.lineTo(0, i % 2 ? -1.54 : -2.2);
+      ctx.closePath();
       ctx.fill();
+      ctx.stroke();
     }
     ctx.rotate(TAU / 8);
   }
-  ctx.restore();
+  disc(.34, "#123f44");
+  disc(.27, "#ffd17c");
+  disc(.16, "#328081");
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 8;
+  const mesh = new THREE.InstancedMesh(new THREE.CircleGeometry(2.5, 96), new THREE.MeshLambertMaterial({ map }), 2);
+  for (const [i, z] of [3, 19].entries()) {
+    mesh.setMatrixAt(i, new THREE.Matrix4().makeRotationX(-Math.PI / 2).setPosition(0, .014, z));
+  }
+  mesh.receiveShadow = true;
+  return freezeStatic(mesh);
 }
 
-function buildTerrainCanvas(random) {
+function buildTerrainCanvas(random, flowerBeds) {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 3072;
   const ctx = canvas.getContext("2d");
@@ -196,9 +260,10 @@ function buildTerrainCanvas(random) {
     ctx.fillRect(random() * 70 - 35, random() * 70 - 25, .045, .085);
   }
 
-  const tiles = paving(ctx, random);
+  // The alpha channel masks the tiled areas. Shadows can still be stamped on top.
   ctx.lineCap = ctx.lineJoin = "round";
-  for (const [edge, ink] of [[.46, "#b7a478"], [.38, "#fbefcb"], [.23, "#226663"], [.12, "#efc073"], [.06, "#226663"], [0, tiles]]) {
+  for (const [edge, ink] of [[.54, "#76694c"], [.46, "#f8ebcb"], [.29, "#245855"], [.16, "#efc073"], [.08, "#226663"], [0, "#fff"]]) {
+    if (!edge) ctx.globalCompositeOperation = "destination-out";
     ctx.strokeStyle = ink;
     ROADS.forEach((road, i) => {
       ctx.beginPath();
@@ -207,15 +272,15 @@ function buildTerrainCanvas(random) {
       ctx.stroke();
     });
   }
-  for (const [x, z] of [[0, 3], [0, 19]]) drawCompass(ctx, x, z);
+  ctx.globalCompositeOperation = "source-over";
   for (const [x, z, rx, rz] of LAKES) {
     ctx.beginPath();
     ctx.ellipse(x, z, rx, rz, 0, 0, TAU);
-    ctx.lineWidth = .38;
-    ctx.strokeStyle = "#a0bf67";
+    ctx.lineWidth = .79;
+    ctx.strokeStyle = "#28533255";
     ctx.stroke();
-    ctx.lineWidth = .15;
-    ctx.strokeStyle = "#f5dba9";
+    ctx.lineWidth = .58;
+    ctx.strokeStyle = "#18373588";
     ctx.stroke();
   }
 
@@ -223,6 +288,9 @@ function buildTerrainCanvas(random) {
   const shadowBrush = makeRadialBrush(64, [[0, "#134535a8"], [0.55, "#163d2f44"], [1, "#25481c00"]]);
   for (const [x, z] of [...GROVE, ...ALL_LAMPS]) {
     ctx.drawImage(shadowBrush, x - 1.38, z - 1.38, 2.76, 2.76);
+  }
+  for (const [x, z, size] of flowerBeds) {
+    ctx.drawImage(shadowBrush, x - size, z - size, 2 * size, 2 * size);
   }
   const buildingAO = makeRadialBrush(96, [[0, "#102d2880"], [0.58, "#12302946"], [1, "#12302900"]]);
   for (const p of ACADEMY) {
@@ -252,13 +320,24 @@ function buildTerrainCanvas(random) {
   return canvas;
 }
 
-// Bake the tiled paths and contact shadows once into a single cached ground texture.
-function terrain(random) {
-  if (!cachedTerrainCanvas) cachedTerrainCanvas = buildTerrainCanvas(random);
+function terrain(flowerBeds) {
+  if (!cachedTerrainCanvas) cachedTerrainCanvas = buildTerrainCanvas(randomSource(), flowerBeds);
   const texture = new THREE.CanvasTexture(cachedTerrainCanvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 8;
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(96, 96), new THREE.MeshLambertMaterial({ map: texture }));
+  const stone = paving(randomSource());
+  const material = new THREE.MeshLambertMaterial({ map: texture });
+  material.addEventListener("dispose", () => stone.dispose());
+  material.onBeforeCompile = shader => {
+    shader.uniforms.paving = { value: stone };
+    shader.fragmentShader = "uniform sampler2D paving;\n" + shader.fragmentShader.replace(
+      "#include <map_fragment>", `
+        #include <map_fragment>
+        vec3 slabs = texture2D(paving, vMapUv * 16.0).rgb;
+        diffuseColor.rgb = mix(slabs, diffuseColor.rgb, diffuseColor.a);
+      `);
+  };
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(96, 96), material);
   mesh.rotation.x = -Math.PI / 2;
   mesh.position.z = 9;
   mesh.receiveShadow = true;
@@ -310,20 +389,22 @@ function pond(x, z, rx, rz, shared) {
 
       void main() {
         float r = length(vCoord);
-        vec2 p = vCoord * vec2(7., 115.);
-        float phase = p.y + 2. * sin(p.x - uTime * .68 + p.y * .084) + uTime * 1.4;
+        vec2 p = vWorldPos.xz * vec2(1.6, 20.);
+        float swell = sin(p.x * 1.3 + p.y * .21 - uTime * .7);
+        float phase = p.y + 1.9 * sin(p.x - uTime * .68 + p.y * .084) + .6 * swell + uTime * 1.4;
         float ripple = sin(phase);
-        float waveB = cos(vCoord.x * 16. - uTime * .9 + vCoord.y * 22.);
-        vec2 waveN = vec2(cos(phase) * .55 + waveB * .35, ripple * .75 - waveB * .3);
+        float waveB = cos(vCoord.x * 21. - uTime * .9 + vCoord.y * 22. + swell);
+        float waveC = sin(p.x * 6.1 + p.y * .49 + uTime * 1.2 + ripple);
+        vec2 waveN = vec2(cos(phase) * .39 + waveB * .35 + waveC * .27, ripple * .61 - waveB * .3 + waveC * .22);
 
         vec3 V = normalize(cameraPosition - vWorldPos);
         vec3 N = normalize(vec3(waveN.x * .085, 1., waveN.y * .085));
         float fresnel = pow(1. - clamp(dot(N, V), 0., 1.), 3.4);
 
         // Translucent shallow turquoise edge -> deeper sapphire center with subtle caustics.
-        float caustic = smoothstep(.40, .98, sin(vCoord.x * 24. + uTime * 1.1) * cos(vCoord.y * 28. - uTime * .85));
-        vec3 deep = vec3(.018, .27, .48);
-        vec3 shallow = vec3(.12, .58, .58);
+        float caustic = smoothstep(.65, .98, sin(p.x * 4. + swell + uTime) * cos(p.y * .29 + waveB - uTime * .85));
+        vec3 deep = vec3(.008, .19, .38);
+        vec3 shallow = vec3(.078, .52, .48);
         vec3 base = mix(deep, shallow, smoothstep(.18, 1., r)) * uTint;
         base += vec3(.10, .20, .18) * caustic * (1. - uNight * .85) * (1. - r * .35) * .30;
 
@@ -336,8 +417,8 @@ function pond(x, z, rx, rz, shared) {
         // Directional sun/moon specular sparkle + delicate wave glint.
         vec3 H = normalize(uSunDir + V);
         float sunSpec = pow(max(dot(N, H), 0.), 84.) * (1. - .30 * uNight);
-        float gleam = smoothstep(.86, .99, ripple * sin(p.x * 3. + .54 * uTime + p.y * .31));
-        water += .012 * ripple * uTint + (.38 * gleam + .72 * sunSpec) * uGlint;
+        float gleam = smoothstep(.83, .99, ripple * sin(p.x * 3. + .54 * uTime + p.y * .31 + waveB));
+        water += .009 * ripple * uTint + (.26 * gleam * (.62 + .38 * waveC) + .72 * sunSpec) * uGlint;
 
         // Localized shimmering amber reflections from nearby lakeside streetlamps at dusk/night.
         if (uNight > .02) {
@@ -348,8 +429,9 @@ function pond(x, z, rx, rz, shared) {
         }
 
         // Soft overhanging-bank contact shade + crisp shore ripple highlight.
-        water *= mix(1., .78, smoothstep(.82, 1.0, r));
-        water += .10 * smoothstep(.962, .995, r + .016 * ripple) * uTint;
+        water *= mix(1., .42, smoothstep(.83, .99, r));
+        float wash = r + .013 * swell + .007 * ripple + .009 * sin(1.6 * uTime);
+        water += .25 * (1. - smoothstep(.0, .011, abs(wash - .945))) * uTint;
 
         gl_FragColor = vec4(water, 1.);
         #include <tonemapping_fragment>
@@ -453,7 +535,7 @@ function skyDome(shared) {
 }
 
 function gardenMaterial(sprays, shared) {
-  const material = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  const material = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, alphaToCoverage: true });
   material.customProgramCacheKey = () => "campus-garden-foliage";
   // The original garden atlas uses negative U for trunks and solid interiors.
   material.onBeforeCompile = shader => {
@@ -481,15 +563,16 @@ function gardenMaterial(sprays, shared) {
       #include <color_fragment>
       if(leafUV.x >= -.1) {
         vec4 ink = texture2D(sprays, leafUV);
-        if(ink.a < .425) discard;
-        diffuseColor.rgb *= ink.rgb * 1.32;
+        if(ink.a < .22) discard;
+        diffuseColor.a = smoothstep(.22, .64, ink.a);
+        diffuseColor.rgb *= ink.rgb * 1.28 / max(ink.a, .58);
       }
     `).replace(
       "#include <opaque_fragment>", `
       if(leafUV.x >= -.1) {
         vec3 leafView = normalize(cameraPosition - vLeafWorldPos);
         float sss = pow(max(dot(leafView, -uSunDir), 0.), 3.5) * .22 + .04 * smoothstep(1.4, 5.5, vLeafWorldPos.y);
-        outgoingLight += diffuseColor.rgb * uSunColor * sss * (1. - .72 * uNight);
+        outgoingLight += diffuseColor.rgb * uSunColor * (sss + .06) * (1. - .78 * uNight);
       }
       #include <opaque_fragment>
     `);
@@ -519,8 +602,10 @@ function foliageDepthMaterial(sprays) {
 
 function plantGarden(scene, models, foliage, foliageDepth, paint, random) {
   const groups = new Map();
+  const flowerBeds = [];
   const dummy = new THREE.Object3D();
   function add(name, x, z, scale = 1, rotation = 0, y = 0) {
+    if (name === "shrub" || FLOWERS.includes(name)) flowerBeds.push([x, z, 1.25 * scale]);
     dummy.position.set(x, y, z);
     dummy.rotation.set(0, rotation, 0);
     dummy.scale.setScalar(scale);
@@ -534,12 +619,26 @@ function plantGarden(scene, models, foliage, foliageDepth, paint, random) {
   }
   for (const [x, z, key, scale] of GROVE) add(key, x, z, scale, random() * TAU);
   for (const [x, z] of ALL_LAMPS) add("lamp", x, z, .83);
+  for (const [x, z] of LAKES) {
+    add("coping", x, z);
+    const side = Math.sign(x);
+    for (const [dx, dz, size] of [[2.7, 2.65, .74], [4.32, 1.04, .5], [-2.1, -3.05, .52], [-3.2, 2.3, .42]]) {
+      add("rushes", x + side * dx, z + dz, size, side * .6);
+    }
+  }
+  for (const [x, z] of GROVE) {
+    for (let i = 0; i < 7; i++) {
+      const a = i * TAU / 7;
+      add("meadow", x + Math.cos(a) * .95, z + Math.sin(a) * .9, .48 + .36 * random(), a);
+    }
+  }
   for (const side of [-1, 1]) {
     for (let i = 0; i < 30; i++) {
       const a = i * TAU / 30;
       const x = 34 + random() * 10;
       const z = 33 + random() * 8;
-      add(i % 3 ? "elm" : "spruce", Math.cos(a) * x, 8 + Math.sin(a) * z, .62 + random() * .76, a);
+      // Only the outermost belt uses the low-poly silhouettes, well beyond the walkable area.
+      add(i % 3 ? "far_elm" : "far_spruce", Math.cos(a) * x, 8 + Math.sin(a) * z, .58 + random() * .6, a);
       if (i < 18) add(i % 4 ? "elm" : "blossom", side * (24 + random() * 7), i * 3 - 15, .9 + random() * .65, i);
     }
     for (let i = 0; i < 13; i++) {
@@ -580,8 +679,8 @@ function plantGarden(scene, models, foliage, foliageDepth, paint, random) {
     }
     for (let j = 0; j < 3; j++) {
       add("rail_garden", side * 3.43, 7.1 + 1.96 * j, 1, Math.PI / 2);
-      add("lotus", side * (5.4 + random()), 7.6 + j * 1.33, .69, random() * TAU, .04);
-      add("lotus", side * (10 + random() * 1.6), 6.7 + j * 1.7, .72, random() * TAU, .04);
+      add("lotus", side * (5.4 + random()), 7.6 + j * 1.33, .86, random() * TAU, .027);
+      add("lotus", side * (10 + random() * 1.6), 6.7 + j * 1.7, .93, random() * TAU, .027);
       add("rock", side * (10.8 + j * .72), 11.97 - j * .24, .4 + random() * .32, j * .2);
     }
     add("verge_bench", side * 8.3, 16.08, 1.23, side * .14);
@@ -598,6 +697,7 @@ function plantGarden(scene, models, foliage, foliageDepth, paint, random) {
     scene.add(freezeStatic(instances));
   }
 
+  scene.add(terrain(flowerBeds));
   // Keep the two hot-air balloons independent so they can gently bob in the sky.
   const balloonProto = models.balloon.scene.children[0];
   return [
@@ -613,19 +713,27 @@ function plantGarden(scene, models, foliage, foliageDepth, paint, random) {
   });
 }
 
-function addHills(scene, random) {
-  const hills = new THREE.InstancedMesh(
-    new THREE.IcosahedronGeometry(1, 2), new THREE.MeshLambertMaterial({ color: 0x78a76a }), 42,
-  );
-  const hill = new THREE.Object3D();
-  for (let i = 0; i < hills.count; i++) {
-    const a = i * TAU / hills.count;
-    hill.position.set(Math.sin(a) * 51, -4.5, Math.cos(a) * 51 + 9);
-    hill.scale.set(14, 9.5 + random() * 6, 13);
-    hill.updateMatrix();
-    hills.setMatrixAt(i, hill.matrix);
+function addHills(scene) {
+  // Continuous ridges with cool valleys and lighter crests behind the tree line.
+  const geometry = new THREE.PlaneGeometry(1, 1, 240, 16);
+  const position = geometry.attributes.position;
+  const tones = new Float32Array(position.count * 3);
+  const valley = new THREE.Color(0x225550);
+  const peak = new THREE.Color(0x87af86);
+  const color = new THREE.Color();
+  for (let i = 0; i < position.count; i++) {
+    const a = (position.getX(i) + .5) * TAU;
+    const t = .5 - position.getY(i);
+    const radius = 40 + 34 * t;
+    const ridge = 9 + 2.6 * Math.sin(7 * a + 3 * t) + 1.4 * Math.sin(14 * a - 7 * t)
+      + .82 * Math.sin(24 * a + 1) + .45 * Math.cos(51 * a);
+    const height = (ridge + 4.5 * t) * Math.sin(t * Math.PI) - 2;
+    position.setXYZ(i, radius * Math.sin(a), height, CENTER[1] + radius * Math.cos(a));
+    color.lerpColors(valley, peak, Math.max(0, height) / 18).toArray(tones, i * 3);
   }
-  scene.add(freezeStatic(hills));
+  geometry.setAttribute("color", new THREE.BufferAttribute(tones, 3));
+  geometry.computeVertexNormals();
+  scene.add(freezeStatic(new THREE.Mesh(geometry, new THREE.MeshLambertMaterial({ vertexColors: true }))));
 }
 
 function lampLights(scene) {
@@ -814,6 +922,7 @@ export async function buildGarden() {
   const sprays = new THREE.Texture(spraysImage);
   sprays.flipY = false;
   sprays.colorSpace = THREE.SRGBColorSpace;
+  sprays.anisotropy = 4;
   sprays.needsUpdate = true;
 
   const scene = new THREE.Scene();
@@ -836,6 +945,11 @@ export async function buildGarden() {
     shader.vertexShader = "varying float glow; varying float vPane; varying float vBrass; varying vec3 vWorldPos; varying vec3 vWorldNormal;\n" + shader.vertexShader.replace(
       "#include <color_vertex>", `
         #include <color_vertex>
+        // The opaque architectural meshes store baked ambient occlusion in
+        // COLOR_0.a. Keep the original RGB for the window and lantern palette.
+        #ifdef USE_COLOR_ALPHA
+          vColor.rgb *= mix(.19, 1., color.a);
+        #endif
         vec3 c = floor(color.rgb * 255. + .5);
         bool windowPane = c == vec3(26,83,87) || c == vec3(57,186,194) ||
           c == vec3(10,48,69) || c == vec3(20,106,154) ||
@@ -877,10 +991,12 @@ export async function buildGarden() {
         // Subtle sky glazing sheen on windows during daylight + warm specular glint on brass crests.
         if (vPane > .5) {
           float glassSpec = pow(max(dot(N, H), 0.), 36.) * .42;
-          outgoingLight += (uSkyColor * (.14 + .28 * fresnel) + uSunColor * glassSpec) * (1. - .82 * night);
+          vec3 R = reflect(-V, N);
+          float sky = smoothstep(-.32, .23, R.y + .08 * sin(R.x * 19. + R.z * 12.));
+          outgoingLight += (uSkyColor * (.056 + .19 * sky + .25 * fresnel) + uSunColor * glassSpec) * (1. - .94 * night);
         } else if (vBrass > .5) {
-          float brassSpec = pow(max(dot(N, H), 0.), 28.) * .26 * (1. - .55 * night);
-          outgoingLight += uSunColor * brassSpec;
+          float brassSpec = pow(max(dot(N, H), 0.), 25.) * .68 * (1. - .55 * night);
+          outgoingLight += uSunColor * (brassSpec + .06 * fresnel) + night * vec3(.09, .048, .012);
         }
         // Soft sun-facing architectural rim highlight.
         float rim = fresnel * smoothstep(-.1, .85, dot(N, uSunDir)) * (.16 - .06 * night);
@@ -893,9 +1009,9 @@ export async function buildGarden() {
   const foliageDepth = foliageDepthMaterial(sprays);
   const lakes = LAKES.map(lake => pond(...lake, shared));
   const dome = skyDome(shared);
-  scene.add(terrain(random), ...lakes, dome);
+  scene.add(compassRoses(), ...lakes, dome);
   const balloons = plantGarden(scene, models, foliage, foliageDepth, paint, random);
-  addHills(scene, random);
+  addHills(scene);
   const lamps = lampLights(scene);
   const particles = createAtmosphereParticles(scene, random, shared);
 
@@ -937,7 +1053,18 @@ export async function buildGarden() {
   const character = models["char-student-01"];
   const student = character.scene;
   student.traverse(node => {
-    if (node.isMesh) node.receiveShadow = true;
+    if (!node.isMesh) return;
+    node.receiveShadow = true;
+    // Soft moonlit edge on the animated silhouette, independent of nearby lamps.
+    node.material.onBeforeCompile = shader => {
+      shader.uniforms.night = night;
+      shader.fragmentShader = "uniform float night;\n" + shader.fragmentShader.replace(
+        "#include <opaque_fragment>", `
+          float rim = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 2.7);
+          outgoingLight += night * (diffuseColor.rgb * .115 + vec3(.09, .154, .27) * rim);
+          #include <opaque_fragment>
+        `);
+    };
   });
   const bag = models.explorer_pack.scene;
   bag.children[0].material = paint;

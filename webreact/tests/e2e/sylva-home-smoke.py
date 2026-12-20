@@ -128,6 +128,22 @@ def run():
         assert page.locator(".academy-label").count() == 7
         assert page.locator(".campus-shortcuts button").count() == 5
         assert page.locator(".campus-wordmark").is_visible()
+        quality = page.locator(".academy-quality")
+        assert quality.inner_text() == "高清"
+        origin = position()
+        quality.click()
+        page.wait_for_function("""() => {
+            const canvas = document.querySelector('.academy-world');
+            return canvas.width === 2880 && canvas.height === 1800;
+        }""")
+        assert quality.inner_text() == "超清"
+        quality.click()
+        page.wait_for_function("document.querySelector('.academy-world').width === 1440")
+        assert quality.inner_text() == "流畅"
+        quality.click()
+        assert quality.inner_text() == "高清"
+        assert position() == origin
+        print("quality switching without moving the player verified", flush=True)
         page.locator('button[aria-label="隐藏地标"]').click()
         assert not page.locator(".academy-label:visible").count()
         page.locator('button[aria-label="显示地标"]').click()

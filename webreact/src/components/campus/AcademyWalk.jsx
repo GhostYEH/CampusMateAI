@@ -4,6 +4,7 @@ import { Icon } from "../Icon.jsx";
 import { ACADEMY, clamp, doorAt, LAKES, ROADS, SPAWN } from "../../features/campus/academyMap.js";
 import { createMotion } from "../../features/campus/academyMotion.js";
 import { useCampusClock } from "../../features/campus/campusClock.js";
+import { GARDEN_QUALITY, preferredQuality, saveQuality } from "../../features/campus/gardenQuality.js";
 
 const initialView = () => ({ yaw: 0, pitch: .552, zoom: 1, manual: false });
 const directions = ["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
@@ -90,10 +91,13 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
   const [trip, setTrip] = useState(null);
   const [open, setOpen] = useState(false);
   const [running, setRunning] = useState(false);
+  const [quality, setQuality] = useState(preferredQuality);
+  const levels = Object.keys(GARDEN_QUALITY);
+  const nextQuality = levels[(levels.indexOf(quality) + 1) % levels.length];
   const settings = useRef(null);
   useLayoutEffect(() => {
-    settings.current = { onNavigate, reducedMotion, playing, open, running };
-  }, [onNavigate, reducedMotion, playing, open, running]);
+    settings.current = { onNavigate, reducedMotion, playing, open, running, quality };
+  }, [onNavigate, reducedMotion, playing, open, running, quality]);
 
   function toggle() {
     controls.current.motion.stop();
@@ -294,7 +298,7 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
           setTrip(current);
           lastTrip = current;
         }
-        c.engine.draw(Math.min((now - previousUpdate) / 1000, .15), motion, movement, c.view, settings.current);
+        c.engine.draw(Math.min((now - previousUpdate) / 1000, .15), motion, movement, c.view, settings.current, dt);
         previousUpdate = now;
       }
       frame = requestAnimationFrame(tick);
@@ -309,7 +313,7 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
     listen(node, "webglcontextlost", failed);
     import("../../features/campus/gardenView.js").then(async ({ createGardenView }) => {
       if (abort.signal.aborted) return;
-      c.engine = await createGardenView(node, signs.current, abort.signal);
+      c.engine = await createGardenView(node, signs.current, abort.signal, settings.current.quality);
       if (abort.signal.aborted) return;
       tick(performance.now());
       setStatus("ready");
@@ -340,6 +344,11 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
       <button type="button" className="academy-sprint" aria-pressed={running} aria-label="疾跑"
         onClick={() => setRunning(!running)}><PersonSimpleRun size={29} /></button>
       <div className="academy-zoom">
+        <button type="button" className="academy-quality" title={`切换至${GARDEN_QUALITY[nextQuality]}画质`}
+          aria-label={`当前画质${GARDEN_QUALITY[quality]}，切换至${GARDEN_QUALITY[nextQuality]}`}
+          onClick={() => { setQuality(nextQuality); saveQuality(nextQuality); }}>
+          {GARDEN_QUALITY[quality]}
+        </button>
         <button type="button" aria-label="定位角色" title="定位角色" onClick={() => { controls.current.view = initialView(); }}>
           <Crosshair size={21} />
         </button>

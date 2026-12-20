@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { ACADEMY, CENTER } from "./academyMap.js";
 import { getCampusClock } from "./campusClock.js";
 import { buildGarden } from "./gardenScene.js";
+import { createFrameMonitor, gardenDensity } from "./gardenQuality.js";
 
 const floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 const INITIAL_ROUTE_CAPACITY = 128;
@@ -37,7 +38,7 @@ function createStudentShadow() {
   return mesh;
 }
 
-export async function createGardenView(canvas, hud, signal) {
+export async function createGardenView(canvas, hud, signal, quality) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -81,15 +82,19 @@ export async function createGardenView(canvas, hud, signal) {
   let height;
   let action = actions.idle;
   let lastProgress = -1;
-  let density = Math.min(window.devicePixelRatio || 1, 1.5);
-  let slowFrames = 0;
-  let rendered = 0;
+  const monitor = createFrameMonitor();
+  let density;
+  let constrained = false;
 
   function resize() {
-    width = canvas.clientWidth;
-    height = canvas.clientHeight;
-    renderer.setPixelRatio(density);
-    renderer.setSize(Math.max(1, width), Math.max(1, height), false);
+    const w = Math.max(1, canvas.clientWidth);
+    const h = Math.max(1, canvas.clientHeight);
+    const ratio = gardenDensity(quality, w, h, window.devicePixelRatio, constrained);
+    if (w === width && h === height && ratio === density) return;
+    width = w;
+    height = h;
+    density = ratio;
+    renderer.setDrawingBufferSize(width, height, density);
     garden.setPixelRatio(density);
     camera.aspect = width / Math.max(height, 1);
     camera.updateProjectionMatrix();
@@ -197,7 +202,13 @@ export async function createGardenView(canvas, hud, signal) {
     routeGeometry.attributes.lineDistance.needsUpdate = true;
   }
 
-  function draw(dt, motion, movement, view, settings) {
+  function draw(dt, motion, movement, view, settings, frameTime) {
+    const limited = monitor(frameTime);
+    if (quality !== settings.quality || limited !== constrained) {
+      quality = settings.quality;
+      constrained = limited;
+      resize();
+    }
     const progress = getCampusClock().progress;
     if (Math.abs(progress - lastProgress) > .0002) {
       lastProgress = progress;
@@ -270,11 +281,6 @@ export async function createGardenView(canvas, hud, signal) {
     }
     projectSigns(motion.destination);
     renderer.render(scene, camera);
-    // Reduce fill cost on low-end GPUs without changing movement or hit testing.
-    if (++rendered > 4 && dt > .11 && ++slowFrames === 10 && density > .8) {
-      density = .8;
-      resize();
-    }
   }
   return { pick, draw };
 }
