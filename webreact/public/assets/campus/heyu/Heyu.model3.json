@@ -1,0 +1,74 @@
+{
+  "Version": 3,
+  "FileReferences": {
+    "Moc": "Heyu.moc3",
+    "Textures": [
+      "Heyu.png"
+    ],
+    "DisplayInfo": "Heyu.cdi3.json",
+    "Motions": {
+      "Idle": [
+        {
+          "File": "Idle.motion3.json",
+          "FadeInTime": 0.13,
+          "FadeOutTime": 0.18
+        }
+      ],
+      "Greet": [
+        {
+          "File": "Greet.motion3.json",
+          "FadeInTime": 0.13,
+          "FadeOutTime": 0.18
+        }
+      ],
+      "Fly": [
+        {
+          "File": "Fly.motion3.json",
+          "FadeInTime": 0.13,
+          "FadeOutTime": 0.18
+        }
+      ],
+      "Listen": [
+        {
+          "File": "Listen.motion3.json",
+          "FadeInTime": 0.13,
+          "FadeOutTime": 0.18
+        }
+      ],
+      "Nod": [
+        {
+          "File": "Nod.motion3.json",
+          "FadeInTime": 0.13,
+          "FadeOutTime": 0.18
+        }
+      ]
+    }
+  },
+  "Groups": [
+    {
+      "Target": "Parameter",
+      "Name": "EyeBlink",
+      "Ids": [
+        "ParamEyeLOpen",
+        "ParamEyeROpen"
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Name": "LipSync",
+      "Ids": [
+        "ParamMouthOpenY"
+      ]
+    }
+  ],
+  "HitAreas": [
+    {
+      "Id": "ArtMeshHead",
+      "Name": "Head"
+    },
+    {
+      "Id": "ArtMeshBody",
+      "Name": "Body"
+    }
+  ]
+}

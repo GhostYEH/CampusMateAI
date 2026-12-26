@@ -1,0 +1,156 @@
+import * as THREE from "three";
+import { readHeyu, sampleMotion } from "./heyuRig.js";
+
+const base = "/assets/campus/heyu/";
+async function loadGuide(signal) {
+  async function read(path) {
+    const response = await fetch(base + path, { signal });
+    if (!response.ok) throw new Error("Campus guide asset unavailable");
+    return response;
+  }
+  const { FileReferences: refs } = await (await read("Heyu.model3.json")).json();
+  const [moc, image, clips] = await Promise.all([
+    read(refs.Moc).then(r => r.arrayBuffer()),
+    new THREE.TextureLoader().loadAsync(base + refs.Textures[0]),
+    Promise.all(Object.entries(refs.Motions).map(async ([name, [entry]]) =>
+      [name, await (await read(entry.File)).json()])),
+  ]);
+  image.colorSpace = THREE.SRGBColorSpace;
+  return { rig: readHeyu(moc), image, motions: Object.fromEntries(clips) };
+}
+
+// Layer the authored gestures over idle motion. Follow the pointer first
+// with the pupils, then with the head and finally with the loose tassel.
+export function heyuAnimator(rig, motions) {
+  const pose = { ...rig.defaults }, target = {};
+  let time = 0, blink = 3.2, gesture = "Greet", start = 0;
+  let previous = "", previousPlace, flight = 0, gazeX = 0, gazeY = 0, swing = 0;
+  return function update(dt, state, px, py) {
+    time += dt;
+    const { activity, focus } = state;
+    if (activity !== previous || focus !== previousPlace) {
+      if (activity === "greet" && previous !== "point") gesture = "Greet";
+      else if (activity === "listen") gesture = "Listen";
+      else if (activity === "point" || (activity === "idle" && previous === "fly")) gesture = "Nod";
+      else if (previous) gesture = null;
+      previous = activity;
+      previousPlace = focus;
+      start = time;
+    }
+    Object.assign(target, rig.defaults);
+    sampleMotion(motions.Idle, time, target);
+    if (activity === "fly") {
+      flight += dt;
+      sampleMotion(motions.Fly, flight, target);
+    } else if (gesture && time - start < motions[gesture].Meta.Duration) {
+      sampleMotion(motions[gesture], time - start, target);
+    }
+    if (time > blink) {
+      const t = (time - blink) / .18;
+      if (t >= 1) blink = time + 2.45 + Math.random() * 3.15;
+      else target.ParamEyeLOpen = target.ParamEyeROpen = Math.abs(t * 2 - 1);
+    }
+    if (activity === "point") {
+      target[state.left ? "ParamWingL" : "ParamWingR"] = .79;
+      target.ParamBrowY = .65;
+      target.ParamAngleZ += state.left ? -4 : 4;
+    }
+    if (state.speaking && time - start < 1.7) {
+      target.ParamMouthOpenY = .53 + .35 * Math.sin(14 * time) + .12 * Math.sin(29 * time);
+    }
+    const follow = 1 - Math.exp(-5.4 * dt);
+    gazeX += (px - gazeX) * follow;
+    gazeY += (py - gazeY) * follow;
+    target.ParamEyeBallX = px;
+    target.ParamEyeBallY = py;
+    target.ParamAngleX = 25 * gazeX;
+    target.ParamAngleY += 17 * gazeY;
+    swing += (target.ParamAngleZ / 12 - swing) * (1 - Math.exp(-4.6 * dt));
+    target.ParamTassel += swing - target.ParamAngleZ / 12 + (gazeX - px) * .43;
+    for (const id of Object.keys(pose)) {
+      const speed = id.startsWith("ParamEye") ? 40 : 13;
+      pose[id] += (target[id] - pose[id]) * (1 - Math.exp(-speed * dt));
+    }
+    rig.pose(pose);
+  };
+}
+
+export async function mountHeyu(canvas, state, signal) {
+  const { rig, motions, image } = await loadGuide(signal);
+  if (signal.aborted) { image.dispose(); return; }
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  const camera = new THREE.OrthographicCamera(-rig.width / 2, rig.width / 2, rig.height / 2, -rig.height / 2, .01, 4);
+  camera.position.z = 1;
+  const scene = new THREE.Scene();
+  const geometry = new THREE.BufferGeometry();
+  const position = new THREE.BufferAttribute(new Float32Array(rig.positions.length / 2 * 3), 3);
+  const color = new THREE.BufferAttribute(rig.colors, 4);
+  geometry.setAttribute("position", position.setUsage(THREE.DynamicDrawUsage));
+  geometry.setAttribute("color", color.setUsage(THREE.DynamicDrawUsage));
+  geometry.setAttribute("uv", new THREE.BufferAttribute(rig.uvs, 2));
+  geometry.setIndex(new THREE.BufferAttribute(rig.indices, 1));
+  // Meshes occupy a single atlas in back-to-front order. Draw all
+  // layers in one pass, without depth testing between overlapping parts.
+  const material = new THREE.MeshBasicMaterial({
+    map: image, vertexColors: true, transparent: true, side: THREE.DoubleSide,
+    depthWrite: false, depthTest: false, forceSinglePass: true,
+  });
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.frustumCulled = false;
+  scene.add(mesh);
+  const animate = heyuAnimator(rig, motions);
+  let frame, last, visible = false, x = 0, y = 0, pointed = 0;
+  let originX = 0, originY = 0;
+  function pointer(event) {
+    if (!visible || event.pointerType === "touch") return;
+    x = Math.tanh((event.clientX - originX) / 330);
+    y = Math.tanh((originY - event.clientY) / 260);
+    pointed = performance.now();
+  }
+  function draw(now) {
+    frame = requestAnimationFrame(draw);
+    if (last && now - last < (state.current.light ? 60 : 32)) return;
+    const dt = last ? Math.min(.08, (now - last) / 1000) : 1 / 30;
+    last = now;
+    const follow = pointed && now - pointed < 3600;
+    const px = follow ? x : state.current.focus ? (state.current.left ? -.72 : .72) : .18;
+    const py = follow ? y : .12;
+    animate(dt, state.current, px, py);
+    for (let i = 0; i < position.count; i++) position.setXY(i, rig.positions[2 * i], rig.positions[2 * i + 1]);
+    position.needsUpdate = color.needsUpdate = true;
+    renderer.render(scene, camera);
+    if (!canvas.dataset.ready) canvas.dataset.ready = "true";
+  }
+  function sync() {
+    cancelAnimationFrame(frame);
+    last = undefined;
+    if (visible && !document.hidden && !signal.aborted) frame = requestAnimationFrame(draw);
+  }
+  const watch = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); });
+  function measure() {
+    const rect = canvas.getBoundingClientRect();
+    originX = rect.left + rect.width / 2;
+    originY = rect.top + rect.height * .43;
+    const size = Math.ceil(rect.width * Math.min(3, Math.max(2, window.devicePixelRatio)));
+    if (size && size !== canvas.width) {
+      renderer.setSize(size, size, false);
+      last = undefined;
+    }
+  }
+  const resize = new ResizeObserver(measure);
+  watch.observe(canvas);
+  resize.observe(canvas);
+  window.addEventListener("resize", measure, { signal });
+  window.addEventListener("pointermove", pointer, { passive: true, signal });
+  document.addEventListener("visibilitychange", sync, { signal });
+  signal.addEventListener("abort", () => {
+    cancelAnimationFrame(frame);
+    watch.disconnect();
+    resize.disconnect();
+    geometry.dispose();
+    material.dispose();
+    image.dispose();
+    renderer.dispose();
+    delete canvas.dataset.ready;
+  }, { once: true });
+}

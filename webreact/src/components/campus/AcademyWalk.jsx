@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowsOut, Crosshair, MapTrifold, PersonSimpleRun, X } from "@phosphor-icons/react";
 import { Icon } from "../Icon.jsx";
+import CampusGuide from "./CampusGuide.jsx";
 import { ACADEMY, clamp, doorAt, LAKES, ROADS, SPAWN } from "../../features/campus/academyMap.js";
 import { createMotion } from "../../features/campus/academyMotion.js";
 import { useCampusClock } from "../../features/campus/campusClock.js";
@@ -78,7 +79,7 @@ function Joystick({ controls }) {
 }
 
 export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, playerName }) {
-  const { playing } = useCampusClock();
+  const { playing, phaseId } = useCampusClock();
   const canvas = useRef(null);
   const signs = useRef(null);
   const player = useRef(null);
@@ -89,6 +90,8 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
   };
   const [status, setStatus] = useState("loading");
   const [trip, setTrip] = useState(null);
+  const [walking, setWalking] = useState(false);
+  const [guideFocus, setGuideFocus] = useState(null);
   const [open, setOpen] = useState(false);
   const [running, setRunning] = useState(false);
   const [quality, setQuality] = useState(preferredQuality);
@@ -100,6 +103,7 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
   }, [onNavigate, reducedMotion, playing, open, running, quality]);
 
   function toggle() {
+    setGuideFocus(null);
     controls.current.motion.stop();
     controls.current.keys.clear();
     controls.current.stick = [0, 0];
@@ -107,6 +111,7 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
   }
 
   function go(point, place) {
+    setGuideFocus(null);
     if (status === "failed" && place) return onNavigate(place.route);
     controls.current.view.manual = false;
     controls.current.motion.go(point, place);
@@ -287,6 +292,7 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
         const walkingStr = String(movement.moving);
         if (walkingStr !== lastWalking) {
           node.dataset.walking = walkingStr;
+          setWalking(movement.moving);
           lastWalking = walkingStr;
         }
         const enteringId = motion.entering?.id || "";
@@ -332,8 +338,12 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
     {status !== "ready" && <p className="academy-loading" role="status">
       {status === "loading" ? "正在进入校园…" : "三维场景不可用，请通过校园地图进入板块"}
     </p>}
+    {status === "ready" && <CampusGuide go={go} trip={trip} walking={walking} focus={showLabels && !trip ? guideFocus : null}
+      mapOpen={open} reducedMotion={reducedMotion} light={quality === "light"} phase={phaseId} />}
     <div className="academy-signs" ref={signs} hidden={!showLabels || status !== "ready" || open}>
       {ACADEMY.map(p => <button type="button" key={p.id} className="academy-label" data-place={p.id}
+        onPointerEnter={() => setGuideFocus(p)} onPointerLeave={() => setGuideFocus(null)}
+        onFocus={() => setGuideFocus(p)} onBlur={() => setGuideFocus(null)}
         title={p.action} onClick={() => go(p.door, p)}
         onContextMenu={event => { event.preventDefault(); go(p.door, p); }}>
         <Icon name={p.icon} size={18} weight="duotone" />{p.name}

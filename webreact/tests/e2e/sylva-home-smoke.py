@@ -107,6 +107,20 @@ def run():
         assert position() == rest
         print("right-click movement and stop verified", flush=True)
 
+        # The Live2D guide uses the same walking and doorway logic as a sign.
+        home()
+        page.locator('.heyu-live[data-ready="true"]').wait_for()
+        page.locator(".heyu-trigger").click()
+        assert page.locator(".heyu-choices button").count() == 7
+        page.locator('button[aria-label="收起向导"]').click()
+        home()
+        page.locator(".heyu-restore").click()
+        page.locator('.heyu-live[data-ready="true"]').wait_for()
+        page.locator(".heyu-trigger").press("Enter")
+        page.locator('button[data-guide="library"]').press("Enter")
+        page.locator('.heyu-guide[data-state="fly"]').wait_for()
+        check_trip("/classroom/library")
+
         # Exercise direct mesh hit, keyboard sign selection and the map directory.
         home()
         page.mouse.click(715, 270, button="right")

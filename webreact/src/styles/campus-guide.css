@@ -1,0 +1,141 @@
+.heyu-guide {
+  --guide-size: clamp(108px, 16svh, 162px);
+  position: absolute;
+  z-index: 1;
+  bottom: 74px;
+  left: var(--campus-margin);
+  width: max-content;
+  pointer-events: none;
+}
+.heyu-guide[data-open="true"] { z-index: 3; }
+.heyu-guide .heyu-trigger {
+  display: grid;
+  justify-items: center;
+  padding: 0;
+  gap: 0;
+  width: var(--guide-size);
+  box-shadow: none;
+  background: transparent;
+  border: none;
+  outline-offset: 2px;
+}
+.heyu-portrait {
+  display: grid;
+  width: var(--guide-size);
+  aspect-ratio: 1;
+  filter: drop-shadow(0 3px 3px #0d262b50) drop-shadow(0 0 2px #ffedb1);
+}
+.heyu-portrait > * { grid-area: 1 / 1; width: 100%; height: 100%; min-width: 0; pointer-events: none; }
+.heyu-portrait img { place-self: center; width: 87%; height: 91%; }
+.heyu-live:not([data-ready]) { visibility: hidden; }
+.heyu-live[data-ready] + img { display: none; }
+.heyu-name, .heyu-hint, .heyu-dialog {
+  background: linear-gradient(155deg, #1b4650fa, #112e38fa);
+  color: var(--campus-ink);
+  box-shadow: var(--campus-shadow);
+  border: 1px solid var(--brass);
+}
+.heyu-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border-radius: 18px;
+  min-height: 26px;
+  font-size: 12px;
+  padding: 2px 8px 2px 12px;
+  margin-top: -10%;
+  position: relative;
+  font-weight: 650;
+  letter-spacing: .05em;
+}
+.heyu-name svg, .heyu-dialog strong, .heyu-choices svg, .heyu-guide .heyu-restore { color: var(--gold); }
+.heyu-trigger:is(:hover,:focus-visible) .heyu-name, .heyu-guide[data-open="true"] .heyu-name {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+.heyu-guide .heyu-restore { width: 40px; padding: 0; border-radius: 50%; }
+.heyu-hint, .heyu-dialog {
+  position: absolute;
+  left: calc(100% + 6px);
+  bottom: 28px;
+  width: max-content;
+  padding: 8px 13px;
+  font-size: 13px;
+  border-radius: 14px 14px 14px 3px;
+}
+.heyu-dialog {
+  pointer-events: auto;
+  width: min(294px, 89vw);
+  padding: 12px 14px 14px;
+  bottom: 10px;
+  cursor: auto;
+  border-color: #e7c384;
+}
+.heyu-dialog header { display: flex; align-items: center; gap: 7px; }
+.heyu-dialog strong { font-size: 17px; letter-spacing: .1em; }
+.heyu-dialog header span { margin-right: auto; color: #b8dbd2; font-size: 12px; }
+.heyu-dialog header button {
+  width: 30px;
+  min-height: 30px;
+  padding: 0;
+  background: #fff1;
+  border-color: transparent;
+  box-shadow: none;
+}
+.heyu-dialog p { margin: 6px 0 12px; font-size: 14px; line-height: 1.6; }
+.heyu-choices { display: grid; gap: 7px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.heyu-choices button {
+  font-size: 13px;
+  background: #ffffff0b;
+  box-shadow: inset 0 1px 0 #ffffff0b;
+  border-color: #96c9bd50;
+  border-radius: 9px;
+  padding: 0 10px;
+  justify-content: start;
+}
+.heyu-choices button:last-child { grid-column: 1 / -1; justify-content: center; }
+.heyu-choices button:is(:hover,:focus-visible) { background: #39756c; }
+@media (min-width: 900px) and (pointer: fine) and (min-height: 541px) {
+  .heyu-guide[data-open="true"] { --guide-size: clamp(146px, 22svh, 202px); }
+}
+@media (max-width: 1100px) {
+  .heyu-guide { bottom: 20px; }
+  .heyu-dialog { bottom: 64px; }
+}
+@media (pointer: coarse), (max-width: 899px) {
+  .heyu-guide { bottom: calc(289px + env(safe-area-inset-bottom)); left: 14px; --guide-size: 78px; }
+  .heyu-name { min-height: 21px; padding: 1px 5px 1px 8px; font-size: 10px; }
+  .heyu-hint { display: none; }
+  .heyu-dialog { bottom: 0; left: 84px; max-height: calc(100svh - 412px - env(safe-area-inset-bottom)); overflow-y: auto; }
+  .heyu-dialog button { touch-action: pan-y; }
+}
+@media (max-width: 600px) {
+  .heyu-guide { bottom: calc(284px + env(safe-area-inset-bottom)); --guide-size: 70px; }
+  .heyu-dialog { left: 70px; width: min(294px, calc(100vw - 98px)); }
+  .heyu-choices button { font-size: 12px; padding: 0 6px; gap: 4px; }
+}
+@media (max-width: 365px) {
+  .heyu-dialog { padding: 9px; }
+  .heyu-choices button { justify-content: center; padding: 0; }
+}
+@media (max-width: 899px) and (max-height: 690px) {
+  .heyu-dialog { padding: 8px; }
+  .heyu-dialog p { margin: 3px 0 6px; font-size: 13px; }
+  .heyu-choices { gap: 4px; }
+  .heyu-choices button { min-height: 34px; }
+}
+@media (max-height: 540px) {
+  .heyu-guide { bottom: 135px; left: 13px; --guide-size: 62px; }
+  .heyu-name, .heyu-hint { display: none; }
+  .heyu-dialog { left: 166px; bottom: -55px; width: clamp(212px, 100vw - 335px, 294px); max-height: calc(100svh - 150px); overflow-y: auto; }
+  .heyu-choices button { min-height: 32px; }
+}
+@media (min-height: 541px) and (max-height: 640px) and (max-width: 899px), (max-height: 350px) {
+  .heyu-dialog { padding: 4px 7px; }
+  .heyu-dialog p { display: none; }
+  .heyu-choices { gap: 3px; }
+  .heyu-choices button { min-height: 26px; }
+}
+@media (max-height: 540px) and (max-width: 470px) {
+  .heyu-dialog { left: 64px; bottom: 0; width: calc(100vw - 92px); max-height: calc(100svh - 205px); }
+}

@@ -1,0 +1,103 @@
+{
+  "Version": 3,
+  "Parameters": [
+    {
+      "Id": "ParamAngleX",
+      "GroupId": "GroupHead",
+      "Name": "Angle X"
+    },
+    {
+      "Id": "ParamAngleY",
+      "GroupId": "GroupHead",
+      "Name": "Angle Y"
+    },
+    {
+      "Id": "ParamAngleZ",
+      "GroupId": "GroupHead",
+      "Name": "Angle Z"
+    },
+    {
+      "Id": "ParamEyeLOpen",
+      "GroupId": "GroupFace",
+      "Name": "Eye Open L"
+    },
+    {
+      "Id": "ParamEyeROpen",
+      "GroupId": "GroupFace",
+      "Name": "Eye Open R"
+    },
+    {
+      "Id": "ParamEyeBallX",
+      "GroupId": "GroupFace",
+      "Name": "Eyeball X"
+    },
+    {
+      "Id": "ParamEyeBallY",
+      "GroupId": "GroupFace",
+      "Name": "Eyeball Y"
+    },
+    {
+      "Id": "ParamBrowY",
+      "GroupId": "GroupFace",
+      "Name": "BrowY"
+    },
+    {
+      "Id": "ParamMouthOpenY",
+      "GroupId": "GroupFace",
+      "Name": "Mouth Open"
+    },
+    {
+      "Id": "ParamBreath",
+      "GroupId": "GroupBody",
+      "Name": "Breath"
+    },
+    {
+      "Id": "ParamWingL",
+      "GroupId": "GroupBody",
+      "Name": "WingL"
+    },
+    {
+      "Id": "ParamWingR",
+      "GroupId": "GroupBody",
+      "Name": "WingR"
+    },
+    {
+      "Id": "ParamTassel",
+      "GroupId": "GroupBody",
+      "Name": "Tassel"
+    },
+    {
+      "Id": "ParamScarf",
+      "GroupId": "GroupBody",
+      "Name": "Scarf"
+    },
+    {
+      "Id": "ParamHover",
+      "GroupId": "GroupBody",
+      "Name": "Hover"
+    }
+  ],
+  "ParameterGroups": [
+    {
+      "Id": "GroupHead",
+      "GroupId": "",
+      "Name": "Head"
+    },
+    {
+      "Id": "GroupFace",
+      "GroupId": "",
+      "Name": "Face"
+    },
+    {
+      "Id": "GroupBody",
+      "GroupId": "",
+      "Name": "Body"
+    }
+  ],
+  "Parts": [
+    {
+      "Id": "PartHeyu",
+      "Name": "PartHeyu"
+    }
+  ]
+}
