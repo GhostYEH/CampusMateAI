@@ -26,12 +26,15 @@ export function readHeyu(buffer) {
   const colors = new Float32Array(uvs.length * 2).fill(1);
   const indices = new Uint16Array(buffer, sections[79], counts[16]).slice();
   const opacity = floats(68), offsets = ints(70), keys = floats(71);
+  const wings = [];
   const meshes = Array.from({ length: meshCount }, (_, i) => {
     const start = ints(44)[i], end = start + ints(43)[i] * 2;
     const index = ints(45)[i], count = ints(46)[i];
     for (let j = index; j < index + count; j++) indices[j] += start / 2;
     const binding = ints(34)[i], offset = ints(73)[binding];
     const axes = Array.from(ints(72).subarray(offset, offset + ints(74)[binding]), j => params[j]);
+    const wing = axes.find(p => p.id === "ParamWingL" || p.id === "ParamWingR");
+    if (wing) wings.push({ start, end, side: wing.id === "ParamWingL" ? -1 : 1 });
     const first = ints(35)[i];
     // The first bound axis varies fastest in a Cubism keyform grid.
     function blend(axis, frame, weight) {
@@ -68,7 +71,20 @@ export function readHeyu(buffer) {
     for (const apply of meshes) apply();
   }
   pose(defaults);
-  return { pose, defaults, positions, colors, uvs, indices, width: width / ppu, height: height / ppu };
+  // Signed distance down the folded wing. The attachment at the shoulder
+  // stays fixed while the outer feathers extend and flex in flight.
+  const span = new Float32Array(positions.length / 2);
+  for (const { start, end, side } of wings) {
+    let top = -Infinity, bottom = Infinity;
+    for (let i = start + 1; i < end; i += 2) {
+      top = Math.max(top, positions[i]);
+      bottom = Math.min(bottom, positions[i]);
+    }
+    for (let i = start; i < end; i += 2) {
+      span[i / 2] = side * (top - positions[i + 1]) / (top - bottom || 1);
+    }
+  }
+  return { pose, defaults, positions, span, colors, uvs, indices, width: width / ppu, height: height / ppu };
 }
 
 // Our .motion3.json files use restricted cubic Beziers with time handles

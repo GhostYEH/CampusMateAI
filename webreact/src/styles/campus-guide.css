@@ -25,6 +25,11 @@
   --guide-urgent: #aa451e;
 }
 .heyu-guide[data-open="true"] { z-index: 3; }
+.heyu-guide[data-flight="true"] .heyu-trigger,
+.heyu-guide[data-flight="true"] .heyu-hint {
+  visibility: hidden;
+  pointer-events: none;
+}
 .heyu-guide[data-map="true"] { pointer-events: none; }
 .heyu-guide[data-map="true"] button { pointer-events: none; }
 .heyu-sandbox { z-index: 35; }

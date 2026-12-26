@@ -3,6 +3,7 @@ import { ACADEMY, CENTER } from "./academyMap.js";
 import { getCampusClock } from "./campusClock.js";
 import { buildGarden } from "./gardenScene.js";
 import { createFrameMonitor, gardenDensity } from "./gardenQuality.js";
+import { createGuideFlight } from "./heyuFlight.js";
 
 const floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 const INITIAL_ROUTE_CAPACITY = 128;
@@ -62,6 +63,7 @@ export async function createGardenView(canvas, hud, signal, quality) {
 
   const ring = circle(.62, .677, 0xffe291);
   const shadow = createStudentShadow();
+  const flight = createGuideFlight(canvas, scene, shadow);
   const goal = circle(.55, .66, 0xffed8c);
 
   // Pre-allocated reusable route geometry (no per-frame Vector3 or BufferGeometry churn).
@@ -107,6 +109,7 @@ export async function createGardenView(canvas, hud, signal, quality) {
   observer.observe(canvas);
   signal.addEventListener("abort", () => {
     observer.disconnect();
+    flight.release();
     garden.dispose();
   }, { once: true });
 
@@ -132,7 +135,7 @@ export async function createGardenView(canvas, hud, signal, quality) {
     return { point: [point.x, point.z] };
   }
 
-  function projectSigns(selected) {
+  function projectSigns(selected, guide) {
     const used = [];
     const margin = width < 700 ? 48 : 62;
     const bottomLimit = height - (width < 900 && height > 540 ? 175 : 85);
@@ -146,7 +149,12 @@ export async function createGardenView(canvas, hud, signal, quality) {
       const prev = signState[i];
       point.set(p.door[0], 3.6, p.door[1]).project(camera);
       const x = Math.round((point.x + 1) * width * .5);
-      const y = Math.round((1 - point.y) * height * .5);
+      let y = Math.round((1 - point.y) * height * .5);
+      if (guide && selected?.id === p.id) {
+        const overlap = Math.abs(guide.x - x);
+        const lift = 1 - THREE.MathUtils.smoothstep(overlap, 48, 68 + guide.radius);
+        y -= Math.round(lift * Math.max(0, y + 34 + guide.radius - guide.y));
+      }
       const blocked = point.z > 1 || point.z < -1 || !buildings[i].visible ||
         x < margin || x > width - margin || y < 90 || y > bottomLimit ||
         (y < 160 && x < leftGuard) ||
@@ -293,7 +301,8 @@ export async function createGardenView(canvas, hud, signal, quality) {
       goal.scale.setScalar(.93 + .13 * Math.cos(clock.value * 6));
       updateRouteLine(motion.position, motion.route);
     }
-    projectSigns(motion.destination);
+    const guide = flight.draw(dt, motion, view, settings, camera, width, height, night.value);
+    projectSigns(motion.destination, guide);
     renderer.render(scene, camera);
   }
   return { pick, draw };

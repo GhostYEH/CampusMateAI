@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { readHeyu, sampleMotion } from "./heyuRig.js";
+import { registerPortrait } from "./heyuFlight.js";
 
 const base = "/assets/campus/heyu/";
 async function loadAssets() {
@@ -68,7 +69,8 @@ export function heyuAnimator(rig, motions) {
     // Loop continuously while travelling, but only three beats for a preview.
     const cycles = clip?.Meta.Loop ? (cue ? 3 : Infinity) : 1;
     const playing = clip && elapsed < cycles * clip.Meta.Duration;
-    if (playing) sampleMotion(clip, elapsed, target);
+    const flying = activity === "fly" && state.beats != null && !cue;
+    if (playing) sampleMotion(clip, flying ? state.beats * clip.Meta.Duration : elapsed, target);
     // Keep spontaneous blinks and pointer tracking out of authored facial
     // poses. Otherwise reading eyes snap back to the pointer mid-page.
     const locked = playing && (cue || resting);
@@ -94,14 +96,49 @@ export function heyuAnimator(rig, motions) {
       target.ParamAngleX = 25 * gazeX;
       target.ParamAngleY += 17 * gazeY;
     }
+    if (flying) {
+      // The gaze leads the turn. Counter-rotate the head a little to keep
+      // the eyes level, with the outside wing higher than the inside one.
+      const { flightBank, flightPitch, flightYaw } = state;
+      target.ParamAngleZ += flightBank * 11;
+      target.ParamAngleY += flightPitch * 10;
+      target.ParamAngleX = 12 * gazeX + flightYaw * 17;
+      const spread = (target.ParamWingL - .5) * 1.34 + .54;
+      target.ParamWingL = THREE.MathUtils.clamp(spread + flightBank * .16, 0, 1);
+      target.ParamWingR = THREE.MathUtils.clamp(spread - flightBank * .16, 0, 1);
+      target.ParamScarf += .24 * flightPitch;
+    }
     swing += (target.ParamAngleZ / 12 - swing) * (1 - Math.exp(-4.6 * dt));
     target.ParamTassel += swing - target.ParamAngleZ / 12 + (gazeX - px) * .43;
     for (const id of Object.keys(pose)) {
-      const speed = id.startsWith("ParamEye") ? 40 : 13;
+      const speed = id.startsWith("ParamEye") ? 40 : flying && id.startsWith("ParamWing") ? 29 : 13;
       pose[id] += (target[id] - pose[id]) * (1 - Math.exp(-speed * dt));
     }
     rig.pose(pose);
   };
+}
+
+export function writeHeyuVertices(rig, position, state) {
+  const amount = state.airborne || 0;
+  const phase = (state.beats || 0) * 2 * Math.PI;
+  const lift = -Math.cos(phase - .48);
+  const sweep = Math.sin(phase - .48);
+  for (let i = 0; i < position.count; i++) {
+    const x = rig.positions[2 * i], y = rig.positions[2 * i + 1];
+    const wing = rig.span[i] * amount;
+    if (wing) {
+      const tip = wing * wing;
+      position.setXYZ(i, x + wing * (.28 + .06 * lift), y + tip * (.09 * lift - .085 * sweep),
+        tip * (.16 * sweep - .1));
+    } else {
+      // The feet fold up slightly under the belly when the wings open.
+      const tuck = amount * THREE.MathUtils.smoothstep(-y, .4, .83);
+      // A shallow curved surface keeps the face and scarf at different
+      // depths in three-quarter view. The dock uses the exact flat export.
+      const depth = amount * .18 * Math.max(0, 1 - 2.2 * x * x - 1.65 * y * y);
+      position.setXYZ(i, x, y + tuck * .12, depth - tuck * .18);
+    }
+  }
 }
 
 export async function mountHeyu(canvas, state, signal) {
@@ -126,16 +163,22 @@ export async function mountHeyu(canvas, state, signal) {
   // layers in one pass, without depth testing between overlapping parts.
   const material = new THREE.MeshBasicMaterial({
     map: image, vertexColors: true, transparent: true, side: THREE.DoubleSide,
-    depthWrite: false, depthTest: false, forceSinglePass: true,
+    depthWrite: false, toneMapped: false, forceSinglePass: true,
   });
   const mesh = new THREE.Mesh(geometry, material);
   mesh.frustumCulled = false;
   scene.add(mesh);
   const animate = heyuAnimator(rig, motions);
+  function pose(dt, activity, px, py) {
+    animate(dt, activity, px, py);
+    writeHeyuVertices(rig, position, activity);
+    position.needsUpdate = color.needsUpdate = true;
+  }
+  let flying = false;
   let frame, last, visible = false, x = 0, y = 0, pointed = 0;
   let originX = 0, originY = 0;
   function pointer(event) {
-    if (!visible || event.pointerType === "touch") return;
+    if (!visible || flying || event.pointerType === "touch") return;
     x = Math.tanh((event.clientX - originX) / 330);
     y = Math.tanh((originY - event.clientY) / 260);
     pointed = performance.now();
@@ -148,17 +191,21 @@ export async function mountHeyu(canvas, state, signal) {
     const follow = pointed && now - pointed < 3600;
     const px = follow ? x : state.current.focus ? (state.current.left ? -.72 : .72) : .18;
     const py = follow ? y : .12;
-    animate(dt, state.current, px, py);
-    for (let i = 0; i < position.count; i++) position.setXY(i, rig.positions[2 * i], rig.positions[2 * i + 1]);
-    position.needsUpdate = color.needsUpdate = true;
+    pose(dt, state.current, px, py);
     renderer.render(scene, camera);
     if (!canvas.dataset.ready) canvas.dataset.ready = "true";
   }
   function sync() {
     cancelAnimationFrame(frame);
     last = undefined;
-    if (visible && !document.hidden && !signal.aborted) frame = requestAnimationFrame(draw);
+    if (!flying && visible && !document.hidden && !signal.aborted) frame = requestAnimationFrame(draw);
   }
+  registerPortrait(canvas, mesh, pose, active => {
+    flying = active;
+    pointed = 0;
+    if (!active && !signal.aborted) renderer.render(scene, camera);
+    sync();
+  }, signal);
   const watch = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); });
   function measure() {
     const rect = canvas.getBoundingClientRect();

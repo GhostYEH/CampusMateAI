@@ -139,7 +139,22 @@ def run():
         page.locator(".heyu-trigger").press("Enter")
         page.locator('button[data-guide="library"]').press("Enter")
         page.locator('.heyu-guide[data-state="fly"]').wait_for()
+        page.locator('.heyu-guide[data-flight="true"]').wait_for()
+        assert not page.locator(".heyu-trigger").is_visible()
         check_trip("/classroom/library")
+
+        # Redirect a flying guide, then recall it. The dock and the world
+        # must not both show a portrait or retain a hidden click target.
+        home()
+        page.locator('.heyu-live[data-ready="true"]').wait_for()
+        page.locator('.academy-label[data-place="library"]').click()
+        page.locator('.heyu-guide[data-flight="true"]').wait_for()
+        page.locator('.academy-label[data-place="teaching"]').press("Enter")
+        page.locator(".academy-trip", has_text="前往教学楼").wait_for()
+        page.keyboard.press("Escape")
+        page.locator(".heyu-trigger").wait_for()
+        assert page.locator(".heyu-guide").get_attribute("data-flight") is None
+        assert page.locator(".heyu-live").count() == 1
 
         # Exercise direct mesh hit, keyboard sign selection and the map landmarks.
         home()

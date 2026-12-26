@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { readHeyu, sampleMotion } from "../src/features/campus/heyuRig.js";
-import { heyuAnimator } from "../src/features/campus/heyuView.js";
+import { BufferAttribute } from "three";
+import { heyuAnimator, writeHeyuVertices } from "../src/features/campus/heyuView.js";
 
 const asset = name => readFileSync(new URL("../public/assets/campus/heyu/" + name, import.meta.url));
 const { FileReferences: refs } = JSON.parse(asset("Heyu.model3.json"));
@@ -42,6 +43,22 @@ test("Heyu's texture, draw indices and parameter bindings match the original mod
   rig.pose({});
   assert.deepEqual(rig.colors, open);
   assert.deepEqual(rig.positions, rest);
+});
+
+test("wing tips extend, flex in depth and retract to the original portrait", () => {
+  const rig = model();
+  const vertices = new BufferAttribute(new Float32Array(rig.span.length * 3), 3);
+  writeHeyuVertices(rig, vertices, {});
+  const dock = vertices.array.slice();
+  const left = rig.span.indexOf(-1), right = rig.span.indexOf(1);
+  writeHeyuVertices(rig, vertices, { airborne: 1, beats: .25 });
+  assert.ok(vertices.getX(left) < dock[left * 3]);
+  assert.ok(vertices.getX(right) > dock[right * 3]);
+  const raised = vertices.getZ(right);
+  writeHeyuVertices(rig, vertices, { airborne: 1, beats: .75 });
+  assert.ok(raised > vertices.getZ(right));
+  writeHeyuVertices(rig, vertices, {});
+  assert.deepEqual(vertices.array, dock);
 });
 
 test("all campus guide motions use supported curves and loops are seamless", () => {
@@ -84,6 +101,13 @@ test("Heyu listens, points, flies and settles back to idle without a stuck pose"
   assert.ok(pose.ParamWingR > .7 && pose.ParamWingL < .1);
   step("fly", 15);
   assert.ok(pose.ParamHover > .4 && pose.ParamWingL > .5 && pose.ParamWingR > .5);
+  for (let i = 0; i < 12; i++) {
+    update(1 / 30, { activity: "fly", beats: .64, flightBank: .7, flightPitch: -.4, flightYaw: .3 }, .5, -.3);
+  }
+  assert.ok(pose.ParamAngleZ > 6);
+  assert.ok(pose.ParamAngleY < -1);
+  assert.ok(pose.ParamWingL > pose.ParamWingR);
+  assert.ok(pose.ParamAngleX < 12);
   step("idle", 45);
   assert.ok(pose.ParamHover < .01 && pose.ParamWingL < .01 && pose.ParamWingR < .01);
   assert.ok(pose.ParamEyeBallX > 0 && pose.ParamEyeBallY < 0);
