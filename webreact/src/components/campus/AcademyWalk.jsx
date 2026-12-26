@@ -270,7 +270,8 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
         settings.current.onNavigate(movement.arrived.route);
         return;
       }
-      if (!previousUpdate || movement.moving || drag || settings.current.playing || now - previousUpdate > 60 || motion.entering) {
+      const idleInterval = settings.current.reducedMotion || settings.current.quality === "light" ? 60 : 32;
+      if (!previousUpdate || movement.moving || drag || settings.current.playing || now - previousUpdate >= idleInterval || motion.entering) {
         const [x, z] = motion.position;
         const facing = Math.round((180 - motion.direction * 180 / Math.PI) * 10) / 10;
         const nextTransform = `translate(${x.toFixed(2)} ${z.toFixed(2)}) rotate(${facing})`;

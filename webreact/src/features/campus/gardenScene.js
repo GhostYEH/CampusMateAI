@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { ACADEMY, CENTER, GROVE, LAKES, LAMPS, ROADS } from "./academyMap.js";
+import { applyPlantShader, bindPennants, bindPlantWind, createBlossomFall } from "./gardenWind.js";
 
 const BASE = "/assets/campus/";
 const TAU = 2 * Math.PI;
@@ -540,16 +541,11 @@ function gardenMaterial(sprays, shared) {
   // The original garden atlas uses negative U for trunks and solid interiors.
   material.onBeforeCompile = shader => {
     shader.uniforms.sprays = { value: sprays };
-    shader.uniforms.gardenTime = shared.clock;
+    applyPlantShader(shader, shared.clock);
     shader.uniforms.uSunDir = shared.sunDir;
     shader.uniforms.uSunColor = shared.sunColor;
     shader.uniforms.uNight = shared.night;
-    shader.vertexShader = "varying vec2 leafUV; varying vec3 vLeafWorldPos; uniform float gardenTime;\n" + shader.vertexShader.replace(
-      "#include <begin_vertex>", `
-      #include <begin_vertex>
-      leafUV = uv;
-      transformed.x += smoothstep(.6,8.,position.y) * .095 * sin(gardenTime*1.6 + position.z*.4);
-    `).replace(
+    shader.vertexShader = "varying vec3 vLeafWorldPos;\n" + shader.vertexShader.replace(
       "#include <project_vertex>", `
       #include <project_vertex>
       vec4 leafWp = vec4(transformed, 1.0);
@@ -581,16 +577,12 @@ function gardenMaterial(sprays, shared) {
 }
 
 // Custom alpha-cutout depth material so trees cast dappled leafy shadows instead of solid quads.
-function foliageDepthMaterial(sprays) {
+function foliageDepthMaterial(sprays, clock) {
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
   depth.customProgramCacheKey = () => "campus-garden-foliage-depth";
   depth.onBeforeCompile = shader => {
     shader.uniforms.sprays = { value: sprays };
-    shader.vertexShader = "varying vec2 leafUV;\n" + shader.vertexShader.replace(
-      "#include <begin_vertex>", `
-      #include <begin_vertex>
-      leafUV = uv;
-    `);
+    applyPlantShader(shader, clock);
     shader.fragmentShader = "varying vec2 leafUV; uniform sampler2D sprays;\n" + shader.fragmentShader.replace(
       "#include <alphatest_fragment>", `
       #include <alphatest_fragment>
@@ -600,7 +592,7 @@ function foliageDepthMaterial(sprays) {
   return depth;
 }
 
-function plantGarden(scene, models, foliage, foliageDepth, paint, random) {
+function plantGarden(scene, models, foliage, foliageDepth, paint, random, windUpdates) {
   const groups = new Map();
   const flowerBeds = [];
   const dummy = new THREE.Object3D();
@@ -687,13 +679,16 @@ function plantGarden(scene, models, foliage, foliageDepth, paint, random) {
   }
   for (const [name, matrices] of groups) {
     const original = models[name].scene.children[0];
-    const leafy = LEAVES.includes(name);
-    const instances = new THREE.InstancedMesh(original.geometry, leafy ? foliage : paint, matrices.length);
+    const plant = LEAVES.includes(name) || FLOWERS.includes(name) || name === "rushes";
+    const instances = new THREE.InstancedMesh(original.geometry, plant ? foliage : paint, matrices.length);
     matrices.forEach((matrix, i) => instances.setMatrixAt(i, matrix));
-    const casts = !leafy && name !== "lotus" || ["blossom", "elm", "spruce"].includes(name);
-    instances.castShadow = casts;
-    instances.receiveShadow = !leafy;
-    if (leafy && casts) instances.customDepthMaterial = foliageDepth;
+    instances.castShadow = plant ? ["blossom", "elm", "spruce", "rushes"].includes(name) : name !== "lotus";
+    instances.receiveShadow = !LEAVES.includes(name);
+    if (plant) {
+      windUpdates.push(bindPlantWind(instances, name));
+      if (instances.castShadow) instances.customDepthMaterial = foliageDepth;
+      if (name === "blossom") windUpdates.push(createBlossomFall(scene, instances, randomSource()));
+    }
     scene.add(freezeStatic(instances));
   }
 
@@ -1006,11 +1001,12 @@ export async function buildGarden() {
   };
 
   const foliage = gardenMaterial(sprays, shared);
-  const foliageDepth = foliageDepthMaterial(sprays);
+  const foliageDepth = foliageDepthMaterial(sprays, clock);
+  const windUpdates = [];
   const lakes = LAKES.map(lake => pond(...lake, shared));
   const dome = skyDome(shared);
   scene.add(compassRoses(), ...lakes, dome);
-  const balloons = plantGarden(scene, models, foliage, foliageDepth, paint, random);
+  const balloons = plantGarden(scene, models, foliage, foliageDepth, paint, random, windUpdates);
   addHills(scene);
   const lamps = lampLights(scene);
   const particles = createAtmosphereParticles(scene, random, shared);
@@ -1026,6 +1022,7 @@ export async function buildGarden() {
       if (!node.isMesh) return;
       node.material = paint;
       node.castShadow = node.receiveShadow = true;
+      if (node.name === "Patina") windUpdates.push(bindPennants(node, p));
       if (node.name === "Panes") {
         conservatoryGlass = new THREE.MeshPhongMaterial({
           color: 0xa7f4fb, emissive: 0xffa43b, emissiveIntensity: 0, shininess: 96, specular: 0xe6fbff,
@@ -1181,7 +1178,13 @@ export async function buildGarden() {
     return currentExposure;
   }
 
+  let windPaused = false;
   function updateAmbient(time, reducedMotion, playerPos) {
+    // Sample once on pause to hide loose petals, then keep the GPU buffers still.
+    if (!windPaused || !reducedMotion) {
+      for (const update of windUpdates) update(time, reducedMotion);
+      windPaused = reducedMotion;
+    }
     if (!reducedMotion) {
       if (orrery) orrery.rotation.y = time * .32;
       for (const balloon of balloons) {

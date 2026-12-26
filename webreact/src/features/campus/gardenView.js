@@ -82,6 +82,7 @@ export async function createGardenView(canvas, hud, signal, quality) {
   let height;
   let action = actions.idle;
   let lastProgress = -1;
+  let lastShadow = -Infinity;
   const monitor = createFrameMonitor();
   let density;
   let constrained = false;
@@ -266,10 +267,14 @@ export async function createGardenView(canvas, hud, signal, quality) {
       if (!visible) anyCutaway = true;
     }
 
-    // Re-bake the directional shadow map only when the sun actually moves.
-    if (!anyCutaway && sun.position.distanceToSquared(lastSunPos) > .25) {
+    // Keep dappled shadows moving without re-rendering the entire campus
+    // shadow map on every frame. A camera cutaway must not remove its shadow.
+    const shadowRate = constrained || quality === "light" ? 5 : quality === "ultra" ? 20 : 12;
+    const breeze = !settings.reducedMotion && clock.value - lastShadow >= 1 / shadowRate;
+    if (!anyCutaway && (breeze || sun.position.distanceToSquared(lastSunPos) > .25)) {
       renderer.shadowMap.needsUpdate = true;
       lastSunPos.copy(sun.position);
+      lastShadow = clock.value;
     }
 
     path.visible = goal.visible = motion.route.length > 0;
