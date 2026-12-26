@@ -2,21 +2,31 @@ import * as THREE from "three";
 import { readHeyu, sampleMotion } from "./heyuRig.js";
 
 const base = "/assets/campus/heyu/";
-async function loadGuide(signal) {
+async function loadAssets() {
   async function read(path) {
-    const response = await fetch(base + path, { signal });
+    const response = await fetch(base + path);
     if (!response.ok) throw new Error("Campus guide asset unavailable");
     return response;
   }
   const { FileReferences: refs } = await (await read("Heyu.model3.json")).json();
   const [moc, image, clips] = await Promise.all([
     read(refs.Moc).then(r => r.arrayBuffer()),
-    new THREE.TextureLoader().loadAsync(base + refs.Textures[0]),
+    new THREE.ImageLoader().loadAsync(base + refs.Textures[0]),
     Promise.all(Object.entries(refs.Motions).map(async ([name, [entry]]) =>
       [name, await (await read(entry.File)).json()])),
   ]);
-  image.colorSpace = THREE.SRGBColorSpace;
-  return { rig: readHeyu(moc), image, motions: Object.fromEntries(clips) };
+  return { moc, atlas: image, motions: Object.fromEntries(clips) };
+}
+
+// Moving between the campus, sandbox and footer remounts the portrait.
+// Share the source files, keeping pose, texture and GPU resources per canvas.
+let assets;
+function guideAssets() {
+  assets ??= loadAssets().catch(error => {
+    assets = undefined;
+    throw error;
+  });
+  return assets;
 }
 
 // Layer the authored gestures over idle motion. Follow the pointer first
@@ -95,8 +105,12 @@ export function heyuAnimator(rig, motions) {
 }
 
 export async function mountHeyu(canvas, state, signal) {
-  const { rig, motions, image } = await loadGuide(signal);
-  if (signal.aborted) { image.dispose(); return; }
+  const { moc, motions, atlas } = await guideAssets();
+  if (signal.aborted) return;
+  const rig = readHeyu(moc);
+  const image = new THREE.Texture(atlas);
+  image.colorSpace = THREE.SRGBColorSpace;
+  image.needsUpdate = true;
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
   const camera = new THREE.OrthographicCamera(-rig.width / 2, rig.width / 2, rig.height / 2, -rig.height / 2, .01, 4);
   camera.position.z = 1;

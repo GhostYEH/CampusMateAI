@@ -81,6 +81,7 @@ export async function createGardenView(canvas, hud, signal, quality) {
   let width;
   let height;
   let action = actions.idle;
+  let frozen = false;
   let lastProgress = -1;
   let lastShadow = -Infinity;
   const monitor = createFrameMonitor();
@@ -163,7 +164,7 @@ export async function createGardenView(canvas, hud, signal, quality) {
         prev.x = x;
         prev.y = y;
       }
-      const isTarget = selected === p;
+      const isTarget = selected?.id === p.id;
       if (prev.target !== isTarget) {
         sign.classList.toggle("is-target", isTarget);
         prev.target = isTarget;
@@ -220,11 +221,19 @@ export async function createGardenView(canvas, hud, signal, quality) {
 
     const [x, z] = motion.position;
     const next = movement.running ? actions.run : movement.moving ? actions.walk : actions.idle;
-    if (action !== next) {
+    const freeze = settings.reducedMotion && !movement.moving;
+    if (freeze && !frozen) {
+      // Apply the resting pose once before pausing the mixer. Otherwise the
+      // student starts in a T-pose or stops halfway through a stride.
+      mixer.stopAllAction();
+      action = actions.idle.reset().play();
+      mixer.update(0);
+    } else if (action !== next) {
       action.fadeOut(.12);
       action = next.reset().fadeIn(.12).play();
     }
-    if (movement.moving || !settings.reducedMotion) mixer.update(dt);
+    frozen = freeze;
+    if (!freeze) mixer.update(dt);
     const turn = motion.direction - student.rotation.y;
     student.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * (1 - Math.exp(-24 * dt));
     student.position.set(x, .055, z);

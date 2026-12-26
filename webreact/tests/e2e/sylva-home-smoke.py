@@ -111,6 +111,19 @@ def run():
         home()
         page.locator('.heyu-live[data-ready="true"]').wait_for()
         page.locator(".heyu-trigger").click()
+        assert "测试同学" in page.locator(".heyu-dialog p").inner_text()
+        page.locator(".heyu-tabs").get_by_text("今日", exact=True).click()
+        task = page.locator('button[data-today="tasks"]')
+        assert "高等数学作业" in task.inner_text()
+        assert task.get_attribute("data-urgent") == "true"
+        task.focus()
+        assert page.locator(".heyu-guide").get_attribute("data-motion") == "Ring"
+        task.press("Enter")
+        check_trip("/tasks/assignment/a1")
+
+        home()
+        page.locator('.heyu-live[data-ready="true"]').wait_for()
+        page.locator(".heyu-trigger").click()
         assert page.locator(".heyu-choices button").count() == 7
         page.locator(".heyu-tabs button").last.click()
         assert page.locator(".heyu-moves button").count() == 8

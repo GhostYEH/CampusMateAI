@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { useApp } from "../app/AppContext.jsx";
 import QRCode from "qrcode";
 import { Icon } from "./Icon.jsx";
 import ParticleText from "./ParticleText.jsx";
@@ -60,6 +61,7 @@ function copyFallback(value) {
 }
 
 function FooterInfo() {
+  const { reduceMotion } = useApp();
   const [copyFeedback, setCopyFeedback] = useState("");
 
   async function copyEmail() {
@@ -79,7 +81,8 @@ function FooterInfo() {
   }
 
   function scrollToTop() {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    const still = reduceMotion || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: still ? "instant" : "smooth" });
   }
 
   const origin = typeof window === "undefined" ? "" : window.location.origin;

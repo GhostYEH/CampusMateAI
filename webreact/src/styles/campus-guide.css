@@ -1,11 +1,28 @@
 .heyu-guide {
   --guide-size: clamp(108px, 16svh, 162px);
+  --guide-paper: linear-gradient(155deg, #1b4650fa, #112e38fa);
+  --guide-sub: #bddbd7;
+  --guide-hover: #346b64;
+  --guide-active: #2e605e;
+  --guide-track: #041f2a75;
+  --guide-urgent: #ffae79;
   position: absolute;
   z-index: 1;
   bottom: 74px;
   left: var(--campus-margin);
   width: max-content;
   pointer-events: none;
+}
+.heyu-guide[data-skin="light"] {
+  --guide-paper: linear-gradient(145deg, #fffaeefa, #f2e7d3fc);
+  --campus-ink: #183e41;
+  --gold: #80521a;
+  --brass: #ab773976;
+  --guide-sub: #406365;
+  --guide-hover: #d9e9dd;
+  --guide-active: #fff9ea;
+  --guide-track: #d6e3d9;
+  --guide-urgent: #aa451e;
 }
 .heyu-guide[data-open="true"] { z-index: 3; }
 .heyu-guide[data-map="true"] { pointer-events: none; }
@@ -37,7 +54,7 @@
 .heyu-live:not([data-ready]) { visibility: hidden; }
 .heyu-live[data-ready] + img { display: none; }
 .heyu-name, .heyu-hint, .heyu-dialog {
-  background: linear-gradient(155deg, #1b4650fa, #112e38fa);
+  background: var(--guide-paper);
   color: var(--campus-ink);
   box-shadow: var(--campus-shadow);
   border: 1px solid var(--brass);
@@ -55,12 +72,12 @@
   font-weight: 650;
   letter-spacing: .05em;
 }
-.heyu-name svg, .heyu-dialog strong, .heyu-choices svg, .heyu-guide .heyu-restore { color: var(--gold); }
+.heyu-name svg, .heyu-dialog header strong, .heyu-choices svg, .heyu-guide .heyu-restore { color: var(--gold); }
 .heyu-trigger:is(:hover,:focus-visible) .heyu-name, .heyu-guide[data-open="true"] .heyu-name {
   color: var(--gold);
   border-color: var(--gold);
 }
-.heyu-guide .heyu-restore { width: 40px; padding: 0; border-radius: 50%; }
+.heyu-guide .heyu-restore { width: 40px; padding: 0; border-radius: 50%; background: var(--guide-paper); }
 .heyu-hint, .heyu-dialog {
   position: absolute;
   left: calc(100% + 6px);
@@ -79,8 +96,7 @@
   border-color: #e7c384;
 }
 .heyu-dialog header { display: flex; align-items: center; gap: 7px; }
-.heyu-dialog strong { font-size: 17px; letter-spacing: .1em; }
-.heyu-dialog header span { margin-right: auto; color: #b8dbd2; font-size: 12px; }
+.heyu-dialog header strong { font-size: 17px; letter-spacing: .1em; white-space: nowrap; }
 .heyu-dialog header button {
   width: 30px;
   min-height: 30px;
@@ -90,6 +106,7 @@
   box-shadow: none;
 }
 .heyu-dialog p { margin: 6px 0 12px; font-size: 14px; line-height: 1.6; }
+.heyu-dialog p, .heyu-today strong, .heyu-today small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .heyu-choices { display: grid; gap: 7px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .heyu-choices button {
   font-size: 13px;
@@ -100,15 +117,44 @@
   padding: 0 10px;
   justify-content: start;
 }
-.heyu-tabs { display: flex; margin-right: auto; background: #041f2a75; border-radius: 10px; }
-.heyu-dialog .heyu-tabs button { width: 46px; font-size: 13px; background: transparent; color: #c3dfd8; }
+.heyu-tabs { display: flex; margin-right: auto; background: var(--guide-track); border-radius: 10px; }
+.heyu-dialog .heyu-tabs button { position: relative; width: 46px; font-size: 13px; background: transparent; color: var(--guide-sub); }
+.heyu-tabs [data-remind="true"][aria-pressed="false"]::after {
+  content: "";
+  position: absolute;
+  right: 2px;
+  top: 3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--guide-urgent);
+}
 .heyu-dialog .heyu-tabs button[aria-pressed="true"], .heyu-moves button[data-active="true"] {
   color: var(--gold);
-  background: #2e605e;
+  background: var(--guide-active);
   border-color: var(--brass);
 }
 .heyu-choices button:last-child:nth-child(odd) { grid-column: 1 / -1; justify-content: center; }
-.heyu-choices button:is(:hover,:focus-visible) { background: #39756c; }
+.heyu-today { display: grid; gap: 6px; }
+.heyu-today button {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto 12px;
+  gap: 6px;
+  min-width: 0;
+  min-height: 55px;
+  padding: 6px 9px;
+  text-align: left;
+  background: #ffffff0b;
+  box-shadow: none;
+  border-color: #76ad9f61;
+}
+.heyu-today strong, .heyu-today small { display: block; line-height: 1.5; }
+.heyu-today strong { font-size: 14px; font-weight: 600; }
+.heyu-today small { color: var(--guide-sub); font-size: 12px; }
+.heyu-today em { font-size: 12px; font-style: normal; }
+.heyu-today svg, .heyu-today em { color: var(--gold); }
+.heyu-today [data-urgent="true"] :is(svg:first-child, small) { color: var(--guide-urgent); }
+.heyu-dialog button:is(:hover,:focus-visible) { background: var(--guide-hover); }
 @media (min-width: 900px) and (pointer: fine) and (min-height: 541px) {
   .heyu-guide[data-open="true"] { --guide-size: clamp(146px, 22svh, 202px); }
   .heyu-sandbox .heyu-dialog { bottom: 69px; }
@@ -163,12 +209,32 @@
 @media (max-height: 540px) and (min-width: 540px) {
   .heyu-guide[data-moves="true"] { --guide-size: min(32svh, 126px); }
 }
+@media (max-height: 425px) {
+  .heyu-guide[data-panel="today"] .heyu-dialog p { display: none; }
+  .heyu-today button { min-height: 44px; padding-block: 2px; }
+  .heyu-today { gap: 5px; margin-top: 5px; }
+}
 @media (min-height: 541px) and (max-height: 640px) and (max-width: 899px), (max-height: 350px) {
   .heyu-dialog { padding: 4px 7px; }
   .heyu-dialog p { display: none; }
   .heyu-choices { gap: 3px; }
   .heyu-choices button { min-height: 26px; }
+  .heyu-today { gap: 3px; margin-top: 3px; }
+  .heyu-today button { min-height: 34px; padding: 1px 4px; }
+  .heyu-today strong, .heyu-today small { line-height: 15px; }
 }
 @media (max-height: 540px) and (max-width: 470px) {
   .heyu-dialog { left: 64px; bottom: 0; width: calc(100vw - 92px); max-height: calc(100svh - 205px); }
+}
+@media (max-width: 435px), (max-height: 540px) and (max-width: 630px) {
+  .heyu-dialog header { gap: 4px; }
+  .heyu-dialog .heyu-tabs button { width: 38px; font-size: 12px; }
+  .heyu-dialog header strong { font-size: 14px; letter-spacing: 0; }
+  .heyu-dialog header > button { width: 25px; }
+  .heyu-today button { gap: 4px; padding-inline: 5px; }
+  .heyu-today strong { font-size: 13px; }
+}
+@media (max-width: 365px), (max-height: 540px) and (max-width: 586px) {
+  .heyu-today em { display: none; }
+  .heyu-today button { grid-template-columns: 20px minmax(0, 1fr) 12px; }
 }

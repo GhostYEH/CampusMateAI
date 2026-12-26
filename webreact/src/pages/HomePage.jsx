@@ -105,7 +105,7 @@ function loadHomeSearchFacts(dashboardCacheKey) {
 const EMPTY_SEARCH_FACTS = Object.freeze({ courses: [], assignments: [], tasks: [], notices: [] });
 
 function useStudentDashboardData(searchQuery) {
-  const { session, setDashboardSummary, todayAgenda, agendaError, refreshAgenda, chaoxingAuthState } = useApp();
+  const { session, setDashboardSummary, todayAgenda, agendaError, agendaLoading, refreshAgenda, chaoxingAuthState } = useApp();
   const dashboardCacheKey = dashboardCacheKeyFor(session);
   const cachedHomeState = homeDashboardCache.get(dashboardCacheKey);
   const [loading, setLoading] = useState(() => !cachedHomeState);
@@ -212,14 +212,15 @@ function useStudentDashboardData(searchQuery) {
     loading, refreshing, error, now, dashboard, exams, searchResults,
     user: session, scheduleItems, scheduleLoading, scheduleAvailable, normalizedSearch,
     filteredDueItems, overviewMetrics, todayCourses, learningCommand,
-    todayAgenda, agendaNotice, agendaEmpty,
-  }), [loading, refreshing, error, now, dashboard, exams, searchResults, session, scheduleItems, scheduleLoading, scheduleAvailable, normalizedSearch, filteredDueItems, overviewMetrics, todayCourses, learningCommand, todayAgenda, agendaNotice, agendaEmpty]);
+    todayAgenda, agendaNotice, agendaEmpty, agendaLoading, agendaError,
+  }), [loading, refreshing, error, now, dashboard, exams, searchResults, session, scheduleItems, scheduleLoading, scheduleAvailable, normalizedSearch, filteredDueItems, overviewMetrics, todayCourses, learningCommand, todayAgenda, agendaNotice, agendaEmpty, agendaLoading, agendaError]);
 
   return { state, reload };
 }
 
 export default function HomePage() {
   const navigate = useNavigate();
+  const { reduceMotion } = useApp();
   const [searchParams] = useSearchParams();
   const query = searchParams.get("q") || "";
   const { state, reload } = useStudentDashboardData(query);
@@ -242,7 +243,7 @@ export default function HomePage() {
     if (!stage) return undefined;
 
     const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-    if (reducedMotion) return undefined;
+    if (reduceMotion || reducedMotion) return undefined;
 
     gsap.registerPlugin(ScrollTrigger);
     const ctx = gsap.context(() => {
@@ -256,11 +257,12 @@ export default function HomePage() {
       );
     }, stageRef);
 
-    const refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 800);
-    return () => { window.clearTimeout(refreshTimer); ctx.revert(); };
-  }, []);
+    // The stage is always one viewport tall. ScrollTrigger handles resizing
+    // itself, and a delayed global refresh can interrupt the trip back up.
+    return () => ctx.revert();
+  }, [reduceMotion]);
 
-  return <GuideProvider><div className="sylva-home-page">
+  return <GuideProvider state={state} onNavigate={handleNavigate}><div className="sylva-home-page">
     <SylvaHomeHero
       exploring={exploring}
       showLabels={showLabels}

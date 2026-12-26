@@ -1,6 +1,7 @@
 export const SETTING_KEYS = {
   theme: "campus_theme",
   reduceMotion: "campus_reduce_motion",
+  showGuide: "campus_show_guide",
   compactList: "campus_compact_list",
   noticeReminder: "campus_notice_reminder",
   examReminder: "campus_exam_reminder",
@@ -13,6 +14,7 @@ export const SETTING_KEYS = {
 
 export const DEFAULT_PREFERENCES = {
   theme: "auto",
+  showGuide: true,
   compactList: false,
   noticeReminder: true,
   examReminder: true,
@@ -33,6 +35,10 @@ export function readPreferences() {
   if (typeof window === "undefined") return { ...DEFAULT_PREFERENCES };
   return Object.fromEntries(Object.entries(DEFAULT_PREFERENCES).map(([name, fallback]) => {
     const key = SETTING_KEYS[name];
+    if (name === "showGuide") {
+      // Honor the compass preference saved by the earlier campus guide.
+      return [name, readPreference(key, window.localStorage.getItem("campus.heyu.minimized") !== "1")];
+    }
     if (name === "theme") {
       return [name, window.localStorage.getItem(key) || fallback];
     }

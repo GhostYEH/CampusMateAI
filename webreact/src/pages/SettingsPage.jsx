@@ -126,6 +126,7 @@ export default function SettingsPage() {
       <SettingsSection icon="PhPaintBrush" tone="blue" title="界面偏好" detail="按照你的使用习惯调整工作台显示方式" className="settings-display">
         <SelectOption label="主题" detail="跟随系统或固定使用浅色、深色模式" value={preferences.theme} options={[{ value: "auto", label: "跟随系统" }, { value: "light", label: "浅色" }, { value: "dark", label: "深色" }]} onChange={(value) => updatePreference("theme", value)} />
         <SettingToggle label="减少动效" detail="关闭页面进入和装饰性动画，降低视觉干扰" value={reduceMotion} onChange={updateMotion} />
+        <SettingToggle label="首页校园向导" detail="显示河羽和今日安排，关闭后保留罗盘入口" value={preferences.showGuide} onChange={(value) => updatePreference("showGuide", value)} />
         <SettingToggle label="紧凑列表" detail="减少长列表的垂直间距，提升信息密度" value={preferences.compactList} onChange={(value) => updatePreference("compactList", value)} />
         <SettingToggle label="自动播放语音" detail="允许 AI 助手自动播放回答语音" value={preferences.autoplayVoice} onChange={(value) => updatePreference("autoplayVoice", value)} />
       </SettingsSection>

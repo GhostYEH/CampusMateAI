@@ -132,7 +132,7 @@ export const CAMPUS_BUILDINGS = Object.freeze([
     name: "图书馆",
     eyebrow: "知识中心",
     description: "靠窗的阅读位、木质长桌和安静书架都已就绪。把今天的阅读、作业和复习，留在一段完整的时间里。",
-    action: "进入学习空间",
+    action: "查看课程课件",
     route: "/classroom/library",
     icon: "PhBookOpenText",
     tags: ["课程资料", "安静座位", "学习空间"],

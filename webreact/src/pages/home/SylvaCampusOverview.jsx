@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { Cube, MapPin, EyeSlash, CompassRose } from "@phosphor-icons/react";
 import { Icon } from "../../components/Icon.jsx";
 import { useGuideReactions } from "../../components/campus/GuideReactions.jsx";
-import { resolveAgendaEmptyState } from "../../data/agendaModel.js";
 import { useCampusClock } from "../../features/campus/campusClock.js";
 import { CAMPUS_BUILDINGS, findCampusBuilding } from "../../features/campus/campusModel.js";
 import {
@@ -11,7 +10,6 @@ import {
   useCampusSelection,
 } from "../../features/campus/campusSelection.js";
 import CampusTimeControl from "./CampusTimeControl.jsx";
-import { deadlineLabel, sectionLabel } from "./homeTime.js";
 
 const SHORTCUTS = [
   { label: "在线课堂", path: "/classroom", icon: "PhChalkboardTeacher", color: "#377df8", motion: "Greet" },
@@ -37,23 +35,15 @@ function BriefRow({ icon, label, count, detail, time, onClick, motion }) {
 }
 
 function TodayBrief({ state, onNavigate }) {
-  const { todayCourses, scheduleAvailable, scheduleLoading, todayAgenda, learningCommand } = state;
-  const { primaryAction, secondaryAction, priority, nextExam } = learningCommand;
-  const course = todayCourses[0];
-  const schedule = course
-    ? [course.course_name, course.location].filter(Boolean).join(" · ")
-    : scheduleLoading ? "正在读取课表…" : scheduleAvailable ? "今天没有排课" : "课表暂不可用";
-  const item = todayAgenda?.items.find((task) => task.id === learningCommand.priorityAgendaId)
-    ?? todayAgenda?.items.find((task) => !task.done);
-  const empty = resolveAgendaEmptyState(todayAgenda, { error: state.agendaEmpty });
-  const task = item?.title || empty?.message || "今天的待办已完成";
+  const { primaryAction, secondaryAction, priority, nextExam } = state.learningCommand;
+  const { day: { course, tasks } } = useGuideReactions();
 
   return (
     <div className="campus-brief">
-      <BriefRow icon="PhBookOpenText" label="今日课程" motion="Read" count={scheduleAvailable ? todayCourses.length : null}
-        detail={schedule} time={course && sectionLabel(course)} onClick={() => onNavigate("/profile/academic")} />
-      <BriefRow icon="PhCheckSquare" label="今日待办" motion={todayAgenda?.summary.pending === 0 ? "Cheer" : "Ring"} count={todayAgenda?.summary.pending}
-        detail={task} time={item?.deadline && deadlineLabel(item.deadline, state.now)} onClick={() => onNavigate("/tasks")} />
+      <BriefRow icon={course.icon} label={course.label} motion={course.motion} count={course.count}
+        detail={[course.title, course.location].filter(Boolean).join(" · ")} time={course.time} onClick={() => onNavigate("/profile/academic")} />
+      <BriefRow icon={tasks.icon} label={tasks.label} motion={tasks.motion} count={tasks.count}
+        detail={tasks.title} time={tasks.time} onClick={() => onNavigate("/tasks")} />
       {priority === "exam" && <p className="campus-brief-exam">{nextExam.course_name} · {nextExam.exam_date}</p>}
       <div className="sylva-overview-actions">
         <button type="button" className="sylva-overview-primary" onClick={() => onNavigate(primaryAction.path)}>
@@ -133,7 +123,7 @@ function resetView() {
 
 export default function SylvaCampusOverview({ state, onNavigate, exploring, onExplore, showLabels, onShowLabels }) {
   const { phaseId } = useCampusClock();
-  const { react } = useGuideReactions();
+  const { react, day } = useGuideReactions();
   const PinIcon = showLabels ? MapPin : EyeSlash;
   const [panel, setPanel] = useState(null);
   const controls = useRef(null);
@@ -160,8 +150,9 @@ export default function SylvaCampusOverview({ state, onNavigate, exploring, onEx
             onClick={() => {
               setPanel(panel === "today" ? null : "today");
               if (panel === "today") react(null);
-              else if (state.todayAgenda?.summary.pending === 0) react("Cheer", "今天的待办都完成啦！");
-              else react("Read", state.scheduleAvailable ? `今天有 ${state.todayCourses.length} 节课。` : null);
+              else if (day.tasks.complete) react("Cheer", day.tasks.title);
+              else if (day.tasks.urgent) react("Ring", day.tasks.detail);
+              else react("Read", state.scheduleAvailable ? `今天有 ${state.todayCourses.length} 门课。` : null);
             }}>
             <span className="campus-portrait"><CompassRose weight="duotone" size={33} /></span>
             <span><strong className="campus-wordmark">河湾学苑 <Icon name="PhCaretRight" size={12} weight="bold" /></strong>
