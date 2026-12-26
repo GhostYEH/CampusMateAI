@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { ACADEMY, CENTER, GROVE, LAKES, LAMPS, ROADS } from "./academyMap.js";
-import { applyPlantShader, bindPennants, bindPlantWind, createBlossomFall } from "./gardenWind.js";
+import { applyPlantShader, bindPennants, bindPlantWind, createLeafFall } from "./gardenWind.js";
 
 const BASE = "/assets/campus/";
 const TAU = 2 * Math.PI;
@@ -542,6 +542,7 @@ function gardenMaterial(sprays, shared) {
   material.onBeforeCompile = shader => {
     shader.uniforms.sprays = { value: sprays };
     applyPlantShader(shader, shared.clock);
+    shader.uniforms.uWalker = shared.walker;
     shader.uniforms.uSunDir = shared.sunDir;
     shader.uniforms.uSunColor = shared.sunColor;
     shader.uniforms.uNight = shared.night;
@@ -554,15 +555,30 @@ function gardenMaterial(sprays, shared) {
       #endif
       vLeafWorldPos = (modelMatrix * leafWp).xyz;
     `);
-    shader.fragmentShader = "varying vec2 leafUV; varying vec3 vLeafWorldPos; uniform sampler2D sprays; uniform vec3 uSunDir; uniform vec3 uSunColor; uniform float uNight;\n" + shader.fragmentShader.replace(
+    shader.fragmentShader = "varying vec2 leafUV; varying vec3 vLeafWorldPos; uniform sampler2D sprays; uniform vec3 uSunDir; uniform vec3 uSunColor; uniform float uNight; uniform vec3 uWalker;\n" + shader.fragmentShader.replace(
       "#include <color_fragment>", `
       #include <color_fragment>
+      // Ease out only foliage in the sight line to the student or right
+      // against the lens. Keep the original canopy in the shadow pass.
+      vec3 sight = cameraPosition - uWalker;
+      vec3 delta = vLeafWorldPos - uWalker;
+      float along = dot(delta, sight) / dot(sight, sight);
+      float side = length(delta - sight * along);
+      float clearRadius = mix(.79, 1.14, clamp(along, 0., 1.));
+      float coverage = mix(1., smoothstep(clearRadius, clearRadius + .72, side), smoothstep(0., .04, along));
+      // Continue down to the feet where a low hedge can overlap the legs
+      // without intersecting the camera-to-chest ray.
+      vec3 legs = vec3(delta.x, max(0., delta.y), delta.z);
+      coverage = min(coverage, smoothstep(.28, .92, dot(legs, legs)));
+      coverage *= smoothstep(1.35, 2.75, distance(cameraPosition, vLeafWorldPos));
+      if (coverage < .06) discard;
       if(leafUV.x >= -.1) {
         vec4 ink = texture2D(sprays, leafUV);
         if(ink.a < .22) discard;
         diffuseColor.a = smoothstep(.22, .64, ink.a);
         diffuseColor.rgb *= ink.rgb * 1.28 / max(ink.a, .58);
       }
+      diffuseColor.a *= coverage;
     `).replace(
       "#include <opaque_fragment>", `
       if(leafUV.x >= -.1) {
@@ -677,6 +693,7 @@ function plantGarden(scene, models, foliage, foliageDepth, paint, random, windUp
     }
     add("verge_bench", side * 8.3, 16.08, 1.23, side * .14);
   }
+  const fallRandom = randomSource();
   for (const [name, matrices] of groups) {
     const original = models[name].scene.children[0];
     const plant = LEAVES.includes(name) || FLOWERS.includes(name) || name === "rushes";
@@ -687,7 +704,7 @@ function plantGarden(scene, models, foliage, foliageDepth, paint, random, windUp
     if (plant) {
       windUpdates.push(bindPlantWind(instances, name));
       if (instances.castShadow) instances.customDepthMaterial = foliageDepth;
-      if (name === "blossom") windUpdates.push(createBlossomFall(scene, instances, randomSource()));
+      if (name === "blossom" || name === "elm") windUpdates.push(createLeafFall(scene, instances, name, fallRandom));
     }
     scene.add(freezeStatic(instances));
   }
@@ -926,7 +943,8 @@ export async function buildGarden() {
   const sunDir = { value: new THREE.Vector3(-18, 36, 22).normalize() };
   const sunColor = { value: new THREE.Color(0xfff5e0) };
   const skyColor = { value: new THREE.Color(0xbfe8fe) };
-  const shared = { clock, night, sunDir, sunColor, skyColor };
+  const walker = { value: new THREE.Vector3() };
+  const shared = { clock, night, sunDir, sunColor, skyColor, walker };
   const random = randomSource();
 
   const paint = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
@@ -1180,9 +1198,10 @@ export async function buildGarden() {
 
   let windPaused = false;
   function updateAmbient(time, reducedMotion, playerPos) {
+    if (playerPos) walker.value.set(playerPos[0], 1.08, playerPos[1]);
     // Sample once on pause to hide loose petals, then keep the GPU buffers still.
     if (!windPaused || !reducedMotion) {
-      for (const update of windUpdates) update(time, reducedMotion);
+      for (const update of windUpdates) update(time, reducedMotion, playerPos);
       windPaused = reducedMotion;
     }
     if (!reducedMotion) {

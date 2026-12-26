@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { bindPennants, bindPlantWind, createBlossomFall, preparePlant, sampleWind } from "../src/features/campus/gardenWind.js";
+import { canStand, GROVE } from "../src/features/campus/academyMap.js";
+import { bindPennants, bindPlantWind, createLeafFall, preparePlant, sampleWind } from "../src/features/campus/gardenWind.js";
 
 async function loadModel(name) {
   const bytes = await readFile(new URL(`../public/assets/campus/${name}.glb`, import.meta.url));
@@ -43,6 +44,7 @@ test("sprays hinge around the base edge of each asset's four-vertex leaf and tre
       for (let j = i; j < i + 4; j++) {
         assert.ok(point(windPivot, j).distanceTo(base) < 1e-5, name);
         assert.ok(point(windHinge, j).distanceTo(axis) < 1e-5, name);
+        if (j >= i + 2) assert.ok(point(position, j).distanceTo(base) * windHinge.getW(j) <= .05501, name);
       }
       i += 3;
     }
@@ -71,23 +73,53 @@ test("tower flags ripple above the roof without moving the mast or accumulating 
   }
 });
 
-test("blossom petals descend from the crown and pause when reduced motion is enabled", async () => {
-  const scene = new THREE.Scene();
-  const geometry = (await loadModel("blossom")).children[0].geometry;
-  preparePlant(geometry, "blossom");
-  const tree = new THREE.InstancedMesh(geometry, undefined, 1);
-  const update = createBlossomFall(scene, tree, () => .01);
-  const [petals] = scene.children;
-  update(.1, false);
-  const startHeight = petals.instanceMatrix.array[13];
-  assert.ok(startHeight > 3);
-  update(.2, false);
-  const currentHeight = petals.instanceMatrix.array[13];
-  assert.ok(currentHeight < startHeight);
-  update(.3, true);
-  assert.equal(petals.visible, false);
-  assert.equal(petals.instanceMatrix.array[13], currentHeight);
-  update(.4, false);
-  assert.equal(petals.visible, true);
-  assert.ok(petals.instanceMatrix.array.every(Number.isFinite));
-});
+for (const name of ["blossom", "elm"]) {
+  test(`${name} fall starts in motion, respects obstacles, settles and pauses`, async () => {
+    const scene = new THREE.Scene();
+    const geometry = (await loadModel(name)).children[0].geometry;
+    preparePlant(geometry, name);
+    const group = GROVE.filter(([, , kind]) => kind === name);
+    const trees = new THREE.InstancedMesh(geometry, undefined, group.length);
+    let seed = 1314;
+    const random = () => {
+      seed = Math.imul(seed, 1664525) + 1013904223 | 0;
+      return (seed >>> 0) / 4294967296;
+    };
+    group.forEach(([x, z, , s], i) => {
+      trees.setMatrixAt(i, new THREE.Matrix4().makeRotationY(random() * Math.PI * 2)
+        .scale(new THREE.Vector3(s, s, s)).setPosition(x, 0, z));
+    });
+    const update = createLeafFall(scene, trees, name, random);
+    const [batch] = scene.children;
+    const { color } = batch.geometry.attributes;
+    const matrices = batch.instanceMatrix.array;
+    const previous = new THREE.Vector3();
+    let descending = 0, landed = 0, fading = 0;
+    for (let frame = 0; frame <= 180; frame++) {
+      update(frame / 15, false);
+      let airborne = 0;
+      for (let i = 0; i < batch.count; i++) {
+        if (color.getW(i) <= .01) continue;
+        const offset = i * 16 + 12;
+        const x = matrices[offset], y = matrices[offset + 1], z = matrices[offset + 2];
+        assert.ok(canStand([x, z]) && y >= .032);
+        if (y > .034) airborne++;
+        else if (color.getW(i) < .95) fading++;
+        else landed++;
+        if (i === 0) {
+          if (previous.y > y && y > .034) descending++;
+          previous.set(x, y, z);
+        }
+      }
+      assert.ok(airborne >= group.length * (name === "blossom" ? 10 : 3));
+    }
+    assert.ok(descending && landed && fading);
+    const before = matrices.slice();
+    update(12, true);
+    assert.equal(batch.visible, false);
+    assert.deepEqual(matrices, before);
+    update(12.1, false);
+    assert.equal(batch.visible, true);
+    assert.ok(matrices.every(Number.isFinite));
+  });
+}
