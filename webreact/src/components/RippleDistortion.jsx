@@ -100,7 +100,13 @@ export default function RippleDistortion({
     if (!mount) return undefined;
     const initial = configRef.current;
     const reduceMotion = Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
-    const renderer = new Renderer({ alpha: false, antialias: false, dpr: Math.min(window.devicePixelRatio || 1, 2) });
+    let renderer;
+    try {
+      renderer = new Renderer({ alpha: false, antialias: false, dpr: Math.min(window.devicePixelRatio || 1, 2) });
+    } catch {
+      // Keep the CSS background and the campus map usable without WebGL.
+      return undefined;
+    }
     const gl = renderer.gl;
     gl.clearColor(0, 0, 0, 1);
     const canvas = gl.canvas;

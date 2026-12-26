@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ArrowsOut, Crosshair, MapTrifold, PersonSimpleRun, X } from "@phosphor-icons/react";
+import { ArrowsOut, Crosshair, PersonSimpleRun, X } from "@phosphor-icons/react";
 import { Icon } from "../Icon.jsx";
+import AcademyRadar from "./AcademyRadar.jsx";
 import CampusGuide from "./CampusGuide.jsx";
-import { ACADEMY, clamp, doorAt, LAKES, ROADS, SPAWN } from "../../features/campus/academyMap.js";
+import { ACADEMY, clamp } from "../../features/campus/academyMap.js";
 import { createMotion } from "../../features/campus/academyMotion.js";
 import { useCampusClock } from "../../features/campus/campusClock.js";
 import { GARDEN_QUALITY, preferredQuality, saveQuality } from "../../features/campus/gardenQuality.js";
@@ -10,42 +11,6 @@ import { GARDEN_QUALITY, preferredQuality, saveQuality } from "../../features/ca
 const initialView = () => ({ yaw: 0, pitch: .552, zoom: 1, manual: false });
 const directions = ["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
 const pointList = points => points.map(point => point.join(",")).join(" ");
-
-function Radar({ player, open, toggle, go, available, route }) {
-  const map = useRef(null);
-  function select(event) {
-    if (!open) return toggle();
-    const coords = new DOMPoint(event.clientX, event.clientY).matrixTransform(map.current.getScreenCTM().inverse());
-    const target = [coords.x, coords.y];
-    go(target, doorAt(target, 2.7));
-  }
-
-  return <div className={open ? "academy-radar expanded" : "academy-radar"}>
-    <button type="button" className="academy-mini" aria-label={open ? "点击地图移动" : "展开校园地图"}
-      aria-expanded={open} onClick={select}>
-      <svg ref={map} viewBox="-28 -19 56 56" aria-hidden="true">
-        <circle cx="0" cy="9" r="27" fill="#508571" />
-        {LAKES.map(([x, z, rx, rz]) => <ellipse key={x} cx={x} cy={z} rx={rx} ry={rz} fill="#78cfd0" />)}
-        {ROADS.map((road, i) => <polyline key={i} points={pointList(road)} stroke="#e2d5ae" fill="none" strokeWidth="1.2" />)}
-        {ACADEMY.map(p => <circle key={p.id} cx={p.door[0]} cy={p.door[1]} r="1.46" stroke="#163e3f" strokeWidth=".4" fill="#ffdf91" />)}
-        <polyline ref={route} stroke="#fff49d" strokeWidth=".55" fill="none" />
-        <g ref={player} transform={`translate(${SPAWN.join(" ")})`}>
-          <circle r="3.2" fill="#14353b" />
-          <path fill="white" d="M0 -2.55L2 1.95 0 1 -2 1.95Z" />
-        </g>
-      </svg>
-      <span>N</span>
-    </button>
-    <button type="button" className="academy-map-toggle" aria-label={open ? "关闭校园地图" : "校园地图"} onClick={toggle}>
-      {open ? <X size={17} /> : <MapTrifold size={17} />} 校园地图 <kbd>M</kbd>
-    </button>
-    {open && <div className="academy-index">
-      {ACADEMY.map(p => <button type="button" key={p.id} data-place={p.id} onClick={() => go(p.door, p)}>
-        <Icon name={p.icon} size={20} />{p.name}<small>{available ? "前往" : "进入"}</small>
-      </button>)}
-    </div>}
-  </div>;
-}
 
 function Joystick({ controls }) {
   const pointer = useRef(null);
@@ -83,6 +48,7 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
   const canvas = useRef(null);
   const signs = useRef(null);
   const player = useRef(null);
+  const sight = useRef(null);
   const route = useRef(null);
   const controls = useRef(null);
   if (!controls.current) controls.current = {
@@ -105,7 +71,6 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
 
   function toggle() {
     setGuideFocus(null);
-    controls.current.motion.stop();
     controls.current.keys.clear();
     controls.current.stick = [0, 0];
     setOpen(value => !value);
@@ -133,6 +98,7 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
     let paused = false;
     let nodeHeight = node.clientHeight || window.innerHeight;
     let lastTransform = "";
+    let lastSight = "";
     let lastPoints = "";
     let lastWalking = "";
     let lastSprint = false;
@@ -170,11 +136,9 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
     function keyDown(event) {
       if (event.target.closest("input, textarea, select, [contenteditable]") || event.ctrlKey || event.altKey || event.metaKey) return;
       if (window.scrollY > nodeHeight / 2) return;
-      if (event.code === "Escape") {
-        reset();
-        setOpen(false);
-      } else if (event.code === "KeyM" && !event.repeat) toggle();
-      else if (settings.current.open) return;
+      if (event.code === "KeyM" && !event.repeat) toggle();
+      else if (settings.current.open || abort.signal.aborted) return;
+      else if (event.code === "Escape") reset();
       else if (directions.includes(event.code) || event.key === "Shift") {
         event.preventDefault();
         keys.add(event.code);
@@ -192,7 +156,7 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
     }
     function start(event) {
       if (drag || ![0, 2].includes(event.button)) return;
-      if (settings.current.open) { setOpen(false); return; }
+      if (settings.current.open) return;
       node.setPointerCapture(event.pointerId);
       drag = { id: event.pointerId, x: event.clientX, y: event.clientY, ...c.view, right: event.button === 2 };
       if (drag.right) {
@@ -230,7 +194,8 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
       c.view.zoom = clamp(c.view.zoom * Math.exp(event.deltaY * .001), .55, 1.65);
     }
     const listen = (target, name, fn, options) => target.addEventListener(name, fn, { signal: abort.signal, ...options });
-    listen(window, "keydown", keyDown);
+    // M still opens the fallback directory after a WebGL failure aborts the scene.
+    window.addEventListener("keydown", keyDown);
     listen(window, "keyup", event => keys.delete(event.code));
     listen(window, "blur", reset);
     listen(document, "visibilitychange", onVisibilityChange);
@@ -257,6 +222,8 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
         return;
       }
       paused = false;
+      const inspecting = settings.current.open;
+      if (inspecting) drag = null;
       if (drag?.right && drag.moved && now - command > 140 && !motion.entering) {
         command = now;
         issue(drag.x, drag.y);
@@ -265,10 +232,11 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
       const keyZ = held("KeyS", "ArrowDown") - held("KeyW", "ArrowUp");
       const input = keyX || keyZ ? [keyX, keyZ] : c.stick;
       const sprint = settings.current.running || held("ShiftLeft", "ShiftRight");
-      const movement = motion.step(dt, input, c.view.yaw, sprint);
+      // Reading the map pauses the walk, including the doorway arrival timer.
+      const movement = inspecting ? { moving: false } : motion.step(dt, input, c.view.yaw, sprint);
       // Bring the facade into view on the way to the southern and side
       // buildings. Dragging the camera immediately takes back control.
-      if (motion.destination && !c.view.manual && c.view.pitch < 1) {
+      if (!inspecting && motion.destination && !c.view.manual && c.view.pitch < 1) {
         const diff = motion.destination.angle - c.view.yaw;
         const turn = Math.atan2(Math.sin(diff), Math.cos(diff));
         c.view.yaw += settings.current.reducedMotion ? turn : clamp(turn, -dt * 1.65, dt * 1.65);
@@ -285,6 +253,12 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
         if (nextTransform !== lastTransform) {
           player.current.setAttribute("transform", nextTransform);
           lastTransform = nextTransform;
+        }
+        // The view cone follows the camera even when the student stands still.
+        const nextSight = `rotate(${(-c.view.yaw * 180 / Math.PI - facing).toFixed(1)})`;
+        if (nextSight !== lastSight) {
+          sight.current.setAttribute("transform", nextSight);
+          lastSight = nextSight;
         }
         const nextPoints = motion.route.length ? pointList([motion.position, ...motion.route]) : "";
         if (nextPoints !== lastPoints) {
@@ -333,6 +307,7 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
       setStatus("ready");
     }).catch(failed);
     return () => {
+      window.removeEventListener("keydown", keyDown);
       abort.abort();
       sizeObserver.disconnect();
       cancelAnimationFrame(frame);
@@ -356,7 +331,8 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
         <Icon name={p.icon} size={18} weight="duotone" />{p.name}
       </button>)}
     </div>
-    <Radar player={player} open={open} toggle={toggle} go={go} route={route} available={status !== "failed"} />
+    <AcademyRadar player={player} sight={sight} route={route} open={open} toggle={toggle}
+      go={go} trip={trip} available={status !== "failed"} />
     {status === "ready" && !open && <>
       <Joystick controls={controls} />
       <button type="button" className="academy-sprint" aria-pressed={running} aria-label="疾跑"

@@ -84,7 +84,7 @@ def run():
             assert page.locator(".academy-world").evaluate("el => el.width > 0 && el.height > 0")
 
         def position():
-            return page.locator(".academy-mini g").evaluate(
+            return page.locator(".academy-mini .academy-player").evaluate(
                 "el => { const m=el.transform.baseVal.getItem(0).matrix; return [m.e,m.f]; }"
             )
 
@@ -96,10 +96,10 @@ def run():
 
         home()
         page.mouse.click(715, 433, button="right")
-        page.wait_for_function("() => document.querySelector('.academy-mini g').transform.baseVal.getItem(0).matrix.f < 10")
+        page.wait_for_function("() => document.querySelector('.academy-mini .academy-player').transform.baseVal.getItem(0).matrix.f < 10")
         # Redirect before the first order finishes, then stop.
         page.mouse.click(885, 646, button="right")
-        page.wait_for_function("() => document.querySelector('.academy-mini g').transform.baseVal.getItem(0).matrix.e > .2")
+        page.wait_for_function("() => document.querySelector('.academy-mini .academy-player').transform.baseVal.getItem(0).matrix.e > .2")
         page.keyboard.press("Escape")
         page.locator(".academy-trip").wait_for(state="detached")
         rest = position()
@@ -141,12 +141,40 @@ def run():
         page.locator('.heyu-guide[data-state="fly"]').wait_for()
         check_trip("/classroom/library")
 
-        # Exercise direct mesh hit, keyboard sign selection and the map directory.
+        # Exercise direct mesh hit, keyboard sign selection and the map landmarks.
         home()
         page.mouse.click(715, 270, button="right")
         check_trip("/courses")
         home()
-        page.locator('button[data-place="library"]').press("Enter")
+        campus_map = page.locator("dialog.academy-map-dialog[open]")
+
+        def tap_map(x, z):
+            page.locator(".academy-mini").tap()
+            point = campus_map.locator(".academy-map-sheet > svg").evaluate(
+                "(svg, [x,z]) => new DOMPoint(x,z).matrixTransform(svg.getScreenCTM()).toJSON()", [x, z]
+            )
+            page.touchscreen.tap(point["x"], point["y"])
+            campus_map.wait_for(state="hidden")
+
+        tap_map(0, 3)  # Compass plaza
+        page.locator('.academy-world[data-walking="true"]').wait_for()
+        page.locator('.academy-world[data-walking="false"]').wait_for()
+        assert abs(position()[1] - 3) < .2
+        tap_map(7, -7)  # Teaching building rooftop, away from the label
+        check_trip("/courses")
+        home()
+        page.locator('.academy-label[data-place="library"]').press("Enter")
+        page.locator('.academy-world[data-walking="true"]').wait_for()
+        page.locator(".academy-mini").click()
+        campus_map.wait_for()
+        paused = position()
+        route_line = page.locator(".academy-mini .academy-route")
+        points = route_line.get_attribute("points")
+        page.wait_for_timeout(400)
+        assert points and route_line.get_attribute("points") == points
+        assert position() == paused
+        page.keyboard.press("Escape")
+        campus_map.wait_for(state="hidden")
         check_trip("/classroom/library")
         for place, route in [("lab", "/learning-state"), ("community", "/community"),
                              ("innovation", "/counselor"), ("study", "/study"), ("profile", "/profile")]:
@@ -238,6 +266,18 @@ def run():
                         label.contains(document.elementFromPoint(box.x + box.width/2, box.y + box.height/2));
                 });
             }""")
+            page.keyboard.press("m")
+            campus_map.wait_for()
+            assert campus_map.locator(".academy-index button[data-place]").evaluate_all("""buttons => {
+                const boxes = buttons.map(button => button.getBoundingClientRect());
+                return boxes.length === 7 && boxes.every((box, i) =>
+                    box.left >= 0 && box.top >= 0 && box.right <= innerWidth && box.bottom <= innerHeight &&
+                    buttons[i].contains(document.elementFromPoint(box.x + box.width/2, box.y + box.height/2)) &&
+                    boxes.slice(0, i).every(other => box.left >= other.right || box.right <= other.left ||
+                        box.top >= other.bottom || box.bottom <= other.top));
+            }"""), (width, height)
+            page.keyboard.press("m")
+            campus_map.wait_for(state="hidden")
 
         page.locator('[aria-label="切换俯视"]').tap()
         page.locator('[aria-label="定位角色"]').tap()
@@ -251,7 +291,7 @@ def run():
         def release():
             session.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
         aim_north()
-        page.wait_for_function("() => document.querySelector('.academy-mini g').transform.baseVal.getItem(0).matrix.f < 10")
+        page.wait_for_function("() => document.querySelector('.academy-mini .academy-player').transform.baseVal.getItem(0).matrix.f < 10")
         release()
         page.locator('.academy-world[data-walking="false"]').wait_for()
         rest = position()
@@ -280,6 +320,22 @@ def run():
             assert title in board.inner_text()
             board.press("Enter")
             page.wait_for_url(f"{BASE_URL}{route}")
+
+        # A device without WebGL must still have a working map and direct links.
+        page.add_init_script("""
+            const original = HTMLCanvasElement.prototype.getContext;
+            HTMLCanvasElement.prototype.getContext = function(kind, ...args) {
+                return kind.startsWith("webgl") ? null : original.call(this, kind, ...args);
+            };
+        """)
+        page.goto(f"{BASE_URL}/home", wait_until="domcontentloaded")
+        page.locator('.academy-viewport[data-status="failed"]').wait_for()
+        campus_map.wait_for()
+        page.keyboard.press("Escape")
+        campus_map.wait_for(state="hidden")
+        page.keyboard.press("m")
+        campus_map.locator('button[data-place="study"]').tap()
+        page.wait_for_url(f"{BASE_URL}/study")
 
         assert not failed_local_assets, failed_local_assets
         assert not page_errors, page_errors
