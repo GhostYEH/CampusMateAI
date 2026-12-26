@@ -2,6 +2,8 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { ACADEMY, CENTER, GROVE, LAKES, LAMPS, ROADS } from "./academyMap.js";
 import { applyPlantShader, bindPennants, bindPlantWind, createLeafFall } from "./gardenWind.js";
+import { addMeadow } from "./gardenFloor.js";
+import { addKoi, floatLotuses } from "./gardenPond.js";
 
 const BASE = "/assets/campus/";
 const TAU = 2 * Math.PI;
@@ -331,8 +333,15 @@ function terrain(flowerBeds) {
   material.addEventListener("dispose", () => stone.dispose());
   material.onBeforeCompile = shader => {
     shader.uniforms.paving = { value: stone };
-    shader.fragmentShader = "uniform sampler2D paving;\n" + shader.fragmentShader.replace(
+    shader.uniforms.ponds = { value: LAKES.map(lake => new THREE.Vector4(...lake)) };
+    shader.vertexShader = "varying vec2 lawnXZ;\n" + shader.vertexShader.replace(
+      "#include <begin_vertex>", "#include <begin_vertex>\nlawnXZ = (modelMatrix * vec4(position, 1.)).xz;");
+    shader.fragmentShader = `uniform sampler2D paving; varying vec2 lawnXZ; uniform vec4 ponds[${LAKES.length}];\n` + shader.fragmentShader.replace(
       "#include <map_fragment>", `
+        for (int i = 0; i < ${LAKES.length}; i++) {
+          vec2 p = (lawnXZ - ponds[i].xy) / ponds[i].zw;
+          if (dot(p, p) < .96) discard;
+        }
         #include <map_fragment>
         vec3 slabs = texture2D(paving, vMapUv * 16.0).rgb;
         diffuseColor.rgb = mix(slabs, diffuseColor.rgb, diffuseColor.a);
@@ -348,6 +357,7 @@ function terrain(flowerBeds) {
 function pond(x, z, rx, rz, shared) {
   const side = x < 0 ? -1 : 1;
   const material = new THREE.ShaderMaterial({
+    transparent: true,
     uniforms: {
       uTime: shared.clock,
       uTint: { value: new THREE.Color(0xe6ffff) },
@@ -360,6 +370,7 @@ function pond(x, z, rx, rz, shared) {
       uLampA: { value: new THREE.Vector3(side * 2.64, 2.57, 5.85) },
       uLampB: { value: new THREE.Vector3(side * 2.64, 2.57, 14.7) },
       uLampC: { value: new THREE.Vector3(side * 12.5, 2.57, 3.52) },
+      uRise: { value: new THREE.Vector3() },
     },
     vertexShader: `
       varying vec2 vCoord;
@@ -373,7 +384,7 @@ function pond(x, z, rx, rz, shared) {
     fragmentShader: `
       uniform float uTime, uNight;
       uniform vec3 uTint, uSky, uZenith, uGlint, uSunDir, uSunColor;
-      uniform vec3 uLampA, uLampB, uLampC;
+      uniform vec3 uLampA, uLampB, uLampC, uRise;
       varying vec2 vCoord;
       varying vec3 vWorldPos;
 
@@ -397,6 +408,12 @@ function pond(x, z, rx, rz, shared) {
         float waveB = cos(vCoord.x * 21. - uTime * .9 + vCoord.y * 22. + swell);
         float waveC = sin(p.x * 6.1 + p.y * .49 + uTime * 1.2 + ripple);
         vec2 waveN = vec2(cos(phase) * .39 + waveB * .35 + waveC * .27, ripple * .61 - waveB * .3 + waveC * .22);
+        vec2 delta = vWorldPos.xz - uRise.xy;
+        float d = length(delta);
+        float front = d - .58 * uRise.z;
+        float rings = exp(-18. * front * front) * sin(34. * front + .38 * ripple)
+          * smoothstep(.0, .28, uRise.z) * (1. - smoothstep(.4, 2.3, uRise.z));
+        waveN += .7 * rings * delta / max(.001, d);
 
         vec3 V = normalize(cameraPosition - vWorldPos);
         vec3 N = normalize(vec3(waveN.x * .085, 1., waveN.y * .085));
@@ -434,7 +451,10 @@ function pond(x, z, rx, rz, shared) {
         float wash = r + .013 * swell + .007 * ripple + .009 * sin(1.6 * uTime);
         water += .25 * (1. - smoothstep(.0, .011, abs(wash - .945))) * uTint;
 
-        gl_FragColor = vec4(water, 1.);
+        // Glints, the bank and grazing angles reveal less of the fish below.
+        water += (.22 * max(0., rings) - .06 * max(0., -rings)) * uGlint;
+        float film = .29 + .33 * fresnel + .36 * gleam + .34 * sunSpec + .2 * uNight + .22 * abs(rings);
+        gl_FragColor = vec4(water, mix(min(1., film), 1., smoothstep(.78, .97, r)));
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
@@ -443,6 +463,13 @@ function pond(x, z, rx, rz, shared) {
   lake.position.set(x, .022, z);
   lake.rotation.x = -Math.PI / 2;
   lake.scale.set(rx, rz, 1);
+  // A submerged bowl closes the hole in the lawn, even at low angles.
+  const bed = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 12, 0, TAU, Math.PI / 2, Math.PI / 2),
+    new THREE.MeshLambertMaterial({ color: 0x106d8d, side: THREE.BackSide }));
+  bed.rotation.x = Math.PI / 2;
+  bed.scale.set(1.01, .82, 1.01);
+  bed.position.z = -.022;
+  lake.add(freezeStatic(bed));
   return freezeStatic(lake);
 }
 
@@ -546,8 +573,16 @@ function gardenMaterial(sprays, shared) {
     shader.uniforms.uSunDir = shared.sunDir;
     shader.uniforms.uSunColor = shared.sunColor;
     shader.uniforms.uNight = shared.night;
-    shader.vertexShader = "varying vec3 vLeafWorldPos;\n" + shader.vertexShader.replace(
+    shader.vertexShader = "varying vec3 vLeafWorldPos; varying vec3 vPlant; uniform vec3 uWalker;\n" + shader.vertexShader.replace(
       "#include <project_vertex>", `
+      vPlant = position;
+      // Grass bends away from a passing foot while each root stays planted.
+      if (uv.x < -2.5) {
+        vec2 away = instanceMatrix[3].xz - uWalker.xz;
+        float press = 1. - smoothstep(.08, .83, dot(away, away));
+        vec3 push = vec3(away.x, -.43, away.y) * press * max(0., position.y);
+        transformed += push * mat3(instanceMatrix);
+      }
       #include <project_vertex>
       vec4 leafWp = vec4(transformed, 1.0);
       #ifdef USE_INSTANCING
@@ -555,7 +590,7 @@ function gardenMaterial(sprays, shared) {
       #endif
       vLeafWorldPos = (modelMatrix * leafWp).xyz;
     `);
-    shader.fragmentShader = "varying vec2 leafUV; varying vec3 vLeafWorldPos; uniform sampler2D sprays; uniform vec3 uSunDir; uniform vec3 uSunColor; uniform float uNight; uniform vec3 uWalker;\n" + shader.fragmentShader.replace(
+    shader.fragmentShader = "varying vec2 leafUV; varying vec3 vLeafWorldPos; varying vec3 vPlant; uniform sampler2D sprays; uniform vec3 uSunDir; uniform vec3 uSunColor; uniform float uNight; uniform vec3 uWalker;\n" + shader.fragmentShader.replace(
       "#include <color_fragment>", `
       #include <color_fragment>
       // Ease out only foliage in the sight line to the student or right
@@ -577,6 +612,14 @@ function gardenMaterial(sprays, shared) {
         if(ink.a < .22) discard;
         diffuseColor.a = smoothstep(.22, .64, ink.a);
         diffuseColor.rgb *= ink.rgb * 1.28 / max(ink.a, .58);
+      } else if (leafUV.x > -1.1 && leafUV.x < -.9) {
+        // Sample grooves in tree space so the grain cannot slide as the trunk bends.
+        float grain = dot(vPlant.xz, vec2(37., 27.)) + .94 * sin(vPlant.y * 3.7 + vPlant.z * 8.);
+        float ridge = sin(grain) + .55 * sin(grain * 2.23 + vPlant.y * 1.8);
+        float nearFade = 1. - smoothstep(.55, 2.65, fwidth(grain));
+        float moss = (1. - smoothstep(.04, .67, vPlant.y + .08 * ridge)) * .43;
+        diffuseColor.rgb *= 1. + .16 * nearFade * ridge;
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.106, .174, .046), moss);
       }
       diffuseColor.a *= coverage;
     `).replace(
@@ -585,6 +628,8 @@ function gardenMaterial(sprays, shared) {
         vec3 leafView = normalize(cameraPosition - vLeafWorldPos);
         float sss = pow(max(dot(leafView, -uSunDir), 0.), 3.5) * .22 + .04 * smoothstep(1.4, 5.5, vLeafWorldPos.y);
         outgoingLight += diffuseColor.rgb * uSunColor * (sss + .06) * (1. - .78 * uNight);
+      } else if (leafUV.x < -2.5) {
+        outgoingLight += vec3(.076, .115, .023) * (1. - .95 * uNight);
       }
       #include <opaque_fragment>
     `);
@@ -701,6 +746,7 @@ function plantGarden(scene, models, foliage, foliageDepth, paint, random, windUp
     matrices.forEach((matrix, i) => instances.setMatrixAt(i, matrix));
     instances.castShadow = plant ? ["blossom", "elm", "spruce", "rushes"].includes(name) : name !== "lotus";
     instances.receiveShadow = !LEAVES.includes(name);
+    if (name === "lotus") windUpdates.push(floatLotuses(instances));
     if (plant) {
       windUpdates.push(bindPlantWind(instances, name));
       if (instances.castShadow) instances.customDepthMaterial = foliageDepth;
@@ -710,6 +756,7 @@ function plantGarden(scene, models, foliage, foliageDepth, paint, random, windUp
   }
 
   scene.add(terrain(flowerBeds));
+  addMeadow(scene, foliage, randomSource(), windUpdates);
   // Keep the two hot-air balloons independent so they can gently bob in the sky.
   const balloonProto = models.balloon.scene.children[0];
   return [
@@ -1020,8 +1067,8 @@ export async function buildGarden() {
 
   const foliage = gardenMaterial(sprays, shared);
   const foliageDepth = foliageDepthMaterial(sprays, clock);
-  const windUpdates = [];
   const lakes = LAKES.map(lake => pond(...lake, shared));
+  const windUpdates = [addKoi(scene, clock, lakes)];
   const dome = skyDome(shared);
   scene.add(compassRoses(), ...lakes, dome);
   const balloons = plantGarden(scene, models, foliage, foliageDepth, paint, random, windUpdates);

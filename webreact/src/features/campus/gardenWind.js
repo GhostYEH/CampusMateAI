@@ -18,7 +18,7 @@ export function sampleWind(out, x, z, time) {
 function flexibility(height, name) {
   const h = Math.max(0, height);
   if (name === "rushes") return .12 * h * h;
-  if (name === "meadow") return .065 * h;
+  if (name === "meadow") return .12 * h;
   if (name === "shrub" || name.startsWith("verge_")) return .055 * h * h;
   const tip = THREE.MathUtils.smoothstep(h, 1.15, 8.6);
   const stiffness = name.endsWith("spruce") ? .67 : 1;
@@ -31,7 +31,7 @@ function flexibility(height, name) {
 export function preparePlant(geometry, name) {
   const { position } = geometry.attributes;
   if (!geometry.attributes.uv) {
-    const solid = new Float32Array(position.count * 2).fill(-1);
+    const solid = new Float32Array(position.count * 2).fill(name === "meadow" ? -3 : -2);
     geometry.setAttribute("uv", new THREE.BufferAttribute(solid, 2));
   }
   const { uv } = geometry.attributes;
@@ -214,17 +214,23 @@ function dropSites(trees) {
   return sites;
 }
 
-function fallenGeometry(pink) {
+export function fallenGeometry(pink) {
   const geometry = new THREE.BufferGeometry();
-  // Notched blossom petal or pointed elm leaf with a raised midrib.
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(pink ? [
-    0, 0, -.064, -.043, .012, .008, -.026, .016, .052, 0, .009, .034,
-    .026, .016, .052, .043, .012, .008, 0, -.007, .002,
-  ] : [
-    0, 0, -.09, -.044, -.004, -.026, -.034, .004, .041, 0, .014, .099,
-    .034, .004, .041, .044, -.004, -.026, 0, .019, 0,
-  ], 3));
-  geometry.setIndex([0, 1, 6, 1, 2, 6, 2, 3, 6, 3, 4, 6, 4, 5, 6, 5, 0, 6]);
+  // Five cross-sections around a folded midrib.
+  const vertices = [], indices = [];
+  const widths = pink ? [.003, .023, .042, .044, .023] : [.002, .037, .046, .032, .001];
+  for (let i = 0; i < widths.length; i++) {
+    const t = i / 4;
+    for (const side of [-1, 0, 1]) {
+      const y = pink ? .014 * Math.abs(side) + .017 * t * t - .009 : .013 * (1 - Math.abs(side)) + .008 * Math.sin(t * 5);
+      const notch = pink && !side && i === 4 ? .016 : 0;
+      vertices.push(side * widths[i], y, (t - .5) * (pink ? .119 : .19) - notch);
+    }
+    if (!i) continue;
+    for (const n of [i * 3 - 3, i * 3 - 2]) indices.push(n, n + 3, n + 1, n + 1, n + 3, n + 4);
+  }
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
+  geometry.setIndex(indices);
   geometry.computeVertexNormals();
   return geometry;
 }
