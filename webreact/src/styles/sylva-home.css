@@ -259,13 +259,59 @@
 .sylva-dashboard .home-footer-info {
   grid-column: 1 / -1;
   margin-top: 26px;
-  border-radius: 70px 42px 0 0;
-  background: rgba(231, 234, 224, .34);
+  border-radius: 38px 38px 0 0;
+  background: linear-gradient(150deg, #123a41f5, #0e2835f2);
+  border-color: #f5d59689;
+  padding: clamp(18px, 2.3vw, 38px);
+}
+.sylva-dashboard .home-footer-main { gap: 22px 16px; }
+.sylva-dashboard .home-footer-links h3, .sylva-dashboard .home-footer-contact h3 {
+  color: var(--campus-ink);
+  font-size: 14px;
+}
+.sylva-dashboard .home-footer-info :is(p, .home-footer-links a, .home-footer-hours, .home-footer-hours strong, .home-footer-bottom) {
+  color: #c0d7d9;
+  font-size: 12px;
+}
+.sylva-dashboard .home-footer-bottom { border-color: #8db9b94a; }
+.sylva-dashboard .home-footer-info :is(.home-footer-socials a, .home-footer-email-field a, .home-footer-email-field, .home-footer-copy-feedback) {
+  color: #ecfaf9;
+}
+.sylva-dashboard .home-footer-email-field { background: #ffffff0e; border-color: #8db9b94a; }
+.sylva-dashboard .home-footer-email-field a { font-size: 12px; }
+.sylva-dashboard .home-footer-info :is(.home-footer-mail-button, .home-footer-copy-button, .home-footer-top) {
+  color: var(--campus-ink);
+  font-size: 12px;
+  background: #2c585c;
+  padding: 0 12px;
+}
+.sylva-dashboard .home-footer-info .home-footer-copy-icon { padding: 0; min-height: 24px; }
+.sylva-dashboard .home-footer-downloads { align-self: start; }
+.sylva-dashboard .home-footer-qr-card { background: #fffffff0; padding: 8px; }
+.sylva-dashboard .home-footer-qr-card small { color: #526079; font-size: 10px; }
+.sylva-dashboard .home-footer-qr-card strong { font-size: 12px; }
+@media (min-width: 761px) {
+  .sylva-dashboard .home-footer-main { grid-template-columns: 1.5fr repeat(3, 1fr); }
+  .sylva-dashboard .home-footer-contact { grid-column: 1 / 3; }
+  .sylva-dashboard .home-footer-downloads { grid-column: 3 / -1; grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (min-width: 1120px) {
+  .sylva-dashboard .home-footer-main { grid-template-columns: 1.45fr repeat(3, 1fr) minmax(260px, 1.8fr); }
+  .sylva-dashboard .home-footer-contact { grid-column: auto; }
+  .sylva-dashboard .home-footer-downloads { grid-column: 1 / 4; }
+}
+@media (min-width: 1360px) {
+  .sylva-dashboard .home-footer-main { grid-template-columns: 1.45fr repeat(3, 1fr) minmax(260px, 2fr) 200px; }
+  .sylva-dashboard .home-footer-downloads { grid-column: auto; grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .sylva-dashboard .home-footer-bottom { align-items: center; gap: 18px; flex-wrap: wrap; }
+  .sylva-dashboard .home-footer-downloads { grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); }
 }
 
 .sylva-dashboard .home-footer-about h2,
-.sylva-dashboard .home-footer-links a:hover {
-  color: #5b7040;
+.sylva-dashboard .home-footer-info .home-footer-links a:hover {
+  color: var(--gold);
 }
 
 /* the fixed brand fades out of the living scene instead of a hard band */

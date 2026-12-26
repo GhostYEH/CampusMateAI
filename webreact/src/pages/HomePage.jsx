@@ -13,6 +13,7 @@ import { resolveHomeOverviewMetrics } from "../data/overviewMetrics.js";
 import ClassicHome from "./home/ClassicHome.jsx";
 import SylvaCampusOverview from "./home/SylvaCampusOverview.jsx";
 import SylvaHomeHero from "../components/SylvaHomeHero.jsx";
+import { GuideProvider } from "../components/campus/GuideReactions.jsx";
 import RippleDistortion from "../components/RippleDistortion.jsx";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -259,7 +260,7 @@ export default function HomePage() {
     return () => { window.clearTimeout(refreshTimer); ctx.revert(); };
   }, []);
 
-  return <div className="sylva-home-page">
+  return <GuideProvider><div className="sylva-home-page">
     <SylvaHomeHero
       exploring={exploring}
       showLabels={showLabels}
@@ -293,5 +294,5 @@ export default function HomePage() {
         <div id="campus-dashboard" className="sylva-dashboard" tabIndex={-1}>{dashboard}</div>
       </div>
     </section>
-  </div>;
+  </div></GuideProvider>;
 }

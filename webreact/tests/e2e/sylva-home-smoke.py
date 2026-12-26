@@ -112,6 +112,13 @@ def run():
         page.locator('.heyu-live[data-ready="true"]').wait_for()
         page.locator(".heyu-trigger").click()
         assert page.locator(".heyu-choices button").count() == 7
+        page.locator(".heyu-tabs button").last.click()
+        assert page.locator(".heyu-moves button").count() == 8
+        for motion in ("Read", "Inspect", "Ring", "Cheer", "Stretch", "Stargaze", "Dash", "Drowse"):
+            page.locator(f'[data-perform="{motion}"]').press("Enter")
+            assert page.locator(".heyu-guide").get_attribute("data-motion") == motion
+        page.locator(".heyu-tabs button").first.click()
+        assert page.locator(".heyu-choices button").count() == 7
         page.locator('button[aria-label="收起向导"]').click()
         home()
         page.locator(".heyu-restore").click()
@@ -164,6 +171,7 @@ def run():
         page.locator('button[aria-label="校园光线"]').click()
         page.locator('[data-light="night"]').click()
         assert background.get_attribute("data-phase") == "night"
+        page.locator('.heyu-guide[data-motion="Drowse"]').wait_for()
         page.locator('[data-light="day"]').click()
         page.keyboard.press("Escape")
         assert not page.locator(".campus-time-control").is_visible()
@@ -196,8 +204,11 @@ def run():
         page.evaluate("window.scrollTo(0, window.innerHeight)")
         page.wait_for_function("() => window.scrollY > 100")
         assert abs(background.bounding_box()["y"]) < 2
-        page.evaluate("window.scrollTo(0, 0)")
+        page.locator('.heyu-footer .heyu-live[data-ready="true"]').wait_for()
+        assert page.locator(".heyu-live").count() == 1
+        page.locator(".home-footer-top").click()
         page.wait_for_function("() => window.scrollY < 1")
+        page.locator('.heyu-trigger .heyu-live[data-ready="true"]').wait_for()
 
         for width, height in [(1440, 900), (844, 390), (320, 720), (390, 844)]:
             page.set_viewport_size({"width": width, "height": height})
@@ -247,6 +258,10 @@ def run():
             canvas.wait_for(timeout=45000)
             assert canvas.evaluate("el => el.width > 0 && el.height > 0")
             assert page.locator(".campus-dock-item").count() >= 7
+            page.locator(".heyu-sandbox .heyu-trigger").click()
+            page.locator('[data-guide="library"]').click()
+            assert "图书馆" in page.locator(".campus-focus-bar").inner_text()
+            page.locator('button[aria-label="校园总览"]').click()
             board = page.locator(f".campus-board-panel--{kind}")
             board.wait_for(timeout=45000)
             assert title in board.inner_text()

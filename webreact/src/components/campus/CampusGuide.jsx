@@ -1,7 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { CaretRight, Compass, Minus, X } from "@phosphor-icons/react";
+import { createPortal } from "react-dom";
+import { Bell, BookOpenText, CaretRight, Compass, Confetti, Feather, MagnifyingGlass, Minus, MoonStars, ShootingStar, SunHorizon, X } from "@phosphor-icons/react";
 import { Icon } from "../Icon.jsx";
 import { ACADEMY } from "../../features/campus/academyMap.js";
+import { findCampusBuilding } from "../../features/campus/campusModel.js";
+import { useCampusSelection, selectCampusBuilding } from "../../features/campus/campusSelection.js";
+import { useGuideReactions } from "./GuideReactions.jsx";
 import "../../styles/campus-guide.css";
 
 const preference = "campus.heyu.minimized";
@@ -10,8 +14,25 @@ const requests = {
   innovation: "问 AI", study: "去自习", profile: "个人空间",
 };
 const greetings = { dawn: "早上好", day: "你好", dusk: "傍晚好", night: "晚上好" };
+const gestures = [
+  ["Read", "翻书", BookOpenText], ["Inspect", "找线索", MagnifyingGlass],
+  ["Ring", "摇铃", Bell], ["Cheer", "欢呼", Confetti],
+  ["Stretch", "伸懒腰", SunHorizon], ["Stargaze", "看星星", ShootingStar],
+  ["Dash", "疾飞", Feather], ["Drowse", "打瞌睡", MoonStars],
+];
+const tourPlaces = ACADEMY.map(p => findCampusBuilding(p.id));
+const mapCue = { motion: "Inspect", text: "点地图上的金色圆点，就能出发。" };
+const footerCue = { motion: "Greet" };
 
-function Portrait({ state, reducedMotion }) {
+export function SandboxGuide({ phase, reducedMotion }) {
+  const { hoveredId, selectedId } = useCampusSelection();
+  return <div className="academy-viewport heyu-sandbox">
+    <CampusGuide tour go={(_, place) => selectCampusBuilding(place.id)}
+      focus={findCampusBuilding(hoveredId || selectedId)} reducedMotion={reducedMotion} phase={phase} />
+  </div>;
+}
+
+function Portrait({ state, reducedMotion, onError }) {
   const canvas = useRef(null);
   useEffect(() => {
     if (reducedMotion) return;
@@ -20,40 +41,60 @@ function Portrait({ state, reducedMotion }) {
     import("../../features/campus/heyuView.js").then(({ mountHeyu }) => {
       if (!abort.signal.aborted) return mountHeyu(node, state, abort.signal);
     }).catch(error => {
-      if (!abort.signal.aborted) console.warn("河羽使用静态立绘", error);
+      if (!abort.signal.aborted) {
+        console.warn("河羽使用静态立绘", error);
+        onError(true);
+      }
     });
     return () => abort.abort();
-  }, [reducedMotion, state]);
+  }, [reducedMotion, state, onError]);
   return <span className="heyu-portrait" aria-hidden="true">
     {!reducedMotion && <canvas ref={canvas} className="heyu-live" />}
     <img src="/assets/campus/heyu/Heyu.svg" alt="" draggable="false" />
   </span>;
 }
 
-export default function CampusGuide({ go, trip, walking, focus, phase, reducedMotion, light, mapOpen }) {
+export default function CampusGuide({ go, trip, walking, sprinting, focus, phase, reducedMotion, light, mapOpen, tour }) {
+  const { cue, react, footer } = useGuideReactions();
   const root = useRef(null);
   const trigger = useRef(null);
   const animation = useRef({});
   const [expanded, setExpanded] = useState(false);
   const [listening, setListening] = useState(false);
   const [preview, setPreview] = useState(null);
+  const [performing, setPerforming] = useState(false);
+  const [replay, setReplay] = useState(null);
+  const [unavailable, setUnavailable] = useState(false);
   const [minimized, setMinimized] = useState(() => {
     try { return localStorage.getItem(preference) === "1"; } catch { return false; }
   });
   const place = expanded ? preview : focus;
-  const flying = Boolean((trip || walking) && !expanded);
-  const activity = flying ? "fly" : place ? "point" : expanded ? "greet" : listening ? "listen" : "idle";
+  const flying = !expanded && (trip || walking);
+  const still = reducedMotion || unavailable;
+  const showMoves = performing && !still;
+  function currentReaction() {
+    if (footer) return footerCue;
+    if (mapOpen) return mapCue;
+    if (expanded) return showMoves ? replay : null;
+    return flying ? null : cue;
+  }
+  const reaction = currentReaction();
+  const activity = reaction ? "react" : flying ? (sprinting ? "dash" : "fly")
+    : place ? "point" : expanded ? "greet" : listening ? "listen" : "idle";
+  const hint = reaction?.text || (trip?.name ? `跟我去${trip.name}` : place && `${place.name} · ${place.action}`);
 
   useLayoutEffect(() => {
     animation.current = {
-      activity, light, focus: place?.id, left: place?.x < 0,
-      speaking: expanded || Boolean(place || trip?.name),
+      activity, phase, light, cue: reaction, focus: !reaction && place?.id, left: (place?.x ?? place?.position?.[0]) < 0,
+      speaking: !reaction && (expanded || Boolean(place || trip?.name)),
     };
-  }, [activity, expanded, light, place, trip]);
+  }, [activity, phase, expanded, light, place, trip, reaction]);
 
   function close() {
     setExpanded(false);
     setPreview(null);
+    setPerforming(false);
+    setReplay(null);
   }
   function minimize(value) {
     close();
@@ -77,7 +118,10 @@ export default function CampusGuide({ go, trip, walking, focus, phase, reducedMo
     return () => abort.abort();
   }, [expanded]);
 
-  return <aside ref={root} hidden={mapOpen} className="heyu-guide" data-state={activity}
+  const portrait = <Portrait state={animation} reducedMotion={still} onError={setUnavailable} />;
+  if (footer) return minimized ? null : createPortal(portrait, footer);
+  return <aside ref={root} className="heyu-guide" data-state={activity} data-motion={reaction?.motion}
+    data-map={Boolean(mapOpen)} data-moves={showMoves} inert={mapOpen ? "" : undefined}
     data-mini={minimized} data-open={expanded} aria-label="校园向导"
     onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) close(); }}>
     {minimized ? <button ref={trigger} className="heyu-restore" type="button" aria-label="唤回校园向导河羽"
@@ -86,27 +130,38 @@ export default function CampusGuide({ go, trip, walking, focus, phase, reducedMo
         aria-controls={expanded ? "heyu-directions" : undefined}
         onPointerEnter={() => setListening(true)} onPointerLeave={() => setListening(false)}
         onFocus={() => setListening(true)} onBlur={() => setListening(false)}
-        onClick={() => { if (expanded) close(); else setExpanded(true); }}>
-        <Portrait state={animation} reducedMotion={reducedMotion} />
-        <span className="heyu-name">河羽带路<CaretRight size={11} weight="bold" /></span>
+        onClick={() => { react(null); if (expanded) close(); else setExpanded(true); }}>
+        {portrait}
+        <span className="heyu-name">{tour ? "河羽导览" : "河羽带路"}<CaretRight size={11} weight="bold" /></span>
       </button>
-      {!expanded && (trip?.name || place) && <span className="heyu-hint">
-        {trip?.name ? `跟我去${trip.name}` : `${place.name} · ${place.action}`}
-      </span>}
-      {expanded && <div className="heyu-dialog" id="heyu-directions" role="group" aria-label="选择带路目的地">
-        <header><strong>河羽</strong><span>校园向导</span>
+      {!expanded && hint && <span className="heyu-hint">{hint}</span>}
+      {expanded && <div className="heyu-dialog" id="heyu-directions" role="group" aria-label="河羽校园向导">
+        <header><strong>河羽</strong>
+          {still ? <span>校园向导</span> : <div className="heyu-tabs">
+            <button type="button" aria-pressed={!showMoves} onClick={() => { setPerforming(false); setReplay(null); }}>{tour ? "导览" : "带路"}</button>
+            <button type="button" aria-pressed={showMoves} onClick={() => { setPreview(null); setPerforming(true); }}>动作</button>
+          </div>}
           <button type="button" aria-label="收起向导" title="收起向导" onClick={() => minimize(true)}><Minus size={17} /></button>
           <button type="button" aria-label="关闭带路面板" onClick={() => { close(); trigger.current?.focus(); }}><X size={17} /></button>
         </header>
-        <p>{preview ? `跟我来，我们去${preview.name}。` : `${greetings[phase] || "你好"}，想去哪儿？我带你去。`}</p>
+        {showMoves ? <>
+          <p>选个动作，我来做给你看！</p>
+          <div className="heyu-choices heyu-moves">
+            {gestures.map(([motion, label, Glyph]) => <button key={motion} type="button"
+              data-perform={motion} data-active={replay?.motion === motion} onClick={() => setReplay({ motion })}>
+              <Glyph size={18} weight="duotone" />{label}
+            </button>)}
+          </div>
+        </> : <>
+        <p>{preview ? `跟我来，我们去${preview.name}。` : tour ? "选个地点，我带你看沙盘。" : `${greetings[phase]}，想去哪儿？我带你去。`}</p>
         <div className="heyu-choices">
-          {ACADEMY.map(p => <button key={p.id} type="button" data-guide={p.id}
-            aria-label={`${requests[p.id]}，前往${p.name}`} onFocus={() => setPreview(p)} onBlur={() => setPreview(null)}
+          {(tour ? tourPlaces : ACADEMY).map(p => <button key={p.id} type="button" data-guide={p.id}
+            aria-label={tour ? `查看${p.name}` : `${requests[p.id]}，前往${p.name}`} onFocus={() => setPreview(p)} onBlur={() => setPreview(null)}
             onPointerEnter={() => setPreview(p)} onPointerLeave={() => setPreview(null)}
             onClick={() => { close(); go(p.door, p); trigger.current?.focus({ preventScroll: true }); }}>
-            <Icon name={p.icon} size={18} weight="duotone" />{requests[p.id]}
+            <Icon name={p.icon} size={18} weight="duotone" />{tour ? p.name : requests[p.id]}
           </button>)}
-        </div>
+        </div></>}
       </div>}
     </>}
   </aside>;

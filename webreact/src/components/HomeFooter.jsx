@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import QRCode from "qrcode";
 import { Icon } from "./Icon.jsx";
 import ParticleText from "./ParticleText.jsx";
+import { GuideFooterSlot } from "./campus/GuideReactions.jsx";
 
 const contactEmail = "y3288365856@gmail.com";
 const mailtoHref = `mailto:${contactEmail}?subject=${encodeURIComponent("CampusMate 使用反馈")}`;
@@ -123,7 +124,7 @@ function FooterInfo() {
     </div>
     <div className="home-footer-bottom">
       <span>CampusMate · 连接每一段校园日常</span>
-      <button type="button" className="home-footer-top" onClick={scrollToTop}><Icon name="PhArrowRight" size={15} className="home-footer-top-icon" />返回顶部</button>
+      <button type="button" className="home-footer-top" onClick={scrollToTop}><GuideFooterSlot /><Icon name="PhArrowRight" size={15} className="home-footer-top-icon" />返回顶部</button>
     </div>
   </footer>;
 }

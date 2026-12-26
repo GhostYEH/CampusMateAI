@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Cube, MapPin, EyeSlash, CompassRose } from "@phosphor-icons/react";
 import { Icon } from "../../components/Icon.jsx";
+import { useGuideReactions } from "../../components/campus/GuideReactions.jsx";
 import { resolveAgendaEmptyState } from "../../data/agendaModel.js";
 import { useCampusClock } from "../../features/campus/campusClock.js";
 import { CAMPUS_BUILDINGS, findCampusBuilding } from "../../features/campus/campusModel.js";
@@ -13,16 +14,18 @@ import CampusTimeControl from "./CampusTimeControl.jsx";
 import { deadlineLabel, sectionLabel } from "./homeTime.js";
 
 const SHORTCUTS = [
-  { label: "在线课堂", path: "/classroom", icon: "PhChalkboardTeacher", color: "#377df8" },
-  { label: "期末复习", path: "/agent/final-review", icon: "PhBookOpenText", color: "#17a781" },
-  { label: "AI 助手", path: "/counselor", icon: "PhSparkle", color: "#7957f1" },
-  { label: "课程研究", path: "/agent/course-research", icon: "PhMagnifyingGlass", color: "#ee8739" },
-  { label: "通知事务", path: "/agent/notice-workflow", icon: "PhBell", color: "#ec657a" },
+  { label: "在线课堂", path: "/classroom", icon: "PhChalkboardTeacher", color: "#377df8", motion: "Greet" },
+  { label: "期末复习", path: "/agent/final-review", icon: "PhBookOpenText", color: "#17a781", motion: "Read" },
+  { label: "AI 助手", path: "/counselor", icon: "PhSparkle", color: "#7957f1", motion: "Stargaze" },
+  { label: "课程研究", path: "/agent/course-research", icon: "PhMagnifyingGlass", color: "#ee8739", motion: "Inspect" },
+  { label: "通知事务", path: "/agent/notice-workflow", icon: "PhBell", color: "#ec657a", motion: "Ring" },
 ];
 
-function BriefRow({ icon, label, count, detail, time, onClick }) {
+function BriefRow({ icon, label, count, detail, time, onClick, motion }) {
+  const { react } = useGuideReactions();
   return (
-    <button type="button" className="campus-brief-row" onClick={onClick}>
+    <button type="button" className="campus-brief-row" onClick={onClick}
+      onPointerEnter={() => react(motion)} onFocus={() => react(motion)}>
       <span className="campus-brief-symbol"><Icon name={icon} size={23} weight="duotone" /></span>
       <span className="campus-brief-text">
         <strong>{label}{count != null && <b>{count}</b>}{time && <small>{time}</small>}</strong>
@@ -47,9 +50,9 @@ function TodayBrief({ state, onNavigate }) {
 
   return (
     <div className="campus-brief">
-      <BriefRow icon="PhBookOpenText" label="今日课程" count={scheduleAvailable ? todayCourses.length : null}
+      <BriefRow icon="PhBookOpenText" label="今日课程" motion="Read" count={scheduleAvailable ? todayCourses.length : null}
         detail={schedule} time={course && sectionLabel(course)} onClick={() => onNavigate("/profile/academic")} />
-      <BriefRow icon="PhCheckSquare" label="今日待办" count={todayAgenda?.summary.pending}
+      <BriefRow icon="PhCheckSquare" label="今日待办" motion={todayAgenda?.summary.pending === 0 ? "Cheer" : "Ring"} count={todayAgenda?.summary.pending}
         detail={task} time={item?.deadline && deadlineLabel(item.deadline, state.now)} onClick={() => onNavigate("/tasks")} />
       {priority === "exam" && <p className="campus-brief-exam">{nextExam.course_name} · {nextExam.exam_date}</p>}
       <div className="sylva-overview-actions">
@@ -65,10 +68,12 @@ function TodayBrief({ state, onNavigate }) {
 }
 
 function Shortcuts({ onNavigate }) {
+  const { react } = useGuideReactions();
   return (
-    <nav className="campus-shortcuts" aria-label="学习工具">
+    <nav className="campus-shortcuts" aria-label="学习工具" onPointerLeave={() => react(null)} onBlur={() => react(null)}>
       {SHORTCUTS.map((entry) => (
         <button type="button" className="sylva-agent-entry" key={entry.path}
+          onPointerEnter={() => react(entry.motion)} onFocus={() => react(entry.motion)}
           style={{ "--shortcut": entry.color }} onClick={() => onNavigate?.(entry.path)}>
           <span><Icon name={entry.icon} weight="duotone" size={25} /></span>
           {entry.label}
@@ -128,6 +133,7 @@ function resetView() {
 
 export default function SylvaCampusOverview({ state, onNavigate, exploring, onExplore, showLabels, onShowLabels }) {
   const { phaseId } = useCampusClock();
+  const { react } = useGuideReactions();
   const PinIcon = showLabels ? MapPin : EyeSlash;
   const [panel, setPanel] = useState(null);
   const controls = useRef(null);
@@ -151,7 +157,12 @@ export default function SylvaCampusOverview({ state, onNavigate, exploring, onEx
       <div ref={controls} className="campus-controls">
         <div className="campus-hero-copy">
           <button type="button" className="campus-journal" aria-expanded={panel === "today"}
-            onClick={() => setPanel(panel === "today" ? null : "today")}>
+            onClick={() => {
+              setPanel(panel === "today" ? null : "today");
+              if (panel === "today") react(null);
+              else if (state.todayAgenda?.summary.pending === 0) react("Cheer", "今天的待办都完成啦！");
+              else react("Read", state.scheduleAvailable ? `今天有 ${state.todayCourses.length} 节课。` : null);
+            }}>
             <span className="campus-portrait"><CompassRose weight="duotone" size={33} /></span>
             <span><strong className="campus-wordmark">河湾学苑 <Icon name="PhCaretRight" size={12} weight="bold" /></strong>
               <small>课程 {state.scheduleAvailable ? state.todayCourses.length : "–"} · 待办 {state.todayAgenda?.summary.pending ?? "–"}</small>
@@ -161,16 +172,20 @@ export default function SylvaCampusOverview({ state, onNavigate, exploring, onEx
         </div>
         {exploring ? <TourDock onNavigate={onNavigate} /> : <Shortcuts onNavigate={onNavigate} />}
         <div className="campus-view-switch">
-          <button type="button" onClick={() => { setPanel(null); onExplore(!exploring); }} aria-pressed={exploring}>
+          <button type="button" onClick={() => {
+            setPanel(null);
+            react(exploring ? "Greet" : "Inspect");
+            onExplore(!exploring);
+          }} aria-pressed={exploring}>
             {exploring ? <Icon name="PhArrowLeft" size={18} /> : <Cube size={18} weight="duotone" />}
             {exploring ? "返回校园" : "校园沙盘"}
           </button>
           {exploring ? (
-            <button type="button" onClick={resetView} title="校园总览" aria-label="校园总览">
+            <button type="button" onClick={() => { resetView(); react("Stargaze"); }} title="校园总览" aria-label="校园总览">
               <Icon name="PhArrowCounterClockwise" size={18} weight="bold" />
             </button>
           ) : (
-            <button type="button" onClick={() => onShowLabels(!showLabels)}
+            <button type="button" onClick={() => { onShowLabels(!showLabels); react(showLabels ? "Nod" : "Inspect"); }}
               aria-label={showLabels ? "隐藏地标" : "显示地标"} title={showLabels ? "隐藏地标" : "显示地标"}>
               <PinIcon size={18} weight={showLabels ? "fill" : "regular"} />
             </button>

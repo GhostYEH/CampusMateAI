@@ -22,15 +22,20 @@ test("Heyu's texture, draw indices and parameter bindings match the original mod
   assert.ok(rig.uvs.every(v => v >= 0 && v <= 1));
   assert.ok(Math.max(...rig.indices) < rig.positions.length / 2);
   const { Parameters } = JSON.parse(asset(refs.DisplayInfo));
-  assert.equal(Parameters.length, 15);
+  assert.equal(Parameters.length, 23);
   assert.deepEqual(Parameters.map(p => p.Id), Object.keys(rig.defaults));
   const rest = rig.positions.slice();
+  const open = rig.colors.slice();
   for (const { Id } of Parameters) {
     rig.pose({ [Id]: rig.defaults[Id] === 1 ? 0 : 1 });
     assert.ok(rig.positions.every(Number.isFinite));
-    assert.notDeepEqual(rig.positions, rest, Id);
+    if (Id === "ParamChime") {
+      rig.pose({ ParamBell: 1 });
+      const quiet = rig.colors.slice();
+      rig.pose({ ParamBell: 1, ParamChime: 1 });
+      assert.notDeepEqual(rig.colors, quiet);
+    } else assert.notDeepEqual(rig.positions, rest, Id);
   }
-  const open = rig.colors.slice();
   rig.pose({ ParamEyeLOpen: 0 });
   assert.ok(rig.colors.some((v, i) => v === 0 && open[i] === 1));
   assert.ok(rig.colors.some((v, i) => v === 1 && open[i] === 0));
@@ -39,9 +44,12 @@ test("Heyu's texture, draw indices and parameter bindings match the original mod
   assert.deepEqual(rig.positions, rest);
 });
 
-test("all five authored motions use supported curves and loops are seamless", () => {
+test("all campus guide motions use supported curves and loops are seamless", () => {
   const rig = model();
-  assert.deepEqual(Object.keys(motions).sort(), ["Fly", "Greet", "Idle", "Listen", "Nod"]);
+  assert.deepEqual(Object.keys(motions).sort(), [
+    "Cheer", "Dash", "Drowse", "Fly", "Greet", "Idle", "Inspect", "Listen", "Nod",
+    "Read", "Ring", "Stargaze", "Stretch",
+  ]);
   for (const motion of Object.values(motions)) {
     const { Duration, Loop, AreBeziersRestricted } = motion.Meta;
     assert.equal(AreBeziersRestricted, true);
@@ -79,4 +87,27 @@ test("Heyu listens, points, flies and settles back to idle without a stuck pose"
   step("idle", 45);
   assert.ok(pose.ParamHover < .01 && pose.ParamWingL < .01 && pose.ParamWingR < .01);
   assert.ok(pose.ParamEyeBallX > 0 && pose.ParamEyeBallY < 0);
+});
+
+test("a replay restarts the clip, reading controls gaze and motion overrides release their props", () => {
+  let pose;
+  const update = heyuAnimator({ defaults: model().defaults, pose: p => { pose = p; } }, motions);
+  function run(state, frames) {
+    for (let i = 0; i < frames; i++) update(1 / 30, state, 1, 1);
+  }
+  const read = { activity: "react", cue: { motion: "Read" } };
+  run(read, 22);
+  assert.ok(pose.ParamEyeBallY < -.9 && pose.ParamBook > .9);
+  run(read, 98);
+  assert.ok(pose.ParamBook < .01 && pose.ParamEyeBallY > .9);
+  run({ ...read, cue: { motion: "Read" } }, 24);
+  assert.ok(pose.ParamBook > .9);
+  run({ activity: "react", cue: { motion: "Ring" } }, 21);
+  assert.ok(pose.ParamBell > .9 && pose.ParamBook < .01);
+  run({ activity: "dash" }, 24);
+  assert.ok(pose.ParamBell < .01 && pose.ParamHover > .45);
+  run({ activity: "react", cue: { motion: "Drowse" } }, 61);
+  assert.ok(pose.ParamSleep > .9 && pose.ParamEyeLOpen < .01 && pose.ParamEyeROpen < .01);
+  run({ activity: "idle" }, 21);
+  assert.ok(pose.ParamSleep < .01);
 });

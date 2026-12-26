@@ -2,6 +2,7 @@ import { Component, Suspense, lazy, useEffect, useRef, useState } from "react";
 import { useApp } from "../app/AppContext.jsx";
 import { advanceCampusClock, useCampusClock } from "../features/campus/campusClock.js";
 import AcademyWalk from "./campus/AcademyWalk.jsx";
+import { SandboxGuide } from "./campus/CampusGuide.jsx";
 
 
 const CampusIslandScene = lazy(() => import("./campus/CampusIslandScene.jsx"));
@@ -73,13 +74,16 @@ export default function SylvaHomeHero({ bulletin, exploring, showLabels, onNavig
       data-phase={phaseId} aria-label={exploring ? "3D 校园沙盘" : "校园探索"}>
 
       {exploring ? (
-        <div className="shader-frame campus-scene-frame">
-          <CampusSceneBoundary>
-            <Suspense fallback={<CampusSceneFallback />}>
-              <CampusIslandScene reducedMotion={reducedMotion} bulletin={bulletin} onNavigate={onNavigate} />
-            </Suspense>
-          </CampusSceneBoundary>
-        </div>
+        <>
+          <div className="shader-frame campus-scene-frame">
+            <CampusSceneBoundary>
+              <Suspense fallback={<CampusSceneFallback />}>
+                <CampusIslandScene reducedMotion={reducedMotion} bulletin={bulletin} onNavigate={onNavigate} />
+              </Suspense>
+            </CampusSceneBoundary>
+          </div>
+          <SandboxGuide phase={phaseId} reducedMotion={reducedMotion} />
+        </>
       ) : <>
         <AcademyWalk showLabels={showLabels} onNavigate={onNavigate} reducedMotion={reducedMotion}
           playerName={session?.name || session?.username} />

@@ -23,29 +23,46 @@ async function loadGuide(signal) {
 // with the pupils, then with the head and finally with the loose tassel.
 export function heyuAnimator(rig, motions) {
   const pose = { ...rig.defaults }, target = {};
+  const rests = ["Stretch", "Read", "Listen", "Stargaze"];
+  let nextRest, resting = false, rest = 0;
   let time = 0, blink = 3.2, gesture = "Greet", start = 0;
-  let previous = "", previousPlace, flight = 0, gazeX = 0, gazeY = 0, swing = 0;
+  let previous = "", previousPlace, previousCue, gazeX = 0, gazeY = 0, swing = 0;
   return function update(dt, state, px, py) {
     time += dt;
-    const { activity, focus } = state;
-    if (activity !== previous || focus !== previousPlace) {
-      if (activity === "greet" && previous !== "point") gesture = "Greet";
+    const { activity, focus, cue } = state;
+    if (activity !== previous || focus !== previousPlace || cue !== previousCue) {
+      nextRest = time + 18 + Math.random() * 15;
+      resting = false;
+      if (cue) gesture = cue.motion;
+      else if (activity === "fly" || activity === "dash") gesture = activity === "dash" ? "Dash" : "Fly";
+      else if (activity === "greet" && previous !== "point") gesture = "Greet";
       else if (activity === "listen") gesture = "Listen";
-      else if (activity === "point" || (activity === "idle" && previous === "fly")) gesture = "Nod";
+      else if (activity === "point" || (activity === "idle" && ["fly", "dash"].includes(previous))) gesture = "Nod";
       else if (previous) gesture = null;
       previous = activity;
       previousPlace = focus;
+      previousCue = cue;
       start = time;
+    }
+    if (activity === "idle" && !state.light && time >= nextRest) {
+      const action = rests[rest++ % rests.length];
+      gesture = state.phase === "night" && action === "Stretch" ? "Drowse" : action;
+      start = time;
+      resting = true;
+      nextRest = time + 23 + Math.random() * 17;
     }
     Object.assign(target, rig.defaults);
     sampleMotion(motions.Idle, time, target);
-    if (activity === "fly") {
-      flight += dt;
-      sampleMotion(motions.Fly, flight, target);
-    } else if (gesture && time - start < motions[gesture].Meta.Duration) {
-      sampleMotion(motions[gesture], time - start, target);
-    }
-    if (time > blink) {
+    const clip = motions[gesture];
+    const elapsed = time - start;
+    // Loop continuously while travelling, but only three beats for a preview.
+    const cycles = clip?.Meta.Loop ? (cue ? 3 : Infinity) : 1;
+    const playing = clip && elapsed < cycles * clip.Meta.Duration;
+    if (playing) sampleMotion(clip, elapsed, target);
+    // Keep spontaneous blinks and pointer tracking out of authored facial
+    // poses. Otherwise reading eyes snap back to the pointer mid-page.
+    const locked = playing && (cue || resting);
+    if (time > blink && !locked && target.ParamEyeLOpen === 1 && target.ParamEyeROpen === 1) {
       const t = (time - blink) / .18;
       if (t >= 1) blink = time + 2.45 + Math.random() * 3.15;
       else target.ParamEyeLOpen = target.ParamEyeROpen = Math.abs(t * 2 - 1);
@@ -55,16 +72,18 @@ export function heyuAnimator(rig, motions) {
       target.ParamBrowY = .65;
       target.ParamAngleZ += state.left ? -4 : 4;
     }
-    if (state.speaking && time - start < 1.7) {
+    if (!locked && state.speaking && elapsed < 1.7) {
       target.ParamMouthOpenY = .53 + .35 * Math.sin(14 * time) + .12 * Math.sin(29 * time);
     }
     const follow = 1 - Math.exp(-5.4 * dt);
     gazeX += (px - gazeX) * follow;
     gazeY += (py - gazeY) * follow;
-    target.ParamEyeBallX = px;
-    target.ParamEyeBallY = py;
-    target.ParamAngleX = 25 * gazeX;
-    target.ParamAngleY += 17 * gazeY;
+    if (!locked) {
+      target.ParamEyeBallX = px;
+      target.ParamEyeBallY = py;
+      target.ParamAngleX = 25 * gazeX;
+      target.ParamAngleY += 17 * gazeY;
+    }
     swing += (target.ParamAngleZ / 12 - swing) * (1 - Math.exp(-4.6 * dt));
     target.ParamTassel += swing - target.ParamAngleZ / 12 + (gazeX - px) * .43;
     for (const id of Object.keys(pose)) {

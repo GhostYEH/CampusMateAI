@@ -8,6 +8,13 @@
   pointer-events: none;
 }
 .heyu-guide[data-open="true"] { z-index: 3; }
+.heyu-guide[data-map="true"] { pointer-events: none; }
+.heyu-guide[data-map="true"] button { pointer-events: none; }
+.heyu-sandbox { z-index: 35; }
+.heyu-sandbox .heyu-hint { left: 0; bottom: calc(100% + 4px); }
+.heyu-guide[data-map="true"] .heyu-name, .heyu-footer:empty { display: none; }
+.heyu-footer { --guide-size: 51px; margin: -16px -3px -4px -12px; }
+.heyu-footer .heyu-portrait { filter: drop-shadow(0 2px 3px #0d262b50); }
 .heyu-guide .heyu-trigger {
   display: grid;
   justify-items: center;
@@ -93,16 +100,28 @@
   padding: 0 10px;
   justify-content: start;
 }
-.heyu-choices button:last-child { grid-column: 1 / -1; justify-content: center; }
+.heyu-tabs { display: flex; margin-right: auto; background: #041f2a75; border-radius: 10px; }
+.heyu-dialog .heyu-tabs button { width: 46px; font-size: 13px; background: transparent; color: #c3dfd8; }
+.heyu-dialog .heyu-tabs button[aria-pressed="true"], .heyu-moves button[data-active="true"] {
+  color: var(--gold);
+  background: #2e605e;
+  border-color: var(--brass);
+}
+.heyu-choices button:last-child:nth-child(odd) { grid-column: 1 / -1; justify-content: center; }
 .heyu-choices button:is(:hover,:focus-visible) { background: #39756c; }
 @media (min-width: 900px) and (pointer: fine) and (min-height: 541px) {
   .heyu-guide[data-open="true"] { --guide-size: clamp(146px, 22svh, 202px); }
+  .heyu-sandbox .heyu-dialog { bottom: 69px; }
+}
+@media (min-width: 1160px) and (pointer: fine) and (min-height: 660px) {
+  .heyu-guide[data-moves="true"] { --guide-size: clamp(188px, 26svh, 254px); }
 }
 @media (max-width: 1100px) {
   .heyu-guide { bottom: 20px; }
   .heyu-dialog { bottom: 64px; }
 }
 @media (pointer: coarse), (max-width: 899px) {
+  .heyu-guide[data-map="true"] { display: none; }
   .heyu-guide { bottom: calc(289px + env(safe-area-inset-bottom)); left: 14px; --guide-size: 78px; }
   .heyu-name { min-height: 21px; padding: 1px 5px 1px 8px; font-size: 10px; }
   .heyu-hint { display: none; }
@@ -115,8 +134,19 @@
   .heyu-choices button { font-size: 12px; padding: 0 6px; gap: 4px; }
 }
 @media (max-width: 365px) {
+  .heyu-dialog header { gap: 4px; }
+  .heyu-dialog .heyu-tabs button { width: 39px; }
   .heyu-dialog { padding: 9px; }
   .heyu-choices button { justify-content: center; padding: 0; }
+}
+@media (min-width: 366px) and (max-width: 899px) and (min-height: 641px) {
+  .heyu-guide[data-moves="true"] { --guide-size: min(30vw, 142px); }
+  .heyu-guide[data-moves="true"] .heyu-dialog {
+    left: var(--guide-size);
+    width: min(294px, calc(100vw - var(--guide-size) - 28px));
+    padding: 8px;
+  }
+  .heyu-moves button { padding: 0 6px; gap: 5px; }
 }
 @media (max-width: 899px) and (max-height: 690px) {
   .heyu-dialog { padding: 8px; }
@@ -129,6 +159,9 @@
   .heyu-name, .heyu-hint { display: none; }
   .heyu-dialog { left: 166px; bottom: -55px; width: clamp(212px, 100vw - 335px, 294px); max-height: calc(100svh - 150px); overflow-y: auto; }
   .heyu-choices button { min-height: 32px; }
+}
+@media (max-height: 540px) and (min-width: 540px) {
+  .heyu-guide[data-moves="true"] { --guide-size: min(32svh, 126px); }
 }
 @media (min-height: 541px) and (max-height: 640px) and (max-width: 899px), (max-height: 350px) {
   .heyu-dialog { padding: 4px 7px; }

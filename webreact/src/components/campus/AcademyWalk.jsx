@@ -91,6 +91,7 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
   const [status, setStatus] = useState("loading");
   const [trip, setTrip] = useState(null);
   const [walking, setWalking] = useState(false);
+  const [sprinting, setSprinting] = useState(false);
   const [guideFocus, setGuideFocus] = useState(null);
   const [open, setOpen] = useState(false);
   const [running, setRunning] = useState(false);
@@ -134,6 +135,7 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
     let lastTransform = "";
     let lastPoints = "";
     let lastWalking = "";
+    let lastSprint = false;
     let lastEntering = null;
 
     const sizeObserver = new ResizeObserver(() => {
@@ -295,6 +297,11 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
           setWalking(movement.moving);
           lastWalking = walkingStr;
         }
+        const sprintingNow = Boolean(sprint && movement.moving);
+        if (sprintingNow !== lastSprint) {
+          setSprinting(sprintingNow);
+          lastSprint = sprintingNow;
+        }
         const enteringId = motion.entering?.id || "";
         if (enteringId !== lastEntering) {
           node.dataset.entering = enteringId;
@@ -338,7 +345,7 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
     {status !== "ready" && <p className="academy-loading" role="status">
       {status === "loading" ? "正在进入校园…" : "三维场景不可用，请通过校园地图进入板块"}
     </p>}
-    {status === "ready" && <CampusGuide go={go} trip={trip} walking={walking} focus={showLabels && !trip ? guideFocus : null}
+    {status !== "loading" && <CampusGuide go={go} trip={trip} walking={walking} sprinting={sprinting} focus={showLabels && !trip ? guideFocus : null}
       mapOpen={open} reducedMotion={reducedMotion} light={quality === "light"} phase={phaseId} />}
     <div className="academy-signs" ref={signs} hidden={!showLabels || status !== "ready" || open}>
       {ACADEMY.map(p => <button type="button" key={p.id} className="academy-label" data-place={p.id}

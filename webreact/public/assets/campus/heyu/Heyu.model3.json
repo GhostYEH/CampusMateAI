@@ -41,6 +41,62 @@
           "FadeInTime": 0.13,
           "FadeOutTime": 0.18
         }
+      ],
+      "Read": [
+        {
+          "File": "Read.motion3.json",
+          "FadeInTime": 0.13,
+          "FadeOutTime": 0.18
+        }
+      ],
+      "Inspect": [
+        {
+          "File": "Inspect.motion3.json",
+          "FadeInTime": 0.13,
+          "FadeOutTime": 0.18
+        }
+      ],
+      "Ring": [
+        {
+          "File": "Ring.motion3.json",
+          "FadeInTime": 0.13,
+          "FadeOutTime": 0.18
+        }
+      ],
+      "Cheer": [
+        {
+          "File": "Cheer.motion3.json",
+          "FadeInTime": 0.13,
+          "FadeOutTime": 0.18
+        }
+      ],
+      "Stretch": [
+        {
+          "File": "Stretch.motion3.json",
+          "FadeInTime": 0.13,
+          "FadeOutTime": 0.18
+        }
+      ],
+      "Drowse": [
+        {
+          "File": "Drowse.motion3.json",
+          "FadeInTime": 0.13,
+          "FadeOutTime": 0.18
+        }
+      ],
+      "Dash": [
+        {
+          "File": "Dash.motion3.json",
+          "FadeInTime": 0.13,
+          "FadeOutTime": 0.18
+        }
+      ],
+      "Stargaze": [
+        {
+          "File": "Stargaze.motion3.json",
+          "FadeInTime": 0.13,
+          "FadeOutTime": 0.18
+        }
       ]
     }
   },

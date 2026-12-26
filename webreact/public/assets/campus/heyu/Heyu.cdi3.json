@@ -75,6 +75,46 @@
       "Id": "ParamHover",
       "GroupId": "GroupBody",
       "Name": "Hover"
+    },
+    {
+      "Id": "ParamBook",
+      "GroupId": "GroupBody",
+      "Name": "Book"
+    },
+    {
+      "Id": "ParamLoupe",
+      "GroupId": "GroupBody",
+      "Name": "Loupe"
+    },
+    {
+      "Id": "ParamBell",
+      "GroupId": "GroupBody",
+      "Name": "Bell"
+    },
+    {
+      "Id": "ParamSpark",
+      "GroupId": "GroupBody",
+      "Name": "Spark"
+    },
+    {
+      "Id": "ParamSleep",
+      "GroupId": "GroupBody",
+      "Name": "Sleep"
+    },
+    {
+      "Id": "ParamPage",
+      "GroupId": "GroupBody",
+      "Name": "Page"
+    },
+    {
+      "Id": "ParamSwing",
+      "GroupId": "GroupBody",
+      "Name": "Swing"
+    },
+    {
+      "Id": "ParamChime",
+      "GroupId": "GroupBody",
+      "Name": "Chime"
     }
   ],
   "ParameterGroups": [
