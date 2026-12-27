@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { canStand, GROVE } from "../src/features/campus/academyMap.js";
-import { bindPennants, bindPlantWind, createLeafFall, preparePlant, sampleWind } from "../src/features/campus/gardenWind.js";
+import { bindPennants, bindPlantVisibility, bindPlantWind, createLeafFall, preparePlant, sampleWind } from "../src/features/campus/gardenWind.js";
 
 async function loadModel(name) {
   const bytes = await readFile(new URL(`../public/assets/campus/${name}.glb`, import.meta.url));
@@ -23,6 +23,39 @@ test("a gust reaches the eastern tree later, along the same world direction rega
   assert.ok(west.distanceTo(sampleWind(new THREE.Vector2(), 10, 0, 1)) > .1);
   update(3.6);
   assert.ok(west.distanceTo(new THREE.Vector2(breeze.getY(1), -breeze.getX(1))) < 1e-6);
+});
+
+test("plant culling keeps the shadow batch and waits for the new matrix order to reach the GPU", () => {
+  const matrices = [30, -1, -30, 1].map(x => new THREE.Matrix4().makeTranslation(x, 0, -5));
+  const trees = new THREE.InstancedMesh(new THREE.BoxGeometry(), undefined, matrices.length);
+  matrices.forEach((matrix, index) => trees.setMatrixAt(index, matrix));
+  const cull = bindPlantVisibility(trees, matrices);
+  const camera = new THREE.PerspectiveCamera(60, 1, .1, 100);
+  const frustum = new THREE.Frustum().setFromProjectionMatrix(camera.projectionMatrix);
+  const draw = () => {
+    trees.onBeforeRender();
+    const count = trees.count;
+    trees.onAfterRender();
+    assert.equal(trees.count, 4, "all trees remain available to cast shadows");
+    return count;
+  };
+  trees.instanceMatrix.onUploadCallback();
+  assert.equal(cull(frustum), true);
+  assert.equal(draw(), 4, "a reused shadow buffer still has the previous ordering");
+  trees.instanceMatrix.onUploadCallback();
+  assert.equal(draw(), 2);
+  const x = index => trees.instanceMatrix.array[index * 16 + 12];
+  assert.deepEqual([0, 1, 2, 3].map(x), [-1, 1, 30, -30]);
+  assert.equal(cull(frustum), false, "unchanged visibility avoids another upload");
+  assert.equal(draw(), 2);
+  camera.position.x = 30;
+  camera.updateMatrixWorld();
+  frustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+  assert.equal(cull(frustum), true);
+  assert.equal(draw(), 4);
+  trees.instanceMatrix.onUploadCallback();
+  assert.equal(draw(), 1);
+  assert.equal(x(0), 30);
 });
 
 test("sprays hinge around the base edge of each asset's four-vertex leaf and tree roots stay fixed", async () => {

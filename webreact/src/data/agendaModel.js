@@ -330,15 +330,19 @@ export function createInFlightDeduper() {
  * `onData(value, isCurrent)` 会拿到一个 `isCurrent()`，用于它自己发起的后续
  * 异步动作（例如登录态探测）同样拒绝迟到回写。
  */
-export function createSessionScopedLoader({ load, onData, onError, onLoadingChange } = {}) {
+export function createSessionScopedLoader({ load, onData, onError, onLoadingChange, cacheTtlMs = 0 } = {}) {
   let epoch = 0;
   let dedupe = createInFlightDeduper();
+  let cached;
+  let expiresAt = 0;
 
   return {
     /** 身份变化时调用：作废在途请求并换新去重器。 */
     reset() {
       epoch += 1;
       dedupe = createInFlightDeduper();
+      cached = undefined;
+      expiresAt = 0;
       return epoch;
     },
 
@@ -346,23 +350,37 @@ export function createSessionScopedLoader({ load, onData, onError, onLoadingChan
       return epoch;
     },
 
-    refresh() {
+    refresh({ force = false } = {}) {
+      if (force) {
+        // A read started before a write cannot answer the post-write refresh.
+        // Keep the session epoch intact for independent auth probes.
+        dedupe = createInFlightDeduper();
+        expiresAt = 0;
+      } else if (expiresAt > Date.now()) {
+        return Promise.resolve(cached);
+      }
       const token = epoch;
       const isCurrent = () => epoch === token;
-      onLoadingChange?.(true);
-      return dedupe(() => Promise.resolve()
-        .then(load)
-        .then((value) => {
-          if (!isCurrent()) return null;
+      const run = dedupe;
+      return run(async () => {
+        if (run !== dedupe) return null;
+        onLoadingChange?.(true);
+        try {
+          const value = await load();
+          if (run !== dedupe) return null;
           onData?.(value, isCurrent);
+          if (cacheTtlMs > 0 && value != null && run === dedupe) {
+            cached = value;
+            expiresAt = Date.now() + cacheTtlMs;
+          }
           return value;
-        })
-        .catch((error) => {
-          if (!isCurrent()) return null;
-          onError?.(error);
+        } catch (error) {
+          if (run === dedupe) onError?.(error);
           return null;
-        })
-        .finally(() => { if (isCurrent()) onLoadingChange?.(false); }));
+        } finally {
+          if (run === dedupe) onLoadingChange?.(false);
+        }
+      });
     },
   };
 }

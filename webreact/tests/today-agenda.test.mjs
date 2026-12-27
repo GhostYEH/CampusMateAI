@@ -569,6 +569,66 @@ test("same-identity concurrent refreshes still collapse into one request", async
   assert.equal(calls, 1, "同一身份内的并发刷新仍要去重");
 });
 
+test("a lazy route can reuse the shell response without replaying loading or auth effects", async (t) => {
+  let now = 1000;
+  t.mock.method(Date, "now", () => now);
+  let calls = 0;
+  const events = [];
+  const loader = A.createSessionScopedLoader({
+    load: () => ++calls,
+    cacheTtlMs: 5000,
+    onLoadingChange: (loading) => events.push(loading),
+    onData: (value) => events.push(value),
+  });
+  assert.equal(await loader.refresh(), 1);
+  now += 4999;
+  assert.equal(await loader.refresh(), 1);
+  assert.deepEqual(events, [true, 1, false]);
+  now += 1;
+  assert.equal(await loader.refresh(), 2);
+  assert.equal(await loader.refresh({ force: true }), 3);
+  loader.reset();
+  assert.equal(await loader.refresh(), 4, "a new login never reuses a completed response");
+});
+
+test("a post-mutation read supersedes an older request without losing its loading state", async () => {
+  const pending = [];
+  const events = [];
+  const loader = A.createSessionScopedLoader({
+    load: () => new Promise((resolve) => pending.push(resolve)),
+    cacheTtlMs: 5000,
+    onData: (value) => events.push(value),
+    onLoadingChange: (loading) => events.push(loading),
+  });
+  const first = loader.refresh();
+  await flush();
+  const second = loader.refresh({ force: true });
+  const joined = loader.refresh();
+  await flush();
+  assert.equal(pending.length, 2);
+  pending[0]("stale");
+  assert.equal(await first, null);
+  assert.deepEqual(events, [true, true]);
+  pending[1]("updated");
+  assert.deepEqual(await Promise.all([second, joined]), ["updated", "updated"]);
+  assert.deepEqual(events, [true, true, "updated", false]);
+  assert.equal(await loader.refresh(), "updated");
+});
+
+test("failed forced reads cannot resurrect a stale cache or block a retry", async () => {
+  let calls = 0;
+  const loader = A.createSessionScopedLoader({
+    load: () => {
+      if (++calls === 2) throw new Error("offline");
+      return calls;
+    },
+    cacheTtlMs: 5000,
+  });
+  assert.equal(await loader.refresh(), 1);
+  assert.equal(await loader.refresh({ force: true }), null);
+  assert.equal(await loader.refresh(), 3);
+});
+
 test("onData gets an isCurrent guard so follow-up async work is also protected", async () => {
   let captured;
   const loader = scopedLoader({

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import * as api from "../data/api.js";
 import { useApp } from "../app/AppContext.jsx";
@@ -42,7 +42,7 @@ function formatSessionDate(value) {
 
 export default function ProfilePage() {
   const navigate = useNavigate();
-  const { pendingCount, reduceMotion, setReduceMotion, logout } = useApp();
+  const { pendingCount, loadDashboard = api.getDashboard, reduceMotion, setReduceMotion, logout } = useApp();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -90,7 +90,7 @@ export default function ProfilePage() {
     { label: "邮箱", value: profile.email || "暂未填写", icon: "PhEnvelopeSimple" },
   ];
 
-  async function load() {
+  const load = useCallback(async ({ initial = false } = {}) => {
     const mine = ++loadEpoch.current;
     const formVersion = formEpoch.current;
     setLoading(true);
@@ -98,7 +98,7 @@ export default function ProfilePage() {
     try {
       const [profileData, dashboardData, sessionData] = await Promise.all([
         api.getProfile(),
-        api.getDashboard().catch(() => null),
+        loadDashboard({ force: !initial }).catch(() => null),
         api.getStudySessions().catch(() => []),
       ]);
       if (!mounted.current || mine !== loadEpoch.current) return;
@@ -118,7 +118,7 @@ export default function ProfilePage() {
     } finally {
       if (mounted.current && mine === loadEpoch.current) setLoading(false);
     }
-  }
+  }, [loadDashboard]);
 
   async function save(event) {
     event.preventDefault();
@@ -160,13 +160,13 @@ export default function ProfilePage() {
 
   useEffect(() => {
     mounted.current = true;
-    void load();
+    void load({ initial: true });
     return () => {
       mounted.current = false;
       loadEpoch.current += 1;
       saveEpoch.current += 1;
     };
-  }, []);
+  }, [load]);
 
   function beginEditing() {
     formEpoch.current += 1;

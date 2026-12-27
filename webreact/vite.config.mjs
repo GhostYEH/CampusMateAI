@@ -39,7 +39,9 @@ export default defineConfig({
           if (!moduleId.includes("node_modules")) return undefined;
           if (moduleId.endsWith(".css")) return undefined;
           // Iframe scene wrappers remain separate from the actual WebGL engine.
-          if (moduleId.includes("@react-three") || moduleId.includes("node_modules/three/") || moduleId.includes("node_modules/three-stdlib/") || moduleId.includes("node_modules/postprocessing/")) return "route-3d-vendor";
+          // The campus walk uses Three directly. Leave Fiber and its helpers
+          // with the island scene, even though both views share the renderer.
+          if (moduleId.includes("node_modules/three/build/")) return "route-3d-vendor";
           return undefined;
         },
       },

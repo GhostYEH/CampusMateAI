@@ -20,16 +20,14 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 const HOME_BOOT_TIMEOUT_MS = 1200;
 const HOME_CACHE_TTL_MS = 30_000;
-const homeDashboardCache = new Map();
-const homeDashboardCacheTimes = new Map();
-const homeLoadInFlight = new Map();
-const homeSearchFactsCache = new Map();
-const homeSearchFactsTimes = new Map();
-const homeSearchInFlight = new Map();
-
-function dashboardCacheKeyFor(session) {
-  return session?.id || session?.username || session?.email || session?.name || "anonymous";
-}
+// Route changes keep the session object. Logging in again gets a new one,
+// so the previous user's data and pending reads cannot be reused.
+const homeDashboardCache = new WeakMap();
+const homeDashboardCacheTimes = new WeakMap();
+const homeLoadInFlight = new WeakMap();
+const homeSearchFactsCache = new WeakMap();
+const homeSearchFactsTimes = new WeakMap();
+const homeSearchInFlight = new WeakMap();
 
 function isHomeCacheFresh(dashboardCacheKey) {
   const cachedAt = homeDashboardCacheTimes.get(dashboardCacheKey);
@@ -41,12 +39,12 @@ function isSearchCacheFresh(dashboardCacheKey) {
   return Boolean(cachedAt) && Date.now() - cachedAt < HOME_CACHE_TTL_MS;
 }
 
-function loadHomeState(dashboardCacheKey) {
+function loadHomeState(dashboardCacheKey, loadDashboard, force) {
   const existingRequest = homeLoadInFlight.get(dashboardCacheKey);
-  if (existingRequest) return existingRequest;
+  if (!force && existingRequest) return existingRequest;
 
   const request = Promise.allSettled([
-    api.getDashboard(),
+    loadDashboard({ force }),
     api.getScheduleItems(),
     api.getExams(),
   ]).then((results) => {
@@ -59,19 +57,22 @@ function loadHomeState(dashboardCacheKey) {
       throw new Error("首页数据加载失败");
     }
 
-    return {
+    const nextHomeState = {
       dashboard,
       exams: Array.isArray(exams) ? exams : [],
       scheduleItems: scheduleItems?.items || [],
       scheduleAvailable: Boolean(scheduleItems),
     };
+    if (homeLoadInFlight.get(dashboardCacheKey) === request) {
+      homeDashboardCache.set(dashboardCacheKey, nextHomeState);
+      homeDashboardCacheTimes.set(dashboardCacheKey, Date.now());
+    }
+    return nextHomeState;
+  }).finally(() => {
+    if (homeLoadInFlight.get(dashboardCacheKey) === request) homeLoadInFlight.delete(dashboardCacheKey);
   });
 
   homeLoadInFlight.set(dashboardCacheKey, request);
-  request.then(
-    () => homeLoadInFlight.delete(dashboardCacheKey),
-    () => homeLoadInFlight.delete(dashboardCacheKey),
-  );
   return request;
 }
 
@@ -105,8 +106,8 @@ function loadHomeSearchFacts(dashboardCacheKey) {
 const EMPTY_SEARCH_FACTS = Object.freeze({ courses: [], assignments: [], tasks: [], notices: [] });
 
 function useStudentDashboardData(searchQuery) {
-  const { session, setDashboardSummary, todayAgenda, agendaError, agendaLoading, refreshAgenda, chaoxingAuthState } = useApp();
-  const dashboardCacheKey = dashboardCacheKeyFor(session);
+  const { session, loadDashboard, todayAgenda, agendaError, agendaLoading, refreshAgenda, chaoxingAuthState } = useApp();
+  const dashboardCacheKey = session;
   const cachedHomeState = homeDashboardCache.get(dashboardCacheKey);
   const [loading, setLoading] = useState(() => !cachedHomeState);
   const [refreshing, setRefreshing] = useState(false);
@@ -120,7 +121,7 @@ function useStudentDashboardData(searchQuery) {
   const [searchFacts, setSearchFacts] = useState(() => homeSearchFactsCache.get(dashboardCacheKey) || EMPTY_SEARCH_FACTS);
   const [reloadVersion, setReloadVersion] = useState(0);
 
-  const reload = useCallback(() => { void refreshAgenda(); setReloadVersion((v) => v + 1); }, [refreshAgenda]);
+  const reload = useCallback(() => { void refreshAgenda({ force: true }); setReloadVersion((v) => v + 1); }, [refreshAgenda]);
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 60000);
@@ -128,6 +129,7 @@ function useStudentDashboardData(searchQuery) {
   }, []);
 
   useEffect(() => {
+    if (!dashboardCacheKey) return undefined;
     let active = true;
     const cachedHomeState = homeDashboardCache.get(dashboardCacheKey);
     const shouldRefresh = !cachedHomeState || reloadVersion > 0 || !isHomeCacheFresh(dashboardCacheKey);
@@ -143,12 +145,9 @@ function useStudentDashboardData(searchQuery) {
     }, HOME_BOOT_TIMEOUT_MS);
     (async () => {
       try {
-        const nextHomeState = await loadHomeState(dashboardCacheKey);
-        homeDashboardCache.set(dashboardCacheKey, nextHomeState);
-        homeDashboardCacheTimes.set(dashboardCacheKey, Date.now());
+        const nextHomeState = await loadHomeState(dashboardCacheKey, loadDashboard, reloadVersion > 0);
         if (!active) return;
         setDashboard(nextHomeState.dashboard);
-        if (nextHomeState.dashboard) setDashboardSummary?.(nextHomeState.dashboard);
         setScheduleItems(nextHomeState.scheduleItems);
         setScheduleAvailable(nextHomeState.scheduleAvailable);
         setExams(nextHomeState.exams);
@@ -161,12 +160,12 @@ function useStudentDashboardData(searchQuery) {
       }
     })();
     return () => { active = false; if (bootTimer) window.clearTimeout(bootTimer); };
-  }, [dashboardCacheKey, reloadVersion, setDashboardSummary]);
+  }, [dashboardCacheKey, loadDashboard, reloadVersion]);
 
   const normalizedSearch = searchQuery.trim().toLocaleLowerCase();
 
   useEffect(() => {
-    if (!normalizedSearch) return undefined;
+    if (!dashboardCacheKey || !normalizedSearch) return undefined;
     let active = true;
     const cachedFacts = homeSearchFactsCache.get(dashboardCacheKey);
     if (cachedFacts) setSearchFacts(cachedFacts);

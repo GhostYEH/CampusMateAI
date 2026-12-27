@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import QRCode from "qrcode";
 import { qrCreate, qrExchange, qrStatus } from "../data/api.js";
 import { qrStatusState } from "../data/alignment.js";
 import { useApp } from "../app/AppContext.jsx";
@@ -66,7 +65,7 @@ export default function LoginPage() {
     const mine = qrEpoch.current;
     setQr({ state: "generating", image: "", session: null, error: "" });
     try {
-      const data = await qrCreate();
+      const [data, { default: QRCode }] = await Promise.all([qrCreate(), import("qrcode")]);
       if (mine !== qrEpoch.current) return;
       const image = await QRCode.toDataURL(data.qr_payload, {
         width: 220,

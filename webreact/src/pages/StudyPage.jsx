@@ -100,12 +100,12 @@ export default function StudyPage() {
     if (pomodoroRef.current.mode === "focus" && pomodoroRef.current.isRunning) commitPomodoro(resetPomodoro(pomodoroRef.current));
   }
 
-  function refreshTasks() {
+  function refreshTasks({ initial = false } = {}) {
     // 今日待办的唯一来源是 /agenda/today。此前这里直接拉 /tasks 的全部未完成项，
     // 于是把历史遗留的所有未完成个人待办都算成了"今天"（出现过"77 件待完成"）。
     // 这里只刷新共享数据，列表与总数/完成数都取同一份 summary。
     const mine = ++taskRefreshEpoch.current;
-    return refreshAgenda().then((agenda) => {
+    return refreshAgenda({ force: !initial }).then((agenda) => {
       if (!mounted.current || mine !== taskRefreshEpoch.current) return null;
       const sidebar = selectAgendaForSidebar(agenda);
       setTasks(sidebar.items);
@@ -114,7 +114,7 @@ export default function StudyPage() {
         completed: sidebar.summary.completed,
         pending: sidebar.summary.pending,
       });
-    return sidebar;
+      return sidebar;
     });
   }
 
@@ -128,7 +128,7 @@ export default function StudyPage() {
     }
   }
 
-  async function load() {
+  async function load({ initial = false } = {}) {
     const mine = ++sessionLoadEpoch.current;
     const mutationVersion = sessionMutationEpoch.current;
     const goalVersion = goalEpoch.current;
@@ -148,7 +148,7 @@ export default function StudyPage() {
       if (historyVersion === historyEpoch.current) setSessions(list(history));
       if (goalVersion === goalEpoch.current) setDailyGoal(storeGoal?.target_minutes ? storeGoal : { target_minutes: 60 });
       syncPomodoroWithSession(current, mutationVersion);
-      await refreshTasks();
+      await refreshTasks({ initial });
     } catch (err) {
       if (isCurrent()) {
         logApiError("study-load", err);
@@ -173,7 +173,7 @@ export default function StudyPage() {
   lifecycleActions.current = { load, completePomodoroRound, commitPomodoro };
   useEffect(() => {
     mounted.current = true;
-    void lifecycleActions.current.load();
+    void lifecycleActions.current.load({ initial: true });
     return () => {
       mounted.current = false;
       sessionLoadEpoch.current += 1;

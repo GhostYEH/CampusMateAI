@@ -88,6 +88,48 @@ export function bindPlantWind(mesh, name) {
   };
 }
 
+// Static beds share one draw per species. Keep the visible trees in front of
+// the buffer and the rest behind them, so off-camera trees still cast shadows.
+export function bindPlantVisibility(mesh, matrices) {
+  const total = matrices.length;
+  // Compute the aggregate bound in the original order for stable draw sorting.
+  mesh.computeBoundingSphere();
+  const bounds = mesh.geometry.boundingSphere.clone();
+  bounds.radius += 1; // Allow for branch sway and leaf flutter before scaling.
+  const spheres = matrices.map(matrix => bounds.clone().applyMatrix4(matrix));
+  const visible = new Uint8Array(total).fill(1);
+  let count = total;
+  let uploadedVersion = -1;
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  mesh.instanceMatrix.onUpload(() => { uploadedVersion = mesh.instanceMatrix.version; });
+  // Three uses separate onBeforeShadow/onAfterShadow hooks for the depth
+  // pass. Limit just the colour draw and restore the full batch immediately.
+  mesh.onBeforeRender = () => {
+    // Three may reuse the previous shadow pass's buffer for one frame.
+    // A prefix is valid only for its own matrix order.
+    mesh.count = uploadedVersion === mesh.instanceMatrix.version ? count : total;
+  };
+  mesh.onAfterRender = () => { mesh.count = total; };
+
+  return frustum => {
+    let changed = false;
+    count = 0;
+    for (let i = 0; i < total; i++) {
+      const inside = frustum.intersectsSphere(spheres[i]) ? 1 : 0;
+      if (visible[i] !== inside) changed = true;
+      visible[i] = inside;
+      count += inside;
+    }
+    if (!changed) return false;
+    let front = 0, back = count;
+    for (let i = 0; i < total; i++) {
+      mesh.setMatrixAt(visible[i] ? front++ : back++, matrices[i]);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+    return true;
+  };
+}
+
 const windVertex = `
   attribute vec4 windPivot;
   attribute vec4 windHinge;

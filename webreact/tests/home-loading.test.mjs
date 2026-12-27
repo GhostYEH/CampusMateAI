@@ -11,11 +11,12 @@ test("home page fails open instead of waiting for every optional request", () =>
 });
 
 test("returning to the home route reuses cached dashboard data", () => {
-  assert.match(source, /const homeDashboardCache = new Map\(\)/);
+  assert.match(source, /const homeDashboardCache = new WeakMap\(\)/);
+  assert.match(source, /const dashboardCacheKey = session;/);
   assert.match(source, /const cachedHomeState = homeDashboardCache\.get\(dashboardCacheKey\)/);
   assert.match(source, /setLoading\(!cachedHomeState\)/);
   assert.match(source, /homeDashboardCache\.set\(dashboardCacheKey, nextHomeState\)/);
-  assert.match(source, /const homeLoadInFlight = new Map\(\)/);
+  assert.match(source, /const homeLoadInFlight = new WeakMap\(\)/);
 });
 
 test("a fresh dashboard cache skips return-navigation requests before revalidating later", () => {

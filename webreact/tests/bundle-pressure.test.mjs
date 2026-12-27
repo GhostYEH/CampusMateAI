@@ -48,6 +48,21 @@ test("the homepage shell does not fetch the separate 3D engine at startup", () =
   assert.ok(!modules.some((id) => id.includes("node_modules/three/") || id.includes("node_modules/@react-three/")));
 });
 
+test("password sign-in does not download the QR encoder", () => {
+  const login = output.find((item) => item.type === "chunk" && item.facadeModuleId?.endsWith("/pages/LoginPage.jsx"));
+  assert.ok(login, "login chunk exists");
+  const modules = dependencies(login).flatMap((chunk) => Object.keys(chunk.modules));
+  assert.ok(!modules.some((id) => id.includes("node_modules/qrcode/")));
+});
+
+test("the campus walk loads Three without the island's React renderer", () => {
+  const walk = output.find((item) => item.type === "chunk" && Object.keys(item.modules).some((id) => id.endsWith("/features/campus/gardenView.js")));
+  assert.ok(walk, "campus walk chunk exists");
+  const modules = dependencies(walk).flatMap((chunk) => Object.keys(chunk.modules));
+  assert.ok(modules.some((id) => id.includes("node_modules/three/")));
+  assert.ok(!modules.some((id) => id.includes("node_modules/@react-three/")));
+});
+
 test("the campus island scene is a lazy chunk that owns the 3D engine", () => {
   const scene = output.find((item) => item.type === "chunk" && Object.keys(item.modules).some((id) => id.endsWith("/components/campus/CampusIslandScene.jsx")));
   assert.ok(scene, "campus scene chunk exists");

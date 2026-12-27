@@ -48,7 +48,7 @@ export async function createGardenView(canvas, hud, signal, quality) {
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
   signal.addEventListener("abort", () => renderer.dispose(), { once: true });
-  const garden = await buildGarden();
+  const garden = await buildGarden(signal);
   if (signal.aborted) {
     garden.dispose();
     return;
@@ -225,7 +225,6 @@ export async function createGardenView(canvas, hud, signal, quality) {
       renderer.toneMappingExposure = garden.setLight(progress);
     }
     if (!settings.reducedMotion) clock.value += dt;
-    garden.updateAmbient(clock.value, settings.reducedMotion, motion.position);
 
     const [x, z] = motion.position;
     const next = movement.running ? actions.run : movement.moving ? actions.walk : actions.idle;
@@ -270,6 +269,7 @@ export async function createGardenView(canvas, hud, signal, quality) {
     camera.rotation.order = "YXZ";
     camera.rotation.set(-pitch + (height < 520 ? .114 : width < 650 ? .102 : .202), yaw, 0);
     camera.updateMatrixWorld();
+    garden.updateAmbient(clock.value, settings.reducedMotion, motion.position, camera);
 
     // Cut away a foreground building only while it is between camera and student.
     let anyCutaway = false;

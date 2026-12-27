@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { ACADEMY, CENTER, GROVE, LAKES, LAMPS, ROADS } from "./academyMap.js";
-import { applyPlantShader, bindPennants, bindPlantWind, createLeafFall } from "./gardenWind.js";
+import { applyPlantShader, bindPennants, bindPlantVisibility, bindPlantWind, createLeafFall } from "./gardenWind.js";
 import { addMeadow } from "./gardenFloor.js";
 import { addKoi, floatLotuses } from "./gardenPond.js";
 
@@ -558,7 +558,8 @@ function skyDome(shared) {
   });
   const dome = new THREE.Mesh(new THREE.SphereGeometry(100, 24, 16), material);
   dome.frustumCulled = false;
-  dome.renderOrder = -1;
+  // Opaque surfaces can reject covered pixels before the cloud shader runs.
+  dome.renderOrder = 1;
   return freezeStatic(dome);
 }
 
@@ -653,7 +654,7 @@ function foliageDepthMaterial(sprays, clock) {
   return depth;
 }
 
-function plantGarden(scene, models, foliage, foliageDepth, paint, random, windUpdates) {
+function plantGarden(scene, models, foliage, foliageDepth, paint, random, windUpdates, plantBatches) {
   const groups = new Map();
   const flowerBeds = [];
   const dummy = new THREE.Object3D();
@@ -748,7 +749,10 @@ function plantGarden(scene, models, foliage, foliageDepth, paint, random, windUp
     instances.receiveShadow = !LEAVES.includes(name);
     if (name === "lotus") windUpdates.push(floatLotuses(instances));
     if (plant) {
-      windUpdates.push(bindPlantWind(instances, name));
+      plantBatches.push({
+        wind: bindPlantWind(instances, name),
+        cull: bindPlantVisibility(instances, matrices),
+      });
       if (instances.castShadow) instances.customDepthMaterial = foliageDepth;
       if (name === "blossom" || name === "elm") windUpdates.push(createLeafFall(scene, instances, name, fallRandom));
     }
@@ -967,17 +971,21 @@ function loadSpraysImage() {
   return spraysImagePromise;
 }
 
-async function loadModels() {
+async function loadModels(signal) {
   const loader = new GLTFLoader();
   const entries = await Promise.all([...MODELS].map(async key => {
     const buffer = await fetchGlbBuffer(key);
+    signal?.throwIfAborted();
     return [key, await loader.parseAsync(buffer, BASE)];
   }));
   return Object.fromEntries(entries);
 }
 
-export async function buildGarden() {
-  const [models, spraysImage] = await Promise.all([loadModels(), loadSpraysImage()]);
+export async function buildGarden(signal) {
+  // Pending downloads are shared with the next visit. Parsing and building
+  // detached scenes, however, just competes with the new route.
+  const [models, spraysImage] = await Promise.all([loadModels(signal), loadSpraysImage()]);
+  signal?.throwIfAborted();
   const sprays = new THREE.Texture(spraysImage);
   sprays.flipY = false;
   sprays.colorSpace = THREE.SRGBColorSpace;
@@ -1071,7 +1079,8 @@ export async function buildGarden() {
   const windUpdates = [addKoi(scene, clock, lakes)];
   const dome = skyDome(shared);
   scene.add(compassRoses(), ...lakes, dome);
-  const balloons = plantGarden(scene, models, foliage, foliageDepth, paint, random, windUpdates);
+  const plantBatches = [];
+  const balloons = plantGarden(scene, models, foliage, foliageDepth, paint, random, windUpdates, plantBatches);
   addHills(scene);
   const lamps = lampLights(scene);
   const particles = createAtmosphereParticles(scene, random, shared);
@@ -1244,8 +1253,22 @@ export async function buildGarden() {
   }
 
   let windPaused = false;
-  function updateAmbient(time, reducedMotion, playerPos) {
+  const frustum = new THREE.Frustum();
+  const viewProjection = new THREE.Matrix4();
+  const previousView = new THREE.Matrix4();
+  function updateAmbient(time, reducedMotion, playerPos, camera) {
     if (playerPos) walker.value.set(playerPos[0], 1.08, playerPos[1]);
+    viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    const moved = !viewProjection.equals(previousView);
+    if (moved) {
+      previousView.copy(viewProjection);
+      frustum.setFromProjectionMatrix(viewProjection);
+    }
+    for (const batch of plantBatches) {
+      const reordered = moved && batch.cull(frustum);
+      // Wind attributes follow the new instance order even while paused.
+      if (reordered || !windPaused || !reducedMotion) batch.wind(time);
+    }
     // Sample once on pause to hide loose petals, then keep the GPU buffers still.
     if (!windPaused || !reducedMotion) {
       for (const update of windUpdates) update(time, reducedMotion, playerPos);

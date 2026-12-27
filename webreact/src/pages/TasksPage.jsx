@@ -135,7 +135,7 @@ export default function TasksPage() {
     editorEpoch.current += 1;
     setEditor(null);
   }
-  async function load() {
+  async function load({ initial = false } = {}) {
     const mine = ++loadEpoch.current;
     const isCurrent = () => mounted.current && mine === loadEpoch.current;
     setLoading(true); setError("");
@@ -143,7 +143,7 @@ export default function TasksPage() {
       const [assignments, tasks] = await Promise.all([api.getAssignments(), api.getTasks()]);
       if (!isCurrent()) return;
       setData([assignments, tasks]);
-      await refreshAgenda();
+      await refreshAgenda({ force: !initial });
     } catch (err) {
       if (isCurrent()) setError(errorText(err, "待办数据加载失败"));
     } finally {
@@ -164,7 +164,7 @@ export default function TasksPage() {
   loadRef.current = load;
   useEffect(() => {
     mounted.current = true;
-    void loadRef.current();
+    void loadRef.current({ initial: true });
     return () => { mounted.current = false; loadEpoch.current += 1; pendingMutationCount.current = 0; };
   }, []);
   const tasks = useMemo(() => {

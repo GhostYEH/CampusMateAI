@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { applyTokenPair, getChaoxingStatus, getDashboard, getTodayAgenda, login as loginRequest, probeBackend, revokeTrustedDevice, trustedDeviceAutoLogin } from "../data/api.js";
 import { createSessionScopedLoader, normalizeTodayAgenda, shouldProbeChaoxingAuth } from "../data/agendaModel.js";
 import { clearStoredSession, readStoredSession } from "./auth.js";
@@ -7,6 +7,8 @@ import { clearStoredSession, readStoredSession } from "./auth.js";
 // the previous module instance. Keep the context identity process-stable so an
 // old Provider and a newly evaluated useApp() still read the same context.
 const APP_CONTEXT_KEY = Symbol.for("campusmate.app-context");
+// A lazy route often mounts just after the shell has finished its requests.
+const BOOTSTRAP_TTL_MS = 5000;
 const AppContext = globalThis[APP_CONTEXT_KEY] || createContext(null);
 globalThis[APP_CONTEXT_KEY] = AppContext;
 
@@ -26,6 +28,11 @@ export function AppProvider({ children }) {
   const [session, setSession] = useState(() => readStoredSession());
   const [backendOnline, setBackendOnline] = useState(false);
   const [dashboardSummary, setDashboardSummary] = useState(null);
+  const [dashboardLoader] = useState(() => createSessionScopedLoader({
+    load: getDashboard,
+    cacheTtlMs: BOOTSTRAP_TTL_MS,
+    onData: (value) => setDashboardSummary(value),
+  }));
   const [todayAgenda, setTodayAgenda] = useState(null);
   const [agendaLoading, setAgendaLoading] = useState(false);
   const [agendaError, setAgendaError] = useState("");
@@ -38,6 +45,7 @@ export function AppProvider({ children }) {
   if (agendaLoader.current === null) {
     agendaLoader.current = createSessionScopedLoader({
       load: getTodayAgenda,
+      cacheTtlMs: BOOTSTRAP_TTL_MS,
       onLoadingChange: setAgendaLoading,
       onError: (error) => setAgendaError(error?.response?.data?.detail || "今日待办加载失败，请稍后重试"),
       onData: (value, isCurrent) => {
@@ -77,8 +85,8 @@ export function AppProvider({ children }) {
   }, []);
 
   const login = useCallback(async (username, password) => {
-    setBackendOnline(await probeBackend());
     const user = await loginRequest(username, password);
+    setBackendOnline(true);
     return persistSession(user);
   }, [persistSession]);
 
@@ -109,6 +117,8 @@ export function AppProvider({ children }) {
     setSession(null);
     // 立即作废在途请求：退出后账号 A 的迟到响应不得再回写任何状态。
     agendaLoader.current?.reset();
+    dashboardLoader.reset();
+    setDashboardSummary(null);
     // 立即清掉上一个用户的登录态观测与探测闸门，否则退出后仍会看到
     // "学习通登录态已过期"，且下一个用户不会触发自己的探测。
     authProbeOnce.current = false;
@@ -116,30 +126,35 @@ export function AppProvider({ children }) {
     setTodayAgenda(null);
     setAgendaError("");
     setAgendaLoading(false);
-  }, []);
+  }, [dashboardLoader]);
 
   const toggleTask = useCallback((id) => setTasks((current) => current.map((task) => task.id === id ? { ...task, done: !task.done } : task)), []);
   const addTask = useCallback((title, due = "待设置", course = "个人待办", details = {}) => setTasks((current) => [{ id: Date.now(), title, due, course, done: false, ...details }, ...current]), []);
   const updateTask = useCallback((id, updates) => setTasks((current) => current.map((task) => task.id === id ? { ...task, ...updates } : task)), []);
   const deleteTask = useCallback((id) => setTasks((current) => current.filter((task) => task.id !== id)), []);
   const setReduceMotion = useCallback((value) => { setReduceMotionState(Boolean(value)); localStorage.setItem("campus_reduce_motion", String(Boolean(value))); }, []);
-  const refreshDashboard = useCallback(async () => { const value = await getDashboard(); setDashboardSummary(value); return value; }, []);
-  const refreshAgenda = useCallback(() => agendaLoader.current.refresh(), []);
-  useEffect(() => {
+  const loadDashboard = dashboardLoader.refresh;
+  const refreshDashboard = useCallback(() => loadDashboard({ force: true }), [loadDashboard]);
+  const refreshAgenda = useCallback((options) => agendaLoader.current.refresh(options), []);
+  // Invalidate before a previously loaded route can run its mount effects.
+  useLayoutEffect(() => {
     // 身份变化（登录/切换/退出）：作废在途请求并换新去重器。
     // 否则新账号会复用上一个账号还在途中的 Promise，拿到别人的数据；
     // 而 setTodayAgenda(null) 也拦不住迟到响应回写。
     agendaLoader.current.reset();
+    dashboardLoader.reset();
+    setDashboardSummary(null);
+    setTodayAgenda(null);
+    setAgendaError("");
+    setAgendaLoading(false);
     // 登录态观测同样必须重置：否则第二个用户会继承前一个用户的 expired 提示，
     // 而且因为探测闸门已置位，永远不会触发属于自己的那次探测。
     authProbeOnce.current = false;
     setChaoxingAuthState("unknown");
-    if (!session) { setDashboardSummary(null); setTodayAgenda(null); setAgendaError(""); setAgendaLoading(false); return undefined; }
-    let active = true;
-    getDashboard().then((value) => active && setDashboardSummary(value)).catch(() => {});
+    if (!session) return;
+    void dashboardLoader.refresh();
     void refreshAgenda();
-    return () => { active = false; };
-  }, [session, refreshAgenda]);
+  }, [dashboardLoader, refreshAgenda, session]);
 
   const value = useMemo(() => ({
     session, backendOnline, dashboardSummary, reduceMotion, tasks,
@@ -150,9 +165,9 @@ export function AppProvider({ children }) {
       ? todayAgenda.summary.pending
       : Number(dashboardSummary?.pending_assignment_count || 0) + Number(dashboardSummary?.pending_personal_task_count || 0),
     unreadCount: Number(dashboardSummary?.unread_announcement_count || 0),
-    setDashboardSummary, refreshDashboard, login, applyQrLoginResult, tryTrustedLogin, logout,
+    setDashboardSummary, refreshDashboard, loadDashboard, login, applyQrLoginResult, tryTrustedLogin, logout,
     toggleTask, addTask, updateTask, deleteTask, setReduceMotion,
-  }), [session, backendOnline, dashboardSummary, reduceMotion, tasks, todayAgenda, agendaLoading, agendaError, refreshAgenda, chaoxingAuthState, refreshDashboard, login, applyQrLoginResult, tryTrustedLogin, logout, toggleTask, addTask, updateTask, deleteTask, setReduceMotion]);
+  }), [session, backendOnline, dashboardSummary, reduceMotion, tasks, todayAgenda, agendaLoading, agendaError, refreshAgenda, chaoxingAuthState, refreshDashboard, loadDashboard, login, applyQrLoginResult, tryTrustedLogin, logout, toggleTask, addTask, updateTask, deleteTask, setReduceMotion]);
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }

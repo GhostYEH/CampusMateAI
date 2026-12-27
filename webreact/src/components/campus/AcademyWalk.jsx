@@ -106,6 +106,7 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
 
     const sizeObserver = new ResizeObserver(() => {
       nodeHeight = node.clientHeight || window.innerHeight;
+      resumeOnScroll();
     });
     sizeObserver.observe(node);
 
@@ -119,6 +120,9 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
       if (!abort.signal.aborted && !frame && c.engine && !document.hidden) {
         frame = requestAnimationFrame(tick);
       }
+    }
+    function resumeOnScroll() {
+      if (paused && window.scrollY < nodeHeight * .95) schedule();
     }
     function onVisibilityChange() {
       if (document.hidden) {
@@ -198,6 +202,7 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
     window.addEventListener("keydown", keyDown);
     listen(window, "keyup", event => keys.delete(event.code));
     listen(window, "blur", reset);
+    listen(window, "scroll", resumeOnScroll, { passive: true });
     listen(document, "visibilitychange", onVisibilityChange);
     listen(node, "pointerdown", start);
     listen(node, "pointermove", move);
@@ -218,7 +223,7 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
           paused = true;
           reset();
         }
-        frame = requestAnimationFrame(tick);
+        last = undefined;
         return;
       }
       paused = false;

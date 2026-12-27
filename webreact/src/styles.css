@@ -1,6 +1,23 @@
 @import "open-glass-ui/styles.css";
-@font-face { font-family: CampusSans; src: url('/assets/NotoSansSC-VF.ttf') format('truetype'); font-display: swap; }
-:root { color-scheme: light; font-family: CampusSans, 'Noto Sans SC', system-ui, sans-serif; color: #182134; background: #f5f7fb; font-synthesis: none; --ink: #182134; --muted: #6e788b; --line: #e3e8f0; --surface: #fff; --wash: #f5f7fb; --blue: #3267d6; --blue-soft: #eaf0ff; --violet: #765eea; --orange: #ed8b3a; --green: #3a9b78; --red: #d45d63; --shadow: 0 16px 44px rgba(40, 53, 82, .08); --radius: 18px; }
+/* Both WOFF2 faces come from the original variable font. See scripts/subset-campus-font.py. */
+@font-face {
+  font-family: CampusSans;
+  src: url('/assets/NotoSansSC-ui.woff2') format('woff2'), url('/assets/NotoSansSC-VF.ttf') format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: CampusSansCommon;
+  src: url('/assets/NotoSansSC-common.woff2') format('woff2');
+  unicode-range: U+4E00-9FFF;
+  font-display: swap;
+}
+@font-face {
+  font-family: CampusSansFull;
+  src: url('/assets/NotoSansSC-VF.ttf') format('truetype');
+  unicode-range: U+3400-9FFF, U+20000-323AF;
+  font-display: swap;
+}
+:root { color-scheme: light; font-family: CampusSans, CampusSansCommon, CampusSansFull, 'Noto Sans SC', system-ui, sans-serif; color: #182134; background: #f5f7fb; font-synthesis: none; --ink: #182134; --muted: #6e788b; --line: #e3e8f0; --surface: #fff; --wash: #f5f7fb; --blue: #3267d6; --blue-soft: #eaf0ff; --violet: #765eea; --orange: #ed8b3a; --green: #3a9b78; --red: #d45d63; --shadow: 0 16px 44px rgba(40, 53, 82, .08); --radius: 18px; }
 @media (max-width: 640px) {
   /* iOS Safari 对 17MB 的 NotoSansSC-VF 变量字体存在字形回退问题：
      真实 iPhone 模拟器上中文会渲染成方块。手机端直接使用系统中文栈，
