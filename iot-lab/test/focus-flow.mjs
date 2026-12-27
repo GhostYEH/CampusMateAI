@@ -7,15 +7,8 @@ import {browserTest} from './browser.mjs'
 const origin = 'http://127.0.0.1:5174'
 process.env.IOT_EMBED_ORIGIN = origin
 const {serve} = await import('../start.mjs')
-const lab = await serve(0, {host: '127.0.0.1', port: 0, simulate: true})
-let actions = 0
-lab.broker.on('publish', (packet, client) => {
-  if (client && packet.topic.endsWith('/event/dial')) actions++
-})
-
-// Serve the real React entry in memory on the bridge's trusted origin.
-// Neither a running developer server nor its connected devices are used.
-await browserTest(lab, async page => {
+// Finish bundling before starting the firmware's real-time watchdog.
+async function buildEntry() {
   const root = fileURLToPath(new URL('../../webreact/', import.meta.url))
   const {output} = await build({
     root, configFile: false, publicDir: false, envFile: false, logLevel: 'error',
@@ -35,9 +28,23 @@ await browserTest(lab, async page => {
         `
       }
     }],
-    define: {'import.meta.env.VITE_HEWAN_CLASSROOM_URL': JSON.stringify(lab.url)},
+    define: {'import.meta.env.VITE_HEWAN_CLASSROOM_URL': 'window.testLabUrl'},
     build: {write: false, rollupOptions: {input: root + 'inquiry.html'}}
   })
+  return output
+}
+
+const output = await buildEntry()
+const lab = await serve(0, {host: '127.0.0.1', port: 0, simulate: true})
+let actions = 0
+lab.broker.on('publish', (packet, client) => {
+  if (client && packet.topic.endsWith('/event/dial')) actions++
+})
+
+// Serve the real React entry in memory on the bridge's trusted origin.
+// Neither a running developer server nor its connected devices are used.
+await browserTest(lab, async page => {
+  await page.addInitScript(url => { window.testLabUrl = url }, lab.url)
   const mime = {html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css'}
   await page.route('**/*', route => {
     const url = new URL(route.request().url())
@@ -79,9 +86,20 @@ await browserTest(lab, async page => {
   }
 
   await page.goto(origin + '/inquiry.html', {waitUntil: 'domcontentloaded'})
+  await page.getByRole('heading', {name: '在线自学课堂'}).waitFor()
   await pixels(initial, 105000)
   await page.locator('.inquiry-title').filter({hasText: '固件仿真'}).waitFor()
+  const guide = page.locator('#inquiry-guide')
+  const step = page.locator('.inquiry-flow [aria-current="step"]')
+  assert.match(await step.innerText(), /自主选课/)
+  await button('自学提示').click()
+  await guide.getByText(/黄灯标出这轮的中点/).waitFor()
+  assert.equal(await guide.locator('.inquiry-info').innerText(), await labFrame.locator('#head').innerText())
+  await page.keyboard.press('Escape')
+  await guide.waitFor({state: 'hidden'})
+  assert.equal(actions, 0)
   assert.equal(requests, 0)
+  console.log('PASS independent start and hint without camera or answer')
   await preview()
   await labFrame.locator('#prev').click()
   await pixels(initial, 2000)
@@ -107,10 +125,18 @@ await browserTest(lab, async page => {
   await page.getByText(/摄像头权限未开启/).waitFor()
   assert.equal(requests, 1)
   await button('关闭设置').click()
+  await labFrame.locator('#power').click()
+  await page.locator('.hewan-classroom-status[data-state="offline"]').filter({hasText: '仍可点击网页选项练习'}).waitFor()
+  await labFrame.locator('#power').click()
+  await page.locator('.hewan-classroom-status[data-state="online"]').filter({hasText: '固件仿真'}).waitFor()
+  await pixels('0000000011121110')
+  assert.equal(actions, 1)
+  console.log('PASS visible device status and original progress after reconnect')
   await labFrame.locator('#push').click()
   await button('回看 · 2 步').waitFor()
   assert.equal(await labFrame.locator('#mid').innerText(), '14')
   assert.equal(actions, 2)
+  assert.match(await step.innerText(), /动手练习/)
   console.log('PASS original review, denied camera permission, continued firmware input')
 
   const before = '0000000000001210'
@@ -161,4 +187,20 @@ await browserTest(lab, async page => {
   assert.equal(requests, 2)
   assert.equal(actions, 2)
   console.log('PASS synthetic front and side sequence, automatic cue, notes pause and stream teardown')
+
+  await button('结束提醒').click()
+  await button('关闭设置').click()
+  const pick = text => labFrame.locator('#choices button').filter({hasText: text}).click()
+  await pick('只留左')
+  await labFrame.locator('#mid').filter({hasText: '13'}).waitFor()
+  await pick('找到目标')
+  await pick('提交判定')
+  await step.filter({hasText: '回看思路'}).waitFor()
+  await button('自学提示').click()
+  await guide.getByText(/练习已通过/).waitFor()
+  await button('回看我的步骤').click()
+  await labFrame.locator('#review[open] .reviewMeta').filter({hasText: '5 次操作'}).waitFor()
+  assert.equal(actions, 5)
+  assert.equal(requests, 2)
+  console.log('PASS individual completion and voluntary review, exactly five answers')
 }).finally(lab.close)
