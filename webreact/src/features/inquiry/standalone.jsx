@@ -8,7 +8,7 @@ function InquiryDemo() {
   const frameRef = useRef(null);
   return <main className="inquiry-demo">
     <ClassroomBar src={src} frameRef={frameRef} />
-    <iframe ref={frameRef} title="河湾学苑物联网在线课堂" src={src}
+    <iframe ref={frameRef} title="河湾学苑学生自主探究空间" src={src}
       referrerPolicy="no-referrer" allow="autoplay; fullscreen; serial" />
   </main>;
 }

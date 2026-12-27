@@ -189,17 +189,17 @@ export function ClassroomBar({ frameRef, src, children }) {
     setMode("starting");
   }
 
-  const phase = lesson?.passed ? "完成探究" : lesson?.actions ? "动手探究" : "选择活动";
+  const phase = lesson?.passed ? "完成复盘" : lesson?.actions ? "动手探究" : "选择任务";
   return <div className="inquiry-bar">
     <div className="inquiry-title">
       <BookOpenCheck aria-hidden="true" size={23} />
       <div>
-        <h1>在线探究课堂</h1>
+        <h1>学生自主探究</h1>
         <p>{lesson ? lesson.device + " · " + (lesson.title || "正在准备课程") : offline ? "未连接，请启动河湾探究课堂后刷新页面" : "正在连接交互台…"}</p>
       </div>
     </div>
     <div className="inquiry-flow" aria-label="探究进度">
-      {["选择活动", "动手探究", "完成探究"].map((item, i) =>
+      {["选择任务", "动手探究", "完成复盘"].map((item, i) =>
         <span key={item} aria-current={phase === item ? "step" : undefined}><b>{i + 1}</b>{item}</span>
       )}
     </div>
@@ -212,11 +212,11 @@ export function ClassroomBar({ frameRef, src, children }) {
           {running ? <Camera size={16} /> : <EyeOff size={16} />}{labels[mode]}<ChevronDown size={14} />
         </button>
         {open && <section id="inquiry-settings" aria-label="专注提醒设置">
-          <div className="inquiry-line"><strong>课堂专注提醒</strong><button type="button" aria-label="关闭设置" onClick={() => setOpen(false)}><X size={16} /></button></div>
+          <div className="inquiry-line"><strong>学习专注提醒</strong><button type="button" aria-label="关闭设置" onClick={() => setOpen(false)}><X size={16} /></button></div>
           <p>先正对摄像头 2 秒。连续 20 秒侧脸或离开画面，期间没有操作交互台，灯环会短暂亮黄，屏幕提示当前任务。</p>
           <p>画面仅在本机处理，不录制、不识别身份。低头记笔记也可能被误判，提醒不计入成绩。</p>
           <div className="inquiry-info" role="status">
-            {status || (mode === "on" ? (!lesson?.ready ? "当前环节暂不提醒" : observations[signal] || "等待画面") :
+            {status || (mode === "on" ? (!lesson?.ready ? "当前任务暂不提醒" : observations[signal] || "等待画面") :
               mode === "starting" ? "正在准备本地摄像头…" : "摄像头默认关闭")}
           </div>
           <div className="inquiry-line">
@@ -235,7 +235,7 @@ export function ClassroomBar({ frameRef, src, children }) {
             </>}
           </div>
           {mode === "off" && <small>预演仅测试屏幕和灯环，不调用摄像头。</small>}
-          {!lesson?.ready && <small>请等课堂可答题后再开启或预演。</small>}
+          {!lesson?.ready && <small>请等当前任务可操作后再开启或预演。</small>}
         </section>}
       </div>
       {children}

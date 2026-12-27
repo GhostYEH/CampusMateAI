@@ -21,7 +21,7 @@ async function close() {
 }
 
 try {
-  if (page && !(await page.text()).includes("在线探究课堂")) throw new Error("5174 端口已被其他页面占用。");
+  if (page && !(await page.text()).includes("学生自主探究")) throw new Error("5174 端口已被其他页面占用。");
   if (existing) {
     const info = await existing.json();
     if (info.name !== "hewang-iot-lab-v2" || Boolean(info.simulation) !== simulate || Boolean(info.wireless) !== !usb) {
@@ -50,7 +50,7 @@ try {
     await web.listen();
   }
   const url = origin + "/inquiry.html";
-  console.log("河湾学苑 · 在线探究课堂", url, simulate ? "固件仿真" : usb ? "USB 连接" : "无线连接");
+  console.log("河湾学苑 · 学生自主探究", url, simulate ? "固件仿真" : usb ? "USB 连接" : "无线连接");
   if (args.includes("--open") && !args.includes("--no-open")) {
     if (web) {
       web.config.server.open = "/inquiry.html";
