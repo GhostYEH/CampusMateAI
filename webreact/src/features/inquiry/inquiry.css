@@ -1,0 +1,137 @@
+.inquiry-demo {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  background: #f3f5f0;
+}
+.inquiry-demo > iframe { flex: 1; width: 100%; border: 0; min-height: 0; }
+.inquiry-bar, .inquiry-bar * { box-sizing: border-box; }
+.inquiry-bar {
+  position: relative;
+  color: #f6f8ee;
+  background: #103e39;
+  border-bottom: 1px solid #214c47;
+  font: 14px/1.5 "Microsoft YaHei UI", "PingFang SC", sans-serif;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  justify-content: space-between;
+  padding: 13px max(2.5%, calc((100% - 1720px) / 2));
+}
+.inquiry-title, .inquiry-tools, .inquiry-flow, .inquiry-flow span, .inquiry-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.inquiry-title { min-width: 0; gap: 12px; }
+.inquiry-title > svg { color: #ffda88; flex: none; }
+.inquiry-title > div { min-width: 0; }
+.inquiry-title h1 { margin: 0; font: inherit; font-size: 19px; font-weight: 650; color: inherit; letter-spacing: .04em; }
+.inquiry-title p {
+  margin: 1px 0 0;
+  max-width: 34vw;
+  color: #bcdbd1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  font-size: 12px;
+}
+.inquiry-bar .inquiry-flow { flex: none; font-size: 13px; color: #b5cec7; }
+.inquiry-flow span + span::before { content: ""; width: 20px; border-top: 1px solid #65938a; }
+.inquiry-flow b {
+  border: 1px solid #679087;
+  text-align: center;
+  width: 22px;
+  line-height: 20px;
+  font-size: 12px;
+  border-radius: 50%;
+}
+.inquiry-flow [aria-current] { color: #ffda88; font-weight: 600; }
+.inquiry-flow [aria-current] b { background: #ffda88; color: #103e39; border-color: #ffda88; }
+.inquiry-bar button, .inquiry-tools > a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid #ffffff47;
+  border-radius: 9px;
+  color: inherit;
+  background: transparent;
+  font: 500 13px/1.4 "Microsoft YaHei UI", "PingFang SC", sans-serif;
+  text-decoration: none;
+  padding: 9px 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.inquiry-bar button:hover:not(:disabled), .inquiry-tools > a:hover { background: #ffffff16; }
+.inquiry-bar button:disabled { opacity: .56; cursor: default; }
+.inquiry-bar button:focus-visible, .inquiry-tools > a:focus-visible { outline: 3px solid #edb341; outline-offset: 2px; }
+.inquiry-bar button.inquiry-toggle { background: #def7e9; color: #0c4c40; font-weight: 650; }
+.inquiry-bar button.inquiry-toggle:hover:not(:disabled) { background: #b7ecd3; }
+.inquiry-focus { position: relative; }
+.inquiry-more { position: relative; font-size: 13px; }
+.inquiry-more summary { padding: 8px; cursor: pointer; }
+.inquiry-more > div {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 9px);
+  display: grid;
+  min-width: 160px;
+  background: white;
+  padding: 12px;
+  z-index: 11;
+  border-radius: 12px;
+  box-shadow: 0 12px 32px #0f312e2b;
+}
+.hewan-classroom-page .inquiry-bar { border-radius: 14px; }
+.hewan-classroom-page #inquiry-settings { right: -60px; }
+#inquiry-settings, .inquiry-cue {
+  position: absolute;
+  z-index: 15;
+  top: calc(100% + 9px);
+  right: 0;
+  width: min(360px, calc(100vw - 24px));
+  padding: 18px;
+  border-radius: 16px;
+  background: #fffef9;
+  color: #153e38;
+  border: 1px solid #d3e2d9;
+  box-shadow: 0 14px 48px #0f312e30;
+}
+.inquiry-line { justify-content: space-between; flex-wrap: wrap; }
+#inquiry-settings strong, .inquiry-cue strong { font-size: 16px; }
+#inquiry-settings p, .inquiry-cue p { margin: 8px 0; color: #47655e; line-height: 1.65; font-size: 13px; }
+#inquiry-settings small { display: block; color: #58726b; margin-top: 10px; }
+#inquiry-settings button, .inquiry-cue button { border-color: #c6dad2; }
+#inquiry-settings button:not(:disabled):hover, .inquiry-cue button:hover { background: #e4f4ea; }
+#inquiry-settings button[aria-label] { padding: 5px; border: none; }
+.inquiry-info { padding: 9px 10px; margin: 14px 0; border-radius: 8px; background: #eef5ef; font-size: 13px; }
+.inquiry-bar .inquiry-cue {
+  display: grid;
+  grid-template-columns: 24px minmax(0,1fr);
+  column-gap: 10px;
+  align-items: start;
+  left: 2.5%;
+  right: auto;
+  width: min(545px, calc(100vw - 24px));
+  background: #fff7db;
+  border-color: #f3cf82;
+}
+.inquiry-cue > svg { color: #9e6208; }
+.inquiry-cue .inquiry-line { grid-column: 2; justify-content: flex-start; gap: 6px; }
+.inquiry-cue .inquiry-line button { font-size: 12px; padding: 7px 9px; background: white; }
+.inquiry-cue p { overflow-wrap: anywhere; }
+@media (max-width: 1180px) {
+  .inquiry-bar .inquiry-flow { display: none; }
+}
+@media (max-width: 660px) {
+  .inquiry-bar { flex-wrap: wrap; gap: 10px; padding: 10px 12px; }
+  .inquiry-title p { max-width: calc(100vw - 72px); }
+  .inquiry-tools { width: 100%; justify-content: space-between; flex-wrap: wrap; }
+  .inquiry-focus { position: static; }
+  #inquiry-settings, .hewan-classroom-page #inquiry-settings { right: 12px; top: calc(100% + 4px); }
+  .hewan-classroom-page .inquiry-tools { gap: 4px; }
+  .hewan-classroom-page .inquiry-tools button { padding: 8px; }
+  .inquiry-cue .inquiry-line { grid-column: 1 / -1; }
+  #inquiry-settings, .inquiry-cue { max-height: calc(100dvh - 140px); overflow-y: auto; }
+}

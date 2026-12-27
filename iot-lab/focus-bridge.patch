@@ -1,0 +1,61 @@
+diff --git a/iot-lab/public/app.mjs b/iot-lab/public/app.mjs
+--- a/iot-lab/public/app.mjs
++++ b/iot-lab/public/app.mjs
+@@ -1,3 +1,4 @@
++import {connectFocusCue} from './focus-cue.mjs'
+ import {diagnostics} from './diagnostics.mjs'
+ import { LabSession } from './session.mjs'
+ import { importActivities } from './import.mjs'
+@@ -86,6 +87,7 @@
+     if(usb)usb.render(view,0)
+     if(radio?.connected)radio.render(view,0)
+ }
++const focusCue=connectFocusCue(session,()=>({usb,radio,board,cursor}))
+ const inspection=diagnostics({
+   device:activeDevice,display:showOnBoard,restore:reflect,notify:notice,
+   save:data=>saveEvidence(data,'河湾设备检查')
+@@ -156,6 +158,7 @@
+ }
+ function enable() {
+   counts()
++  focusCue.sync()
+   const blocked=!session.canAct
+   for(const btn of document.querySelectorAll('#choices button,#dial button')) btn.disabled=blocked
+   $('diagnostics').hidden=!(usb||radio?.connected)
+@@ -183,6 +186,7 @@
+   }
+ }
+ function loadCourse(){
++  focusCue.clear()
+   const course=courses[Number($('course').value)]
+   session.load(course)
+   if(course?.title)guideMessage('已切换到“'+course.title+'”。先读一遍任务，再让设备帮你验证。','info')
+@@ -244,10 +248,12 @@
+ function spin(dir) {
+   if(inspection.active||clock.active||$('review').open||$('push').disabled)return
+   cursor=(cursor+dir+screen.buttons.length)%screen.buttons.length
++  focusCue.input()
+   reflect()
+ }
+ function choose(index,physical=false) {
+   if(inspection.active||clock.active||$('review').open)return
++  if(session.canAct)focusCue.input()
+   session.choose(index,physical)
+ }
+ function pressOnDevice(source){
+diff --git a/iot-lab/public/radio.mjs b/iot-lab/public/radio.mjs
+--- a/iot-lab/public/radio.mjs
++++ b/iot-lab/public/radio.mjs
+@@ -28,10 +28,11 @@
+   render(view,cursor){
+     const moved=this.cursor!==cursor
+     const changed=view?.stamp!==this.view?.stamp
++    const repaint=view?.leds!==this.view?.leds
+     this.cursor=cursor
+     this.view=view
+     if(changed)this.ticket=token()
+-    if(changed||moved)this.respond()
++    if(changed||moved||repaint)this.respond()
+   }
+   respond(){
+     if(this.view&&this.boot)this.send('D '+this.boot+' '+this.ticket+' '+ledPattern(this.view)+' '+(this.cursor+1))
