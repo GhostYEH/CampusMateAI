@@ -40,7 +40,7 @@ function createStudentShadow() {
 }
 
 export async function createGardenView(canvas, hud, signal, quality) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true;
@@ -89,6 +89,8 @@ export async function createGardenView(canvas, hud, signal, quality) {
   const monitor = createFrameMonitor();
   let density;
   let constrained = false;
+  let needsRedraw = true;
+  let drawnRoute;
 
   function resize() {
     const w = Math.max(1, canvas.clientWidth);
@@ -98,6 +100,7 @@ export async function createGardenView(canvas, hud, signal, quality) {
     width = w;
     height = h;
     density = ratio;
+    needsRedraw = true;
     renderer.setDrawingBufferSize(width, height, density);
     garden.setPixelRatio(density);
     camera.aspect = width / Math.max(height, 1);
@@ -222,6 +225,7 @@ export async function createGardenView(canvas, hud, signal, quality) {
     const progress = getCampusClock().progress;
     if (Math.abs(progress - lastProgress) > .0002) {
       lastProgress = progress;
+      needsRedraw = true;
       renderer.toneMappingExposure = garden.setLight(progress);
     }
     if (!settings.reducedMotion) clock.value += dt;
@@ -230,6 +234,7 @@ export async function createGardenView(canvas, hud, signal, quality) {
     const next = movement.running ? actions.run : movement.moving ? actions.walk : actions.idle;
     const freeze = settings.reducedMotion && !movement.moving;
     if (freeze && !frozen) {
+      needsRedraw = true;
       // Apply the resting pose once before pausing the mixer. Otherwise the
       // student starts in a T-pose or stops halfway through a stride.
       mixer.stopAllAction();
@@ -242,7 +247,8 @@ export async function createGardenView(canvas, hud, signal, quality) {
     frozen = freeze;
     if (!freeze) mixer.update(dt);
     const turn = motion.direction - student.rotation.y;
-    student.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * (1 - Math.exp(-24 * dt));
+    const yawStep = Math.atan2(Math.sin(turn), Math.cos(turn)) * (1 - Math.exp(-24 * dt));
+    student.rotation.y += yawStep;
     student.position.set(x, .055, z);
     ring.position.set(x, .07, z);
 
@@ -257,8 +263,9 @@ export async function createGardenView(canvas, hud, signal, quality) {
     shadow.scale.set(.92, stretch, 1);
     shadow.material.opacity = .40 * (.52 + .48 * (1 - night.value));
 
-    student.visible = !motion.entering;
-    ring.visible = shadow.visible = student.visible;
+    const showStudent = !motion.entering;
+    if (student.visible !== showStudent) needsRedraw = true;
+    student.visible = ring.visible = shadow.visible = showStudent;
 
     const { yaw, zoom, pitch } = view;
     const sinYaw = Math.sin(yaw);
@@ -269,7 +276,12 @@ export async function createGardenView(canvas, hud, signal, quality) {
     camera.rotation.order = "YXZ";
     camera.rotation.set(-pitch + (height < 520 ? .114 : width < 650 ? .102 : .202), yaw, 0);
     camera.updateMatrixWorld();
-    garden.updateAmbient(clock.value, settings.reducedMotion, motion.position, camera);
+    const viewChanged = garden.updateAmbient(clock.value, settings.reducedMotion, motion.position, camera);
+
+    // The route is replaced on start/cancel, and moving along it also moves
+    // the camera. Ignore sub-pixel easing tails, including turns towards zero.
+    if (freeze && !needsRedraw && !viewChanged && Math.abs(yawStep) < 1e-7 &&
+        drawnRoute === motion.route) return;
 
     // Cut away a foreground building only while it is between camera and student.
     let anyCutaway = false;
@@ -304,6 +316,9 @@ export async function createGardenView(canvas, hud, signal, quality) {
     const guide = flight.draw(dt, motion, view, settings, camera, width, height, night.value);
     projectSigns(motion.destination, guide);
     renderer.render(scene, camera);
+    drawnRoute = motion.route;
+    // An updated shadow pass can defer the new instance order by one draw.
+    needsRedraw = viewChanged;
   }
   return { pick, draw };
 }

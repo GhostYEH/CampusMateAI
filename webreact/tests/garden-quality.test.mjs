@@ -3,7 +3,39 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { ACADEMY } from "../src/features/campus/academyMap.js";
-import { createFrameMonitor, gardenDensity } from "../src/features/campus/gardenQuality.js";
+import { createFrameMonitor, createGardenFrameTimer, gardenDensity } from "../src/features/campus/gardenQuality.js";
+
+test("a fixed view keeps its ambient cadence during daylight playback on a 240 Hz display", () => {
+  const view = { yaw: 0, pitch: .552, zoom: 1 };
+  for (const quality of ["high", "ultra", "light"]) {
+    const timer = createGardenFrameTimer();
+    const settings = { quality, playing: true };
+    let frames = 0;
+    for (let i = 0; i < 240; i++) {
+      if (timer(i * 1000 / 240, view, false, settings) !== null) frames++;
+    }
+    assert.equal(frames, quality === "light" ? 16 : 30);
+  }
+});
+
+test("walking, camera changes and zoom draw immediately, then resume the idle interval", () => {
+  const view = { yaw: 0, pitch: .552, zoom: 1 };
+  const timer = createGardenFrameTimer();
+  const settings = { quality: "high", reducedMotion: true };
+  assert.equal(timer(0, view, false, settings), 0);
+  assert.equal(timer(4, view, false, settings), null);
+  assert.equal(timer(8, view, true, settings), .008);
+  assert.equal(timer(12, view, true, settings), .004);
+  view.yaw = .2;
+  assert.equal(timer(16, view, false, settings), .004);
+  view.pitch = 1;
+  assert.equal(timer(20, view, false, settings), .004);
+  view.zoom = .8;
+  assert.equal(timer(24, view, false, settings), .004);
+  assert.equal(timer(83, view, false, settings), null);
+  assert.equal(timer(84, view, false, settings), .06);
+  assert.equal(timer(3000, view, false, settings), .15);
+});
 
 test("the garden supersamples desktop screens, respects phone DPR and bounds the drawing buffer", () => {
   assert.equal(gardenDensity("high", 1440, 900, 1), 1.5);

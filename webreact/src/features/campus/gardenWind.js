@@ -74,14 +74,24 @@ export function bindPlantWind(mesh, name) {
   breeze.setUsage(THREE.DynamicDrawUsage);
   mesh.geometry.setAttribute("breeze", breeze);
   const matrices = mesh.instanceMatrix.array;
+  // Culling reorders the matrices only when the set of visible plants changes.
+  // Keep full precision until the final write to the GPU attribute.
+  const scales = new Float64Array(mesh.count);
+  let matrixVersion = -1;
   const wind = new THREE.Vector2();
   return time => {
+    if (matrixVersion !== mesh.instanceMatrix.version) {
+      matrixVersion = mesh.instanceMatrix.version;
+      for (let i = 0; i < scales.length; i++) {
+        scales[i] = Math.hypot(matrices[i * 16], matrices[i * 16 + 2]);
+      }
+    }
     for (let i = 0; i < mesh.count; i++) {
       const start = i * 16;
       sampleWind(wind, matrices[start + 12], matrices[start + 14], time);
       // Convert the common world wind back to the plant's local yaw.
       const x = matrices[start], z = matrices[start + 2];
-      const scale = Math.hypot(x, z);
+      const scale = scales[i];
       breeze.setXY(i, (x * wind.x + z * wind.y) / scale, (x * wind.y - z * wind.x) / scale);
     }
     breeze.needsUpdate = true;

@@ -1293,9 +1293,13 @@ export async function buildGarden(signal) {
           bz = lz;
         }
       }
-      nearLamp.position.x += (bx - nearLamp.position.x) * .15;
-      nearLamp.position.z += (bz - nearLamp.position.z) * .15;
+      const dx = (bx - nearLamp.position.x) * .15;
+      const dz = (bz - nearLamp.position.z) * .15;
+      nearLamp.position.x += dx;
+      nearLamp.position.z += dz;
+      return moved || Math.abs(dx) > 1e-6 || Math.abs(dz) > 1e-6;
     }
+    return moved;
   }
 
   function setPixelRatio(ratio) {

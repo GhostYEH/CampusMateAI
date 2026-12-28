@@ -221,6 +221,38 @@ def run():
         assert quality.inner_text() == "高清"
         assert position() == origin
         print("quality switching without moving the player verified", flush=True)
+
+        # Observe just the walk canvas, independently of the guide and dashboard.
+        page.locator(".academy-world").evaluate("""canvas => {
+            const gl = canvas.getContext("webgl2");
+            const clear = gl.clear.bind(gl);
+            window.gardenDraws = 0;
+            gl.clear = mask => {
+                if (mask & gl.COLOR_BUFFER_BIT) window.gardenDraws++;
+                clear(mask);
+            };
+        }""")
+        page.emulate_media(reduced_motion="reduce")
+        page.wait_for_function("window.gardenDraws > 0")
+        page.wait_for_timeout(500)
+        idle = page.evaluate("window.gardenDraws")
+        page.wait_for_timeout(500)
+        assert page.evaluate("window.gardenDraws") == idle
+        page.locator('[aria-label="切换俯视"]').click()
+        page.wait_for_function("n => window.gardenDraws > n", arg=idle)
+        page.locator('[aria-label="定位角色"]').click()
+        page.keyboard.down("s")
+        page.locator('.academy-world[data-walking="true"]').wait_for()
+        page.keyboard.up("s")
+        page.locator('.academy-world[data-walking="false"]').wait_for()
+        page.wait_for_timeout(1000)
+        idle = page.evaluate("window.gardenDraws")
+        page.wait_for_timeout(500)
+        assert page.evaluate("window.gardenDraws") == idle
+        page.emulate_media(reduced_motion="no-preference")
+        page.wait_for_function("n => window.gardenDraws > n + 5", arg=idle)
+        print("reduced motion idles and responds to camera input", flush=True)
+
         page.locator('button[aria-label="隐藏地标"]').click()
         assert not page.locator(".academy-label:visible").count()
         page.locator('button[aria-label="显示地标"]').click()

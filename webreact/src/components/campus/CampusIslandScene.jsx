@@ -43,12 +43,21 @@ function clamp(value, min, max) {
 
 function CampusCamera({ reducedMotion }) {
   const controls = useRef(null);
-  const { camera, size } = useThree();
+  const { camera, size, invalidate } = useThree();
   const { selectedId } = useCampusSelection();
   const focusUntil = useRef(0);
   const desired = useRef(null);
   const pressedKeys = useRef(new Set());
   const overviewMode = useRef(false);
+
+  // OrbitControls invalidates immediately on camera changes. Only the
+  // background animations need a periodic frame when the camera is still.
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (!document.hidden && window.scrollY < size.height) invalidate();
+    }, 1000 / 30);
+    return () => window.clearInterval(timer);
+  }, [invalidate, size.height]);
 
   const view = useMemo(() => {
     const mobile = size.width < 880;
@@ -97,9 +106,10 @@ function CampusCamera({ reducedMotion }) {
     );
     const onKeyDown = (event) => {
       if (event.metaKey || event.ctrlKey || event.altKey || isTyping(event.target)) return;
-      if (!panKeys.has(event.code)) return;
+      if (!panKeys.has(event.code) || window.scrollY >= size.height) return;
       pressedKeys.current.add(event.code);
       focusUntil.current = 0;
+      invalidate();
       event.preventDefault();
     };
     const onKeyUp = (event) => {
@@ -114,7 +124,7 @@ function CampusCamera({ reducedMotion }) {
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("blur", onBlur);
     };
-  }, []);
+  }, [invalidate, size.height]);
 
   useEffect(() => {
     const building = findCampusBuilding(selectedId);
@@ -130,7 +140,8 @@ function CampusCamera({ reducedMotion }) {
       desired.current = { target: view.target.clone(), zoom: view.zoom };
     }
     focusUntil.current = performance.now() + 900;
-  }, [selectedId, view]);
+    invalidate();
+  }, [selectedId, view, invalidate]);
 
   useEffect(() => {
     const onOverview = () => {
@@ -138,13 +149,18 @@ function CampusCamera({ reducedMotion }) {
       selectCampusBuilding(null);
       desired.current = { target: view.target.clone(), zoom: view.overviewZoom };
       focusUntil.current = performance.now() + 900;
+      invalidate();
     };
     window.addEventListener("campus:overview", onOverview);
     return () => window.removeEventListener("campus:overview", onOverview);
-  }, [view]);
+  }, [view, invalidate]);
 
   useFrame((_, delta) => {
     if (!controls.current) return;
+    if (document.hidden || window.scrollY >= size.height) {
+      pressedKeys.current.clear();
+      return;
+    }
     const dt = Math.min(delta, 0.05);
     const now = performance.now();
     const t = controls.current.target;
@@ -157,6 +173,7 @@ function CampusCamera({ reducedMotion }) {
     if (keys.has("KeyA") || keys.has("ArrowLeft")) { panX -= 1; panZ += 1; }
     if (keys.has("KeyD") || keys.has("ArrowRight")) { panX += 1; panZ -= 1; }
     if (panX || panZ) {
+      invalidate();
       const zoomScale = clamp(camera.zoom / view.overviewZoom, 0.9, 1.8);
       const step = PAN_SPEED * zoomScale * dt;
       t.x = clamp(t.x + panX * step, -PAN_LIMIT_X, PAN_LIMIT_X);
@@ -166,6 +183,7 @@ function CampusCamera({ reducedMotion }) {
     }
 
     if (desired.current && now < focusUntil.current) {
+      invalidate();
       const blend = reducedMotion ? 1 : 1 - Math.exp(-dt * 5);
       t.x += (desired.current.target.x - t.x) * blend;
       t.y += (desired.current.target.y - t.y) * blend;
@@ -527,11 +545,13 @@ export default function CampusIslandScene({ reducedMotion = false, bulletin = nu
   return (
     <Canvas
       className="campus-canvas"
+      frameloop="demand"
       shadows="soft"
       dpr={[1, 1.65]}
       orthographic
       camera={{ position: [26, 26, 32], zoom: 20, near: 0.1, far: 320 }}
-      gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+      // Fiber otherwise requests the high-performance adapter by default.
+      gl={{ antialias: true, alpha: true, powerPreference: "default" }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;
         gl.toneMappingExposure = 1.04;

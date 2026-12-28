@@ -6,7 +6,7 @@ import CampusGuide from "./CampusGuide.jsx";
 import { ACADEMY, clamp } from "../../features/campus/academyMap.js";
 import { createMotion } from "../../features/campus/academyMotion.js";
 import { useCampusClock } from "../../features/campus/campusClock.js";
-import { GARDEN_QUALITY, preferredQuality, saveQuality } from "../../features/campus/gardenQuality.js";
+import { createGardenFrameTimer, GARDEN_QUALITY, preferredQuality, saveQuality } from "../../features/campus/gardenQuality.js";
 
 const initialView = () => ({ yaw: 0, pitch: .552, zoom: 1, manual: false });
 const directions = ["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
@@ -44,7 +44,7 @@ function Joystick({ controls }) {
 }
 
 export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, playerName }) {
-  const { playing, phaseId } = useCampusClock();
+  const { phaseId } = useCampusClock();
   const canvas = useRef(null);
   const signs = useRef(null);
   const player = useRef(null);
@@ -66,8 +66,8 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
   const nextQuality = levels[(levels.indexOf(quality) + 1) % levels.length];
   const settings = useRef(null);
   useLayoutEffect(() => {
-    settings.current = { onNavigate, reducedMotion, playing, open, running, quality };
-  }, [onNavigate, reducedMotion, playing, open, running, quality]);
+    settings.current = { onNavigate, reducedMotion, open, running, quality };
+  }, [onNavigate, reducedMotion, open, running, quality]);
 
   function toggle() {
     setGuideFocus(null);
@@ -94,7 +94,7 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
     let command;
     let drag;
     let lastTrip;
-    let previousUpdate = 0;
+    const frameTimer = createGardenFrameTimer();
     let paused = false;
     let nodeHeight = node.clientHeight || window.innerHeight;
     let lastTransform = "";
@@ -250,8 +250,9 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
         settings.current.onNavigate(movement.arrived.route);
         return;
       }
-      const idleInterval = settings.current.reducedMotion || settings.current.quality === "light" ? 60 : 32;
-      if (!previousUpdate || movement.moving || drag || settings.current.playing || now - previousUpdate >= idleInterval || motion.entering) {
+      const active = movement.moving || (!inspecting && motion.entering);
+      const drawDelta = frameTimer(now, c.view, active, settings.current);
+      if (drawDelta !== null) {
         const [x, z] = motion.position;
         const facing = Math.round((180 - motion.direction * 180 / Math.PI) * 10) / 10;
         const nextTransform = `translate(${x.toFixed(2)} ${z.toFixed(2)}) rotate(${facing})`;
@@ -291,8 +292,7 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
           setTrip(current);
           lastTrip = current;
         }
-        c.engine.draw(Math.min((now - previousUpdate) / 1000, .15), motion, movement, c.view, settings.current, dt);
-        previousUpdate = now;
+        c.engine.draw(drawDelta, motion, movement, c.view, settings.current, dt);
       }
       frame = requestAnimationFrame(tick);
     }

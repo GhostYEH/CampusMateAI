@@ -25,6 +25,26 @@ test("a gust reaches the eastern tree later, along the same world direction rega
   assert.ok(west.distanceTo(new THREE.Vector2(breeze.getY(1), -breeze.getX(1))) < 1e-6);
 });
 
+test("cached wind scales follow a change in the visible instance order", () => {
+  const matrices = [30, 0].map((x, i) => {
+    const scale = i ? .72 : 1.26;
+    return new THREE.Matrix4().makeRotationY(.37 + i)
+      .scale(new THREE.Vector3(scale, scale, scale)).setPosition(x, 0, -5);
+  });
+  const trees = new THREE.InstancedMesh(new THREE.BoxGeometry().deleteAttribute("uv"), undefined, 2);
+  matrices.forEach((matrix, i) => trees.setMatrixAt(i, matrix));
+  const update = bindPlantWind(trees, "elm");
+  const cull = bindPlantVisibility(trees, matrices);
+  const { breeze } = trees.geometry.attributes;
+  update(1);
+  const [x, z, u, v] = breeze.array;
+  assert.notEqual(x, u);
+  const camera = new THREE.PerspectiveCamera(60, 1, .1, 100);
+  assert.ok(cull(new THREE.Frustum().setFromProjectionMatrix(camera.projectionMatrix)));
+  update(1);
+  assert.deepEqual([...breeze.array], [u, v, x, z]);
+});
+
 test("plant culling keeps the shadow batch and waits for the new matrix order to reach the GPU", () => {
   const matrices = [30, -1, -30, 1].map(x => new THREE.Matrix4().makeTranslation(x, 0, -5));
   const trees = new THREE.InstancedMesh(new THREE.BoxGeometry(), undefined, matrices.length);

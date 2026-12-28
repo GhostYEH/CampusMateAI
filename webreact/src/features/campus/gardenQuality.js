@@ -23,8 +23,23 @@ export function gardenDensity(quality, width, height, dpr, constrained = false) 
   return Math.min(target, Math.max(1, Math.sqrt(4_665_600 / pixels)), maxRatio);
 }
 
-// Only sustained GPU pressure should switch HD to native resolution. The idle
-// loop intentionally draws at ~15 Hz, so sample consecutive animation frames.
+// A held pointer or the 10 Hz daylight clock doesn't move the camera.
+// Keep ambient animation at its usual cadence on high-refresh displays.
+export function createGardenFrameTimer() {
+  let last, yaw, pitch, zoom;
+  return (now, view, active, settings) => {
+    const elapsed = now - (last ?? 0);
+    const interval = settings.reducedMotion || settings.quality === "light" ? 60 : 32;
+    if (!active && elapsed < interval && yaw === view.yaw && pitch === view.pitch && zoom === view.zoom) {
+      return null;
+    }
+    last = now;
+    ({ yaw, pitch, zoom } = view);
+    return Math.min(elapsed / 1000, .15);
+  };
+}
+
+// Monitor consecutive animation callbacks, not the intentionally spaced draws.
 export function createFrameMonitor() {
   let slow = 0;
   let fast = 0;
