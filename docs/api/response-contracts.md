@@ -230,51 +230,6 @@ history 返回 `{items:object[],pagination:object,...}`，常见 pagination 为 
 
 上游提供方配置缺失时创建会话返回 503。这个协议与 assistant/tts 单向播放不同；不要混用音频采样率和会话 ID。当前 Web 是否接入该能力见调用对照，后端已注册故仍完整记录。
 
-<a id="learning-rooms"></a>
-## 共同课堂的动态响应
-
-以下类型名用于说明实际返回对象，来自 [LearningRoomRepository](../../backend/app/repositories/learning_room_repository.py)，不是额外的 OpenAPI 模型。接口与完整流程见[共同课堂契约](14-collaboration.md#learning-rooms)。
-
-| Identity 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| uid | string | 账号唯一 ID，与 UserPublic.id 相同 |
-| name | string | 显示名，未填写时使用用户名 |
-
-| RoomSummary 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| id / title / host_uid / created_at | string | 课堂 ID、标题、发起人 UID、UTC 时间 |
-
-列表接口分别返回 `{items:RoomSummary[]}` 和 `{items:InvitationRecord[]}`，最多 100 项，不带 total/page/page_size，按创建或邀请更新时间降序排列。
-
-| InvitationRecord 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| room_id / title / host_uid / host_name / updated_at | string | 课堂、发起人及邀请更新时间；只返回活动课堂中的待接受邀请 |
-
-| RoomRecord 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| id / title / host_uid / created_at | string | 讨论室 ID、标题、发起人、UTC 时间 |
-| active | integer | SQLite 标志；成功读取时为 1，不能假定是 JSON boolean |
-| members | array | 每项为 `{uid:string,name:string,status:"pending"|"accepted"}`，包含发起人；没有约定成员排序 |
-
-创建、读取和接受邀请返回 RoomRecord。邀请同学返回 `{uid:string,status:"pending"|"accepted"}`；重复邀请已处于该状态的成员会返回原状态。
-
-| MessageRecord 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| id | integer | 服务端递增消息 ID；供 after 游标使用 |
-| uid / name / content / created_at | string | 发送者、显示名、去除首尾空白的正文、UTC 时间 |
-
-消息读取返回 `{items:MessageRecord[]}`，最多 100 条，按 id 升序，且 id > after。发送返回 `{id:integer,content:string,created_at:string}`，不含 uid/name/client_id。重复发送同一成员、同一课堂、同一 client_id 且正文相同时返回 201 和原消息；改变正文则返回 409 LEARNING_ROOM_ERROR，原消息不变。after 范围为 0–9223372036854775807，越界返回 422。
-
-拒绝邀请和离开讨论室返回 204，无响应体。
-
-讨论室详情和消息在同一读取快照中验证权限并读出结果。并发结束讨论时，已获准的在途读取返回完整快照，结束后的新请求拒绝访问。
-
-所有错误遵循[统一错误结构](integration.md#errors)。未接受邀请、无成员权限、课堂不存在等均使用 404 `LEARNING_ROOM_ERROR`，避免暴露其他课堂。已结束课堂的旧成员访问通常也返回 404，因为结束操作同时将成员改为 left；若仍存在 accepted 成员，则返回 410。完整分支见模块手册。
-
-音视频配置与凭证分别使用 [ClassroomRtcStatusOut](schemas.md#schema-classroomrtcstatusout)、[ClassroomRtcTokenOut](schemas.md#schema-classroomrtctokenout)；凭证响应 200 带 Cache-Control:no-store，expires_at 为 Unix 秒，有效期 120 秒、60 秒续期。RTC 房间/UID 固定为服务端给定值，leave 后不能续期，但已有 Token 不即时撤销。新错误 503 CLASSROOM_RTC_UNAVAILABLE 表示配置缺失/无效。完整流程及各端适配状态见[音视频协议](14-collaboration.md#classroom-rtc)。
-
-专注监督使用 [AttentionReportOut](schemas.md#schema-attentionreportout)、[SupervisionOut](schemas.md#schema-supervisionout)、[NudgeOut](schemas.md#schema-nudgeout)，字段与枚举以上述 schema 为准。状态记录包含 `state`、`source`、`updated_at`、`online`、`attention_age_seconds`；不包含画面、人脸、音频或逐帧结果。`online` 由服务端按 45 秒窗口计算，不是客户端布尔值。自动 TEACHER 提醒的 `from_uid` 为 null，HOST 提醒的 `from_uid` 为发起人；广播提醒 `target_uid` 为 null。普通成员的 `members` 恒为空数组、`stats`/`teacher_summary` 为 null，避免用一条响应区分“没有成员”和“没有权限”。`nudges` 按 id 升序且只返回 id > after；首次同步应先记录最大 id，不能把历史提醒当作新打断。完整规则、冷却/上限与客户端覆盖见[共同课堂专注监督](14-collaboration.md#classroom-supervision)。
-
 ## 错误码字典
 
 以下为当前加载的后端 AppException 子类的稳定默认错误码；具体接口可能覆盖 message 或 code，HTTPException、透传错误、流内错误另见模块说明。不是每个接口都会返回所有错误。

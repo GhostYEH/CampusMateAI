@@ -2,7 +2,7 @@
  "specName": "matrix-rank-equation-clinic",
  "course": "大学线性代数 · 矩阵的秩",
  "generatedAt": "2026-12-06T02:14:14.942428+00:00",
- "index": "G:\\组件测试\\architecture\\asset-database\\asset-index.json",
+ "index": "architecture/asset-database/asset-index.json",
  "composition": {
   "query": {
    "kind": "compose",

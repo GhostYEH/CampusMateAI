@@ -1,0 +1,84 @@
+{
+ "id": "furn.bookshelf-02",
+ "name": "闭架书柜",
+ "category": "furniture",
+ "group": "B",
+ "slot": "Bookshelf",
+ "source": {
+  "site": "Kenney",
+  "pack": "Furniture Kit",
+  "author": "Kenney",
+  "url": "https://kenney.nl/assets/furniture-kit",
+  "originalFile": "assets/incoming/kenney/kenney_furniture-kit/Models/GLTF format/bookcaseClosed.glb",
+  "originalFormat": "GLB"
+ },
+ "license": {
+  "spdx": "CC0-1.0",
+  "name": "Creative Commons Zero 1.0 Universal",
+  "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "file": "licenses/kenney/furniture-kit-LICENSE.txt",
+  "attributionRequired": false
+ },
+ "files": {
+  "glb": "approved/furniture/furn-bookshelf-02.glb",
+  "preview": "previews/furn-bookshelf-02.png",
+  "thumbnail": "thumbnails/furn-bookshelf-02.jpg",
+  "metadata": "approved/furniture/furn-bookshelf-02.json"
+ },
+ "dimensions": {
+  "unit": "m",
+  "size": [
+   0.84,
+   1.785,
+   0.525
+  ],
+  "bounds": [
+   [
+    -0.42,
+    0.0,
+    -0.262
+   ],
+   [
+    0.42,
+    1.785,
+    0.262
+   ]
+  ],
+  "minY": 0.0,
+  "centerXZ": [
+   0.0,
+   0.0
+  ]
+ },
+ "geometry": {
+  "triangles": 372,
+  "vertices": 540,
+  "meshes": 1,
+  "primitives": 1,
+  "nodes": 1
+ },
+ "textures": [],
+ "runtime": {
+  "scale": 2.1,
+  "yawDeg": 0.0,
+  "doubleSided": false,
+  "upAxis": "Y",
+  "forwardAxis": "+Z",
+  "origin": "center-bottom"
+ },
+ "lod": {
+  "generated": [
+   {
+    "level": 0,
+    "file": "approved/furniture/furn-bookshelf-02.glb",
+    "ratio": 1.0
+   }
+  ],
+  "planned": [
+   "LOD1 50% triangles",
+   "LOD2 25% triangles"
+  ],
+  "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+ },
+ "styleProfile": "manifest/style-profile.json"
+}

@@ -1,0 +1,937 @@
+{
+  "designVersion": "1.0",
+  "contract": "learning-design",
+  "designId": "ld-078c0a170959",
+  "basicInformation": {
+    "subject": "计算机科学",
+    "subjectArea": "computer-science",
+    "topic": "B+ 树的索引结构与查找",
+    "targetAudience": "本科学习者",
+    "audienceCode": "undergraduate",
+    "difficulty": 3,
+    "estimatedDuration": 60,
+    "learningScope": {
+      "includes": [
+        "B+ 树的阶、平衡性与节点容量约束",
+        "内部节点只保存索引键并划分键区间",
+        "叶节点保存记录指针并用链表连接相邻叶页",
+        "从根到叶的点查路径与每步分支依据",
+        "范围查询沿叶链表继续扫描与停止条件",
+        "点查和范围查询的访问页数估算及常见边界失效"
+      ],
+      "excludes": [
+        "B+ 树插入、删除时的分裂与合并完整算法",
+        "磁盘页布局、缓冲池和并发控制的工程实现",
+        "B 树与 B+ 树的完整历史对比与所有变体"
+      ]
+    },
+    "language": "zh-CN"
+  },
+  "prerequisiteGaps": [
+    {
+      "description": "本设计默认学习者已能比较有序键，并理解二叉查找树按大小选择分支的基本思想；若没有，多路分支的区间判断会明显吃力。",
+      "neededFor": "goal.1",
+      "suggestion": "课前用 5 分钟做一次有序数组二分查找小测，确认学生能写出“目标键小于分隔键走左，否则走右”的比较式。"
+    },
+    {
+      "description": "本设计默认学习者知道“节点按页访问”的粗略含义；若没有，访问页数公式只能机械记忆，难以理解代价分析。",
+      "neededFor": "kp.cost-boundary",
+      "suggestion": "用一张“每访问一个节点算一次取页”的类比图说明页访问，不展开磁盘硬件细节。"
+    }
+  ],
+  "learningObjectives": [
+    {
+      "objectiveId": "goal.1",
+      "description": "给定一棵 B+ 树的阶 m、内部节点索引键与叶节点链表布局，学生能用自己的话解释三者关系，准确说明内部索引如何划分区间、叶节点如何保存记录指针并用链表连接，并指出阶对节点容量和树高的约束，达到术语准确且能给出一个边界情况的标准。",
+      "cognitiveLevel": "analyze",
+      "expectedEvidence": "提交一张标注图与一段 100–150 字解释：图中内部节点只标索引键，叶节点标记录指针和 next；解释须说明阶限制节点容量、索引键划分区间、叶链表连接相邻叶页，并指出“内部节点也存记录指针”或“叶链表与查找无关”为何错误。",
+      "difficulty": 3,
+      "prerequisites": [],
+      "knowledgePointIds": [
+        "kp.bplus-balance",
+        "kp.internal-index",
+        "kp.leaf-records"
+      ],
+      "transfer": "只把阶从 4 改为 5，其他布局不变，要求重新解释节点容量与树高约束，判定原则不变。",
+      "misconceptionIds": [
+        "goal.1.m1",
+        "goal.1.m2"
+      ]
+    },
+    {
+      "objectiveId": "goal.2",
+      "description": "给定一棵阶为 m 的 B+ 树和若干目标键（含等于分隔键、范围查询端点），学生能逐步模拟从根到叶的查找，记录每一步比较的索引键、选择的子指针与区间依据，并在叶节点给出记录命中或范围扫描结论，达到路径与依据均正确、边界键处理正确的标准。",
+      "cognitiveLevel": "apply",
+      "expectedEvidence": "提交一份查找轨迹：对每个目标键列出层号、当前节点索引键、比较式、所选子指针和区间依据；范围查询另列起始叶、叶内起点、跨叶 next 移动、停止键及访问页数。轨迹须覆盖等于分隔键和上界不在树中的情况。",
+      "difficulty": 3,
+      "prerequisites": [
+        "goal.1"
+      ],
+      "knowledgePointIds": [
+        "kp.search-path",
+        "kp.range-scan",
+        "kp.cost-boundary"
+      ],
+      "transfer": "只把目标键改成恰好等于某个内部节点分隔键，其他树结构不变，要求重新模拟并说明为什么仍走同一侧；判定原则不变。",
+      "misconceptionIds": [
+        "goal.2.m1",
+        "goal.2.m2"
+      ]
+    }
+  ],
+  "knowledgeStructure": [
+    {
+      "knowledgePointId": "kp.bplus-balance",
+      "title": "B+ 树的平衡与阶",
+      "explanation": "B+ 树首先是平衡查找树：所有叶节点在同一层，根到任一叶的路径长度相近。阶 m 规定节点最多容纳多少孩子和索引键，从而限制每个节点容量。节点满时分裂并向上提升索引键，树高只在根分裂时增加。因此记录数增长时，查找路径按对数增长，后续的内部索引与叶链表都在这一平衡框架下工作。",
+      "keyConcepts": [
+        "阶",
+        "平衡查找树",
+        "树高",
+        "节点容量"
+      ],
+      "formulas": [
+        {
+          "expression": "H ≤ ⌈log_{⌈m/2⌉} N⌉",
+          "meaning": "叶节点保存 N 条记录且非根节点至少半满时，树高 H 的上界。",
+          "conditions": "m 为阶，H 为根到叶的边数，所有叶节点同层。"
+        }
+      ],
+      "rules": [
+        "阶 m 表示一个内部节点最多有 m 个孩子、m−1 个索引键。",
+        "除根外，非根节点至少半满，所有叶节点在同一层。"
+      ],
+      "prerequisites": [],
+      "relationships": [
+        {
+          "targetId": "kp.internal-index",
+          "type": "prerequisite",
+          "description": "阶限定内部节点可容纳的索引键数量，是理解索引节点布局的前提。"
+        },
+        {
+          "targetId": "kp.leaf-records",
+          "type": "contrast",
+          "description": "阶同时约束叶节点容量，但内部节点只存索引键而叶节点才存记录指针。"
+        }
+      ],
+      "examples": [
+        {
+          "kind": "worked",
+          "text": "设阶 m=4，内部节点最多 4 个孩子、3 个索引键，非根至少 2 个孩子。若根有 3 个索引键，则可分出 4 个子树；每个子树继续分层，所有记录最终落在同一层叶节点。插入导致某节点超过 3 个键时，将该节点分裂为两个，并把中间索引键提升到父节点；若根也溢出，才新建根，树高加一。于是即使记录增多，路径只按层增长，而不是逐条变长。"
+        },
+        {
+          "kind": "boundary",
+          "text": "若误以为阶是“每个节点必须恰好有 m 个孩子”，就会把未满节点判为非法。实际上阶给的是上限，非根节点只需满足半满下限；根可以少于半满。另一个边界是根分裂才增加树高，普通叶分裂不必然改变树高。"
+        }
+      ],
+      "type": "structure",
+      "difficulty": 3,
+      "masteryEvidence": "学生在节点布局图上标注阶 m 对内部节点孩子数和索引键数的限制，并说明记录增加时树高为何仍保持对数级。",
+      "sourceRefs": [
+        "B+ 树是一种平衡查找树"
+      ]
+    },
+    {
+      "knowledgePointId": "kp.internal-index",
+      "title": "内部节点索引键与分隔区间",
+      "explanation": "内部节点是查找时的路由层：它按索引键升序排列，每个键左侧和右侧对应不同子树。给定目标键，比较后只有一个子指针满足区间条件。索引键不是记录本身，而是子树中键范围的分隔标记；因此内部节点可以很小，却能引导大量记录。等于分隔键的归属必须由统一约定决定，本课采用“等于走右子”，避免路径歧义。",
+      "keyConcepts": [
+        "内部节点",
+        "索引键",
+        "分隔键",
+        "子指针",
+        "键区间"
+      ],
+      "formulas": [],
+      "rules": [
+        "内部节点只保存索引键和子指针，不保存完整记录。",
+        "按本课约定，目标键小于分隔键走左子，否则走右子，等于分隔键归右子。"
+      ],
+      "prerequisites": [
+        "kp.bplus-balance"
+      ],
+      "relationships": [
+        {
+          "targetId": "kp.bplus-balance",
+          "type": "prerequisite",
+          "description": "阶决定内部节点可放多少索引键，索引键再按序划分孩子区间。"
+        },
+        {
+          "targetId": "kp.search-path",
+          "type": "prerequisite",
+          "description": "查找路径每一步都依赖内部节点索引键确定唯一子区间。"
+        },
+        {
+          "targetId": "kp.leaf-records",
+          "type": "contrast",
+          "description": "内部节点只放索引键，叶节点才放记录指针，二者容量角色不同。"
+        }
+      ],
+      "examples": [
+        {
+          "kind": "worked",
+          "text": "设某内部节点索引键为 [15,30,45]，四个子指针为 P0、P1、P2、P3。按“小于走左、否则走右”的约定：目标 10<15 走 P0；20≥15 且 <30 走 P1；30 等于第二个分隔键，归右子，故走 P2；50≥45 走 P3。将区间写成表：P0:(-∞,15)，P1:[15,30)，P2:[30,45)，P3:[45,+∞)。这样每个目标键只对应一个子指针，等于分隔键也不会摇摆。"
+        },
+        {
+          "kind": "boundary",
+          "text": "若把分隔键同时归入左右两个区间，等于分隔键的查找会出现两条候选路径。边界情形是目标键恰好等于最右分隔键：按本课约定仍走最右子指针，而不是停在内部节点。另一个失效情形是索引键未按升序排列，区间划分不再互斥。"
+        }
+      ],
+      "type": "relation",
+      "difficulty": 3,
+      "masteryEvidence": "学生给出一棵三键内部节点的区间划分表，标明每个子指针负责的键范围，并正确处理等于分隔键的归属。",
+      "sourceRefs": [
+        "内部节点只保存索引键",
+        "按键区间选择分支，最终到达叶节点"
+      ]
+    },
+    {
+      "knowledgePointId": "kp.leaf-records",
+      "title": "叶节点记录指针与叶链表",
+      "explanation": "叶节点处于 B+ 树最底层，所有记录指针都在叶节点，且叶内按键有序。相邻叶节点通过链表指针相连，形成可顺序遍历的叶链表。查找先由内部节点定位到起始叶，再在叶内找键；范围查询则从起始键开始，沿叶内顺序和 next 指针继续，直到超过上界。这样既保留树查找的对数定位，又获得链表的顺序访问。",
+      "keyConcepts": [
+        "叶节点",
+        "记录指针",
+        "叶链表",
+        "有序叶页",
+        "范围扫描"
+      ],
+      "formulas": [],
+      "rules": [
+        "叶节点按键有序保存键与记录指针。",
+        "相邻叶节点用 next 指针连接，范围查询可顺序扫描。"
+      ],
+      "prerequisites": [
+        "kp.bplus-balance",
+        "kp.internal-index"
+      ],
+      "relationships": [
+        {
+          "targetId": "kp.internal-index",
+          "type": "contrast",
+          "description": "内部节点只存索引键，叶节点才存记录指针；前者路由，后者承载数据。"
+        },
+        {
+          "targetId": "kp.range-scan",
+          "type": "prerequisite",
+          "description": "叶链表是范围查询继续扫描相邻叶页的结构基础。"
+        }
+      ],
+      "examples": [
+        {
+          "kind": "worked",
+          "text": "设叶节点 L1 保存键 10→记录指针 r10、20→r20，next 指向 L2；L2 保存 30→r30、40→r40。点查 20 时，内部索引把路径引到 L1，在 L1 内命中 r20。范围查询 [20,40] 时，先到 L1 取 20，再沿 next 到 L2 取 30、40，超过上界后停止。记录指针让叶节点只存定位信息，记录本体可在别处，链表则保证跨叶连续扫描。"
+        },
+        {
+          "kind": "boundary",
+          "text": "叶链表只连接叶节点，不会把内部节点串起来；若范围查询在叶内结束后忘记走 next，就会漏掉下一叶的记录。边界情形是上界恰好等于某叶最后一个键：该键应被包含，继续到下一叶发现首键大于上界才停止。若叶内键无序，链表存在也无法保证范围结果有序。"
+        }
+      ],
+      "type": "structure",
+      "difficulty": 3,
+      "masteryEvidence": "学生画出叶节点内容（键、记录指针、next 指针）并说明一次范围查询如何从起始叶沿链表取到相邻记录。",
+      "sourceRefs": [
+        "叶节点保存记录指针并用链表连接"
+      ]
+    },
+    {
+      "knowledgePointId": "kp.search-path",
+      "title": "从根到叶的查找路径",
+      "explanation": "B+ 树查找从根页开始，把目标键与当前内部节点的分隔键依次比较，按约定选择唯一子指针，进入下一层，直到叶节点。到叶后不再分支，而是在叶内有序键中找目标。路径长度等于树高，每层只访问一个节点，因此查找代价主要由层数决定。若目标键等于分隔键，必须按统一约定处理，否则会在相邻子树间产生歧义。",
+      "keyConcepts": [
+        "查找路径",
+        "分支选择",
+        "比较",
+        "叶节点定位",
+        "分隔键"
+      ],
+      "formulas": [],
+      "rules": [
+        "从根节点开始，重复“比较索引键—选择子指针”直到叶节点。",
+        "在叶节点内按有序键查找目标记录指针。"
+      ],
+      "prerequisites": [
+        "kp.internal-index",
+        "kp.leaf-records"
+      ],
+      "relationships": [
+        {
+          "targetId": "kp.internal-index",
+          "type": "prerequisite",
+          "description": "每一步分支都由内部节点索引键划分的区间决定。"
+        },
+        {
+          "targetId": "kp.range-scan",
+          "type": "application",
+          "description": "点查到达叶节点后可扩展为范围查询的起点。"
+        },
+        {
+          "targetId": "kp.cost-boundary",
+          "type": "prerequisite",
+          "description": "路径长度决定查找访问页数，是代价分析的基础。"
+        }
+      ],
+      "examples": [
+        {
+          "kind": "worked",
+          "text": "设根索引键 [20,50]，子指针 P0、P1、P2；某子 P1 内部键 [30,40]。查 35：35≥20 且 <50，走 P1；在 P1 中 35≥30 且 <40，走对应子指针；到达叶节点 L2，叶内键 31、35、38，命中 35 的记录指针。每一步都写出比较结果和所选区间。若查 40，40 等于 P1 的分隔键，按本课约定归右子，而不是左子。"
+        },
+        {
+          "kind": "boundary",
+          "text": "若目标键不在树中，路径仍会走到某个叶节点，但叶内找不到匹配键，应返回“未命中”，而不是在内部节点提前判定失败。边界情形是目标键小于最小分隔键或大于最大分隔键：仍分别走最左或最右子指针。若比较方向写反，整条路径会系统性偏移。"
+        }
+      ],
+      "type": "procedure",
+      "difficulty": 3,
+      "masteryEvidence": "学生提交一份逐步查找记录：每层写出比较的索引键、选择的子指针、依据的区间，最后给出叶节点命中位置。",
+      "sourceRefs": [
+        "查找从根开始，按键区间选择分支"
+      ]
+    },
+    {
+      "knowledgePointId": "kp.range-scan",
+      "title": "范围查询与叶链表扫描",
+      "explanation": "范围查询 [a,b] 分两段：先用 a 按点查路径到达起始叶，在叶内找到第一个不小于 a 的键；然后沿叶内有序键向后读，叶末通过 next 指针进入下一叶，直到遇到第一个大于 b 的键停止。定位段代价与树高有关，扫描段代价与返回记录数及跨叶数有关。若下界不在树中，仍从应插入位置开始扫描。",
+      "keyConcepts": [
+        "范围查询",
+        "下界",
+        "上界",
+        "next 指针",
+        "停止条件"
+      ],
+      "formulas": [],
+      "rules": [
+        "先用下界 a 定位起始叶，再沿叶内顺序和 next 指针扫描。",
+        "遇到键大于上界 b 时停止，不返回该键。"
+      ],
+      "prerequisites": [
+        "kp.leaf-records",
+        "kp.search-path"
+      ],
+      "relationships": [
+        {
+          "targetId": "kp.search-path",
+          "type": "prerequisite",
+          "description": "范围查询的起点由一次点查式路径定位得到。"
+        },
+        {
+          "targetId": "kp.leaf-records",
+          "type": "prerequisite",
+          "description": "跨叶继续扫描依赖叶节点 next 指针。"
+        },
+        {
+          "targetId": "kp.cost-boundary",
+          "type": "cause-effect",
+          "description": "扫描记录数影响范围查询代价，定位只占一部分。"
+        }
+      ],
+      "examples": [
+        {
+          "kind": "worked",
+          "text": "查询 [22,41]。内部索引把 22 定位到叶 L1，L1 键为 10、20、25、28，从 25 开始取；L1 取完 25、28 后沿 next 到 L2，L2 键为 30、35、40、45，取 30、35、40；下一个 45>41，停止。返回 25、28、30、35、40。注意 22 不在树中，但起点是第一个≥22 的键 25；上界 41 未出现，遇到 45 才停。"
+        },
+        {
+          "kind": "boundary",
+          "text": "若范围查询在起始叶内取完就停止，会漏掉后续叶页；若把停止条件写成“等于上界即停”，会漏掉上界本身。边界情形是上界小于起始叶首键：应返回空结果。另一个失效情形是叶链表断链或 next 指向错误页，扫描会提前结束或跳到无序数据。"
+        }
+      ],
+      "type": "process",
+      "difficulty": 3,
+      "masteryEvidence": "学生给定范围 [a,b]，写出起始叶定位、叶内起点、跨叶 next 指针移动和停止条件，并列出返回键序列。",
+      "sourceRefs": [
+        "范围查询可沿叶链表继续"
+      ]
+    },
+    {
+      "knowledgePointId": "kp.cost-boundary",
+      "title": "查找代价与边界失效",
+      "explanation": "B+ 树点查每层访问一个节点，访问页数约等于树高加一；范围查询还要沿叶链表扫描结果覆盖的叶页。由于树平衡且阶限制节点容量，树高随记录数对数增长，点查代价稳定。代价分析必须和边界约定一起看：等于分隔键归哪边、范围何时停止、叶链表是否完整，都会改变实际路径或结果。识别这些失效模式，才能判断索引实现是否正确。",
+      "keyConcepts": [
+        "访问页数",
+        "树高",
+        "扫描代价",
+        "边界条件",
+        "失效模式"
+      ],
+      "formulas": [
+        {
+          "expression": "点查访问页数 = H + 1",
+          "meaning": "H 为根到叶的边数，加 1 表示访问叶节点；每次节点访问计一页。",
+          "conditions": "节点按页存储且根到叶路径上每层访问一个节点。"
+        },
+        {
+          "expression": "范围查询代价 ≈ H + 1 + S",
+          "meaning": "S 为需要顺序扫描的叶页数，定位后沿叶链表继续。",
+          "conditions": "范围结果跨若干叶页，忽略叶内比较开销。"
+        }
+      ],
+      "rules": [
+        "点查代价主要由树高决定，范围查询还要加上扫描叶页数。",
+        "任何边界约定（等于分隔键、停止条件）不统一都会导致路径或结果错误。"
+      ],
+      "prerequisites": [
+        "kp.search-path",
+        "kp.range-scan"
+      ],
+      "relationships": [
+        {
+          "targetId": "kp.search-path",
+          "type": "prerequisite",
+          "description": "点查路径长度给出访问页数的下界框架。"
+        },
+        {
+          "targetId": "kp.range-scan",
+          "type": "prerequisite",
+          "description": "范围扫描长度决定额外叶页访问。"
+        },
+        {
+          "targetId": "kp.bplus-balance",
+          "type": "cause-effect",
+          "description": "阶与平衡保证树高对数增长，从而控制点查代价。"
+        }
+      ],
+      "examples": [
+        {
+          "kind": "worked",
+          "text": "设树高 H=3（根到叶 3 条边），点查需访问根、两层内部节点和叶，共 4 页。若范围查询返回 120 条记录，每叶平均 40 条，则约扫描 3 个叶页，总访问约 4+3=7 页。若把等于分隔键误判到左子树，虽然访问页数相近，却可能落到错误叶页并返回未命中；若叶链表断链，扫描会在中途停止，返回结果不完整。"
+        },
+        {
+          "kind": "boundary",
+          "text": "代价估算的边界是缓存命中：若根或上层节点常驻内存，实际磁盘 I/O 可能小于 H+1。另一个失效情形是范围查询返回空集：此时扫描页数可为 0，但仍需一次定位。不能把“访问页数少”误当成“结果正确”，边界约定和链表完整性优先于代价。"
+        }
+      ],
+      "type": "argument",
+      "difficulty": 4,
+      "masteryEvidence": "学生针对点查和范围查询各给一次访问页数估算，并指出一个会使结果错误的边界条件及修正方法。",
+      "sourceRefs": [
+        "按键区间选择分支，最终到达叶节点"
+      ]
+    }
+  ],
+  "misconceptions": [
+    {
+      "misconceptionId": "goal.1.m1",
+      "objectiveId": "goal.1",
+      "relatedKnowledgePoint": "kp.internal-index",
+      "description": "内部节点也保存记录指针，叶节点只是最后一层缓存。",
+      "cause": "把“索引键能定位记录”误当成“索引键旁边就存记录指针”，没有区分路由信息与数据定位信息。",
+      "correction": "给出内部节点与叶节点的对照表：内部节点列只有索引键和子指针，叶节点列才有记录指针与 next；让学生用该表重画一层。",
+      "symptom": "标注图里把记录指针画进内部节点，解释时把内部节点说成数据页。",
+      "probe": "如果内部节点已经能拿到记录指针，为什么 B+ 树还要把所有记录指针放到叶节点并用链表连接？"
+    },
+    {
+      "misconceptionId": "goal.1.m2",
+      "objectiveId": "goal.1",
+      "relatedKnowledgePoint": "kp.leaf-records",
+      "description": "叶链表只用于全表顺序遍历，和按键区间查找没有关系。",
+      "cause": "只把链表看作文档顺序，没有看到叶节点同时是点查终点和范围扫描入口。",
+      "correction": "用两叶相连的例子演示：定位到起始叶后沿 next 取下一叶；再对比“回根重复点查”的步骤数。",
+      "symptom": "解释范围查询时只说回到根重复点查，忽略 next 指针。",
+      "probe": "范围 [20,40] 已经定位到 20 所在叶，接下来不回到根还能怎样继续取 30、40？"
+    },
+    {
+      "misconceptionId": "goal.2.m1",
+      "objectiveId": "goal.2",
+      "relatedKnowledgePoint": "kp.search-path",
+      "description": "目标键等于内部节点分隔键时，可以任选左子树或右子树，结果都一样。",
+      "cause": "把分隔键只当“上界”，忽略约定中它是右子区间的下界；区间开闭未统一。",
+      "correction": "给出区间表并标出等于键的归属；用同一棵树分别走左/右，指出左路会落到不含 40 的叶。",
+      "symptom": "模拟时在等于分隔键处停住或随机选一边，轨迹不唯一。",
+      "probe": "若 40 等于分隔键，左子区间是 [30,40) 而右子是 [40,50)，40 应落在哪个区间？"
+    },
+    {
+      "misconceptionId": "goal.2.m2",
+      "objectiveId": "goal.2",
+      "relatedKnowledgePoint": "kp.range-scan",
+      "description": "范围查询到达起始叶节点就结束，叶链表只用于全表扫描。",
+      "cause": "把范围查询等同于一次点查定位，没有把叶链表视为跨叶扫描通道。",
+      "correction": "让学生画出 next 指针并补走下一叶；对比“停在首叶”和“沿链表继续”的返回集合。",
+      "symptom": "范围轨迹在第一个叶页取完即停止，漏掉后续叶记录。",
+      "probe": "查询 [22,41] 在起始叶取到 28 后，30、35、40 在下一页，你怎样继续？"
+    }
+  ],
+  "teachingContent": {
+    "conceptExplanations": [
+      {
+        "knowledgePointId": "kp.bplus-balance",
+        "text": "B+ 树首先是平衡查找树：所有叶节点在同一层，根到任一叶的路径长度相近。阶 m 规定节点最多容纳多少孩子和索引键，从而限制每个节点容量。节点满时分裂并向上提升索引键，树高只在根分裂时增加。因此记录数增长时，查找路径按对数增长，后续的内部索引与叶链表都在这一平衡框架下工作。"
+      },
+      {
+        "knowledgePointId": "kp.internal-index",
+        "text": "内部节点是查找时的路由层：它按索引键升序排列，每个键左侧和右侧对应不同子树。给定目标键，比较后只有一个子指针满足区间条件。索引键不是记录本身，而是子树中键范围的分隔标记；因此内部节点可以很小，却能引导大量记录。等于分隔键的归属必须由统一约定决定，本课采用“等于走右子”，避免路径歧义。"
+      },
+      {
+        "knowledgePointId": "kp.leaf-records",
+        "text": "叶节点处于 B+ 树最底层，所有记录指针都在叶节点，且叶内按键有序。相邻叶节点通过链表指针相连，形成可顺序遍历的叶链表。查找先由内部节点定位到起始叶，再在叶内找键；范围查询则从起始键开始，沿叶内顺序和 next 指针继续，直到超过上界。这样既保留树查找的对数定位，又获得链表的顺序访问。"
+      },
+      {
+        "knowledgePointId": "kp.search-path",
+        "text": "B+ 树查找从根页开始，把目标键与当前内部节点的分隔键依次比较，按约定选择唯一子指针，进入下一层，直到叶节点。到叶后不再分支，而是在叶内有序键中找目标。路径长度等于树高，每层只访问一个节点，因此查找代价主要由层数决定。若目标键等于分隔键，必须按统一约定处理，否则会在相邻子树间产生歧义。"
+      },
+      {
+        "knowledgePointId": "kp.range-scan",
+        "text": "范围查询 [a,b] 分两段：先用 a 按点查路径到达起始叶，在叶内找到第一个不小于 a 的键；然后沿叶内有序键向后读，叶末通过 next 指针进入下一叶，直到遇到第一个大于 b 的键停止。定位段代价与树高有关，扫描段代价与返回记录数及跨叶数有关。若下界不在树中，仍从应插入位置开始扫描。"
+      },
+      {
+        "knowledgePointId": "kp.cost-boundary",
+        "text": "B+ 树点查每层访问一个节点，访问页数约等于树高加一；范围查询还要沿叶链表扫描结果覆盖的叶页。由于树平衡且阶限制节点容量，树高随记录数对数增长，点查代价稳定。代价分析必须和边界约定一起看：等于分隔键归哪边、范围何时停止、叶链表是否完整，都会改变实际路径或结果。识别这些失效模式，才能判断索引实现是否正确。"
+      }
+    ],
+    "formulasAndRules": [
+      {
+        "knowledgePointId": "kp.bplus-balance",
+        "formulas": [
+          {
+            "expression": "H ≤ ⌈log_{⌈m/2⌉} N⌉",
+            "meaning": "叶节点保存 N 条记录且非根节点至少半满时，树高 H 的上界。",
+            "conditions": "m 为阶，H 为根到叶的边数，所有叶节点同层。"
+          }
+        ],
+        "rules": [
+          "阶 m 表示一个内部节点最多有 m 个孩子、m−1 个索引键。",
+          "除根外，非根节点至少半满，所有叶节点在同一层。"
+        ]
+      },
+      {
+        "knowledgePointId": "kp.internal-index",
+        "formulas": [],
+        "rules": [
+          "内部节点只保存索引键和子指针，不保存完整记录。",
+          "按本课约定，目标键小于分隔键走左子，否则走右子，等于分隔键归右子。"
+        ]
+      },
+      {
+        "knowledgePointId": "kp.leaf-records",
+        "formulas": [],
+        "rules": [
+          "叶节点按键有序保存键与记录指针。",
+          "相邻叶节点用 next 指针连接，范围查询可顺序扫描。"
+        ]
+      },
+      {
+        "knowledgePointId": "kp.search-path",
+        "formulas": [],
+        "rules": [
+          "从根节点开始，重复“比较索引键—选择子指针”直到叶节点。",
+          "在叶节点内按有序键查找目标记录指针。"
+        ]
+      },
+      {
+        "knowledgePointId": "kp.range-scan",
+        "formulas": [],
+        "rules": [
+          "先用下界 a 定位起始叶，再沿叶内顺序和 next 指针扫描。",
+          "遇到键大于上界 b 时停止，不返回该键。"
+        ]
+      },
+      {
+        "knowledgePointId": "kp.cost-boundary",
+        "formulas": [
+          {
+            "expression": "点查访问页数 = H + 1",
+            "meaning": "H 为根到叶的边数，加 1 表示访问叶节点；每次节点访问计一页。",
+            "conditions": "节点按页存储且根到叶路径上每层访问一个节点。"
+          },
+          {
+            "expression": "范围查询代价 ≈ H + 1 + S",
+            "meaning": "S 为需要顺序扫描的叶页数，定位后沿叶链表继续。",
+            "conditions": "范围结果跨若干叶页，忽略叶内比较开销。"
+          }
+        ],
+        "rules": [
+          "点查代价主要由树高决定，范围查询还要加上扫描叶页数。",
+          "任何边界约定（等于分隔键、停止条件）不统一都会导致路径或结果错误。"
+        ]
+      }
+    ],
+    "workedExamples": [
+      {
+        "knowledgePointId": "kp.bplus-balance",
+        "example": "设阶 m=4，内部节点最多 4 个孩子、3 个索引键，非根至少 2 个孩子。若根有 3 个索引键，则可分出 4 个子树；每个子树继续分层，所有记录最终落在同一层叶节点。插入导致某节点超过 3 个键时，将该节点分裂为两个，并把中间索引键提升到父节点；若根也溢出，才新建根，树高加一。于是即使记录增多，路径只按层增长，而不是逐条变长。",
+        "boundaryCase": "若误以为阶是“每个节点必须恰好有 m 个孩子”，就会把未满节点判为非法。实际上阶给的是上限，非根节点只需满足半满下限；根可以少于半满。另一个边界是根分裂才增加树高，普通叶分裂不必然改变树高。"
+      },
+      {
+        "knowledgePointId": "kp.internal-index",
+        "example": "设某内部节点索引键为 [15,30,45]，四个子指针为 P0、P1、P2、P3。按“小于走左、否则走右”的约定：目标 10<15 走 P0；20≥15 且 <30 走 P1；30 等于第二个分隔键，归右子，故走 P2；50≥45 走 P3。将区间写成表：P0:(-∞,15)，P1:[15,30)，P2:[30,45)，P3:[45,+∞)。这样每个目标键只对应一个子指针，等于分隔键也不会摇摆。",
+        "boundaryCase": "若把分隔键同时归入左右两个区间，等于分隔键的查找会出现两条候选路径。边界情形是目标键恰好等于最右分隔键：按本课约定仍走最右子指针，而不是停在内部节点。另一个失效情形是索引键未按升序排列，区间划分不再互斥。"
+      },
+      {
+        "knowledgePointId": "kp.leaf-records",
+        "example": "设叶节点 L1 保存键 10→记录指针 r10、20→r20，next 指向 L2；L2 保存 30→r30、40→r40。点查 20 时，内部索引把路径引到 L1，在 L1 内命中 r20。范围查询 [20,40] 时，先到 L1 取 20，再沿 next 到 L2 取 30、40，超过上界后停止。记录指针让叶节点只存定位信息，记录本体可在别处，链表则保证跨叶连续扫描。",
+        "boundaryCase": "叶链表只连接叶节点，不会把内部节点串起来；若范围查询在叶内结束后忘记走 next，就会漏掉下一叶的记录。边界情形是上界恰好等于某叶最后一个键：该键应被包含，继续到下一叶发现首键大于上界才停止。若叶内键无序，链表存在也无法保证范围结果有序。"
+      },
+      {
+        "knowledgePointId": "kp.search-path",
+        "example": "设根索引键 [20,50]，子指针 P0、P1、P2；某子 P1 内部键 [30,40]。查 35：35≥20 且 <50，走 P1；在 P1 中 35≥30 且 <40，走对应子指针；到达叶节点 L2，叶内键 31、35、38，命中 35 的记录指针。每一步都写出比较结果和所选区间。若查 40，40 等于 P1 的分隔键，按本课约定归右子，而不是左子。",
+        "boundaryCase": "若目标键不在树中，路径仍会走到某个叶节点，但叶内找不到匹配键，应返回“未命中”，而不是在内部节点提前判定失败。边界情形是目标键小于最小分隔键或大于最大分隔键：仍分别走最左或最右子指针。若比较方向写反，整条路径会系统性偏移。"
+      },
+      {
+        "knowledgePointId": "kp.range-scan",
+        "example": "查询 [22,41]。内部索引把 22 定位到叶 L1，L1 键为 10、20、25、28，从 25 开始取；L1 取完 25、28 后沿 next 到 L2，L2 键为 30、35、40、45，取 30、35、40；下一个 45>41，停止。返回 25、28、30、35、40。注意 22 不在树中，但起点是第一个≥22 的键 25；上界 41 未出现，遇到 45 才停。",
+        "boundaryCase": "若范围查询在起始叶内取完就停止，会漏掉后续叶页；若把停止条件写成“等于上界即停”，会漏掉上界本身。边界情形是上界小于起始叶首键：应返回空结果。另一个失效情形是叶链表断链或 next 指向错误页，扫描会提前结束或跳到无序数据。"
+      },
+      {
+        "knowledgePointId": "kp.cost-boundary",
+        "example": "设树高 H=3（根到叶 3 条边），点查需访问根、两层内部节点和叶，共 4 页。若范围查询返回 120 条记录，每叶平均 40 条，则约扫描 3 个叶页，总访问约 4+3=7 页。若把等于分隔键误判到左子树，虽然访问页数相近，却可能落到错误叶页并返回未命中；若叶链表断链，扫描会在中途停止，返回结果不完整。",
+        "boundaryCase": "代价估算的边界是缓存命中：若根或上层节点常驻内存，实际磁盘 I/O 可能小于 H+1。另一个失效情形是范围查询返回空集：此时扫描页数可为 0，但仍需一次定位。不能把“访问页数少”误当成“结果正确”，边界约定和链表完整性优先于代价。"
+      }
+    ],
+    "connections": [
+      {
+        "fromKnowledgePointId": "kp.bplus-balance",
+        "toKnowledgePointId": "kp.internal-index",
+        "type": "prerequisite",
+        "description": "阶限定内部节点可容纳的索引键数量，是理解索引节点布局的前提。"
+      },
+      {
+        "fromKnowledgePointId": "kp.bplus-balance",
+        "toKnowledgePointId": "kp.leaf-records",
+        "type": "contrast",
+        "description": "阶同时约束叶节点容量，但内部节点只存索引键而叶节点才存记录指针。"
+      },
+      {
+        "fromKnowledgePointId": "kp.internal-index",
+        "toKnowledgePointId": "kp.bplus-balance",
+        "type": "prerequisite",
+        "description": "阶决定内部节点可放多少索引键，索引键再按序划分孩子区间。"
+      },
+      {
+        "fromKnowledgePointId": "kp.internal-index",
+        "toKnowledgePointId": "kp.search-path",
+        "type": "prerequisite",
+        "description": "查找路径每一步都依赖内部节点索引键确定唯一子区间。"
+      },
+      {
+        "fromKnowledgePointId": "kp.internal-index",
+        "toKnowledgePointId": "kp.leaf-records",
+        "type": "contrast",
+        "description": "内部节点只放索引键，叶节点才放记录指针，二者容量角色不同。"
+      },
+      {
+        "fromKnowledgePointId": "kp.bplus-balance",
+        "toKnowledgePointId": "kp.leaf-records",
+        "type": "prerequisite",
+        "description": "先修知识：B+ 树的平衡与阶"
+      },
+      {
+        "fromKnowledgePointId": "kp.internal-index",
+        "toKnowledgePointId": "kp.leaf-records",
+        "type": "prerequisite",
+        "description": "先修知识：内部节点索引键与分隔区间"
+      },
+      {
+        "fromKnowledgePointId": "kp.leaf-records",
+        "toKnowledgePointId": "kp.internal-index",
+        "type": "contrast",
+        "description": "内部节点只存索引键，叶节点才存记录指针；前者路由，后者承载数据。"
+      },
+      {
+        "fromKnowledgePointId": "kp.leaf-records",
+        "toKnowledgePointId": "kp.range-scan",
+        "type": "prerequisite",
+        "description": "叶链表是范围查询继续扫描相邻叶页的结构基础。"
+      },
+      {
+        "fromKnowledgePointId": "kp.leaf-records",
+        "toKnowledgePointId": "kp.search-path",
+        "type": "prerequisite",
+        "description": "先修知识：叶节点记录指针与叶链表"
+      },
+      {
+        "fromKnowledgePointId": "kp.search-path",
+        "toKnowledgePointId": "kp.internal-index",
+        "type": "prerequisite",
+        "description": "每一步分支都由内部节点索引键划分的区间决定。"
+      },
+      {
+        "fromKnowledgePointId": "kp.search-path",
+        "toKnowledgePointId": "kp.range-scan",
+        "type": "application",
+        "description": "点查到达叶节点后可扩展为范围查询的起点。"
+      },
+      {
+        "fromKnowledgePointId": "kp.search-path",
+        "toKnowledgePointId": "kp.cost-boundary",
+        "type": "prerequisite",
+        "description": "路径长度决定查找访问页数，是代价分析的基础。"
+      },
+      {
+        "fromKnowledgePointId": "kp.search-path",
+        "toKnowledgePointId": "kp.range-scan",
+        "type": "prerequisite",
+        "description": "先修知识：从根到叶的查找路径"
+      },
+      {
+        "fromKnowledgePointId": "kp.range-scan",
+        "toKnowledgePointId": "kp.search-path",
+        "type": "prerequisite",
+        "description": "范围查询的起点由一次点查式路径定位得到。"
+      },
+      {
+        "fromKnowledgePointId": "kp.range-scan",
+        "toKnowledgePointId": "kp.leaf-records",
+        "type": "prerequisite",
+        "description": "跨叶继续扫描依赖叶节点 next 指针。"
+      },
+      {
+        "fromKnowledgePointId": "kp.range-scan",
+        "toKnowledgePointId": "kp.cost-boundary",
+        "type": "cause-effect",
+        "description": "扫描记录数影响范围查询代价，定位只占一部分。"
+      },
+      {
+        "fromKnowledgePointId": "kp.range-scan",
+        "toKnowledgePointId": "kp.cost-boundary",
+        "type": "prerequisite",
+        "description": "先修知识：范围查询与叶链表扫描"
+      },
+      {
+        "fromKnowledgePointId": "kp.cost-boundary",
+        "toKnowledgePointId": "kp.search-path",
+        "type": "prerequisite",
+        "description": "点查路径长度给出访问页数的下界框架。"
+      },
+      {
+        "fromKnowledgePointId": "kp.cost-boundary",
+        "toKnowledgePointId": "kp.range-scan",
+        "type": "prerequisite",
+        "description": "范围扫描长度决定额外叶页访问。"
+      },
+      {
+        "fromKnowledgePointId": "kp.cost-boundary",
+        "toKnowledgePointId": "kp.bplus-balance",
+        "type": "cause-effect",
+        "description": "阶与平衡保证树高对数增长，从而控制点查代价。"
+      }
+    ],
+    "keyTips": [
+      {
+        "objectiveId": "goal.1",
+        "text": "先画两列：内部节点能放什么、叶节点能放什么；把“记录指针”只放进其中一列。"
+      },
+      {
+        "objectiveId": "goal.1",
+        "text": "再问：如果所有记录指针都在叶节点，范围查询从起始叶取完后靠什么继续？"
+      },
+      {
+        "objectiveId": "goal.2",
+        "text": "先把每个内部节点的分隔键写成互不重叠的区间，并标清区间开闭。"
+      },
+      {
+        "objectiveId": "goal.2",
+        "text": "比较目标键与分隔键时只问：目标键是否小于该键？若否，按约定进入右子。"
+      }
+    ]
+  },
+  "assessmentDesign": [
+    {
+      "assessmentId": "ab.goal.1",
+      "objectiveId": "goal.1",
+      "assessmentType": "teach-back",
+      "expectedResult": "提交一张标注图与一段 100–150 字解释：图中内部节点只标索引键，叶节点标记录指针和 next；解释须说明阶限制节点容量、索引键划分区间、叶链表连接相邻叶页，并指出“内部节点也存记录指针”或“叶链表与查找无关”为何错误。",
+      "evaluationCriteria": [
+        {
+          "level": "meets",
+          "criterion": "独立完成标注与解释：内部/叶节点内容无误，能说明阶限制容量与树高、索引键划分区间、叶链表支持连续扫描，并主动给出一个边界情况。"
+        },
+        {
+          "level": "approaching",
+          "criterion": "标注基本正确，但解释中把等于分隔键或叶链表作用说漏一步；经一次追问能补正。"
+        },
+        {
+          "level": "needs-support",
+          "criterion": "需教师指出“内部节点不存记录指针”后才能重画；不能说明阶与树高的关系，或认为叶链表与查找无关。"
+        }
+      ],
+      "knowledgePointIds": [
+        "kp.bplus-balance",
+        "kp.internal-index",
+        "kp.leaf-records"
+      ],
+      "misconceptionIds": [
+        "goal.1.m1",
+        "goal.1.m2"
+      ],
+      "transfer": "只把阶从 4 改为 5，其他布局不变，要求重新解释节点容量与树高约束，判定原则不变。"
+    },
+    {
+      "assessmentId": "ab.goal.2",
+      "objectiveId": "goal.2",
+      "assessmentType": "performance-task",
+      "expectedResult": "提交一份查找轨迹：对每个目标键列出层号、当前节点索引键、比较式、所选子指针和区间依据；范围查询另列起始叶、叶内起点、跨叶 next 移动、停止键及访问页数。轨迹须覆盖等于分隔键和上界不在树中的情况。",
+      "evaluationCriteria": [
+        {
+          "level": "meets",
+          "criterion": "独立完成点查与范围轨迹：每层比较式和区间依据正确，等于分隔键按约定走右子，范围查询沿 next 扫到超过上界，访问页数估计与轨迹一致。"
+        },
+        {
+          "level": "approaching",
+          "criterion": "路径基本正确，但在等于分隔键或范围停止条件上错一步；经提示能修正并重走。"
+        },
+        {
+          "level": "needs-support",
+          "criterion": "依赖提示逐层推进，常把等于分隔键走反或范围查询停在首叶；不能说明每步区间依据。"
+        }
+      ],
+      "knowledgePointIds": [
+        "kp.search-path",
+        "kp.range-scan",
+        "kp.cost-boundary"
+      ],
+      "misconceptionIds": [
+        "goal.2.m1",
+        "goal.2.m2"
+      ],
+      "transfer": "只把目标键改成恰好等于某个内部节点分隔键，其他树结构不变，要求重新模拟并说明为什么仍走同一侧；判定原则不变。"
+    }
+  ],
+  "quality": {
+    "status": "pass",
+    "errors": [],
+    "warnings": [],
+    "checks": [
+      {
+        "id": "identity",
+        "status": "pass",
+        "detail": "designId=ld-078c0a170959"
+      },
+      {
+        "id": "ids.unique",
+        "status": "pass",
+        "detail": "6 个知识点、2 个目标"
+      },
+      {
+        "id": "refs.integrity",
+        "status": "pass",
+        "detail": "引用完整"
+      },
+      {
+        "id": "prerequisites.dag",
+        "status": "pass",
+        "detail": "先修关系无环且顺序合理"
+      },
+      {
+        "id": "objectives.prerequisites",
+        "status": "pass",
+        "detail": "目标先修顺序合理"
+      },
+      {
+        "id": "objectives.verifiable",
+        "status": "pass",
+        "detail": "2 个目标均含可观察动作与证据要求"
+      },
+      {
+        "id": "knowledge.fields",
+        "status": "pass",
+        "detail": "关键概念与掌握证据已检查"
+      },
+      {
+        "id": "knowledge.connected",
+        "status": "pass",
+        "detail": "6 个节点、30 条边、1 个连通分量"
+      },
+      {
+        "id": "knowledge.duplicates",
+        "status": "pass",
+        "detail": "重复对：0"
+      },
+      {
+        "id": "knowledge.count",
+        "status": "pass",
+        "detail": "6 个知识点，平均 10 分钟/个"
+      },
+      {
+        "id": "knowledge.depth-fit",
+        "status": "pass",
+        "detail": "平均 3.2 / 最高 4，上限 5"
+      },
+      {
+        "id": "misconceptions.quality",
+        "status": "pass",
+        "detail": "4 条误解"
+      },
+      {
+        "id": "assessment.aligned",
+        "status": "pass",
+        "detail": "2 个考核与 2 个目标一一对应"
+      },
+      {
+        "id": "teaching.complete",
+        "status": "pass",
+        "detail": "6 条概念解释、6 组示例、21 条联系"
+      },
+      {
+        "id": "subject.consistency",
+        "status": "pass",
+        "detail": "本学科方法命中 6 个知识点；最强外部学科 null 主题词命中 0 个"
+      },
+      {
+        "id": "formulas.fit",
+        "status": "pass",
+        "detail": "3 条公式通过结构检查"
+      },
+      {
+        "id": "source.grounding",
+        "status": "pass",
+        "detail": "6/6 个知识点可追溯到原文"
+      },
+      {
+        "id": "scope.present",
+        "status": "pass",
+        "detail": "包含 6 项，排除 3 项"
+      },
+      {
+        "id": "prerequisite.gaps",
+        "status": "pass",
+        "detail": "2 项先修缺口"
+      },
+      {
+        "id": "audience.fit",
+        "status": "pass",
+        "detail": "本科学习者 / 60 分钟"
+      },
+      {
+        "id": "compatibility.plan-v2",
+        "status": "pass",
+        "detail": "6 个知识点、2 个目标与 V2 完全一致"
+      }
+    ],
+    "stats": {
+      "subjectFamily": "computer-science",
+      "knowledgePoints": 6,
+      "objectives": 2,
+      "misconceptions": 4,
+      "assessments": 2,
+      "formulas": 3,
+      "rules": 12,
+      "relationships": 16,
+      "prerequisiteEdges": 9,
+      "connections": 21,
+      "sourceRefs": 7,
+      "sourceCoverage": 1,
+      "graphComponents": 1,
+      "duplicatePairs": 0,
+      "difficultyMean": 3.2,
+      "difficultyMax": 4
+    }
+  },
+  "provenance": {
+    "sourceMode": "material",
+    "sourceChars": 76,
+    "generatedAt": "2026-12-05T17:47:48.263Z",
+    "model": "deepseek-v4.1-flash",
+    "planVersion": 2,
+    "projection": "native",
+    "derivedFields": []
+  },
+  "compatibility": {
+    "planVersion": 2,
+    "planSchema": "learning-plan-v2",
+    "idSchemes": {
+      "knowledgePoint": "kp.*",
+      "objective": "goal.N",
+      "assessment": "ab.goal.N",
+      "misconception": "goal.N.mK"
+    }
+  }
+}

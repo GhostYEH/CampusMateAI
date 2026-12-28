@@ -14,8 +14,7 @@
 | 可选教务连接 | `/api/v1/edu/*` | 学校系统探测、用户绑定与课表、成绩、考试同步；真实数据取决于学校适配器及用户授权 |
 | AI 对话 | `POST /api/v1/counselor/chat`，兼容别名 `/api/v1/assistant/chat` | SSE / 非流式回答，可带经过校验的个人任务、课程和学习状态上下文 |
 | 知识库 | `/api/v1/knowledge/status`、`/documents` | 只读查询知识库状态和文档；当前聊天链路仍使用内部 BM25 检索，资料导入由内部数据准备/同步流程提供 |
-| 多人讨论 | `/api/v1/collaboration/identity`、`/rooms`、`/invitations` | 账号 UID、讨论房间、邀请、成员、文字消息与监督 |
-| Android 讨论音视频 | `/api/v1/collaboration/rtc/status`、`/rooms/{room_id}/rtc-token` | 为 accepted 成员签发短期 RTC 凭证；客户端分别选择麦克风/摄像头，媒体由火山 RTC 传输 |
+| 河湾学苑联机课堂 | `WS /api/v1/hewan/live` | 申请加入、成员审批、共享题目、讨论、举手与投票 |
 | Agent Runtime | `/api/v1/agent-jobs`、`/agent-runs` 等 | 持久化任务、运行事件、审批及产物接口；与普通聊天接口不同 |
 
 完整路径以 [`app/api/router.py`](app/api/router.py) 中实际注册的路由为准；完整请求/响应与接入流程见[接口文档](../docs/api/README.md)，FastAPI `/docs` 和对应 schema 提供声明快照。
@@ -82,40 +81,9 @@ cd backend
 
 测试覆盖用户隔离、逐题对错解析、同步失败时保留已有数据、后台租约与重启恢复。真实报告页的结构和登录态需在使用时核实。
 
-## 多人讨论与河湾学苑
+## 河湾学苑
 
-### Android 多人音视频共同课堂
-
-Android 的“课程 → 同学一起学”已接入共同课堂身份、创建讨论课堂、UID 邀请/接受、成员、文字消息与火山 RTC 音视频。每堂最多 8 人（含发起人及待接受邀请），每位发起人最多 20 个活动课堂。
-
-后端使用现有 `VOLC_RTC_APP_ID`（24 位）与 `VOLC_RTC_APP_KEY`，从已开通实时音视频服务的火山 RTC 应用取得后填入本地环境配置。AppKey 只留在后端，不要写入 APK、源码、日志或提交。此功能不需要 AI VoiceChat 配置、Seeduplex Key 或 AK/SK；与 Focus AI 语音独立。配置检查不等于云账号余额、真实连通性或通话质量已经通过验证。
-
-部署时按以下顺序检查：
-
-1. 按[本地启动](#本地启动)准备后端，在其环境配置中设置同一 RTC 应用的 `VOLC_RTC_APP_ID`、`VOLC_RTC_APP_KEY`，重启后端使配置生效。不要复制示例 AppId 作为真实配置。
-2. 用已登录账号的 Bearer access token 请求 `GET /api/v1/collaboration/rtc/status`；`available=false` 时检查 AppId 是否为 24 位字母数字、AppKey 是否为空。`available=true` 后仍需真机验证密钥匹配及云服务状态。
-3. 用两个不同账号完成创建 → 邀请 → 接受 → 各自获取 RTC 凭证，按[双账号联调步骤](../docs/api/14-collaboration.md#classroom-rtc-handoff)接入 Android；不能把两台设备登录同一账号作为双人测试。
-
-创建讨论和发送消息只依赖本站后端与账号数据库。音视频需要单独配置 RTC。`VOLC_RTC_TOKEN_TTL_SECONDS` 和 `VOLC_RTC_AGENT_USER_ID` 属于 Focus AI 语音配置项，共同课堂不读取它们，固定使用 120 秒凭证及 60 秒续期规则。
-
-新增接口为 `GET /api/v1/collaboration/rtc/status`、`POST /api/v1/collaboration/rooms/native` 和 `POST /api/v1/collaboration/rooms/{room_id}/rtc-token`。完整请求/响应、权限、错误和跨端接入见[共同课堂音视频协议](../docs/api/14-collaboration.md#classroom-rtc)。后端只处理控制请求，音视频通过 RTC SDK/云服务传输，不经 HTTP 轮询、Python 转发或 SQLite。
-
-RTC 凭证绑定服务端确定的课堂与本人 UID，120 秒过期，客户端每 60 秒续期并处理 SDK 的到期提醒。续期重新检查 accepted 成员关系；离开/结束后拒绝续期。**离开不调用云端即时封禁接口，已签发凭证最多仍可使用 120 秒**；官方客户端通过课堂状态轮询及时断开。需要强制即时回收时，应另接云端房间/用户封禁，不能把短期凭证描述为即时撤销。
-
-课堂详情与消息读取将权限校验和结果放在同一 SQLite WAL 读取快照中；发起人并发结束课堂时，已经获准的在途读取仍返回完整内容，后续请求拒绝访问，不会成功返回半更新的成员列表。读取不占用写锁，也不提交或回滚调用者已有的写事务。
-
-安卓入会默认关闭采集，两项权限分别申请；后台通过前台服务保留通话声音并关闭摄像头，返回前台不会自动重新开摄像头。视频以 640×360/15fps 发送，订阅小画面并启用弱网音频优先。SDK 入会回调成功后才显示通话中；支持凭证续期、断线提示/重连、通知栏断开及离开释放。网络 RTT 不等于真实端到端语音延迟。
-
-Android 等前台服务确实启动成功后才初始化通话/开启麦克风，服务按当前页面的通话归属管理，旧页面不能停止新通话。网络恢复仍需房间入会成功回调；重连时可以立即关闭已有麦克风/摄像头。独立的凭证到期计时器使用设备单调时钟，超时停止通话并取消续期任务。
-
-部署验收须使用真实 RTC 配置和至少两台 Android 设备，覆盖不同运营商/Wi-Fi、锁屏、前后台、权限拒绝、反复开关、凭证续期和发起人结束；再进行 8 人持续通话与丢包/切网测试。当前自动化测试覆盖后端凭证/权限/并发边界，不代替真机音视频与延迟验收。
-
-```powershell
-cd backend
-.\.venv\Scripts\python.exe -m pytest tests/test_learning_rooms.py tests/test_learning_room_rtc.py tests/test_openapi_docs.py -q
-```
-
-[河湾学苑](../docs/hewan-classroom.md)的课程生成和物联网交互由 `world-design-app` 与 `iot-lab` 提供。校园后端的讨论接口见[多人讨论协议](../docs/api/14-collaboration.md)。
+主站通过[联机课堂 WebSocket](../docs/api/hewan-live.md)处理多人互动。[课程生成与物联网实验台](../docs/hewan-classroom.md)在独立服务运行。专注计时和自习室继续使用学习陪伴接口。
 
 ## 本地启动
 

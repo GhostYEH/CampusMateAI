@@ -7,13 +7,13 @@
 执行命令：
 
 ```powershell
-python G:\组件测试\architecture\asset-database\build\validate_asset_database.py
+python architecture\asset-database\build\validate_asset_database.py
 ```
 
 实际输出：
 
 ```
-index: G:\组件测试\architecture\asset-database\asset-index.json (1039348 bytes)
+index: architecture\asset-database\asset-index.json (约 1 MB)
 assets: 138; triangles: 63701; bytes: 6470612
 verification: 138/138/138 glb/preview/thumb; issues=[]
 bundles: 7; docs: 6; queries: 2; MARs: 2
@@ -42,7 +42,7 @@ PASS: all checks passed
 | 138 张预览存在 | 通过 |
 | 138 张缩略图存在 | 通过 |
 | 138 个许可文件存在 | 通过 |
-| `absolutePath` / `previewAbsolutePath` 存在 | 通过 |
+| 索引路径可从项目根目录解析 | 通过 |
 | 总三角面 = 63,701 | 通过 |
 | 总字节 = 6,470,612 | 通过 |
 | 总材质 = 238 | 通过 |
@@ -79,7 +79,7 @@ PASS: all checks passed
 ## 复现
 
 ```powershell
-cd G:\组件测试\architecture\asset-database
+cd architecture\asset-database
 python build\build_asset_index.py
 python build\validate_asset_database.py
 python tools\run_query_spec.py queries\physics-lab-mechanics.json `

@@ -50,7 +50,7 @@ struct CoursesView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     header
                     shelfHeading
-                    learningRoomsLink
+                    hewanLink
                     searchField
                     content
                     Text("轻触一本书，查看课程目录")
@@ -108,9 +108,9 @@ struct CoursesView: View {
         }
     }
 
-    private var learningRoomsLink: some View {
-        NavigationLink { LearningRoomsView() } label: {
-            Text("同学一起学 · 共同课堂")
+    private var hewanLink: some View {
+        NavigationLink { HewanView() } label: {
+            Text("河湾学苑 · 在线探究")
                 .font(.system(size: 14, weight: .bold))
                 .foregroundStyle(CampusScene.libraryGreen)
                 .frame(maxWidth: .infinity, alignment: .leading)

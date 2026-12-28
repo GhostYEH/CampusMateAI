@@ -1,3 +1,4 @@
+import { HewanEntry } from './HewanEntry';
 import { CourseContentBundle, CourseContentItem, CourseContentSummary, CourseItem, CourseKnowledgeGraph, KnowledgePoint } from '../../data/Models';
 import { CampusPalette, darkPalette, lightPalette } from '../../ui/Theme';
 import { SecondaryHeader } from '../../ui/SecondaryHeader';
@@ -215,6 +216,7 @@ export struct CourseDetailPage {
             Divider().color(this.palette().line)
             this.DetailRow($r('sys.symbol.info_circle'), '课程状态', this.course.status ?? '在修')
           }.width('100%').padding({ left: 14, right: 14 }).backgroundColor(this.palette().glass.surface).backdropBlur(this.palette().glass.backdropBlur).border({ width: 1, color: this.palette().glass.highlight }).shadow({ radius: 16, color: this.palette().glass.shadow, offsetY: 4 }).borderRadius(18)
+          HewanEntry({ darkMode: this.darkMode, courseId: this.course.id })
           Button(this.detailLoading ? '同步中…' : '同步学习通课程内容')
             .width('100%').height(46).fontSize(13).fontWeight(FontWeight.Bold)
             .enabled(!this.detailLoading).onClick(() => this.loadContent(true))

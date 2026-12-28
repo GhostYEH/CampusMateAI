@@ -2,7 +2,7 @@
 
 - 模块范围：`architecture/schema/**`
 - 任务：升级冻结 `RuntimeWorldBundle` 校验、补全 WorldSpec 全链路跨引用语义校验、提供负样本回归测试。
-- 环境：Node `v22.23.2`，零依赖（仅 Node 内置 `fs/path/crypto/url/child_process`）；项目根 `G:\组件测试`；Windows / PowerShell 7.6.4。
+- 环境：Node `v22.23.2`，零依赖（仅 Node 内置 `fs/path/crypto/url/child_process`）；项目根 `.`；Windows / PowerShell 7.6.4。
 - 冻结边界：未修改 `world-spec-schema.json` 的字段语义，未修改 `world-state-schema.json`，未改动其他模块文件。
 
 ## 1. 改动清单

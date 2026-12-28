@@ -12,7 +12,7 @@ exits non-zero and lists them; it never fabricates records.
 Examples
 --------
     python export_runtime_manifest.py \
-        --bundle architecture/world-generation/build/world.rank-basin/bundle.json \
+        --bundle godot-client/data/bundle.json \
         --out godot-client/data/asset-manifest-world.rank-basin.json --copy
 
     python export_runtime_manifest.py \
@@ -137,7 +137,7 @@ def build_record(rec: dict, sidecar: dict | None) -> dict:
         "name": lic.get("name"),
         "url": lic.get("url"),
         "attributionRequired": lic.get("attributionRequired"),
-        "file": lic.get("file"),
+        "file": rec["licensePath"].removeprefix("assets/"),
     }
     return {
         "id": rec["assetId"],
@@ -258,11 +258,8 @@ def main(argv=None) -> int:
             dest.write_bytes(data)
             bytes_copied += len(data)
 
-    index_path = Path(args.index)
-    try:
-        source_index = index_path.relative_to(PROJECT_ROOT).as_posix()
-    except ValueError:
-        source_index = str(index_path)
+    index_path = Path(args.index).resolve()
+    source_index = index_path.relative_to(PROJECT_ROOT).as_posix() if index_path.is_relative_to(PROJECT_ROOT) else index_path.name
 
     manifest = {
         "manifestVersion": "runtime-asset-manifest/1.0",

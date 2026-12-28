@@ -7,16 +7,16 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
 import { readJson, repoRoot } from '../../../world-generation/tools/lib/util.mjs';
 
 const root = repoRoot();
 const LEGACY_BINDER = path.join(root, 'architecture', 'world-generation', 'tools', 'knowledge-binder.mjs');
 const TEMPLATE_SPEC = path.join(root, 'architecture', 'world-templates', 'base-worlds', 'academy', 'world-spec.json');
-const EXISTING_LD = path.join(root, 'world-design-app', 'data', 'learning-design-tests', 'newton-laws', 'design.json');
+const EXISTING_LD = path.join(root, 'architecture', 'world-generation', 'fixtures', 'newton-laws', 'learning-design.json');
 
-test('旧版 knowledge-binder.mjs CLI 退出码 0 且产出绑定结果', () => {
+test('旧版 knowledge-binder.mjs CLI 退出码 0 且产出绑定结果', (t) => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aill-legacy-'));
+  t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
   const specCopy = path.join(tmp, 'spec-copy.json');
   const bindingsOut = path.join(tmp, 'bindings.json');
   fs.copyFileSync(TEMPLATE_SPEC, specCopy);

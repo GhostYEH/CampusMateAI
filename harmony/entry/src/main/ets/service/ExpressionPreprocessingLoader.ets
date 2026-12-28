@@ -53,17 +53,17 @@ export class ExpressionPreprocessingLoader {
     if ((outputSize === 10 && inputLayout !== 'NCHW') || (outputSize === 7 && inputLayout !== 'NHWC')) {
       throw new Error('expression input layout does not match the declared model generation');
     }
-    if (!this.validNumbers(mean, 3, false) || !this.validNumbers(std, 3, true)) {
+    if (!ExpressionPreprocessingLoader.validNumbers(mean, 3, false) || !ExpressionPreprocessingLoader.validNumbers(std, 3, true)) {
       throw new Error('invalid expression normalization metadata');
     }
-    if (outputSize === 7 && (outputType !== 'logits' || !this.matchesOrder(outputOrder, LEGACY_OUTPUT_ORDER))) {
+    if (outputSize === 7 && (outputType !== 'logits' || !ExpressionPreprocessingLoader.matchesOrder(outputOrder, LEGACY_OUTPUT_ORDER))) {
       throw new Error('invalid legacy expression output metadata');
     }
     if (outputSize === 10 && (outputType !== 'logits' ||
-      !this.matchesOrder(outputOrder, MULTITASK_OUTPUT_ORDER) || calibration === undefined || calibration === null ||
+      !ExpressionPreprocessingLoader.matchesOrder(outputOrder, MULTITASK_OUTPUT_ORDER) || calibration === undefined || calibration === null ||
       !Number.isFinite(calibration.expression_temperature) || calibration.expression_temperature <= 0 ||
-      !this.validNumbers(calibration.state_scales, 3, false) ||
-      !this.validNumbers(calibration.state_biases, 3, false) || calibration.state_scales.some((value: number) => value < 0) ||
+      !ExpressionPreprocessingLoader.validNumbers(calibration.state_scales, 3, false) ||
+      !ExpressionPreprocessingLoader.validNumbers(calibration.state_biases, 3, false) || calibration.state_scales.some((value: number) => value < 0) ||
       raw['state_window_frames'] !== 4 || raw['state_window_max_age_ms'] !== 5000)) {
       throw new Error('incomplete or invalid multitask expression metadata');
     }

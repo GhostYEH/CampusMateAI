@@ -1,0 +1,1458 @@
+{
+  "gameDesignVersion": "1.0",
+  "contract": "game-design",
+  "gameDesignId": "gd-937e56098bf5",
+  "learningDesignRef": {
+    "designId": "ld-3372d812f92b",
+    "designVersion": "1.0",
+    "contract": "learning-design",
+    "planVersion": 2,
+    "planProvided": false
+  },
+  "basicInformation": {
+    "subject": "英语语法",
+    "subjectArea": "language-literature",
+    "topic": "英语定语从句",
+    "targetAudience": "初中学习者",
+    "audienceCode": "k12-junior",
+    "difficulty": 3,
+    "estimatedDuration": 60,
+    "language": "zh-CN"
+  },
+  "gameSetting": {
+    "gameTitle": "定语从句侦探工坊",
+    "narrative": "你进入一座由句子卡组成的侦探工坊：校园介绍、家庭旅行和人物档案被拆成主句、从句与先行词，关系词或重复代词散落其间。玩家要像侦探一样圈先行词、划从句边界、判断缺失成分，选择关系代词或关系副词，并把句对合并成通顺短文。每份标注、配对和修复稿都会成为证据，帮助工坊恢复句子，也检验你是否真正理解定语从句而非背诵口诀。",
+    "theme": "语法侦探与句子修复",
+    "worldContext": "工坊分为证据墙、关系词台和合并实验桌。证据墙展示带先行词与从句边界的句子卡；关系词台放着 who/which/that/whose/where/when/why 牌；合并实验桌提供校园介绍句对、家庭旅行记录和带错短文。玩家通过标注、配对、搭建和修复推动案件，系统只依据可见标注与改写结果给出线索。"
+  },
+  "missions": [
+    {
+      "missionId": "mission.1",
+      "title": "案件一：先行词与关系代词追踪",
+      "description": "工坊收到三组校园句子卡，从句中缺少的成分被遮住。玩家要圈先行词、划从句边界、分类缺失成分，并把先行词与 who/which/that/whose 配对。只有标注与配对理由一致，才能锁定关系代词。",
+      "relatedObjectives": [
+        "goal.1"
+      ],
+      "completionCondition": "完成三组句子卡的边界与缺失成分分类、关系代词配对，并提交可核对理由后，案件一完成。",
+      "completionRule": {
+        "type": "all-tasks",
+        "taskIds": [
+          "task.1",
+          "task.2"
+        ],
+        "minTasks": 2
+      },
+      "levelIds": [
+        "level.1"
+      ],
+      "taskIds": [
+        "task.1",
+        "task.2"
+      ]
+    },
+    {
+      "missionId": "mission.2",
+      "title": "案件二：合并与修复句子工坊",
+      "description": "校园和家庭旅行记录被拆成可合并的句对，另有一篇重复代词、误用 where/that 和逗号问题的短文。玩家要搭建定语从句、选择关系副词或代词，并独立修复短文、解释边界。",
+      "relatedObjectives": [
+        "goal.2"
+      ],
+      "completionCondition": "完成三组句子合并、提交一处以上修复说明，并证明 where/that 或限制性与非限制性边界判断后，案件二完成。",
+      "completionRule": {
+        "type": "all-tasks",
+        "taskIds": [
+          "task.3",
+          "task.4"
+        ],
+        "minTasks": 2
+      },
+      "levelIds": [
+        "level.2"
+      ],
+      "taskIds": [
+        "task.3",
+        "task.4"
+      ]
+    }
+  ],
+  "levels": [
+    {
+      "levelId": "level.1",
+      "missionId": "mission.1",
+      "sequence": 1,
+      "title": "给定包含先行词和两个分句的句子对",
+      "relatedKnowledgePoints": [
+        "kp.relative-clause-form",
+        "kp.relative-pronoun-role",
+        "kp.relative-clause-recognition"
+      ],
+      "objectiveIds": [
+        "goal.1"
+      ],
+      "difficulty": 3,
+      "unlockCondition": "进入任务空间即可开始",
+      "unlockRule": {
+        "type": "start",
+        "refs": []
+      },
+      "taskIds": [
+        "task.1",
+        "task.2"
+      ]
+    },
+    {
+      "levelId": "level.2",
+      "missionId": "mission.2",
+      "sequence": 2,
+      "title": "面对两个可合并的句子或一段需改写的短文",
+      "relatedKnowledgePoints": [
+        "kp.relative-adverb-selection",
+        "kp.restrictive-nonrestrictive",
+        "kp.combine-and-edit"
+      ],
+      "objectiveIds": [
+        "goal.2"
+      ],
+      "difficulty": 4,
+      "unlockCondition": "完成 level.1 后解锁",
+      "unlockRule": {
+        "type": "level-complete",
+        "refs": [
+          "level.1"
+        ]
+      },
+      "taskIds": [
+        "task.3",
+        "task.4"
+      ]
+    }
+  ],
+  "gameTasks": [
+    {
+      "taskId": "task.1",
+      "levelId": "level.1",
+      "missionId": "mission.1",
+      "sequence": 1,
+      "taskType": "classification",
+      "mode": "exploration",
+      "description": "学生查看三组校园句对，给每组句卡分类：圈出先行词，标出主句和从句边界，再判断从句缺失主语、宾语还是所有格；将分类标签与标注图一并提交。",
+      "relatedKnowledgePoints": [
+        "kp.relative-clause-form",
+        "kp.relative-pronoun-role",
+        "kp.relative-clause-recognition"
+      ],
+      "objectiveId": "goal.1",
+      "misconceptionIds": [
+        "goal.1.m1"
+      ],
+      "assessmentId": "ab.goal.1",
+      "requiredActions": [
+        "classify",
+        "multi-select"
+      ],
+      "expectedResult": "每组句卡都生成先行词圈画、从句边界和缺失成分标签，且标签与关系词还原后的成分类别一致。",
+      "validationRule": {
+        "validatorId": "classify.labels",
+        "rule": "每个 item 的 label 符合判定标准；reason 必须引用一个关键概念；边界样本要说明为何不按表面特征归类。",
+        "evidenceFields": [
+          "labels",
+          "summary"
+        ]
+      },
+      "successFeedback": "分类和边界相互吻合，说明你能用缺失成分定位关系词替代对象。",
+      "failureFeedback": "若边界或缺失成分与还原结果冲突，请回到从句谓语前检查缺什么，再重新分类。",
+      "interaction": {
+        "interactionType": "classification",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "labels",
+            "summary"
+          ],
+          "properties": {
+            "labels": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "itemId",
+                  "label",
+                  "reason"
+                ],
+                "properties": {
+                  "itemId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 300
+                  }
+                }
+              }
+            },
+            "summary": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 400
+            }
+          }
+        },
+        "action": "classify",
+        "actions": [
+          "classify",
+          "multi-select"
+        ],
+        "submitAction": "submit",
+        "validationRef": "classify.labels",
+        "stateTransition": {
+          "initial": "ready",
+          "onSuccess": "completed",
+          "onFailure": "retry"
+        },
+        "feedbackRef": "feedback.task.1",
+        "evidenceFields": [
+          "labels",
+          "summary"
+        ]
+      },
+      "execution": {
+        "status": "planned",
+        "validator": {
+          "id": "classify.labels",
+          "status": "planned",
+          "owner": "集成阶段（分类运行时）",
+          "entry": "game-vite/src/activities/inspect-classify.ts"
+        },
+        "note": "合同已定义，运行时尚无执行器；不得标记为可玩。"
+      }
+    },
+    {
+      "taskId": "task.2",
+      "levelId": "level.1",
+      "missionId": "mission.1",
+      "sequence": 2,
+      "taskType": "matching",
+      "mode": "exploration",
+      "description": "学生把三个“先行词+缺失成分”卡与 who/which/that/whose 候选牌配对，用指人、指物和主语/宾语/所有格规则排除干扰项，并提交配对与理由。",
+      "relatedKnowledgePoints": [
+        "kp.relative-clause-form",
+        "kp.relative-pronoun-role",
+        "kp.relative-clause-recognition"
+      ],
+      "objectiveId": "goal.1",
+      "misconceptionIds": [
+        "goal.1.m2"
+      ],
+      "assessmentId": "ab.goal.1",
+      "requiredActions": [
+        "compare",
+        "select"
+      ],
+      "expectedResult": "每组卡连接到正确关系词，理由能说明指代对象和从句中替代的主语、宾语或所有格。",
+      "validationRule": {
+        "validatorId": "submit.payload",
+        "rule": "pairs 中每个 leftId/rightId 的对应关系成立；rationale 说明共同判定条件，不能只靠名称相似。",
+        "evidenceFields": [
+          "pairs",
+          "rationale"
+        ]
+      },
+      "successFeedback": "配对与理由一致，尤其能排除用 that 代替所有格 whose 的干扰。",
+      "failureFeedback": "若只凭名词类别配对，重做成分还原，并检查 whose 后是否必须接名词。",
+      "interaction": {
+        "interactionType": "matching",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pairs",
+            "rationale"
+          ],
+          "properties": {
+            "pairs": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "leftId",
+                  "rightId"
+                ],
+                "properties": {
+                  "leftId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "rightId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  }
+                }
+              }
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 400
+            }
+          }
+        },
+        "action": "compare",
+        "actions": [
+          "compare",
+          "select"
+        ],
+        "submitAction": "submit",
+        "validationRef": "submit.payload",
+        "stateTransition": {
+          "initial": "ready",
+          "onSuccess": "completed",
+          "onFailure": "retry"
+        },
+        "feedbackRef": "feedback.task.2",
+        "evidenceFields": [
+          "pairs",
+          "rationale"
+        ]
+      },
+      "execution": {
+        "status": "planned",
+        "validator": {
+          "id": "submit.payload",
+          "status": "planned",
+          "owner": "集成阶段（提交校验运行时）",
+          "entry": "game-vite/src/activities/submit-validate.ts"
+        },
+        "note": "合同已定义，运行时尚无执行器；不得标记为可玩。"
+      }
+    },
+    {
+      "taskId": "task.3",
+      "levelId": "level.2",
+      "missionId": "mission.2",
+      "sequence": 3,
+      "taskType": "construction",
+      "mode": "challenge",
+      "description": "学生从校园介绍句对中选三组，把第二句改为定语从句：删去重复代词或名词，按从句缺状语还是宾语选择 where 或 that/which，补充说明时加逗号并避开 that，提交合并稿与标注。",
+      "relatedKnowledgePoints": [
+        "kp.relative-adverb-selection",
+        "kp.restrictive-nonrestrictive",
+        "kp.combine-and-edit"
+      ],
+      "objectiveId": "goal.2",
+      "misconceptionIds": [
+        "goal.2.m1",
+        "goal.2.m2"
+      ],
+      "assessmentId": "ab.goal.2",
+      "requiredActions": [
+        "construct",
+        "submit"
+      ],
+      "expectedResult": "三组合并稿保留原意，重复成分已删，where/that 与逗号选择能由标注中的缺失成分支持。",
+      "validationRule": {
+        "validatorId": "submit.payload",
+        "rule": "parts/connections 满足全部约束；tests 至少覆盖两个功能情形；说明一处失败尝试及修正依据。",
+        "evidenceFields": [
+          "parts",
+          "connections",
+          "tests"
+        ]
+      },
+      "successFeedback": "合并稿正确且标注能指出一处 where/that 边界，说明关系词选择有依据。",
+      "failureFeedback": "若保留重复代词或按地点名词硬套 where，回到删除重复成分和判定从句缺什么成分。",
+      "interaction": {
+        "interactionType": "construction",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "parts",
+            "connections",
+            "tests"
+          ],
+          "properties": {
+            "parts": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "minItems": 2,
+              "maxItems": 10
+            },
+            "connections": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "minItems": 1,
+              "maxItems": 12
+            },
+            "tests": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 8,
+                "maxLength": 300
+              },
+              "minItems": 2,
+              "maxItems": 5
+            }
+          }
+        },
+        "action": "construct",
+        "actions": [
+          "construct",
+          "submit"
+        ],
+        "submitAction": "submit",
+        "validationRef": "submit.payload",
+        "stateTransition": {
+          "initial": "ready",
+          "onSuccess": "completed",
+          "onFailure": "retry"
+        },
+        "feedbackRef": "feedback.task.3",
+        "evidenceFields": [
+          "parts",
+          "connections",
+          "tests"
+        ]
+      },
+      "execution": {
+        "status": "planned",
+        "validator": {
+          "id": "submit.payload",
+          "status": "planned",
+          "owner": "集成阶段（提交校验运行时）",
+          "entry": "game-vite/src/activities/submit-validate.ts"
+        },
+        "note": "合同已定义，运行时尚无执行器；不得标记为可玩。"
+      }
+    },
+    {
+      "taskId": "task.4",
+      "levelId": "level.2",
+      "missionId": "mission.2",
+      "sequence": 4,
+      "taskType": "challenge",
+      "mode": "challenge",
+      "description": "学生独立处理一篇含重复代词、误用 where/that 和逗号后误用 that 的短文：逐处写症状解释，提交修复稿，并说明至少一处限制性或非限制性边界。",
+      "relatedKnowledgePoints": [
+        "kp.relative-adverb-selection",
+        "kp.restrictive-nonrestrictive",
+        "kp.combine-and-edit"
+      ],
+      "objectiveId": "goal.2",
+      "misconceptionIds": [
+        "goal.2.m1",
+        "goal.2.m2"
+      ],
+      "assessmentId": "ab.goal.2",
+      "requiredActions": [
+        "submit",
+        "explain"
+      ],
+      "expectedResult": "修复稿改正主要错误，解释能指出重复成分、关系副词误用或逗号与 that 的冲突。",
+      "validationRule": {
+        "validatorId": "submit.payload",
+        "rule": "answer 正确或可辩护；work 展示关键中间步骤；explanation 说明适用条件和一处容易失效的边界。",
+        "evidenceFields": [
+          "answer",
+          "work",
+          "explanation"
+        ]
+      },
+      "successFeedback": "修复与解释对应，能迁移到新短文并守住逗号后通常不用 that 的检查。",
+      "failureFeedback": "若只换词不解释，返回从句缺失成分和逗号所指范围重新检查。",
+      "interaction": {
+        "interactionType": "challenge",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "answer",
+            "work",
+            "explanation"
+          ],
+          "properties": {
+            "answer": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "work": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 800
+            },
+            "explanation": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 500
+            }
+          }
+        },
+        "action": "submit",
+        "actions": [
+          "submit",
+          "explain"
+        ],
+        "submitAction": "submit",
+        "validationRef": "submit.payload",
+        "stateTransition": {
+          "initial": "ready",
+          "onSuccess": "completed",
+          "onFailure": "retry"
+        },
+        "feedbackRef": "feedback.task.4",
+        "evidenceFields": [
+          "answer",
+          "work",
+          "explanation"
+        ]
+      },
+      "execution": {
+        "status": "planned",
+        "validator": {
+          "id": "submit.payload",
+          "status": "planned",
+          "owner": "集成阶段（提交校验运行时）",
+          "entry": "game-vite/src/activities/submit-validate.ts"
+        },
+        "note": "合同已定义，运行时尚无执行器；不得标记为可玩。"
+      }
+    }
+  ],
+  "gameObjects": [
+    {
+      "objectId": "obj.kp.relative-clause-form",
+      "label": "定语从句的形式与先行词位置",
+      "semanticRole": "representation",
+      "relatedConceptId": "kp.relative-clause-form",
+      "objectiveId": "goal.1",
+      "interactionId": "task.1",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect"
+      ],
+      "assetCategory": "structure",
+      "requiredState": "visible",
+      "unlockCondition": "进入任务空间即可开始"
+    },
+    {
+      "objectId": "obj.kp.relative-pronoun-role",
+      "label": "关系代词的选择与从句成分",
+      "semanticRole": "representation",
+      "relatedConceptId": "kp.relative-pronoun-role",
+      "objectiveId": "goal.1",
+      "interactionId": "task.1",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect"
+      ],
+      "assetCategory": "board",
+      "requiredState": "visible",
+      "unlockCondition": "进入任务空间即可开始"
+    },
+    {
+      "objectId": "obj.kp.relative-clause-recognition",
+      "label": "划分主从句与判定缺失成分",
+      "semanticRole": "representation",
+      "relatedConceptId": "kp.relative-clause-recognition",
+      "objectiveId": "goal.1",
+      "interactionId": "task.1",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect"
+      ],
+      "assetCategory": "device",
+      "requiredState": "visible",
+      "unlockCondition": "进入任务空间即可开始"
+    },
+    {
+      "objectId": "obj.kp.relative-adverb-selection",
+      "label": "关系副词 where/when/why 与关系代词的边界",
+      "semanticRole": "representation",
+      "relatedConceptId": "kp.relative-adverb-selection",
+      "objectiveId": "goal.2",
+      "interactionId": "task.3",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect"
+      ],
+      "assetCategory": "board",
+      "requiredState": "visible",
+      "unlockCondition": "完成 level.1 后解锁"
+    },
+    {
+      "objectId": "obj.kp.restrictive-nonrestrictive",
+      "label": "限制性与非限制性定语从句的差别",
+      "semanticRole": "representation",
+      "relatedConceptId": "kp.restrictive-nonrestrictive",
+      "objectiveId": "goal.2",
+      "interactionId": "task.3",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect"
+      ],
+      "assetCategory": "structure",
+      "requiredState": "visible",
+      "unlockCondition": "完成 level.1 后解锁"
+    },
+    {
+      "objectId": "obj.kp.combine-and-edit",
+      "label": "合并句子与常见错误修改",
+      "semanticRole": "representation",
+      "relatedConceptId": "kp.combine-and-edit",
+      "objectiveId": "goal.2",
+      "interactionId": "task.3",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect"
+      ],
+      "assetCategory": "device",
+      "requiredState": "visible",
+      "unlockCondition": "完成 level.1 后解锁"
+    },
+    {
+      "objectId": "obj.task-1.target.1",
+      "label": "目标对象：定语从句的形式与先行词位置",
+      "semanticRole": "target",
+      "relatedConceptId": "kp.relative-clause-form",
+      "objectiveId": "goal.1",
+      "interactionId": "task.1",
+      "initialState": "ready",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "specimen",
+      "requiredState": "visible",
+      "unlockCondition": "进入任务空间即可开始"
+    },
+    {
+      "objectId": "obj.task-1.evidence.2",
+      "label": "证据材料：关系代词的选择与从句成分",
+      "semanticRole": "evidence",
+      "relatedConceptId": "kp.relative-pronoun-role",
+      "objectiveId": "goal.1",
+      "interactionId": "task.1",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "document",
+      "requiredState": "visible",
+      "unlockCondition": "进入任务空间即可开始"
+    },
+    {
+      "objectId": "obj.task-2.target.1",
+      "label": "目标对象：定语从句的形式与先行词位置",
+      "semanticRole": "target",
+      "relatedConceptId": "kp.relative-clause-form",
+      "objectiveId": "goal.1",
+      "interactionId": "task.2",
+      "initialState": "ready",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "specimen",
+      "requiredState": "visible",
+      "unlockCondition": "进入任务空间即可开始"
+    },
+    {
+      "objectId": "obj.task-2.target.2",
+      "label": "目标对象：关系代词的选择与从句成分",
+      "semanticRole": "target",
+      "relatedConceptId": "kp.relative-pronoun-role",
+      "objectiveId": "goal.1",
+      "interactionId": "task.2",
+      "initialState": "ready",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "specimen",
+      "requiredState": "visible",
+      "unlockCondition": "进入任务空间即可开始"
+    },
+    {
+      "objectId": "obj.task-2.evidence.3",
+      "label": "证据材料：划分主从句与判定缺失成分",
+      "semanticRole": "evidence",
+      "relatedConceptId": "kp.relative-clause-recognition",
+      "objectiveId": "goal.1",
+      "interactionId": "task.2",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "document",
+      "requiredState": "visible",
+      "unlockCondition": "进入任务空间即可开始"
+    },
+    {
+      "objectId": "obj.task-3.tool.1",
+      "label": "操作工具：关系副词 where/when/why 与关系代词的边界",
+      "semanticRole": "tool",
+      "relatedConceptId": "kp.relative-adverb-selection",
+      "objectiveId": "goal.2",
+      "interactionId": "task.3",
+      "initialState": "ready",
+      "availableActions": [
+        "construct",
+        "submit"
+      ],
+      "assetCategory": "instrument",
+      "requiredState": "unlocked",
+      "unlockCondition": "完成 level.1 后解锁"
+    },
+    {
+      "objectId": "obj.task-3.target.2",
+      "label": "目标对象：限制性与非限制性定语从句的差别",
+      "semanticRole": "target",
+      "relatedConceptId": "kp.restrictive-nonrestrictive",
+      "objectiveId": "goal.2",
+      "interactionId": "task.3",
+      "initialState": "ready",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "specimen",
+      "requiredState": "visible",
+      "unlockCondition": "完成 level.1 后解锁"
+    },
+    {
+      "objectId": "obj.task-3.obstacle.3",
+      "label": "干扰/障碍：合并句子与常见错误修改",
+      "semanticRole": "obstacle",
+      "relatedConceptId": "kp.combine-and-edit",
+      "objectiveId": "goal.2",
+      "interactionId": "task.3",
+      "initialState": "active",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "obstacle",
+      "requiredState": "active",
+      "unlockCondition": "完成 level.1 后解锁"
+    },
+    {
+      "objectId": "obj.task-4.target.1",
+      "label": "目标对象：关系副词 where/when/why 与关系代词的边界",
+      "semanticRole": "target",
+      "relatedConceptId": "kp.relative-adverb-selection",
+      "objectiveId": "goal.2",
+      "interactionId": "task.4",
+      "initialState": "ready",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "specimen",
+      "requiredState": "visible",
+      "unlockCondition": "完成 level.1 后解锁"
+    },
+    {
+      "objectId": "obj.task-4.tool.2",
+      "label": "操作工具：限制性与非限制性定语从句的差别",
+      "semanticRole": "tool",
+      "relatedConceptId": "kp.restrictive-nonrestrictive",
+      "objectiveId": "goal.2",
+      "interactionId": "task.4",
+      "initialState": "ready",
+      "availableActions": [
+        "submit",
+        "explain"
+      ],
+      "assetCategory": "instrument",
+      "requiredState": "unlocked",
+      "unlockCondition": "完成 level.1 后解锁"
+    },
+    {
+      "objectId": "obj.task-4.evidence.3",
+      "label": "证据材料：合并句子与常见错误修改",
+      "semanticRole": "evidence",
+      "relatedConceptId": "kp.combine-and-edit",
+      "objectiveId": "goal.2",
+      "interactionId": "task.4",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "document",
+      "requiredState": "visible",
+      "unlockCondition": "完成 level.1 后解锁"
+    }
+  ],
+  "rewards": [
+    {
+      "rewardId": "reward.1",
+      "rewardType": "insight",
+      "rewardCondition": {
+        "type": "misconception-repaired",
+        "taskId": "task.1",
+        "evidenceFields": [
+          "labels",
+          "summary"
+        ]
+      },
+      "rewardValue": "解锁提示：先行词",
+      "relatedTaskId": "task.1",
+      "objectiveId": "goal.1"
+    },
+    {
+      "rewardId": "reward.2",
+      "rewardType": "evidence",
+      "rewardCondition": {
+        "type": "misconception-repaired",
+        "taskId": "task.2",
+        "evidenceFields": [
+          "pairs",
+          "rationale"
+        ]
+      },
+      "rewardValue": "获得评估证据：每组卡连接到正确关系词，理由能说明指代对象和从句中替代的主语、宾语或所有格。",
+      "relatedTaskId": "task.2",
+      "objectiveId": "goal.1"
+    },
+    {
+      "rewardId": "reward.3",
+      "rewardType": "repair",
+      "rewardCondition": {
+        "type": "misconception-repaired",
+        "taskId": "task.3",
+        "evidenceFields": [
+          "parts",
+          "connections",
+          "tests"
+        ]
+      },
+      "rewardValue": "获得误解对照：用同一先行词的两句对照：the school where we studied 与 the school that we visited，要求学生标出从句缺状语还是缺宾语。",
+      "relatedTaskId": "task.3",
+      "objectiveId": "goal.2"
+    },
+    {
+      "rewardId": "reward.4",
+      "rewardType": "mastery",
+      "rewardCondition": {
+        "type": "misconception-repaired",
+        "taskId": "task.4",
+        "evidenceFields": [
+          "answer",
+          "work",
+          "explanation"
+        ]
+      },
+      "rewardValue": "记录为可独立完成：修复稿改正主要错误，解释能指出重复成分、关系副词误用或逗号与 that 的冲突。",
+      "relatedTaskId": "task.4",
+      "objectiveId": "goal.2"
+    }
+  ],
+  "mechanicPlan": [
+    {
+      "objectiveId": "goal.1",
+      "modes": [
+        "exploration"
+      ],
+      "mechanicIds": [
+        "classification",
+        "matching"
+      ],
+      "rationale": "目标1要求分析关系词替代成分，分类和配对能让学生留下先行词、边界与缺失成分的可核对证据；目标2要求应用合并程序，所以用约束搭建让玩家真正删除重复成分、选择关系词，再用综合挑战独立修复并解释边界。两种模式对应不同证据，避免把语法课变成同一种选择题模板。"
+    },
+    {
+      "objectiveId": "goal.2",
+      "modes": [
+        "challenge"
+      ],
+      "mechanicIds": [
+        "construction",
+        "challenge"
+      ],
+      "rationale": "目标1要求分析关系词替代成分，分类和配对能让学生留下先行词、边界与缺失成分的可核对证据；目标2要求应用合并程序，所以用约束搭建让玩家真正删除重复成分、选择关系词，再用综合挑战独立修复并解释边界。两种模式对应不同证据，避免把语法课变成同一种选择题模板。"
+    }
+  ],
+  "sceneInterface": {
+    "objects": [
+      {
+        "objectId": "obj.kp.relative-clause-form",
+        "conceptId": "kp.relative-clause-form",
+        "objectiveId": "goal.1",
+        "interactionId": "task.1",
+        "semanticRole": "representation",
+        "assetCategory": "structure",
+        "requiredState": "visible",
+        "unlockCondition": "进入任务空间即可开始"
+      },
+      {
+        "objectId": "obj.kp.relative-pronoun-role",
+        "conceptId": "kp.relative-pronoun-role",
+        "objectiveId": "goal.1",
+        "interactionId": "task.1",
+        "semanticRole": "representation",
+        "assetCategory": "board",
+        "requiredState": "visible",
+        "unlockCondition": "进入任务空间即可开始"
+      },
+      {
+        "objectId": "obj.kp.relative-clause-recognition",
+        "conceptId": "kp.relative-clause-recognition",
+        "objectiveId": "goal.1",
+        "interactionId": "task.1",
+        "semanticRole": "representation",
+        "assetCategory": "device",
+        "requiredState": "visible",
+        "unlockCondition": "进入任务空间即可开始"
+      },
+      {
+        "objectId": "obj.kp.relative-adverb-selection",
+        "conceptId": "kp.relative-adverb-selection",
+        "objectiveId": "goal.2",
+        "interactionId": "task.3",
+        "semanticRole": "representation",
+        "assetCategory": "board",
+        "requiredState": "visible",
+        "unlockCondition": "完成 level.1 后解锁"
+      },
+      {
+        "objectId": "obj.kp.restrictive-nonrestrictive",
+        "conceptId": "kp.restrictive-nonrestrictive",
+        "objectiveId": "goal.2",
+        "interactionId": "task.3",
+        "semanticRole": "representation",
+        "assetCategory": "structure",
+        "requiredState": "visible",
+        "unlockCondition": "完成 level.1 后解锁"
+      },
+      {
+        "objectId": "obj.kp.combine-and-edit",
+        "conceptId": "kp.combine-and-edit",
+        "objectiveId": "goal.2",
+        "interactionId": "task.3",
+        "semanticRole": "representation",
+        "assetCategory": "device",
+        "requiredState": "visible",
+        "unlockCondition": "完成 level.1 后解锁"
+      },
+      {
+        "objectId": "obj.task-1.target.1",
+        "conceptId": "kp.relative-clause-form",
+        "objectiveId": "goal.1",
+        "interactionId": "task.1",
+        "semanticRole": "target",
+        "assetCategory": "specimen",
+        "requiredState": "visible",
+        "unlockCondition": "进入任务空间即可开始"
+      },
+      {
+        "objectId": "obj.task-1.evidence.2",
+        "conceptId": "kp.relative-pronoun-role",
+        "objectiveId": "goal.1",
+        "interactionId": "task.1",
+        "semanticRole": "evidence",
+        "assetCategory": "document",
+        "requiredState": "visible",
+        "unlockCondition": "进入任务空间即可开始"
+      },
+      {
+        "objectId": "obj.task-2.target.1",
+        "conceptId": "kp.relative-clause-form",
+        "objectiveId": "goal.1",
+        "interactionId": "task.2",
+        "semanticRole": "target",
+        "assetCategory": "specimen",
+        "requiredState": "visible",
+        "unlockCondition": "进入任务空间即可开始"
+      },
+      {
+        "objectId": "obj.task-2.target.2",
+        "conceptId": "kp.relative-pronoun-role",
+        "objectiveId": "goal.1",
+        "interactionId": "task.2",
+        "semanticRole": "target",
+        "assetCategory": "specimen",
+        "requiredState": "visible",
+        "unlockCondition": "进入任务空间即可开始"
+      },
+      {
+        "objectId": "obj.task-2.evidence.3",
+        "conceptId": "kp.relative-clause-recognition",
+        "objectiveId": "goal.1",
+        "interactionId": "task.2",
+        "semanticRole": "evidence",
+        "assetCategory": "document",
+        "requiredState": "visible",
+        "unlockCondition": "进入任务空间即可开始"
+      },
+      {
+        "objectId": "obj.task-3.tool.1",
+        "conceptId": "kp.relative-adverb-selection",
+        "objectiveId": "goal.2",
+        "interactionId": "task.3",
+        "semanticRole": "tool",
+        "assetCategory": "instrument",
+        "requiredState": "unlocked",
+        "unlockCondition": "完成 level.1 后解锁"
+      },
+      {
+        "objectId": "obj.task-3.target.2",
+        "conceptId": "kp.restrictive-nonrestrictive",
+        "objectiveId": "goal.2",
+        "interactionId": "task.3",
+        "semanticRole": "target",
+        "assetCategory": "specimen",
+        "requiredState": "visible",
+        "unlockCondition": "完成 level.1 后解锁"
+      },
+      {
+        "objectId": "obj.task-3.obstacle.3",
+        "conceptId": "kp.combine-and-edit",
+        "objectiveId": "goal.2",
+        "interactionId": "task.3",
+        "semanticRole": "obstacle",
+        "assetCategory": "obstacle",
+        "requiredState": "active",
+        "unlockCondition": "完成 level.1 后解锁"
+      },
+      {
+        "objectId": "obj.task-4.target.1",
+        "conceptId": "kp.relative-adverb-selection",
+        "objectiveId": "goal.2",
+        "interactionId": "task.4",
+        "semanticRole": "target",
+        "assetCategory": "specimen",
+        "requiredState": "visible",
+        "unlockCondition": "完成 level.1 后解锁"
+      },
+      {
+        "objectId": "obj.task-4.tool.2",
+        "conceptId": "kp.restrictive-nonrestrictive",
+        "objectiveId": "goal.2",
+        "interactionId": "task.4",
+        "semanticRole": "tool",
+        "assetCategory": "instrument",
+        "requiredState": "unlocked",
+        "unlockCondition": "完成 level.1 后解锁"
+      },
+      {
+        "objectId": "obj.task-4.evidence.3",
+        "conceptId": "kp.combine-and-edit",
+        "objectiveId": "goal.2",
+        "interactionId": "task.4",
+        "semanticRole": "evidence",
+        "assetCategory": "document",
+        "requiredState": "visible",
+        "unlockCondition": "完成 level.1 后解锁"
+      }
+    ]
+  },
+  "interactionInterface": {
+    "tasks": [
+      {
+        "taskId": "task.1",
+        "interactionType": "classification",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "labels",
+            "summary"
+          ],
+          "properties": {
+            "labels": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "itemId",
+                  "label",
+                  "reason"
+                ],
+                "properties": {
+                  "itemId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 300
+                  }
+                }
+              }
+            },
+            "summary": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 400
+            }
+          }
+        },
+        "action": "classify",
+        "validationRef": "classify.labels",
+        "stateTransition": {
+          "initial": "ready",
+          "onSuccess": "completed",
+          "onFailure": "retry"
+        },
+        "feedbackRef": "feedback.task.1"
+      },
+      {
+        "taskId": "task.2",
+        "interactionType": "matching",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pairs",
+            "rationale"
+          ],
+          "properties": {
+            "pairs": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "leftId",
+                  "rightId"
+                ],
+                "properties": {
+                  "leftId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "rightId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  }
+                }
+              }
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 400
+            }
+          }
+        },
+        "action": "compare",
+        "validationRef": "submit.payload",
+        "stateTransition": {
+          "initial": "ready",
+          "onSuccess": "completed",
+          "onFailure": "retry"
+        },
+        "feedbackRef": "feedback.task.2"
+      },
+      {
+        "taskId": "task.3",
+        "interactionType": "construction",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "parts",
+            "connections",
+            "tests"
+          ],
+          "properties": {
+            "parts": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "minItems": 2,
+              "maxItems": 10
+            },
+            "connections": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "minItems": 1,
+              "maxItems": 12
+            },
+            "tests": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 8,
+                "maxLength": 300
+              },
+              "minItems": 2,
+              "maxItems": 5
+            }
+          }
+        },
+        "action": "construct",
+        "validationRef": "submit.payload",
+        "stateTransition": {
+          "initial": "ready",
+          "onSuccess": "completed",
+          "onFailure": "retry"
+        },
+        "feedbackRef": "feedback.task.3"
+      },
+      {
+        "taskId": "task.4",
+        "interactionType": "challenge",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "answer",
+            "work",
+            "explanation"
+          ],
+          "properties": {
+            "answer": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "work": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 800
+            },
+            "explanation": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 500
+            }
+          }
+        },
+        "action": "submit",
+        "validationRef": "submit.payload",
+        "stateTransition": {
+          "initial": "ready",
+          "onSuccess": "completed",
+          "onFailure": "retry"
+        },
+        "feedbackRef": "feedback.task.4"
+      }
+    ]
+  },
+  "quality": {
+    "ok": true,
+    "status": "review",
+    "errors": [],
+    "warnings": [
+      {
+        "code": "all-planned",
+        "message": "当前所有任务都没有可用执行器，全部标记为 planned/unsupported",
+        "ref": ""
+      }
+    ],
+    "checks": [
+      {
+        "id": "identity",
+        "status": "pass",
+        "detail": "gd-937e56098bf5"
+      },
+      {
+        "id": "learningDesign.ref",
+        "status": "pass",
+        "detail": "引用了 ld-3372d812f92b"
+      },
+      {
+        "id": "objectives.coverage",
+        "status": "pass",
+        "detail": "2 个目标均被覆盖"
+      },
+      {
+        "id": "knowledge.coverage",
+        "status": "pass",
+        "detail": "6/6 个知识点进入游戏层"
+      },
+      {
+        "id": "missions.integrity",
+        "status": "pass",
+        "detail": "2 条任务链引用完整"
+      },
+      {
+        "id": "levels.integrity",
+        "status": "pass",
+        "detail": "2 个关卡顺序与解锁链完整"
+      },
+      {
+        "id": "tasks.refs",
+        "status": "pass",
+        "detail": "4 个任务引用完整"
+      },
+      {
+        "id": "tasks.execution",
+        "status": "pass",
+        "detail": "4 个任务有机器可读 interaction"
+      },
+      {
+        "id": "mechanics.fit",
+        "status": "pass",
+        "detail": "4 个任务的机制、模式、动作匹配"
+      },
+      {
+        "id": "mechanics.cognitive-fit",
+        "status": "pass",
+        "detail": "任务机制与目标认知层级匹配"
+      },
+      {
+        "id": "mechanics.procedural-fit",
+        "status": "pass",
+        "detail": "程序性/过程性目标包含真实操作任务"
+      },
+      {
+        "id": "mechanics.diversity",
+        "status": "pass",
+        "detail": "机制：classification、matching、construction、challenge"
+      },
+      {
+        "id": "objects.scene",
+        "status": "pass",
+        "detail": "17 个语义对象引用完整"
+      },
+      {
+        "id": "rewards.tied",
+        "status": "pass",
+        "detail": "4 个奖励均绑定学习行为"
+      },
+      {
+        "id": "feedback.refs",
+        "status": "pass",
+        "detail": "反馈引用完整"
+      },
+      {
+        "id": "interaction.schema",
+        "status": "pass",
+        "detail": "交互合同字段齐全"
+      },
+      {
+        "id": "scene.interface",
+        "status": "pass",
+        "detail": "17 个场景语义引用一致"
+      },
+      {
+        "id": "interaction.interface",
+        "status": "pass",
+        "detail": "4 个交互任务投影一致"
+      },
+      {
+        "id": "tasks.nontrivial",
+        "status": "pass",
+        "detail": "任务描述、结果和反馈均非空"
+      },
+      {
+        "id": "modes.valid",
+        "status": "pass",
+        "detail": "模式：exploration、challenge"
+      },
+      {
+        "id": "misconceptions.coverage",
+        "status": "pass",
+        "detail": "4/4 条误解被任务使用"
+      },
+      {
+        "id": "execution.honesty",
+        "status": "warn",
+        "detail": "可玩 0 个，合同态 4 个"
+      }
+    ],
+    "stats": {
+      "objectives": 2,
+      "levels": 2,
+      "tasks": 4,
+      "objects": 17,
+      "rewards": 4,
+      "modes": [
+        "exploration",
+        "challenge"
+      ],
+      "taskTypes": [
+        "classification",
+        "matching",
+        "construction",
+        "challenge"
+      ],
+      "playableTasks": 0,
+      "plannedTasks": 4,
+      "unsupportedTasks": 0,
+      "misconceptionCoverage": 1
+    }
+  },
+  "provenance": {
+    "generatedAt": "2026-12-05T18:06:32.345Z",
+    "model": "deepseek-v4.1-flash",
+    "sourceDesignId": "ld-3372d812f92b",
+    "planVersion": 2,
+    "generationMode": "llm",
+    "attempts": 1,
+    "usage": {
+      "cache_read_tokens": 4864,
+      "completion_tokens": 8755,
+      "prompt_cache_hit_tokens": 4864,
+      "prompt_tokens": 5049,
+      "prompt_tokens_details": {
+        "cached_tokens": 4864
+      },
+      "source": "upstream",
+      "total_tokens": 13804
+    }
+  },
+  "compatibility": {
+    "learningDesignVersion": "1.0",
+    "learningDesignContract": "learning-design",
+    "planVersion": 2,
+    "idSchemes": {
+      "mission": "mission.N",
+      "level": "level.N",
+      "task": "task.N",
+      "object": "obj.*",
+      "reward": "reward.N"
+    }
+  }
+}

@@ -19,7 +19,7 @@
 - [接口接入与功能流程](api/integration.md)
 - [六层世界模型：后端完成情况与接口接入](world-model-backend.md)
 - [OpenAPI JSON](api/openapi.json)
-- [多人讨论与音视频 API](api/14-collaboration.md)
+- [河湾学苑联机课堂](api/hewan-live.md)
 - [河湾学苑物联网课堂启动与验收](hewan-classroom.md)
 
 ## 端侧 AI 能力（行为识别 / 表情识别）

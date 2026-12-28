@@ -9442,9 +9442,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.110685+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\environment\\env-arch-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\environment\\env.arch-01.png"
+   }
   },
   {
    "assetId": "env.wall-corner-01",
@@ -9727,9 +9725,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.111155+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\environment\\env-wall-corner-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\environment\\env.wall-corner-01.png"
+   }
   },
   {
    "assetId": "env.door-01",
@@ -10011,9 +10007,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.111598+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\environment\\env-door-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\environment\\env.door-01.png"
+   }
   },
   {
    "assetId": "env.door-02",
@@ -10295,9 +10289,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.112024+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\environment\\env-door-02.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\environment\\env.door-02.png"
+   }
   },
   {
    "assetId": "env.floor-tile-01",
@@ -10582,9 +10574,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.112503+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\environment\\env-floor-tile-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\environment\\env.floor-tile-01.png"
+   }
   },
   {
    "assetId": "env.floor-tile-02",
@@ -10868,9 +10858,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.112888+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\environment\\env-floor-tile-02.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\environment\\env.floor-tile-02.png"
+   }
   },
   {
    "assetId": "env.floor-tile-03",
@@ -11154,9 +11142,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.113596+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\environment\\env-floor-tile-03.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\environment\\env.floor-tile-03.png"
+   }
   },
   {
    "assetId": "env.pillar-01",
@@ -11436,9 +11422,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.114030+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\environment\\env-pillar-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\environment\\env.pillar-01.png"
+   }
   },
   {
    "assetId": "env.pillar-02",
@@ -11718,9 +11702,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.114523+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\environment\\env-pillar-02.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\environment\\env.pillar-02.png"
+   }
   },
   {
    "assetId": "env.platform-01",
@@ -11998,9 +11980,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.114900+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\environment\\env-platform-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\environment\\env.platform-01.png"
+   }
   },
   {
    "assetId": "env.platform-02",
@@ -12278,9 +12258,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.115278+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\environment\\env-platform-02.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\environment\\env.platform-02.png"
+   }
   },
   {
    "assetId": "env.railing-01",
@@ -12556,9 +12534,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.115668+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\environment\\env-railing-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\environment\\env.railing-01.png"
+   }
   },
   {
    "assetId": "env.stairs-01",
@@ -12837,9 +12813,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.116053+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\environment\\env-stairs-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\environment\\env.stairs-01.png"
+   }
   },
   {
    "assetId": "env.wall-01",
@@ -13123,9 +13097,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.116445+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\environment\\env-wall-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\environment\\env.wall-01.png"
+   }
   },
   {
    "assetId": "env.wall-low-01",
@@ -13407,9 +13379,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.116855+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\environment\\env-wall-low-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\environment\\env.wall-low-01.png"
+   }
   },
   {
    "assetId": "env.window-01",
@@ -13697,9 +13667,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.117302+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\environment\\env-window-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\environment\\env.window-01.png"
+   }
   },
   {
    "assetId": "env.window-02",
@@ -13983,9 +13951,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.117843+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\environment\\env-window-02.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\environment\\env.window-02.png"
+   }
   },
   {
    "assetId": "furn.bookshelf-01",
@@ -14243,9 +14209,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.118219+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\furniture\\furn-bookshelf-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\furniture\\furn.bookshelf-01.png"
+   }
   },
   {
    "assetId": "furn.bookshelf-02",
@@ -14503,9 +14467,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.118725+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\furniture\\furn-bookshelf-02.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\furniture\\furn.bookshelf-02.png"
+   }
   },
   {
    "assetId": "furn.cabinet-01",
@@ -14763,9 +14725,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.119186+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\furniture\\furn-cabinet-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\furniture\\furn.cabinet-01.png"
+   }
   },
   {
    "assetId": "furn.cabinet-02",
@@ -15023,9 +14983,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.119790+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\furniture\\furn-cabinet-02.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\furniture\\furn.cabinet-02.png"
+   }
   },
   {
    "assetId": "furn.chair-01",
@@ -15284,9 +15242,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.120186+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\furniture\\furn-chair-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\furniture\\furn.chair-01.png"
+   }
   },
   {
    "assetId": "furn.chair-02",
@@ -15542,9 +15498,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.120520+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\furniture\\furn-chair-02.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\furniture\\furn.chair-02.png"
+   }
   },
   {
    "assetId": "furn.desk-01",
@@ -15799,9 +15753,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.120904+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\furniture\\furn-desk-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\furniture\\furn.desk-01.png"
+   }
   },
   {
    "assetId": "furn.display-case-01",
@@ -16069,9 +16021,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.121285+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\furniture\\furn-display-case-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\furniture\\furn.display-case-01.png"
+   }
   },
   {
    "assetId": "furn.stool-01",
@@ -16321,9 +16271,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.121809+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\furniture\\furn-stool-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\furniture\\furn.stool-01.png"
+   }
   },
   {
    "assetId": "furn.storage-cart-01",
@@ -16584,9 +16532,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.122230+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\furniture\\furn-storage-cart-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\furniture\\furn.storage-cart-01.png"
+   }
   },
   {
    "assetId": "furn.workbench-01",
@@ -16841,9 +16787,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.122885+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\furniture\\furn-workbench-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\furniture\\furn.workbench-01.png"
+   }
   },
   {
    "assetId": "eq.computer-terminal-01",
@@ -17111,9 +17055,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.123306+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\equipment\\eq-computer-terminal-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\equipment\\eq.computer-terminal-01.png"
+   }
   },
   {
    "assetId": "eq.control-console-01",
@@ -17369,9 +17311,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.123685+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\equipment\\eq-control-console-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\equipment\\eq.control-console-01.png"
+   }
   },
   {
    "assetId": "eq.display-screen-01",
@@ -17642,9 +17582,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.124076+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\equipment\\eq-display-screen-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\equipment\\eq.display-screen-01.png"
+   }
   },
   {
    "assetId": "eq.industrial-machine-01",
@@ -17909,9 +17847,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.124504+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\equipment\\eq-industrial-machine-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\equipment\\eq.industrial-machine-01.png"
+   }
   },
   {
    "assetId": "eq.industrial-machine-02",
@@ -18172,9 +18108,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.124882+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\equipment\\eq-industrial-machine-02.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\equipment\\eq.industrial-machine-02.png"
+   }
   },
   {
    "assetId": "eq.industrial-machine-03",
@@ -18436,9 +18370,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.125248+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\equipment\\eq-industrial-machine-03.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\equipment\\eq.industrial-machine-03.png"
+   }
   },
   {
    "assetId": "eq.lab-equipment-01",
@@ -18694,9 +18626,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.125624+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\equipment\\eq-lab-equipment-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\equipment\\eq.lab-equipment-01.png"
+   }
   },
   {
    "assetId": "eq.lab-equipment-02",
@@ -18955,9 +18885,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.126129+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\equipment\\eq-lab-equipment-02.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\equipment\\eq.lab-equipment-02.png"
+   }
   },
   {
    "assetId": "eq.storage-equipment-01",
@@ -19218,9 +19146,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.126547+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\equipment\\eq-storage-equipment-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\equipment\\eq.storage-equipment-01.png"
+   }
   },
   {
    "assetId": "eq.storage-equipment-02",
@@ -19483,9 +19409,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.127215+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\equipment\\eq-storage-equipment-02.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\equipment\\eq.storage-equipment-02.png"
+   }
   },
   {
    "assetId": "deco.books-01",
@@ -19749,9 +19673,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.127691+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\decoration\\deco-books-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\decoration\\deco.books-01.png"
+   }
   },
   {
    "assetId": "deco.ceiling-lamp-01",
@@ -20020,9 +19942,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.128115+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\decoration\\deco-ceiling-lamp-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\decoration\\deco.ceiling-lamp-01.png"
+   }
   },
   {
    "assetId": "deco.container-01",
@@ -20285,9 +20205,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.128733+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\decoration\\deco-container-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\decoration\\deco.container-01.png"
+   }
   },
   {
    "assetId": "deco.container-02",
@@ -20549,9 +20467,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.129460+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\decoration\\deco-container-02.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\decoration\\deco.container-02.png"
+   }
   },
   {
    "assetId": "deco.prop-01",
@@ -20815,9 +20731,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.130249+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\decoration\\deco-prop-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\decoration\\deco.prop-01.png"
+   }
   },
   {
    "assetId": "deco.prop-02",
@@ -21087,9 +21001,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.130706+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\decoration\\deco-prop-02.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\decoration\\deco.prop-02.png"
+   }
   },
   {
    "assetId": "deco.desk-lamp-01",
@@ -21350,9 +21262,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.131171+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\decoration\\deco-desk-lamp-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\decoration\\deco.desk-lamp-01.png"
+   }
   },
   {
    "assetId": "deco.plant-01",
@@ -21626,9 +21536,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.131631+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\decoration\\deco-plant-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\decoration\\deco.plant-01.png"
+   }
   },
   {
    "assetId": "deco.wall-lamp-01",
@@ -21891,9 +21799,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.132037+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\decoration\\deco-wall-lamp-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\decoration\\deco.wall-lamp-01.png"
+   }
   },
   {
    "assetId": "int.button-01",
@@ -22154,9 +22060,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.132430+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\interactive\\int-button-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\interactive\\int.button-01.png"
+   }
   },
   {
    "assetId": "int.button-02",
@@ -22417,9 +22321,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.132848+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\interactive\\int-button-02.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\interactive\\int.button-02.png"
+   }
   },
   {
    "assetId": "int.holographic-projector-01",
@@ -22689,9 +22591,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.133273+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\interactive\\int-holographic-projector-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\interactive\\int.holographic-projector-01.png"
+   }
   },
   {
    "assetId": "int.interactive-pedestal-01",
@@ -22947,9 +22847,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.133706+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\interactive\\int-interactive-pedestal-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\interactive\\int.interactive-pedestal-01.png"
+   }
   },
   {
    "assetId": "int.lever-01",
@@ -23214,9 +23112,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.134100+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\interactive\\int-lever-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\interactive\\int.lever-01.png"
+   }
   },
   {
    "assetId": "int.switch-01",
@@ -23483,9 +23379,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.134517+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\interactive\\int-switch-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\interactive\\int.switch-01.png"
+   }
   },
   {
    "assetId": "int.task-marker-01",
@@ -23763,9 +23657,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.134918+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\interactive\\int-task-marker-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\interactive\\int.task-marker-01.png"
+   }
   },
   {
    "assetId": "nat.grass",
@@ -24020,9 +23912,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.135317+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\nat-grass.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\nat.grass.png"
+   }
   },
   {
    "assetId": "nat.path-straight",
@@ -24281,9 +24171,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.135731+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\nat-path-straight.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\nat.path-straight.png"
+   }
   },
   {
    "assetId": "nat.path-corner",
@@ -24542,9 +24430,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.136236+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\nat-path-corner.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\nat.path-corner.png"
+   }
   },
   {
    "assetId": "nat.path-cross",
@@ -24803,9 +24689,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.136660+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\nat-path-cross.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\nat.path-cross.png"
+   }
   },
   {
    "assetId": "nat.path-tile",
@@ -25062,9 +24946,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.137058+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\nat-path-tile.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\nat.path-tile.png"
+   }
   },
   {
    "assetId": "nat.water-straight",
@@ -25325,9 +25207,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.137486+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\nat-water-straight.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\nat.water-straight.png"
+   }
   },
   {
    "assetId": "nat.water-bend",
@@ -25588,9 +25468,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.137916+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\nat-water-bend.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\nat.water-bend.png"
+   }
   },
   {
    "assetId": "nat.water-cross",
@@ -25849,9 +25727,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.138316+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\nat-water-cross.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\nat.water-cross.png"
+   }
   },
   {
    "assetId": "nat.water-tile",
@@ -26111,9 +25987,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.138807+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\nat-water-tile.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\nat.water-tile.png"
+   }
   },
   {
    "assetId": "pir.sand-patch",
@@ -26375,9 +26249,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.139377+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\nat-sand.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\pir.sand-patch.png"
+   }
   },
   {
    "assetId": "sur.dirt-floor",
@@ -26641,9 +26513,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.139730+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\nat-dirt.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\sur.dirt-floor.png"
+   }
   },
   {
    "assetId": "nat-cliff",
@@ -26902,9 +26772,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.140089+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\nat.cliff.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\nat-cliff.png"
+   }
   },
   {
    "assetId": "nat-cliff-top",
@@ -27163,9 +27031,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.140456+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\nat.cliff-top.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\nat-cliff-top.png"
+   }
   },
   {
    "assetId": "nat-cliff-corner",
@@ -27419,9 +27285,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.140793+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\nat.cliff-corner.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\nat-cliff-corner.png"
+   }
   },
   {
    "assetId": "nat-cliff-steps",
@@ -27677,9 +27541,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.141145+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\nat.cliff-steps.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\nat-cliff-steps.png"
+   }
   },
   {
    "assetId": "nat-waterfall",
@@ -27932,9 +27794,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.141514+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\nat.waterfall.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\nat-waterfall.png"
+   }
   },
   {
    "assetId": "nat-rock-a",
@@ -28187,9 +28047,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.141901+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\nat.rock-a.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\nat-rock-a.png"
+   }
   },
   {
    "assetId": "nat-rock-b",
@@ -28442,9 +28300,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.142280+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\nat.rock-b.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\nat-rock-b.png"
+   }
   },
   {
    "assetId": "nat-rock-small",
@@ -28695,9 +28551,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.142678+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\nat.rock-small.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\nat-rock-small.png"
+   }
   },
   {
    "assetId": "nat-stone-tall",
@@ -28949,9 +28803,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.143087+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\nat.stone-tall.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\nat-stone-tall.png"
+   }
   },
   {
    "assetId": "nat-tree-oak",
@@ -29208,9 +29060,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.143543+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\nat.tree-oak.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\nat-tree-oak.png"
+   }
   },
   {
    "assetId": "nat-tree-broad",
@@ -29468,9 +29318,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.143965+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\nat.tree-broad.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\nat-tree-broad.png"
+   }
   },
   {
    "assetId": "nat-tree-pine",
@@ -29728,9 +29576,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.144542+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\nat.tree-pine.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\nat-tree-pine.png"
+   }
   },
   {
    "assetId": "nat-tree-pine-round",
@@ -29988,9 +29834,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.145011+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\nat.tree-pine-round.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\nat-tree-pine-round.png"
+   }
   },
   {
    "assetId": "nat-tree-small",
@@ -30248,9 +30092,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.145469+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\nat.tree-small.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\nat-tree-small.png"
+   }
   },
   {
    "assetId": "nat-bush-large",
@@ -30501,9 +30343,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.145895+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\nat.bush-large.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\nat-bush-large.png"
+   }
   },
   {
    "assetId": "nat-bush",
@@ -30753,9 +30593,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.146367+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\nat.bush.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\nat-bush.png"
+   }
   },
   {
    "assetId": "nat-bush-small",
@@ -31006,9 +30844,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.146900+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\nat.bush-small.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\nat-bush-small.png"
+   }
   },
   {
    "assetId": "nat-grass-tuft",
@@ -31258,9 +31094,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.147294+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\nat.grass-tuft.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\nat-grass-tuft.png"
+   }
   },
   {
    "assetId": "nat-grass-small",
@@ -31510,9 +31344,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.147825+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\nat.grass-small.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\nat-grass-small.png"
+   }
   },
   {
    "assetId": "nat-flower-red",
@@ -31765,9 +31597,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.148218+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\nat.flower-red.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\nat-flower-red.png"
+   }
   },
   {
    "assetId": "nat-flower-yellow",
@@ -32020,9 +31850,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.148604+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\nat.flower-yellow.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\nat-flower-yellow.png"
+   }
   },
   {
    "assetId": "nat-flower-purple",
@@ -32275,9 +32103,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.148968+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\nat.flower-purple.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\nat-flower-purple.png"
+   }
   },
   {
    "assetId": "nat-mushroom",
@@ -32529,9 +32355,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.149520+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\nat.mushroom.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\nat-mushroom.png"
+   }
   },
   {
    "assetId": "nat-log",
@@ -32784,9 +32608,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.150108+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\nat.log.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\nat-log.png"
+   }
   },
   {
    "assetId": "nat-stump",
@@ -33039,9 +32861,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.150656+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\nat.stump.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\nat-stump.png"
+   }
   },
   {
    "assetId": "nat-bridge-wood",
@@ -33298,9 +33118,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.151207+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\nat.bridge-wood.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\nat-bridge-wood.png"
+   }
   },
   {
    "assetId": "nat-bridge-stone",
@@ -33555,9 +33373,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.151665+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\nat.bridge-stone.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\nat-bridge-stone.png"
+   }
   },
   {
    "assetId": "nat-fence",
@@ -33814,9 +33630,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.152103+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\nat.fence.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\nat-fence.png"
+   }
   },
   {
    "assetId": "nat-fence-gate",
@@ -34074,9 +33888,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.152554+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\nat.fence-gate.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\nat-fence-gate.png"
+   }
   },
   {
    "assetId": "road-straight",
@@ -34339,9 +34151,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.152934+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\road.straight.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\road-straight.png"
+   }
   },
   {
    "assetId": "road-bend",
@@ -34602,9 +34412,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.153267+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\road.bend.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\road-bend.png"
+   }
   },
   {
    "assetId": "road-cross",
@@ -34865,9 +34673,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.153580+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\road.cross.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\road-cross.png"
+   }
   },
   {
    "assetId": "road-sidewalk",
@@ -35131,9 +34937,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.153900+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\road.sidewalk.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\road-sidewalk.png"
+   }
   },
   {
    "assetId": "road-bridge",
@@ -35393,9 +35197,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.154228+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\nature\\road.bridge.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\nature\\road-bridge.png"
+   }
   },
   {
    "assetId": "furn-bookcase-open",
@@ -35656,9 +35458,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.174737+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\furniture\\furn.bookcase-open.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\furniture\\furn-bookcase-open.png"
+   }
   },
   {
    "assetId": "furn-bookcase-wide",
@@ -35916,9 +35716,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.193056+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\furniture\\furn.bookcase-wide.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\furniture\\furn-bookcase-wide.png"
+   }
   },
   {
    "assetId": "furn-bench",
@@ -36183,9 +35981,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.197018+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\furniture\\furn.bench.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\furniture\\furn-bench.png"
+   }
   },
   {
    "assetId": "furn-bench-cushion",
@@ -36452,9 +36248,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.214248+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\furniture\\furn.bench-cushion.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\furniture\\furn-bench-cushion.png"
+   }
   },
   {
    "assetId": "furn-chair-modern",
@@ -36716,9 +36510,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.231135+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\furniture\\furn.chair-modern.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\furniture\\furn-chair-modern.png"
+   }
   },
   {
    "assetId": "furn-chair-desk",
@@ -36979,9 +36771,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.247808+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\furniture\\furn.chair-desk.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\furniture\\furn-chair-desk.png"
+   }
   },
   {
    "assetId": "furn-desk-corner",
@@ -37236,9 +37026,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.266417+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\furniture\\furn.desk-corner.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\furniture\\furn-desk-corner.png"
+   }
   },
   {
    "assetId": "furn-laptop",
@@ -37500,9 +37288,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.283342+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\furniture\\furn.laptop.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\furniture\\furn-laptop.png"
+   }
   },
   {
    "assetId": "furn-monitor",
@@ -37762,9 +37548,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.300120+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\furniture\\furn.monitor.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\furniture\\furn-monitor.png"
+   }
   },
   {
    "assetId": "furn-fridge",
@@ -38026,9 +37810,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.319445+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\furniture\\furn.fridge.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\furniture\\furn-fridge.png"
+   }
   },
   {
    "assetId": "furn-coat-rack",
@@ -38294,9 +38076,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.336401+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\furniture\\furn.coat-rack.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\furniture\\furn-coat-rack.png"
+   }
   },
   {
    "assetId": "furn-books",
@@ -38561,9 +38341,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.353449+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\furniture\\furn.books.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\furniture\\furn-books.png"
+   }
   },
   {
    "assetId": "eq-lab-terminal",
@@ -38830,9 +38608,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.353907+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\education\\equip.lab-terminal.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\equipment\\eq-lab-terminal.png"
+   }
   },
   {
    "assetId": "eq-data-screen",
@@ -39104,9 +38880,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.354269+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\education\\equip.data-screen.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\equipment\\eq-data-screen.png"
+   }
   },
   {
    "assetId": "eq-display-wall",
@@ -39378,9 +39152,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.354612+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\education\\equip.display-wall.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\equipment\\eq-display-wall.png"
+   }
   },
   {
    "assetId": "eq-sample-tray",
@@ -39636,9 +39408,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.354947+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\education\\equip.sample-tray.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\equipment\\eq-sample-tray.png"
+   }
   },
   {
    "assetId": "eq-sample-container",
@@ -39897,9 +39667,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.355321+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\education\\equip.sample-container.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\equipment\\eq-sample-container.png"
+   }
   },
   {
    "assetId": "eq-gear",
@@ -40168,9 +39936,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.355689+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\education\\equip.gear.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\equipment\\eq-gear.png"
+   }
   },
   {
    "assetId": "eq-conveyor",
@@ -40434,9 +40200,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.356101+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\education\\equip.conveyor.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\equipment\\eq-conveyor.png"
+   }
   },
   {
    "assetId": "eq-button-panel",
@@ -40705,9 +40469,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.356512+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\education\\equip.button-panel.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\equipment\\eq-button-panel.png"
+   }
   },
   {
    "assetId": "eq-hoist",
@@ -40969,9 +40731,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.356905+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\education\\equip.hoist.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\equipment\\eq-hoist.png"
+   }
   },
   {
    "assetId": "eq-machine-window",
@@ -41237,9 +40997,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.357282+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\education\\equip.machine-window.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\equipment\\eq-machine-window.png"
+   }
   },
   {
    "assetId": "int-door-arch",
@@ -41523,9 +41281,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.357668+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\interactive\\int.door-arch.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\interactive\\int-door-arch.png"
+   }
   },
   {
    "assetId": "int-door-square",
@@ -41809,9 +41565,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.358037+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\interactive\\int.door-square.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\interactive\\int-door-square.png"
+   }
   },
   {
    "assetId": "int-door-sliding",
@@ -42092,9 +41846,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.358361+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\interactive\\int.door-sliding.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\interactive\\int-door-sliding.png"
+   }
   },
   {
    "assetId": "int-plate",
@@ -42356,9 +42108,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.358730+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\interactive\\int.pressure-plate.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\interactive\\int-plate.png"
+   }
   },
   {
    "assetId": "int-direction-arrow",
@@ -42637,9 +42387,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.359097+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\interactive\\int.direction-arrow.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\interactive\\int-direction-arrow.png"
+   }
   },
   {
    "assetId": "arch.house-01",
@@ -42926,9 +42674,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.359687+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\architecture\\arch.house-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\architecture\\arch.house-01.png"
+   }
   },
   {
    "assetId": "arch.library-01",
@@ -43220,9 +42966,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.360335+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\architecture\\arch.library-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\architecture\\arch.library-01.png"
+   }
   },
   {
    "assetId": "arch.laboratory-01",
@@ -43510,9 +43254,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.362585+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\architecture\\arch.laboratory-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\architecture\\arch.laboratory-01.png"
+   }
   },
   {
    "assetId": "arch.research-center-01",
@@ -43804,9 +43546,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.363297+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\architecture\\arch.research-center-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\architecture\\arch.research-center-01.png"
+   }
   },
   {
    "assetId": "arch.workshop-01",
@@ -44089,9 +43829,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.363861+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\architecture\\arch.workshop-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\architecture\\arch.workshop-01.png"
+   }
   },
   {
    "assetId": "arch.tower-01",
@@ -44380,9 +44118,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.364444+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\architecture\\arch.tower-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\architecture\\arch.tower-01.png"
+   }
   },
   {
    "assetId": "char.student-01",
@@ -44684,9 +44420,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.367473+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\characters\\char.student-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\characters\\char.student-01.png"
+   }
   },
   {
    "assetId": "char.teacher-01",
@@ -44983,9 +44717,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.371048+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\characters\\char.teacher-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\characters\\char.teacher-01.png"
+   }
   },
   {
    "assetId": "char.scientist-01",
@@ -45275,9 +45007,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.374177+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\characters\\char.scientist-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\characters\\char.scientist-01.png"
+   }
   },
   {
    "assetId": "char.researcher-01",
@@ -45570,9 +45300,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.377424+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\characters\\char.researcher-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\characters\\char.researcher-01.png"
+   }
   },
   {
    "assetId": "char.shopkeeper-01",
@@ -45869,9 +45597,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.380694+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\characters\\char.shopkeeper-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\characters\\char.shopkeeper-01.png"
+   }
   },
   {
    "assetId": "char.npc-01",
@@ -46180,9 +45906,7 @@
     "animationMatchesManifest": true,
     "licenseFileExists": true,
     "pathCheckedAt": "2026-12-06T02:13:22.384075+00:00"
-   },
-   "absolutePath": "G:\\组件测试\\assets\\approved\\characters\\char.npc-01.glb",
-   "previewAbsolutePath": "G:\\组件测试\\assets\\previews\\characters\\char.npc-01.png"
+   }
   }
  ]
 }

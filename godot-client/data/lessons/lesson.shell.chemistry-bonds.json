@@ -1,0 +1,354 @@
+{
+  "schemaVersion": "teaching-lesson/1.0",
+  "lessonId": "lesson.shell.chemistry-bonds",
+  "worldId": "world.shell.hewang",
+  "title": "食盐和铜线，谁能让电荷移动？",
+  "subtitle": "河湾学苑 · 科学实验岛 · 化学实验台",
+  "knowledgePoint": {
+    "id": "kp.shell.chemistry.bonding",
+    "title": "化学键类型与物质性质",
+    "summary": "比较离子键、共价键和金属键，结合物质状态判断哪些带电粒子能自由移动。"
+  },
+  "npcId": "npc.anchor.chemistry.mentor",
+  "questId": "quest.shell.chemistry-bonds",
+  "estimatedMinutes": 9,
+  "stationBinding": {
+    "interactableId": "int.facility.11.chemistry-bench",
+    "worldActivityId": "act.shell.chem.bond-classify",
+    "lessonActivityId": "act.shell.chem.bond-classify",
+    "stationName": "化学实验台",
+    "promptReady": "E 整理六张样品卡",
+    "promptLocked": "先和化学导师·溶商量一下。",
+    "promptDone": "带上发现，回去找化学导师·溶",
+    "promptReview": "E 回顾发现",
+    "facilityId": "facility.11.chemistry-bench"
+  },
+  "steps": [
+    {
+      "stepId": "intro",
+      "kind": "introduction",
+      "title": "初次见面",
+      "speaker": "化学导师·溶",
+      "pages": [
+        "铜线可以导电。食盐晶体里也有带电粒子，为什么它在常温下却几乎不导电？你觉得差别在哪儿？"
+      ],
+      "objectives": [
+        "区分离子键、共价键与金属键",
+        "用微粒间作用解释熔点与导电性",
+        "在化学实验台完成六种物质的键型分类"
+      ],
+      "focus": [
+        "带电粒子"
+      ]
+    },
+    {
+      "stepId": "concept",
+      "kind": "concept",
+      "title": "三种结合方式",
+      "speaker": "化学导师·溶",
+      "pages": [
+        "看一粒食盐。钠离子带正电，氯离子带负电，正负离子之间的静电作用形成离子键。你猜它们在晶体里能自由走动吗？",
+        "再看水分子。氢原子和氧原子共用电子对，形成共价键。分子里的电子能像铜线中的电子一样在整块材料里移动吗？",
+        "铜线里有能在金属内部移动的电子。金属离子和这些电子之间的作用形成金属键。"
+      ],
+      "keyTerms": [
+        {
+          "term": "离子键",
+          "def": "阴、阳离子间的静电作用"
+        },
+        {
+          "term": "共价键",
+          "def": "原子间共用电子对"
+        },
+        {
+          "term": "金属键",
+          "def": "金属阳离子与自由电子的作用"
+        }
+      ],
+      "focus": [
+        "离子键",
+        "共用电子对",
+        "金属键"
+      ]
+    },
+    {
+      "stepId": "explanation",
+      "kind": "explanation",
+      "title": "能移动的粒子",
+      "speaker": "化学导师·溶",
+      "pages": [
+        "食盐晶体中的离子被束缚在固定位置附近。食盐熔化或溶在水里后，离子可以移动，所以熔融的食盐和盐水都能导电。",
+        "铜线导电靠的是能自由移动的电子。判断能不能导电，既要找带电粒子，也要看它们是否能移动。"
+      ],
+      "formulas": [
+        {
+          "id": "f.ionic",
+          "latex": "\\text{NaCl} \\rightarrow \\text{Na}^+ + \\text{Cl}^-",
+          "caption": "离子化合物在水中的电离"
+        },
+        {
+          "id": "f.metal",
+          "latex": "\\text{Fe} \\rightleftharpoons \\text{Fe}^{n+} + n e^-",
+          "caption": "金属键中的自由电子示意"
+        }
+      ],
+      "focus": [
+        "离子可以移动",
+        "电子"
+      ]
+    },
+    {
+      "stepId": "example",
+      "kind": "worked_example",
+      "title": "别被外表骗了",
+      "speaker": "化学导师·溶",
+      "prompt": "两种晶体看起来很像，你会怎样区分？",
+      "pages": [
+        "盐和蔗糖都是白色晶体。溶于水后，盐能提供可移动的离子，蔗糖主要以中性分子存在。光看外表容易猜错。"
+      ],
+      "takeaway": "先看微粒，再看能否移动。",
+      "focus": [
+        "中性分子"
+      ]
+    },
+    {
+      "stepId": "check",
+      "kind": "knowledge_check",
+      "title": "说说你的判断",
+      "speaker": "化学导师·溶",
+      "activityId": "act.shell.chem.bond-check",
+      "prompt": "如果要给铜线和食盐晶体写一张说明卡，你会选哪一句？",
+      "hints": [
+        "先回忆：离子化合物固态时，离子能不能自由移动？",
+        "金属能导电，和哪一种粒子有关？",
+        "共价分子晶体熔点低，主要是因为分子间作用弱，还是共价键弱？"
+      ],
+      "success": "有道理。你注意到了金属里的电子能移动。",
+      "retry": "再想想，固态和溶液中的离子一样自由吗？"
+    },
+    {
+      "stepId": "apply",
+      "kind": "application",
+      "title": "去化学实验台试试",
+      "speaker": "化学导师·溶",
+      "pages": [
+        "去化学实验台看看那六张样品卡。按主要的键型分一分，再回来告诉我，你最容易把哪两种混在一起。"
+      ],
+      "activityId": "act.shell.chem.bond-classify",
+      "guidance": "去化学实验台看看那六张样品卡。按主要的键型分一分，再回来告诉我，你最容易把哪两种混在一起。"
+    },
+    {
+      "stepId": "summary",
+      "kind": "summary",
+      "title": "带回发现",
+      "speaker": "化学导师·溶",
+      "points": [
+        "铜线靠能移动的电子导电。盐水靠能移动的离子导电。",
+        "如果只知道一种物质里有带电粒子，还能直接判断它能导电吗？"
+      ],
+      "next": "下次再见到晶体，可以先想想里面的微粒怎样结合。",
+      "completion": "你和化学导师·溶的发现已记入手账。"
+    }
+  ],
+  "activities": [
+    {
+      "activityId": "act.shell.chem.bond-check",
+      "title": "说说你的判断",
+      "type": "choice",
+      "knowledgePointId": "kp.shell.chemistry.bonding",
+      "interaction": {
+        "type": "choice",
+        "validator": "choice",
+        "params": {
+          "options": [
+            {
+              "id": "a",
+              "text": "离子化合物固态时能导电，因为离子可以自由移动",
+              "correct": false,
+              "diagnosis": "固态离子化合物中离子被限制在晶格中，不能自由移动。",
+              "remedy": "区分固态与熔融/溶液状态。"
+            },
+            {
+              "id": "b",
+              "text": "金属能导电，是因为金属中存在自由电子",
+              "correct": true,
+              "diagnosis": "正确：金属键中的自由电子可以在金属中移动。"
+            },
+            {
+              "id": "c",
+              "text": "共价分子晶体熔点低，是因为共价键很弱",
+              "correct": false,
+              "diagnosis": "共价键通常很强；熔化分子晶体主要克服的是分子间作用。",
+              "remedy": "区分分子内共价键与分子间作用。"
+            },
+            {
+              "id": "d",
+              "text": "NaCl 和 H₂O 都由离子构成",
+              "correct": false,
+              "diagnosis": "H₂O 是共价分子，不是离子化合物。",
+              "remedy": "先看组成元素与微粒。"
+            }
+          ],
+          "success": "正确。金属靠自由电子导电；离子化合物固态不导电。",
+          "failure": "这个选项没有同时考虑微粒种类与状态。",
+          "prompt": "如果要给铜线和食盐晶体写一张说明卡，你会选哪一句？"
+        }
+      },
+      "evidence": {
+        "evidenceId": "ev.shell.chem.bond-check",
+        "rubric": [
+          {
+            "id": "accuracy",
+            "label": "理解检查答对",
+            "weight": 2
+          },
+          {
+            "id": "independence",
+            "label": "首次作答即正确",
+            "weight": 1
+          }
+        ]
+      }
+    },
+    {
+      "activityId": "act.shell.chem.bond-classify",
+      "title": "整理六张样品卡",
+      "type": "sort",
+      "knowledgePointId": "kp.shell.chemistry.bonding",
+      "interaction": {
+        "type": "sort",
+        "validator": "sort",
+        "params": {
+          "prompt": "把六种样品按主要化学键类型分类。",
+          "cards": [
+            {
+              "id": "nacl",
+              "label": "NaCl（食盐）"
+            },
+            {
+              "id": "cao",
+              "label": "CaO（氧化钙）"
+            },
+            {
+              "id": "h2o",
+              "label": "H₂O（水）"
+            },
+            {
+              "id": "co2",
+              "label": "CO₂（二氧化碳）"
+            },
+            {
+              "id": "fe",
+              "label": "Fe（铁）"
+            },
+            {
+              "id": "cu",
+              "label": "Cu（铜）"
+            }
+          ],
+          "categories": [
+            {
+              "id": "ionic",
+              "label": "离子键"
+            },
+            {
+              "id": "covalent",
+              "label": "共价键"
+            },
+            {
+              "id": "metallic",
+              "label": "金属键"
+            }
+          ],
+          "answer": {
+            "nacl": "ionic",
+            "cao": "ionic",
+            "h2o": "covalent",
+            "co2": "covalent",
+            "fe": "metallic",
+            "cu": "metallic"
+          },
+          "feedback": "回看“组成微粒 → 微粒间作用”的判断顺序。",
+          "success": "六种样品全部归类正确。你已用键型解释了它们的结构差异。"
+        }
+      },
+      "evidence": {
+        "evidenceId": "ev.shell.chem.bond-classify",
+        "rubric": [
+          {
+            "id": "accuracy",
+            "label": "六种样品分类正确",
+            "weight": 3
+          },
+          {
+            "id": "attempts",
+            "label": "尝试次数",
+            "weight": 1
+          }
+        ]
+      }
+    }
+  ],
+  "quests": [
+    {
+      "questId": "quest.shell.chemistry-bonds",
+      "title": "食盐和铜线，谁能让电荷移动？",
+      "summary": "去化学实验台看看那六张样品卡。按主要的键型分一分，再回来告诉我，你最容易把哪两种混在一起。",
+      "status": "available",
+      "prerequisites": [],
+      "activityIds": [
+        "act.shell.chem.bond-check",
+        "act.shell.chem.bond-classify"
+      ],
+      "objectives": [
+        {
+          "objectiveId": "obj.bond-check",
+          "title": "说说你的判断",
+          "activityIds": [
+            "act.shell.chem.bond-check"
+          ],
+          "required": true
+        },
+        {
+          "objectiveId": "obj.bond-classify",
+          "title": "整理六张样品卡",
+          "activityIds": [
+            "act.shell.chem.bond-classify"
+          ],
+          "required": true
+        }
+      ],
+      "evidence": [],
+      "rewards": {
+        "items": [
+          "item.shell.chem-badge"
+        ],
+        "unlockQuests": []
+      }
+    }
+  ],
+  "provenance": {
+    "mode": "authored-deterministic",
+    "llmGenerated": false,
+    "sourceDesign": "integration/world-shell-v2/WORLD_DESIGN.md",
+    "notes": "固定世界 V2 的课程绑定演示：NPC 锚点 + 化学实验台 interactableId，不依赖 LLM。"
+  },
+  "encounter": {
+    "mentorId": "npc.anchor.chemistry.mentor",
+    "facilityId": "facility.11.chemistry-bench",
+    "islandId": "island.science",
+    "start": "科学实验岛 · 化学实验台",
+    "location": "科学实验岛 · 化学实验台",
+    "mission": "找出能移动的带电粒子",
+    "clue": "先分清固体和溶液，再找一找里面能自由移动的带电粒子。",
+    "sideTrip": {
+      "facilityId": "facility.11.chemistry-bench",
+      "index": 11,
+      "label": "看看褪色的记录",
+      "place": "科学实验岛 · 化学实验台",
+      "question": "化学式里那个小小的数字，究竟在数什么？",
+      "recall": "你在记录纸上读出了水分子里的原子个数。那它们又是怎么结合的呢？"
+    },
+    "allowTutor": true
+  }
+}

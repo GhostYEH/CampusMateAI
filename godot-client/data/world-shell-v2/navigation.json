@@ -1,0 +1,860 @@
+{
+  "schemaVersion": "navigation-graph/2.0",
+  "worldId": "world.shell.hewang",
+  "nodes": [
+    {
+      "nodeId": "nav.island.central",
+      "kind": "island",
+      "islandId": "island.central",
+      "position": [
+        0,
+        0,
+        21.6
+      ]
+    },
+    {
+      "nodeId": "nav.facility.01.world-gate",
+      "kind": "facility",
+      "islandId": "island.central",
+      "facilityId": "facility.01.world-gate",
+      "position": [
+        12.97,
+        0,
+        84.6
+      ]
+    },
+    {
+      "nodeId": "nav.facility.02.central-plaza",
+      "kind": "facility",
+      "islandId": "island.central",
+      "facilityId": "facility.02.central-plaza",
+      "position": [
+        0,
+        0,
+        21.6
+      ]
+    },
+    {
+      "nodeId": "nav.facility.03.npc-hub",
+      "kind": "facility",
+      "islandId": "island.central",
+      "facilityId": "facility.03.npc-hub",
+      "position": [
+        -50.4,
+        0,
+        43.2
+      ]
+    },
+    {
+      "nodeId": "nav.facility.04.quest-board",
+      "kind": "facility",
+      "islandId": "island.central",
+      "facilityId": "facility.04.quest-board",
+      "position": [
+        32.4,
+        0,
+        39.6
+      ]
+    },
+    {
+      "nodeId": "nav.facility.05.world-map",
+      "kind": "facility",
+      "islandId": "island.central",
+      "facilityId": "facility.05.world-map",
+      "position": [
+        50.4,
+        0,
+        7.2
+      ]
+    },
+    {
+      "nodeId": "nav.facility.06.achievements",
+      "kind": "facility",
+      "islandId": "island.central",
+      "facilityId": "facility.06.achievements",
+      "position": [
+        -19.68,
+        0,
+        -34.88
+      ]
+    },
+    {
+      "nodeId": "nav.facility.07.rest-camp",
+      "kind": "facility",
+      "islandId": "island.central",
+      "facilityId": "facility.07.rest-camp",
+      "position": [
+        -82.8,
+        0,
+        61.2
+      ]
+    },
+    {
+      "nodeId": "nav.facility.27.trading-shop",
+      "kind": "facility",
+      "islandId": "island.central",
+      "facilityId": "facility.27.trading-shop",
+      "position": [
+        64.61,
+        0,
+        59.88
+      ]
+    },
+    {
+      "nodeId": "nav.facility.28.harbor-station",
+      "kind": "facility",
+      "islandId": "island.central",
+      "facilityId": "facility.28.harbor-station",
+      "position": [
+        54.87,
+        0,
+        86.4
+      ]
+    },
+    {
+      "nodeId": "nav.island.volcano",
+      "kind": "island",
+      "islandId": "island.volcano",
+      "position": [
+        -201.6,
+        5.9,
+        -86.4
+      ]
+    },
+    {
+      "nodeId": "nav.facility.31.mine",
+      "kind": "facility",
+      "islandId": "island.volcano",
+      "facilityId": "facility.31.mine",
+      "position": [
+        -237.6,
+        5.9,
+        -57.6
+      ]
+    },
+    {
+      "nodeId": "nav.facility.32.volcano-research",
+      "kind": "facility",
+      "islandId": "island.volcano",
+      "facilityId": "facility.32.volcano-research",
+      "position": [
+        -187.55,
+        5.9,
+        -135.93
+      ]
+    },
+    {
+      "nodeId": "nav.facility.34.underground-cave",
+      "kind": "facility",
+      "islandId": "island.volcano",
+      "facilityId": "facility.34.underground-cave",
+      "position": [
+        -170.3,
+        5.9,
+        -83.9
+      ]
+    },
+    {
+      "nodeId": "nav.island.snow",
+      "kind": "island",
+      "islandId": "island.snow",
+      "position": [
+        28.8,
+        18.88,
+        -208.8
+      ]
+    },
+    {
+      "nodeId": "nav.facility.20.observatory",
+      "kind": "facility",
+      "islandId": "island.snow",
+      "facilityId": "facility.20.observatory",
+      "position": [
+        2.48,
+        18.88,
+        -212.03
+      ]
+    },
+    {
+      "nodeId": "nav.facility.21.weather-station",
+      "kind": "facility",
+      "islandId": "island.snow",
+      "facilityId": "facility.21.weather-station",
+      "position": [
+        64.8,
+        18.88,
+        -201.6
+      ]
+    },
+    {
+      "nodeId": "nav.facility.22.model-sandbox",
+      "kind": "facility",
+      "islandId": "island.snow",
+      "facilityId": "facility.22.model-sandbox",
+      "position": [
+        81.18,
+        18.88,
+        -251.73
+      ]
+    },
+    {
+      "nodeId": "nav.island.science",
+      "kind": "island",
+      "islandId": "island.science",
+      "position": [
+        187.2,
+        7.08,
+        -28.8
+      ]
+    },
+    {
+      "nodeId": "nav.facility.08.comprehensive-lab",
+      "kind": "facility",
+      "islandId": "island.science",
+      "facilityId": "facility.08.comprehensive-lab",
+      "position": [
+        168.14,
+        7.08,
+        -45.53
+      ]
+    },
+    {
+      "nodeId": "nav.facility.09.knowledge-library",
+      "kind": "facility",
+      "islandId": "island.science",
+      "facilityId": "facility.09.knowledge-library",
+      "position": [
+        186.16,
+        7.08,
+        -5.18
+      ]
+    },
+    {
+      "nodeId": "nav.facility.10.physics-bench",
+      "kind": "facility",
+      "islandId": "island.science",
+      "facilityId": "facility.10.physics-bench",
+      "position": [
+        228.9,
+        7.08,
+        -77.7
+      ]
+    },
+    {
+      "nodeId": "nav.facility.11.chemistry-bench",
+      "kind": "facility",
+      "islandId": "island.science",
+      "facilityId": "facility.11.chemistry-bench",
+      "position": [
+        259.2,
+        7.08,
+        -28.8
+      ]
+    },
+    {
+      "nodeId": "nav.facility.12.biology-observatory",
+      "kind": "facility",
+      "islandId": "island.science",
+      "facilityId": "facility.12.biology-observatory",
+      "position": [
+        136.8,
+        7.08,
+        -108
+      ]
+    },
+    {
+      "nodeId": "nav.island.workshop",
+      "kind": "island",
+      "islandId": "island.workshop",
+      "position": [
+        180,
+        3.54,
+        100.8
+      ]
+    },
+    {
+      "nodeId": "nav.facility.13.engineering-workbench",
+      "kind": "facility",
+      "islandId": "island.workshop",
+      "facilityId": "facility.13.engineering-workbench",
+      "position": [
+        147.34,
+        3.54,
+        71.36
+      ]
+    },
+    {
+      "nodeId": "nav.facility.14.mechanical-assembly",
+      "kind": "facility",
+      "islandId": "island.workshop",
+      "facilityId": "facility.14.mechanical-assembly",
+      "position": [
+        193.66,
+        3.54,
+        66.42
+      ]
+    },
+    {
+      "nodeId": "nav.facility.15.robot-track",
+      "kind": "facility",
+      "islandId": "island.workshop",
+      "facilityId": "facility.15.robot-track",
+      "position": [
+        352.8,
+        3.54,
+        194.4
+      ]
+    },
+    {
+      "nodeId": "nav.facility.29.supply-warehouse",
+      "kind": "facility",
+      "islandId": "island.workshop",
+      "facilityId": "facility.29.supply-warehouse",
+      "position": [
+        145.43,
+        3.54,
+        136.8
+      ]
+    },
+    {
+      "nodeId": "nav.facility.30.interactive-workshop",
+      "kind": "facility",
+      "islandId": "island.workshop",
+      "facilityId": "facility.30.interactive-workshop",
+      "position": [
+        208.8,
+        3.54,
+        151.2
+      ]
+    },
+    {
+      "nodeId": "nav.island.nature",
+      "kind": "island",
+      "islandId": "island.nature",
+      "position": [
+        -172.8,
+        -2.36,
+        129.6
+      ]
+    },
+    {
+      "nodeId": "nav.facility.16.hydrology-bench",
+      "kind": "facility",
+      "islandId": "island.nature",
+      "facilityId": "facility.16.hydrology-bench",
+      "position": [
+        -140.08,
+        -2.36,
+        102.95
+      ]
+    },
+    {
+      "nodeId": "nav.facility.17.greenhouse",
+      "kind": "facility",
+      "islandId": "island.nature",
+      "facilityId": "facility.17.greenhouse",
+      "position": [
+        -198.04,
+        -2.36,
+        75.48
+      ]
+    },
+    {
+      "nodeId": "nav.facility.18.nature-observation",
+      "kind": "facility",
+      "islandId": "island.nature",
+      "facilityId": "facility.18.nature-observation",
+      "position": [
+        -203.18,
+        -2.36,
+        149.04
+      ]
+    },
+    {
+      "nodeId": "nav.facility.19.resource-gathering",
+      "kind": "facility",
+      "islandId": "island.nature",
+      "facilityId": "facility.19.resource-gathering",
+      "position": [
+        -158.4,
+        -2.36,
+        180
+      ]
+    },
+    {
+      "nodeId": "nav.island.history",
+      "kind": "island",
+      "islandId": "island.history",
+      "position": [
+        136.8,
+        1.18,
+        201.6
+      ]
+    },
+    {
+      "nodeId": "nav.facility.23.ruins",
+      "kind": "facility",
+      "islandId": "island.history",
+      "facilityId": "facility.23.ruins",
+      "position": [
+        108.64,
+        1.18,
+        183.86
+      ]
+    },
+    {
+      "nodeId": "nav.facility.24.museum",
+      "kind": "facility",
+      "islandId": "island.history",
+      "facilityId": "facility.24.museum",
+      "position": [
+        172.8,
+        1.18,
+        236.99
+      ]
+    },
+    {
+      "nodeId": "nav.facility.25.archive",
+      "kind": "facility",
+      "islandId": "island.history",
+      "facilityId": "facility.25.archive",
+      "position": [
+        199.17,
+        1.18,
+        177.14
+      ]
+    },
+    {
+      "nodeId": "nav.facility.26.lookout",
+      "kind": "facility",
+      "islandId": "island.history",
+      "facilityId": "facility.26.lookout",
+      "position": [
+        150.89,
+        1.18,
+        166.54
+      ]
+    },
+    {
+      "nodeId": "nav.island.knowledge",
+      "kind": "island",
+      "islandId": "island.knowledge",
+      "position": [
+        -21.6,
+        6.49,
+        -136.8
+      ]
+    },
+    {
+      "nodeId": "nav.facility.35.knowledge-tree",
+      "kind": "facility",
+      "islandId": "island.knowledge",
+      "facilityId": "facility.35.knowledge-tree",
+      "position": [
+        -21.6,
+        6.49,
+        -136.8
+      ]
+    },
+    {
+      "nodeId": "nav.island.airship",
+      "kind": "island",
+      "islandId": "island.airship",
+      "position": [
+        36,
+        2.36,
+        158.4
+      ]
+    },
+    {
+      "nodeId": "nav.facility.36.airship",
+      "kind": "facility",
+      "islandId": "island.airship",
+      "facilityId": "facility.36.airship",
+      "position": [
+        36,
+        2.36,
+        158.4
+      ]
+    },
+    {
+      "nodeId": "nav.island.rest",
+      "kind": "island",
+      "islandId": "island.rest",
+      "position": [
+        0,
+        -5.9,
+        201.6
+      ]
+    },
+    {
+      "nodeId": "nav.island.crystal",
+      "kind": "island",
+      "islandId": "island.crystal",
+      "position": [
+        -280.8,
+        -9.44,
+        252
+      ]
+    },
+    {
+      "nodeId": "nav.facility.33.energy-crystal",
+      "kind": "facility",
+      "islandId": "island.crystal",
+      "facilityId": "facility.33.energy-crystal",
+      "position": [
+        -280.8,
+        -9.44,
+        248.4
+      ]
+    },
+    {
+      "nodeId": "nav.island.cave-chamber",
+      "kind": "island",
+      "islandId": "island.cave-chamber",
+      "position": [
+        -198,
+        -4.72,
+        -86.4
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "nav.island.central",
+      "to": "nav.facility.01.world-gate",
+      "kind": "walk",
+      "label": "世界入口与传送门"
+    },
+    {
+      "from": "nav.island.central",
+      "to": "nav.facility.02.central-plaza",
+      "kind": "walk",
+      "label": "中央广场"
+    },
+    {
+      "from": "nav.island.central",
+      "to": "nav.facility.03.npc-hub",
+      "kind": "walk",
+      "label": "露天剧场"
+    },
+    {
+      "from": "nav.island.central",
+      "to": "nav.facility.04.quest-board",
+      "kind": "walk",
+      "label": "任务公告板"
+    },
+    {
+      "from": "nav.island.central",
+      "to": "nav.facility.05.world-map",
+      "kind": "walk",
+      "label": "世界地图与快速传送"
+    },
+    {
+      "from": "nav.island.central",
+      "to": "nav.facility.06.achievements",
+      "kind": "walk",
+      "label": "成就与收藏展示"
+    },
+    {
+      "from": "nav.island.central",
+      "to": "nav.facility.07.rest-camp",
+      "kind": "walk",
+      "label": "休息营地"
+    },
+    {
+      "from": "nav.island.central",
+      "to": "nav.facility.27.trading-shop",
+      "kind": "walk",
+      "label": "交易商店"
+    },
+    {
+      "from": "nav.island.central",
+      "to": "nav.facility.28.harbor-station",
+      "kind": "walk",
+      "label": "港口驿站"
+    },
+    {
+      "from": "nav.island.volcano",
+      "to": "nav.facility.31.mine",
+      "kind": "walk",
+      "label": "矿山探险区"
+    },
+    {
+      "from": "nav.island.volcano",
+      "to": "nav.facility.32.volcano-research",
+      "kind": "walk",
+      "label": "火山研究区"
+    },
+    {
+      "from": "nav.island.volcano",
+      "to": "nav.facility.34.underground-cave",
+      "kind": "walk",
+      "label": "地下洞穴"
+    },
+    {
+      "from": "nav.island.snow",
+      "to": "nav.facility.20.observatory",
+      "kind": "walk",
+      "label": "天文观测台"
+    },
+    {
+      "from": "nav.island.snow",
+      "to": "nav.facility.21.weather-station",
+      "kind": "walk",
+      "label": "气象观测站"
+    },
+    {
+      "from": "nav.island.snow",
+      "to": "nav.facility.22.model-sandbox",
+      "kind": "walk",
+      "label": "模型搭建沙盘"
+    },
+    {
+      "from": "nav.island.science",
+      "to": "nav.facility.08.comprehensive-lab",
+      "kind": "walk",
+      "label": "综合实验室"
+    },
+    {
+      "from": "nav.island.science",
+      "to": "nav.facility.09.knowledge-library",
+      "kind": "walk",
+      "label": "知识情报馆"
+    },
+    {
+      "from": "nav.island.science",
+      "to": "nav.facility.10.physics-bench",
+      "kind": "walk",
+      "label": "物理实验台"
+    },
+    {
+      "from": "nav.island.science",
+      "to": "nav.facility.11.chemistry-bench",
+      "kind": "walk",
+      "label": "化学实验台"
+    },
+    {
+      "from": "nav.island.science",
+      "to": "nav.facility.12.biology-observatory",
+      "kind": "walk",
+      "label": "生物观察台"
+    },
+    {
+      "from": "nav.island.workshop",
+      "to": "nav.facility.13.engineering-workbench",
+      "kind": "walk",
+      "label": "工程工作台"
+    },
+    {
+      "from": "nav.island.workshop",
+      "to": "nav.facility.14.mechanical-assembly",
+      "kind": "walk",
+      "label": "机械组装台"
+    },
+    {
+      "from": "nav.island.workshop",
+      "to": "nav.facility.15.robot-track",
+      "kind": "walk",
+      "label": "机器人测试跑道"
+    },
+    {
+      "from": "nav.island.workshop",
+      "to": "nav.facility.29.supply-warehouse",
+      "kind": "walk",
+      "label": "物资仓库"
+    },
+    {
+      "from": "nav.island.workshop",
+      "to": "nav.facility.30.interactive-workshop",
+      "kind": "walk",
+      "label": "交互工坊"
+    },
+    {
+      "from": "nav.island.nature",
+      "to": "nav.facility.16.hydrology-bench",
+      "kind": "walk",
+      "label": "水文实验台"
+    },
+    {
+      "from": "nav.island.nature",
+      "to": "nav.facility.17.greenhouse",
+      "kind": "walk",
+      "label": "生态温室"
+    },
+    {
+      "from": "nav.island.nature",
+      "to": "nav.facility.18.nature-observation",
+      "kind": "walk",
+      "label": "自然观察区"
+    },
+    {
+      "from": "nav.island.nature",
+      "to": "nav.facility.19.resource-gathering",
+      "kind": "walk",
+      "label": "资源采集点"
+    },
+    {
+      "from": "nav.island.history",
+      "to": "nav.facility.23.ruins",
+      "kind": "walk",
+      "label": "历史遗迹"
+    },
+    {
+      "from": "nav.island.history",
+      "to": "nav.facility.24.museum",
+      "kind": "walk",
+      "label": "文化展馆"
+    },
+    {
+      "from": "nav.island.history",
+      "to": "nav.facility.25.archive",
+      "kind": "walk",
+      "label": "研究档案馆"
+    },
+    {
+      "from": "nav.island.history",
+      "to": "nav.facility.26.lookout",
+      "kind": "walk",
+      "label": "瞭望塔"
+    },
+    {
+      "from": "nav.island.knowledge",
+      "to": "nav.facility.35.knowledge-tree",
+      "kind": "walk",
+      "label": "知识之树"
+    },
+    {
+      "from": "nav.island.airship",
+      "to": "nav.facility.36.airship",
+      "kind": "walk",
+      "label": "飞行艇"
+    },
+    {
+      "from": "nav.island.crystal",
+      "to": "nav.facility.33.energy-crystal",
+      "kind": "walk",
+      "label": "能源晶矿"
+    },
+    {
+      "from": "nav.island.central",
+      "to": "nav.island.volcano",
+      "kind": "bridge",
+      "bridgeId": "bridge.central.volcano",
+      "label": "火山石桥",
+      "bidirectional": true
+    },
+    {
+      "from": "nav.island.central",
+      "to": "nav.island.science",
+      "kind": "bridge",
+      "bridgeId": "bridge.central.science",
+      "label": "科学阶梯",
+      "bidirectional": true
+    },
+    {
+      "from": "nav.island.central",
+      "to": "nav.island.workshop",
+      "kind": "bridge",
+      "bridgeId": "bridge.central.workshop",
+      "label": "工坊木桥",
+      "bidirectional": true
+    },
+    {
+      "from": "nav.island.central",
+      "to": "nav.island.nature",
+      "kind": "bridge",
+      "bridgeId": "bridge.central.nature",
+      "label": "自然索桥",
+      "bidirectional": true
+    },
+    {
+      "from": "nav.island.central",
+      "to": "nav.island.history",
+      "kind": "bridge",
+      "bridgeId": "bridge.central.history",
+      "label": "历史长索桥",
+      "bidirectional": true
+    },
+    {
+      "from": "nav.island.central",
+      "to": "nav.island.knowledge",
+      "kind": "bridge",
+      "bridgeId": "bridge.central.knowledge",
+      "label": "知识树根梯",
+      "bidirectional": true
+    },
+    {
+      "from": "nav.island.central",
+      "to": "nav.island.airship",
+      "kind": "bridge",
+      "bridgeId": "bridge.central.airship",
+      "label": "飞艇泊桥",
+      "bidirectional": true
+    },
+    {
+      "from": "nav.island.nature",
+      "to": "nav.island.rest",
+      "kind": "bridge",
+      "bridgeId": "bridge.nature.rest",
+      "label": "南天索桥",
+      "bidirectional": true
+    },
+    {
+      "from": "nav.island.rest",
+      "to": "nav.island.history",
+      "kind": "bridge",
+      "bridgeId": "bridge.rest.history",
+      "label": "遗迹索桥",
+      "bidirectional": true
+    },
+    {
+      "from": "nav.island.central",
+      "to": "nav.island.snow",
+      "kind": "portal",
+      "portalId": "portal.central.snow",
+      "label": "雪山缆车",
+      "bidirectional": true
+    },
+    {
+      "from": "nav.island.snow",
+      "to": "nav.island.central",
+      "kind": "portal",
+      "portalId": "portal.snow.central",
+      "label": "返回中央枢纽",
+      "bidirectional": true
+    },
+    {
+      "from": "nav.island.volcano",
+      "to": "nav.island.cave-chamber",
+      "kind": "portal",
+      "portalId": "portal.volcano.cave",
+      "label": "地下洞穴入口",
+      "bidirectional": true
+    },
+    {
+      "from": "nav.island.cave-chamber",
+      "to": "nav.island.volcano",
+      "kind": "portal",
+      "portalId": "portal.cave.volcano",
+      "label": "返回火山岛",
+      "bidirectional": true
+    },
+    {
+      "from": "nav.island.cave-chamber",
+      "to": "nav.island.crystal",
+      "kind": "portal",
+      "portalId": "portal.cave.crystal",
+      "label": "隐藏晶门",
+      "bidirectional": true
+    },
+    {
+      "from": "nav.island.crystal",
+      "to": "nav.island.cave-chamber",
+      "kind": "portal",
+      "portalId": "portal.crystal.cave",
+      "label": "返回地下洞穴",
+      "bidirectional": true
+    }
+  ]
+}

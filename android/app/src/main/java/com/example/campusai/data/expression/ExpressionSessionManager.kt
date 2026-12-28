@@ -19,7 +19,6 @@ import com.example.campusai.data.behavior.FocusBehaviorSummaryBuilder
 import com.example.campusai.data.behavior.HybridBehaviorRecognitionEngine
 import com.example.campusai.data.behavior.LearningContinuityState
 import com.example.campusai.data.behavior.LearningContinuityStateMachine
-import com.example.campusai.data.behavior.NoOpBehaviorRecognitionEngine
 import com.example.campusai.data.behavior.OnnxBehaviorRecognitionEngine
 import com.example.campusai.data.behavior.OnnxTsmBehaviorRecognitionEngine
 import com.example.campusai.data.behavior.PersonAnalyzer
@@ -31,8 +30,6 @@ import com.example.campusai.data.behavior.PresenceStateMachine
 import com.example.campusai.data.behavior.StudyBehavior
 import com.example.campusai.data.behavior.StableBehaviorEvent
 import com.example.campusai.data.camera.CameraErrorListener
-import com.example.campusai.data.focus.ClassroomAttention
-import com.example.campusai.data.focus.ClassroomAttentionTracker
 import com.example.campusai.data.focus.FocusObservation
 import com.example.campusai.data.focus.FocusObservationConfig
 import com.example.campusai.data.focus.FocusState
@@ -112,7 +109,6 @@ class ExpressionSessionManager(
     private val presenceLock = Any()
     private var latestResult = initialResult()
     private var releaseJob: kotlinx.coroutines.Job? = null
-    private var classroomSupervisionOwner: Any? = null
     private var serviceInitialized = false
 
     private var behaviorCollectorJob: Job? = null
@@ -156,17 +152,7 @@ class ExpressionSessionManager(
     private val _teacherReminder = MutableStateFlow<TeacherReminder?>(null)
     val teacherReminder: StateFlow<TeacherReminder?> = _teacherReminder.asStateFlow()
 
-    private val classroomAttentionTracker = ClassroomAttentionTracker()
-    private val _classroomAttention = MutableStateFlow(ClassroomAttention())
-    val classroomAttention: StateFlow<ClassroomAttention> = _classroomAttention.asStateFlow()
-
-    private var classroomSupervisionEnabled = false
-    private var classroomCameraPermissionGranted = false
-    private var classroomPageVisible = false
-    private var classroomForeground = true
-    private var classroomAnalysisActive = false
     private var lastTeacherObservationMs = Long.MIN_VALUE
-    private var lastClassroomObservationMs = Long.MIN_VALUE
 
     val modeLabel: String get() = (service as? ObservableExpressionRecognitionService)?.modeLabel ?: if (useMock) "Mock 表情模型" else "本机 LiteRT"
 
@@ -270,63 +256,6 @@ class ExpressionSessionManager(
         }
     }
 
-    /**
-     * 共同课堂的专注观察与专注页共用同一条相机/模型链路，但独立门槛：
-     * 仅在课堂页面可见、App 在前台、用户明确开启且已授权摄像头时运行。
-     */
-    suspend fun updateClassroomEligibility(
-        enabled: Boolean = classroomSupervisionEnabled,
-        permissionGranted: Boolean = classroomCameraPermissionGranted,
-        visible: Boolean = classroomPageVisible,
-        foreground: Boolean = classroomForeground,
-    ) {
-        releaseJob?.cancel()
-        mutex.withLock {
-            classroomSupervisionEnabled = enabled
-            classroomCameraPermissionGranted = permissionGranted
-            classroomPageVisible = visible
-            classroomForeground = foreground
-            syncLocked()
-        }
-    }
-
-    suspend fun beginClassroomSupervision(owner: Any? = null) {
-        releaseJob?.cancel()
-        mutex.withLock {
-            classroomSupervisionOwner = owner
-            resetObservationLocked()
-            classroomAttentionTracker.reset()
-            _classroomAttention.value = ClassroomAttention()
-            lastClassroomObservationMs = Long.MIN_VALUE
-        }
-    }
-
-    /**
-     * 停止共同课堂观察。传入 owner 时只有当前持有者可以清理，避免旧页面在
-     * 新页面已经建立观察后晚到调用，把新页面的摄像头一起关掉。
-     */
-    suspend fun endClassroomSupervision(owner: Any? = null) {
-        releaseJob?.cancel()
-        mutex.withLock {
-            if (owner != null && classroomSupervisionOwner != owner) return@withLock
-            classroomSupervisionOwner = null
-            classroomSupervisionEnabled = false
-            classroomAnalysisActive = false
-            classroomAttentionTracker.reset()
-            _classroomAttention.value = ClassroomAttention()
-            lastClassroomObservationMs = Long.MIN_VALUE
-            syncLocked()
-        }
-    }
-
-    /**
-     * 供 ViewModel 的 onCleared 使用：此时 viewModelScope 已关闭，清理必须在
-     * 管理器自己的作用域内完成。owner 校验保证旧页面不会误停新页面。
-     */
-    fun endClassroomSupervisionAsync(owner: Any) {
-        scope.launch { endClassroomSupervision(owner) }
-    }
-
     suspend fun beginFocusSession() {
         releaseJob?.cancel()
         mutex.withLock {
@@ -425,14 +354,10 @@ class ExpressionSessionManager(
     private suspend fun syncLocked() {
         val focusEligible = assistanceEnabled && cameraPermissionGranted && timerRunning && pageVisible && appForeground
         val focusShouldRun = focusEligible && focusMode == FocusMode.FOCUS
-        val classroomShouldRun = classroomSupervisionEnabled && classroomCameraPermissionGranted &&
-            classroomPageVisible && classroomForeground
         val counselorShouldRun = counselorAssistanceEnabled && counselorCameraPermissionGranted &&
             counselorPageVisible && counselorAppForeground
-        val analysisShouldRun = focusShouldRun || classroomShouldRun
-        val shouldRun = analysisShouldRun || counselorShouldRun
+        val shouldRun = focusShouldRun || counselorShouldRun
         focusAnalysisActive = focusShouldRun
-        classroomAnalysisActive = classroomShouldRun
         _observationActive.value = shouldRun
 
         if (!shouldRun) {
@@ -443,14 +368,12 @@ class ExpressionSessionManager(
             behaviorSignalProcessor.reset()
             clearTransientObservationState()
             val fallbackStatus: ExpressionServiceStatus = when {
-                !assistanceEnabled && !counselorAssistanceEnabled && !classroomSupervisionEnabled ->
+                !assistanceEnabled && !counselorAssistanceEnabled ->
                     ExpressionServiceStatus.Off
                 (assistanceEnabled && !cameraPermissionGranted) ||
-                    (counselorAssistanceEnabled && !counselorCameraPermissionGranted) ||
-                    (classroomSupervisionEnabled && !classroomCameraPermissionGranted) ->
+                    (counselorAssistanceEnabled && !counselorCameraPermissionGranted) ->
                     ExpressionServiceStatus.Error("需要摄像头权限")
                 (assistanceEnabled && (!timerRunning || focusMode != FocusMode.FOCUS)) ||
-                    (classroomSupervisionEnabled && (!classroomPageVisible || !classroomForeground)) ||
                     (counselorAssistanceEnabled && (!counselorPageVisible || !counselorAppForeground)) ->
                     ExpressionServiceStatus.Paused
                 else -> ExpressionServiceStatus.Off
@@ -462,7 +385,7 @@ class ExpressionSessionManager(
             return
         }
 
-        if (analysisShouldRun && !behaviorObservationActive) {
+        if (focusShouldRun && !behaviorObservationActive) {
             behaviorSignalProcessor.reset()
             behaviorSignalProcessor.beginBehaviorObservation(System.currentTimeMillis())
             _behaviorDisplayState.value = BehaviorDisplayState.Observing
@@ -479,7 +402,7 @@ class ExpressionSessionManager(
             behaviorCollectorJob = scope.launch {
                 var lastUiBehaviorUpdateMs = 0L
                 behaviorAnalyzer.predictions.collectLatest { prediction ->
-                    if (!focusAnalysisActive && !classroomAnalysisActive) return@collectLatest
+                    if (!focusAnalysisActive) return@collectLatest
                     val smoothedPrediction = behaviorTemporalSmoother.smooth(prediction)
                     // Inference may complete at the camera cadence. Keep the
                     // visible status calm while the signal processor receives
@@ -547,7 +470,7 @@ class ExpressionSessionManager(
                     if (!_observationActive.value) return@collectLatest
                     latestResult = result
                     _result.value = result
-                    if (!focusAnalysisActive && !classroomAnalysisActive) return@collectLatest
+                    if (!focusAnalysisActive) return@collectLatest
                     updatePresence(
                         timestampMs = result.timestamp,
                         faceDetected = result.facePresent,
@@ -587,28 +510,27 @@ class ExpressionSessionManager(
             target.initialize()
             serviceInitialized = true
         }
-        if (analysisShouldRun && !behaviorAnalyzersAttached) {
+        if (focusShouldRun && !behaviorAnalyzersAttached) {
             behaviorAnalyzer.ensureInitialized()
             personAnalyzer.ensureInitialized()
             cameraPipeline.addAnalyzer(behaviorAnalyzer)
             cameraPipeline.addAnalyzer(personAnalyzer)
             behaviorAnalyzersAttached = true
-        } else if (!analysisShouldRun && behaviorAnalyzersAttached) {
+        } else if (!focusShouldRun && behaviorAnalyzersAttached) {
             cameraPipeline.removeAnalyzer(behaviorAnalyzer)
             cameraPipeline.removeAnalyzer(personAnalyzer)
             behaviorAnalyzer.reset()
             personAnalyzer.pause()
             behaviorAnalyzersAttached = false
             _focusState.value = FocusState.UNAVAILABLE
-            _classroomAttention.value = ClassroomAttention()
         }
         cameraPipeline.start()
         target.start()
-        if (analysisShouldRun) personAnalyzer.start()
+        if (focusShouldRun) personAnalyzer.start()
     }
 
     /**
-     * Feeds the teacher reminder and classroom attention from already-derived
+     * Feeds the focus reminder from already-derived
      * on-device observations. Timestamps are monotonic-guarded because three
      * collectors (behavior, person, expression) can report independently.
      */
@@ -621,15 +543,6 @@ class ExpressionSessionManager(
                 focusState = _focusState.value,
                 timestampMs = timestampMs,
             )?.let { _teacherReminder.value = it }
-        }
-        if (classroomAnalysisActive && timestampMs >= lastClassroomObservationMs) {
-            lastClassroomObservationMs = timestampMs
-            _classroomAttention.value = classroomAttentionTracker.process(
-                displayState = _behaviorDisplayState.value,
-                presence = _presence.value.state,
-                focusState = _focusState.value,
-                timestampMs = timestampMs,
-            )
         }
     }
 
@@ -649,7 +562,6 @@ class ExpressionSessionManager(
     private fun clearTransientObservationState() {
         _observationActive.value = false
         focusAnalysisActive = false
-        classroomAnalysisActive = false
         latestResult = initialResult()
         _result.value = latestResult
         _behaviorPrediction.value = null
@@ -667,9 +579,6 @@ class ExpressionSessionManager(
         behaviorObservationActive = false
         reminderState.clearAll()
         _gentleReminder.value = null
-        classroomAttentionTracker.reset()
-        _classroomAttention.value = ClassroomAttention()
-        lastClassroomObservationMs = Long.MIN_VALUE
         _teacherReminder.value = null
         lastTeacherObservationMs = Long.MIN_VALUE
     }

@@ -1,0 +1,3861 @@
+{
+  "schemaVersion": "world-spec/1.0",
+  "worldId": "world.template.laboratory",
+  "worldVersion": "1.0.0",
+  "title": "力场实验场",
+  "englishTitle": "Force Field Laboratory",
+  "language": "zh-CN",
+  "worldTheme": "力场实验场 · 灰钢与青绿玻璃的实验场；管线、测试台、轨道的工业盆地。",
+  "worldPremise": "退役的力场实验场仍保留着可运行的测试台。你是新来的实验课程编排员，要先恢复计量门厅、矢量广场与两座实验楼的通行，再把实验型知识点挂到测试台上。",
+  "worldIdentity": "一座线性展开的实验场：南门计量、中央矢量广场、两侧实验楼、北侧测试轨道、深处力场核心。",
+  "mainStory": "实验场即将接收一批物理、化学与工程课程。安全员要求你先完成场地自检：确认计量门、校准矢量广场、点亮三处实验槽，最后在力场核心提交校准记录。",
+  "playerRole": "实验课程编排员",
+  "mainConflict": "测试台空转，实验课程无法开始；必须先完成空间与安全校准。",
+  "learningMotivation": "每点亮一处实验槽，管线就会恢复一段压力。",
+  "tone": "冷静、精确、带轻微工业噪声。",
+  "targetAudience": "本科理工与职业教育学习者；适合物理、化学、生物、医学、工程等课程。",
+  "coordinateSystem": {
+    "engine": "Godot 4",
+    "renderer": "gl_compatibility",
+    "units": "meter",
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "handedness": "right-handed (Godot)",
+    "origin": "力场实验场南门出生点中心地面，Y=0",
+    "axes": {
+      "x": "+X 东，-X 西",
+      "z": "+Z 南，-Z 北",
+      "y": "+Y 上"
+    },
+    "assetConvention": "asset forward +Z, origin center-bottom, minY=0"
+  },
+  "worldScale": {
+    "bounds": {
+      "x": [
+        -56,
+        56
+      ],
+      "z": [
+        -56,
+        56
+      ],
+      "y": [
+        0,
+        12
+      ]
+    },
+    "size": {
+      "x": 112,
+      "z": 112,
+      "y": 12
+    },
+    "playableAreaSqM": 9100,
+    "outdoorRegionCount": 7,
+    "interiorCount": 2,
+    "buildingCount": 4,
+    "targetPlaytimeMinutes": 20,
+    "walkSpeed": 4.5,
+    "runSpeed": 6.2,
+    "fastTravel": false,
+    "rationale": "112×112 m 容纳 7 个区域、2 座可进入建筑与 1 条主环线；基础循环 20 分钟内完成，不把时间浪费在空跑。"
+  },
+  "mapTopology": {
+    "type": "hub-and-spoke-with-loop",
+    "description": "开放主地图（7 个室外区域）+ 2 个可进入室内场景；室内通过传送门切换，模板校准状态跨场景保留。",
+    "mainAxis": "计量门厅 → 矢量广场 → 力学实验区 → 分析测试区 → 测试轨道场 → 力场核心 → 备用实验台地",
+    "branches": [
+      "中央枢纽 → 力学实验区",
+      "中央枢纽 → 分析测试区",
+      "中央枢纽 → 测试轨道场"
+    ],
+    "loops": [
+      "教学支路之间保留一条环路，避免回头路"
+    ],
+    "gates": [
+      "quest.arrival → 地图碑与两座建筑",
+      "quest.calibration → 三处教学槽 + 终审终端"
+    ],
+    "whyNotBigger": "模板只承担“空间自检 + 知识槽校准”；更大的地图属于具体课程生成阶段，由 WorldPatch 扩展。"
+  },
+  "regions": [
+    {
+      "regionId": "region.lab.meter-gate",
+      "name": "计量门厅",
+      "type": "story",
+      "bounds": {
+        "x": [
+          -12,
+          12
+        ],
+        "z": [
+          36,
+          50
+        ],
+        "y": [
+          0.2,
+          12
+        ]
+      },
+      "polygon": [
+        [
+          -12,
+          36
+        ],
+        [
+          12,
+          36
+        ],
+        [
+          12,
+          50
+        ],
+        [
+          -12,
+          50
+        ]
+      ],
+      "elevation": 0.2,
+      "mapColor": "#CBD4C8",
+      "mapLabel": [
+        0,
+        38
+      ],
+      "teachingPurpose": "不承载新知识；完成计量徽章与安全告知。",
+      "gamePurpose": "出生点、任务板、安检 NPC。",
+      "buildings": [
+        "building.meter-kiosk"
+      ],
+      "npcs": [
+        "npc.gatekeeper"
+      ],
+      "interactables": [
+        "int.lab.quest-board"
+      ],
+      "quests": [
+        "quest.lab.arrival"
+      ],
+      "landmarks": [],
+      "entryCondition": "新游戏开始。",
+      "exitCondition": "可随时离开。",
+      "connections": [
+        {
+          "to": "region.lab.vector-plaza",
+          "via": "path.main",
+          "type": "walk"
+        }
+      ],
+      "extensions": {
+        "key": "meter-gate"
+      }
+    },
+    {
+      "regionId": "region.lab.vector-plaza",
+      "name": "矢量广场",
+      "type": "hub",
+      "bounds": {
+        "x": [
+          -16,
+          16
+        ],
+        "z": [
+          12,
+          34
+        ],
+        "y": [
+          0.2,
+          12
+        ]
+      },
+      "polygon": [
+        [
+          -16,
+          12
+        ],
+        [
+          16,
+          12
+        ],
+        [
+          16,
+          34
+        ],
+        [
+          -16,
+          34
+        ]
+      ],
+      "elevation": 0.2,
+      "mapColor": "#D6D8C8",
+      "mapLabel": [
+        0,
+        14
+      ],
+      "teachingPurpose": "方向枢纽；用合力方尖碑提示三条实验支路。",
+      "gamePurpose": "地图碑、引导员、主路分叉。",
+      "buildings": [],
+      "npcs": [
+        "npc.chief"
+      ],
+      "interactables": [
+        "int.lab.map-stele"
+      ],
+      "quests": [
+        "quest.lab.calibration"
+      ],
+      "landmarks": [],
+      "entryCondition": "从相邻区域步行进入。",
+      "exitCondition": "可随时离开。",
+      "connections": [
+        {
+          "to": "region.lab.meter-gate",
+          "via": "path.main",
+          "type": "walk"
+        },
+        {
+          "to": "region.lab.force-core",
+          "via": "path.main",
+          "type": "walk"
+        },
+        {
+          "to": "region.lab.mechanics-yard",
+          "via": "path.mechanics",
+          "type": "walk"
+        },
+        {
+          "to": "region.lab.analysis-yard",
+          "via": "path.analysis",
+          "type": "walk"
+        },
+        {
+          "to": "region.lab.mechanics-yard",
+          "via": "path.loop",
+          "type": "walk"
+        },
+        {
+          "to": "region.lab.test-track",
+          "via": "path.loop",
+          "type": "walk"
+        },
+        {
+          "to": "region.lab.analysis-yard",
+          "via": "path.loop",
+          "type": "walk"
+        }
+      ],
+      "extensions": {
+        "key": "vector-plaza"
+      }
+    },
+    {
+      "regionId": "region.lab.mechanics-yard",
+      "name": "力学实验区",
+      "type": "teaching",
+      "bounds": {
+        "x": [
+          -50,
+          -20
+        ],
+        "z": [
+          2,
+          26
+        ],
+        "y": [
+          0.2,
+          12
+        ]
+      },
+      "polygon": [
+        [
+          -50,
+          2
+        ],
+        [
+          -20,
+          2
+        ],
+        [
+          -20,
+          26
+        ],
+        [
+          -50,
+          26
+        ]
+      ],
+      "elevation": 0.2,
+      "mapColor": "#C6CFC4",
+      "mapLabel": [
+        0,
+        4
+      ],
+      "teachingPurpose": "承载参数、关系、运动学与力学实验槽。",
+      "gamePurpose": "力学实验楼入口、实验知识槽。",
+      "buildings": [
+        "building.mechanics-lab"
+      ],
+      "npcs": [],
+      "interactables": [
+        "int.lab.slot.slot-a"
+      ],
+      "quests": [],
+      "landmarks": [],
+      "entryCondition": "从相邻区域步行进入。",
+      "exitCondition": "可随时离开。",
+      "connections": [
+        {
+          "to": "region.lab.vector-plaza",
+          "via": "path.mechanics",
+          "type": "walk"
+        },
+        {
+          "to": "region.lab.test-track",
+          "via": "path.rail",
+          "type": "walk"
+        },
+        {
+          "to": "region.lab.vector-plaza",
+          "via": "path.loop",
+          "type": "walk"
+        }
+      ],
+      "extensions": {
+        "key": "mechanics-yard"
+      }
+    },
+    {
+      "regionId": "region.lab.analysis-yard",
+      "name": "分析测试区",
+      "type": "teaching",
+      "bounds": {
+        "x": [
+          20,
+          50
+        ],
+        "z": [
+          2,
+          26
+        ],
+        "y": [
+          0.2,
+          12
+        ]
+      },
+      "polygon": [
+        [
+          20,
+          2
+        ],
+        [
+          50,
+          2
+        ],
+        [
+          50,
+          26
+        ],
+        [
+          20,
+          26
+        ]
+      ],
+      "elevation": 0.2,
+      "mapColor": "#C9D4CF",
+      "mapLabel": [
+        0,
+        4
+      ],
+      "teachingPurpose": "承载流程、测量、误差与验证型知识槽。",
+      "gamePurpose": "分析中心入口、测量知识槽。",
+      "buildings": [
+        "building.analysis-center"
+      ],
+      "npcs": [],
+      "interactables": [
+        "int.lab.slot.slot-b"
+      ],
+      "quests": [],
+      "landmarks": [],
+      "entryCondition": "从相邻区域步行进入。",
+      "exitCondition": "可随时离开。",
+      "connections": [
+        {
+          "to": "region.lab.vector-plaza",
+          "via": "path.analysis",
+          "type": "walk"
+        },
+        {
+          "to": "region.lab.test-track",
+          "via": "path.rail",
+          "type": "walk"
+        },
+        {
+          "to": "region.lab.vector-plaza",
+          "via": "path.loop",
+          "type": "walk"
+        }
+      ],
+      "extensions": {
+        "key": "analysis-yard"
+      }
+    },
+    {
+      "regionId": "region.lab.test-track",
+      "name": "测试轨道场",
+      "type": "teaching",
+      "bounds": {
+        "x": [
+          -22,
+          22
+        ],
+        "z": [
+          -12,
+          8
+        ],
+        "y": [
+          0.2,
+          12
+        ]
+      },
+      "polygon": [
+        [
+          -22,
+          -12
+        ],
+        [
+          22,
+          -12
+        ],
+        [
+          22,
+          8
+        ],
+        [
+          -22,
+          8
+        ]
+      ],
+      "elevation": 0.2,
+      "mapColor": "#C2C9BE",
+      "mapLabel": [
+        0,
+        -10
+      ],
+      "teachingPurpose": "承载流程、工序、安全边界与诊断型知识槽。",
+      "gamePurpose": "露天轨道、流程知识槽、NPC 活动区。",
+      "buildings": [],
+      "npcs": [],
+      "interactables": [
+        "int.lab.slot.slot-c"
+      ],
+      "quests": [],
+      "landmarks": [],
+      "entryCondition": "从相邻区域步行进入。",
+      "exitCondition": "可随时离开。",
+      "connections": [
+        {
+          "to": "region.lab.mechanics-yard",
+          "via": "path.rail",
+          "type": "walk"
+        },
+        {
+          "to": "region.lab.analysis-yard",
+          "via": "path.rail",
+          "type": "walk"
+        },
+        {
+          "to": "region.lab.vector-plaza",
+          "via": "path.loop",
+          "type": "walk"
+        }
+      ],
+      "extensions": {
+        "key": "test-track"
+      }
+    },
+    {
+      "regionId": "region.lab.force-core",
+      "name": "力场核心",
+      "type": "climax",
+      "bounds": {
+        "x": [
+          -16,
+          16
+        ],
+        "z": [
+          -46,
+          -18
+        ],
+        "y": [
+          0.2,
+          12
+        ]
+      },
+      "polygon": [
+        [
+          -16,
+          -46
+        ],
+        [
+          16,
+          -46
+        ],
+        [
+          16,
+          -18
+        ],
+        [
+          -16,
+          -18
+        ]
+      ],
+      "elevation": 0.2,
+      "mapColor": "#CDD8D2",
+      "mapLabel": [
+        0,
+        -44
+      ],
+      "teachingPurpose": "综合校准；要求前三槽全部点亮。",
+      "gamePurpose": "终审终端、力场环地标。",
+      "buildings": [
+        "building.force-tower"
+      ],
+      "npcs": [
+        "npc.safety"
+      ],
+      "interactables": [
+        "int.lab.slot.slot-climax"
+      ],
+      "quests": [],
+      "landmarks": [],
+      "entryCondition": "从相邻区域步行进入。",
+      "exitCondition": "完成三处知识槽后激活终审。",
+      "connections": [
+        {
+          "to": "region.lab.vector-plaza",
+          "via": "path.main",
+          "type": "walk"
+        },
+        {
+          "to": "region.lab.spare-pad",
+          "via": "path.extension",
+          "type": "walk"
+        }
+      ],
+      "extensions": {
+        "key": "force-core"
+      }
+    },
+    {
+      "regionId": "region.lab.spare-pad",
+      "name": "备用实验台地",
+      "type": "extension",
+      "bounds": {
+        "x": [
+          32,
+          50
+        ],
+        "z": [
+          -46,
+          -30
+        ],
+        "y": [
+          0.2,
+          12
+        ]
+      },
+      "polygon": [
+        [
+          32,
+          -46
+        ],
+        [
+          50,
+          -46
+        ],
+        [
+          50,
+          -30
+        ],
+        [
+          32,
+          -30
+        ]
+      ],
+      "elevation": 0.2,
+      "mapColor": "#BFC5BB",
+      "mapLabel": [
+        0,
+        -44
+      ],
+      "teachingPurpose": "预留扩展地块；WorldPatch 新增实验舱从这里接入。",
+      "gamePurpose": "扩展标记、未来实验舱。",
+      "buildings": [],
+      "npcs": [],
+      "interactables": [
+        "int.lab.extension-marker"
+      ],
+      "quests": [],
+      "landmarks": [],
+      "entryCondition": "从相邻区域步行进入。",
+      "exitCondition": "可随时离开。",
+      "connections": [
+        {
+          "to": "region.lab.force-core",
+          "via": "path.extension",
+          "type": "walk"
+        }
+      ],
+      "extensions": {
+        "key": "spare-pad"
+      }
+    }
+  ],
+  "terrain": {
+    "base": {
+      "id": "terrain.base",
+      "name": "力场实验场基面",
+      "y": 0,
+      "material": "stone-grass",
+      "color": "#B8C0B4"
+    },
+    "layers": [
+      {
+        "id": "terrain.lab.meter-gate",
+        "name": "计量门厅台地",
+        "y": 0.2,
+        "bounds": {
+          "x": [
+            -12,
+            12
+          ],
+          "z": [
+            36,
+            50
+          ],
+          "y": [
+            0.2,
+            0.2
+          ]
+        },
+        "surface": "stone-tile",
+        "color": "#CBD4C8"
+      },
+      {
+        "id": "terrain.lab.vector-plaza",
+        "name": "矢量广场台地",
+        "y": 0.2,
+        "bounds": {
+          "x": [
+            -16,
+            16
+          ],
+          "z": [
+            12,
+            34
+          ],
+          "y": [
+            0.2,
+            0.2
+          ]
+        },
+        "surface": "stone-tile",
+        "color": "#D6D8C8"
+      },
+      {
+        "id": "terrain.lab.mechanics-yard",
+        "name": "力学实验区台地",
+        "y": 0.2,
+        "bounds": {
+          "x": [
+            -50,
+            -20
+          ],
+          "z": [
+            2,
+            26
+          ],
+          "y": [
+            0.2,
+            0.2
+          ]
+        },
+        "surface": "grass",
+        "color": "#C6CFC4"
+      },
+      {
+        "id": "terrain.lab.analysis-yard",
+        "name": "分析测试区台地",
+        "y": 0.2,
+        "bounds": {
+          "x": [
+            20,
+            50
+          ],
+          "z": [
+            2,
+            26
+          ],
+          "y": [
+            0.2,
+            0.2
+          ]
+        },
+        "surface": "grass",
+        "color": "#C9D4CF"
+      },
+      {
+        "id": "terrain.lab.test-track",
+        "name": "测试轨道场台地",
+        "y": 0.2,
+        "bounds": {
+          "x": [
+            -22,
+            22
+          ],
+          "z": [
+            -12,
+            8
+          ],
+          "y": [
+            0.2,
+            0.2
+          ]
+        },
+        "surface": "grass",
+        "color": "#C2C9BE"
+      },
+      {
+        "id": "terrain.lab.force-core",
+        "name": "力场核心台地",
+        "y": 0.2,
+        "bounds": {
+          "x": [
+            -16,
+            16
+          ],
+          "z": [
+            -46,
+            -18
+          ],
+          "y": [
+            0.2,
+            0.2
+          ]
+        },
+        "surface": "grass",
+        "color": "#CDD8D2"
+      },
+      {
+        "id": "terrain.lab.spare-pad",
+        "name": "备用实验台地台地",
+        "y": 0.1,
+        "bounds": {
+          "x": [
+            32,
+            50
+          ],
+          "z": [
+            -46,
+            -30
+          ],
+          "y": [
+            0.1,
+            0.1
+          ]
+        },
+        "surface": "gravel",
+        "color": "#BFC5BB"
+      }
+    ]
+  },
+  "paths": [
+    {
+      "pathId": "path.main",
+      "name": "实验场主轴",
+      "kind": "main",
+      "width": 7,
+      "points": [
+        [
+          0,
+          0.2,
+          50
+        ],
+        [
+          0,
+          0.2,
+          34
+        ],
+        [
+          0,
+          0.2,
+          12
+        ],
+        [
+          0,
+          0.2,
+          -18
+        ],
+        [
+          0,
+          0.2,
+          -28
+        ]
+      ],
+      "from": "region.lab.meter-gate",
+      "to": "region.lab.force-core",
+      "surface": "stone-paved",
+      "extensions": {
+        "traffic": "player+npc"
+      }
+    },
+    {
+      "pathId": "path.mechanics",
+      "name": "力学支路",
+      "kind": "secondary",
+      "width": 5,
+      "points": [
+        [
+          0,
+          0.2,
+          28
+        ],
+        [
+          -20,
+          0.2,
+          28
+        ],
+        [
+          -34,
+          0.2,
+          28
+        ],
+        [
+          -34,
+          0.2,
+          20
+        ]
+      ],
+      "from": "region.lab.vector-plaza",
+      "to": "region.lab.mechanics-yard",
+      "surface": "packed-earth",
+      "extensions": {
+        "traffic": "player"
+      }
+    },
+    {
+      "pathId": "path.analysis",
+      "name": "分析支路",
+      "kind": "secondary",
+      "width": 5,
+      "points": [
+        [
+          0,
+          0.2,
+          28
+        ],
+        [
+          20,
+          0.2,
+          28
+        ],
+        [
+          34,
+          0.2,
+          28
+        ],
+        [
+          34,
+          0.2,
+          20
+        ]
+      ],
+      "from": "region.lab.vector-plaza",
+      "to": "region.lab.analysis-yard",
+      "surface": "packed-earth",
+      "extensions": {
+        "traffic": "player"
+      }
+    },
+    {
+      "pathId": "path.rail",
+      "name": "测试轨道",
+      "kind": "secondary",
+      "width": 5,
+      "points": [
+        [
+          -20,
+          0.2,
+          -4
+        ],
+        [
+          20,
+          0.2,
+          -4
+        ]
+      ],
+      "from": "region.lab.mechanics-yard",
+      "to": "region.lab.analysis-yard",
+      "surface": "packed-earth",
+      "extensions": {
+        "traffic": "player"
+      }
+    },
+    {
+      "pathId": "path.loop",
+      "name": "检修环路",
+      "kind": "service",
+      "width": 4,
+      "points": [
+        [
+          -16,
+          0.2,
+          16
+        ],
+        [
+          -16,
+          0.2,
+          4
+        ],
+        [
+          16,
+          0.2,
+          4
+        ],
+        [
+          16,
+          0.2,
+          16
+        ]
+      ],
+      "from": "region.lab.mechanics-yard",
+      "to": "region.lab.analysis-yard",
+      "surface": "packed-earth",
+      "extensions": {
+        "traffic": "player"
+      }
+    },
+    {
+      "pathId": "path.extension",
+      "name": "备用地便道",
+      "kind": "service",
+      "width": 4,
+      "points": [
+        [
+          16,
+          0.2,
+          -28
+        ],
+        [
+          32,
+          0.2,
+          -30
+        ]
+      ],
+      "from": "region.lab.force-core",
+      "to": "region.lab.spare-pad",
+      "surface": "packed-earth",
+      "extensions": {
+        "traffic": "player"
+      }
+    }
+  ],
+  "buildings": [
+    {
+      "buildingId": "building.mechanics-lab",
+      "name": "力学实验楼",
+      "type": "enterable",
+      "footprint": {
+        "x": [
+          -39.05,
+          -28.95
+        ],
+        "z": [
+          7.75,
+          18.25
+        ],
+        "y": [
+          0,
+          6.1
+        ]
+      },
+      "height": 6.1,
+      "floors": 1,
+      "entrances": [
+        {
+          "id": "building.mechanics-lab.door",
+          "position": [
+            -34,
+            0.2,
+            18.6
+          ],
+          "facing": "south",
+          "width": 2.2
+        }
+      ],
+      "interiorId": "interior.lab.mechanics-lab",
+      "theme": "单层实验楼；内部是三条并联实验台。",
+      "assetRefs": [
+        "arch.laboratory-01"
+      ],
+      "extensions": {
+        "prefabAssetId": "arch.laboratory-01",
+        "mapColor": "#E7EFEA",
+        "scaleMode": "fit-footprint"
+      }
+    },
+    {
+      "buildingId": "building.analysis-center",
+      "name": "分析测试中心",
+      "type": "enterable",
+      "footprint": {
+        "x": [
+          26.95,
+          41.05
+        ],
+        "z": [
+          7.75,
+          18.25
+        ],
+        "y": [
+          0,
+          8.4
+        ]
+      },
+      "height": 8.4,
+      "floors": 1,
+      "entrances": [
+        {
+          "id": "building.analysis-center.door",
+          "position": [
+            34,
+            0.2,
+            18.6
+          ],
+          "facing": "south",
+          "width": 2.2
+        }
+      ],
+      "interiorId": "interior.lab.analysis-hall",
+      "theme": "带玻璃幕墙的分析中心；一层是测量与误差分析厅。",
+      "assetRefs": [
+        "arch.research-center-01"
+      ],
+      "extensions": {
+        "prefabAssetId": "arch.research-center-01",
+        "mapColor": "#E2ECE8",
+        "scaleMode": "fit-footprint"
+      }
+    },
+    {
+      "buildingId": "building.meter-kiosk",
+      "name": "计量门亭",
+      "type": "service",
+      "footprint": {
+        "x": [
+          -9.5,
+          -4.5
+        ],
+        "z": [
+          41,
+          45
+        ],
+        "y": [
+          0,
+          3.2
+        ]
+      },
+      "height": 3.2,
+      "floors": 1,
+      "entrances": [
+        {
+          "id": "building.meter-kiosk.door",
+          "position": [
+            -7,
+            0.2,
+            41
+          ],
+          "facing": "south",
+          "width": 2.2
+        }
+      ],
+      "interiorId": null,
+      "theme": "金属计量门亭，显示场区压力。",
+      "assetRefs": [
+        "env.wall-low-01",
+        "env.wall-01",
+        "env.door-01"
+      ],
+      "extensions": {
+        "prefabAssetId": null,
+        "mapColor": "#DCE8E2",
+        "scaleMode": "fit-footprint"
+      }
+    },
+    {
+      "buildingId": "building.force-tower",
+      "name": "力场塔",
+      "type": "landmark-building",
+      "footprint": {
+        "x": [
+          -3.1,
+          3.1
+        ],
+        "z": [
+          -36.25,
+          -29.75
+        ],
+        "y": [
+          0,
+          8.5
+        ]
+      },
+      "height": 8.5,
+      "floors": 1,
+      "entrances": [
+        {
+          "id": "building.force-tower.door",
+          "position": [
+            0,
+            0.2,
+            -29.6
+          ],
+          "facing": "south",
+          "width": 2.2
+        }
+      ],
+      "interiorId": null,
+      "theme": "力场核心上方的观测塔。",
+      "assetRefs": [
+        "arch.tower-01"
+      ],
+      "extensions": {
+        "prefabAssetId": "arch.tower-01",
+        "mapColor": "#D5DFD9",
+        "scaleMode": "fit-footprint"
+      }
+    }
+  ],
+  "interiors": [
+    {
+      "interiorId": "interior.lab.mechanics-lab",
+      "name": "力学实验楼 · 实验厅",
+      "parentBuilding": "building.mechanics-lab",
+      "sceneKey": "interior.lab.mechanics-lab",
+      "bounds": {
+        "x": [
+          -11,
+          11
+        ],
+        "z": [
+          -7,
+          7
+        ],
+        "y": [
+          0,
+          4.2
+        ]
+      },
+      "spawn": [
+        8.8,
+        0,
+        0
+      ],
+      "exitPortal": "portal.lab.mechanics-lab.exit",
+      "zones": [
+        {
+          "id": "zone.mech.entry",
+          "name": "入口区",
+          "bounds": {
+            "x": [
+              5,
+              11
+            ],
+            "z": [
+              -5,
+              5
+            ],
+            "y": [
+              0,
+              0
+            ]
+          },
+          "type": "entry"
+        },
+        {
+          "id": "zone.mech.bench",
+          "name": "并联实验台",
+          "bounds": {
+            "x": [
+              -6,
+              5
+            ],
+            "z": [
+              -5,
+              5
+            ],
+            "y": [
+              0,
+              0
+            ]
+          },
+          "type": "experiment"
+        },
+        {
+          "id": "zone.mech.storage",
+          "name": "器材区",
+          "bounds": {
+            "x": [
+              -11,
+              -6
+            ],
+            "z": [
+              -5,
+              5
+            ],
+            "y": [
+              0,
+              0
+            ]
+          },
+          "type": "storage"
+        }
+      ],
+      "layoutObjects": [
+        {
+          "id": "obj.lab.mechanics-lab.exit",
+          "label": "出口门",
+          "kind": "door",
+          "rect": [
+            8.799999999999999,
+            10.4,
+            -1.2,
+            1.2
+          ],
+          "position": [
+            9.6,
+            0
+          ],
+          "assetId": "env.door-02",
+          "rotationDeg": 90,
+          "scale": 1
+        },
+        {
+          "id": "obj.lab.mechanics-lab.1",
+          "label": "入口门",
+          "kind": "furniture",
+          "position": [
+            9.6,
+            0
+          ],
+          "assetId": "env.door-02",
+          "rotationDeg": 90,
+          "scale": 1
+        },
+        {
+          "id": "obj.lab.mechanics-lab.2",
+          "label": "实验台 A",
+          "kind": "furniture",
+          "position": [
+            -6.2,
+            -1.2
+          ],
+          "assetId": "furn.workbench-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.lab.mechanics-lab.3",
+          "label": "实验台 B",
+          "kind": "furniture",
+          "position": [
+            0,
+            -1.2
+          ],
+          "assetId": "furn.workbench-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.lab.mechanics-lab.4",
+          "label": "实验台 C",
+          "kind": "furniture",
+          "position": [
+            6.2,
+            -1.2
+          ],
+          "assetId": "furn.workbench-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.lab.mechanics-lab.5",
+          "label": "分析台 A",
+          "kind": "furniture",
+          "position": [
+            -6.2,
+            3.8
+          ],
+          "assetId": "eq.lab-equipment-02",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.lab.mechanics-lab.6",
+          "label": "分析台 B",
+          "kind": "furniture",
+          "position": [
+            6.2,
+            3.8
+          ],
+          "assetId": "eq.lab-equipment-02",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.lab.mechanics-lab.7",
+          "label": "扫描门",
+          "kind": "furniture",
+          "position": [
+            -8.6,
+            -5.2
+          ],
+          "assetId": "eq.lab-equipment-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.lab.mechanics-lab.8",
+          "label": "实验终端",
+          "kind": "furniture",
+          "position": [
+            0,
+            -5.2
+          ],
+          "assetId": "eq.computer-terminal-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.lab.mechanics-lab.9",
+          "label": "数据屏 A",
+          "kind": "furniture",
+          "position": [
+            -2.4,
+            -6.7
+          ],
+          "assetId": "eq.display-screen-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.lab.mechanics-lab.10",
+          "label": "数据屏 B",
+          "kind": "furniture",
+          "position": [
+            2.4,
+            -6.7
+          ],
+          "assetId": "eq.display-screen-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.lab.mechanics-lab.11",
+          "label": "周转箱",
+          "kind": "furniture",
+          "position": [
+            8.4,
+            -4.8
+          ],
+          "assetId": "eq.storage-equipment-02",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.lab.mechanics-lab.12",
+          "label": "储物罐",
+          "kind": "furniture",
+          "position": [
+            -8.6,
+            4.8
+          ],
+          "assetId": "eq.storage-equipment-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.lab.mechanics-lab.13",
+          "label": "盆栽",
+          "kind": "furniture",
+          "position": [
+            8.4,
+            5.2
+          ],
+          "assetId": "deco.plant-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.lab.mechanics-lab.14",
+          "label": "样本基座",
+          "kind": "furniture",
+          "position": [
+            4.8,
+            -5.2
+          ],
+          "assetId": "int.interactive-pedestal-01",
+          "rotationDeg": 0,
+          "scale": 1
+        }
+      ],
+      "npcs": [
+        "npc.mechanic"
+      ],
+      "interactables": [],
+      "quests": [
+        "quest.lab.arrival",
+        "quest.lab.calibration"
+      ],
+      "assetRefs": [
+        "env.door-02",
+        "furn.workbench-01",
+        "eq.lab-equipment-02",
+        "eq.lab-equipment-01",
+        "eq.computer-terminal-01",
+        "eq.display-screen-01",
+        "eq.storage-equipment-02",
+        "eq.storage-equipment-01",
+        "deco.plant-01",
+        "int.interactive-pedestal-01"
+      ],
+      "extensions": {
+        "theme": "灰钢与青绿玻璃的实验场；管线、测试台、轨道的工业盆地。",
+        "roomType": "mechanics-lab",
+        "fogColor": "#DDE4DD"
+      }
+    },
+    {
+      "interiorId": "interior.lab.analysis-hall",
+      "name": "分析测试中心 · 测量厅",
+      "parentBuilding": "building.analysis-center",
+      "sceneKey": "interior.lab.analysis-hall",
+      "bounds": {
+        "x": [
+          -10,
+          10
+        ],
+        "z": [
+          -7,
+          7
+        ],
+        "y": [
+          0,
+          4.4
+        ]
+      },
+      "spawn": [
+        8.2,
+        0,
+        0
+      ],
+      "exitPortal": "portal.lab.analysis-hall.exit",
+      "zones": [
+        {
+          "id": "zone.analysis.entry",
+          "name": "入口区",
+          "bounds": {
+            "x": [
+              5,
+              10
+            ],
+            "z": [
+              -5,
+              5
+            ],
+            "y": [
+              0,
+              0
+            ]
+          },
+          "type": "entry"
+        },
+        {
+          "id": "zone.analysis.measure",
+          "name": "测量区",
+          "bounds": {
+            "x": [
+              -6,
+              5
+            ],
+            "z": [
+              -5,
+              5
+            ],
+            "y": [
+              0,
+              0
+            ]
+          },
+          "type": "experiment"
+        },
+        {
+          "id": "zone.analysis.review",
+          "name": "复核区",
+          "bounds": {
+            "x": [
+              -10,
+              -6
+            ],
+            "z": [
+              -5,
+              5
+            ],
+            "y": [
+              0,
+              0
+            ]
+          },
+          "type": "display"
+        }
+      ],
+      "layoutObjects": [
+        {
+          "id": "obj.lab.analysis-hall.exit",
+          "label": "出口门",
+          "kind": "door",
+          "rect": [
+            8.799999999999999,
+            10.4,
+            -1.2,
+            1.2
+          ],
+          "position": [
+            9.6,
+            0
+          ],
+          "assetId": "env.door-02",
+          "rotationDeg": 90,
+          "scale": 1
+        },
+        {
+          "id": "obj.lab.analysis-hall.1",
+          "label": "入口门",
+          "kind": "furniture",
+          "position": [
+            9.6,
+            0
+          ],
+          "assetId": "env.door-02",
+          "rotationDeg": 90,
+          "scale": 1
+        },
+        {
+          "id": "obj.lab.analysis-hall.2",
+          "label": "实验台 A",
+          "kind": "furniture",
+          "position": [
+            -6.2,
+            -1.2
+          ],
+          "assetId": "furn.workbench-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.lab.analysis-hall.3",
+          "label": "实验台 B",
+          "kind": "furniture",
+          "position": [
+            0,
+            -1.2
+          ],
+          "assetId": "furn.workbench-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.lab.analysis-hall.4",
+          "label": "实验台 C",
+          "kind": "furniture",
+          "position": [
+            6.2,
+            -1.2
+          ],
+          "assetId": "furn.workbench-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.lab.analysis-hall.5",
+          "label": "分析台 A",
+          "kind": "furniture",
+          "position": [
+            -6.2,
+            3.8
+          ],
+          "assetId": "eq.lab-equipment-02",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.lab.analysis-hall.6",
+          "label": "分析台 B",
+          "kind": "furniture",
+          "position": [
+            6.2,
+            3.8
+          ],
+          "assetId": "eq.lab-equipment-02",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.lab.analysis-hall.7",
+          "label": "扫描门",
+          "kind": "furniture",
+          "position": [
+            -8.6,
+            -5.2
+          ],
+          "assetId": "eq.lab-equipment-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.lab.analysis-hall.8",
+          "label": "实验终端",
+          "kind": "furniture",
+          "position": [
+            0,
+            -5.2
+          ],
+          "assetId": "eq.computer-terminal-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.lab.analysis-hall.9",
+          "label": "数据屏 A",
+          "kind": "furniture",
+          "position": [
+            -2.4,
+            -6.7
+          ],
+          "assetId": "eq.display-screen-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.lab.analysis-hall.10",
+          "label": "数据屏 B",
+          "kind": "furniture",
+          "position": [
+            2.4,
+            -6.7
+          ],
+          "assetId": "eq.display-screen-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.lab.analysis-hall.11",
+          "label": "周转箱",
+          "kind": "furniture",
+          "position": [
+            8.4,
+            -4.8
+          ],
+          "assetId": "eq.storage-equipment-02",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.lab.analysis-hall.12",
+          "label": "储物罐",
+          "kind": "furniture",
+          "position": [
+            -8.6,
+            4.8
+          ],
+          "assetId": "eq.storage-equipment-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.lab.analysis-hall.13",
+          "label": "盆栽",
+          "kind": "furniture",
+          "position": [
+            8.4,
+            5.2
+          ],
+          "assetId": "deco.plant-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.lab.analysis-hall.14",
+          "label": "样本基座",
+          "kind": "furniture",
+          "position": [
+            4.8,
+            -5.2
+          ],
+          "assetId": "int.interactive-pedestal-01",
+          "rotationDeg": 0,
+          "scale": 1
+        }
+      ],
+      "npcs": [
+        "npc.analyst"
+      ],
+      "interactables": [],
+      "quests": [
+        "quest.lab.arrival",
+        "quest.lab.calibration"
+      ],
+      "assetRefs": [
+        "env.door-02",
+        "furn.workbench-01",
+        "eq.lab-equipment-02",
+        "eq.lab-equipment-01",
+        "eq.computer-terminal-01",
+        "eq.display-screen-01",
+        "eq.storage-equipment-02",
+        "eq.storage-equipment-01",
+        "deco.plant-01",
+        "int.interactive-pedestal-01"
+      ],
+      "extensions": {
+        "theme": "灰钢与青绿玻璃的实验场；管线、测试台、轨道的工业盆地。",
+        "roomType": "analysis-hall",
+        "fogColor": "#DDE4DD"
+      }
+    }
+  ],
+  "landmarks": [
+    {
+      "landmarkId": "landmark.lab.hub",
+      "name": "力场实验场中央地标",
+      "type": "concept",
+      "regionId": "region.lab.vector-plaza",
+      "position": [
+        0,
+        0.2,
+        20
+      ],
+      "assetRefs": [
+        "env.pillar-01",
+        "deco.prop-01"
+      ],
+      "narrativeMeaning": "模板方向枢纽；三条教学支路从脚下展开。"
+    },
+    {
+      "landmarkId": "landmark.lab.climax",
+      "name": "终审地标",
+      "type": "terminal",
+      "regionId": "region.lab.force-core",
+      "position": [
+        0,
+        0.2,
+        -23.5
+      ],
+      "assetRefs": [
+        "int.interactive-pedestal-01",
+        "deco.prop-01"
+      ],
+      "narrativeMeaning": "模板校准终端；三处知识槽全部点亮后响应。"
+    }
+  ],
+  "npcs": [
+    {
+      "npcId": "npc.gatekeeper",
+      "name": "祁工",
+      "title": "计量门安全员",
+      "role": "quest-giver",
+      "sceneId": "region.lab.meter-gate",
+      "position": [
+        0,
+        0,
+        45.5
+      ],
+      "facing": [
+        0,
+        0,
+        -1
+      ],
+      "appearance": {
+        "bodyColor": "#3E6E66",
+        "accentColor": "#C98A3A",
+        "silhouette": "worker"
+      },
+      "dialogueTopics": [
+        "入场安全",
+        "计量徽章",
+        "三处实验槽"
+      ],
+      "barks": [
+        "安全边界不是装饰。",
+        "每次只改一个变量。"
+      ],
+      "questIds": [
+        "quest.lab.arrival"
+      ],
+      "extensions": {
+        "characterAssetId": "char.scientist-01",
+        "intro": "欢迎来到力场实验场。先领计量徽章，再去矢量广场看地图；实验楼里不要单独开高压设备。"
+      }
+    },
+    {
+      "npcId": "npc.chief",
+      "name": "闻工",
+      "title": "首席实验员",
+      "role": "guide",
+      "sceneId": "region.lab.vector-plaza",
+      "position": [
+        -6,
+        0,
+        28
+      ],
+      "facing": [
+        1,
+        0,
+        0
+      ],
+      "appearance": {
+        "bodyColor": "#4F6E78",
+        "accentColor": "#60A89D",
+        "silhouette": "guide"
+      },
+      "dialogueTopics": [
+        "力学支路",
+        "分析支路",
+        "力场核心"
+      ],
+      "barks": [
+        "先测基准，再谈误差。",
+        "轨道场上的黄色线是安全区。"
+      ],
+      "questIds": [
+        "quest.lab.calibration"
+      ],
+      "extensions": {
+        "characterAssetId": "char.researcher-01",
+        "intro": "广场西侧是力学实验楼，东侧是分析测试中心，北侧轨道场承载流程与安全。三处都校准后，力场核心才会开。"
+      }
+    },
+    {
+      "npcId": "npc.mechanic",
+      "name": "鲁班",
+      "title": "力学实验员",
+      "role": "teacher",
+      "sceneId": "interior.lab.mechanics-lab",
+      "position": [
+        -2,
+        0,
+        -3.4
+      ],
+      "facing": [
+        0,
+        0,
+        1
+      ],
+      "appearance": {
+        "bodyColor": "#5E6E5A",
+        "accentColor": "#DEA552",
+        "silhouette": "scholar"
+      },
+      "dialogueTopics": [
+        "力与运动",
+        "参数台",
+        "安全夹具"
+      ],
+      "barks": [
+        "先固定，再加载。",
+        "数据不对，先查基准。"
+      ],
+      "questIds": [],
+      "extensions": {
+        "characterAssetId": "char.scientist-01",
+        "intro": "力学实验台适合力、运动、能量这类可测量的知识点。先把量纲和基准点校准，再让学生上手。"
+      }
+    },
+    {
+      "npcId": "npc.analyst",
+      "name": "简工",
+      "title": "分析测试员",
+      "role": "teacher",
+      "sceneId": "interior.lab.analysis-hall",
+      "position": [
+        3,
+        0,
+        3.6
+      ],
+      "facing": [
+        0,
+        0,
+        -1
+      ],
+      "appearance": {
+        "bodyColor": "#4A6572",
+        "accentColor": "#60A89D",
+        "silhouette": "scholar"
+      },
+      "dialogueTopics": [
+        "测量与误差",
+        "对照实验",
+        "数据复核"
+      ],
+      "barks": [
+        "先写不确定度。",
+        "重复三次再下结论。"
+      ],
+      "questIds": [],
+      "extensions": {
+        "characterAssetId": "char.researcher-01",
+        "intro": "分析中心承载测量、误差、对照和验证。任何需要“看结果是否可信”的知识点，都应该在这里过一遍。"
+      }
+    },
+    {
+      "npcId": "npc.safety",
+      "name": "岳安全",
+      "title": "轨道场安全员",
+      "role": "guide",
+      "sceneId": "region.lab.force-core",
+      "position": [
+        3.5,
+        0,
+        -25
+      ],
+      "facing": [
+        0,
+        0,
+        1
+      ],
+      "appearance": {
+        "bodyColor": "#6E5A3E",
+        "accentColor": "#C98A3A",
+        "silhouette": "guide"
+      },
+      "dialogueTopics": [
+        "终审终端",
+        "力场环",
+        "实验场扩展"
+      ],
+      "barks": [
+        "没有记录，就等于没做。",
+        "扩展舱要从备用台地接。"
+      ],
+      "questIds": [
+        "quest.lab.calibration"
+      ],
+      "extensions": {
+        "characterAssetId": "char.npc-01",
+        "intro": "力场核心只接受完整校准记录。三处实验槽全亮后，塔前的终端会打开。"
+      }
+    }
+  ],
+  "quests": [
+    {
+      "questId": "quest.lab.arrival",
+      "title": "抵达与导览",
+      "type": "main",
+      "giver": "npc.gatekeeper",
+      "regionId": "region.lab.meter-gate",
+      "prerequisites": [],
+      "objectiveIds": [],
+      "activityIds": [
+        "act.lab.map",
+        "act.lab.slot-a"
+      ],
+      "evidenceIds": [],
+      "completion": "与引导员交谈，查看地图碑，进入任意一座可进入建筑。",
+      "rewards": {
+        "unlockRegions": [],
+        "unlockQuests": [
+          "quest.lab.calibration"
+        ],
+        "items": [
+          "item.template-badge"
+        ]
+      },
+      "mapBadge": [
+        -6,
+        33
+      ]
+    },
+    {
+      "questId": "quest.lab.calibration",
+      "title": "模板校准",
+      "type": "main",
+      "giver": "npc.chief",
+      "regionId": "region.lab.vector-plaza",
+      "prerequisites": [
+        "quest.lab.arrival"
+      ],
+      "objectiveIds": [],
+      "activityIds": [
+        "act.lab.slot-a",
+        "act.lab.slot-b",
+        "act.lab.slot-c",
+        "act.lab.slot-climax"
+      ],
+      "evidenceIds": [],
+      "completion": "点亮三处教学知识槽，再到终审终端完成模板校准。",
+      "rewards": {
+        "unlockRegions": [],
+        "unlockQuests": [],
+        "items": [
+          "item.template-calibrated"
+        ]
+      },
+      "mapBadge": [
+        0,
+        -23
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "activityId": "act.lab.map",
+      "title": "力场实验场基础循环",
+      "type": "dialogue",
+      "mode": "exploration",
+      "regionId": "region.lab.meter-gate",
+      "npcId": "npc.gatekeeper",
+      "interactableId": "int.lab.map-stele",
+      "objectiveIds": [],
+      "knowledgePointIds": [],
+      "gameDesignTaskIds": [],
+      "required": true,
+      "interaction": {
+        "type": "dialogue",
+        "actions": [
+          "talk",
+          "inspect-map",
+          "enter-building"
+        ],
+        "validator": "template.orientation"
+      },
+      "assessmentId": null,
+      "note": "模板基础循环：与引导员对话、查看地图碑、进入任一建筑。"
+    },
+    {
+      "activityId": "act.lab.extension",
+      "title": "扩展地块检查",
+      "type": "inspection",
+      "mode": "exploration",
+      "regionId": "region.lab.spare-pad",
+      "interactableId": "int.lab.extension-marker",
+      "objectiveIds": [],
+      "knowledgePointIds": [],
+      "gameDesignTaskIds": [],
+      "required": false,
+      "interaction": {
+        "type": "inspection",
+        "actions": [
+          "inspect"
+        ],
+        "validator": "template.extension-marker"
+      },
+      "assessmentId": null,
+      "note": "展示 WorldPatch 可接入位置；不产生学习证据。"
+    },
+    {
+      "activityId": "act.lab.npc.greeter",
+      "title": "祁工 · 计量门安全员",
+      "type": "dialogue",
+      "mode": "exploration",
+      "regionId": "region.lab.meter-gate",
+      "npcId": "npc.gatekeeper",
+      "objectiveIds": [],
+      "knowledgePointIds": [],
+      "gameDesignTaskIds": [],
+      "required": true,
+      "interaction": {
+        "type": "dialogue",
+        "actions": [
+          "talk",
+          "ask-topic"
+        ],
+        "validator": "dialogue.flags"
+      },
+      "assessmentId": null,
+      "note": "欢迎来到力场实验场。先领计量徽章，再去矢量广场看地图；实验楼里不要单独开高压设备。"
+    },
+    {
+      "activityId": "act.lab.npc.guide",
+      "title": "闻工 · 首席实验员",
+      "type": "dialogue",
+      "mode": "exploration",
+      "regionId": "region.lab.vector-plaza",
+      "npcId": "npc.chief",
+      "objectiveIds": [],
+      "knowledgePointIds": [],
+      "gameDesignTaskIds": [],
+      "required": true,
+      "interaction": {
+        "type": "dialogue",
+        "actions": [
+          "talk",
+          "ask-topic"
+        ],
+        "validator": "dialogue.flags"
+      },
+      "assessmentId": null,
+      "note": "广场西侧是力学实验楼，东侧是分析测试中心，北侧轨道场承载流程与安全。三处都校准后，力场核心才会开。"
+    },
+    {
+      "activityId": "act.lab.npc.mechanic",
+      "title": "鲁班 · 力学实验员",
+      "type": "dialogue",
+      "mode": "exploration",
+      "regionId": "region.lab.mechanics-yard",
+      "npcId": "npc.mechanic",
+      "objectiveIds": [],
+      "knowledgePointIds": [],
+      "gameDesignTaskIds": [],
+      "required": false,
+      "interaction": {
+        "type": "dialogue",
+        "actions": [
+          "talk",
+          "ask-topic"
+        ],
+        "validator": "dialogue.flags"
+      },
+      "assessmentId": null,
+      "note": "力学实验台适合力、运动、能量这类可测量的知识点。先把量纲和基准点校准，再让学生上手。"
+    },
+    {
+      "activityId": "act.lab.npc.analyst",
+      "title": "简工 · 分析测试员",
+      "type": "dialogue",
+      "mode": "exploration",
+      "regionId": "region.lab.analysis-yard",
+      "npcId": "npc.analyst",
+      "objectiveIds": [],
+      "knowledgePointIds": [],
+      "gameDesignTaskIds": [],
+      "required": false,
+      "interaction": {
+        "type": "dialogue",
+        "actions": [
+          "talk",
+          "ask-topic"
+        ],
+        "validator": "dialogue.flags"
+      },
+      "assessmentId": null,
+      "note": "分析中心承载测量、误差、对照和验证。任何需要“看结果是否可信”的知识点，都应该在这里过一遍。"
+    },
+    {
+      "activityId": "act.lab.npc.safety",
+      "title": "岳安全 · 轨道场安全员",
+      "type": "dialogue",
+      "mode": "exploration",
+      "regionId": "region.lab.force-core",
+      "npcId": "npc.safety",
+      "objectiveIds": [],
+      "knowledgePointIds": [],
+      "gameDesignTaskIds": [],
+      "required": true,
+      "interaction": {
+        "type": "dialogue",
+        "actions": [
+          "talk",
+          "ask-topic"
+        ],
+        "validator": "dialogue.flags"
+      },
+      "assessmentId": null,
+      "note": "力场核心只接受完整校准记录。三处实验槽全亮后，塔前的终端会打开。"
+    },
+    {
+      "activityId": "act.lab.slot-a",
+      "title": "力学参数槽校准",
+      "type": "inspection",
+      "mode": "exploration",
+      "regionId": "region.lab.mechanics-yard",
+      "interactableId": "int.lab.slot.slot-a",
+      "objectiveIds": [],
+      "knowledgePointIds": [],
+      "gameDesignTaskIds": [],
+      "required": true,
+      "interaction": {
+        "type": "inspection",
+        "actions": [
+          "inspect",
+          "activate-slot"
+        ],
+        "validator": "template.slot-probe"
+      },
+      "assessmentId": null,
+      "note": "力学实验楼最先需要哪种空间能力？"
+    },
+    {
+      "activityId": "act.lab.slot-b",
+      "title": "测量验证槽校准",
+      "type": "inspection",
+      "mode": "exploration",
+      "regionId": "region.lab.analysis-yard",
+      "interactableId": "int.lab.slot.slot-b",
+      "objectiveIds": [],
+      "knowledgePointIds": [],
+      "gameDesignTaskIds": [],
+      "required": true,
+      "interaction": {
+        "type": "inspection",
+        "actions": [
+          "inspect",
+          "activate-slot"
+        ],
+        "validator": "template.slot-probe"
+      },
+      "assessmentId": null,
+      "note": "分析测试中心的核心动作是什么？"
+    },
+    {
+      "activityId": "act.lab.slot-c",
+      "title": "流程安全槽校准",
+      "type": "inspection",
+      "mode": "exploration",
+      "regionId": "region.lab.test-track",
+      "interactableId": "int.lab.slot.slot-c",
+      "objectiveIds": [],
+      "knowledgePointIds": [],
+      "gameDesignTaskIds": [],
+      "required": true,
+      "interaction": {
+        "type": "inspection",
+        "actions": [
+          "inspect",
+          "activate-slot"
+        ],
+        "validator": "template.slot-probe"
+      },
+      "assessmentId": null,
+      "note": "测试轨道场最适合训练什么？"
+    },
+    {
+      "activityId": "act.lab.slot-climax",
+      "title": "综合校准槽校准",
+      "type": "inspection",
+      "mode": "exploration",
+      "regionId": "region.lab.force-core",
+      "interactableId": "int.lab.slot.slot-climax",
+      "objectiveIds": [],
+      "knowledgePointIds": [],
+      "gameDesignTaskIds": [],
+      "required": false,
+      "interaction": {
+        "type": "inspection",
+        "actions": [
+          "inspect",
+          "activate-slot"
+        ],
+        "validator": "template.slot-probe"
+      },
+      "assessmentId": null,
+      "note": "力场核心在什么条件下开放？"
+    }
+  ],
+  "interactables": [
+    {
+      "interactableId": "int.lab.quest-board",
+      "name": "基础循环任务板",
+      "kind": "quest-board",
+      "location": {
+        "scene": "region.lab.meter-gate",
+        "position": [
+          0,
+          0.2,
+          39
+        ]
+      },
+      "assetRefs": [
+        "eq.display-screen-01",
+        "env.pillar-01"
+      ],
+      "interaction": "inspect",
+      "activityId": "act.lab.map",
+      "state": "available",
+      "extensions": {
+        "purpose": "显示模板基础循环与当前进度"
+      }
+    },
+    {
+      "interactableId": "int.lab.map-stele",
+      "name": "模板地图碑",
+      "kind": "map-stele",
+      "location": {
+        "scene": "region.lab.vector-plaza",
+        "position": [
+          -6,
+          0.2,
+          31
+        ]
+      },
+      "assetRefs": [
+        "int.holographic-projector-01",
+        "env.pillar-01"
+      ],
+      "interaction": "inspect",
+      "activityId": "act.lab.map",
+      "state": "available",
+      "extensions": {
+        "purpose": "展示 7 个区域、2 座可进入建筑与 3 条知识支路"
+      }
+    },
+    {
+      "interactableId": "int.lab.extension-marker",
+      "name": "扩展地块标记",
+      "kind": "extension-marker",
+      "location": {
+        "scene": "region.lab.spare-pad",
+        "position": [
+          41,
+          0.1,
+          -38
+        ]
+      },
+      "assetRefs": [
+        "env.pillar-01",
+        "deco.prop-01"
+      ],
+      "interaction": "inspect",
+      "activityId": "act.lab.extension",
+      "state": "available",
+      "extensions": {
+        "purpose": "WorldPatch 扩展入口；显示可新增区域/建筑/槽位"
+      }
+    },
+    {
+      "interactableId": "int.lab.slot.slot-a",
+      "name": "力学参数槽控制台",
+      "kind": "knowledge-slot-console",
+      "location": {
+        "scene": "region.lab.mechanics-yard",
+        "position": [
+          -30,
+          0.2,
+          24
+        ]
+      },
+      "assetRefs": [
+        "int.interactive-pedestal-01",
+        "eq.display-screen-01"
+      ],
+      "interaction": "inspect",
+      "activityId": "act.lab.slot-a",
+      "state": "available",
+      "extensions": {
+        "slotId": "slot.lab.a",
+        "probe": {
+          "prompt": "力学实验楼最先需要哪种空间能力？",
+          "options": [
+            "固定基准并调参数测量",
+            "陈列历史文献",
+            "进行开放辩论"
+          ],
+          "answer": 0,
+          "success": "力学参数槽已点亮：这里接受可测量、可复现的实验。",
+          "failure": "力学实验的核心是基准、参数与测量。"
+        },
+        "unlockRule": "always"
+      }
+    },
+    {
+      "interactableId": "int.lab.slot.slot-b",
+      "name": "测量验证槽控制台",
+      "kind": "knowledge-slot-console",
+      "location": {
+        "scene": "region.lab.analysis-yard",
+        "position": [
+          30,
+          0.2,
+          24
+        ]
+      },
+      "assetRefs": [
+        "int.interactive-pedestal-01",
+        "eq.display-screen-01"
+      ],
+      "interaction": "inspect",
+      "activityId": "act.lab.slot-b",
+      "state": "available",
+      "extensions": {
+        "slotId": "slot.lab.b",
+        "probe": {
+          "prompt": "分析测试中心的核心动作是什么？",
+          "options": [
+            "对照测量并复核误差",
+            "排练舞台剧",
+            "存放档案原件"
+          ],
+          "answer": 0,
+          "success": "测量验证槽已点亮：这里接受可复核的数据链。",
+          "failure": "分析中心关心的是测量、误差与复核。"
+        },
+        "unlockRule": "always"
+      }
+    },
+    {
+      "interactableId": "int.lab.slot.slot-c",
+      "name": "流程安全槽控制台",
+      "kind": "knowledge-slot-console",
+      "location": {
+        "scene": "region.lab.test-track",
+        "position": [
+          0,
+          0.2,
+          -6
+        ]
+      },
+      "assetRefs": [
+        "int.interactive-pedestal-01",
+        "eq.display-screen-01"
+      ],
+      "interaction": "inspect",
+      "activityId": "act.lab.slot-c",
+      "state": "available",
+      "extensions": {
+        "slotId": "slot.lab.c",
+        "probe": {
+          "prompt": "测试轨道场最适合训练什么？",
+          "options": [
+            "按工序启动并处理异常",
+            "背诵名词定义",
+            "欣赏绘画作品"
+          ],
+          "answer": 0,
+          "success": "流程安全槽已点亮：这里接受有顺序、有边界的操作。",
+          "failure": "轨道场训练的是流程与异常处理。"
+        },
+        "unlockRule": "always"
+      }
+    },
+    {
+      "interactableId": "int.lab.slot.slot-climax",
+      "name": "综合校准槽控制台",
+      "kind": "knowledge-slot-console",
+      "location": {
+        "scene": "region.lab.force-core",
+        "position": [
+          0,
+          0.2,
+          -25
+        ]
+      },
+      "assetRefs": [
+        "int.interactive-pedestal-01",
+        "eq.display-screen-01"
+      ],
+      "interaction": "inspect",
+      "activityId": "act.lab.slot-climax",
+      "state": "locked",
+      "extensions": {
+        "slotId": "slot.lab.climax",
+        "probe": {
+          "prompt": "力场核心在什么条件下开放？",
+          "options": [
+            "三处实验槽全部点亮",
+            "与门卫对话一次",
+            "进入任一实验楼"
+          ],
+          "answer": 0,
+          "success": "模板校准完成：力场实验场已准备好接入第一门实验课程。",
+          "failure": "核心只认完整的实验校准链。"
+        },
+        "unlockRule": "all-3-slots-active"
+      }
+    }
+  ],
+  "spawnPoints": {
+    "spawn.player.start": {
+      "scene": "region.lab.meter-gate",
+      "position": [
+        0,
+        0,
+        46
+      ],
+      "facing": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "spawn.player.respawn": {
+      "scene": "region.lab.meter-gate",
+      "position": [
+        0,
+        0,
+        46
+      ],
+      "facing": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "spawn.lab.start": {
+      "scene": "region.lab.meter-gate",
+      "position": [
+        0,
+        0,
+        46
+      ],
+      "facing": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "spawn.lab.respawn": {
+      "scene": "region.lab.meter-gate",
+      "position": [
+        0,
+        0,
+        46
+      ],
+      "facing": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "spawn.lab.outdoor": {
+      "scene": "region.lab.meter-gate",
+      "position": [
+        0,
+        0,
+        44
+      ],
+      "facing": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "spawn.lab.mechanics-lab": {
+      "scene": "interior.lab.mechanics-lab",
+      "position": [
+        8.8,
+        0,
+        0
+      ],
+      "facing": [
+        -1,
+        0,
+        0
+      ]
+    },
+    "spawn.lab.analysis-hall": {
+      "scene": "interior.lab.analysis-hall",
+      "position": [
+        8.2,
+        0,
+        0
+      ],
+      "facing": [
+        -1,
+        0,
+        0
+      ]
+    }
+  },
+  "portals": [
+    {
+      "portalId": "portal.lab.mechanics.entry",
+      "name": "力学实验楼入口",
+      "from": {
+        "scene": "region.lab.mechanics-yard",
+        "position": [
+          -34,
+          0.2,
+          18.6
+        ],
+        "facing": "north"
+      },
+      "to": {
+        "scene": "interior.lab.mechanics-lab",
+        "spawn": "spawn.lab.mechanics-lab",
+        "position": [
+          8.8,
+          0,
+          0
+        ]
+      },
+      "trigger": "interact",
+      "interactionText": "进入力学实验楼",
+      "fadeSeconds": 0.3,
+      "exitPortalId": "portal.lab.mechanics-lab.exit"
+    },
+    {
+      "portalId": "portal.lab.mechanics-lab.exit",
+      "name": "力学实验楼 · 实验厅出口",
+      "from": {
+        "scene": "interior.lab.mechanics-lab",
+        "position": [
+          9.8,
+          0,
+          0
+        ],
+        "facing": "east"
+      },
+      "to": {
+        "scene": "region.lab.mechanics-yard",
+        "spawn": "spawn.lab.outdoor",
+        "position": [
+          -34,
+          0.2,
+          19.8
+        ]
+      },
+      "trigger": "interact",
+      "interactionText": "返回户外",
+      "fadeSeconds": 0.3,
+      "exitPortalId": "portal.lab.mechanics.entry"
+    },
+    {
+      "portalId": "portal.lab.analysis.entry",
+      "name": "分析测试中心入口",
+      "from": {
+        "scene": "region.lab.analysis-yard",
+        "position": [
+          34,
+          0.2,
+          18.6
+        ],
+        "facing": "north"
+      },
+      "to": {
+        "scene": "interior.lab.analysis-hall",
+        "spawn": "spawn.lab.analysis-hall",
+        "position": [
+          8.2,
+          0,
+          0
+        ]
+      },
+      "trigger": "interact",
+      "interactionText": "进入分析测试中心",
+      "fadeSeconds": 0.3,
+      "exitPortalId": "portal.lab.analysis-hall.exit"
+    },
+    {
+      "portalId": "portal.lab.analysis-hall.exit",
+      "name": "分析测试中心 · 测量厅出口",
+      "from": {
+        "scene": "interior.lab.analysis-hall",
+        "position": [
+          8.8,
+          0,
+          0
+        ],
+        "facing": "east"
+      },
+      "to": {
+        "scene": "region.lab.analysis-yard",
+        "spawn": "spawn.lab.outdoor",
+        "position": [
+          34,
+          0.2,
+          19.8
+        ]
+      },
+      "trigger": "interact",
+      "interactionText": "返回户外",
+      "fadeSeconds": 0.3,
+      "exitPortalId": "portal.lab.analysis.entry"
+    }
+  ],
+  "navigation": {
+    "outdoor": {
+      "navId": "nav.lab.outdoor",
+      "scene": "res://scenes/template/TemplateWorld.tscn",
+      "bounds": {
+        "x": [
+          -56,
+          56
+        ],
+        "z": [
+          -56,
+          56
+        ]
+      },
+      "cellSize": 0.25,
+      "cellHeight": 0.2,
+      "agentRadius": 0.45,
+      "agentHeight": 1.8,
+      "stepHeight": 0.35,
+      "maxSlopeDeg": 30,
+      "walkable": [
+        "terrain.lab.meter-gate",
+        "terrain.lab.vector-plaza",
+        "terrain.lab.mechanics-yard",
+        "terrain.lab.analysis-yard",
+        "terrain.lab.test-track",
+        "terrain.lab.force-core",
+        "terrain.lab.spare-pad",
+        "path.main",
+        "path.mechanics",
+        "path.analysis",
+        "path.rail",
+        "path.loop",
+        "path.extension"
+      ],
+      "blocked": [
+        "building.mechanics-lab",
+        "building.analysis-center",
+        "building.meter-kiosk",
+        "building.force-tower"
+      ],
+      "bridges": [],
+      "bakeMode": "runtime-grid"
+    },
+    "interiors": [
+      {
+        "navId": "nav.lab.mechanics-lab",
+        "scene": "res://scenes/template/TemplateInterior.tscn",
+        "bounds": {
+          "x": [
+            -11,
+            11
+          ],
+          "z": [
+            -7,
+            7
+          ]
+        },
+        "agentRadius": 0.4,
+        "stepHeight": 0.3,
+        "maxSlopeDeg": 30
+      },
+      {
+        "navId": "nav.lab.analysis-hall",
+        "scene": "res://scenes/template/TemplateInterior.tscn",
+        "bounds": {
+          "x": [
+            -10,
+            10
+          ],
+          "z": [
+            -7,
+            7
+          ]
+        },
+        "agentRadius": 0.4,
+        "stepHeight": 0.3,
+        "maxSlopeDeg": 30
+      }
+    ]
+  },
+  "assetReferences": [
+    {
+      "assetId": "arch.laboratory-01",
+      "name": "实验楼 Laboratory",
+      "category": "environment",
+      "usedIn": [
+        "building.mechanics-lab"
+      ],
+      "role": "building-prefab",
+      "estimatedCount": 1,
+      "placementRule": "按 footprint 缩放并贴合地面",
+      "required": true
+    },
+    {
+      "assetId": "arch.research-center-01",
+      "name": "研究中心 Research Center",
+      "category": "environment",
+      "usedIn": [
+        "building.analysis-center"
+      ],
+      "role": "building-prefab",
+      "estimatedCount": 1,
+      "placementRule": "按 footprint 缩放并贴合地面",
+      "required": true
+    },
+    {
+      "assetId": "arch.tower-01",
+      "name": "钟塔 Tower",
+      "category": "environment",
+      "usedIn": [
+        "building.force-tower"
+      ],
+      "role": "building-prefab",
+      "estimatedCount": 1,
+      "placementRule": "按 footprint 缩放并贴合地面",
+      "required": true
+    },
+    {
+      "assetId": "char.npc-01",
+      "name": "通用NPC Generic NPC",
+      "category": "character",
+      "usedIn": [
+        "region.lab.force-core"
+      ],
+      "role": "npc-character",
+      "estimatedCount": 2,
+      "placementRule": "NPC 外观，按角色朝向站立",
+      "required": true
+    },
+    {
+      "assetId": "char.researcher-01",
+      "name": "研究员 Researcher",
+      "category": "character",
+      "usedIn": [
+        "region.lab.vector-plaza",
+        "interior.lab.analysis-hall",
+        "region.lab.analysis-yard"
+      ],
+      "role": "npc-character",
+      "estimatedCount": 4,
+      "placementRule": "NPC 外观，按角色朝向站立",
+      "required": true
+    },
+    {
+      "assetId": "char.scientist-01",
+      "name": "科学家 Scientist",
+      "category": "character",
+      "usedIn": [
+        "region.lab.meter-gate",
+        "interior.lab.mechanics-lab",
+        "region.lab.mechanics-yard"
+      ],
+      "role": "npc-character",
+      "estimatedCount": 4,
+      "placementRule": "NPC 外观，按角色朝向站立",
+      "required": true
+    },
+    {
+      "assetId": "deco.plant-01",
+      "name": "盆栽",
+      "category": "decoration",
+      "usedIn": [
+        "interior.lab.mechanics-lab",
+        "interior.lab.analysis-hall"
+      ],
+      "role": "interior-furniture",
+      "estimatedCount": 2,
+      "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+      "required": true
+    },
+    {
+      "assetId": "deco.prop-01",
+      "name": "方尖碑摆件",
+      "category": "decoration",
+      "usedIn": [
+        "region.lab.mechanics-yard",
+        "region.lab.analysis-yard",
+        "region.lab.test-track",
+        "region.lab.force-core",
+        "region.lab.meter-gate"
+      ],
+      "role": "interactable",
+      "estimatedCount": 5,
+      "placementRule": "交互物构件",
+      "required": true
+    },
+    {
+      "assetId": "env.door-01",
+      "name": "圆拱门",
+      "category": "environment",
+      "usedIn": [
+        "building.meter-kiosk"
+      ],
+      "role": "kiosk-parts",
+      "estimatedCount": 1,
+      "placementRule": "程序化岗亭构件",
+      "required": true
+    },
+    {
+      "assetId": "env.door-02",
+      "name": "方角门",
+      "category": "environment",
+      "usedIn": [
+        "interior.lab.mechanics-lab",
+        "interior.lab.analysis-hall"
+      ],
+      "role": "interior-furniture",
+      "estimatedCount": 2,
+      "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+      "required": true
+    },
+    {
+      "assetId": "env.pillar-01",
+      "name": "标准方柱",
+      "category": "environment",
+      "usedIn": [
+        "region.lab.meter-gate"
+      ],
+      "role": "interactable",
+      "estimatedCount": 1,
+      "placementRule": "交互物构件",
+      "required": true
+    },
+    {
+      "assetId": "env.wall-01",
+      "name": "标准墙体 2×2.4 m",
+      "category": "environment",
+      "usedIn": [
+        "building.meter-kiosk"
+      ],
+      "role": "kiosk-parts",
+      "estimatedCount": 1,
+      "placementRule": "程序化岗亭构件",
+      "required": true
+    },
+    {
+      "assetId": "env.wall-low-01",
+      "name": "半高墙 1.2 m",
+      "category": "environment",
+      "usedIn": [
+        "building.meter-kiosk"
+      ],
+      "role": "kiosk-parts",
+      "estimatedCount": 1,
+      "placementRule": "程序化岗亭构件",
+      "required": true
+    },
+    {
+      "assetId": "eq.computer-terminal-01",
+      "name": "计算机终端",
+      "category": "equipment",
+      "usedIn": [
+        "interior.lab.mechanics-lab",
+        "interior.lab.analysis-hall"
+      ],
+      "role": "interior-furniture",
+      "estimatedCount": 2,
+      "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+      "required": true
+    },
+    {
+      "assetId": "eq.display-screen-01",
+      "name": "壁挂显示屏",
+      "category": "equipment",
+      "usedIn": [
+        "interior.lab.mechanics-lab",
+        "interior.lab.analysis-hall",
+        "region.lab.mechanics-yard",
+        "region.lab.analysis-yard",
+        "region.lab.test-track",
+        "region.lab.force-core",
+        "region.lab.meter-gate"
+      ],
+      "role": "interactable",
+      "estimatedCount": 9,
+      "placementRule": "交互物构件",
+      "required": true
+    },
+    {
+      "assetId": "eq.lab-equipment-01",
+      "name": "实验扫描门",
+      "category": "equipment",
+      "usedIn": [
+        "interior.lab.mechanics-lab",
+        "interior.lab.analysis-hall"
+      ],
+      "role": "interior-furniture",
+      "estimatedCount": 2,
+      "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+      "required": true
+    },
+    {
+      "assetId": "eq.lab-equipment-02",
+      "name": "实验分析台",
+      "category": "equipment",
+      "usedIn": [
+        "interior.lab.mechanics-lab",
+        "interior.lab.analysis-hall"
+      ],
+      "role": "interior-furniture",
+      "estimatedCount": 4,
+      "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+      "required": true
+    },
+    {
+      "assetId": "eq.storage-equipment-01",
+      "name": "高储物罐",
+      "category": "equipment",
+      "usedIn": [
+        "interior.lab.mechanics-lab",
+        "interior.lab.analysis-hall"
+      ],
+      "role": "interior-furniture",
+      "estimatedCount": 2,
+      "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+      "required": true
+    },
+    {
+      "assetId": "eq.storage-equipment-02",
+      "name": "周转箱",
+      "category": "equipment",
+      "usedIn": [
+        "interior.lab.mechanics-lab",
+        "interior.lab.analysis-hall"
+      ],
+      "role": "interior-furniture",
+      "estimatedCount": 2,
+      "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+      "required": true
+    },
+    {
+      "assetId": "furn.workbench-01",
+      "name": "工坊工作台",
+      "category": "furniture",
+      "usedIn": [
+        "interior.lab.mechanics-lab",
+        "interior.lab.analysis-hall"
+      ],
+      "role": "interior-furniture",
+      "estimatedCount": 6,
+      "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+      "required": true
+    },
+    {
+      "assetId": "int.holographic-projector-01",
+      "name": "全息投影台",
+      "category": "interactive",
+      "usedIn": [
+        "region.lab.meter-gate"
+      ],
+      "role": "interactable",
+      "estimatedCount": 1,
+      "placementRule": "交互物构件",
+      "required": true
+    },
+    {
+      "assetId": "int.interactive-pedestal-01",
+      "name": "交互基座",
+      "category": "interactive",
+      "usedIn": [
+        "interior.lab.mechanics-lab",
+        "interior.lab.analysis-hall",
+        "region.lab.mechanics-yard",
+        "region.lab.analysis-yard",
+        "region.lab.test-track",
+        "region.lab.force-core",
+        "region.lab.meter-gate"
+      ],
+      "role": "interactable",
+      "estimatedCount": 7,
+      "placementRule": "交互物构件",
+      "required": true
+    },
+    {
+      "assetId": "nat-bush",
+      "name": "灌木",
+      "category": "nature",
+      "usedIn": [
+        "region.lab.meter-gate"
+      ],
+      "role": "scenery",
+      "estimatedCount": 2,
+      "placementRule": "避开道路与建筑入口，成组摆放",
+      "required": true
+    },
+    {
+      "assetId": "nat-fence",
+      "name": "木栅栏 2 m",
+      "category": "nature",
+      "usedIn": [
+        "region.lab.meter-gate"
+      ],
+      "role": "scenery",
+      "estimatedCount": 2,
+      "placementRule": "避开道路与建筑入口，成组摆放",
+      "required": true
+    },
+    {
+      "assetId": "nat-grass-tuft",
+      "name": "草丛",
+      "category": "nature",
+      "usedIn": [
+        "region.lab.meter-gate",
+        "region.lab.vector-plaza"
+      ],
+      "role": "scenery",
+      "estimatedCount": 4,
+      "placementRule": "避开道路与建筑入口，成组摆放",
+      "required": true
+    },
+    {
+      "assetId": "nat-log",
+      "name": "倒木",
+      "category": "nature",
+      "usedIn": [
+        "region.lab.meter-gate"
+      ],
+      "role": "scenery",
+      "estimatedCount": 2,
+      "placementRule": "避开道路与建筑入口，成组摆放",
+      "required": true
+    },
+    {
+      "assetId": "nat-rock-a",
+      "name": "大岩石 A",
+      "category": "nature",
+      "usedIn": [
+        "region.lab.vector-plaza"
+      ],
+      "role": "scenery",
+      "estimatedCount": 1,
+      "placementRule": "避开道路与建筑入口，成组摆放",
+      "required": true
+    },
+    {
+      "assetId": "nat-rock-b",
+      "name": "大岩石 B",
+      "category": "nature",
+      "usedIn": [
+        "region.lab.vector-plaza"
+      ],
+      "role": "scenery",
+      "estimatedCount": 1,
+      "placementRule": "避开道路与建筑入口，成组摆放",
+      "required": true
+    },
+    {
+      "assetId": "nat-rock-small",
+      "name": "小石块",
+      "category": "nature",
+      "usedIn": [
+        "region.lab.test-track"
+      ],
+      "role": "scenery",
+      "estimatedCount": 2,
+      "placementRule": "避开道路与建筑入口，成组摆放",
+      "required": true
+    },
+    {
+      "assetId": "nat-stone-tall",
+      "name": "立石",
+      "category": "nature",
+      "usedIn": [
+        "region.lab.mechanics-yard",
+        "region.lab.analysis-yard"
+      ],
+      "role": "scenery",
+      "estimatedCount": 2,
+      "placementRule": "避开道路与建筑入口，成组摆放",
+      "required": true
+    },
+    {
+      "assetId": "nat-tree-small",
+      "name": "小树",
+      "category": "nature",
+      "usedIn": [
+        "region.lab.meter-gate"
+      ],
+      "role": "scenery",
+      "estimatedCount": 2,
+      "placementRule": "避开道路与建筑入口，成组摆放",
+      "required": true
+    }
+  ],
+  "missingAssets": [],
+  "learningMappings": [],
+  "knowledgePointCoverage": [],
+  "assessmentPlan": [],
+  "telemetry": [
+    {
+      "event": "world.enter",
+      "payload": [
+        "worldId",
+        "sessionId",
+        "timestamp"
+      ]
+    },
+    {
+      "event": "region.enter",
+      "payload": [
+        "regionId",
+        "fromRegionId",
+        "timestamp"
+      ]
+    },
+    {
+      "event": "npc.talk",
+      "payload": [
+        "npcId",
+        "dialogueNode",
+        "timestamp"
+      ]
+    },
+    {
+      "event": "slot.activate",
+      "payload": [
+        "slotId",
+        "slotKind",
+        "correct",
+        "attempt",
+        "timestamp"
+      ]
+    },
+    {
+      "event": "portal.enter",
+      "payload": [
+        "portalId",
+        "fromScene",
+        "toScene",
+        "timestamp"
+      ]
+    },
+    {
+      "event": "template.calibrated",
+      "payload": [
+        "templateId",
+        "activeSlotCount",
+        "timestamp"
+      ]
+    }
+  ],
+  "performanceBudget": {
+    "renderer": "gl_compatibility",
+    "platform": "web",
+    "targetFps": 60,
+    "minFps": 30,
+    "resolution": {
+      "design": "1280×720",
+      "max": "1920×1080"
+    },
+    "drawCalls": {
+      "outdoorMax": 160,
+      "interiorMax": 100,
+      "visibleMax": 220
+    },
+    "triangles": {
+      "visibleMax": 150000,
+      "totalSceneMax": 350000
+    },
+    "textures": {
+      "maxSize": 1024,
+      "memoryMB": 40
+    },
+    "memory": {
+      "totalMB": 220,
+      "glbMB": 40
+    },
+    "shadows": {
+      "enabled": true,
+      "mapSize": 1024,
+      "maxDistance": 40,
+      "casters": [
+        "directional-key"
+      ],
+      "smallProps": false,
+      "npcBlobShadow": true
+    },
+    "antiAliasing": {
+      "msaa": "disabled",
+      "screenSpace": "fxaa"
+    },
+    "postProcessing": {
+      "ssao": false,
+      "ssr": false,
+      "volumetricFog": false,
+      "bloom": "low",
+      "dof": "fake-depth-only"
+    },
+    "loading": {
+      "preload": [
+        "region.lab.meter-gate",
+        "region.lab.vector-plaza"
+      ],
+      "threaded": [
+        "interior.lab.mechanics-lab",
+        "interior.lab.analysis-hall"
+      ],
+      "unloadOnExit": true
+    },
+    "instancing": {
+      "multiMesh": [
+        "nat-rock-a",
+        "nat-rock-b",
+        "nat-grass-tuft",
+        "nat-fence",
+        "nat-tree-small",
+        "nat-bush",
+        "nat-rock-small",
+        "nat-stone-tall"
+      ],
+      "mergeStatic": true
+    },
+    "ui": {
+      "label3d": "only interactables/NPC names",
+      "maxVisibleLabels": 12
+    }
+  },
+  "artDirection": {
+    "styleName": "Polished Stylized Isometric 2.5D",
+    "qualityTier": "Balanced Quality",
+    "camera": {
+      "projection": "orthogonal",
+      "azimuthDeg": 45,
+      "elevationDeg": 35.264,
+      "orthoSize": 24,
+      "followPlayer": true,
+      "rotate": false,
+      "offset": [
+        16,
+        16.8,
+        16
+      ],
+      "lookAtOffset": [
+        0,
+        0.8,
+        0
+      ],
+      "near": 0.1,
+      "far": 220
+    },
+    "palette": {
+      "skyTop": "#6C7F80",
+      "skyHorizon": "#DDE4DD",
+      "ground": "#B8C0B4",
+      "path": "#D8D3C4",
+      "structure": "#DDE2DC",
+      "accent": "#2F7F78",
+      "gold": "#C98A3A",
+      "regionDefault": "#C9D0C6"
+    },
+    "lighting": {
+      "key": "warm 0xFFF0D6, intensity 2.9, from (5,9,6)",
+      "fill": "cool 0xBFE4DD, intensity 0.55",
+      "rim": "#C98A3A intensity 0.5",
+      "background": "#DDE4DD",
+      "ground": "#B8C0B4",
+      "shadows": "PCFSoft, opacity 0.26"
+    },
+    "materials": {
+      "defaultMetallic": 0,
+      "defaultRoughness": 0.78,
+      "metalMetallic": 0.35,
+      "metalRoughness": 0.48,
+      "glassAlpha": 0.66,
+      "textureMaxSize": 1024
+    },
+    "iconography": {
+      "experiment": "力学参数槽 · parameter/relation/process",
+      "measure": "测量验证槽 · procedure/parameter/structure",
+      "procedure": "流程安全槽 · procedure/process/metacognition",
+      "synthesis": "综合校准槽 · any"
+    }
+  },
+  "buildNotes": {
+    "godotVersion": "4.x",
+    "renderer": "gl_compatibility",
+    "webExport": true,
+    "sceneTree": {
+      "res://scenes/template/TemplateWorld.tscn": "数据驱动模板世界根场景",
+      "res://scripts/template/TemplateWorld.gd": "读取 WorldSpec 并构建户外/建筑/室内/NPC/交互",
+      "res://data/templates/index.json": "模板清单",
+      "res://data/templates/tpl.laboratory.json": "本模板的运行时 WorldSpec"
+    },
+    "implementationOrder": [
+      "1. 读取 WorldSpec 并构建地形、区域台地与道路。",
+      "2. 按 prefab 资产构建建筑与碰撞，入口放置传送门。",
+      "3. 构建室内房间、家具、NPC 与出口传送门。",
+      "4. 放置知识槽控制台、地图碑与终审终端。",
+      "5. 验证基础循环：对话 → 地图 → 进入建筑 → 激活三槽 → 终审。"
+    ],
+    "acceptanceTests": [
+      "从出生点沿主路可走到中央枢纽与终审区域，全程无卡点。",
+      "两座可进入建筑均可进入与返回，返回位置正确。",
+      "至少 5 名 NPC 可对话，至少 4 个知识槽可交互。",
+      "三处教学知识槽全部激活后，终审终端才可激活。",
+      "Web 1280×720 下基础循环可完成。"
+    ]
+  },
+  "provenance": {
+    "designedAt": "2026-12-06",
+    "designer": "Template System — base world builder",
+    "inputs": [
+      {
+        "type": "Template Definition",
+        "path": "architecture/world-templates/tools/lab.mjs",
+        "id": "tpl.laboratory",
+        "date": "2026-12-06",
+        "note": "模板空间与槽位定义"
+      },
+      {
+        "type": "Asset Index",
+        "path": "architecture/asset-database/asset-index.json",
+        "id": "asset-index",
+        "date": "2026-12-06",
+        "note": "138 个可用 GLB"
+      }
+    ],
+    "missingInputs": [],
+    "warnings": [
+      "基础世界不绑定具体课程；知识槽保持 empty，等待知识绑定器填充。"
+    ]
+  },
+  "reconciliation": [],
+  "extensions": {
+    "template": {
+      "templateId": "tpl.laboratory",
+      "prefix": "lab",
+      "version": "1.0.0",
+      "subjectAreas": [
+        "natural-science",
+        "medicine-health",
+        "engineering",
+        "interdisciplinary"
+      ],
+      "grammar": "grammar.laboratory",
+      "biome": "biome.industrial-basin",
+      "playableLoop": [
+        "与引导员对话",
+        "查看地图碑",
+        "进入至少一座建筑",
+        "点亮三处教学知识槽",
+        "在终审终端完成模板校准"
+      ],
+      "baseWorld": true,
+      "courseContentBound": false
+    },
+    "knowledgeSlots": [
+      {
+        "key": "slot-a",
+        "slotId": "slot.lab.a",
+        "label": "力学参数槽",
+        "kind": "experiment",
+        "accepts": [
+          "parameter",
+          "relation",
+          "process"
+        ],
+        "purpose": "承载力、运动、能量等可调参数与可测量关系的知识点。",
+        "regionId": "region.lab.mechanics-yard",
+        "position": [
+          -30,
+          0,
+          24
+        ],
+        "capacity": 2,
+        "interactionKind": "inspect-activate",
+        "consoleInteractableId": "int.lab.slot.slot-a",
+        "status": "empty",
+        "probe": {
+          "prompt": "力学实验楼最先需要哪种空间能力？",
+          "options": [
+            "固定基准并调参数测量",
+            "陈列历史文献",
+            "进行开放辩论"
+          ],
+          "answer": 0,
+          "success": "力学参数槽已点亮：这里接受可测量、可复现的实验。",
+          "failure": "力学实验的核心是基准、参数与测量。"
+        },
+        "extensions": {
+          "templateId": "tpl.laboratory",
+          "bindingSchema": "knowledge-binding/1.0",
+          "acceptsRepresentations": [
+            "text",
+            "diagram",
+            "formula",
+            "timeline",
+            "code",
+            "case"
+          ],
+          "patchPolicy": "expand-region-first"
+        }
+      },
+      {
+        "key": "slot-b",
+        "slotId": "slot.lab.b",
+        "label": "测量验证槽",
+        "kind": "measure",
+        "accepts": [
+          "procedure",
+          "parameter",
+          "structure"
+        ],
+        "purpose": "承载测量、误差、对照、验证与质量判断型知识点。",
+        "regionId": "region.lab.analysis-yard",
+        "position": [
+          30,
+          0,
+          24
+        ],
+        "capacity": 2,
+        "interactionKind": "inspect-activate",
+        "consoleInteractableId": "int.lab.slot.slot-b",
+        "status": "empty",
+        "probe": {
+          "prompt": "分析测试中心的核心动作是什么？",
+          "options": [
+            "对照测量并复核误差",
+            "排练舞台剧",
+            "存放档案原件"
+          ],
+          "answer": 0,
+          "success": "测量验证槽已点亮：这里接受可复核的数据链。",
+          "failure": "分析中心关心的是测量、误差与复核。"
+        },
+        "extensions": {
+          "templateId": "tpl.laboratory",
+          "bindingSchema": "knowledge-binding/1.0",
+          "acceptsRepresentations": [
+            "text",
+            "diagram",
+            "formula",
+            "timeline",
+            "code",
+            "case"
+          ],
+          "patchPolicy": "expand-region-first"
+        }
+      },
+      {
+        "key": "slot-c",
+        "slotId": "slot.lab.c",
+        "label": "流程安全槽",
+        "kind": "procedure",
+        "accepts": [
+          "procedure",
+          "process",
+          "metacognition"
+        ],
+        "purpose": "承载工序、顺序、安全边界与故障诊断型知识点。",
+        "regionId": "region.lab.test-track",
+        "position": [
+          0,
+          0,
+          -6
+        ],
+        "capacity": 2,
+        "interactionKind": "inspect-activate",
+        "consoleInteractableId": "int.lab.slot.slot-c",
+        "status": "empty",
+        "probe": {
+          "prompt": "测试轨道场最适合训练什么？",
+          "options": [
+            "按工序启动并处理异常",
+            "背诵名词定义",
+            "欣赏绘画作品"
+          ],
+          "answer": 0,
+          "success": "流程安全槽已点亮：这里接受有顺序、有边界的操作。",
+          "failure": "轨道场训练的是流程与异常处理。"
+        },
+        "extensions": {
+          "templateId": "tpl.laboratory",
+          "bindingSchema": "knowledge-binding/1.0",
+          "acceptsRepresentations": [
+            "text",
+            "diagram",
+            "formula",
+            "timeline",
+            "code",
+            "case"
+          ],
+          "patchPolicy": "expand-region-first"
+        }
+      },
+      {
+        "key": "slot-climax",
+        "slotId": "slot.lab.climax",
+        "label": "综合校准槽",
+        "kind": "synthesis",
+        "accepts": [
+          "any"
+        ],
+        "purpose": "章节终审；要求前三槽全部点亮后，综合调用实验、测量与流程知识。",
+        "regionId": "region.lab.force-core",
+        "position": [
+          0,
+          0,
+          -25
+        ],
+        "capacity": 1,
+        "interactionKind": "inspect-activate",
+        "consoleInteractableId": "int.lab.slot.slot-climax",
+        "status": "empty",
+        "probe": {
+          "prompt": "力场核心在什么条件下开放？",
+          "options": [
+            "三处实验槽全部点亮",
+            "与门卫对话一次",
+            "进入任一实验楼"
+          ],
+          "answer": 0,
+          "success": "模板校准完成：力场实验场已准备好接入第一门实验课程。",
+          "failure": "核心只认完整的实验校准链。"
+        },
+        "extensions": {
+          "templateId": "tpl.laboratory",
+          "bindingSchema": "knowledge-binding/1.0",
+          "acceptsRepresentations": [
+            "text",
+            "diagram",
+            "formula",
+            "timeline",
+            "code",
+            "case"
+          ],
+          "patchPolicy": "expand-region-first"
+        }
+      }
+    ],
+    "scenery": [
+      {
+        "asset": "nat-rock-a",
+        "x": -16,
+        "z": 34,
+        "yaw": 0,
+        "scale": 1
+      },
+      {
+        "asset": "nat-rock-b",
+        "x": 16,
+        "z": 34,
+        "yaw": 20,
+        "scale": 1
+      },
+      {
+        "asset": "nat-grass-tuft",
+        "x": -20,
+        "z": 28,
+        "yaw": 0,
+        "scale": 1
+      },
+      {
+        "asset": "nat-grass-tuft",
+        "x": 20,
+        "z": 28,
+        "yaw": 0,
+        "scale": 1
+      },
+      {
+        "asset": "nat-fence",
+        "x": -12,
+        "z": 38,
+        "yaw": 90,
+        "scale": 1
+      },
+      {
+        "asset": "nat-fence",
+        "x": 12,
+        "z": 38,
+        "yaw": 90,
+        "scale": 1
+      },
+      {
+        "asset": "nat-tree-small",
+        "x": -46,
+        "z": 28,
+        "yaw": 0,
+        "scale": 1
+      },
+      {
+        "asset": "nat-tree-small",
+        "x": 46,
+        "z": 28,
+        "yaw": 0,
+        "scale": 1
+      },
+      {
+        "asset": "nat-bush",
+        "x": -46,
+        "z": -4,
+        "yaw": 0,
+        "scale": 1
+      },
+      {
+        "asset": "nat-bush",
+        "x": 46,
+        "z": -4,
+        "yaw": 0,
+        "scale": 1
+      },
+      {
+        "asset": "nat-rock-small",
+        "x": -20,
+        "z": -10,
+        "yaw": 0,
+        "scale": 1
+      },
+      {
+        "asset": "nat-rock-small",
+        "x": 20,
+        "z": -10,
+        "yaw": 0,
+        "scale": 1
+      },
+      {
+        "asset": "nat-stone-tall",
+        "x": -22,
+        "z": 10,
+        "yaw": 0,
+        "scale": 1
+      },
+      {
+        "asset": "nat-stone-tall",
+        "x": 22,
+        "z": 10,
+        "yaw": 0,
+        "scale": 1
+      },
+      {
+        "asset": "nat-log",
+        "x": -16,
+        "z": -16,
+        "yaw": 0,
+        "scale": 1
+      },
+      {
+        "asset": "nat-log",
+        "x": 16,
+        "z": -16,
+        "yaw": 0,
+        "scale": 1
+      },
+      {
+        "asset": "nat-grass-tuft",
+        "x": 0,
+        "z": 32,
+        "yaw": 0,
+        "scale": 1
+      },
+      {
+        "asset": "nat-grass-tuft",
+        "x": 0,
+        "z": 12,
+        "yaw": 0,
+        "scale": 1
+      }
+    ],
+    "decor": [
+      {
+        "kind": "cylinder",
+        "pos": [
+          -10,
+          1.2,
+          20
+        ],
+        "size": [
+          0.8,
+          2.4
+        ],
+        "color": "#6F7B7B",
+        "rotY": 0,
+        "emissive": null
+      },
+      {
+        "kind": "cylinder",
+        "pos": [
+          10,
+          1.2,
+          20
+        ],
+        "size": [
+          0.8,
+          2.4
+        ],
+        "color": "#6F7B7B",
+        "rotY": 0,
+        "emissive": null
+      },
+      {
+        "kind": "box_emissive",
+        "pos": [
+          0,
+          0.1,
+          -4
+        ],
+        "size": [
+          18,
+          0.06,
+          0.3
+        ],
+        "color": "#C98A3A",
+        "rotY": 0,
+        "emissive": "#C98A3A"
+      },
+      {
+        "kind": "torus",
+        "pos": [
+          0,
+          1.4,
+          -24
+        ],
+        "size": [
+          3.2,
+          0.24
+        ],
+        "color": "#60A89D",
+        "rotY": 0,
+        "emissive": "#2F7F78"
+      }
+    ],
+    "map": {
+      "regions": [
+        {
+          "id": "terrain.lab.meter-gate",
+          "name": "计量门厅",
+          "type": "story"
+        },
+        {
+          "id": "terrain.lab.vector-plaza",
+          "name": "矢量广场",
+          "type": "hub"
+        },
+        {
+          "id": "terrain.lab.mechanics-yard",
+          "name": "力学实验区",
+          "type": "teaching"
+        },
+        {
+          "id": "terrain.lab.analysis-yard",
+          "name": "分析测试区",
+          "type": "teaching"
+        },
+        {
+          "id": "terrain.lab.test-track",
+          "name": "测试轨道场",
+          "type": "teaching"
+        },
+        {
+          "id": "terrain.lab.force-core",
+          "name": "力场核心",
+          "type": "climax"
+        },
+        {
+          "id": "terrain.lab.spare-pad",
+          "name": "备用实验台地",
+          "type": "extension"
+        }
+      ],
+      "palette": {
+        "skyTop": "#6C7F80",
+        "skyHorizon": "#DDE4DD",
+        "ground": "#B8C0B4",
+        "path": "#D8D3C4",
+        "structure": "#DDE2DC",
+        "accent": "#2F7F78",
+        "gold": "#C98A3A",
+        "regionDefault": "#C9D0C6"
+      },
+      "hubRegionId": "region.lab.vector-plaza",
+      "extensionRegionId": "region.lab.spare-pad"
+    },
+    "extensionPolicy": {
+      "padRegionId": "region.lab.spare-pad",
+      "allowedPatchOps": [
+        "add-region",
+        "add-building",
+        "expand-interior",
+        "add-knowledge-slot",
+        "add-npc"
+      ],
+      "maxNewRegions": 3,
+      "maxNewBuildings": 2,
+      "maxNewSlotsPerRegion": 2,
+      "requireAdjacency": true
+    }
+  }
+}

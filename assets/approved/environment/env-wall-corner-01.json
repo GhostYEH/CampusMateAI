@@ -1,0 +1,95 @@
+{
+ "id": "env.wall-corner-01",
+ "name": "转角墙体",
+ "category": "environment",
+ "group": "A",
+ "slot": "Corner Walls",
+ "source": {
+  "site": "Kenney",
+  "pack": "Building Kit",
+  "author": "Kenney",
+  "url": "https://kenney.nl/assets/building-kit",
+  "originalFile": "assets/incoming/kenney/kenney_building-kit/Models/GLB format/wall-corner.glb",
+  "originalFormat": "GLB"
+ },
+ "license": {
+  "spdx": "CC0-1.0",
+  "name": "Creative Commons Zero 1.0 Universal",
+  "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "file": "licenses/kenney/building-kit-LICENSE.txt",
+  "attributionRequired": false
+ },
+ "files": {
+  "glb": "approved/environment/env-wall-corner-01.glb",
+  "preview": "previews/env-wall-corner-01.png",
+  "thumbnail": "thumbnails/env-wall-corner-01.jpg",
+  "metadata": "approved/environment/env-wall-corner-01.json"
+ },
+ "dimensions": {
+  "unit": "m",
+  "size": [
+   2.0,
+   2.4,
+   2.0
+  ],
+  "bounds": [
+   [
+    -1.0,
+    0.0,
+    -1.0
+   ],
+   [
+    1.0,
+    2.4,
+    1.0
+   ]
+  ],
+  "minY": 0.0,
+  "centerXZ": [
+   0.0,
+   0.0
+  ]
+ },
+ "geometry": {
+  "triangles": 16,
+  "vertices": 30,
+  "meshes": 1,
+  "primitives": 1,
+  "nodes": 1
+ },
+ "textures": [
+  {
+   "mimeType": "image/png",
+   "size": [
+    512,
+    512
+   ],
+   "bytes": 4012,
+   "embedded": true,
+   "name": null
+  }
+ ],
+ "runtime": {
+  "scale": 1.0,
+  "yawDeg": -90.0,
+  "doubleSided": false,
+  "upAxis": "Y",
+  "forwardAxis": "+Z",
+  "origin": "center-bottom"
+ },
+ "lod": {
+  "generated": [
+   {
+    "level": 0,
+    "file": "approved/environment/env-wall-corner-01.glb",
+    "ratio": 1.0
+   }
+  ],
+  "planned": [
+   "LOD1 50% triangles",
+   "LOD2 25% triangles"
+  ],
+  "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+ },
+ "styleProfile": "manifest/style-profile.json"
+}

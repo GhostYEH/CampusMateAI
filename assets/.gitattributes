@@ -1,0 +1,3 @@
+# The asset index contains the byte-level SHA-256 of this manifest.
+manifest/asset-manifest-v2.json -text whitespace=cr-at-eol
+*.glb binary

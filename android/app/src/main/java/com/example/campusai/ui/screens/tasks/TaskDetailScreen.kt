@@ -18,6 +18,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
+import com.example.campusai.ui.components.GlassButton as Button
+import com.example.campusai.ui.components.GlassIconButton as IconButton
+import com.example.campusai.ui.components.GlassOutlinedButton as OutlinedButton
+import com.example.campusai.ui.components.GlassTextButton as TextButton
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -317,7 +321,7 @@ fun TaskDetailScreen(
             ) {
                 if (isEditing) {
                     // Save button in edit mode
-                    androidx.compose.material3.Button(
+                    Button(
                         onClick = {
                             scope.launch {
                                 repository.updateTask(task.id, editTitle, editDue, editCourse, editDescription)
@@ -344,14 +348,14 @@ fun TaskDetailScreen(
                         else -> "提交状态待确认，请到课程内核对"
                     }, color = JournalMuted, fontSize = 13.sp)
                     task.courseId?.let { courseId ->
-                        androidx.compose.material3.Button(onClick = { onOpenCourse(courseId) },
+                        Button(onClick = { onOpenCourse(courseId) },
                             modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(5.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = JournalBlue)) {
                             Text("打开原课程作业", fontWeight = FontWeight.Bold)
                         }
                     }
                     if (!task.done && task.source != "chaoxing" && liveTask != null) {
-                        androidx.compose.material3.OutlinedButton(onClick = {
+                        OutlinedButton(onClick = {
                             scope.launch {
                                 val result = if (task.source == "course_notice")
                                     repository.confirmCourseNoticeSubmitted(task.id)
@@ -368,7 +372,7 @@ fun TaskDetailScreen(
                             Text("我已在课程中提交", fontWeight = FontWeight.Bold)
                         }
                     } else if (task.done && task.source != "chaoxing" && task.submittedAt == null && liveTask != null) {
-                        androidx.compose.material3.OutlinedButton(onClick = {
+                        OutlinedButton(onClick = {
                             scope.launch {
                                 val result = if (task.source == "course_notice")
                                     repository.undoCourseNoticeSubmitted(task.id)
@@ -387,13 +391,13 @@ fun TaskDetailScreen(
                     Text(if (missingConfirmed) "暂时无法同步这项任务，请返回列表重试" else "正在同步任务状态…",
                         color = JournalMuted, fontSize = 12.sp)
                 } else {
-                    if (task.done) androidx.compose.material3.OutlinedButton(onClick = { scope.launch { repository.toggleTask(task.id) } },
+                    if (task.done) OutlinedButton(onClick = { scope.launch { repository.toggleTask(task.id) } },
                         modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(5.dp),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = JournalClay)) {
                         Icon(Icons.Default.Undo, null, tint = JournalClay, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.width(8.dp))
                         Text("标记为未完成", color = JournalClay, fontWeight = FontWeight.Bold)
-                    } else androidx.compose.material3.Button(onClick = {
+                    } else Button(onClick = {
                         scope.launch {
                             if (!reduceMotion) { stampVisible = true; delay(560) }
                             repository.toggleTask(task.id)

@@ -2,7 +2,7 @@
  "specName": "physics-lab-mechanics",
  "course": "大学物理 · 力学实验",
  "generatedAt": "2026-12-06T02:14:14.868255+00:00",
- "index": "G:\\组件测试\\architecture\\asset-database\\asset-index.json",
+ "index": "architecture/asset-database/asset-index.json",
  "composition": {
   "query": {
    "kind": "compose",

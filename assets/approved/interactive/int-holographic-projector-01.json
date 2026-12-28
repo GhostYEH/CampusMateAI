@@ -1,0 +1,95 @@
+{
+ "id": "int.holographic-projector-01",
+ "name": "全息投影台",
+ "category": "interactive",
+ "group": "E",
+ "slot": "Holographic Projector",
+ "source": {
+  "site": "Kenney",
+  "pack": "Space Station Kit",
+  "author": "Kenney",
+  "url": "https://kenney.nl/assets/space-station-kit",
+  "originalFile": "assets/incoming/kenney/kenney_space-station-kit/Models/GLB format/table-display-planet.glb",
+  "originalFormat": "GLB"
+ },
+ "license": {
+  "spdx": "CC0-1.0",
+  "name": "Creative Commons Zero 1.0 Universal",
+  "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "file": "licenses/kenney/space-station-kit-LICENSE.txt",
+  "attributionRequired": false
+ },
+ "files": {
+  "glb": "approved/interactive/int-holographic-projector-01.glb",
+  "preview": "previews/int-holographic-projector-01.png",
+  "thumbnail": "thumbnails/int-holographic-projector-01.jpg",
+  "metadata": "approved/interactive/int-holographic-projector-01.json"
+ },
+ "dimensions": {
+  "unit": "m",
+  "size": [
+   0.8,
+   0.64,
+   0.8
+  ],
+  "bounds": [
+   [
+    -0.4,
+    0.0,
+    -0.4
+   ],
+   [
+    0.4,
+    0.64,
+    0.4
+   ]
+  ],
+  "minY": 0.0,
+  "centerXZ": [
+   0.0,
+   0.0
+  ]
+ },
+ "geometry": {
+  "triangles": 140,
+  "vertices": 248,
+  "meshes": 3,
+  "primitives": 3,
+  "nodes": 3
+ },
+ "textures": [
+  {
+   "mimeType": "image/png",
+   "size": [
+    512,
+    512
+   ],
+   "bytes": 3444,
+   "embedded": true,
+   "name": null
+  }
+ ],
+ "runtime": {
+  "scale": 1.6,
+  "yawDeg": 0.0,
+  "doubleSided": false,
+  "upAxis": "Y",
+  "forwardAxis": "+Z",
+  "origin": "center-bottom"
+ },
+ "lod": {
+  "generated": [
+   {
+    "level": 0,
+    "file": "approved/interactive/int-holographic-projector-01.glb",
+    "ratio": 1.0
+   }
+  ],
+  "planned": [
+   "LOD1 50% triangles",
+   "LOD2 25% triangles"
+  ],
+  "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+ },
+ "styleProfile": "manifest/style-profile.json"
+}

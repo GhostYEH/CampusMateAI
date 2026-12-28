@@ -1,0 +1,2830 @@
+[
+ {
+  "id": "nat.grass",
+  "slug": "nat-grass",
+  "name": "草地瓦片 2×2 m",
+  "category": "nature",
+  "slot": "Grass",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/ground_grass.glb",
+  "targetSize": 2.0,
+  "targetAxis": "xz",
+  "kind": "terrain",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Nature Kit",
+   "url": "https://kenney.nl/assets/nature-kit",
+   "packSlug": "nature-kit",
+   "originalFile": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/ground_grass.glb"
+  },
+  "semanticRole": "草地地表模块",
+  "tags": [
+   "tile",
+   "grass",
+   "terrain"
+  ],
+  "compatibleBiome": [
+   "meadow",
+   "campus"
+  ],
+  "compatibleGrammar": [
+   "ground"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "none",
+  "navigationType": "walkable",
+  "note": ""
+ },
+ {
+  "id": "nat.path-straight",
+  "slug": "nat-path-straight",
+  "name": "石板直路 2×2 m",
+  "category": "nature",
+  "slot": "Paths",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/ground_pathStraight.glb",
+  "targetSize": 2.0,
+  "targetAxis": "xz",
+  "kind": "terrain",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Nature Kit",
+   "url": "https://kenney.nl/assets/nature-kit",
+   "packSlug": "nature-kit",
+   "originalFile": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/ground_pathStraight.glb"
+  },
+  "semanticRole": "石板道路直段",
+  "tags": [
+   "tile",
+   "path",
+   "stone"
+  ],
+  "compatibleBiome": [
+   "meadow",
+   "campus"
+  ],
+  "compatibleGrammar": [
+   "path"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "none",
+  "navigationType": "walkable",
+  "note": ""
+ },
+ {
+  "id": "nat.path-corner",
+  "slug": "nat-path-corner",
+  "name": "石板转角 2×2 m",
+  "category": "nature",
+  "slot": "Paths",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/ground_pathCorner.glb",
+  "targetSize": 2.0,
+  "targetAxis": "xz",
+  "kind": "terrain",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Nature Kit",
+   "url": "https://kenney.nl/assets/nature-kit",
+   "packSlug": "nature-kit",
+   "originalFile": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/ground_pathCorner.glb"
+  },
+  "semanticRole": "石板道路转角",
+  "tags": [
+   "tile",
+   "path",
+   "stone"
+  ],
+  "compatibleBiome": [
+   "meadow",
+   "campus"
+  ],
+  "compatibleGrammar": [
+   "path"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "none",
+  "navigationType": "walkable",
+  "note": ""
+ },
+ {
+  "id": "nat.path-cross",
+  "slug": "nat-path-cross",
+  "name": "石板十字路 2×2 m",
+  "category": "nature",
+  "slot": "Paths",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/ground_pathCross.glb",
+  "targetSize": 2.0,
+  "targetAxis": "xz",
+  "kind": "terrain",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Nature Kit",
+   "url": "https://kenney.nl/assets/nature-kit",
+   "packSlug": "nature-kit",
+   "originalFile": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/ground_pathCross.glb"
+  },
+  "semanticRole": "石板道路十字交叉",
+  "tags": [
+   "tile",
+   "path",
+   "stone"
+  ],
+  "compatibleBiome": [
+   "meadow",
+   "campus"
+  ],
+  "compatibleGrammar": [
+   "path"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "none",
+  "navigationType": "walkable",
+  "note": ""
+ },
+ {
+  "id": "nat.path-tile",
+  "slug": "nat-path-tile",
+  "name": "石板铺地 2×2 m",
+  "category": "nature",
+  "slot": "Paths",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/ground_pathTile.glb",
+  "targetSize": 2.0,
+  "targetAxis": "xz",
+  "kind": "terrain",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Nature Kit",
+   "url": "https://kenney.nl/assets/nature-kit",
+   "packSlug": "nature-kit",
+   "originalFile": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/ground_pathTile.glb"
+  },
+  "semanticRole": "石板广场铺地",
+  "tags": [
+   "tile",
+   "plaza",
+   "stone"
+  ],
+  "compatibleBiome": [
+   "campus"
+  ],
+  "compatibleGrammar": [
+   "plaza"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "none",
+  "navigationType": "walkable",
+  "note": ""
+ },
+ {
+  "id": "nat.water-straight",
+  "slug": "nat-water-straight",
+  "name": "水渠直段 2×2 m",
+  "category": "nature",
+  "slot": "Water",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/ground_riverStraight.glb",
+  "targetSize": 2.0,
+  "targetAxis": "xz",
+  "kind": "water",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Nature Kit",
+   "url": "https://kenney.nl/assets/nature-kit",
+   "packSlug": "nature-kit",
+   "originalFile": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/ground_riverStraight.glb"
+  },
+  "semanticRole": "流水直段",
+  "tags": [
+   "tile",
+   "water",
+   "river"
+  ],
+  "compatibleBiome": [
+   "wetland",
+   "meadow"
+  ],
+  "compatibleGrammar": [
+   "water"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "none",
+  "navigationType": "walkable",
+  "note": ""
+ },
+ {
+  "id": "nat.water-bend",
+  "slug": "nat-water-bend",
+  "name": "水渠转角 2×2 m",
+  "category": "nature",
+  "slot": "Water",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/ground_riverBend.glb",
+  "targetSize": 2.0,
+  "targetAxis": "xz",
+  "kind": "water",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Nature Kit",
+   "url": "https://kenney.nl/assets/nature-kit",
+   "packSlug": "nature-kit",
+   "originalFile": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/ground_riverBend.glb"
+  },
+  "semanticRole": "流水转角",
+  "tags": [
+   "tile",
+   "water",
+   "river"
+  ],
+  "compatibleBiome": [
+   "wetland",
+   "meadow"
+  ],
+  "compatibleGrammar": [
+   "water"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "none",
+  "navigationType": "walkable",
+  "note": ""
+ },
+ {
+  "id": "nat.water-cross",
+  "slug": "nat-water-cross",
+  "name": "水渠十字 2×2 m",
+  "category": "nature",
+  "slot": "Water",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/ground_riverCross.glb",
+  "targetSize": 2.0,
+  "targetAxis": "xz",
+  "kind": "water",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Nature Kit",
+   "url": "https://kenney.nl/assets/nature-kit",
+   "packSlug": "nature-kit",
+   "originalFile": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/ground_riverCross.glb"
+  },
+  "semanticRole": "流水十字",
+  "tags": [
+   "tile",
+   "water",
+   "river"
+  ],
+  "compatibleBiome": [
+   "wetland"
+  ],
+  "compatibleGrammar": [
+   "water"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "none",
+  "navigationType": "walkable",
+  "note": ""
+ },
+ {
+  "id": "nat.water-tile",
+  "slug": "nat-water-tile",
+  "name": "水面 2×2 m",
+  "category": "nature",
+  "slot": "Water",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/ground_riverTile.glb",
+  "targetSize": 2.0,
+  "targetAxis": "xz",
+  "kind": "water",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Nature Kit",
+   "url": "https://kenney.nl/assets/nature-kit",
+   "packSlug": "nature-kit",
+   "originalFile": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/ground_riverTile.glb"
+  },
+  "semanticRole": "静水面（湖/池）",
+  "tags": [
+   "tile",
+   "water",
+   "lake"
+  ],
+  "compatibleBiome": [
+   "wetland",
+   "lake"
+  ],
+  "compatibleGrammar": [
+   "water"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "none",
+  "navigationType": "walkable",
+  "note": ""
+ },
+ {
+  "id": "pir.sand-patch",
+  "slug": "nat-sand",
+  "name": "沙地 2×2 m",
+  "category": "nature",
+  "slot": "Sand",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_pirate-kit/Models/GLB format/patch-sand.glb",
+  "targetSize": 2.0,
+  "targetAxis": "xz",
+  "kind": "terrain",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Pirate Kit",
+   "url": "https://kenney.nl/assets/pirate-kit",
+   "packSlug": "pirate-kit",
+   "originalFile": "assets/incoming/kenney/kenney_pirate-kit/Models/GLB format/patch-sand.glb"
+  },
+  "semanticRole": "沙地地表模块",
+  "tags": [
+   "tile",
+   "sand",
+   "beach"
+  ],
+  "compatibleBiome": [
+   "beach",
+   "desert"
+  ],
+  "compatibleGrammar": [
+   "ground"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "none",
+  "navigationType": "walkable",
+  "note": ""
+ },
+ {
+  "id": "sur.dirt-floor",
+  "slug": "nat-dirt",
+  "name": "夯土地面 2×2 m",
+  "category": "nature",
+  "slot": "Dirt",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_survival-kit/Models/GLB format/floor-old.glb",
+  "targetSize": 2.0,
+  "targetAxis": "xz",
+  "kind": "terrain",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Survival Kit",
+   "url": "https://kenney.nl/assets/survival-kit",
+   "packSlug": "survival-kit",
+   "originalFile": "assets/incoming/kenney/kenney_survival-kit/Models/GLB format/floor-old.glb"
+  },
+  "semanticRole": "泥土/夯土地表",
+  "tags": [
+   "tile",
+   "dirt",
+   "soil"
+  ],
+  "compatibleBiome": [
+   "meadow",
+   "forest"
+  ],
+  "compatibleGrammar": [
+   "ground"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "none",
+  "navigationType": "walkable",
+  "note": ""
+ },
+ {
+  "id": "nat-cliff",
+  "slug": "nat.cliff",
+  "name": "崖壁块 2×2×2 m",
+  "category": "nature",
+  "slot": "Cliffs",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/cliff_block_stone.glb",
+  "targetSize": 2.0,
+  "targetAxis": "x",
+  "kind": "nature",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Nature Kit",
+   "url": "https://kenney.nl/assets/nature-kit",
+   "packSlug": "nature-kit",
+   "originalFile": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/cliff_block_stone.glb"
+  },
+  "semanticRole": "垂直崖壁模块",
+  "tags": [
+   "cliff",
+   "stone"
+  ],
+  "compatibleBiome": [
+   "highland",
+   "meadow"
+  ],
+  "compatibleGrammar": [
+   "ground"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "box",
+  "navigationType": "blocked",
+  "note": ""
+ },
+ {
+  "id": "nat-cliff-top",
+  "slug": "nat.cliff-top",
+  "name": "崖顶台 2 m",
+  "category": "nature",
+  "slot": "Cliffs",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/cliff_top_stone.glb",
+  "targetSize": 2.0,
+  "targetAxis": "x",
+  "kind": "nature",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Nature Kit",
+   "url": "https://kenney.nl/assets/nature-kit",
+   "packSlug": "nature-kit",
+   "originalFile": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/cliff_top_stone.glb"
+  },
+  "semanticRole": "崖壁顶部盖块",
+  "tags": [
+   "cliff",
+   "top"
+  ],
+  "compatibleBiome": [
+   "highland",
+   "meadow"
+  ],
+  "compatibleGrammar": [
+   "ground"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "box",
+  "navigationType": "walkable",
+  "note": ""
+ },
+ {
+  "id": "nat-cliff-corner",
+  "slug": "nat.cliff-corner",
+  "name": "崖壁转角",
+  "category": "nature",
+  "slot": "Cliffs",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/cliff_corner_stone.glb",
+  "targetSize": 2.0,
+  "targetAxis": "x",
+  "kind": "nature",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Nature Kit",
+   "url": "https://kenney.nl/assets/nature-kit",
+   "packSlug": "nature-kit",
+   "originalFile": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/cliff_corner_stone.glb"
+  },
+  "semanticRole": "崖壁转角模块",
+  "tags": [
+   "cliff",
+   "corner"
+  ],
+  "compatibleBiome": [
+   "highland",
+   "meadow"
+  ],
+  "compatibleGrammar": [
+   "ground"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "box",
+  "navigationType": "blocked",
+  "note": ""
+ },
+ {
+  "id": "nat-cliff-steps",
+  "slug": "nat.cliff-steps",
+  "name": "崖壁台阶",
+  "category": "nature",
+  "slot": "Cliffs",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/cliff_steps_stone.glb",
+  "targetSize": 2.0,
+  "targetAxis": "x",
+  "kind": "nature",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Nature Kit",
+   "url": "https://kenney.nl/assets/nature-kit",
+   "packSlug": "nature-kit",
+   "originalFile": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/cliff_steps_stone.glb"
+  },
+  "semanticRole": "崖壁内置台阶",
+  "tags": [
+   "cliff",
+   "stairs"
+  ],
+  "compatibleBiome": [
+   "highland",
+   "meadow"
+  ],
+  "compatibleGrammar": [
+   "ground"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "trimesh",
+  "navigationType": "climbable",
+  "note": ""
+ },
+ {
+  "id": "nat-waterfall",
+  "slug": "nat.waterfall",
+  "name": "崖壁瀑布",
+  "category": "nature",
+  "slot": "Cliffs",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/cliff_waterfall_stone.glb",
+  "targetSize": 2.4,
+  "targetAxis": "y",
+  "kind": "nature",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Nature Kit",
+   "url": "https://kenney.nl/assets/nature-kit",
+   "packSlug": "nature-kit",
+   "originalFile": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/cliff_waterfall_stone.glb"
+  },
+  "semanticRole": "带落水的崖壁",
+  "tags": [
+   "cliff",
+   "waterfall",
+   "water"
+  ],
+  "compatibleBiome": [
+   "highland",
+   "meadow"
+  ],
+  "compatibleGrammar": [
+   "ground"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "box",
+  "navigationType": "blocked",
+  "note": ""
+ },
+ {
+  "id": "nat-rock-a",
+  "slug": "nat.rock-a",
+  "name": "大岩石 A",
+  "category": "nature",
+  "slot": "Rocks",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/rock_largeA.glb",
+  "targetSize": 1.8,
+  "targetAxis": "xz",
+  "kind": "nature",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Nature Kit",
+   "url": "https://kenney.nl/assets/nature-kit",
+   "packSlug": "nature-kit",
+   "originalFile": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/rock_largeA.glb"
+  },
+  "semanticRole": "主景大岩石",
+  "tags": [
+   "rock",
+   "boulder"
+  ],
+  "compatibleBiome": [
+   "highland",
+   "meadow"
+  ],
+  "compatibleGrammar": [
+   "ground"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "box",
+  "navigationType": "blocked",
+  "note": ""
+ },
+ {
+  "id": "nat-rock-b",
+  "slug": "nat.rock-b",
+  "name": "大岩石 B",
+  "category": "nature",
+  "slot": "Rocks",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/rock_largeC.glb",
+  "targetSize": 1.6,
+  "targetAxis": "xz",
+  "kind": "nature",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Nature Kit",
+   "url": "https://kenney.nl/assets/nature-kit",
+   "packSlug": "nature-kit",
+   "originalFile": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/rock_largeC.glb"
+  },
+  "semanticRole": "次景大岩石",
+  "tags": [
+   "rock",
+   "boulder"
+  ],
+  "compatibleBiome": [
+   "highland",
+   "meadow"
+  ],
+  "compatibleGrammar": [
+   "ground"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "box",
+  "navigationType": "blocked",
+  "note": ""
+ },
+ {
+  "id": "nat-rock-small",
+  "slug": "nat.rock-small",
+  "name": "小石块",
+  "category": "nature",
+  "slot": "Rocks",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/rock_smallA.glb",
+  "targetSize": 0.35,
+  "targetAxis": "xz",
+  "kind": "nature",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Nature Kit",
+   "url": "https://kenney.nl/assets/nature-kit",
+   "packSlug": "nature-kit",
+   "originalFile": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/rock_smallA.glb"
+  },
+  "semanticRole": "地面碎石",
+  "tags": [
+   "rock",
+   "pebble",
+   "detail"
+  ],
+  "compatibleBiome": [
+   "highland",
+   "meadow"
+  ],
+  "compatibleGrammar": [
+   "ground"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "none",
+  "navigationType": "walkable",
+  "note": ""
+ },
+ {
+  "id": "nat-stone-tall",
+  "slug": "nat.stone-tall",
+  "name": "立石",
+  "category": "nature",
+  "slot": "Rocks",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/rock_largeE.glb",
+  "targetSize": 1.8,
+  "targetAxis": "y",
+  "kind": "nature",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Nature Kit",
+   "url": "https://kenney.nl/assets/nature-kit",
+   "packSlug": "nature-kit",
+   "originalFile": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/rock_largeE.glb"
+  },
+  "semanticRole": "竖立景观石",
+  "tags": [
+   "stone",
+   "monolith"
+  ],
+  "compatibleBiome": [
+   "highland",
+   "meadow"
+  ],
+  "compatibleGrammar": [
+   "ground"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "box",
+  "navigationType": "blocked",
+  "note": ""
+ },
+ {
+  "id": "nat-tree-oak",
+  "slug": "nat.tree-oak",
+  "name": "橡树",
+  "category": "nature",
+  "slot": "Trees",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/tree_oak.glb",
+  "targetSize": 4.2,
+  "targetAxis": "y",
+  "kind": "nature",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Nature Kit",
+   "url": "https://kenney.nl/assets/nature-kit",
+   "packSlug": "nature-kit",
+   "originalFile": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/tree_oak.glb"
+  },
+  "semanticRole": "阔叶主树",
+  "tags": [
+   "tree",
+   "broadleaf"
+  ],
+  "compatibleBiome": [
+   "meadow",
+   "forest"
+  ],
+  "compatibleGrammar": [
+   "vegetation"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "trimesh",
+  "navigationType": "blocked",
+  "note": ""
+ },
+ {
+  "id": "nat-tree-broad",
+  "slug": "nat.tree-broad",
+  "name": "圆冠树",
+  "category": "nature",
+  "slot": "Trees",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/tree_default.glb",
+  "targetSize": 3.6,
+  "targetAxis": "y",
+  "kind": "nature",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Nature Kit",
+   "url": "https://kenney.nl/assets/nature-kit",
+   "packSlug": "nature-kit",
+   "originalFile": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/tree_default.glb"
+  },
+  "semanticRole": "圆冠阔叶树",
+  "tags": [
+   "tree",
+   "broadleaf"
+  ],
+  "compatibleBiome": [
+   "meadow",
+   "forest"
+  ],
+  "compatibleGrammar": [
+   "vegetation"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "trimesh",
+  "navigationType": "blocked",
+  "note": ""
+ },
+ {
+  "id": "nat-tree-pine",
+  "slug": "nat.tree-pine",
+  "name": "高松",
+  "category": "nature",
+  "slot": "Trees",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/tree_pineTallA.glb",
+  "targetSize": 5.2,
+  "targetAxis": "y",
+  "kind": "nature",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Nature Kit",
+   "url": "https://kenney.nl/assets/nature-kit",
+   "packSlug": "nature-kit",
+   "originalFile": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/tree_pineTallA.glb"
+  },
+  "semanticRole": "针叶高树",
+  "tags": [
+   "tree",
+   "conifer"
+  ],
+  "compatibleBiome": [
+   "meadow",
+   "forest"
+  ],
+  "compatibleGrammar": [
+   "vegetation"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "trimesh",
+  "navigationType": "blocked",
+  "note": ""
+ },
+ {
+  "id": "nat-tree-pine-round",
+  "slug": "nat.tree-pine-round",
+  "name": "圆冠松",
+  "category": "nature",
+  "slot": "Trees",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/tree_pineRoundA.glb",
+  "targetSize": 4.4,
+  "targetAxis": "y",
+  "kind": "nature",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Nature Kit",
+   "url": "https://kenney.nl/assets/nature-kit",
+   "packSlug": "nature-kit",
+   "originalFile": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/tree_pineRoundA.glb"
+  },
+  "semanticRole": "针叶圆冠树",
+  "tags": [
+   "tree",
+   "conifer"
+  ],
+  "compatibleBiome": [
+   "meadow",
+   "forest"
+  ],
+  "compatibleGrammar": [
+   "vegetation"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "trimesh",
+  "navigationType": "blocked",
+  "note": ""
+ },
+ {
+  "id": "nat-tree-small",
+  "slug": "nat.tree-small",
+  "name": "小树",
+  "category": "nature",
+  "slot": "Trees",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/tree_small.glb",
+  "targetSize": 2.2,
+  "targetAxis": "y",
+  "kind": "nature",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Nature Kit",
+   "url": "https://kenney.nl/assets/nature-kit",
+   "packSlug": "nature-kit",
+   "originalFile": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/tree_small.glb"
+  },
+  "semanticRole": "幼树/小乔木",
+  "tags": [
+   "tree",
+   "small"
+  ],
+  "compatibleBiome": [
+   "meadow",
+   "forest"
+  ],
+  "compatibleGrammar": [
+   "vegetation"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "trimesh",
+  "navigationType": "blocked",
+  "note": ""
+ },
+ {
+  "id": "nat-bush-large",
+  "slug": "nat.bush-large",
+  "name": "大灌木",
+  "category": "nature",
+  "slot": "Bushes",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/plant_bushLarge.glb",
+  "targetSize": 1.6,
+  "targetAxis": "xz",
+  "kind": "nature",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Nature Kit",
+   "url": "https://kenney.nl/assets/nature-kit",
+   "packSlug": "nature-kit",
+   "originalFile": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/plant_bushLarge.glb"
+  },
+  "semanticRole": "大灌木丛",
+  "tags": [
+   "bush",
+   "shrub"
+  ],
+  "compatibleBiome": [
+   "meadow",
+   "forest"
+  ],
+  "compatibleGrammar": [
+   "vegetation"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "trimesh",
+  "navigationType": "blocked",
+  "note": ""
+ },
+ {
+  "id": "nat-bush",
+  "slug": "nat.bush",
+  "name": "灌木",
+  "category": "nature",
+  "slot": "Bushes",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/plant_bushDetailed.glb",
+  "targetSize": 1.2,
+  "targetAxis": "xz",
+  "kind": "nature",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Nature Kit",
+   "url": "https://kenney.nl/assets/nature-kit",
+   "packSlug": "nature-kit",
+   "originalFile": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/plant_bushDetailed.glb"
+  },
+  "semanticRole": "中灌木",
+  "tags": [
+   "bush",
+   "shrub"
+  ],
+  "compatibleBiome": [
+   "meadow",
+   "forest"
+  ],
+  "compatibleGrammar": [
+   "vegetation"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "trimesh",
+  "navigationType": "blocked",
+  "note": ""
+ },
+ {
+  "id": "nat-bush-small",
+  "slug": "nat.bush-small",
+  "name": "小灌木",
+  "category": "nature",
+  "slot": "Bushes",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/plant_bushSmall.glb",
+  "targetSize": 0.8,
+  "targetAxis": "xz",
+  "kind": "nature",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Nature Kit",
+   "url": "https://kenney.nl/assets/nature-kit",
+   "packSlug": "nature-kit",
+   "originalFile": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/plant_bushSmall.glb"
+  },
+  "semanticRole": "小灌木",
+  "tags": [
+   "bush",
+   "small"
+  ],
+  "compatibleBiome": [
+   "meadow",
+   "forest"
+  ],
+  "compatibleGrammar": [
+   "vegetation"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "none",
+  "navigationType": "walkable",
+  "note": ""
+ },
+ {
+  "id": "nat-grass-tuft",
+  "slug": "nat.grass-tuft",
+  "name": "草丛",
+  "category": "nature",
+  "slot": "Grass",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/grass_large.glb",
+  "targetSize": 0.9,
+  "targetAxis": "xz",
+  "kind": "nature",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Nature Kit",
+   "url": "https://kenney.nl/assets/nature-kit",
+   "packSlug": "nature-kit",
+   "originalFile": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/grass_large.glb"
+  },
+  "semanticRole": "高草丛",
+  "tags": [
+   "grass",
+   "detail"
+  ],
+  "compatibleBiome": [
+   "meadow",
+   "forest"
+  ],
+  "compatibleGrammar": [
+   "vegetation"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "none",
+  "navigationType": "walkable",
+  "note": ""
+ },
+ {
+  "id": "nat-grass-small",
+  "slug": "nat.grass-small",
+  "name": "矮草",
+  "category": "nature",
+  "slot": "Grass",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/grass.glb",
+  "targetSize": 0.6,
+  "targetAxis": "xz",
+  "kind": "nature",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Nature Kit",
+   "url": "https://kenney.nl/assets/nature-kit",
+   "packSlug": "nature-kit",
+   "originalFile": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/grass.glb"
+  },
+  "semanticRole": "矮草簇",
+  "tags": [
+   "grass",
+   "detail"
+  ],
+  "compatibleBiome": [
+   "meadow",
+   "forest"
+  ],
+  "compatibleGrammar": [
+   "vegetation"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "none",
+  "navigationType": "walkable",
+  "note": ""
+ },
+ {
+  "id": "nat-flower-red",
+  "slug": "nat.flower-red",
+  "name": "红花",
+  "category": "nature",
+  "slot": "Flowers",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/flower_redA.glb",
+  "targetSize": 0.45,
+  "targetAxis": "xz",
+  "kind": "nature",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Nature Kit",
+   "url": "https://kenney.nl/assets/nature-kit",
+   "packSlug": "nature-kit",
+   "originalFile": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/flower_redA.glb"
+  },
+  "semanticRole": "红色野花",
+  "tags": [
+   "flower",
+   "red"
+  ],
+  "compatibleBiome": [
+   "meadow",
+   "forest"
+  ],
+  "compatibleGrammar": [
+   "vegetation"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "none",
+  "navigationType": "walkable",
+  "note": ""
+ },
+ {
+  "id": "nat-flower-yellow",
+  "slug": "nat.flower-yellow",
+  "name": "黄花",
+  "category": "nature",
+  "slot": "Flowers",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/flower_yellowA.glb",
+  "targetSize": 0.45,
+  "targetAxis": "xz",
+  "kind": "nature",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Nature Kit",
+   "url": "https://kenney.nl/assets/nature-kit",
+   "packSlug": "nature-kit",
+   "originalFile": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/flower_yellowA.glb"
+  },
+  "semanticRole": "黄色野花",
+  "tags": [
+   "flower",
+   "yellow"
+  ],
+  "compatibleBiome": [
+   "meadow",
+   "forest"
+  ],
+  "compatibleGrammar": [
+   "vegetation"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "none",
+  "navigationType": "walkable",
+  "note": ""
+ },
+ {
+  "id": "nat-flower-purple",
+  "slug": "nat.flower-purple",
+  "name": "紫花",
+  "category": "nature",
+  "slot": "Flowers",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/flower_purpleA.glb",
+  "targetSize": 0.45,
+  "targetAxis": "xz",
+  "kind": "nature",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Nature Kit",
+   "url": "https://kenney.nl/assets/nature-kit",
+   "packSlug": "nature-kit",
+   "originalFile": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/flower_purpleA.glb"
+  },
+  "semanticRole": "紫色野花",
+  "tags": [
+   "flower",
+   "purple"
+  ],
+  "compatibleBiome": [
+   "meadow",
+   "forest"
+  ],
+  "compatibleGrammar": [
+   "vegetation"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "none",
+  "navigationType": "walkable",
+  "note": ""
+ },
+ {
+  "id": "nat-mushroom",
+  "slug": "nat.mushroom",
+  "name": "红蘑菇",
+  "category": "nature",
+  "slot": "Flowers",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/mushroom_red.glb",
+  "targetSize": 0.35,
+  "targetAxis": "xz",
+  "kind": "nature",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Nature Kit",
+   "url": "https://kenney.nl/assets/nature-kit",
+   "packSlug": "nature-kit",
+   "originalFile": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/mushroom_red.glb"
+  },
+  "semanticRole": "森林蘑菇点缀",
+  "tags": [
+   "mushroom",
+   "detail"
+  ],
+  "compatibleBiome": [
+   "meadow",
+   "forest"
+  ],
+  "compatibleGrammar": [
+   "vegetation"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "none",
+  "navigationType": "walkable",
+  "note": ""
+ },
+ {
+  "id": "nat-log",
+  "slug": "nat.log",
+  "name": "倒木",
+  "category": "nature",
+  "slot": "Rocks",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/log.glb",
+  "targetSize": 2.2,
+  "targetAxis": "x",
+  "kind": "nature",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Nature Kit",
+   "url": "https://kenney.nl/assets/nature-kit",
+   "packSlug": "nature-kit",
+   "originalFile": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/log.glb"
+  },
+  "semanticRole": "倒伏树干",
+  "tags": [
+   "log",
+   "wood"
+  ],
+  "compatibleBiome": [
+   "meadow",
+   "forest"
+  ],
+  "compatibleGrammar": [
+   "vegetation"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "box",
+  "navigationType": "blocked",
+  "note": ""
+ },
+ {
+  "id": "nat-stump",
+  "slug": "nat.stump",
+  "name": "树桩",
+  "category": "nature",
+  "slot": "Rocks",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/stump_round.glb",
+  "targetSize": 1.0,
+  "targetAxis": "xz",
+  "kind": "nature",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Nature Kit",
+   "url": "https://kenney.nl/assets/nature-kit",
+   "packSlug": "nature-kit",
+   "originalFile": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/stump_round.glb"
+  },
+  "semanticRole": "砍伐树桩",
+  "tags": [
+   "stump",
+   "wood"
+  ],
+  "compatibleBiome": [
+   "meadow",
+   "forest"
+  ],
+  "compatibleGrammar": [
+   "vegetation"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "box",
+  "navigationType": "blocked",
+  "note": ""
+ },
+ {
+  "id": "nat-bridge-wood",
+  "slug": "nat.bridge-wood",
+  "name": "木桥",
+  "category": "nature",
+  "slot": "Bridges",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/bridge_wood.glb",
+  "targetSize": 3.2,
+  "targetAxis": "x",
+  "kind": "nature",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Nature Kit",
+   "url": "https://kenney.nl/assets/nature-kit",
+   "packSlug": "nature-kit",
+   "originalFile": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/bridge_wood.glb"
+  },
+  "semanticRole": "跨水木桥",
+  "tags": [
+   "bridge",
+   "wood"
+  ],
+  "compatibleBiome": [
+   "wetland",
+   "campus"
+  ],
+  "compatibleGrammar": [
+   "water-crossing"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "trimesh",
+  "navigationType": "walkable",
+  "note": ""
+ },
+ {
+  "id": "nat-bridge-stone",
+  "slug": "nat.bridge-stone",
+  "name": "石桥",
+  "category": "nature",
+  "slot": "Bridges",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/bridge_stone.glb",
+  "targetSize": 3.2,
+  "targetAxis": "x",
+  "kind": "nature",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Nature Kit",
+   "url": "https://kenney.nl/assets/nature-kit",
+   "packSlug": "nature-kit",
+   "originalFile": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/bridge_stone.glb"
+  },
+  "semanticRole": "跨水石桥",
+  "tags": [
+   "bridge",
+   "stone"
+  ],
+  "compatibleBiome": [
+   "wetland",
+   "campus"
+  ],
+  "compatibleGrammar": [
+   "water-crossing"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "trimesh",
+  "navigationType": "walkable",
+  "note": ""
+ },
+ {
+  "id": "nat-fence",
+  "slug": "nat.fence",
+  "name": "木栅栏 2 m",
+  "category": "nature",
+  "slot": "Terrain Edges",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/fence_simple.glb",
+  "targetSize": 2.0,
+  "targetAxis": "x",
+  "kind": "nature",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Nature Kit",
+   "url": "https://kenney.nl/assets/nature-kit",
+   "packSlug": "nature-kit",
+   "originalFile": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/fence_simple.glb"
+  },
+  "semanticRole": "边界木栅栏",
+  "tags": [
+   "fence",
+   "edge"
+  ],
+  "compatibleBiome": [
+   "meadow",
+   "campus"
+  ],
+  "compatibleGrammar": [
+   "boundary"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "box",
+  "navigationType": "blocked",
+  "note": ""
+ },
+ {
+  "id": "nat-fence-gate",
+  "slug": "nat.fence-gate",
+  "name": "栅栏门 2 m",
+  "category": "nature",
+  "slot": "Terrain Edges",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/fence_gate.glb",
+  "targetSize": 2.0,
+  "targetAxis": "x",
+  "kind": "nature",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Nature Kit",
+   "url": "https://kenney.nl/assets/nature-kit",
+   "packSlug": "nature-kit",
+   "originalFile": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/fence_gate.glb"
+  },
+  "semanticRole": "可通行栅栏门",
+  "tags": [
+   "fence",
+   "gate"
+  ],
+  "compatibleBiome": [
+   "meadow",
+   "campus"
+  ],
+  "compatibleGrammar": [
+   "boundary"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "box",
+  "navigationType": "walkable",
+  "note": ""
+ },
+ {
+  "id": "road-straight",
+  "slug": "road.straight",
+  "name": "柏油路直段 4×4 m",
+  "category": "nature",
+  "slot": "Roads",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_city-kit-roads/Models/GLB format/road-straight.glb",
+  "targetSize": 4.0,
+  "targetAxis": "xz",
+  "kind": "road",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "City Kit Roads",
+   "url": "https://kenney.nl/assets/city-kit-roads",
+   "packSlug": "city-kit-roads",
+   "originalFile": "assets/incoming/kenney/kenney_city-kit-roads/Models/GLB format/road-straight.glb"
+  },
+  "semanticRole": "园区道路直段",
+  "tags": [
+   "road",
+   "asphalt"
+  ],
+  "compatibleBiome": [
+   "campus"
+  ],
+  "compatibleGrammar": [
+   "road"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "none",
+  "navigationType": "walkable",
+  "note": ""
+ },
+ {
+  "id": "road-bend",
+  "slug": "road.bend",
+  "name": "道路弯道",
+  "category": "nature",
+  "slot": "Roads",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_city-kit-roads/Models/GLB format/road-bend.glb",
+  "targetSize": 4.0,
+  "targetAxis": "xz",
+  "kind": "road",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "City Kit Roads",
+   "url": "https://kenney.nl/assets/city-kit-roads",
+   "packSlug": "city-kit-roads",
+   "originalFile": "assets/incoming/kenney/kenney_city-kit-roads/Models/GLB format/road-bend.glb"
+  },
+  "semanticRole": "园区道路弯道",
+  "tags": [
+   "road",
+   "bend"
+  ],
+  "compatibleBiome": [
+   "campus"
+  ],
+  "compatibleGrammar": [
+   "road"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "none",
+  "navigationType": "walkable",
+  "note": ""
+ },
+ {
+  "id": "road-cross",
+  "slug": "road.cross",
+  "name": "道路十字",
+  "category": "nature",
+  "slot": "Roads",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_city-kit-roads/Models/GLB format/road-crossroad.glb",
+  "targetSize": 4.0,
+  "targetAxis": "xz",
+  "kind": "road",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "City Kit Roads",
+   "url": "https://kenney.nl/assets/city-kit-roads",
+   "packSlug": "city-kit-roads",
+   "originalFile": "assets/incoming/kenney/kenney_city-kit-roads/Models/GLB format/road-crossroad.glb"
+  },
+  "semanticRole": "园区道路十字",
+  "tags": [
+   "road",
+   "crossing"
+  ],
+  "compatibleBiome": [
+   "campus"
+  ],
+  "compatibleGrammar": [
+   "road"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "none",
+  "navigationType": "walkable",
+  "note": ""
+ },
+ {
+  "id": "road-sidewalk",
+  "slug": "road.sidewalk",
+  "name": "人行道边 4 m",
+  "category": "nature",
+  "slot": "Roads",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_city-kit-roads/Models/GLB format/road-side.glb",
+  "targetSize": 4.0,
+  "targetAxis": "xz",
+  "kind": "road",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "City Kit Roads",
+   "url": "https://kenney.nl/assets/city-kit-roads",
+   "packSlug": "city-kit-roads",
+   "originalFile": "assets/incoming/kenney/kenney_city-kit-roads/Models/GLB format/road-side.glb"
+  },
+  "semanticRole": "道路人行道边缘",
+  "tags": [
+   "road",
+   "sidewalk"
+  ],
+  "compatibleBiome": [
+   "campus"
+  ],
+  "compatibleGrammar": [
+   "road"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "none",
+  "navigationType": "walkable",
+  "note": ""
+ },
+ {
+  "id": "road-bridge",
+  "slug": "road.bridge",
+  "name": "公路桥",
+  "category": "nature",
+  "slot": "Roads",
+  "group": "A",
+  "src": "assets/incoming/kenney/kenney_city-kit-roads/Models/GLB format/road-bridge.glb",
+  "targetSize": 4.0,
+  "targetAxis": "xz",
+  "kind": "road",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "City Kit Roads",
+   "url": "https://kenney.nl/assets/city-kit-roads",
+   "packSlug": "city-kit-roads",
+   "originalFile": "assets/incoming/kenney/kenney_city-kit-roads/Models/GLB format/road-bridge.glb"
+  },
+  "semanticRole": "道路跨水桥",
+  "tags": [
+   "road",
+   "bridge"
+  ],
+  "compatibleBiome": [
+   "campus"
+  ],
+  "compatibleGrammar": [
+   "road"
+  ],
+  "compatibleRegion": [
+   "open-island"
+  ],
+  "collisionType": "trimesh",
+  "navigationType": "walkable",
+  "note": ""
+ },
+ {
+  "id": "furn-bookcase-open",
+  "slug": "furn.bookcase-open",
+  "name": "开架书柜（大）",
+  "category": "furniture",
+  "slot": "Bookshelf",
+  "group": "C",
+  "src": "assets/incoming/kenney/kenney_furniture-kit/Models/GLB format/bookcaseOpen.glb",
+  "targetSize": 2.0,
+  "targetAxis": "y",
+  "kind": "prop",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Furniture Kit",
+   "url": "https://kenney.nl/assets/furniture-kit",
+   "packSlug": "furniture-kit",
+   "originalFile": "assets/incoming/kenney/kenney_furniture-kit/Models/GLB format/bookcaseOpen.glb"
+  },
+  "semanticRole": "图书馆开架",
+  "tags": [
+   "bookcase",
+   "interior"
+  ],
+  "compatibleBiome": [
+   "indoor",
+   "library"
+  ],
+  "compatibleGrammar": [
+   "interior"
+  ],
+  "compatibleRegion": [
+   "indoor"
+  ],
+  "collisionType": "box",
+  "navigationType": "blocked",
+  "note": ""
+ },
+ {
+  "id": "furn-bookcase-wide",
+  "slug": "furn.bookcase-wide",
+  "name": "宽书柜",
+  "category": "furniture",
+  "slot": "Bookshelf",
+  "group": "C",
+  "src": "assets/incoming/kenney/kenney_furniture-kit/Models/GLB format/bookcaseClosedWide.glb",
+  "targetSize": 2.0,
+  "targetAxis": "y",
+  "kind": "prop",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Furniture Kit",
+   "url": "https://kenney.nl/assets/furniture-kit",
+   "packSlug": "furniture-kit",
+   "originalFile": "assets/incoming/kenney/kenney_furniture-kit/Models/GLB format/bookcaseClosedWide.glb"
+  },
+  "semanticRole": "靠墙书柜",
+  "tags": [
+   "bookcase",
+   "interior"
+  ],
+  "compatibleBiome": [
+   "indoor",
+   "library"
+  ],
+  "compatibleGrammar": [
+   "interior"
+  ],
+  "compatibleRegion": [
+   "indoor"
+  ],
+  "collisionType": "box",
+  "navigationType": "blocked",
+  "note": ""
+ },
+ {
+  "id": "furn-bench",
+  "slug": "furn.bench",
+  "name": "长椅",
+  "category": "furniture",
+  "slot": "Chairs",
+  "group": "C",
+  "src": "assets/incoming/kenney/kenney_furniture-kit/Models/GLB format/bench.glb",
+  "targetSize": 1.6,
+  "targetAxis": "x",
+  "kind": "prop",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Furniture Kit",
+   "url": "https://kenney.nl/assets/furniture-kit",
+   "packSlug": "furniture-kit",
+   "originalFile": "assets/incoming/kenney/kenney_furniture-kit/Models/GLB format/bench.glb"
+  },
+  "semanticRole": "公共长椅",
+  "tags": [
+   "bench",
+   "interior"
+  ],
+  "compatibleBiome": [
+   "indoor",
+   "library"
+  ],
+  "compatibleGrammar": [
+   "interior"
+  ],
+  "compatibleRegion": [
+   "indoor"
+  ],
+  "collisionType": "box",
+  "navigationType": "blocked",
+  "note": ""
+ },
+ {
+  "id": "furn-bench-cushion",
+  "slug": "furn.bench-cushion",
+  "name": "软垫长椅",
+  "category": "furniture",
+  "slot": "Chairs",
+  "group": "C",
+  "src": "assets/incoming/kenney/kenney_furniture-kit/Models/GLB format/benchCushion.glb",
+  "targetSize": 1.6,
+  "targetAxis": "x",
+  "kind": "prop",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Furniture Kit",
+   "url": "https://kenney.nl/assets/furniture-kit",
+   "packSlug": "furniture-kit",
+   "originalFile": "assets/incoming/kenney/kenney_furniture-kit/Models/GLB format/benchCushion.glb"
+  },
+  "semanticRole": "休息长椅",
+  "tags": [
+   "bench",
+   "interior"
+  ],
+  "compatibleBiome": [
+   "indoor",
+   "library"
+  ],
+  "compatibleGrammar": [
+   "interior"
+  ],
+  "compatibleRegion": [
+   "indoor"
+  ],
+  "collisionType": "box",
+  "navigationType": "blocked",
+  "note": ""
+ },
+ {
+  "id": "furn-chair-modern",
+  "slug": "furn.chair-modern",
+  "name": "现代软椅",
+  "category": "furniture",
+  "slot": "Chairs",
+  "group": "C",
+  "src": "assets/incoming/kenney/kenney_furniture-kit/Models/GLB format/chairModernCushion.glb",
+  "targetSize": 0.9,
+  "targetAxis": "y",
+  "kind": "prop",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Furniture Kit",
+   "url": "https://kenney.nl/assets/furniture-kit",
+   "packSlug": "furniture-kit",
+   "originalFile": "assets/incoming/kenney/kenney_furniture-kit/Models/GLB format/chairModernCushion.glb"
+  },
+  "semanticRole": "阅览座椅",
+  "tags": [
+   "chair",
+   "interior"
+  ],
+  "compatibleBiome": [
+   "indoor",
+   "library"
+  ],
+  "compatibleGrammar": [
+   "interior"
+  ],
+  "compatibleRegion": [
+   "indoor"
+  ],
+  "collisionType": "box",
+  "navigationType": "blocked",
+  "note": ""
+ },
+ {
+  "id": "furn-chair-desk",
+  "slug": "furn.chair-desk",
+  "name": "学习椅",
+  "category": "furniture",
+  "slot": "Chairs",
+  "group": "C",
+  "src": "assets/incoming/kenney/kenney_furniture-kit/Models/GLB format/chairDesk.glb",
+  "targetSize": 1.0,
+  "targetAxis": "y",
+  "kind": "prop",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Furniture Kit",
+   "url": "https://kenney.nl/assets/furniture-kit",
+   "packSlug": "furniture-kit",
+   "originalFile": "assets/incoming/kenney/kenney_furniture-kit/Models/GLB format/chairDesk.glb"
+  },
+  "semanticRole": "课桌座椅",
+  "tags": [
+   "chair",
+   "interior"
+  ],
+  "compatibleBiome": [
+   "indoor",
+   "library"
+  ],
+  "compatibleGrammar": [
+   "interior"
+  ],
+  "compatibleRegion": [
+   "indoor"
+  ],
+  "collisionType": "box",
+  "navigationType": "blocked",
+  "note": ""
+ },
+ {
+  "id": "furn-desk-corner",
+  "slug": "furn.desk-corner",
+  "name": "转角书桌",
+  "category": "furniture",
+  "slot": "Desk",
+  "group": "C",
+  "src": "assets/incoming/kenney/kenney_furniture-kit/Models/GLB format/deskCorner.glb",
+  "targetSize": 2.0,
+  "targetAxis": "x",
+  "kind": "prop",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Furniture Kit",
+   "url": "https://kenney.nl/assets/furniture-kit",
+   "packSlug": "furniture-kit",
+   "originalFile": "assets/incoming/kenney/kenney_furniture-kit/Models/GLB format/deskCorner.glb"
+  },
+  "semanticRole": "转角工作位",
+  "tags": [
+   "desk",
+   "interior"
+  ],
+  "compatibleBiome": [
+   "indoor",
+   "library"
+  ],
+  "compatibleGrammar": [
+   "interior"
+  ],
+  "compatibleRegion": [
+   "indoor"
+  ],
+  "collisionType": "box",
+  "navigationType": "blocked",
+  "note": ""
+ },
+ {
+  "id": "furn-laptop",
+  "slug": "furn.laptop",
+  "name": "笔记本电脑",
+  "category": "furniture",
+  "slot": "Storage",
+  "group": "C",
+  "src": "assets/incoming/kenney/kenney_furniture-kit/Models/GLB format/laptop.glb",
+  "targetSize": 0.4,
+  "targetAxis": "x",
+  "kind": "prop",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Furniture Kit",
+   "url": "https://kenney.nl/assets/furniture-kit",
+   "packSlug": "furniture-kit",
+   "originalFile": "assets/incoming/kenney/kenney_furniture-kit/Models/GLB format/laptop.glb"
+  },
+  "semanticRole": "桌面电脑",
+  "tags": [
+   "device",
+   "interior"
+  ],
+  "compatibleBiome": [
+   "indoor",
+   "library"
+  ],
+  "compatibleGrammar": [
+   "interior"
+  ],
+  "compatibleRegion": [
+   "indoor"
+  ],
+  "collisionType": "box",
+  "navigationType": "blocked",
+  "note": ""
+ },
+ {
+  "id": "furn-monitor",
+  "slug": "furn.monitor",
+  "name": "显示器",
+  "category": "furniture",
+  "slot": "Storage",
+  "group": "C",
+  "src": "assets/incoming/kenney/kenney_furniture-kit/Models/GLB format/computerScreen.glb",
+  "targetSize": 0.6,
+  "targetAxis": "y",
+  "kind": "prop",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Furniture Kit",
+   "url": "https://kenney.nl/assets/furniture-kit",
+   "packSlug": "furniture-kit",
+   "originalFile": "assets/incoming/kenney/kenney_furniture-kit/Models/GLB format/computerScreen.glb"
+  },
+  "semanticRole": "桌面显示器",
+  "tags": [
+   "device",
+   "interior"
+  ],
+  "compatibleBiome": [
+   "indoor",
+   "library"
+  ],
+  "compatibleGrammar": [
+   "interior"
+  ],
+  "compatibleRegion": [
+   "indoor"
+  ],
+  "collisionType": "box",
+  "navigationType": "blocked",
+  "note": ""
+ },
+ {
+  "id": "furn-fridge",
+  "slug": "furn.fridge",
+  "name": "冰箱",
+  "category": "furniture",
+  "slot": "Storage",
+  "group": "C",
+  "src": "assets/incoming/kenney/kenney_furniture-kit/Models/GLB format/kitchenFridge.glb",
+  "targetSize": 1.8,
+  "targetAxis": "y",
+  "kind": "prop",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Furniture Kit",
+   "url": "https://kenney.nl/assets/furniture-kit",
+   "packSlug": "furniture-kit",
+   "originalFile": "assets/incoming/kenney/kenney_furniture-kit/Models/GLB format/kitchenFridge.glb"
+  },
+  "semanticRole": "茶水间冰箱",
+  "tags": [
+   "appliance",
+   "interior"
+  ],
+  "compatibleBiome": [
+   "indoor",
+   "library"
+  ],
+  "compatibleGrammar": [
+   "interior"
+  ],
+  "compatibleRegion": [
+   "indoor"
+  ],
+  "collisionType": "box",
+  "navigationType": "blocked",
+  "note": ""
+ },
+ {
+  "id": "furn-coat-rack",
+  "slug": "furn.coat-rack",
+  "name": "落地衣帽架",
+  "category": "furniture",
+  "slot": "Storage",
+  "group": "C",
+  "src": "assets/incoming/kenney/kenney_furniture-kit/Models/GLB format/coatRackStanding.glb",
+  "targetSize": 1.8,
+  "targetAxis": "y",
+  "kind": "prop",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Furniture Kit",
+   "url": "https://kenney.nl/assets/furniture-kit",
+   "packSlug": "furniture-kit",
+   "originalFile": "assets/incoming/kenney/kenney_furniture-kit/Models/GLB format/coatRackStanding.glb"
+  },
+  "semanticRole": "入口衣帽架",
+  "tags": [
+   "rack",
+   "interior"
+  ],
+  "compatibleBiome": [
+   "indoor",
+   "library"
+  ],
+  "compatibleGrammar": [
+   "interior"
+  ],
+  "compatibleRegion": [
+   "indoor"
+  ],
+  "collisionType": "box",
+  "navigationType": "blocked",
+  "note": ""
+ },
+ {
+  "id": "furn-books",
+  "slug": "furn.books",
+  "name": "成摞书籍",
+  "category": "furniture",
+  "slot": "Bookshelf",
+  "group": "C",
+  "src": "assets/incoming/kenney/kenney_furniture-kit/Models/GLB format/books.glb",
+  "targetSize": 0.35,
+  "targetAxis": "xz",
+  "kind": "prop",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Furniture Kit",
+   "url": "https://kenney.nl/assets/furniture-kit",
+   "packSlug": "furniture-kit",
+   "originalFile": "assets/incoming/kenney/kenney_furniture-kit/Models/GLB format/books.glb"
+  },
+  "semanticRole": "桌面书堆",
+  "tags": [
+   "books",
+   "interior"
+  ],
+  "compatibleBiome": [
+   "indoor",
+   "library"
+  ],
+  "compatibleGrammar": [
+   "interior"
+  ],
+  "compatibleRegion": [
+   "indoor"
+  ],
+  "collisionType": "box",
+  "navigationType": "blocked",
+  "note": ""
+ },
+ {
+  "id": "eq-lab-terminal",
+  "slug": "equip.lab-terminal",
+  "name": "实验终端机",
+  "category": "education",
+  "slot": "Computer Terminals",
+  "group": "D",
+  "src": "assets/incoming/kenney/kenney_space-station-kit/Models/GLB format/computer-system.glb",
+  "targetSize": 1.6,
+  "targetAxis": "y",
+  "kind": "prop",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Space Station Kit",
+   "url": "https://kenney.nl/assets/space-station-kit",
+   "packSlug": "space-station-kit",
+   "originalFile": "assets/incoming/kenney/kenney_space-station-kit/Models/GLB format/computer-system.glb"
+  },
+  "semanticRole": "实验室主控终端",
+  "tags": [
+   "terminal",
+   "computer",
+   "education"
+  ],
+  "compatibleBiome": [
+   "indoor",
+   "lab"
+  ],
+  "compatibleGrammar": [
+   "interior"
+  ],
+  "compatibleRegion": [
+   "indoor"
+  ],
+  "collisionType": "box",
+  "navigationType": "blocked",
+  "note": ""
+ },
+ {
+  "id": "eq-data-screen",
+  "slug": "equip.data-screen",
+  "name": "数据屏",
+  "category": "education",
+  "slot": "Scientific Displays",
+  "group": "D",
+  "src": "assets/incoming/kenney/kenney_space-station-kit/Models/GLB format/computer-screen.glb",
+  "targetSize": 1.4,
+  "targetAxis": "y",
+  "kind": "prop",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Space Station Kit",
+   "url": "https://kenney.nl/assets/space-station-kit",
+   "packSlug": "space-station-kit",
+   "originalFile": "assets/incoming/kenney/kenney_space-station-kit/Models/GLB format/computer-screen.glb"
+  },
+  "semanticRole": "科研数据展示屏",
+  "tags": [
+   "screen",
+   "display",
+   "education"
+  ],
+  "compatibleBiome": [
+   "indoor",
+   "lab"
+  ],
+  "compatibleGrammar": [
+   "interior"
+  ],
+  "compatibleRegion": [
+   "indoor"
+  ],
+  "collisionType": "box",
+  "navigationType": "blocked",
+  "note": ""
+ },
+ {
+  "id": "eq-display-wall",
+  "slug": "equip.display-wall",
+  "name": "整面展示墙",
+  "category": "education",
+  "slot": "Scientific Displays",
+  "group": "D",
+  "src": "assets/incoming/kenney/kenney_space-station-kit/Models/GLB format/display-wall.glb",
+  "targetSize": 2.4,
+  "targetAxis": "y",
+  "kind": "prop",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Space Station Kit",
+   "url": "https://kenney.nl/assets/space-station-kit",
+   "packSlug": "space-station-kit",
+   "originalFile": "assets/incoming/kenney/kenney_space-station-kit/Models/GLB format/display-wall.glb"
+  },
+  "semanticRole": "科学展示墙",
+  "tags": [
+   "display",
+   "wall",
+   "education"
+  ],
+  "compatibleBiome": [
+   "indoor",
+   "lab"
+  ],
+  "compatibleGrammar": [
+   "interior"
+  ],
+  "compatibleRegion": [
+   "indoor"
+  ],
+  "collisionType": "box",
+  "navigationType": "blocked",
+  "note": ""
+ },
+ {
+  "id": "eq-sample-tray",
+  "slug": "equip.sample-tray",
+  "name": "样本托盘",
+  "category": "education",
+  "slot": "Laboratory Equipment",
+  "group": "D",
+  "src": "assets/incoming/kenney/kenney_space-station-kit/Models/GLB format/container-flat.glb",
+  "targetSize": 0.8,
+  "targetAxis": "x",
+  "kind": "prop",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Space Station Kit",
+   "url": "https://kenney.nl/assets/space-station-kit",
+   "packSlug": "space-station-kit",
+   "originalFile": "assets/incoming/kenney/kenney_space-station-kit/Models/GLB format/container-flat.glb"
+  },
+  "semanticRole": "样本收纳托盘",
+  "tags": [
+   "sample",
+   "tray",
+   "education"
+  ],
+  "compatibleBiome": [
+   "indoor",
+   "lab"
+  ],
+  "compatibleGrammar": [
+   "interior"
+  ],
+  "compatibleRegion": [
+   "indoor"
+  ],
+  "collisionType": "box",
+  "navigationType": "blocked",
+  "note": ""
+ },
+ {
+  "id": "eq-sample-container",
+  "slug": "equip.sample-container",
+  "name": "样本容器",
+  "category": "education",
+  "slot": "Laboratory Equipment",
+  "group": "D",
+  "src": "assets/incoming/kenney/kenney_space-station-kit/Models/GLB format/container.glb",
+  "targetSize": 0.9,
+  "targetAxis": "y",
+  "kind": "prop",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Space Station Kit",
+   "url": "https://kenney.nl/assets/space-station-kit",
+   "packSlug": "space-station-kit",
+   "originalFile": "assets/incoming/kenney/kenney_space-station-kit/Models/GLB format/container.glb"
+  },
+  "semanticRole": "实验样本容器",
+  "tags": [
+   "sample",
+   "container",
+   "education"
+  ],
+  "compatibleBiome": [
+   "indoor",
+   "lab"
+  ],
+  "compatibleGrammar": [
+   "interior"
+  ],
+  "compatibleRegion": [
+   "indoor"
+  ],
+  "collisionType": "box",
+  "navigationType": "blocked",
+  "note": ""
+ },
+ {
+  "id": "eq-gear",
+  "slug": "equip.gear",
+  "name": "大齿轮",
+  "category": "education",
+  "slot": "Physics Equipment",
+  "group": "D",
+  "src": "assets/incoming/kenney/kenney_factory-kit/Models/GLB format/cog-a.glb",
+  "targetSize": 1.2,
+  "targetAxis": "xz",
+  "kind": "prop",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Factory Kit",
+   "url": "https://kenney.nl/assets/factory-kit",
+   "packSlug": "factory-kit",
+   "originalFile": "assets/incoming/kenney/kenney_factory-kit/Models/GLB format/cog-a.glb"
+  },
+  "semanticRole": "机械原理展示齿轮",
+  "tags": [
+   "gear",
+   "mechanism",
+   "education"
+  ],
+  "compatibleBiome": [
+   "indoor",
+   "lab"
+  ],
+  "compatibleGrammar": [
+   "interior"
+  ],
+  "compatibleRegion": [
+   "indoor"
+  ],
+  "collisionType": "box",
+  "navigationType": "blocked",
+  "note": ""
+ },
+ {
+  "id": "eq-conveyor",
+  "slug": "equip.conveyor",
+  "name": "传送带",
+  "category": "education",
+  "slot": "Experiment Stations",
+  "group": "D",
+  "src": "assets/incoming/kenney/kenney_factory-kit/Models/GLB format/conveyor-stripe.glb",
+  "targetSize": 2.4,
+  "targetAxis": "x",
+  "kind": "prop",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Factory Kit",
+   "url": "https://kenney.nl/assets/factory-kit",
+   "packSlug": "factory-kit",
+   "originalFile": "assets/incoming/kenney/kenney_factory-kit/Models/GLB format/conveyor-stripe.glb"
+  },
+  "semanticRole": "实验传送带",
+  "tags": [
+   "conveyor",
+   "mechanism",
+   "education"
+  ],
+  "compatibleBiome": [
+   "indoor",
+   "lab"
+  ],
+  "compatibleGrammar": [
+   "interior"
+  ],
+  "compatibleRegion": [
+   "indoor"
+  ],
+  "collisionType": "box",
+  "navigationType": "blocked",
+  "note": ""
+ },
+ {
+  "id": "eq-button-panel",
+  "slug": "equip.button-panel",
+  "name": "地面圆按钮",
+  "category": "education",
+  "slot": "Experiment Stations",
+  "group": "D",
+  "src": "assets/incoming/kenney/kenney_factory-kit/Models/GLB format/button-floor-round.glb",
+  "targetSize": 0.5,
+  "targetAxis": "xz",
+  "kind": "prop",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Factory Kit",
+   "url": "https://kenney.nl/assets/factory-kit",
+   "packSlug": "factory-kit",
+   "originalFile": "assets/incoming/kenney/kenney_factory-kit/Models/GLB format/button-floor-round.glb"
+  },
+  "semanticRole": "实验控制踏板",
+  "tags": [
+   "button",
+   "control",
+   "education"
+  ],
+  "compatibleBiome": [
+   "indoor",
+   "lab"
+  ],
+  "compatibleGrammar": [
+   "interior"
+  ],
+  "compatibleRegion": [
+   "indoor"
+  ],
+  "collisionType": "box",
+  "navigationType": "blocked",
+  "note": ""
+ },
+ {
+  "id": "eq-hoist",
+  "slug": "equip.hoist",
+  "name": "小型吊机",
+  "category": "education",
+  "slot": "Laboratory Equipment",
+  "group": "D",
+  "src": "assets/incoming/kenney/kenney_factory-kit/Models/GLB format/crane.glb",
+  "targetSize": 2.2,
+  "targetAxis": "y",
+  "kind": "prop",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Factory Kit",
+   "url": "https://kenney.nl/assets/factory-kit",
+   "packSlug": "factory-kit",
+   "originalFile": "assets/incoming/kenney/kenney_factory-kit/Models/GLB format/crane.glb"
+  },
+  "semanticRole": "工坊/实验吊装设备",
+  "tags": [
+   "crane",
+   "hoist",
+   "education"
+  ],
+  "compatibleBiome": [
+   "indoor",
+   "lab"
+  ],
+  "compatibleGrammar": [
+   "interior"
+  ],
+  "compatibleRegion": [
+   "indoor"
+  ],
+  "collisionType": "box",
+  "navigationType": "blocked",
+  "note": ""
+ },
+ {
+  "id": "eq-machine-window",
+  "slug": "equip.machine-window",
+  "name": "观察窗机器",
+  "category": "education",
+  "slot": "Laboratory Equipment",
+  "group": "D",
+  "src": "assets/incoming/kenney/kenney_factory-kit/Models/GLB format/machine-window.glb",
+  "targetSize": 2.0,
+  "targetAxis": "y",
+  "kind": "prop",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Factory Kit",
+   "url": "https://kenney.nl/assets/factory-kit",
+   "packSlug": "factory-kit",
+   "originalFile": "assets/incoming/kenney/kenney_factory-kit/Models/GLB format/machine-window.glb"
+  },
+  "semanticRole": "带观察窗的实验机",
+  "tags": [
+   "machine",
+   "observation",
+   "education"
+  ],
+  "compatibleBiome": [
+   "indoor",
+   "lab"
+  ],
+  "compatibleGrammar": [
+   "interior"
+  ],
+  "compatibleRegion": [
+   "indoor"
+  ],
+  "collisionType": "box",
+  "navigationType": "blocked",
+  "note": ""
+ },
+ {
+  "id": "int-door-arch",
+  "slug": "int.door-arch",
+  "name": "可交互圆顶门",
+  "category": "interactive",
+  "slot": "Doors",
+  "group": "E",
+  "src": "assets/incoming/kenney/kenney_building-kit/Models/GLB format/door-rotate-round-a.glb",
+  "targetSize": 2.4,
+  "targetAxis": "y",
+  "kind": "prop",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Building Kit",
+   "url": "https://kenney.nl/assets/building-kit",
+   "packSlug": "building-kit",
+   "originalFile": "assets/incoming/kenney/kenney_building-kit/Models/GLB format/door-rotate-round-a.glb"
+  },
+  "semanticRole": "室内外过渡门（可交互）",
+  "tags": [
+   "door",
+   "portal",
+   "interactive"
+  ],
+  "compatibleBiome": [
+   "indoor",
+   "campus"
+  ],
+  "compatibleGrammar": [
+   "interaction"
+  ],
+  "compatibleRegion": [
+   "indoor"
+  ],
+  "collisionType": "none",
+  "navigationType": "walkable",
+  "note": ""
+ },
+ {
+  "id": "int-door-square",
+  "slug": "int.door-square",
+  "name": "可交互方门",
+  "category": "interactive",
+  "slot": "Doors",
+  "group": "E",
+  "src": "assets/incoming/kenney/kenney_building-kit/Models/GLB format/door-rotate-square-a.glb",
+  "targetSize": 2.4,
+  "targetAxis": "y",
+  "kind": "prop",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Building Kit",
+   "url": "https://kenney.nl/assets/building-kit",
+   "packSlug": "building-kit",
+   "originalFile": "assets/incoming/kenney/kenney_building-kit/Models/GLB format/door-rotate-square-a.glb"
+  },
+  "semanticRole": "室内方门（可交互）",
+  "tags": [
+   "door",
+   "interactive"
+  ],
+  "compatibleBiome": [
+   "indoor",
+   "campus"
+  ],
+  "compatibleGrammar": [
+   "interaction"
+  ],
+  "compatibleRegion": [
+   "indoor"
+  ],
+  "collisionType": "none",
+  "navigationType": "walkable",
+  "note": ""
+ },
+ {
+  "id": "int-door-sliding",
+  "slug": "int.door-sliding",
+  "name": "滑动舱门",
+  "category": "interactive",
+  "slot": "Doors",
+  "group": "E",
+  "src": "assets/incoming/kenney/kenney_space-station-kit/Models/GLB format/door-single.glb",
+  "targetSize": 2.2,
+  "targetAxis": "y",
+  "kind": "prop",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Space Station Kit",
+   "url": "https://kenney.nl/assets/space-station-kit",
+   "packSlug": "space-station-kit",
+   "originalFile": "assets/incoming/kenney/kenney_space-station-kit/Models/GLB format/door-single.glb"
+  },
+  "semanticRole": "实验室滑动门",
+  "tags": [
+   "door",
+   "sci-fi",
+   "interactive"
+  ],
+  "compatibleBiome": [
+   "indoor",
+   "campus"
+  ],
+  "compatibleGrammar": [
+   "interaction"
+  ],
+  "compatibleRegion": [
+   "indoor"
+  ],
+  "collisionType": "none",
+  "navigationType": "walkable",
+  "note": ""
+ },
+ {
+  "id": "int-plate",
+  "slug": "int.pressure-plate",
+  "name": "方形压力板",
+  "category": "interactive",
+  "slot": "Pedestals",
+  "group": "E",
+  "src": "assets/incoming/kenney/kenney_factory-kit/Models/GLB format/button-floor-square.glb",
+  "targetSize": 0.6,
+  "targetAxis": "xz",
+  "kind": "prop",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Factory Kit",
+   "url": "https://kenney.nl/assets/factory-kit",
+   "packSlug": "factory-kit",
+   "originalFile": "assets/incoming/kenney/kenney_factory-kit/Models/GLB format/button-floor-square.glb"
+  },
+  "semanticRole": "解谜压力板",
+  "tags": [
+   "plate",
+   "puzzle",
+   "interactive"
+  ],
+  "compatibleBiome": [
+   "indoor",
+   "campus"
+  ],
+  "compatibleGrammar": [
+   "interaction"
+  ],
+  "compatibleRegion": [
+   "indoor"
+  ],
+  "collisionType": "none",
+  "navigationType": "walkable",
+  "note": ""
+ },
+ {
+  "id": "int-direction-arrow",
+  "slug": "int.direction-arrow",
+  "name": "地面指示箭头",
+  "category": "interactive",
+  "slot": "Markers",
+  "group": "E",
+  "src": "assets/incoming/kenney/kenney_factory-kit/Models/GLB format/arrow.glb",
+  "targetSize": 0.9,
+  "targetAxis": "xz",
+  "kind": "prop",
+  "yaw": 0.0,
+  "doubleSided": false,
+  "source": {
+   "site": "Kenney",
+   "pack": "Factory Kit",
+   "url": "https://kenney.nl/assets/factory-kit",
+   "packSlug": "factory-kit",
+   "originalFile": "assets/incoming/kenney/kenney_factory-kit/Models/GLB format/arrow.glb"
+  },
+  "semanticRole": "地面导航指示",
+  "tags": [
+   "arrow",
+   "wayfinding",
+   "interactive"
+  ],
+  "compatibleBiome": [
+   "indoor",
+   "campus"
+  ],
+  "compatibleGrammar": [
+   "interaction"
+  ],
+  "compatibleRegion": [
+   "indoor"
+  ],
+  "collisionType": "none",
+  "navigationType": "walkable",
+  "note": ""
+ }
+]

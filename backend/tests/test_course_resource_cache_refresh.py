@@ -448,9 +448,10 @@ def test_pruning_one_shared_path_reference_keeps_file_available(
     assert repo.cache_path_is_referenced("old/old-hash")
 
 
-def test_stale_cache_cleanup_does_not_delete_a_refreshed_same_path(cached_resource):
+def test_stale_cache_cleanup_does_not_delete_a_refreshed_same_path(cached_resource, monkeypatch):
     repo, item, _, _ = cached_resource
     observed = repo.get_cache(item_id=item.id, user_id=item.user_id)
+    monkeypatch.setattr("app.repositories.course_content_repository._now", lambda: observed["cached_at"])
     repo.upsert_cache(
         item_id=item.id,
         user_id=item.user_id,

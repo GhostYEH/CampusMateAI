@@ -36,6 +36,7 @@ function readLocalProps(): Record<string, string> {
 function ensureGeneratedApiEnv(): void {
   const props: Record<string, string> = readLocalProps();
   const devHost: string = (props['DEV_HOST'] || '').trim() || '127.0.0.1';
+  const classroomOrigin: string = (props['HEWAN_WEB_ORIGIN'] || '').trim();
   const prodUrl: string = (props['PROD_API_BASE_URL'] || '').trim();
   const target: string = path.join(__dirname, 'entry', 'src', 'main', 'ets', 'core', 'GeneratedApiEnv.ets');
   const content: string =
@@ -43,6 +44,7 @@ function ensureGeneratedApiEnv(): void {
     '// harmony/api.local.properties 与本文件均被 .gitignore 忽略, 不会纳入版本控制。\n' +
     'export class GeneratedApiEnv {\n' +
     `  static readonly DEV_HOST: string = ${JSON.stringify(devHost)};\n` +
+    "  static readonly HEWAN_WEB_ORIGIN: string = " + JSON.stringify(classroomOrigin) + ";\n" +
     `  static readonly PROD_API_BASE_URL: string = ${JSON.stringify(prodUrl)};\n` +
     '}\n';
   try {

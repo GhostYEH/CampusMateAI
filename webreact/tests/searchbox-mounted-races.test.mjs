@@ -25,7 +25,6 @@ const vite = await createServer({
       const shellMocks = {
         "../app/AppContext.jsx": "search-context",
         "../app/routePreload.js": "search-preload",
-        "../app/shellMode.js": "search-mode",
         "./SmoothCursor.jsx": "search-noop",
         "./GlassSurface.jsx": "search-glass",
         "./Icon.jsx": "search-icon",
@@ -48,7 +47,6 @@ const vite = await createServer({
       `;
       if (id === "\0search-context") return `export function useApp(){return {session:null,unreadCount:0,pendingCount:0,reduceMotion:true}}`;
       if (id === "\0search-preload") return `export function preloadRoute(){}`;
-      if (id === "\0search-mode") return `export function isMagicClassImmersivePath(){return false}`;
       if (id === "\0search-noop") return `export default function Noop(){return null}`;
       if (id === "\0search-glass") return `import React from "react"; export default function Glass({children,className,role,...props}){return React.createElement("div",{className,role,"aria-label":props["aria-label"]},children)}`;
       if (id === "\0search-icon") return `export function Icon(){return null}`;

@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { config } from '../config.js';
+import { readWorldIndex } from '../../../godot-client/tools/publish-world.mjs';
 import { pathById } from '../../public/lesson-paths.js';
 import { specialtyById } from '../../public/learning-fields.js';
 import {
@@ -118,14 +119,7 @@ function loadTemplates(HttpError) {
 }
 
 function readWorldsIndex() {
-  const indexFile = path.join(AI_COURSE_PATHS.projectRoot, 'godot-client', 'data', 'worlds.json');
-  let index = { worlds: [] };
-  try {
-    index = JSON.parse(fs.readFileSync(indexFile, 'utf8'));
-  } catch {
-    return [];
-  }
-  const records = Array.isArray(index.worlds) ? index.worlds : [];
+  const { worlds: records } = readWorldIndex();
   const interactive = studioWorldIds();
   return records.map((w) => ({
     worldId: w.worldId,

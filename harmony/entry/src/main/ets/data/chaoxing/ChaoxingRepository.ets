@@ -57,7 +57,7 @@ export class ChaoxingRepository {
       await this.apiClient.requestVoid(http.RequestMethod.POST, 'chaoxing/sync');
     } catch (error) {
       this.lastStatus = ChaoxingStatusMapper.fromFailure(error as ChaoxingFailure, this.lastStatus);
-      throw error;
+      throw error as Error;
     }
   }
 

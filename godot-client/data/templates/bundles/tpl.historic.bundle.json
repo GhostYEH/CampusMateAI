@@ -1,0 +1,7093 @@
+{
+  "bundleVersion": "runtime-world-bundle/1.0",
+  "worldId": "world.template.historic",
+  "courseId": "course.historic",
+  "chapterId": "chap.historic.base",
+  "worldRevision": 0,
+  "schemaVersion": "world-spec/1.0",
+  "worldSpec": {
+    "schemaVersion": "world-spec/1.0",
+    "worldId": "world.template.historic",
+    "worldVersion": "1.0.0",
+    "title": "旧城档案区",
+    "englishTitle": "Old Quarter Archive",
+    "language": "zh-CN",
+    "worldTheme": "旧城档案区 · 米黄石墙 + 深棕木 + 黄铜灯；街巷、广场、档案馆与议事厅组成的旧城区。",
+    "worldPremise": "旧城正在整理一批跨年代课程档案。你是新来的档案编目员，要先从南门进入钟楼广场，走通档案馆与议事厅，再把叙事、证据与立场型知识点挂到街区知识槽。",
+    "worldIdentity": "一座有机街巷世界：南城门、钟楼广场、档案馆街区、议事厅街区、市集巷、旧钟楼台。",
+    "mainStory": "旧城准备开放历史、法律、文学与商科课程。守门人要求你先完成街区自检：点亮三处档案槽，再到旧钟楼台提交编目记录。",
+    "playerRole": "档案编目员",
+    "mainConflict": "街区里的档案与证词互相矛盾，必须先建立可追溯的空间证据链。",
+    "learningMotivation": "每点亮一处档案槽，街灯就亮起一段。",
+    "tone": "温暖、旧石、略带叙事感。",
+    "targetAudience": "历史、法律、文学、商科与人文课程；适合案例、证据、立场与时间线型知识点。",
+    "coordinateSystem": {
+      "engine": "Godot 4",
+      "renderer": "gl_compatibility",
+      "units": "meter",
+      "upAxis": "Y",
+      "forwardAxis": "+Z",
+      "handedness": "right-handed (Godot)",
+      "origin": "旧城档案区南门出生点中心地面，Y=0",
+      "axes": {
+        "x": "+X 东，-X 西",
+        "z": "+Z 南，-Z 北",
+        "y": "+Y 上"
+      },
+      "assetConvention": "asset forward +Z, origin center-bottom, minY=0"
+    },
+    "worldScale": {
+      "bounds": {
+        "x": [
+          -56,
+          56
+        ],
+        "z": [
+          -56,
+          56
+        ],
+        "y": [
+          0,
+          12
+        ]
+      },
+      "size": {
+        "x": 112,
+        "z": 112,
+        "y": 12
+      },
+      "playableAreaSqM": 9100,
+      "outdoorRegionCount": 7,
+      "interiorCount": 2,
+      "buildingCount": 4,
+      "targetPlaytimeMinutes": 20,
+      "walkSpeed": 4.5,
+      "runSpeed": 6.2,
+      "fastTravel": false,
+      "rationale": "112×112 m 容纳 7 个区域、2 座可进入建筑与 1 条主环线；基础循环 20 分钟内完成，不把时间浪费在空跑。"
+    },
+    "mapTopology": {
+      "type": "hub-and-spoke-with-loop",
+      "description": "开放主地图（7 个室外区域）+ 2 个可进入室内场景；室内通过传送门切换，模板校准状态跨场景保留。",
+      "mainAxis": "南城门 → 钟楼广场 → 档案馆街区 → 议事厅街区 → 市集巷 → 旧钟楼台 → 城墙外新街区",
+      "branches": [
+        "中央枢纽 → 档案馆街区",
+        "中央枢纽 → 议事厅街区",
+        "中央枢纽 → 市集巷"
+      ],
+      "loops": [
+        "教学支路之间保留一条环路，避免回头路"
+      ],
+      "gates": [
+        "quest.arrival → 地图碑与两座建筑",
+        "quest.calibration → 三处教学槽 + 终审终端"
+      ],
+      "whyNotBigger": "模板只承担“空间自检 + 知识槽校准”；更大的地图属于具体课程生成阶段，由 WorldPatch 扩展。"
+    },
+    "regions": [
+      {
+        "regionId": "region.historic.south-gate",
+        "name": "南城门",
+        "type": "story",
+        "bounds": {
+          "x": [
+            -12,
+            12
+          ],
+          "z": [
+            36,
+            50
+          ],
+          "y": [
+            0.2,
+            12
+          ]
+        },
+        "polygon": [
+          [
+            -12,
+            36
+          ],
+          [
+            12,
+            36
+          ],
+          [
+            12,
+            50
+          ],
+          [
+            -12,
+            50
+          ]
+        ],
+        "elevation": 0.2,
+        "mapColor": "#D2BD9A",
+        "mapLabel": [
+          0,
+          38
+        ],
+        "teachingPurpose": "不承载新知识；完成城门登记、街区图与第一段讲述。",
+        "gamePurpose": "出生点、任务板、守门人 NPC。",
+        "buildings": [
+          "building.gate-house"
+        ],
+        "npcs": [
+          "npc.gatekeeper"
+        ],
+        "interactables": [
+          "int.historic.quest-board"
+        ],
+        "quests": [
+          "quest.historic.arrival"
+        ],
+        "landmarks": [],
+        "entryCondition": "新游戏开始。",
+        "exitCondition": "可随时离开。",
+        "connections": [
+          {
+            "to": "region.historic.bell-plaza",
+            "via": "path.main",
+            "type": "walk"
+          }
+        ],
+        "extensions": {
+          "key": "south-gate"
+        }
+      },
+      {
+        "regionId": "region.historic.bell-plaza",
+        "name": "钟楼广场",
+        "type": "hub",
+        "bounds": {
+          "x": [
+            -20,
+            20
+          ],
+          "z": [
+            12,
+            34
+          ],
+          "y": [
+            0.2,
+            12
+          ]
+        },
+        "polygon": [
+          [
+            -20,
+            12
+          ],
+          [
+            20,
+            12
+          ],
+          [
+            20,
+            34
+          ],
+          [
+            -20,
+            34
+          ]
+        ],
+        "elevation": 0.2,
+        "mapColor": "#DEC9A8",
+        "mapLabel": [
+          0,
+          14
+        ],
+        "teachingPurpose": "方向枢纽；用钟楼与石碑提示三条街区支路。",
+        "gamePurpose": "地图碑、说书人、主街分叉。",
+        "buildings": [],
+        "npcs": [
+          "npc.storyteller"
+        ],
+        "interactables": [
+          "int.historic.map-stele"
+        ],
+        "quests": [
+          "quest.historic.calibration"
+        ],
+        "landmarks": [],
+        "entryCondition": "从相邻区域步行进入。",
+        "exitCondition": "可随时离开。",
+        "connections": [
+          {
+            "to": "region.historic.south-gate",
+            "via": "path.main",
+            "type": "walk"
+          },
+          {
+            "to": "region.historic.old-tower",
+            "via": "path.main",
+            "type": "walk"
+          },
+          {
+            "to": "region.historic.archive-quarter",
+            "via": "path.archive",
+            "type": "walk"
+          },
+          {
+            "to": "region.historic.council-quarter",
+            "via": "path.council",
+            "type": "walk"
+          },
+          {
+            "to": "region.historic.archive-quarter",
+            "via": "path.loop",
+            "type": "walk"
+          },
+          {
+            "to": "region.historic.market-lane",
+            "via": "path.loop",
+            "type": "walk"
+          },
+          {
+            "to": "region.historic.council-quarter",
+            "via": "path.loop",
+            "type": "walk"
+          }
+        ],
+        "extensions": {
+          "key": "bell-plaza"
+        }
+      },
+      {
+        "regionId": "region.historic.archive-quarter",
+        "name": "档案馆街区",
+        "type": "teaching",
+        "bounds": {
+          "x": [
+            -50,
+            -22
+          ],
+          "z": [
+            -2,
+            26
+          ],
+          "y": [
+            0.2,
+            12
+          ]
+        },
+        "polygon": [
+          [
+            -50,
+            -2
+          ],
+          [
+            -22,
+            -2
+          ],
+          [
+            -22,
+            26
+          ],
+          [
+            -50,
+            26
+          ]
+        ],
+        "elevation": 0.2,
+        "mapColor": "#D2BE9E",
+        "mapLabel": [
+          0,
+          0
+        ],
+        "teachingPurpose": "承载时间线、证据、分类与档案型知识槽。",
+        "gamePurpose": "档案馆入口、证据知识槽。",
+        "buildings": [
+          "building.archive"
+        ],
+        "npcs": [],
+        "interactables": [
+          "int.historic.slot.slot-a"
+        ],
+        "quests": [],
+        "landmarks": [],
+        "entryCondition": "从相邻区域步行进入。",
+        "exitCondition": "可随时离开。",
+        "connections": [
+          {
+            "to": "region.historic.bell-plaza",
+            "via": "path.archive",
+            "type": "walk"
+          },
+          {
+            "to": "region.historic.market-lane",
+            "via": "path.market",
+            "type": "walk"
+          },
+          {
+            "to": "region.historic.bell-plaza",
+            "via": "path.loop",
+            "type": "walk"
+          }
+        ],
+        "extensions": {
+          "key": "archive-quarter"
+        }
+      },
+      {
+        "regionId": "region.historic.council-quarter",
+        "name": "议事厅街区",
+        "type": "teaching",
+        "bounds": {
+          "x": [
+            22,
+            50
+          ],
+          "z": [
+            -2,
+            26
+          ],
+          "y": [
+            0.2,
+            12
+          ]
+        },
+        "polygon": [
+          [
+            22,
+            -2
+          ],
+          [
+            50,
+            -2
+          ],
+          [
+            50,
+            26
+          ],
+          [
+            22,
+            26
+          ]
+        ],
+        "elevation": 0.2,
+        "mapColor": "#D8C4A2",
+        "mapLabel": [
+          0,
+          0
+        ],
+        "teachingPurpose": "承载立场、论证、程序与判例型知识槽。",
+        "gamePurpose": "议事厅入口、论辩知识槽。",
+        "buildings": [
+          "building.council"
+        ],
+        "npcs": [],
+        "interactables": [
+          "int.historic.slot.slot-b"
+        ],
+        "quests": [],
+        "landmarks": [],
+        "entryCondition": "从相邻区域步行进入。",
+        "exitCondition": "可随时离开。",
+        "connections": [
+          {
+            "to": "region.historic.bell-plaza",
+            "via": "path.council",
+            "type": "walk"
+          },
+          {
+            "to": "region.historic.market-lane",
+            "via": "path.market",
+            "type": "walk"
+          },
+          {
+            "to": "region.historic.bell-plaza",
+            "via": "path.loop",
+            "type": "walk"
+          }
+        ],
+        "extensions": {
+          "key": "council-quarter"
+        }
+      },
+      {
+        "regionId": "region.historic.market-lane",
+        "name": "市集巷",
+        "type": "teaching",
+        "bounds": {
+          "x": [
+            -20,
+            20
+          ],
+          "z": [
+            -16,
+            10
+          ],
+          "y": [
+            0.2,
+            12
+          ]
+        },
+        "polygon": [
+          [
+            -20,
+            -16
+          ],
+          [
+            20,
+            -16
+          ],
+          [
+            20,
+            10
+          ],
+          [
+            -20,
+            10
+          ]
+        ],
+        "elevation": 0.2,
+        "mapColor": "#D6C09C",
+        "mapLabel": [
+          0,
+          -14
+        ],
+        "teachingPurpose": "承载交易、案例、叙事与角色型知识槽。",
+        "gamePurpose": "市集摊位、叙事知识槽、NPC 活动区。",
+        "buildings": [],
+        "npcs": [],
+        "interactables": [
+          "int.historic.slot.slot-c"
+        ],
+        "quests": [],
+        "landmarks": [],
+        "entryCondition": "从相邻区域步行进入。",
+        "exitCondition": "可随时离开。",
+        "connections": [
+          {
+            "to": "region.historic.archive-quarter",
+            "via": "path.market",
+            "type": "walk"
+          },
+          {
+            "to": "region.historic.council-quarter",
+            "via": "path.market",
+            "type": "walk"
+          },
+          {
+            "to": "region.historic.bell-plaza",
+            "via": "path.loop",
+            "type": "walk"
+          }
+        ],
+        "extensions": {
+          "key": "market-lane"
+        }
+      },
+      {
+        "regionId": "region.historic.old-tower",
+        "name": "旧钟楼台",
+        "type": "climax",
+        "bounds": {
+          "x": [
+            -16,
+            16
+          ],
+          "z": [
+            -48,
+            -20
+          ],
+          "y": [
+            0.2,
+            12
+          ]
+        },
+        "polygon": [
+          [
+            -16,
+            -48
+          ],
+          [
+            16,
+            -48
+          ],
+          [
+            16,
+            -20
+          ],
+          [
+            -16,
+            -20
+          ]
+        ],
+        "elevation": 0.2,
+        "mapColor": "#E0CCAE",
+        "mapLabel": [
+          0,
+          -46
+        ],
+        "teachingPurpose": "综合校准；要求前三槽全部点亮。",
+        "gamePurpose": "终审终端、旧钟楼地标。",
+        "buildings": [
+          "building.old-bell-tower"
+        ],
+        "npcs": [
+          "npc.merchant"
+        ],
+        "interactables": [
+          "int.historic.slot.slot-climax"
+        ],
+        "quests": [],
+        "landmarks": [],
+        "entryCondition": "从相邻区域步行进入。",
+        "exitCondition": "完成三处知识槽后激活终审。",
+        "connections": [
+          {
+            "to": "region.historic.bell-plaza",
+            "via": "path.main",
+            "type": "walk"
+          },
+          {
+            "to": "region.historic.outer-quarter",
+            "via": "path.extension",
+            "type": "walk"
+          }
+        ],
+        "extensions": {
+          "key": "old-tower"
+        }
+      },
+      {
+        "regionId": "region.historic.outer-quarter",
+        "name": "城墙外新街区",
+        "type": "extension",
+        "bounds": {
+          "x": [
+            32,
+            50
+          ],
+          "z": [
+            -44,
+            -28
+          ],
+          "y": [
+            0.2,
+            12
+          ]
+        },
+        "polygon": [
+          [
+            32,
+            -44
+          ],
+          [
+            50,
+            -44
+          ],
+          [
+            50,
+            -28
+          ],
+          [
+            32,
+            -28
+          ]
+        ],
+        "elevation": 0.2,
+        "mapColor": "#CDB996",
+        "mapLabel": [
+          0,
+          -42
+        ],
+        "teachingPurpose": "预留扩展地块；WorldPatch 新增街区从这里接入。",
+        "gamePurpose": "扩展标记、未来街区。",
+        "buildings": [],
+        "npcs": [],
+        "interactables": [
+          "int.historic.extension-marker"
+        ],
+        "quests": [],
+        "landmarks": [],
+        "entryCondition": "从相邻区域步行进入。",
+        "exitCondition": "可随时离开。",
+        "connections": [
+          {
+            "to": "region.historic.old-tower",
+            "via": "path.extension",
+            "type": "walk"
+          }
+        ],
+        "extensions": {
+          "key": "outer-quarter"
+        }
+      }
+    ],
+    "terrain": {
+      "base": {
+        "id": "terrain.base",
+        "name": "旧城档案区基面",
+        "y": 0,
+        "material": "stone-grass",
+        "color": "#C8B08E"
+      },
+      "layers": [
+        {
+          "id": "terrain.historic.south-gate",
+          "name": "南城门台地",
+          "y": 0.2,
+          "bounds": {
+            "x": [
+              -12,
+              12
+            ],
+            "z": [
+              36,
+              50
+            ],
+            "y": [
+              0.2,
+              0.2
+            ]
+          },
+          "surface": "stone-tile",
+          "color": "#D2BD9A"
+        },
+        {
+          "id": "terrain.historic.bell-plaza",
+          "name": "钟楼广场台地",
+          "y": 0.2,
+          "bounds": {
+            "x": [
+              -20,
+              20
+            ],
+            "z": [
+              12,
+              34
+            ],
+            "y": [
+              0.2,
+              0.2
+            ]
+          },
+          "surface": "stone-tile",
+          "color": "#DEC9A8"
+        },
+        {
+          "id": "terrain.historic.archive-quarter",
+          "name": "档案馆街区台地",
+          "y": 0.2,
+          "bounds": {
+            "x": [
+              -50,
+              -22
+            ],
+            "z": [
+              -2,
+              26
+            ],
+            "y": [
+              0.2,
+              0.2
+            ]
+          },
+          "surface": "grass",
+          "color": "#D2BE9E"
+        },
+        {
+          "id": "terrain.historic.council-quarter",
+          "name": "议事厅街区台地",
+          "y": 0.2,
+          "bounds": {
+            "x": [
+              22,
+              50
+            ],
+            "z": [
+              -2,
+              26
+            ],
+            "y": [
+              0.2,
+              0.2
+            ]
+          },
+          "surface": "grass",
+          "color": "#D8C4A2"
+        },
+        {
+          "id": "terrain.historic.market-lane",
+          "name": "市集巷台地",
+          "y": 0.2,
+          "bounds": {
+            "x": [
+              -20,
+              20
+            ],
+            "z": [
+              -16,
+              10
+            ],
+            "y": [
+              0.2,
+              0.2
+            ]
+          },
+          "surface": "grass",
+          "color": "#D6C09C"
+        },
+        {
+          "id": "terrain.historic.old-tower",
+          "name": "旧钟楼台台地",
+          "y": 0.2,
+          "bounds": {
+            "x": [
+              -16,
+              16
+            ],
+            "z": [
+              -48,
+              -20
+            ],
+            "y": [
+              0.2,
+              0.2
+            ]
+          },
+          "surface": "grass",
+          "color": "#E0CCAE"
+        },
+        {
+          "id": "terrain.historic.outer-quarter",
+          "name": "城墙外新街区台地",
+          "y": 0.1,
+          "bounds": {
+            "x": [
+              32,
+              50
+            ],
+            "z": [
+              -44,
+              -28
+            ],
+            "y": [
+              0.1,
+              0.1
+            ]
+          },
+          "surface": "gravel",
+          "color": "#CDB996"
+        }
+      ]
+    },
+    "paths": [
+      {
+        "pathId": "path.main",
+        "name": "旧城主街",
+        "kind": "main",
+        "width": 6,
+        "points": [
+          [
+            0,
+            0.2,
+            50
+          ],
+          [
+            0,
+            0.2,
+            34
+          ],
+          [
+            0,
+            0.2,
+            12
+          ],
+          [
+            0,
+            0.2,
+            -20
+          ],
+          [
+            0,
+            0.2,
+            -31
+          ]
+        ],
+        "from": "region.historic.south-gate",
+        "to": "region.historic.old-tower",
+        "surface": "stone-paved",
+        "extensions": {
+          "traffic": "player+npc"
+        }
+      },
+      {
+        "pathId": "path.archive",
+        "name": "档案馆街",
+        "kind": "secondary",
+        "width": 5,
+        "points": [
+          [
+            0,
+            0.2,
+            28
+          ],
+          [
+            -22,
+            0.2,
+            28
+          ],
+          [
+            -36,
+            0.2,
+            28
+          ],
+          [
+            -36,
+            0.2,
+            20
+          ]
+        ],
+        "from": "region.historic.bell-plaza",
+        "to": "region.historic.archive-quarter",
+        "surface": "packed-earth",
+        "extensions": {
+          "traffic": "player"
+        }
+      },
+      {
+        "pathId": "path.council",
+        "name": "议事厅街",
+        "kind": "secondary",
+        "width": 5,
+        "points": [
+          [
+            0,
+            0.2,
+            28
+          ],
+          [
+            22,
+            0.2,
+            28
+          ],
+          [
+            36,
+            0.2,
+            28
+          ],
+          [
+            36,
+            0.2,
+            20
+          ]
+        ],
+        "from": "region.historic.bell-plaza",
+        "to": "region.historic.council-quarter",
+        "surface": "packed-earth",
+        "extensions": {
+          "traffic": "player"
+        }
+      },
+      {
+        "pathId": "path.market",
+        "name": "市集巷",
+        "kind": "secondary",
+        "width": 4,
+        "points": [
+          [
+            -20,
+            0.2,
+            2
+          ],
+          [
+            -8,
+            0.2,
+            8
+          ],
+          [
+            8,
+            0.2,
+            8
+          ],
+          [
+            20,
+            0.2,
+            2
+          ]
+        ],
+        "from": "region.historic.archive-quarter",
+        "to": "region.historic.council-quarter",
+        "surface": "packed-earth",
+        "extensions": {
+          "traffic": "player"
+        }
+      },
+      {
+        "pathId": "path.loop",
+        "name": "街区环路",
+        "kind": "service",
+        "width": 4,
+        "points": [
+          [
+            -20,
+            0.2,
+            18
+          ],
+          [
+            -20,
+            0.2,
+            4
+          ],
+          [
+            20,
+            0.2,
+            4
+          ],
+          [
+            20,
+            0.2,
+            18
+          ]
+        ],
+        "from": "region.historic.archive-quarter",
+        "to": "region.historic.council-quarter",
+        "surface": "packed-earth",
+        "extensions": {
+          "traffic": "player"
+        }
+      },
+      {
+        "pathId": "path.extension",
+        "name": "出城便道",
+        "kind": "service",
+        "width": 4,
+        "points": [
+          [
+            16,
+            0.2,
+            -30
+          ],
+          [
+            32,
+            0.2,
+            -30
+          ]
+        ],
+        "from": "region.historic.old-tower",
+        "to": "region.historic.outer-quarter",
+        "surface": "packed-earth",
+        "extensions": {
+          "traffic": "player"
+        }
+      }
+    ],
+    "buildings": [
+      {
+        "buildingId": "building.archive",
+        "name": "旧城档案馆",
+        "type": "enterable",
+        "footprint": {
+          "x": [
+            -43.05,
+            -28.95
+          ],
+          "z": [
+            6.75,
+            17.25
+          ],
+          "y": [
+            0,
+            6.1
+          ]
+        },
+        "height": 6.1,
+        "floors": 1,
+        "entrances": [
+          {
+            "id": "building.archive.door",
+            "position": [
+              -36,
+              0.2,
+              17.6
+            ],
+            "facing": "south",
+            "width": 2.2
+          }
+        ],
+        "interiorId": "interior.historic.archive-hall",
+        "theme": "石木档案馆；一层是编目与手稿展示。",
+        "assetRefs": [
+          "arch.library-01"
+        ],
+        "extensions": {
+          "prefabAssetId": "arch.library-01",
+          "mapColor": "#F2E2C8",
+          "scaleMode": "fit-footprint"
+        }
+      },
+      {
+        "buildingId": "building.council",
+        "name": "议事厅",
+        "type": "enterable",
+        "footprint": {
+          "x": [
+            28.95,
+            43.05
+          ],
+          "z": [
+            6.75,
+            17.25
+          ],
+          "y": [
+            0,
+            8.4
+          ]
+        },
+        "height": 8.4,
+        "floors": 1,
+        "entrances": [
+          {
+            "id": "building.council.door",
+            "position": [
+              36,
+              0.2,
+              17.6
+            ],
+            "facing": "south",
+            "width": 2.2
+          }
+        ],
+        "interiorId": "interior.historic.council-hall",
+        "theme": "带高窗的议事厅；一层是长桌与法案展示。",
+        "assetRefs": [
+          "arch.research-center-01"
+        ],
+        "extensions": {
+          "prefabAssetId": "arch.research-center-01",
+          "mapColor": "#EAD8B8",
+          "scaleMode": "fit-footprint"
+        }
+      },
+      {
+        "buildingId": "building.gate-house",
+        "name": "城门登记亭",
+        "type": "service",
+        "footprint": {
+          "x": [
+            -9.5,
+            -4.5
+          ],
+          "z": [
+            42,
+            46
+          ],
+          "y": [
+            0,
+            3.2
+          ]
+        },
+        "height": 3.2,
+        "floors": 1,
+        "entrances": [
+          {
+            "id": "building.gate-house.door",
+            "position": [
+              -7,
+              0.2,
+              42
+            ],
+            "facing": "south",
+            "width": 2.2
+          }
+        ],
+        "interiorId": null,
+        "theme": "石基木顶的城门登记亭。",
+        "assetRefs": [
+          "env.wall-low-01",
+          "env.wall-01",
+          "env.door-01"
+        ],
+        "extensions": {
+          "prefabAssetId": null,
+          "mapColor": "#F0DDBC",
+          "scaleMode": "fit-footprint"
+        }
+      },
+      {
+        "buildingId": "building.old-bell-tower",
+        "name": "旧钟楼",
+        "type": "landmark-building",
+        "footprint": {
+          "x": [
+            -3.1,
+            3.1
+          ],
+          "z": [
+            -38.25,
+            -31.75
+          ],
+          "y": [
+            0,
+            8.5
+          ]
+        },
+        "height": 8.5,
+        "floors": 1,
+        "entrances": [
+          {
+            "id": "building.old-bell-tower.door",
+            "position": [
+              0,
+              0.2,
+              -31.6
+            ],
+            "facing": "south",
+            "width": 2.2
+          }
+        ],
+        "interiorId": null,
+        "theme": "旧城最高的钟楼，塔身有铜钟。",
+        "assetRefs": [
+          "arch.tower-01"
+        ],
+        "extensions": {
+          "prefabAssetId": "arch.tower-01",
+          "mapColor": "#E4CFAE",
+          "scaleMode": "fit-footprint"
+        }
+      }
+    ],
+    "interiors": [
+      {
+        "interiorId": "interior.historic.archive-hall",
+        "name": "旧城档案馆 · 编目厅",
+        "parentBuilding": "building.archive",
+        "sceneKey": "interior.historic.archive-hall",
+        "bounds": {
+          "x": [
+            -11,
+            11
+          ],
+          "z": [
+            -7,
+            7
+          ],
+          "y": [
+            0,
+            4.2
+          ]
+        },
+        "spawn": [
+          8.8,
+          0,
+          0
+        ],
+        "exitPortal": "portal.historic.archive-hall.exit",
+        "zones": [
+          {
+            "id": "zone.archive.entry",
+            "name": "入口区",
+            "bounds": {
+              "x": [
+                5,
+                11
+              ],
+              "z": [
+                -5,
+                5
+              ],
+              "y": [
+                0,
+                0
+              ]
+            },
+            "type": "entry"
+          },
+          {
+            "id": "zone.archive.catalog",
+            "name": "编目区",
+            "bounds": {
+              "x": [
+                -6,
+                5
+              ],
+              "z": [
+                -5,
+                5
+              ],
+              "y": [
+                0,
+                0
+              ]
+            },
+            "type": "archive"
+          },
+          {
+            "id": "zone.archive.vault",
+            "name": "手稿库",
+            "bounds": {
+              "x": [
+                -11,
+                -6
+              ],
+              "z": [
+                -5,
+                5
+              ],
+              "y": [
+                0,
+                0
+              ]
+            },
+            "type": "storage"
+          }
+        ],
+        "layoutObjects": [
+          {
+            "id": "obj.historic.archive-hall.exit",
+            "label": "出口门",
+            "kind": "door",
+            "rect": [
+              9.399999999999999,
+              11,
+              -1.2,
+              1.2
+            ],
+            "position": [
+              10.2,
+              0
+            ],
+            "assetId": "env.door-01",
+            "rotationDeg": 90,
+            "scale": 1
+          },
+          {
+            "id": "obj.historic.archive-hall.1",
+            "label": "档案馆门",
+            "kind": "furniture",
+            "position": [
+              10.2,
+              0
+            ],
+            "assetId": "env.door-01",
+            "rotationDeg": 90,
+            "scale": 1
+          },
+          {
+            "id": "obj.historic.archive-hall.2",
+            "label": "密排架 A",
+            "kind": "furniture",
+            "position": [
+              -8.4,
+              -5.4
+            ],
+            "assetId": "furn.bookshelf-02",
+            "rotationDeg": 180,
+            "scale": 1
+          },
+          {
+            "id": "obj.historic.archive-hall.3",
+            "label": "密排架 B",
+            "kind": "furniture",
+            "position": [
+              -4.2,
+              -5.4
+            ],
+            "assetId": "furn.bookshelf-02",
+            "rotationDeg": 180,
+            "scale": 1
+          },
+          {
+            "id": "obj.historic.archive-hall.4",
+            "label": "密排架 C",
+            "kind": "furniture",
+            "position": [
+              0,
+              -5.4
+            ],
+            "assetId": "furn.bookshelf-02",
+            "rotationDeg": 180,
+            "scale": 1
+          },
+          {
+            "id": "obj.historic.archive-hall.5",
+            "label": "密排架 D",
+            "kind": "furniture",
+            "position": [
+              4.2,
+              -5.4
+            ],
+            "assetId": "furn.bookshelf-02",
+            "rotationDeg": 180,
+            "scale": 1
+          },
+          {
+            "id": "obj.historic.archive-hall.6",
+            "label": "密排架 E",
+            "kind": "furniture",
+            "position": [
+              8.4,
+              -5.4
+            ],
+            "assetId": "furn.bookshelf-02",
+            "rotationDeg": 180,
+            "scale": 1
+          },
+          {
+            "id": "obj.historic.archive-hall.7",
+            "label": "编目桌",
+            "kind": "furniture",
+            "position": [
+              -5,
+              1.6
+            ],
+            "assetId": "furn.desk-01",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.historic.archive-hall.8",
+            "label": "阅览桌",
+            "kind": "furniture",
+            "position": [
+              1,
+              1.6
+            ],
+            "assetId": "furn.desk-01",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.historic.archive-hall.9",
+            "label": "木椅 A",
+            "kind": "furniture",
+            "position": [
+              -5,
+              3.2
+            ],
+            "assetId": "furn.chair-02",
+            "rotationDeg": 180,
+            "scale": 1
+          },
+          {
+            "id": "obj.historic.archive-hall.10",
+            "label": "木椅 B",
+            "kind": "furniture",
+            "position": [
+              1,
+              3.2
+            ],
+            "assetId": "furn.chair-02",
+            "rotationDeg": 180,
+            "scale": 1
+          },
+          {
+            "id": "obj.historic.archive-hall.11",
+            "label": "手稿展示柜",
+            "kind": "furniture",
+            "position": [
+              -8.8,
+              4.6
+            ],
+            "assetId": "furn.display-case-01",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.historic.archive-hall.12",
+            "label": "书堆",
+            "kind": "furniture",
+            "position": [
+              8.4,
+              4.6
+            ],
+            "assetId": "deco.books-01",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.historic.archive-hall.13",
+            "label": "壁灯",
+            "kind": "furniture",
+            "position": [
+              -8.8,
+              -2.2
+            ],
+            "assetId": "deco.wall-lamp-01",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.historic.archive-hall.14",
+            "label": "检索台",
+            "kind": "furniture",
+            "position": [
+              6.4,
+              -2.2
+            ],
+            "assetId": "int.holographic-projector-01",
+            "rotationDeg": 0,
+            "scale": 1
+          }
+        ],
+        "npcs": [
+          "npc.archivist"
+        ],
+        "interactables": [],
+        "quests": [
+          "quest.historic.arrival",
+          "quest.historic.calibration"
+        ],
+        "assetRefs": [
+          "env.door-01",
+          "furn.bookshelf-02",
+          "furn.desk-01",
+          "furn.chair-02",
+          "furn.display-case-01",
+          "deco.books-01",
+          "deco.wall-lamp-01",
+          "int.holographic-projector-01"
+        ],
+        "extensions": {
+          "theme": "米黄石墙 + 深棕木 + 黄铜灯；街巷、广场、档案馆与议事厅组成的旧城区。",
+          "roomType": "archive-hall",
+          "fogColor": "#F0DFC4"
+        }
+      },
+      {
+        "interiorId": "interior.historic.council-hall",
+        "name": "议事厅 · 长桌厅",
+        "parentBuilding": "building.council",
+        "sceneKey": "interior.historic.council-hall",
+        "bounds": {
+          "x": [
+            -10,
+            10
+          ],
+          "z": [
+            -7,
+            7
+          ],
+          "y": [
+            0,
+            4.4
+          ]
+        },
+        "spawn": [
+          8.2,
+          0,
+          0
+        ],
+        "exitPortal": "portal.historic.council-hall.exit",
+        "zones": [
+          {
+            "id": "zone.council.entry",
+            "name": "入口区",
+            "bounds": {
+              "x": [
+                5,
+                10
+              ],
+              "z": [
+                -5,
+                5
+              ],
+              "y": [
+                0,
+                0
+              ]
+            },
+            "type": "entry"
+          },
+          {
+            "id": "zone.council.debate",
+            "name": "议事区",
+            "bounds": {
+              "x": [
+                -6,
+                5
+              ],
+              "z": [
+                -5,
+                5
+              ],
+              "y": [
+                0,
+                0
+              ]
+            },
+            "type": "debate"
+          },
+          {
+            "id": "zone.council.exhibit",
+            "name": "法案展示区",
+            "bounds": {
+              "x": [
+                -10,
+                -6
+              ],
+              "z": [
+                -5,
+                5
+              ],
+              "y": [
+                0,
+                0
+              ]
+            },
+            "type": "display"
+          }
+        ],
+        "layoutObjects": [
+          {
+            "id": "obj.historic.council-hall.exit",
+            "label": "出口门",
+            "kind": "door",
+            "rect": [
+              8.799999999999999,
+              10.4,
+              -1.2,
+              1.2
+            ],
+            "position": [
+              9.6,
+              0
+            ],
+            "assetId": "env.door-01",
+            "rotationDeg": 90,
+            "scale": 1
+          },
+          {
+            "id": "obj.historic.council-hall.1",
+            "label": "议事厅门",
+            "kind": "furniture",
+            "position": [
+              9.6,
+              0
+            ],
+            "assetId": "env.door-01",
+            "rotationDeg": 90,
+            "scale": 1
+          },
+          {
+            "id": "obj.historic.council-hall.2",
+            "label": "长桌 A",
+            "kind": "furniture",
+            "position": [
+              -6,
+              -3.4
+            ],
+            "assetId": "furn-desk-corner",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.historic.council-hall.3",
+            "label": "长桌 B",
+            "kind": "furniture",
+            "position": [
+              0,
+              -3.4
+            ],
+            "assetId": "furn-desk-corner",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.historic.council-hall.4",
+            "label": "长桌 C",
+            "kind": "furniture",
+            "position": [
+              6,
+              -3.4
+            ],
+            "assetId": "furn-desk-corner",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.historic.council-hall.5",
+            "label": "议员椅 A",
+            "kind": "furniture",
+            "position": [
+              -6,
+              -1.2
+            ],
+            "assetId": "furn-chair-modern",
+            "rotationDeg": 180,
+            "scale": 1
+          },
+          {
+            "id": "obj.historic.council-hall.6",
+            "label": "议员椅 B",
+            "kind": "furniture",
+            "position": [
+              0,
+              -1.2
+            ],
+            "assetId": "furn-chair-modern",
+            "rotationDeg": 180,
+            "scale": 1
+          },
+          {
+            "id": "obj.historic.council-hall.7",
+            "label": "议员椅 C",
+            "kind": "furniture",
+            "position": [
+              6,
+              -1.2
+            ],
+            "assetId": "furn-chair-modern",
+            "rotationDeg": 180,
+            "scale": 1
+          },
+          {
+            "id": "obj.historic.council-hall.8",
+            "label": "法案展示柜",
+            "kind": "furniture",
+            "position": [
+              -8.6,
+              4.8
+            ],
+            "assetId": "furn.display-case-01",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.historic.council-hall.9",
+            "label": "议事档案",
+            "kind": "furniture",
+            "position": [
+              8.4,
+              4.4
+            ],
+            "assetId": "furn.bookshelf-02",
+            "rotationDeg": 180,
+            "scale": 1
+          },
+          {
+            "id": "obj.historic.council-hall.10",
+            "label": "议事大屏",
+            "kind": "furniture",
+            "position": [
+              0,
+              -6.6
+            ],
+            "assetId": "eq.display-screen-01",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.historic.council-hall.11",
+            "label": "壁灯 A",
+            "kind": "furniture",
+            "position": [
+              -8.6,
+              -1.6
+            ],
+            "assetId": "deco.wall-lamp-01",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.historic.council-hall.12",
+            "label": "壁灯 B",
+            "kind": "furniture",
+            "position": [
+              8.6,
+              -1.6
+            ],
+            "assetId": "deco.wall-lamp-01",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.historic.council-hall.13",
+            "label": "盆栽",
+            "kind": "furniture",
+            "position": [
+              -8.6,
+              1.8
+            ],
+            "assetId": "deco.plant-01",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.historic.council-hall.14",
+            "label": "表决基座",
+            "kind": "furniture",
+            "position": [
+              4.4,
+              4.4
+            ],
+            "assetId": "int.interactive-pedestal-01",
+            "rotationDeg": 0,
+            "scale": 1
+          }
+        ],
+        "npcs": [
+          "npc.councilor"
+        ],
+        "interactables": [],
+        "quests": [
+          "quest.historic.arrival",
+          "quest.historic.calibration"
+        ],
+        "assetRefs": [
+          "env.door-01",
+          "furn-desk-corner",
+          "furn-chair-modern",
+          "furn.display-case-01",
+          "furn.bookshelf-02",
+          "eq.display-screen-01",
+          "deco.wall-lamp-01",
+          "deco.plant-01",
+          "int.interactive-pedestal-01"
+        ],
+        "extensions": {
+          "theme": "米黄石墙 + 深棕木 + 黄铜灯；街巷、广场、档案馆与议事厅组成的旧城区。",
+          "roomType": "council-hall",
+          "fogColor": "#F0DFC4"
+        }
+      }
+    ],
+    "landmarks": [
+      {
+        "landmarkId": "landmark.historic.hub",
+        "name": "旧城档案区中央地标",
+        "type": "concept",
+        "regionId": "region.historic.bell-plaza",
+        "position": [
+          0,
+          0.2,
+          20
+        ],
+        "assetRefs": [
+          "env.pillar-01",
+          "deco.prop-01"
+        ],
+        "narrativeMeaning": "模板方向枢纽；三条教学支路从脚下展开。"
+      },
+      {
+        "landmarkId": "landmark.historic.climax",
+        "name": "终审地标",
+        "type": "terminal",
+        "regionId": "region.historic.old-tower",
+        "position": [
+          0,
+          0.2,
+          -25.5
+        ],
+        "assetRefs": [
+          "int.interactive-pedestal-01",
+          "deco.prop-01"
+        ],
+        "narrativeMeaning": "模板校准终端；三处知识槽全部点亮后响应。"
+      }
+    ],
+    "npcs": [
+      {
+        "npcId": "npc.gatekeeper",
+        "name": "老门",
+        "title": "南门守门人",
+        "role": "quest-giver",
+        "sceneId": "region.historic.south-gate",
+        "position": [
+          0,
+          0,
+          45.5
+        ],
+        "facing": [
+          0,
+          0,
+          -1
+        ],
+        "appearance": {
+          "bodyColor": "#6E5A3E",
+          "accentColor": "#C6923A",
+          "silhouette": "worker"
+        },
+        "dialogueTopics": [
+          "入城登记",
+          "街区图",
+          "三处档案槽"
+        ],
+        "barks": [
+          "先看出处，再下结论。",
+          "钟楼广场往西是档案馆。"
+        ],
+        "questIds": [
+          "quest.historic.arrival"
+        ],
+        "extensions": {
+          "characterAssetId": "char.npc-01",
+          "intro": "旧城不大，但每条巷子都有出处。先登记，再去钟楼广场看街区图。"
+        }
+      },
+      {
+        "npcId": "npc.storyteller",
+        "name": "说书人",
+        "title": "广场讲述者",
+        "role": "guide",
+        "sceneId": "region.historic.bell-plaza",
+        "position": [
+          -6,
+          0,
+          28
+        ],
+        "facing": [
+          1,
+          0,
+          0
+        ],
+        "appearance": {
+          "bodyColor": "#7A5A3A",
+          "accentColor": "#DEA552",
+          "silhouette": "guide"
+        },
+        "dialogueTopics": [
+          "档案馆",
+          "议事厅",
+          "市集巷"
+        ],
+        "barks": [
+          "故事不是证据，但能提示证据在哪。",
+          "议事厅里先听后说。"
+        ],
+        "questIds": [
+          "quest.historic.calibration"
+        ],
+        "extensions": {
+          "characterAssetId": "char.teacher-01",
+          "intro": "西边档案馆收证据，东边议事厅练立场，北边市集巷看案例与人物。三处都点亮，旧钟楼才会收编目记录。"
+        }
+      },
+      {
+        "npcId": "npc.archivist",
+        "name": "简牍",
+        "title": "档案馆编目员",
+        "role": "teacher",
+        "sceneId": "interior.historic.archive-hall",
+        "position": [
+          -2,
+          0,
+          -3.4
+        ],
+        "facing": [
+          0,
+          0,
+          1
+        ],
+        "appearance": {
+          "bodyColor": "#4B6E8A",
+          "accentColor": "#C6923A",
+          "silhouette": "scholar"
+        },
+        "dialogueTopics": [
+          "时间线",
+          "证据链",
+          "手稿柜"
+        ],
+        "barks": [
+          "先看编号，再看内容。",
+          "孤证不立。"
+        ],
+        "questIds": [],
+        "extensions": {
+          "characterAssetId": "char.researcher-01",
+          "intro": "档案馆适合放时间线、人物、事件与证据链。每一份手稿都要能回到出处。"
+        }
+      },
+      {
+        "npcId": "npc.councilor",
+        "name": "议言",
+        "title": "议事厅议员",
+        "role": "teacher",
+        "sceneId": "interior.historic.council-hall",
+        "position": [
+          3,
+          0,
+          3.6
+        ],
+        "facing": [
+          0,
+          0,
+          -1
+        ],
+        "appearance": {
+          "bodyColor": "#6E5A4E",
+          "accentColor": "#DEA552",
+          "silhouette": "scholar"
+        },
+        "dialogueTopics": [
+          "立场",
+          "论证",
+          "判例"
+        ],
+        "barks": [
+          "先问前提。",
+          "反例比口号有力。"
+        ],
+        "questIds": [],
+        "extensions": {
+          "characterAssetId": "char.teacher-01",
+          "intro": "议事厅承载立场、论证与程序。先复述对方观点，再提出反驳；不许稻草人。"
+        }
+      },
+      {
+        "npcId": "npc.merchant",
+        "name": "市婆",
+        "title": "市集摊主",
+        "role": "guide",
+        "sceneId": "region.historic.old-tower",
+        "position": [
+          3.5,
+          0,
+          -27
+        ],
+        "facing": [
+          0,
+          0,
+          1
+        ],
+        "appearance": {
+          "bodyColor": "#7A5A3A",
+          "accentColor": "#C6923A",
+          "silhouette": "guide"
+        },
+        "dialogueTopics": [
+          "终审终端",
+          "编目记录",
+          "新街区"
+        ],
+        "barks": [
+          "账要平，链要全。",
+          "新街区从城墙外接。"
+        ],
+        "questIds": [
+          "quest.historic.calibration"
+        ],
+        "extensions": {
+          "characterAssetId": "char.shopkeeper-01",
+          "intro": "旧钟楼只认完整编目记录。三处档案槽全亮，塔前的终端才会开。"
+        }
+      }
+    ],
+    "quests": [
+      {
+        "questId": "quest.historic.arrival",
+        "title": "抵达与导览",
+        "type": "main",
+        "giver": "npc.gatekeeper",
+        "regionId": "region.historic.south-gate",
+        "prerequisites": [],
+        "objectiveIds": [
+          "obj.act.historic.map",
+          "obj.act.historic.slot-a"
+        ],
+        "activityIds": [
+          "act.historic.map",
+          "act.historic.slot-a"
+        ],
+        "evidenceIds": [],
+        "completion": "与引导员交谈，查看地图碑，进入任意一座可进入建筑。",
+        "rewards": {
+          "unlockRegions": [],
+          "unlockQuests": [
+            "quest.historic.calibration"
+          ],
+          "items": [
+            "item.template-badge"
+          ]
+        },
+        "mapBadge": [
+          -6,
+          33
+        ],
+        "objectives": [
+          {
+            "objectiveId": "obj.act.historic.map",
+            "title": "旧城档案区基础循环",
+            "description": "旧城档案区基础循环",
+            "type": "apply",
+            "knowledgePointIds": [],
+            "activityIds": [
+              "act.historic.map"
+            ],
+            "assessmentId": null,
+            "required": true,
+            "order": 0
+          },
+          {
+            "objectiveId": "obj.act.historic.slot-a",
+            "title": "证据档案槽校准",
+            "description": "证据档案槽校准",
+            "type": "apply",
+            "knowledgePointIds": [],
+            "activityIds": [
+              "act.historic.slot-a"
+            ],
+            "assessmentId": null,
+            "required": true,
+            "order": 1
+          }
+        ]
+      },
+      {
+        "questId": "quest.historic.calibration",
+        "title": "模板校准",
+        "type": "main",
+        "giver": "npc.storyteller",
+        "regionId": "region.historic.bell-plaza",
+        "prerequisites": [
+          "quest.historic.arrival"
+        ],
+        "objectiveIds": [
+          "obj.act.historic.slot-a",
+          "obj.act.historic.slot-b",
+          "obj.act.historic.slot-c",
+          "obj.act.historic.slot-climax"
+        ],
+        "activityIds": [
+          "act.historic.slot-a",
+          "act.historic.slot-b",
+          "act.historic.slot-c",
+          "act.historic.slot-climax"
+        ],
+        "evidenceIds": [],
+        "completion": "点亮三处教学知识槽，再到终审终端完成模板校准。",
+        "rewards": {
+          "unlockRegions": [],
+          "unlockQuests": [],
+          "items": [
+            "item.template-calibrated"
+          ]
+        },
+        "mapBadge": [
+          0,
+          -25
+        ],
+        "objectives": [
+          {
+            "objectiveId": "obj.act.historic.slot-a",
+            "title": "证据档案槽校准",
+            "description": "证据档案槽校准",
+            "type": "apply",
+            "knowledgePointIds": [],
+            "activityIds": [
+              "act.historic.slot-a"
+            ],
+            "assessmentId": null,
+            "required": true,
+            "order": 0
+          },
+          {
+            "objectiveId": "obj.act.historic.slot-b",
+            "title": "立场论辩槽校准",
+            "description": "立场论辩槽校准",
+            "type": "apply",
+            "knowledgePointIds": [],
+            "activityIds": [
+              "act.historic.slot-b"
+            ],
+            "assessmentId": null,
+            "required": true,
+            "order": 1
+          },
+          {
+            "objectiveId": "obj.act.historic.slot-c",
+            "title": "案例叙事槽校准",
+            "description": "案例叙事槽校准",
+            "type": "apply",
+            "knowledgePointIds": [],
+            "activityIds": [
+              "act.historic.slot-c"
+            ],
+            "assessmentId": null,
+            "required": true,
+            "order": 2
+          },
+          {
+            "objectiveId": "obj.act.historic.slot-climax",
+            "title": "综合校准槽校准",
+            "description": "综合校准槽校准",
+            "type": "apply",
+            "knowledgePointIds": [],
+            "activityIds": [
+              "act.historic.slot-climax"
+            ],
+            "assessmentId": null,
+            "required": true,
+            "order": 3
+          }
+        ]
+      }
+    ],
+    "activities": [
+      {
+        "activityId": "act.historic.map",
+        "title": "旧城档案区基础循环",
+        "type": "dialogue",
+        "mode": "exploration",
+        "regionId": "region.historic.south-gate",
+        "npcId": "npc.gatekeeper",
+        "interactableId": "int.historic.map-stele",
+        "objectiveIds": [],
+        "knowledgePointIds": [],
+        "gameDesignTaskIds": [],
+        "required": true,
+        "interaction": {
+          "type": "dialogue",
+          "actions": [
+            "talk",
+            "inspect-map",
+            "enter-building"
+          ],
+          "validator": "template.orientation"
+        },
+        "assessmentId": null,
+        "note": "模板基础循环：与引导员对话、查看地图碑、进入任一建筑。"
+      },
+      {
+        "activityId": "act.historic.extension",
+        "title": "扩展地块检查",
+        "type": "inspection",
+        "mode": "exploration",
+        "regionId": "region.historic.outer-quarter",
+        "interactableId": "int.historic.extension-marker",
+        "objectiveIds": [],
+        "knowledgePointIds": [],
+        "gameDesignTaskIds": [],
+        "required": false,
+        "interaction": {
+          "type": "inspection",
+          "actions": [
+            "inspect"
+          ],
+          "validator": "template.extension-marker"
+        },
+        "assessmentId": null,
+        "note": "展示 WorldPatch 可接入位置；不产生学习证据。"
+      },
+      {
+        "activityId": "act.historic.npc.greeter",
+        "title": "老门 · 南门守门人",
+        "type": "dialogue",
+        "mode": "exploration",
+        "regionId": "region.historic.south-gate",
+        "npcId": "npc.gatekeeper",
+        "objectiveIds": [],
+        "knowledgePointIds": [],
+        "gameDesignTaskIds": [],
+        "required": true,
+        "interaction": {
+          "type": "dialogue",
+          "actions": [
+            "talk",
+            "ask-topic"
+          ],
+          "validator": "dialogue.flags"
+        },
+        "assessmentId": null,
+        "note": "旧城不大，但每条巷子都有出处。先登记，再去钟楼广场看街区图。"
+      },
+      {
+        "activityId": "act.historic.npc.guide",
+        "title": "说书人 · 广场讲述者",
+        "type": "dialogue",
+        "mode": "exploration",
+        "regionId": "region.historic.bell-plaza",
+        "npcId": "npc.storyteller",
+        "objectiveIds": [],
+        "knowledgePointIds": [],
+        "gameDesignTaskIds": [],
+        "required": true,
+        "interaction": {
+          "type": "dialogue",
+          "actions": [
+            "talk",
+            "ask-topic"
+          ],
+          "validator": "dialogue.flags"
+        },
+        "assessmentId": null,
+        "note": "西边档案馆收证据，东边议事厅练立场，北边市集巷看案例与人物。三处都点亮，旧钟楼才会收编目记录。"
+      },
+      {
+        "activityId": "act.historic.npc.archivist",
+        "title": "简牍 · 档案馆编目员",
+        "type": "dialogue",
+        "mode": "exploration",
+        "regionId": "region.historic.archive-quarter",
+        "npcId": "npc.archivist",
+        "objectiveIds": [],
+        "knowledgePointIds": [],
+        "gameDesignTaskIds": [],
+        "required": false,
+        "interaction": {
+          "type": "dialogue",
+          "actions": [
+            "talk",
+            "ask-topic"
+          ],
+          "validator": "dialogue.flags"
+        },
+        "assessmentId": null,
+        "note": "档案馆适合放时间线、人物、事件与证据链。每一份手稿都要能回到出处。"
+      },
+      {
+        "activityId": "act.historic.npc.councilor",
+        "title": "议言 · 议事厅议员",
+        "type": "dialogue",
+        "mode": "exploration",
+        "regionId": "region.historic.council-quarter",
+        "npcId": "npc.councilor",
+        "objectiveIds": [],
+        "knowledgePointIds": [],
+        "gameDesignTaskIds": [],
+        "required": false,
+        "interaction": {
+          "type": "dialogue",
+          "actions": [
+            "talk",
+            "ask-topic"
+          ],
+          "validator": "dialogue.flags"
+        },
+        "assessmentId": null,
+        "note": "议事厅承载立场、论证与程序。先复述对方观点，再提出反驳；不许稻草人。"
+      },
+      {
+        "activityId": "act.historic.npc.merchant",
+        "title": "市婆 · 市集摊主",
+        "type": "dialogue",
+        "mode": "exploration",
+        "regionId": "region.historic.old-tower",
+        "npcId": "npc.merchant",
+        "objectiveIds": [],
+        "knowledgePointIds": [],
+        "gameDesignTaskIds": [],
+        "required": true,
+        "interaction": {
+          "type": "dialogue",
+          "actions": [
+            "talk",
+            "ask-topic"
+          ],
+          "validator": "dialogue.flags"
+        },
+        "assessmentId": null,
+        "note": "旧钟楼只认完整编目记录。三处档案槽全亮，塔前的终端才会开。"
+      },
+      {
+        "activityId": "act.historic.slot-a",
+        "title": "证据档案槽校准",
+        "type": "inspection",
+        "mode": "exploration",
+        "regionId": "region.historic.archive-quarter",
+        "interactableId": "int.historic.slot.slot-a",
+        "objectiveIds": [
+          "obj.act.historic.slot-a"
+        ],
+        "knowledgePointIds": [
+          "kp.force-motion-relation"
+        ],
+        "gameDesignTaskIds": [],
+        "required": true,
+        "interaction": {
+          "type": "inspection",
+          "actions": [
+            "inspect",
+            "activate-slot"
+          ],
+          "validator": "template.slot-probe"
+        },
+        "assessmentId": "assess.obj-act-historic-slot-a",
+        "note": "档案馆街区最适合训练什么？"
+      },
+      {
+        "activityId": "act.historic.slot-b",
+        "title": "立场论辩槽校准",
+        "type": "inspection",
+        "mode": "exploration",
+        "regionId": "region.historic.council-quarter",
+        "interactableId": "int.historic.slot.slot-b",
+        "objectiveIds": [
+          "obj.act.historic.slot-b"
+        ],
+        "knowledgePointIds": [
+          "kp.net-force-fbd"
+        ],
+        "gameDesignTaskIds": [],
+        "required": true,
+        "interaction": {
+          "type": "inspection",
+          "actions": [
+            "inspect",
+            "activate-slot"
+          ],
+          "validator": "template.slot-probe"
+        },
+        "assessmentId": "assess.obj-act-historic-slot-b",
+        "note": "议事厅街区最适合承载什么？"
+      },
+      {
+        "activityId": "act.historic.slot-c",
+        "title": "案例叙事槽校准",
+        "type": "inspection",
+        "mode": "exploration",
+        "regionId": "region.historic.market-lane",
+        "interactableId": "int.historic.slot.slot-c",
+        "objectiveIds": [
+          "obj.act.historic.slot-c"
+        ],
+        "knowledgePointIds": [
+          "kp.newton-second-law"
+        ],
+        "gameDesignTaskIds": [],
+        "required": true,
+        "interaction": {
+          "type": "inspection",
+          "actions": [
+            "inspect",
+            "activate-slot"
+          ],
+          "validator": "template.slot-probe"
+        },
+        "assessmentId": "assess.obj-act-historic-slot-c",
+        "note": "市集巷最适合哪种学习活动？"
+      },
+      {
+        "activityId": "act.historic.slot-climax",
+        "title": "综合校准槽校准",
+        "type": "inspection",
+        "mode": "exploration",
+        "regionId": "region.historic.old-tower",
+        "interactableId": "int.historic.slot.slot-climax",
+        "objectiveIds": [
+          "obj.act.historic.slot-climax"
+        ],
+        "knowledgePointIds": [
+          "kp.interaction-pairs",
+          "kp.third-law",
+          "kp.system-modeling"
+        ],
+        "gameDesignTaskIds": [],
+        "required": false,
+        "interaction": {
+          "type": "inspection",
+          "actions": [
+            "inspect",
+            "activate-slot"
+          ],
+          "validator": "template.slot-probe"
+        },
+        "assessmentId": "assess.obj-act-historic-slot-climax",
+        "note": "旧钟楼在什么条件下开放终审？"
+      }
+    ],
+    "interactables": [
+      {
+        "interactableId": "int.historic.quest-board",
+        "name": "基础循环任务板",
+        "kind": "quest-board",
+        "location": {
+          "scene": "region.historic.south-gate",
+          "position": [
+            0,
+            0.2,
+            41
+          ]
+        },
+        "assetRefs": [
+          "eq.display-screen-01",
+          "env.pillar-01"
+        ],
+        "interaction": "inspect",
+        "activityId": "act.historic.map",
+        "state": "available",
+        "extensions": {
+          "purpose": "显示模板基础循环与当前进度"
+        }
+      },
+      {
+        "interactableId": "int.historic.map-stele",
+        "name": "模板地图碑",
+        "kind": "map-stele",
+        "location": {
+          "scene": "region.historic.bell-plaza",
+          "position": [
+            -6,
+            0.2,
+            31
+          ]
+        },
+        "assetRefs": [
+          "int.holographic-projector-01",
+          "env.pillar-01"
+        ],
+        "interaction": "inspect",
+        "activityId": "act.historic.map",
+        "state": "available",
+        "extensions": {
+          "purpose": "展示 7 个区域、2 座可进入建筑与 3 条知识支路"
+        }
+      },
+      {
+        "interactableId": "int.historic.extension-marker",
+        "name": "扩展地块标记",
+        "kind": "extension-marker",
+        "location": {
+          "scene": "region.historic.outer-quarter",
+          "position": [
+            41,
+            0.1,
+            -36
+          ]
+        },
+        "assetRefs": [
+          "env.pillar-01",
+          "deco.prop-01"
+        ],
+        "interaction": "inspect",
+        "activityId": "act.historic.extension",
+        "state": "available",
+        "extensions": {
+          "purpose": "WorldPatch 扩展入口；显示可新增区域/建筑/槽位"
+        }
+      },
+      {
+        "interactableId": "int.historic.slot.slot-a",
+        "name": "证据档案槽控制台",
+        "kind": "knowledge-slot-console",
+        "location": {
+          "scene": "region.historic.archive-quarter",
+          "position": [
+            -30,
+            0.2,
+            24
+          ]
+        },
+        "assetRefs": [
+          "int.interactive-pedestal-01",
+          "eq.display-screen-01"
+        ],
+        "interaction": "inspect",
+        "activityId": "act.historic.slot-a",
+        "state": "available",
+        "extensions": {
+          "slotId": "slot.historic.a",
+          "probe": {
+            "prompt": "档案馆街区最适合训练什么？",
+            "options": [
+              "建立时间线并核对出处",
+              "进行高温烧结",
+              "调试机械臂"
+            ],
+            "answer": 0,
+            "success": "证据档案槽已点亮：这里接受可追溯、可引用的知识。",
+            "failure": "档案馆的核心是时间线、出处与证据。"
+          },
+          "unlockRule": "always"
+        }
+      },
+      {
+        "interactableId": "int.historic.slot.slot-b",
+        "name": "立场论辩槽控制台",
+        "kind": "knowledge-slot-console",
+        "location": {
+          "scene": "region.historic.council-quarter",
+          "position": [
+            30,
+            0.2,
+            24
+          ]
+        },
+        "assetRefs": [
+          "int.interactive-pedestal-01",
+          "eq.display-screen-01"
+        ],
+        "interaction": "inspect",
+        "activityId": "act.historic.slot-b",
+        "state": "available",
+        "extensions": {
+          "slotId": "slot.historic.b",
+          "probe": {
+            "prompt": "议事厅街区最适合承载什么？",
+            "options": [
+              "提出主张并接受反驳",
+              "存放散装水泥",
+              "进行跑步训练"
+            ],
+            "answer": 0,
+            "success": "立场论辩槽已点亮：这里接受可被追问的主张。",
+            "failure": "议事厅接受主张、前提与反驳。"
+          },
+          "unlockRule": "always"
+        }
+      },
+      {
+        "interactableId": "int.historic.slot.slot-c",
+        "name": "案例叙事槽控制台",
+        "kind": "knowledge-slot-console",
+        "location": {
+          "scene": "region.historic.market-lane",
+          "position": [
+            0,
+            0.2,
+            -6
+          ]
+        },
+        "assetRefs": [
+          "int.interactive-pedestal-01",
+          "eq.display-screen-01"
+        ],
+        "interaction": "inspect",
+        "activityId": "act.historic.slot-c",
+        "state": "available",
+        "extensions": {
+          "slotId": "slot.historic.c",
+          "probe": {
+            "prompt": "市集巷最适合哪种学习活动？",
+            "options": [
+              "在具体案例中做情境决策",
+              "测量材料硬度",
+              "练习焊接"
+            ],
+            "answer": 0,
+            "success": "案例叙事槽已点亮：这里接受有角色、有情境的知识。",
+            "failure": "市集巷承载案例、角色与情境决策。"
+          },
+          "unlockRule": "always"
+        }
+      },
+      {
+        "interactableId": "int.historic.slot.slot-climax",
+        "name": "综合校准槽控制台",
+        "kind": "knowledge-slot-console",
+        "location": {
+          "scene": "region.historic.old-tower",
+          "position": [
+            0,
+            0.2,
+            -27
+          ]
+        },
+        "assetRefs": [
+          "int.interactive-pedestal-01",
+          "eq.display-screen-01"
+        ],
+        "interaction": "inspect",
+        "activityId": "act.historic.slot-climax",
+        "state": "locked",
+        "extensions": {
+          "slotId": "slot.historic.climax",
+          "probe": {
+            "prompt": "旧钟楼在什么条件下开放终审？",
+            "options": [
+              "三处档案槽全部点亮",
+              "与说书人对话一次",
+              "进入档案馆即可"
+            ],
+            "answer": 0,
+            "success": "模板校准完成：旧城档案区已准备好接入第一门人文课程。",
+            "failure": "旧钟楼只认完整的编目链。"
+          },
+          "unlockRule": "all-3-slots-active"
+        }
+      }
+    ],
+    "spawnPoints": {
+      "spawn.player.start": {
+        "scene": "region.historic.south-gate",
+        "position": [
+          0,
+          0,
+          46
+        ],
+        "facing": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "spawn.player.respawn": {
+        "scene": "region.historic.south-gate",
+        "position": [
+          0,
+          0,
+          46
+        ],
+        "facing": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "spawn.historic.start": {
+        "scene": "region.historic.south-gate",
+        "position": [
+          0,
+          0,
+          46
+        ],
+        "facing": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "spawn.historic.respawn": {
+        "scene": "region.historic.south-gate",
+        "position": [
+          0,
+          0,
+          46
+        ],
+        "facing": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "spawn.historic.outdoor": {
+        "scene": "region.historic.south-gate",
+        "position": [
+          0,
+          0,
+          44
+        ],
+        "facing": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "spawn.historic.archive-hall": {
+        "scene": "interior.historic.archive-hall",
+        "position": [
+          8.8,
+          0,
+          0
+        ],
+        "facing": [
+          -1,
+          0,
+          0
+        ]
+      },
+      "spawn.historic.council-hall": {
+        "scene": "interior.historic.council-hall",
+        "position": [
+          8.2,
+          0,
+          0
+        ],
+        "facing": [
+          -1,
+          0,
+          0
+        ]
+      }
+    },
+    "portals": [
+      {
+        "portalId": "portal.historic.archive.entry",
+        "name": "旧城档案馆入口",
+        "from": {
+          "scene": "region.historic.archive-quarter",
+          "position": [
+            -36,
+            0.2,
+            17.6
+          ],
+          "facing": "north"
+        },
+        "to": {
+          "scene": "interior.historic.archive-hall",
+          "spawn": "spawn.historic.archive-hall",
+          "position": [
+            8.8,
+            0,
+            0
+          ]
+        },
+        "trigger": "interact",
+        "interactionText": "进入旧城档案馆",
+        "fadeSeconds": 0.3,
+        "exitPortalId": "portal.historic.archive-hall.exit"
+      },
+      {
+        "portalId": "portal.historic.archive-hall.exit",
+        "name": "旧城档案馆 · 编目厅出口",
+        "from": {
+          "scene": "interior.historic.archive-hall",
+          "position": [
+            9.8,
+            0,
+            0
+          ],
+          "facing": "east"
+        },
+        "to": {
+          "scene": "region.historic.archive-quarter",
+          "spawn": "spawn.historic.outdoor",
+          "position": [
+            -36,
+            0.2,
+            18.8
+          ]
+        },
+        "trigger": "interact",
+        "interactionText": "返回户外",
+        "fadeSeconds": 0.3,
+        "exitPortalId": "portal.historic.archive.entry"
+      },
+      {
+        "portalId": "portal.historic.council.entry",
+        "name": "议事厅入口",
+        "from": {
+          "scene": "region.historic.council-quarter",
+          "position": [
+            36,
+            0.2,
+            17.6
+          ],
+          "facing": "north"
+        },
+        "to": {
+          "scene": "interior.historic.council-hall",
+          "spawn": "spawn.historic.council-hall",
+          "position": [
+            8.2,
+            0,
+            0
+          ]
+        },
+        "trigger": "interact",
+        "interactionText": "进入议事厅",
+        "fadeSeconds": 0.3,
+        "exitPortalId": "portal.historic.council-hall.exit"
+      },
+      {
+        "portalId": "portal.historic.council-hall.exit",
+        "name": "议事厅 · 长桌厅出口",
+        "from": {
+          "scene": "interior.historic.council-hall",
+          "position": [
+            8.8,
+            0,
+            0
+          ],
+          "facing": "east"
+        },
+        "to": {
+          "scene": "region.historic.council-quarter",
+          "spawn": "spawn.historic.outdoor",
+          "position": [
+            36,
+            0.2,
+            18.8
+          ]
+        },
+        "trigger": "interact",
+        "interactionText": "返回户外",
+        "fadeSeconds": 0.3,
+        "exitPortalId": "portal.historic.council.entry"
+      }
+    ],
+    "navigation": {
+      "outdoor": {
+        "navId": "nav.historic.outdoor",
+        "scene": "res://scenes/template/TemplateWorld.tscn",
+        "bounds": {
+          "x": [
+            -56,
+            56
+          ],
+          "z": [
+            -56,
+            56
+          ]
+        },
+        "cellSize": 0.25,
+        "cellHeight": 0.2,
+        "agentRadius": 0.45,
+        "agentHeight": 1.8,
+        "stepHeight": 0.35,
+        "maxSlopeDeg": 30,
+        "walkable": [
+          "terrain.historic.south-gate",
+          "terrain.historic.bell-plaza",
+          "terrain.historic.archive-quarter",
+          "terrain.historic.council-quarter",
+          "terrain.historic.market-lane",
+          "terrain.historic.old-tower",
+          "terrain.historic.outer-quarter",
+          "path.main",
+          "path.archive",
+          "path.council",
+          "path.market",
+          "path.loop",
+          "path.extension"
+        ],
+        "blocked": [
+          "building.archive",
+          "building.council",
+          "building.gate-house",
+          "building.old-bell-tower"
+        ],
+        "bridges": [],
+        "bakeMode": "runtime-grid"
+      },
+      "interiors": [
+        {
+          "navId": "nav.historic.archive-hall",
+          "scene": "res://scenes/template/TemplateInterior.tscn",
+          "bounds": {
+            "x": [
+              -11,
+              11
+            ],
+            "z": [
+              -7,
+              7
+            ]
+          },
+          "agentRadius": 0.4,
+          "stepHeight": 0.3,
+          "maxSlopeDeg": 30
+        },
+        {
+          "navId": "nav.historic.council-hall",
+          "scene": "res://scenes/template/TemplateInterior.tscn",
+          "bounds": {
+            "x": [
+              -10,
+              10
+            ],
+            "z": [
+              -7,
+              7
+            ]
+          },
+          "agentRadius": 0.4,
+          "stepHeight": 0.3,
+          "maxSlopeDeg": 30
+        }
+      ]
+    },
+    "assetReferences": [
+      {
+        "assetId": "arch.library-01",
+        "name": "图书馆 Library",
+        "category": "environment",
+        "usedIn": [
+          "building.archive"
+        ],
+        "role": "building-prefab",
+        "estimatedCount": 1,
+        "placementRule": "按 footprint 缩放并贴合地面",
+        "required": true
+      },
+      {
+        "assetId": "arch.research-center-01",
+        "name": "研究中心 Research Center",
+        "category": "environment",
+        "usedIn": [
+          "building.council"
+        ],
+        "role": "building-prefab",
+        "estimatedCount": 1,
+        "placementRule": "按 footprint 缩放并贴合地面",
+        "required": true
+      },
+      {
+        "assetId": "arch.tower-01",
+        "name": "钟塔 Tower",
+        "category": "environment",
+        "usedIn": [
+          "building.old-bell-tower"
+        ],
+        "role": "building-prefab",
+        "estimatedCount": 1,
+        "placementRule": "按 footprint 缩放并贴合地面",
+        "required": true
+      },
+      {
+        "assetId": "char.npc-01",
+        "name": "通用NPC Generic NPC",
+        "category": "character",
+        "usedIn": [
+          "region.historic.south-gate"
+        ],
+        "role": "npc-character",
+        "estimatedCount": 2,
+        "placementRule": "NPC 外观，按角色朝向站立",
+        "required": true
+      },
+      {
+        "assetId": "char.researcher-01",
+        "name": "研究员 Researcher",
+        "category": "character",
+        "usedIn": [
+          "interior.historic.archive-hall",
+          "region.historic.archive-quarter"
+        ],
+        "role": "npc-character",
+        "estimatedCount": 2,
+        "placementRule": "NPC 外观，按角色朝向站立",
+        "required": true
+      },
+      {
+        "assetId": "char.shopkeeper-01",
+        "name": "店主 Shopkeeper",
+        "category": "character",
+        "usedIn": [
+          "region.historic.old-tower"
+        ],
+        "role": "npc-character",
+        "estimatedCount": 2,
+        "placementRule": "NPC 外观，按角色朝向站立",
+        "required": true
+      },
+      {
+        "assetId": "char.teacher-01",
+        "name": "教师 Teacher",
+        "category": "character",
+        "usedIn": [
+          "region.historic.bell-plaza",
+          "interior.historic.council-hall",
+          "region.historic.council-quarter"
+        ],
+        "role": "npc-character",
+        "estimatedCount": 4,
+        "placementRule": "NPC 外观，按角色朝向站立",
+        "required": true
+      },
+      {
+        "assetId": "deco.books-01",
+        "name": "书堆",
+        "category": "decoration",
+        "usedIn": [
+          "interior.historic.archive-hall"
+        ],
+        "role": "interior-furniture",
+        "estimatedCount": 1,
+        "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+        "required": true
+      },
+      {
+        "assetId": "deco.plant-01",
+        "name": "盆栽",
+        "category": "decoration",
+        "usedIn": [
+          "interior.historic.council-hall"
+        ],
+        "role": "interior-furniture",
+        "estimatedCount": 1,
+        "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+        "required": true
+      },
+      {
+        "assetId": "deco.prop-01",
+        "name": "方尖碑摆件",
+        "category": "decoration",
+        "usedIn": [
+          "region.historic.archive-quarter",
+          "region.historic.council-quarter",
+          "region.historic.market-lane",
+          "region.historic.old-tower",
+          "region.historic.south-gate"
+        ],
+        "role": "interactable",
+        "estimatedCount": 5,
+        "placementRule": "交互物构件",
+        "required": true
+      },
+      {
+        "assetId": "deco.wall-lamp-01",
+        "name": "壁灯",
+        "category": "decoration",
+        "usedIn": [
+          "interior.historic.archive-hall",
+          "interior.historic.council-hall"
+        ],
+        "role": "interior-furniture",
+        "estimatedCount": 3,
+        "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+        "required": true
+      },
+      {
+        "assetId": "env.door-01",
+        "name": "圆拱门",
+        "category": "environment",
+        "usedIn": [
+          "building.gate-house",
+          "interior.historic.archive-hall",
+          "interior.historic.council-hall"
+        ],
+        "role": "interior-furniture",
+        "estimatedCount": 3,
+        "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+        "required": true
+      },
+      {
+        "assetId": "env.pillar-01",
+        "name": "标准方柱",
+        "category": "environment",
+        "usedIn": [
+          "region.historic.south-gate"
+        ],
+        "role": "interactable",
+        "estimatedCount": 1,
+        "placementRule": "交互物构件",
+        "required": true
+      },
+      {
+        "assetId": "env.wall-01",
+        "name": "标准墙体 2×2.4 m",
+        "category": "environment",
+        "usedIn": [
+          "building.gate-house"
+        ],
+        "role": "kiosk-parts",
+        "estimatedCount": 1,
+        "placementRule": "程序化岗亭构件",
+        "required": true
+      },
+      {
+        "assetId": "env.wall-low-01",
+        "name": "半高墙 1.2 m",
+        "category": "environment",
+        "usedIn": [
+          "building.gate-house"
+        ],
+        "role": "kiosk-parts",
+        "estimatedCount": 1,
+        "placementRule": "程序化岗亭构件",
+        "required": true
+      },
+      {
+        "assetId": "eq.display-screen-01",
+        "name": "壁挂显示屏",
+        "category": "equipment",
+        "usedIn": [
+          "interior.historic.council-hall",
+          "region.historic.archive-quarter",
+          "region.historic.council-quarter",
+          "region.historic.market-lane",
+          "region.historic.old-tower",
+          "region.historic.south-gate"
+        ],
+        "role": "interactable",
+        "estimatedCount": 6,
+        "placementRule": "交互物构件",
+        "required": true
+      },
+      {
+        "assetId": "furn-chair-modern",
+        "name": "现代软椅",
+        "category": "furniture",
+        "usedIn": [
+          "interior.historic.council-hall"
+        ],
+        "role": "interior-furniture",
+        "estimatedCount": 3,
+        "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+        "required": true
+      },
+      {
+        "assetId": "furn-desk-corner",
+        "name": "转角书桌",
+        "category": "furniture",
+        "usedIn": [
+          "interior.historic.council-hall"
+        ],
+        "role": "interior-furniture",
+        "estimatedCount": 3,
+        "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+        "required": true
+      },
+      {
+        "assetId": "furn.bookshelf-02",
+        "name": "闭架书柜",
+        "category": "furniture",
+        "usedIn": [
+          "interior.historic.archive-hall",
+          "interior.historic.council-hall"
+        ],
+        "role": "interior-furniture",
+        "estimatedCount": 6,
+        "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+        "required": true
+      },
+      {
+        "assetId": "furn.chair-02",
+        "name": "木椅",
+        "category": "furniture",
+        "usedIn": [
+          "interior.historic.archive-hall"
+        ],
+        "role": "interior-furniture",
+        "estimatedCount": 2,
+        "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+        "required": true
+      },
+      {
+        "assetId": "furn.desk-01",
+        "name": "办公桌",
+        "category": "furniture",
+        "usedIn": [
+          "interior.historic.archive-hall"
+        ],
+        "role": "interior-furniture",
+        "estimatedCount": 2,
+        "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+        "required": true
+      },
+      {
+        "assetId": "furn.display-case-01",
+        "name": "玻璃展示台",
+        "category": "furniture",
+        "usedIn": [
+          "interior.historic.archive-hall",
+          "interior.historic.council-hall"
+        ],
+        "role": "interior-furniture",
+        "estimatedCount": 2,
+        "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+        "required": true
+      },
+      {
+        "assetId": "int.holographic-projector-01",
+        "name": "全息投影台",
+        "category": "interactive",
+        "usedIn": [
+          "interior.historic.archive-hall",
+          "region.historic.south-gate"
+        ],
+        "role": "interactable",
+        "estimatedCount": 2,
+        "placementRule": "交互物构件",
+        "required": true
+      },
+      {
+        "assetId": "int.interactive-pedestal-01",
+        "name": "交互基座",
+        "category": "interactive",
+        "usedIn": [
+          "interior.historic.council-hall",
+          "region.historic.archive-quarter",
+          "region.historic.council-quarter",
+          "region.historic.market-lane",
+          "region.historic.old-tower",
+          "region.historic.south-gate"
+        ],
+        "role": "interactable",
+        "estimatedCount": 6,
+        "placementRule": "交互物构件",
+        "required": true
+      },
+      {
+        "assetId": "nat-bush",
+        "name": "灌木",
+        "category": "nature",
+        "usedIn": [
+          "region.historic.bell-plaza",
+          "region.historic.archive-quarter",
+          "region.historic.council-quarter"
+        ],
+        "role": "scenery",
+        "estimatedCount": 3,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      },
+      {
+        "assetId": "nat-bush-large",
+        "name": "大灌木",
+        "category": "nature",
+        "usedIn": [
+          "region.historic.bell-plaza"
+        ],
+        "role": "scenery",
+        "estimatedCount": 1,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      },
+      {
+        "assetId": "nat-fence",
+        "name": "木栅栏 2 m",
+        "category": "nature",
+        "usedIn": [
+          "region.historic.south-gate"
+        ],
+        "role": "scenery",
+        "estimatedCount": 2,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      },
+      {
+        "assetId": "nat-flower-purple",
+        "name": "紫花",
+        "category": "nature",
+        "usedIn": [
+          "region.historic.bell-plaza"
+        ],
+        "role": "scenery",
+        "estimatedCount": 1,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      },
+      {
+        "assetId": "nat-flower-red",
+        "name": "红花",
+        "category": "nature",
+        "usedIn": [
+          "region.historic.bell-plaza"
+        ],
+        "role": "scenery",
+        "estimatedCount": 1,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      },
+      {
+        "assetId": "nat-flower-yellow",
+        "name": "黄花",
+        "category": "nature",
+        "usedIn": [
+          "region.historic.bell-plaza"
+        ],
+        "role": "scenery",
+        "estimatedCount": 1,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      },
+      {
+        "assetId": "nat-grass-tuft",
+        "name": "草丛",
+        "category": "nature",
+        "usedIn": [
+          "region.historic.bell-plaza"
+        ],
+        "role": "scenery",
+        "estimatedCount": 1,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      },
+      {
+        "assetId": "nat-rock-a",
+        "name": "大岩石 A",
+        "category": "nature",
+        "usedIn": [
+          "region.historic.south-gate"
+        ],
+        "role": "scenery",
+        "estimatedCount": 1,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      },
+      {
+        "assetId": "nat-rock-b",
+        "name": "大岩石 B",
+        "category": "nature",
+        "usedIn": [
+          "region.historic.south-gate"
+        ],
+        "role": "scenery",
+        "estimatedCount": 1,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      },
+      {
+        "assetId": "nat-stone-tall",
+        "name": "立石",
+        "category": "nature",
+        "usedIn": [
+          "region.historic.archive-quarter",
+          "region.historic.council-quarter"
+        ],
+        "role": "scenery",
+        "estimatedCount": 2,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      },
+      {
+        "assetId": "nat-tree-broad",
+        "name": "圆冠树",
+        "category": "nature",
+        "usedIn": [
+          "region.historic.bell-plaza"
+        ],
+        "role": "scenery",
+        "estimatedCount": 1,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      },
+      {
+        "assetId": "nat-tree-oak",
+        "name": "橡树",
+        "category": "nature",
+        "usedIn": [
+          "region.historic.bell-plaza"
+        ],
+        "role": "scenery",
+        "estimatedCount": 1,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      },
+      {
+        "assetId": "nat-tree-pine",
+        "name": "高松",
+        "category": "nature",
+        "usedIn": [
+          "region.historic.south-gate"
+        ],
+        "role": "scenery",
+        "estimatedCount": 1,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      },
+      {
+        "assetId": "nat-tree-pine-round",
+        "name": "圆冠松",
+        "category": "nature",
+        "usedIn": [
+          "region.historic.south-gate"
+        ],
+        "role": "scenery",
+        "estimatedCount": 1,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      },
+      {
+        "assetId": "nat-tree-small",
+        "name": "小树",
+        "category": "nature",
+        "usedIn": [
+          "region.historic.south-gate"
+        ],
+        "role": "scenery",
+        "estimatedCount": 2,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      }
+    ],
+    "missingAssets": [],
+    "learningMappings": [
+      {
+        "objectiveId": "obj.act.historic.slot-a",
+        "objectiveSummary": "证据档案槽：承载时间线、事件、人物、出处与证据链型知识点。",
+        "knowledgePointIds": [
+          "kp.force-motion-relation"
+        ],
+        "questIds": [
+          "quest.historic.arrival",
+          "quest.historic.calibration"
+        ],
+        "activityIds": [
+          "act.historic.slot-a"
+        ],
+        "regionIds": [
+          "region.historic.archive-quarter"
+        ],
+        "npcIds": [],
+        "interactableIds": [
+          "int.historic.slot.slot-a"
+        ],
+        "assessmentId": "assess.obj-act-historic-slot-a",
+        "evidenceId": "ev.obj-act-historic-slot-a",
+        "gameDesignTaskIds": [],
+        "evidenceDescription": "证据档案槽校准 的探针记录。",
+        "chapterId": "chap.historic.base",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "objectiveId": "obj.act.historic.slot-b",
+        "objectiveSummary": "立场论辩槽：承载立场、前提、反驳、程序与判例型知识点。",
+        "knowledgePointIds": [
+          "kp.net-force-fbd"
+        ],
+        "questIds": [
+          "quest.historic.calibration"
+        ],
+        "activityIds": [
+          "act.historic.slot-b"
+        ],
+        "regionIds": [
+          "region.historic.council-quarter"
+        ],
+        "npcIds": [],
+        "interactableIds": [
+          "int.historic.slot.slot-b"
+        ],
+        "assessmentId": "assess.obj-act-historic-slot-b",
+        "evidenceId": "ev.obj-act-historic-slot-b",
+        "gameDesignTaskIds": [],
+        "evidenceDescription": "立场论辩槽校准 的探针记录。",
+        "chapterId": "chap.historic.base",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "objectiveId": "obj.act.historic.slot-c",
+        "objectiveSummary": "案例叙事槽：承载案例、角色、交易、情境决策与叙事型知识点。",
+        "knowledgePointIds": [
+          "kp.newton-second-law"
+        ],
+        "questIds": [
+          "quest.historic.calibration"
+        ],
+        "activityIds": [
+          "act.historic.slot-c"
+        ],
+        "regionIds": [
+          "region.historic.market-lane"
+        ],
+        "npcIds": [],
+        "interactableIds": [
+          "int.historic.slot.slot-c"
+        ],
+        "assessmentId": "assess.obj-act-historic-slot-c",
+        "evidenceId": "ev.obj-act-historic-slot-c",
+        "gameDesignTaskIds": [],
+        "evidenceDescription": "案例叙事槽校准 的探针记录。",
+        "chapterId": "chap.historic.base",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "objectiveId": "obj.act.historic.slot-climax",
+        "objectiveSummary": "综合校准槽：章节终审；要求前三槽全部点亮后，综合调用证据、立场与叙事知识。",
+        "knowledgePointIds": [
+          "kp.interaction-pairs",
+          "kp.third-law",
+          "kp.system-modeling"
+        ],
+        "questIds": [
+          "quest.historic.calibration"
+        ],
+        "activityIds": [
+          "act.historic.slot-climax"
+        ],
+        "regionIds": [
+          "region.historic.old-tower"
+        ],
+        "npcIds": [],
+        "interactableIds": [
+          "int.historic.slot.slot-climax"
+        ],
+        "assessmentId": "assess.obj-act-historic-slot-climax",
+        "evidenceId": "ev.obj-act-historic-slot-climax",
+        "gameDesignTaskIds": [],
+        "evidenceDescription": "综合校准槽校准 的探针记录。",
+        "chapterId": "chap.historic.base",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      }
+    ],
+    "knowledgePointCoverage": [
+      {
+        "knowledgePointId": "kp.force-motion-relation",
+        "activityIds": [
+          "act.historic.slot-a"
+        ],
+        "regionIds": [
+          "region.historic.archive-quarter"
+        ],
+        "assessmentId": "assess.obj-act-historic-slot-a",
+        "chapterId": "chap.historic.base",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "knowledgePointId": "kp.net-force-fbd",
+        "activityIds": [
+          "act.historic.slot-b"
+        ],
+        "regionIds": [
+          "region.historic.council-quarter"
+        ],
+        "assessmentId": "assess.obj-act-historic-slot-b",
+        "chapterId": "chap.historic.base",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "knowledgePointId": "kp.newton-second-law",
+        "activityIds": [
+          "act.historic.slot-c"
+        ],
+        "regionIds": [
+          "region.historic.market-lane"
+        ],
+        "assessmentId": "assess.obj-act-historic-slot-c",
+        "chapterId": "chap.historic.base",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "knowledgePointId": "kp.interaction-pairs",
+        "activityIds": [
+          "act.historic.slot-climax"
+        ],
+        "regionIds": [
+          "region.historic.old-tower"
+        ],
+        "assessmentId": "assess.obj-act-historic-slot-climax",
+        "chapterId": "chap.historic.base",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "knowledgePointId": "kp.third-law",
+        "activityIds": [
+          "act.historic.slot-climax"
+        ],
+        "regionIds": [
+          "region.historic.old-tower"
+        ],
+        "assessmentId": "assess.obj-act-historic-slot-climax",
+        "chapterId": "chap.historic.base",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "knowledgePointId": "kp.system-modeling",
+        "activityIds": [
+          "act.historic.slot-climax"
+        ],
+        "regionIds": [
+          "region.historic.old-tower"
+        ],
+        "assessmentId": "assess.obj-act-historic-slot-climax",
+        "chapterId": "chap.historic.base",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      }
+    ],
+    "assessmentPlan": [
+      {
+        "assessmentId": "assess.obj-act-historic-slot-a",
+        "objectiveId": "obj.act.historic.slot-a",
+        "evidenceId": "ev.obj-act-historic-slot-a",
+        "validator": "template.slot-probe",
+        "required": true,
+        "passCriteria": [
+          "完成「证据档案槽校准」探针并达到通过标准。"
+        ],
+        "feedback": {
+          "success": "知识槽已点亮，证据已入库。",
+          "failure": "再对照知识点完成探针判定。",
+          "partial": "部分正确，补全后重新提交。"
+        },
+        "weight": 25,
+        "scoring": {
+          "maxScore": 100,
+          "passingScore": 60,
+          "attempts": 3
+        },
+        "chapterId": "chap.historic.base",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "assessmentId": "assess.obj-act-historic-slot-b",
+        "objectiveId": "obj.act.historic.slot-b",
+        "evidenceId": "ev.obj-act-historic-slot-b",
+        "validator": "template.slot-probe",
+        "required": true,
+        "passCriteria": [
+          "完成「立场论辩槽校准」探针并达到通过标准。"
+        ],
+        "feedback": {
+          "success": "知识槽已点亮，证据已入库。",
+          "failure": "再对照知识点完成探针判定。",
+          "partial": "部分正确，补全后重新提交。"
+        },
+        "weight": 25,
+        "scoring": {
+          "maxScore": 100,
+          "passingScore": 60,
+          "attempts": 3
+        },
+        "chapterId": "chap.historic.base",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "assessmentId": "assess.obj-act-historic-slot-c",
+        "objectiveId": "obj.act.historic.slot-c",
+        "evidenceId": "ev.obj-act-historic-slot-c",
+        "validator": "template.slot-probe",
+        "required": true,
+        "passCriteria": [
+          "完成「案例叙事槽校准」探针并达到通过标准。"
+        ],
+        "feedback": {
+          "success": "知识槽已点亮，证据已入库。",
+          "failure": "再对照知识点完成探针判定。",
+          "partial": "部分正确，补全后重新提交。"
+        },
+        "weight": 25,
+        "scoring": {
+          "maxScore": 100,
+          "passingScore": 60,
+          "attempts": 3
+        },
+        "chapterId": "chap.historic.base",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "assessmentId": "assess.obj-act-historic-slot-climax",
+        "objectiveId": "obj.act.historic.slot-climax",
+        "evidenceId": "ev.obj-act-historic-slot-climax",
+        "validator": "template.slot-probe",
+        "required": true,
+        "passCriteria": [
+          "完成「综合校准槽校准」探针并达到通过标准。"
+        ],
+        "feedback": {
+          "success": "知识槽已点亮，证据已入库。",
+          "failure": "再对照知识点完成探针判定。",
+          "partial": "部分正确，补全后重新提交。"
+        },
+        "weight": 25,
+        "scoring": {
+          "maxScore": 100,
+          "passingScore": 60,
+          "attempts": 3
+        },
+        "chapterId": "chap.historic.base",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      }
+    ],
+    "telemetry": [
+      {
+        "event": "world.enter",
+        "payload": [
+          "worldId",
+          "sessionId",
+          "timestamp"
+        ]
+      },
+      {
+        "event": "region.enter",
+        "payload": [
+          "regionId",
+          "fromRegionId",
+          "timestamp"
+        ]
+      },
+      {
+        "event": "npc.talk",
+        "payload": [
+          "npcId",
+          "dialogueNode",
+          "timestamp"
+        ]
+      },
+      {
+        "event": "slot.activate",
+        "payload": [
+          "slotId",
+          "slotKind",
+          "correct",
+          "attempt",
+          "timestamp"
+        ]
+      },
+      {
+        "event": "portal.enter",
+        "payload": [
+          "portalId",
+          "fromScene",
+          "toScene",
+          "timestamp"
+        ]
+      },
+      {
+        "event": "template.calibrated",
+        "payload": [
+          "templateId",
+          "activeSlotCount",
+          "timestamp"
+        ]
+      }
+    ],
+    "performanceBudget": {
+      "renderer": "gl_compatibility",
+      "platform": "web",
+      "targetFps": 60,
+      "minFps": 30,
+      "resolution": {
+        "design": "1280×720",
+        "max": "1920×1080"
+      },
+      "drawCalls": {
+        "outdoorMax": 160,
+        "interiorMax": 100,
+        "visibleMax": 220
+      },
+      "triangles": {
+        "visibleMax": 150000,
+        "totalSceneMax": 350000
+      },
+      "textures": {
+        "maxSize": 1024,
+        "memoryMB": 40
+      },
+      "memory": {
+        "totalMB": 220,
+        "glbMB": 40
+      },
+      "shadows": {
+        "enabled": true,
+        "mapSize": 1024,
+        "maxDistance": 40,
+        "casters": [
+          "directional-key"
+        ],
+        "smallProps": false,
+        "npcBlobShadow": true
+      },
+      "antiAliasing": {
+        "msaa": "disabled",
+        "screenSpace": "fxaa"
+      },
+      "postProcessing": {
+        "ssao": false,
+        "ssr": false,
+        "volumetricFog": false,
+        "bloom": "low",
+        "dof": "fake-depth-only"
+      },
+      "loading": {
+        "preload": [
+          "region.historic.south-gate",
+          "region.historic.bell-plaza"
+        ],
+        "threaded": [
+          "interior.historic.archive-hall",
+          "interior.historic.council-hall"
+        ],
+        "unloadOnExit": true
+      },
+      "instancing": {
+        "multiMesh": [
+          "nat-tree-oak",
+          "nat-tree-broad",
+          "nat-tree-small",
+          "nat-bush-large",
+          "nat-bush",
+          "nat-rock-a",
+          "nat-rock-b",
+          "nat-flower-red"
+        ],
+        "mergeStatic": true
+      },
+      "ui": {
+        "label3d": "only interactables/NPC names",
+        "maxVisibleLabels": 12
+      }
+    },
+    "artDirection": {
+      "styleName": "Polished Stylized Isometric 2.5D",
+      "qualityTier": "Balanced Quality",
+      "camera": {
+        "projection": "orthogonal",
+        "azimuthDeg": 45,
+        "elevationDeg": 35.264,
+        "orthoSize": 24,
+        "followPlayer": true,
+        "rotate": false,
+        "offset": [
+          16,
+          16.8,
+          16
+        ],
+        "lookAtOffset": [
+          0,
+          0.8,
+          0
+        ],
+        "near": 0.1,
+        "far": 220
+      },
+      "palette": {
+        "skyTop": "#8A7A6A",
+        "skyHorizon": "#F0DFC4",
+        "ground": "#C8B08E",
+        "path": "#DCC6A6",
+        "structure": "#E8D6BA",
+        "accent": "#8C5A2C",
+        "gold": "#C6923A",
+        "regionDefault": "#D6C2A0"
+      },
+      "lighting": {
+        "key": "warm 0xFFF0D6, intensity 2.9, from (5,9,6)",
+        "fill": "cool 0xBFE4DD, intensity 0.55",
+        "rim": "#C6923A intensity 0.5",
+        "background": "#F0DFC4",
+        "ground": "#C8B08E",
+        "shadows": "PCFSoft, opacity 0.26"
+      },
+      "materials": {
+        "defaultMetallic": 0,
+        "defaultRoughness": 0.78,
+        "metalMetallic": 0.35,
+        "metalRoughness": 0.48,
+        "glassAlpha": 0.66,
+        "textureMaxSize": 1024
+      },
+      "iconography": {
+        "archive": "证据档案槽 · memory/argument/structure",
+        "debate": "立场论辩槽 · argument/affect/metacognition",
+        "narrative": "案例叙事槽 · memory/argument/affect/process",
+        "synthesis": "综合校准槽 · any"
+      }
+    },
+    "buildNotes": {
+      "godotVersion": "4.x",
+      "renderer": "gl_compatibility",
+      "webExport": true,
+      "sceneTree": {
+        "res://scenes/template/TemplateWorld.tscn": "数据驱动模板世界根场景",
+        "res://scripts/template/TemplateWorld.gd": "读取 WorldSpec 并构建户外/建筑/室内/NPC/交互",
+        "res://data/templates/index.json": "模板清单",
+        "res://data/templates/tpl.historic.json": "本模板的运行时 WorldSpec"
+      },
+      "implementationOrder": [
+        "1. 读取 WorldSpec 并构建地形、区域台地与道路。",
+        "2. 按 prefab 资产构建建筑与碰撞，入口放置传送门。",
+        "3. 构建室内房间、家具、NPC 与出口传送门。",
+        "4. 放置知识槽控制台、地图碑与终审终端。",
+        "5. 验证基础循环：对话 → 地图 → 进入建筑 → 激活三槽 → 终审。"
+      ],
+      "acceptanceTests": [
+        "从出生点沿主路可走到中央枢纽与终审区域，全程无卡点。",
+        "两座可进入建筑均可进入与返回，返回位置正确。",
+        "至少 5 名 NPC 可对话，至少 4 个知识槽可交互。",
+        "三处教学知识槽全部激活后，终审终端才可激活。",
+        "Web 1280×720 下基础循环可完成。"
+      ]
+    },
+    "provenance": {
+      "designedAt": "2026-12-06",
+      "designer": "Template System — base world builder",
+      "inputs": [
+        {
+          "type": "Template Definition",
+          "path": "architecture/world-templates/tools/historic.mjs",
+          "id": "tpl.historic",
+          "date": "2026-12-06",
+          "note": "模板空间与槽位定义"
+        },
+        {
+          "type": "Asset Index",
+          "path": "architecture/asset-database/asset-index.json",
+          "id": "asset-index",
+          "date": "2026-12-06",
+          "note": "138 个可用 GLB"
+        }
+      ],
+      "missingInputs": [],
+      "warnings": [
+        "基础世界不绑定具体课程；知识槽保持 empty，等待知识绑定器填充。"
+      ]
+    },
+    "reconciliation": [],
+    "extensions": {
+      "template": {
+        "templateId": "tpl.historic",
+        "prefix": "historic",
+        "version": "1.0.0",
+        "subjectAreas": [
+          "humanities-history",
+          "law-politics",
+          "language-literature",
+          "business-economics",
+          "education-psychology"
+        ],
+        "grammar": "grammar.historic-city",
+        "biome": "biome.historic-quarter",
+        "playableLoop": [
+          "与引导员对话",
+          "查看地图碑",
+          "进入至少一座建筑",
+          "点亮三处教学知识槽",
+          "在终审终端完成模板校准"
+        ],
+        "baseWorld": true,
+        "courseContentBound": false
+      },
+      "knowledgeSlots": [
+        {
+          "key": "slot-a",
+          "slotId": "slot.historic.a",
+          "label": "证据档案槽",
+          "kind": "archive",
+          "accepts": [
+            "memory",
+            "argument",
+            "structure"
+          ],
+          "purpose": "承载时间线、事件、人物、出处与证据链型知识点。",
+          "regionId": "region.historic.archive-quarter",
+          "position": [
+            -30,
+            0,
+            24
+          ],
+          "capacity": 2,
+          "interactionKind": "inspect-activate",
+          "consoleInteractableId": "int.historic.slot.slot-a",
+          "status": "empty",
+          "probe": {
+            "prompt": "档案馆街区最适合训练什么？",
+            "options": [
+              "建立时间线并核对出处",
+              "进行高温烧结",
+              "调试机械臂"
+            ],
+            "answer": 0,
+            "success": "证据档案槽已点亮：这里接受可追溯、可引用的知识。",
+            "failure": "档案馆的核心是时间线、出处与证据。"
+          },
+          "extensions": {
+            "templateId": "tpl.historic",
+            "bindingSchema": "knowledge-binding/1.0",
+            "acceptsRepresentations": [
+              "text",
+              "diagram",
+              "formula",
+              "timeline",
+              "code",
+              "case"
+            ],
+            "patchPolicy": "expand-region-first"
+          }
+        },
+        {
+          "key": "slot-b",
+          "slotId": "slot.historic.b",
+          "label": "立场论辩槽",
+          "kind": "debate",
+          "accepts": [
+            "argument",
+            "affect",
+            "metacognition"
+          ],
+          "purpose": "承载立场、前提、反驳、程序与判例型知识点。",
+          "regionId": "region.historic.council-quarter",
+          "position": [
+            30,
+            0,
+            24
+          ],
+          "capacity": 2,
+          "interactionKind": "inspect-activate",
+          "consoleInteractableId": "int.historic.slot.slot-b",
+          "status": "empty",
+          "probe": {
+            "prompt": "议事厅街区最适合承载什么？",
+            "options": [
+              "提出主张并接受反驳",
+              "存放散装水泥",
+              "进行跑步训练"
+            ],
+            "answer": 0,
+            "success": "立场论辩槽已点亮：这里接受可被追问的主张。",
+            "failure": "议事厅接受主张、前提与反驳。"
+          },
+          "extensions": {
+            "templateId": "tpl.historic",
+            "bindingSchema": "knowledge-binding/1.0",
+            "acceptsRepresentations": [
+              "text",
+              "diagram",
+              "formula",
+              "timeline",
+              "code",
+              "case"
+            ],
+            "patchPolicy": "expand-region-first"
+          }
+        },
+        {
+          "key": "slot-c",
+          "slotId": "slot.historic.c",
+          "label": "案例叙事槽",
+          "kind": "narrative",
+          "accepts": [
+            "memory",
+            "argument",
+            "affect",
+            "process"
+          ],
+          "purpose": "承载案例、角色、交易、情境决策与叙事型知识点。",
+          "regionId": "region.historic.market-lane",
+          "position": [
+            0,
+            0,
+            -6
+          ],
+          "capacity": 2,
+          "interactionKind": "inspect-activate",
+          "consoleInteractableId": "int.historic.slot.slot-c",
+          "status": "empty",
+          "probe": {
+            "prompt": "市集巷最适合哪种学习活动？",
+            "options": [
+              "在具体案例中做情境决策",
+              "测量材料硬度",
+              "练习焊接"
+            ],
+            "answer": 0,
+            "success": "案例叙事槽已点亮：这里接受有角色、有情境的知识。",
+            "failure": "市集巷承载案例、角色与情境决策。"
+          },
+          "extensions": {
+            "templateId": "tpl.historic",
+            "bindingSchema": "knowledge-binding/1.0",
+            "acceptsRepresentations": [
+              "text",
+              "diagram",
+              "formula",
+              "timeline",
+              "code",
+              "case"
+            ],
+            "patchPolicy": "expand-region-first"
+          }
+        },
+        {
+          "key": "slot-climax",
+          "slotId": "slot.historic.climax",
+          "label": "综合校准槽",
+          "kind": "synthesis",
+          "accepts": [
+            "any"
+          ],
+          "purpose": "章节终审；要求前三槽全部点亮后，综合调用证据、立场与叙事知识。",
+          "regionId": "region.historic.old-tower",
+          "position": [
+            0,
+            0,
+            -27
+          ],
+          "capacity": 1,
+          "interactionKind": "inspect-activate",
+          "consoleInteractableId": "int.historic.slot.slot-climax",
+          "status": "empty",
+          "probe": {
+            "prompt": "旧钟楼在什么条件下开放终审？",
+            "options": [
+              "三处档案槽全部点亮",
+              "与说书人对话一次",
+              "进入档案馆即可"
+            ],
+            "answer": 0,
+            "success": "模板校准完成：旧城档案区已准备好接入第一门人文课程。",
+            "failure": "旧钟楼只认完整的编目链。"
+          },
+          "extensions": {
+            "templateId": "tpl.historic",
+            "bindingSchema": "knowledge-binding/1.0",
+            "acceptsRepresentations": [
+              "text",
+              "diagram",
+              "formula",
+              "timeline",
+              "code",
+              "case"
+            ],
+            "patchPolicy": "expand-region-first"
+          }
+        }
+      ],
+      "scenery": [
+        {
+          "asset": "nat-tree-oak",
+          "x": -16,
+          "z": 32,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-tree-broad",
+          "x": 16,
+          "z": 32,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-tree-small",
+          "x": -24,
+          "z": 28,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-tree-small",
+          "x": 24,
+          "z": 28,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-bush-large",
+          "x": -12,
+          "z": 26,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-bush",
+          "x": 12,
+          "z": 26,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-rock-a",
+          "x": -44,
+          "z": 28,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-rock-b",
+          "x": 44,
+          "z": 28,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-flower-red",
+          "x": -10,
+          "z": 20,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-flower-yellow",
+          "x": 10,
+          "z": 20,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-flower-purple",
+          "x": -8,
+          "z": 34,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-grass-tuft",
+          "x": 8,
+          "z": 34,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-tree-pine",
+          "x": -46,
+          "z": -4,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-tree-pine-round",
+          "x": 46,
+          "z": -4,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-bush",
+          "x": -44,
+          "z": 6,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-bush",
+          "x": 44,
+          "z": 6,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-stone-tall",
+          "x": -22,
+          "z": 12,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-stone-tall",
+          "x": 22,
+          "z": 12,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-fence",
+          "x": -12,
+          "z": 38,
+          "yaw": 90,
+          "scale": 1
+        },
+        {
+          "asset": "nat-fence",
+          "x": 12,
+          "z": 38,
+          "yaw": 90,
+          "scale": 1
+        }
+      ],
+      "decor": [
+        {
+          "kind": "box",
+          "pos": [
+            -10,
+            0.8,
+            18
+          ],
+          "size": [
+            1.6,
+            1.6,
+            1.6
+          ],
+          "color": "#8C5A2C",
+          "rotY": 0,
+          "emissive": null
+        },
+        {
+          "kind": "box",
+          "pos": [
+            10,
+            0.8,
+            18
+          ],
+          "size": [
+            1.6,
+            1.6,
+            1.6
+          ],
+          "color": "#8C5A2C",
+          "rotY": 0,
+          "emissive": null
+        },
+        {
+          "kind": "torus",
+          "pos": [
+            0,
+            1.8,
+            8
+          ],
+          "size": [
+            2.2,
+            0.16
+          ],
+          "color": "#C6923A",
+          "rotY": 0,
+          "emissive": "#C6923A"
+        },
+        {
+          "kind": "box_emissive",
+          "pos": [
+            0,
+            0.1,
+            -14
+          ],
+          "size": [
+            14,
+            0.05,
+            0.2
+          ],
+          "color": "#C6923A",
+          "rotY": 0,
+          "emissive": "#C6923A"
+        }
+      ],
+      "map": {
+        "regions": [
+          {
+            "id": "terrain.historic.south-gate",
+            "name": "南城门",
+            "type": "story"
+          },
+          {
+            "id": "terrain.historic.bell-plaza",
+            "name": "钟楼广场",
+            "type": "hub"
+          },
+          {
+            "id": "terrain.historic.archive-quarter",
+            "name": "档案馆街区",
+            "type": "teaching"
+          },
+          {
+            "id": "terrain.historic.council-quarter",
+            "name": "议事厅街区",
+            "type": "teaching"
+          },
+          {
+            "id": "terrain.historic.market-lane",
+            "name": "市集巷",
+            "type": "teaching"
+          },
+          {
+            "id": "terrain.historic.old-tower",
+            "name": "旧钟楼台",
+            "type": "climax"
+          },
+          {
+            "id": "terrain.historic.outer-quarter",
+            "name": "城墙外新街区",
+            "type": "extension"
+          }
+        ],
+        "palette": {
+          "skyTop": "#8A7A6A",
+          "skyHorizon": "#F0DFC4",
+          "ground": "#C8B08E",
+          "path": "#DCC6A6",
+          "structure": "#E8D6BA",
+          "accent": "#8C5A2C",
+          "gold": "#C6923A",
+          "regionDefault": "#D6C2A0"
+        },
+        "hubRegionId": "region.historic.bell-plaza",
+        "extensionRegionId": "region.historic.outer-quarter"
+      },
+      "extensionPolicy": {
+        "padRegionId": "region.historic.outer-quarter",
+        "allowedPatchOps": [
+          "add-region",
+          "add-building",
+          "expand-interior",
+          "add-knowledge-slot",
+          "add-npc"
+        ],
+        "maxNewRegions": 3,
+        "maxNewBuildings": 2,
+        "maxNewSlotsPerRegion": 2,
+        "requireAdjacency": true
+      }
+    },
+    "courseId": "course.historic",
+    "chapterId": "chap.historic.base",
+    "revision": 0
+  },
+  "assetManifest": {
+    "manifestVersion": "runtime-asset-manifest/1.0",
+    "generatedAt": "2026-12-06T03:32:22.691Z",
+    "sourceIndex": "architecture/world-generation/build/templates/historic/asset-manifest.json",
+    "styleProfile": {},
+    "counts": {
+      "assets": 39,
+      "referenced": 39,
+      "unreferencedInSource": 0
+    },
+    "assets": [
+      {
+        "id": "arch.library-01",
+        "slug": "arch-library-01",
+        "name": "图书馆 Library",
+        "category": "building",
+        "group": "",
+        "slot": "",
+        "purpose": "建筑外壳预制体（开放地图外部体量，室内为独立场景）",
+        "tags": [
+          "图书馆",
+          "藏书楼",
+          "library",
+          "archive",
+          "learning center",
+          "prefab",
+          "shell",
+          "图书馆 Library"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/building-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/arch-library-01.glb",
+          "preview": "previews/arch-library-01.png",
+          "thumbnail": "thumbnails/arch-library-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            14.1,
+            6.06,
+            10.523
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "图书馆",
+          "藏书楼",
+          "library",
+          "archive",
+          "learning center",
+          "prefab",
+          "shell",
+          "图书馆 Library"
+        ],
+        "compositionSlots": [
+          "site.building"
+        ],
+        "performance": {
+          "triangleTier": "very-high",
+          "triangleCount": 5406,
+          "drawCallEstimate": 10,
+          "materialCount": 4,
+          "textureMemoryKB": 1600,
+          "webCostClass": "very-heavy",
+          "recommendedLod": "required"
+        }
+      },
+      {
+        "id": "arch.research-center-01",
+        "slug": "arch-research-center-01",
+        "name": "研究中心 Research Center",
+        "category": "building",
+        "group": "",
+        "slot": "",
+        "purpose": "建筑外壳预制体（开放地图外部体量，室内为独立场景）",
+        "tags": [
+          "研究中心",
+          "研究院",
+          "research center",
+          "institute",
+          "prefab",
+          "shell",
+          "observatory",
+          "研究中心 Research Center",
+          "Research",
+          "Center",
+          "research-center"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/building-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/arch-research-center-01.glb",
+          "preview": "previews/arch-research-center-01.png",
+          "thumbnail": "thumbnails/arch-research-center-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            14.1,
+            8.4,
+            10.523
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "研究中心",
+          "研究院",
+          "research center",
+          "institute",
+          "prefab",
+          "shell",
+          "observatory",
+          "研究中心 Research Center",
+          "Research",
+          "Center",
+          "research-center"
+        ],
+        "compositionSlots": [
+          "site.building"
+        ],
+        "performance": {
+          "triangleTier": "very-high",
+          "triangleCount": 7314,
+          "drawCallEstimate": 11,
+          "materialCount": 4,
+          "textureMemoryKB": 1600,
+          "webCostClass": "very-heavy",
+          "recommendedLod": "required"
+        }
+      },
+      {
+        "id": "arch.tower-01",
+        "slug": "arch-tower-01",
+        "name": "钟塔 Tower",
+        "category": "building",
+        "group": "",
+        "slot": "",
+        "purpose": "建筑外壳预制体（开放地图外部体量，室内为独立场景）",
+        "tags": [
+          "钟塔",
+          "塔楼",
+          "地标",
+          "clock tower",
+          "tower",
+          "landmark",
+          "prefab",
+          "shell",
+          "钟塔 Tower"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/building-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/arch-tower-01.glb",
+          "preview": "previews/arch-tower-01.png",
+          "thumbnail": "thumbnails/arch-tower-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            6.1,
+            8.46,
+            6.522
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "钟塔",
+          "塔楼",
+          "地标",
+          "clock tower",
+          "tower",
+          "landmark",
+          "prefab",
+          "shell",
+          "钟塔 Tower"
+        ],
+        "compositionSlots": [
+          "site.landmark"
+        ],
+        "performance": {
+          "triangleTier": "very-high",
+          "triangleCount": 8094,
+          "drawCallEstimate": 8,
+          "materialCount": 4,
+          "textureMemoryKB": 1600,
+          "webCostClass": "very-heavy",
+          "recommendedLod": "required"
+        }
+      },
+      {
+        "id": "char.npc-01",
+        "slug": "char-npc-01",
+        "name": "通用NPC Generic NPC",
+        "category": "character",
+        "group": "",
+        "slot": "",
+        "purpose": "可对话 NPC 角色（骨骼 + 10 段动画）",
+        "tags": [
+          "通用NPC",
+          "路人",
+          "generic npc",
+          "npc",
+          "humanoid",
+          "crowd",
+          "通用NPC Generic NPC",
+          "Generic"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/animated-characters-protagonists-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/char-npc-01.glb",
+          "preview": "previews/char-npc-01.png",
+          "thumbnail": "thumbnails/char-npc-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.752,
+            1.76,
+            0.322
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "通用NPC",
+          "路人",
+          "generic npc",
+          "npc",
+          "humanoid",
+          "crowd",
+          "通用NPC Generic NPC",
+          "Generic"
+        ],
+        "compositionSlots": [
+          "npc.generic"
+        ],
+        "performance": {
+          "triangleTier": "high",
+          "triangleCount": 1772,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 4096,
+          "webCostClass": "heavy",
+          "recommendedLod": "recommended"
+        }
+      },
+      {
+        "id": "char.researcher-01",
+        "slug": "char-researcher-01",
+        "name": "研究员 Researcher",
+        "category": "character",
+        "group": "",
+        "slot": "",
+        "purpose": "可对话 NPC 角色（骨骼 + 10 段动画）",
+        "tags": [
+          "研究员",
+          "学者",
+          "researcher",
+          "scholar",
+          "npc",
+          "humanoid",
+          "研究员 Researcher"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/animated-characters-protagonists-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/char-researcher-01.glb",
+          "preview": "previews/char-researcher-01.png",
+          "thumbnail": "thumbnails/char-researcher-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.618,
+            1.68,
+            0.295
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "研究员",
+          "学者",
+          "researcher",
+          "scholar",
+          "npc",
+          "humanoid",
+          "研究员 Researcher"
+        ],
+        "compositionSlots": [
+          "npc.researcher"
+        ],
+        "performance": {
+          "triangleTier": "high",
+          "triangleCount": 1772,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 4096,
+          "webCostClass": "heavy",
+          "recommendedLod": "recommended"
+        }
+      },
+      {
+        "id": "char.shopkeeper-01",
+        "slug": "char-shopkeeper-01",
+        "name": "店主 Shopkeeper",
+        "category": "character",
+        "group": "",
+        "slot": "",
+        "purpose": "可对话 NPC 角色（骨骼 + 10 段动画）",
+        "tags": [
+          "店主",
+          "商人",
+          "shopkeeper",
+          "vendor",
+          "merchant",
+          "npc",
+          "humanoid",
+          "店主 Shopkeeper"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/animated-characters-protagonists-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/char-shopkeeper-01.glb",
+          "preview": "previews/char-shopkeeper-01.png",
+          "thumbnail": "thumbnails/char-shopkeeper-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.792,
+            1.8,
+            0.329
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "店主",
+          "商人",
+          "shopkeeper",
+          "vendor",
+          "merchant",
+          "npc",
+          "humanoid",
+          "店主 Shopkeeper"
+        ],
+        "compositionSlots": [
+          "npc.shopkeeper"
+        ],
+        "performance": {
+          "triangleTier": "high",
+          "triangleCount": 1772,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 4096,
+          "webCostClass": "heavy",
+          "recommendedLod": "recommended"
+        }
+      },
+      {
+        "id": "char.teacher-01",
+        "slug": "char-teacher-01",
+        "name": "教师 Teacher",
+        "category": "character",
+        "group": "",
+        "slot": "",
+        "purpose": "可对话 NPC 角色（骨骼 + 10 段动画）",
+        "tags": [
+          "教师",
+          "老师",
+          "teacher",
+          "instructor",
+          "npc",
+          "lecturer",
+          "humanoid",
+          "教师 Teacher"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/animated-characters-protagonists-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/char-teacher-01.glb",
+          "preview": "previews/char-teacher-01.png",
+          "thumbnail": "thumbnails/char-teacher-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.653,
+            1.72,
+            0.479
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "教师",
+          "老师",
+          "teacher",
+          "instructor",
+          "npc",
+          "lecturer",
+          "humanoid",
+          "教师 Teacher"
+        ],
+        "compositionSlots": [
+          "npc.teacher"
+        ],
+        "performance": {
+          "triangleTier": "high",
+          "triangleCount": 1604,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 4096,
+          "webCostClass": "heavy",
+          "recommendedLod": "recommended"
+        }
+      },
+      {
+        "id": "deco.books-01",
+        "slug": "deco-books-01",
+        "name": "书堆",
+        "category": "decoration",
+        "group": "D",
+        "slot": "Books",
+        "purpose": "一摞平放书籍，用于桌面与书架补细节。",
+        "tags": [
+          "书堆",
+          "书",
+          "档案",
+          "books",
+          "book stack",
+          "paper",
+          "archive"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/deco-books-01.glb",
+          "preview": "previews/deco-books-01.png",
+          "thumbnail": "thumbnails/deco-books-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.301,
+            0.208,
+            0.189
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "书堆",
+          "书",
+          "档案",
+          "books",
+          "book stack",
+          "paper",
+          "archive"
+        ],
+        "compositionSlots": [
+          "decor.books"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 62,
+          "drawCallEstimate": 4,
+          "materialCount": 4,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "deco.plant-01",
+        "slug": "deco-plant-01",
+        "name": "盆栽",
+        "category": "decoration",
+        "group": "D",
+        "slot": "Plants",
+        "purpose": "直立式盆栽，为室内增加绿意与尺度参照。",
+        "tags": [
+          "盆栽",
+          "植物",
+          "绿植",
+          "potted plant",
+          "plant",
+          "greenery"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/deco-plant-01.glb",
+          "preview": "previews/deco-plant-01.png",
+          "thumbnail": "thumbnails/deco-plant-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.382,
+            1.177,
+            0.435
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "盆栽",
+          "植物",
+          "绿植",
+          "potted plant",
+          "plant",
+          "greenery"
+        ],
+        "compositionSlots": [
+          "decor.plant"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 60,
+          "drawCallEstimate": 3,
+          "materialCount": 3,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "deco.prop-01",
+        "slug": "deco-prop-01",
+        "name": "方尖碑摆件",
+        "category": "decoration",
+        "group": "D",
+        "slot": "Decorative Props",
+        "purpose": "方尖碑式装饰摆件，适合门厅与纪念角。",
+        "tags": [
+          "方尖碑",
+          "摆件",
+          "纪念物",
+          "obelisk",
+          "ornament",
+          "monument",
+          "方尖碑摆件"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/deco-prop-01.glb",
+          "preview": "previews/deco-prop-01.png",
+          "thumbnail": "thumbnails/deco-prop-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.368,
+            1.05,
+            0.368
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "方尖碑",
+          "摆件",
+          "纪念物",
+          "obelisk",
+          "ornament",
+          "monument",
+          "方尖碑摆件"
+        ],
+        "compositionSlots": [
+          "decor.ornament"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 38,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "deco.wall-lamp-01",
+        "slug": "deco-wall-lamp-01",
+        "name": "壁灯",
+        "category": "decoration",
+        "group": "D",
+        "slot": "Wall Lamp",
+        "purpose": "墙面壁灯，用于走廊与展墙补光。",
+        "tags": [
+          "壁灯",
+          "墙面灯",
+          "照明",
+          "wall lamp",
+          "sconce",
+          "lighting",
+          "lamp"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/deco-wall-lamp-01.glb",
+          "preview": "previews/deco-wall-lamp-01.png",
+          "thumbnail": "thumbnails/deco-wall-lamp-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.453,
+            0.186,
+            0.301
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "壁灯",
+          "墙面灯",
+          "照明",
+          "wall lamp",
+          "sconce",
+          "lighting",
+          "lamp"
+        ],
+        "compositionSlots": [
+          "lighting.wall"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 42,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "env.door-01",
+        "slug": "env-door-01",
+        "name": "圆拱门",
+        "category": "structure",
+        "group": "A",
+        "slot": "Doors",
+        "purpose": "带圆拱顶的门扇，适合工坊与实验室入口。",
+        "tags": [
+          "圆拱门",
+          "门扇",
+          "拱形门",
+          "arched door",
+          "door",
+          "entrance",
+          "static"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/env-door-01.glb",
+          "preview": "previews/env-door-01.png",
+          "thumbnail": "thumbnails/env-door-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.925,
+            2.1,
+            0.25
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": -90,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "圆拱门",
+          "门扇",
+          "拱形门",
+          "arched door",
+          "door",
+          "entrance",
+          "static"
+        ],
+        "compositionSlots": [
+          "shell.door"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 172,
+          "drawCallEstimate": 2,
+          "materialCount": 1,
+          "textureMemoryKB": 1024,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "env.pillar-01",
+        "slug": "env-pillar-01",
+        "name": "标准方柱",
+        "category": "structure",
+        "group": "A",
+        "slot": "Pillars",
+        "purpose": "0.5 米直径、2.4 米高圆柱，用于结构支撑。",
+        "tags": [
+          "方柱",
+          "柱",
+          "结构柱",
+          "pillar",
+          "column",
+          "structural",
+          "标准方柱"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/env-pillar-01.glb",
+          "preview": "previews/env-pillar-01.png",
+          "thumbnail": "thumbnails/env-pillar-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.5,
+            2.4,
+            0.5
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "方柱",
+          "柱",
+          "结构柱",
+          "pillar",
+          "column",
+          "structural",
+          "标准方柱"
+        ],
+        "compositionSlots": [
+          "shell.pillar"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 38,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 1024,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "env.wall-01",
+        "slug": "env-wall-01",
+        "name": "标准墙体 2×2.4 m",
+        "category": "structure",
+        "group": "A",
+        "slot": "Walls",
+        "purpose": "2 米宽、2.4 米高的模块化墙体，室内隔断基础件。",
+        "tags": [
+          "墙",
+          "墙体",
+          "2x2.4",
+          "wall",
+          "modular",
+          "partition",
+          "标准墙体 2x2.4 m",
+          "标准墙体",
+          "m"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/env-wall-01.glb",
+          "preview": "previews/env-wall-01.png",
+          "thumbnail": "thumbnails/env-wall-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            2,
+            2.4,
+            0.1
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": -90,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "墙",
+          "墙体",
+          "2x2.4",
+          "wall",
+          "modular",
+          "partition",
+          "标准墙体 2x2.4 m",
+          "标准墙体",
+          "m"
+        ],
+        "compositionSlots": [
+          "shell.wall"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 10,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 1024,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "env.wall-low-01",
+        "slug": "env-wall-low-01",
+        "name": "半高墙 1.2 m",
+        "category": "structure",
+        "group": "A",
+        "slot": "Walls",
+        "purpose": "1.2 米高矮墙，用于分区而不遮挡视线。",
+        "tags": [
+          "半高墙",
+          "矮墙",
+          "隔断",
+          "low wall",
+          "half wall",
+          "1.2m",
+          "半高墙 1.2 m",
+          "1.2",
+          "m",
+          "low-wall"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/env-wall-low-01.glb",
+          "preview": "previews/env-wall-low-01.png",
+          "thumbnail": "thumbnails/env-wall-low-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            2,
+            1.2,
+            0.1
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": -90,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "半高墙",
+          "矮墙",
+          "隔断",
+          "low wall",
+          "half wall",
+          "1.2m",
+          "半高墙 1.2 m",
+          "1.2",
+          "m",
+          "low-wall"
+        ],
+        "compositionSlots": [
+          "shell.wall.low"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 10,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 1024,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "eq.display-screen-01",
+        "slug": "eq-display-screen-01",
+        "name": "壁挂显示屏",
+        "category": "equipment",
+        "group": "C",
+        "slot": "Display Screen",
+        "purpose": "大尺寸壁挂显示屏，适合任务板与数据看板。",
+        "tags": [
+          "显示屏",
+          "屏幕",
+          "壁挂",
+          "display screen",
+          "screen",
+          "wall mounted",
+          "briefing",
+          "壁挂显示屏"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/eq-display-screen-01.glb",
+          "preview": "previews/eq-display-screen-01.png",
+          "thumbnail": "thumbnails/eq-display-screen-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.2,
+            0.991,
+            0.657
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 180,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "显示屏",
+          "屏幕",
+          "壁挂",
+          "display screen",
+          "screen",
+          "wall mounted",
+          "briefing",
+          "壁挂显示屏"
+        ],
+        "compositionSlots": [
+          "display.wall"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 162,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 1024,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "furn-chair-modern",
+        "slug": "furn-chair-modern",
+        "name": "现代软椅",
+        "category": "furniture",
+        "group": "",
+        "slot": "",
+        "purpose": "阅览座椅",
+        "tags": [
+          "椅子",
+          "软椅",
+          "学习椅",
+          "modern chair",
+          "desk chair",
+          "student chair",
+          "seating",
+          "现代软椅"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/furniture-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/furn-chair-modern.glb",
+          "preview": "previews/furn-chair-modern.png",
+          "thumbnail": "thumbnails/furn-chair-modern.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.391,
+            0.9,
+            0.391
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "椅子",
+          "软椅",
+          "学习椅",
+          "modern chair",
+          "desk chair",
+          "student chair",
+          "seating",
+          "现代软椅"
+        ],
+        "compositionSlots": [
+          "seating.student"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 92,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "furn-desk-corner",
+        "slug": "furn-desk-corner",
+        "name": "转角书桌",
+        "category": "furniture",
+        "group": "",
+        "slot": "",
+        "purpose": "转角工作位",
+        "tags": [
+          "转角书桌",
+          "书桌",
+          "转角桌",
+          "corner desk",
+          "desk",
+          "study"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/furniture-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/furn-desk-corner.glb",
+          "preview": "previews/furn-desk-corner.png",
+          "thumbnail": "thumbnails/furn-desk-corner.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            2.001,
+            0.789,
+            2.001
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "转角书桌",
+          "书桌",
+          "转角桌",
+          "corner desk",
+          "desk",
+          "study"
+        ],
+        "compositionSlots": [
+          "desk.corner"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 250,
+          "drawCallEstimate": 3,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "furn.bookshelf-02",
+        "slug": "furn-bookshelf-02",
+        "name": "闭架书柜",
+        "category": "furniture",
+        "group": "B",
+        "slot": "Bookshelf",
+        "purpose": "带门书柜，适合贵重资料收纳。",
+        "tags": [
+          "书柜",
+          "书架",
+          "闭架",
+          "bookshelf",
+          "closed shelf",
+          "archive",
+          "storage",
+          "闭架书柜",
+          "shelving"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/furn-bookshelf-02.glb",
+          "preview": "previews/furn-bookshelf-02.png",
+          "thumbnail": "thumbnails/furn-bookshelf-02.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.84,
+            1.785,
+            0.525
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "书柜",
+          "书架",
+          "闭架",
+          "bookshelf",
+          "closed shelf",
+          "archive",
+          "storage",
+          "闭架书柜",
+          "shelving"
+        ],
+        "compositionSlots": [
+          "library.shelf.closed"
+        ],
+        "performance": {
+          "triangleTier": "medium",
+          "triangleCount": 372,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 0,
+          "webCostClass": "medium",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "furn.chair-02",
+        "slug": "furn-chair-02",
+        "name": "木椅",
+        "category": "furniture",
+        "group": "B",
+        "slot": "Chair",
+        "purpose": "简洁木椅，适合阅览与讨论区。",
+        "tags": [
+          "木椅",
+          "椅子",
+          "座椅",
+          "wooden chair",
+          "chair",
+          "seating"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/furn-chair-02.glb",
+          "preview": "previews/furn-chair-02.png",
+          "thumbnail": "thumbnails/furn-chair-02.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.38,
+            0.893,
+            0.38
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "木椅",
+          "椅子",
+          "座椅",
+          "wooden chair",
+          "chair",
+          "seating"
+        ],
+        "compositionSlots": [
+          "seating.wood"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 170,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "furn.desk-01",
+        "slug": "furn-desk-01",
+        "name": "办公桌",
+        "category": "furniture",
+        "group": "B",
+        "slot": "Desk",
+        "purpose": "带抽屉的办公桌，适合教师工位与记录区。",
+        "tags": [
+          "办公桌",
+          "书桌",
+          "桌子",
+          "desk",
+          "table",
+          "work surface"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/furn-desk-01.glb",
+          "preview": "previews/furn-desk-01.png",
+          "thumbnail": "thumbnails/furn-desk-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.506,
+            0.788,
+            0.804
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "办公桌",
+          "书桌",
+          "桌子",
+          "desk",
+          "table",
+          "work surface"
+        ],
+        "compositionSlots": [
+          "desk.work"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 198,
+          "drawCallEstimate": 3,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "furn.display-case-01",
+        "slug": "furn-display-case-01",
+        "name": "玻璃展示台",
+        "category": "furniture",
+        "group": "B",
+        "slot": "Display Case",
+        "purpose": "玻璃罩展示台，用于陈列概念模型与学习成果。",
+        "tags": [
+          "展示柜",
+          "玻璃展示台",
+          "展台",
+          "display case",
+          "vitrine",
+          "exhibit",
+          "display"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/furn-display-case-01.glb",
+          "preview": "previews/furn-display-case-01.png",
+          "thumbnail": "thumbnails/furn-display-case-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.676,
+            0.81,
+            1.101
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "展示柜",
+          "玻璃展示台",
+          "展台",
+          "display case",
+          "vitrine",
+          "exhibit",
+          "display"
+        ],
+        "compositionSlots": [
+          "exhibition.case"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 240,
+          "drawCallEstimate": 2,
+          "materialCount": 1,
+          "textureMemoryKB": 1024,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "int.holographic-projector-01",
+        "slug": "int-holographic-projector-01",
+        "name": "全息投影台",
+        "category": "interactive",
+        "group": "E",
+        "slot": "Holographic Projector",
+        "purpose": "投射行星全息影像的投影台，用于讲解与提示。",
+        "tags": [
+          "全息投影",
+          "投影台",
+          "全息",
+          "holographic projector",
+          "hologram",
+          "display",
+          "全息投影台",
+          "projector"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/int-holographic-projector-01.glb",
+          "preview": "previews/int-holographic-projector-01.png",
+          "thumbnail": "thumbnails/int-holographic-projector-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.8,
+            0.64,
+            0.8
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "全息投影",
+          "投影台",
+          "全息",
+          "holographic projector",
+          "hologram",
+          "display",
+          "全息投影台",
+          "projector"
+        ],
+        "compositionSlots": [
+          "interaction.hologram"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 140,
+          "drawCallEstimate": 3,
+          "materialCount": 1,
+          "textureMemoryKB": 1024,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "int.interactive-pedestal-01",
+        "slug": "int-interactive-pedestal-01",
+        "name": "交互基座",
+        "category": "interactive",
+        "group": "E",
+        "slot": "Interactive Pedestal",
+        "purpose": "古典石质基座，用于承载可交互展品与核心道具。",
+        "tags": [
+          "交互基座",
+          "基座",
+          "操作台",
+          "interactive pedestal",
+          "pedestal",
+          "console base"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/int-interactive-pedestal-01.glb",
+          "preview": "previews/int-interactive-pedestal-01.png",
+          "thumbnail": "thumbnails/int-interactive-pedestal-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.697,
+            0.926,
+            0.697
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "交互基座",
+          "基座",
+          "操作台",
+          "interactive pedestal",
+          "pedestal",
+          "console base"
+        ],
+        "compositionSlots": [
+          "interaction.pedestal"
+        ],
+        "performance": {
+          "triangleTier": "medium",
+          "triangleCount": 1182,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 0,
+          "webCostClass": "medium",
+          "recommendedLod": "optional"
+        }
+      },
+      {
+        "id": "nat-bush",
+        "slug": "nat-bush",
+        "name": "灌木",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "中灌木",
+        "tags": [
+          "灌木",
+          "绿篱",
+          "bush",
+          "shrub",
+          "hedge",
+          "vegetation"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-bush.glb",
+          "preview": "previews/nat-bush.png",
+          "thumbnail": "thumbnails/nat-bush.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.199,
+            0.717,
+            1.199
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "灌木",
+          "绿篱",
+          "bush",
+          "shrub",
+          "hedge",
+          "vegetation"
+        ],
+        "compositionSlots": [
+          "terrain.bush"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 104,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "nat-bush-large",
+        "slug": "nat-bush-large",
+        "name": "大灌木",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "大灌木丛",
+        "tags": [
+          "灌木",
+          "绿篱",
+          "bush",
+          "shrub",
+          "hedge",
+          "vegetation",
+          "大灌木"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-bush-large.glb",
+          "preview": "previews/nat-bush-large.png",
+          "thumbnail": "thumbnails/nat-bush-large.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.601,
+            1.039,
+            1.436
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "灌木",
+          "绿篱",
+          "bush",
+          "shrub",
+          "hedge",
+          "vegetation",
+          "大灌木"
+        ],
+        "compositionSlots": [
+          "terrain.bush"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 60,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "nat-fence",
+        "slug": "nat-fence",
+        "name": "木栅栏 2 m",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "边界木栅栏",
+        "tags": [
+          "栅栏",
+          "围栏",
+          "栅栏门",
+          "fence",
+          "gate",
+          "boundary",
+          "木栅栏 2 m",
+          "木栅栏",
+          "2",
+          "m"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-fence.glb",
+          "preview": "previews/nat-fence.png",
+          "thumbnail": "thumbnails/nat-fence.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            2,
+            0.69,
+            0.14
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "栅栏",
+          "围栏",
+          "栅栏门",
+          "fence",
+          "gate",
+          "boundary",
+          "木栅栏 2 m",
+          "木栅栏",
+          "2",
+          "m"
+        ],
+        "compositionSlots": [
+          "terrain.fence"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 64,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "nat-flower-purple",
+        "slug": "nat-flower-purple",
+        "name": "紫花",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "紫色野花",
+        "tags": [
+          "花",
+          "野花",
+          "flower",
+          "wildflower",
+          "color accent",
+          "detail",
+          "紫花"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-flower-purple.glb",
+          "preview": "previews/nat-flower-purple.png",
+          "thumbnail": "thumbnails/nat-flower-purple.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.396,
+            0.603,
+            0.45
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "not-required",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "花",
+          "野花",
+          "flower",
+          "wildflower",
+          "color accent",
+          "detail",
+          "紫花"
+        ],
+        "compositionSlots": [
+          "terrain.flower"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 76,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "nat-flower-red",
+        "slug": "nat-flower-red",
+        "name": "红花",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "红色野花",
+        "tags": [
+          "花",
+          "野花",
+          "flower",
+          "wildflower",
+          "color accent",
+          "detail",
+          "红花"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-flower-red.glb",
+          "preview": "previews/nat-flower-red.png",
+          "thumbnail": "thumbnails/nat-flower-red.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.396,
+            0.727,
+            0.45
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "not-required",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "花",
+          "野花",
+          "flower",
+          "wildflower",
+          "color accent",
+          "detail",
+          "红花"
+        ],
+        "compositionSlots": [
+          "terrain.flower"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 76,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "nat-flower-yellow",
+        "slug": "nat-flower-yellow",
+        "name": "黄花",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "黄色野花",
+        "tags": [
+          "花",
+          "野花",
+          "flower",
+          "wildflower",
+          "color accent",
+          "detail",
+          "黄花"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-flower-yellow.glb",
+          "preview": "previews/nat-flower-yellow.png",
+          "thumbnail": "thumbnails/nat-flower-yellow.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.396,
+            0.479,
+            0.45
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "not-required",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "花",
+          "野花",
+          "flower",
+          "wildflower",
+          "color accent",
+          "detail",
+          "黄花"
+        ],
+        "compositionSlots": [
+          "terrain.flower"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 76,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "nat-grass-tuft",
+        "slug": "nat-grass-tuft",
+        "name": "草丛",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "高草丛",
+        "tags": [
+          "草丛",
+          "矮草",
+          "草簇",
+          "grass tuft",
+          "grass",
+          "detail"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-grass-tuft.glb",
+          "preview": "previews/nat-grass-tuft.png",
+          "thumbnail": "thumbnails/nat-grass-tuft.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.9,
+            0.559,
+            0.898
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "not-required",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "草丛",
+          "矮草",
+          "草簇",
+          "grass tuft",
+          "grass",
+          "detail"
+        ],
+        "compositionSlots": [
+          "terrain.grass.detail"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 224,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "nat-rock-a",
+        "slug": "nat-rock-a",
+        "name": "大岩石 A",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "主景大岩石",
+        "tags": [
+          "岩石",
+          "大岩石",
+          "rock",
+          "boulder",
+          "nature",
+          "大岩石 A",
+          "A"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-rock-a.glb",
+          "preview": "previews/nat-rock-a.png",
+          "thumbnail": "thumbnails/nat-rock-a.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.392,
+            0.461,
+            1.801
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "岩石",
+          "大岩石",
+          "rock",
+          "boulder",
+          "nature",
+          "大岩石 A",
+          "A"
+        ],
+        "compositionSlots": [
+          "terrain.rock.large"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 80,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "nat-rock-b",
+        "slug": "nat-rock-b",
+        "name": "大岩石 B",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "次景大岩石",
+        "tags": [
+          "岩石",
+          "大岩石",
+          "rock",
+          "boulder",
+          "nature",
+          "大岩石 B",
+          "B"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-rock-b.glb",
+          "preview": "previews/nat-rock-b.png",
+          "thumbnail": "thumbnails/nat-rock-b.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.601,
+            0.483,
+            1.527
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "岩石",
+          "大岩石",
+          "rock",
+          "boulder",
+          "nature",
+          "大岩石 B",
+          "B"
+        ],
+        "compositionSlots": [
+          "terrain.rock.large"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 72,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "nat-stone-tall",
+        "slug": "nat-stone-tall",
+        "name": "立石",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "竖立景观石",
+        "tags": [
+          "立石",
+          "石柱",
+          "standing stone",
+          "monolith",
+          "landmark",
+          "rock"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-stone-tall.glb",
+          "preview": "previews/nat-stone-tall.png",
+          "thumbnail": "thumbnails/nat-stone-tall.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            6.753,
+            1.802,
+            5.67
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "立石",
+          "石柱",
+          "standing stone",
+          "monolith",
+          "landmark",
+          "rock"
+        ],
+        "compositionSlots": [
+          "terrain.stone.tall"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 64,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "nat-tree-broad",
+        "slug": "nat-tree-broad",
+        "name": "圆冠树",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "圆冠阔叶树",
+        "tags": [
+          "树",
+          "乔木",
+          "橡树",
+          "松树",
+          "tree",
+          "oak",
+          "pine",
+          "canopy",
+          "vegetation",
+          "圆冠树"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-tree-broad.glb",
+          "preview": "previews/nat-tree-broad.png",
+          "thumbnail": "thumbnails/nat-tree-broad.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.591,
+            3.6,
+            1.378
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "树",
+          "乔木",
+          "橡树",
+          "松树",
+          "tree",
+          "oak",
+          "pine",
+          "canopy",
+          "vegetation",
+          "圆冠树"
+        ],
+        "compositionSlots": [
+          "terrain.tree"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 114,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "recommended"
+        }
+      },
+      {
+        "id": "nat-tree-oak",
+        "slug": "nat-tree-oak",
+        "name": "橡树",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "阔叶主树",
+        "tags": [
+          "树",
+          "乔木",
+          "橡树",
+          "松树",
+          "tree",
+          "oak",
+          "pine",
+          "canopy",
+          "vegetation"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-tree-oak.glb",
+          "preview": "previews/nat-tree-oak.png",
+          "thumbnail": "thumbnails/nat-tree-oak.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            2.194,
+            4.201,
+            2.534
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "树",
+          "乔木",
+          "橡树",
+          "松树",
+          "tree",
+          "oak",
+          "pine",
+          "canopy",
+          "vegetation"
+        ],
+        "compositionSlots": [
+          "terrain.tree"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 196,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "recommended"
+        }
+      },
+      {
+        "id": "nat-tree-pine",
+        "slug": "nat-tree-pine",
+        "name": "高松",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "针叶高树",
+        "tags": [
+          "树",
+          "乔木",
+          "橡树",
+          "松树",
+          "tree",
+          "oak",
+          "pine",
+          "canopy",
+          "vegetation",
+          "高松"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-tree-pine.glb",
+          "preview": "previews/nat-tree-pine.png",
+          "thumbnail": "thumbnails/nat-tree-pine.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.313,
+            5.199,
+            1.332
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "树",
+          "乔木",
+          "橡树",
+          "松树",
+          "tree",
+          "oak",
+          "pine",
+          "canopy",
+          "vegetation",
+          "高松"
+        ],
+        "compositionSlots": [
+          "terrain.tree"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 78,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "recommended"
+        }
+      },
+      {
+        "id": "nat-tree-pine-round",
+        "slug": "nat-tree-pine-round",
+        "name": "圆冠松",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "针叶圆冠树",
+        "tags": [
+          "树",
+          "乔木",
+          "橡树",
+          "松树",
+          "tree",
+          "oak",
+          "pine",
+          "canopy",
+          "vegetation",
+          "圆冠松"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-tree-pine-round.glb",
+          "preview": "previews/nat-tree-pine-round.png",
+          "thumbnail": "thumbnails/nat-tree-pine-round.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.988,
+            4.401,
+            2.295
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "树",
+          "乔木",
+          "橡树",
+          "松树",
+          "tree",
+          "oak",
+          "pine",
+          "canopy",
+          "vegetation",
+          "圆冠松"
+        ],
+        "compositionSlots": [
+          "terrain.tree"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 204,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "recommended"
+        }
+      },
+      {
+        "id": "nat-tree-small",
+        "slug": "nat-tree-small",
+        "name": "小树",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "幼树/小乔木",
+        "tags": [
+          "树",
+          "乔木",
+          "橡树",
+          "松树",
+          "tree",
+          "oak",
+          "pine",
+          "canopy",
+          "vegetation",
+          "小树"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-tree-small.glb",
+          "preview": "previews/nat-tree-small.png",
+          "thumbnail": "thumbnails/nat-tree-small.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.703,
+            2.2,
+            0.812
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "树",
+          "乔木",
+          "橡树",
+          "松树",
+          "tree",
+          "oak",
+          "pine",
+          "canopy",
+          "vegetation",
+          "小树"
+        ],
+        "compositionSlots": [
+          "terrain.tree"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 62,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "recommended"
+        }
+      }
+    ]
+  },
+  "entryScene": {
+    "sceneKey": "region.historic.south-gate",
+    "spawnId": "spawn.player.start",
+    "position": [
+      0,
+      0,
+      46
+    ],
+    "facing": [
+      0,
+      0,
+      -1
+    ]
+  },
+  "interiorSceneMap": {
+    "interior.historic.archive-hall": "generic.interior",
+    "interior.historic.council-hall": "generic.interior"
+  },
+  "sceneKeys": [
+    "generic.interior",
+    "region.historic.south-gate"
+  ],
+  "generatedAt": "2026-12-06T03:32:22.692Z",
+  "specHash": "9dd6db077907bbd303ff2a10ea5a305caf733b66bb58b975400eda573b6d7e29",
+  "appliedPatches": [],
+  "sourceRefs": {
+    "generatorVersion": "compile-bundle/0.1.0",
+    "assetIndexVersion": "",
+    "specFile": "world-spec.json"
+  },
+  "extensions": {
+    "runtime": {
+      "mode": "generic"
+    }
+  }
+}

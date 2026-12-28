@@ -1,0 +1,279 @@
+{
+  "version": "1.0.0",
+  "templates": [
+    {
+      "templateId": "tpl.academy",
+      "version": "1.0.0",
+      "title": "河湾学院",
+      "englishTitle": "Riverbend Academy",
+      "subtitle": "一座可步行、可进入两座建筑、可与五位角色交谈的校园型基础世界；三条教学支路分别承载记忆、实验与论辩三类知识槽。",
+      "theme": "低饱和校园绿 + 象牙石回廊 + 青绿玻璃；一座围绕中央庭院组织教学设施的研究学院。",
+      "grammar": "grammar.academy",
+      "biome": "biome.campus-green",
+      "subjectAreas": [
+        "mathematics",
+        "language-literature",
+        "law-politics",
+        "business-economics",
+        "education-psychology",
+        "humanities-history",
+        "other"
+      ],
+      "colors": {
+        "skyTop": "#6E9C94",
+        "skyHorizon": "#F1E4CB",
+        "ground": "#C9D6B4",
+        "path": "#E8DDC4",
+        "structure": "#EADCC4",
+        "accent": "#288278",
+        "gold": "#C67F2D",
+        "regionDefault": "#E4D8BE"
+      },
+      "counts": {
+        "regions": 7,
+        "buildings": 4,
+        "interiors": 2,
+        "npcs": 5,
+        "knowledgeSlots": 4,
+        "paths": 6,
+        "interactables": 7
+      },
+      "playableLoop": [
+        "与引导员对话",
+        "查看地图碑",
+        "进入至少一座建筑",
+        "点亮三处教学知识槽",
+        "在终审终端完成模板校准"
+      ],
+      "specPath": "res://data/templates/tpl.academy.json",
+      "entryScene": "res://scenes/template/TemplateWorld.tscn",
+      "baseWorld": true
+    },
+    {
+      "templateId": "tpl.laboratory",
+      "version": "1.0.0",
+      "title": "力场实验场",
+      "englishTitle": "Force Field Laboratory",
+      "subtitle": "一座线性展开的实验场：南门计量、中央矢量广场、两侧实验楼、北侧测试轨道、深处力场核心。",
+      "theme": "灰钢与青绿玻璃的实验场；管线、测试台、轨道的工业盆地。",
+      "grammar": "grammar.laboratory",
+      "biome": "biome.industrial-basin",
+      "subjectAreas": [
+        "natural-science",
+        "medicine-health",
+        "engineering",
+        "interdisciplinary"
+      ],
+      "colors": {
+        "skyTop": "#6C7F80",
+        "skyHorizon": "#DDE4DD",
+        "ground": "#B8C0B4",
+        "path": "#D8D3C4",
+        "structure": "#DDE2DC",
+        "accent": "#2F7F78",
+        "gold": "#C98A3A",
+        "regionDefault": "#C9D0C6"
+      },
+      "counts": {
+        "regions": 7,
+        "buildings": 4,
+        "interiors": 2,
+        "npcs": 5,
+        "knowledgeSlots": 4,
+        "paths": 6,
+        "interactables": 7
+      },
+      "playableLoop": [
+        "与引导员对话",
+        "查看地图碑",
+        "进入至少一座建筑",
+        "点亮三处教学知识槽",
+        "在终审终端完成模板校准"
+      ],
+      "specPath": "res://data/templates/tpl.laboratory.json",
+      "entryScene": "res://scenes/template/TemplateWorld.tscn",
+      "baseWorld": true
+    },
+    {
+      "templateId": "tpl.workshop",
+      "version": "1.0.0",
+      "title": "工序工坊镇",
+      "englishTitle": "Process Works",
+      "subtitle": "一座线性产线世界：打卡门、调度广场、主工坊、材料仓、装配线、总控塔。",
+      "theme": "锈橙钢架 + 青绿安全线；以产线、工位、仓储和总控塔组织的职业工坊镇。",
+      "grammar": "grammar.industrial-district",
+      "biome": "biome.industrial-basin",
+      "subjectAreas": [
+        "engineering",
+        "vocational-technical",
+        "arts-design",
+        "interdisciplinary"
+      ],
+      "colors": {
+        "skyTop": "#7A7168",
+        "skyHorizon": "#E4D6BE",
+        "ground": "#B8A88E",
+        "path": "#D8C8A8",
+        "structure": "#DCCDB6",
+        "accent": "#2F7F78",
+        "gold": "#C9762C",
+        "regionDefault": "#CBB99A"
+      },
+      "counts": {
+        "regions": 7,
+        "buildings": 4,
+        "interiors": 2,
+        "npcs": 5,
+        "knowledgeSlots": 4,
+        "paths": 6,
+        "interactables": 7
+      },
+      "playableLoop": [
+        "与引导员对话",
+        "查看地图碑",
+        "进入至少一座建筑",
+        "点亮三处教学知识槽",
+        "在终审终端完成模板校准"
+      ],
+      "specPath": "res://data/templates/tpl.workshop.json",
+      "entryScene": "res://scenes/template/TemplateWorld.tscn",
+      "baseWorld": true
+    },
+    {
+      "templateId": "tpl.historic",
+      "version": "1.0.0",
+      "title": "旧城档案区",
+      "englishTitle": "Old Quarter Archive",
+      "subtitle": "一座有机街巷世界：南城门、钟楼广场、档案馆街区、议事厅街区、市集巷、旧钟楼台。",
+      "theme": "米黄石墙 + 深棕木 + 黄铜灯；街巷、广场、档案馆与议事厅组成的旧城区。",
+      "grammar": "grammar.historic-city",
+      "biome": "biome.historic-quarter",
+      "subjectAreas": [
+        "humanities-history",
+        "law-politics",
+        "language-literature",
+        "business-economics",
+        "education-psychology"
+      ],
+      "colors": {
+        "skyTop": "#8A7A6A",
+        "skyHorizon": "#F0DFC4",
+        "ground": "#C8B08E",
+        "path": "#DCC6A6",
+        "structure": "#E8D6BA",
+        "accent": "#8C5A2C",
+        "gold": "#C6923A",
+        "regionDefault": "#D6C2A0"
+      },
+      "counts": {
+        "regions": 7,
+        "buildings": 4,
+        "interiors": 2,
+        "npcs": 5,
+        "knowledgeSlots": 4,
+        "paths": 6,
+        "interactables": 7
+      },
+      "playableLoop": [
+        "与引导员对话",
+        "查看地图碑",
+        "进入至少一座建筑",
+        "点亮三处教学知识槽",
+        "在终审终端完成模板校准"
+      ],
+      "specPath": "res://data/templates/tpl.historic.json",
+      "entryScene": "res://scenes/template/TemplateWorld.tscn",
+      "baseWorld": true
+    },
+    {
+      "templateId": "tpl.nature",
+      "version": "1.0.0",
+      "title": "河谷观测站",
+      "englishTitle": "River Valley Field Station",
+      "subtitle": "一座有机步道世界：河谷营地、观景台、野外站、生态实验室、湿地观察区、山脊观测塔。",
+      "theme": "草绿、土黄与远山蓝；河谷、湿地、林地与观测塔组成的自然研究场。",
+      "grammar": "grammar.nature-world",
+      "biome": "biome.open-field",
+      "subjectAreas": [
+        "natural-science",
+        "interdisciplinary",
+        "other",
+        "vocational-technical"
+      ],
+      "colors": {
+        "skyTop": "#6E9CB4",
+        "skyHorizon": "#E8E2C8",
+        "ground": "#B7C48E",
+        "path": "#D8C9A2",
+        "structure": "#E8E0C8",
+        "accent": "#3E7A5E",
+        "gold": "#C9A04A",
+        "regionDefault": "#C9D2A4"
+      },
+      "counts": {
+        "regions": 7,
+        "buildings": 4,
+        "interiors": 2,
+        "npcs": 5,
+        "knowledgeSlots": 4,
+        "paths": 6,
+        "interactables": 7
+      },
+      "playableLoop": [
+        "与引导员对话",
+        "查看地图碑",
+        "进入至少一座建筑",
+        "点亮三处教学知识槽",
+        "在终审终端完成模板校准"
+      ],
+      "specPath": "res://data/templates/tpl.nature.json",
+      "entryScene": "res://scenes/template/TemplateWorld.tscn",
+      "baseWorld": true
+    },
+    {
+      "templateId": "tpl.nexus",
+      "version": "1.0.0",
+      "title": "数字抽象枢纽",
+      "englishTitle": "Abstract Nexus",
+      "subtitle": "一座环形节点世界：接口门、路由环、终端厅、服务器舱、数据瀑布、根节点核心。",
+      "theme": "冷白、深蓝与青绿光带；节点、环线、数据瀑布与浮台组成的数字抽象空间。",
+      "grammar": "grammar.digital-world",
+      "biome": "biome.abstract-void",
+      "subjectAreas": [
+        "computer-science",
+        "mathematics",
+        "interdisciplinary",
+        "engineering"
+      ],
+      "colors": {
+        "skyTop": "#1E2A44",
+        "skyHorizon": "#5A7A8A",
+        "ground": "#2E3E50",
+        "path": "#4A6A78",
+        "structure": "#3E5A6A",
+        "accent": "#3ED0C0",
+        "gold": "#E0B050",
+        "regionDefault": "#3A4E60"
+      },
+      "counts": {
+        "regions": 7,
+        "buildings": 4,
+        "interiors": 2,
+        "npcs": 5,
+        "knowledgeSlots": 4,
+        "paths": 6,
+        "interactables": 7
+      },
+      "playableLoop": [
+        "与引导员对话",
+        "查看地图碑",
+        "进入至少一座建筑",
+        "点亮三处教学知识槽",
+        "在终审终端完成模板校准"
+      ],
+      "specPath": "res://data/templates/tpl.nexus.json",
+      "entryScene": "res://scenes/template/TemplateWorld.tscn",
+      "baseWorld": true
+    }
+  ]
+}

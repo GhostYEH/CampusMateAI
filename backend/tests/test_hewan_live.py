@@ -56,6 +56,18 @@ def classroom():
         yield client, users, container
 
 
+def test_retired_classroom_routes_are_not_mounted(classroom):
+    client, _, _ = classroom
+    paths = {route.path for route in client.app.routes}
+    assert PATH in paths
+    assert not any(
+        segment in path.split("/")
+        for path in paths
+        for segment in ("collaboration", "magicclass", "interactive-classroom", "self-classroom")
+    )
+    assert client.get("/api/v1/collaboration/rooms").status_code == 404
+
+
 def auth(ws, account):
     uid, token = account
     ws.send_json({"type": "auth", "access_token": token})

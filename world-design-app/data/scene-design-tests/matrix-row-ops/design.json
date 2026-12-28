@@ -1,0 +1,3589 @@
+{
+  "sceneDesignVersion": "1.0",
+  "contract": "scene-design",
+  "sceneDesignId": "sd-e7ad21518205",
+  "learningDesignRef": {
+    "designId": "ld-a9a6332975cb",
+    "designVersion": "1.0",
+    "contract": "learning-design"
+  },
+  "gameDesignRef": {
+    "gameDesignId": "gd-73e695283c1f",
+    "gameDesignVersion": "1.0",
+    "contract": "game-design"
+  },
+  "basicInformation": {
+    "subject": "数学",
+    "subjectArea": "mathematics",
+    "topic": "矩阵的初等行变换",
+    "targetAudience": "本科学习者",
+    "language": "zh-CN",
+    "grammar": "workshop",
+    "biome": "industrial"
+  },
+  "grammar": "workshop",
+  "biome": "industrial",
+  "kit": {
+    "kitId": "kit.workshop",
+    "grammar": "workshop",
+    "biome": "industrial",
+    "palette": [
+      "#071317",
+      "#30474b",
+      "#2fb7b3",
+      "#f2a93b",
+      "#d9fff8"
+    ],
+    "materials": [
+      "brushed metal",
+      "matte board",
+      "emissive trim",
+      "frosted glass"
+    ],
+    "assetIds": [
+      "image.workshop-backdrop",
+      "model.workshop-box-small",
+      "model.workshop-conveyor-stripe",
+      "model.workshop-crane",
+      "model.workshop-hopper-high-square",
+      "model.workshop-machine-window"
+    ]
+  },
+  "focal": {
+    "focalId": "focal.1",
+    "kind": "matrix-board",
+    "title": "主矩阵 A 与目标行操作",
+    "subtitle": "执行 R3←R3-2R1 前，核对整行操作、左乘初等矩阵与可逆还原；主矩阵板显示当前 3×3 矩阵及主元列/秩信息。",
+    "placement": "back",
+    "data": {
+      "matrix": [
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          4,
+          5,
+          6
+        ],
+        [
+          7,
+          8,
+          9
+        ]
+      ],
+      "pivotColumns": [
+        1,
+        2
+      ],
+      "rank": 2,
+      "footer": "主元列：第1、2列；rank=2。整行操作保持秩与解集，且左乘初等矩阵可逆。"
+    },
+    "renderer": "canvas-board",
+    "conceptId": "kp.elementary-matrices",
+    "objectiveId": "goal.1",
+    "gameObjectId": "obj.kp.elementary-matrices",
+    "interactionId": "task.1",
+    "semanticRole": "focal",
+    "assetCategory": "board",
+    "visualPriority": 1,
+    "requiredState": "visible",
+    "unlockCondition": "进入任务空间即可开始",
+    "sceneEntityId": "scene.obj.kp.elementary-matrices",
+    "position": [
+      0,
+      1.55,
+      -5.1
+    ],
+    "rotationY": 0.04,
+    "width": 7,
+    "height": 3.4,
+    "depth": 0.14,
+    "rationale": "绑定 scene.obj.task-2.target.2、kp.row-operation-types、kp.elementary-matrices 与 goal.1/task.2。矩阵板以材料中的 A=[[1,2,3],[4,5,6],[7,8,9]] 为主工件，学生需将 R3←R3-2R1 翻译为初等矩阵并左乘，核对结果与手算一致，同时用主元列/秩说明行变换保持不变量。"
+  },
+  "entities": [
+    {
+      "entityId": "scene.obj.kp.row-operation-types",
+      "label": "三类初等行变换及其可逆性",
+      "category": "educational",
+      "sceneRole": "support",
+      "conceptId": "kp.row-operation-types",
+      "objectiveId": "goal.1",
+      "gameObjectId": "obj.kp.row-operation-types",
+      "interactionId": "task.1",
+      "assetId": "model.alu-module",
+      "assetSource": "kit",
+      "assetType": "model",
+      "semanticRole": "representation",
+      "supportedInteractions": [
+        "inspect"
+      ],
+      "position": [
+        -6.15,
+        0.22,
+        -4.15
+      ],
+      "scale": 1,
+      "visualPriority": 3,
+      "initialState": "visible",
+      "feedbackBinding": {
+        "taskId": "",
+        "feedbackRef": ""
+      },
+      "unlockCondition": "进入任务空间即可开始",
+      "isFocal": false
+    },
+    {
+      "entityId": "scene.obj.kp.elementary-matrices",
+      "label": "初等矩阵与左乘表示",
+      "category": "educational",
+      "sceneRole": "focal",
+      "conceptId": "kp.elementary-matrices",
+      "objectiveId": "goal.1",
+      "gameObjectId": "obj.kp.elementary-matrices",
+      "interactionId": "task.1",
+      "assetId": "",
+      "assetSource": "procedural",
+      "assetType": "board",
+      "semanticRole": "representation",
+      "supportedInteractions": [
+        "inspect"
+      ],
+      "position": [
+        0,
+        0.22,
+        -5.1
+      ],
+      "scale": 1,
+      "visualPriority": 1,
+      "initialState": "visible",
+      "feedbackBinding": {
+        "taskId": "",
+        "feedbackRef": ""
+      },
+      "unlockCondition": "进入任务空间即可开始",
+      "isFocal": true
+    },
+    {
+      "entityId": "scene.obj.kp.row-echelon",
+      "label": "行阶梯形与简化行阶梯形",
+      "category": "educational",
+      "sceneRole": "support",
+      "conceptId": "kp.row-echelon",
+      "objectiveId": "goal.2",
+      "gameObjectId": "obj.kp.row-echelon",
+      "interactionId": "task.3",
+      "assetId": "model.register-bank",
+      "assetSource": "kit",
+      "assetType": "model",
+      "semanticRole": "representation",
+      "supportedInteractions": [
+        "inspect"
+      ],
+      "position": [
+        -4.25,
+        0.22,
+        -4.15
+      ],
+      "scale": 1,
+      "visualPriority": 3,
+      "initialState": "visible",
+      "feedbackBinding": {
+        "taskId": "",
+        "feedbackRef": ""
+      },
+      "unlockCondition": "完成 level.1 后解锁",
+      "isFocal": false
+    },
+    {
+      "entityId": "scene.obj.kp.gaussian-elimination",
+      "label": "高斯消元：向下化阶梯形",
+      "category": "educational",
+      "sceneRole": "support",
+      "conceptId": "kp.gaussian-elimination",
+      "objectiveId": "goal.2",
+      "gameObjectId": "obj.kp.gaussian-elimination",
+      "interactionId": "task.3",
+      "assetId": "model.workshop-box-small",
+      "assetSource": "kit",
+      "assetType": "model",
+      "semanticRole": "representation",
+      "supportedInteractions": [
+        "inspect"
+      ],
+      "position": [
+        -2.25,
+        0.22,
+        -4.15
+      ],
+      "scale": 1,
+      "visualPriority": 3,
+      "initialState": "visible",
+      "feedbackBinding": {
+        "taskId": "",
+        "feedbackRef": ""
+      },
+      "unlockCondition": "完成 level.1 后解锁",
+      "isFocal": false
+    },
+    {
+      "entityId": "scene.obj.kp.gauss-jordan",
+      "label": "高斯-约当消元与简化行阶梯形",
+      "category": "educational",
+      "sceneRole": "support",
+      "conceptId": "kp.gauss-jordan",
+      "objectiveId": "goal.2",
+      "gameObjectId": "obj.kp.gauss-jordan",
+      "interactionId": "task.3",
+      "assetId": "model.workshop-conveyor-stripe",
+      "assetSource": "kit",
+      "assetType": "model",
+      "semanticRole": "representation",
+      "supportedInteractions": [
+        "inspect"
+      ],
+      "position": [
+        2.25,
+        0.22,
+        -4.15
+      ],
+      "scale": 1,
+      "visualPriority": 3,
+      "initialState": "visible",
+      "feedbackBinding": {
+        "taskId": "",
+        "feedbackRef": ""
+      },
+      "unlockCondition": "完成 level.1 后解锁",
+      "isFocal": false
+    },
+    {
+      "entityId": "scene.obj.kp.rank-invariance",
+      "label": "初等行变换的不变量：秩与解集",
+      "category": "educational",
+      "sceneRole": "support",
+      "conceptId": "kp.rank-invariance",
+      "objectiveId": "goal.3",
+      "gameObjectId": "obj.kp.rank-invariance",
+      "interactionId": "task.5",
+      "assetId": "model.workshop-crane",
+      "assetSource": "kit",
+      "assetType": "model",
+      "semanticRole": "representation",
+      "supportedInteractions": [
+        "inspect"
+      ],
+      "position": [
+        4.25,
+        0.22,
+        -4.15
+      ],
+      "scale": 1,
+      "visualPriority": 3,
+      "initialState": "visible",
+      "feedbackBinding": {
+        "taskId": "",
+        "feedbackRef": ""
+      },
+      "unlockCondition": "完成 level.2 后解锁",
+      "isFocal": false
+    },
+    {
+      "entityId": "scene.obj.kp.solve-linear-system",
+      "label": "用行变换解线性方程组并判定解结构",
+      "category": "educational",
+      "sceneRole": "support",
+      "conceptId": "kp.solve-linear-system",
+      "objectiveId": "goal.3",
+      "gameObjectId": "obj.kp.solve-linear-system",
+      "interactionId": "task.5",
+      "assetId": "model.workshop-hopper-high-square",
+      "assetSource": "kit",
+      "assetType": "model",
+      "semanticRole": "representation",
+      "supportedInteractions": [
+        "inspect"
+      ],
+      "position": [
+        6.15,
+        0.22,
+        -4.15
+      ],
+      "scale": 1,
+      "visualPriority": 3,
+      "initialState": "visible",
+      "feedbackBinding": {
+        "taskId": "",
+        "feedbackRef": ""
+      },
+      "unlockCondition": "完成 level.2 后解锁",
+      "isFocal": false
+    },
+    {
+      "entityId": "scene.obj.task-1.target.1",
+      "label": "目标对象：三类初等行变换及其可逆性",
+      "category": "interactive",
+      "sceneRole": "primary",
+      "conceptId": "kp.row-operation-types",
+      "objectiveId": "goal.1",
+      "gameObjectId": "obj.task-1.target.1",
+      "interactionId": "task.1",
+      "assetId": "model.workshop-machine-window",
+      "assetSource": "kit",
+      "assetType": "model",
+      "semanticRole": "target",
+      "supportedInteractions": [
+        "inspect",
+        "select"
+      ],
+      "position": [
+        -5.4,
+        0.22,
+        0
+      ],
+      "scale": 1,
+      "visualPriority": 2,
+      "initialState": "ready",
+      "feedbackBinding": {
+        "taskId": "",
+        "feedbackRef": ""
+      },
+      "unlockCondition": "进入任务空间即可开始",
+      "isFocal": false
+    },
+    {
+      "entityId": "scene.obj.task-1.evidence.2",
+      "label": "证据材料：初等矩阵与左乘表示",
+      "category": "educational",
+      "sceneRole": "support",
+      "conceptId": "kp.elementary-matrices",
+      "objectiveId": "goal.1",
+      "gameObjectId": "obj.task-1.evidence.2",
+      "interactionId": "task.1",
+      "assetId": "model.workshop-screen-hanging-wide",
+      "assetSource": "kit",
+      "assetType": "model",
+      "semanticRole": "evidence",
+      "supportedInteractions": [
+        "inspect",
+        "select"
+      ],
+      "position": [
+        -6.35,
+        0.22,
+        -2.8
+      ],
+      "scale": 1.35,
+      "visualPriority": 3,
+      "initialState": "visible",
+      "feedbackBinding": {
+        "taskId": "",
+        "feedbackRef": ""
+      },
+      "unlockCondition": "进入任务空间即可开始",
+      "isFocal": false
+    },
+    {
+      "entityId": "scene.obj.task-2.tool.1",
+      "label": "操作工具：三类初等行变换及其可逆性",
+      "category": "interactive",
+      "sceneRole": "primary",
+      "conceptId": "kp.row-operation-types",
+      "objectiveId": "goal.1",
+      "gameObjectId": "obj.task-2.tool.1",
+      "interactionId": "task.2",
+      "assetId": "model.workshop-robot-arm",
+      "assetSource": "kit",
+      "assetType": "model",
+      "semanticRole": "tool",
+      "supportedInteractions": [
+        "set-parameter",
+        "run",
+        "adjust",
+        "predict"
+      ],
+      "position": [
+        -3.24,
+        0.22,
+        1.57
+      ],
+      "scale": 1,
+      "visualPriority": 2,
+      "initialState": "ready",
+      "feedbackBinding": {
+        "taskId": "",
+        "feedbackRef": ""
+      },
+      "unlockCondition": "进入任务空间即可开始",
+      "isFocal": false
+    },
+    {
+      "entityId": "scene.obj.task-2.target.2",
+      "label": "目标对象：初等矩阵与左乘表示",
+      "category": "interactive",
+      "sceneRole": "primary",
+      "conceptId": "kp.elementary-matrices",
+      "objectiveId": "goal.1",
+      "gameObjectId": "obj.task-2.target.2",
+      "interactionId": "task.2",
+      "assetId": "model.alu-module",
+      "assetSource": "kit",
+      "assetType": "model",
+      "semanticRole": "target",
+      "supportedInteractions": [
+        "inspect",
+        "select"
+      ],
+      "position": [
+        -1.08,
+        0.22,
+        0.97
+      ],
+      "scale": 1,
+      "visualPriority": 2,
+      "initialState": "ready",
+      "feedbackBinding": {
+        "taskId": "",
+        "feedbackRef": ""
+      },
+      "unlockCondition": "进入任务空间即可开始",
+      "isFocal": false
+    },
+    {
+      "entityId": "scene.obj.task-2.feedback.3",
+      "label": "反馈装置：三类初等行变换及其可逆性",
+      "category": "feedback",
+      "sceneRole": "feedback",
+      "conceptId": "kp.row-operation-types",
+      "objectiveId": "goal.1",
+      "gameObjectId": "obj.task-2.feedback.3",
+      "interactionId": "task.2",
+      "assetId": "image.checkmark",
+      "assetSource": "kit",
+      "assetType": "image",
+      "semanticRole": "feedback",
+      "supportedInteractions": [
+        "inspect"
+      ],
+      "position": [
+        -3.55,
+        0.22,
+        4.25
+      ],
+      "scale": 1,
+      "visualPriority": 3,
+      "initialState": "hidden",
+      "feedbackBinding": {
+        "taskId": "task.2",
+        "feedbackRef": "feedback.task.2"
+      },
+      "unlockCondition": "进入任务空间即可开始",
+      "isFocal": false
+    },
+    {
+      "entityId": "scene.obj.task-2.evidence.4",
+      "label": "证据材料：初等矩阵与左乘表示",
+      "category": "educational",
+      "sceneRole": "support",
+      "conceptId": "kp.elementary-matrices",
+      "objectiveId": "goal.1",
+      "gameObjectId": "obj.task-2.evidence.4",
+      "interactionId": "task.2",
+      "assetId": "model.register-bank",
+      "assetSource": "kit",
+      "assetType": "model",
+      "semanticRole": "evidence",
+      "supportedInteractions": [
+        "inspect",
+        "select"
+      ],
+      "position": [
+        -6.35,
+        0.22,
+        2.8
+      ],
+      "scale": 1,
+      "visualPriority": 3,
+      "initialState": "visible",
+      "feedbackBinding": {
+        "taskId": "",
+        "feedbackRef": ""
+      },
+      "unlockCondition": "进入任务空间即可开始",
+      "isFocal": false
+    },
+    {
+      "entityId": "scene.obj.task-3.target.1",
+      "label": "目标对象：行阶梯形与简化行阶梯形",
+      "category": "interactive",
+      "sceneRole": "primary",
+      "conceptId": "kp.row-echelon",
+      "objectiveId": "goal.2",
+      "gameObjectId": "obj.task-3.target.1",
+      "interactionId": "task.3",
+      "assetId": "image.index-pages",
+      "assetSource": "kit",
+      "assetType": "image",
+      "semanticRole": "target",
+      "supportedInteractions": [
+        "inspect",
+        "select"
+      ],
+      "position": [
+        1.08,
+        0.22,
+        -0.97
+      ],
+      "scale": 1.8,
+      "visualPriority": 2,
+      "initialState": "ready",
+      "feedbackBinding": {
+        "taskId": "",
+        "feedbackRef": ""
+      },
+      "unlockCondition": "完成 level.1 后解锁",
+      "isFocal": false
+    },
+    {
+      "entityId": "scene.obj.task-3.target.2",
+      "label": "目标对象：高斯消元：向下化阶梯形",
+      "category": "interactive",
+      "sceneRole": "primary",
+      "conceptId": "kp.gaussian-elimination",
+      "objectiveId": "goal.2",
+      "gameObjectId": "obj.task-3.target.2",
+      "interactionId": "task.3",
+      "assetId": "image.retry",
+      "assetSource": "kit",
+      "assetType": "image",
+      "semanticRole": "target",
+      "supportedInteractions": [
+        "inspect",
+        "select"
+      ],
+      "position": [
+        3.24,
+        0.22,
+        -1.57
+      ],
+      "scale": 1,
+      "visualPriority": 2,
+      "initialState": "ready",
+      "feedbackBinding": {
+        "taskId": "",
+        "feedbackRef": ""
+      },
+      "unlockCondition": "完成 level.1 后解锁",
+      "isFocal": false
+    },
+    {
+      "entityId": "scene.obj.task-3.target.3",
+      "label": "目标对象：高斯-约当消元与简化行阶梯形",
+      "category": "interactive",
+      "sceneRole": "primary",
+      "conceptId": "kp.gauss-jordan",
+      "objectiveId": "goal.2",
+      "gameObjectId": "obj.task-3.target.3",
+      "interactionId": "task.3",
+      "assetId": "image.spinning-jenny",
+      "assetSource": "kit",
+      "assetType": "image",
+      "semanticRole": "target",
+      "supportedInteractions": [
+        "inspect",
+        "select"
+      ],
+      "position": [
+        5.4,
+        0.22,
+        0
+      ],
+      "scale": 1,
+      "visualPriority": 2,
+      "initialState": "ready",
+      "feedbackBinding": {
+        "taskId": "",
+        "feedbackRef": ""
+      },
+      "unlockCondition": "完成 level.1 后解锁",
+      "isFocal": false
+    },
+    {
+      "entityId": "scene.obj.task-3.evidence.4",
+      "label": "证据材料：行阶梯形与简化行阶梯形",
+      "category": "educational",
+      "sceneRole": "support",
+      "conceptId": "kp.row-echelon",
+      "objectiveId": "goal.2",
+      "gameObjectId": "obj.task-3.evidence.4",
+      "interactionId": "task.3",
+      "assetId": "model.workshop-box-small",
+      "assetSource": "kit",
+      "assetType": "model",
+      "semanticRole": "evidence",
+      "supportedInteractions": [
+        "inspect",
+        "select"
+      ],
+      "position": [
+        6.35,
+        0.22,
+        -2.8
+      ],
+      "scale": 1,
+      "visualPriority": 3,
+      "initialState": "visible",
+      "feedbackBinding": {
+        "taskId": "",
+        "feedbackRef": ""
+      },
+      "unlockCondition": "完成 level.1 后解锁",
+      "isFocal": false
+    },
+    {
+      "entityId": "scene.obj.task-4.target.1",
+      "label": "目标对象：行阶梯形与简化行阶梯形",
+      "category": "interactive",
+      "sceneRole": "primary",
+      "conceptId": "kp.row-echelon",
+      "objectiveId": "goal.2",
+      "gameObjectId": "obj.task-4.target.1",
+      "interactionId": "task.4",
+      "assetId": "model.workshop-conveyor-stripe",
+      "assetSource": "kit",
+      "assetType": "model",
+      "semanticRole": "target",
+      "supportedInteractions": [
+        "inspect",
+        "select"
+      ],
+      "position": [
+        -5.55,
+        0.22,
+        -1.55
+      ],
+      "scale": 1,
+      "visualPriority": 2,
+      "initialState": "ready",
+      "feedbackBinding": {
+        "taskId": "",
+        "feedbackRef": ""
+      },
+      "unlockCondition": "完成 level.1 后解锁",
+      "isFocal": false
+    },
+    {
+      "entityId": "scene.obj.task-4.tool.2",
+      "label": "操作工具：高斯消元：向下化阶梯形",
+      "category": "interactive",
+      "sceneRole": "primary",
+      "conceptId": "kp.gaussian-elimination",
+      "objectiveId": "goal.2",
+      "gameObjectId": "obj.task-4.tool.2",
+      "interactionId": "task.4",
+      "assetId": "model.workshop-crane",
+      "assetSource": "kit",
+      "assetType": "model",
+      "semanticRole": "tool",
+      "supportedInteractions": [
+        "diagnose",
+        "select",
+        "submit"
+      ],
+      "position": [
+        -5.55,
+        0.22,
+        1.55
+      ],
+      "scale": 1,
+      "visualPriority": 2,
+      "initialState": "ready",
+      "feedbackBinding": {
+        "taskId": "",
+        "feedbackRef": ""
+      },
+      "unlockCondition": "完成 level.1 后解锁",
+      "isFocal": false
+    },
+    {
+      "entityId": "scene.obj.task-4.evidence.3",
+      "label": "证据材料：高斯-约当消元与简化行阶梯形",
+      "category": "educational",
+      "sceneRole": "support",
+      "conceptId": "kp.gauss-jordan",
+      "objectiveId": "goal.2",
+      "gameObjectId": "obj.task-4.evidence.3",
+      "interactionId": "task.4",
+      "assetId": "model.workshop-hopper-high-square",
+      "assetSource": "kit",
+      "assetType": "model",
+      "semanticRole": "evidence",
+      "supportedInteractions": [
+        "inspect",
+        "select"
+      ],
+      "position": [
+        6.35,
+        0.22,
+        2.8
+      ],
+      "scale": 1,
+      "visualPriority": 3,
+      "initialState": "visible",
+      "feedbackBinding": {
+        "taskId": "",
+        "feedbackRef": ""
+      },
+      "unlockCondition": "完成 level.1 后解锁",
+      "isFocal": false
+    },
+    {
+      "entityId": "scene.obj.task-5.character.1",
+      "label": "角色：初等行变换的不变量：秩与解集",
+      "category": "educational",
+      "sceneRole": "support",
+      "conceptId": "kp.rank-invariance",
+      "objectiveId": "goal.3",
+      "gameObjectId": "obj.task-5.character.1",
+      "interactionId": "task.5",
+      "assetId": "model.workshop-screen-hanging-wide",
+      "assetSource": "kit",
+      "assetType": "model",
+      "semanticRole": "character",
+      "supportedInteractions": [
+        "select",
+        "explain"
+      ],
+      "position": [
+        -2.1,
+        0.22,
+        -2.55
+      ],
+      "scale": 1.35,
+      "visualPriority": 3,
+      "initialState": "visible",
+      "feedbackBinding": {
+        "taskId": "",
+        "feedbackRef": ""
+      },
+      "unlockCondition": "完成 level.2 后解锁",
+      "isFocal": false
+    },
+    {
+      "entityId": "scene.obj.task-5.evidence.2",
+      "label": "证据材料：用行变换解线性方程组并判定解结构",
+      "category": "educational",
+      "sceneRole": "support",
+      "conceptId": "kp.solve-linear-system",
+      "objectiveId": "goal.3",
+      "gameObjectId": "obj.task-5.evidence.2",
+      "interactionId": "task.5",
+      "assetId": "image.workshop-backdrop",
+      "assetSource": "kit",
+      "assetType": "image",
+      "semanticRole": "evidence",
+      "supportedInteractions": [
+        "inspect",
+        "select"
+      ],
+      "position": [
+        2.5,
+        0.22,
+        3.55
+      ],
+      "scale": 1.8,
+      "visualPriority": 3,
+      "initialState": "visible",
+      "feedbackBinding": {
+        "taskId": "",
+        "feedbackRef": ""
+      },
+      "unlockCondition": "完成 level.2 后解锁",
+      "isFocal": false
+    },
+    {
+      "entityId": "scene.obj.task-5.target.3",
+      "label": "目标对象：初等行变换的不变量：秩与解集",
+      "category": "interactive",
+      "sceneRole": "primary",
+      "conceptId": "kp.rank-invariance",
+      "objectiveId": "goal.3",
+      "gameObjectId": "obj.task-5.target.3",
+      "interactionId": "task.5",
+      "assetId": "model.workshop-machine-window",
+      "assetSource": "kit",
+      "assetType": "model",
+      "semanticRole": "target",
+      "supportedInteractions": [
+        "inspect",
+        "select"
+      ],
+      "position": [
+        5.55,
+        0.22,
+        -1.55
+      ],
+      "scale": 1,
+      "visualPriority": 2,
+      "initialState": "ready",
+      "feedbackBinding": {
+        "taskId": "",
+        "feedbackRef": ""
+      },
+      "unlockCondition": "完成 level.2 后解锁",
+      "isFocal": false
+    },
+    {
+      "entityId": "scene.obj.task-6.target.1",
+      "label": "目标对象：初等行变换的不变量：秩与解集",
+      "category": "interactive",
+      "sceneRole": "primary",
+      "conceptId": "kp.rank-invariance",
+      "objectiveId": "goal.3",
+      "gameObjectId": "obj.task-6.target.1",
+      "interactionId": "task.6",
+      "assetId": "model.workshop-robot-arm",
+      "assetSource": "kit",
+      "assetType": "model",
+      "semanticRole": "target",
+      "supportedInteractions": [
+        "inspect",
+        "select"
+      ],
+      "position": [
+        5.55,
+        0.22,
+        1.55
+      ],
+      "scale": 1,
+      "visualPriority": 2,
+      "initialState": "ready",
+      "feedbackBinding": {
+        "taskId": "",
+        "feedbackRef": ""
+      },
+      "unlockCondition": "完成 level.2 后解锁",
+      "isFocal": false
+    },
+    {
+      "entityId": "scene.obj.task-6.tool.2",
+      "label": "操作工具：用行变换解线性方程组并判定解结构",
+      "category": "interactive",
+      "sceneRole": "primary",
+      "conceptId": "kp.solve-linear-system",
+      "objectiveId": "goal.3",
+      "gameObjectId": "obj.task-6.tool.2",
+      "interactionId": "task.6",
+      "assetId": "",
+      "assetSource": "procedural",
+      "assetType": "instrument",
+      "semanticRole": "tool",
+      "supportedInteractions": [
+        "submit",
+        "explain"
+      ],
+      "position": [
+        2.4,
+        0.22,
+        1.7
+      ],
+      "scale": 1,
+      "visualPriority": 2,
+      "initialState": "ready",
+      "feedbackBinding": {
+        "taskId": "",
+        "feedbackRef": ""
+      },
+      "unlockCondition": "完成 level.2 后解锁",
+      "isFocal": false
+    },
+    {
+      "entityId": "scene.obj.task-6.evidence.3",
+      "label": "证据材料：初等行变换的不变量：秩与解集",
+      "category": "educational",
+      "sceneRole": "support",
+      "conceptId": "kp.rank-invariance",
+      "objectiveId": "goal.3",
+      "gameObjectId": "obj.task-6.evidence.3",
+      "interactionId": "task.6",
+      "assetId": "model.alu-module",
+      "assetSource": "kit",
+      "assetType": "model",
+      "semanticRole": "evidence",
+      "supportedInteractions": [
+        "inspect",
+        "select"
+      ],
+      "position": [
+        4.5,
+        0.22,
+        3.55
+      ],
+      "scale": 1,
+      "visualPriority": 3,
+      "initialState": "visible",
+      "feedbackBinding": {
+        "taskId": "",
+        "feedbackRef": ""
+      },
+      "unlockCondition": "完成 level.2 后解锁",
+      "isFocal": false
+    }
+  ],
+  "ambientEntities": [],
+  "props": [
+    {
+      "propId": "prop.rules",
+      "kind": "board",
+      "title": "规则与边界",
+      "body": "每次操作必须作用于整行，不能只改单个元素。",
+      "placement": "left",
+      "semanticRole": "rule",
+      "position": [
+        -6.2,
+        1.7,
+        -3.2
+      ],
+      "visualPriority": 3,
+      "boundTaskIds": [],
+      "boundMisconceptionIds": []
+    },
+    {
+      "propId": "prop.task",
+      "kind": "board",
+      "title": "当前任务",
+      "body": "玩家先辨认三类初等行变换并完成左乘验证，再把一个3×4矩阵按列指针化为行阶梯形与简化行阶梯形，修复不合法的操作记录和漏清的主元列。",
+      "placement": "right",
+      "semanticRole": "current-task",
+      "position": [
+        6.2,
+        1.7,
+        -3.2
+      ],
+      "visualPriority": 3,
+      "boundTaskIds": [
+        "task.1"
+      ],
+      "boundMisconceptionIds": []
+    },
+    {
+      "propId": "prop.error",
+      "kind": "label",
+      "title": "常见错误",
+      "body": "倍乘变换的倍数可以取0，只要最后还有非零行就可以。",
+      "placement": "front",
+      "semanticRole": "error",
+      "position": [
+        0,
+        1.1,
+        4.2
+      ],
+      "visualPriority": 3,
+      "boundTaskIds": [
+        "task.1"
+      ],
+      "boundMisconceptionIds": [
+        "goal.1.m1"
+      ]
+    }
+  ],
+  "composition": {
+    "focal": {
+      "kind": "matrix-board",
+      "title": "主矩阵 A 与目标行操作",
+      "subtitle": "执行 R3←R3-2R1 前，核对整行操作、左乘初等矩阵与可逆还原；主矩阵板显示当前 3×3 矩阵及主元列/秩信息。",
+      "placement": "back",
+      "data": {
+        "matrix": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            4,
+            5,
+            6
+          ],
+          [
+            7,
+            8,
+            9
+          ]
+        ],
+        "pivotColumns": [
+          1,
+          2
+        ],
+        "rank": 2,
+        "footer": "主元列：第1、2列；rank=2。整行操作保持秩与解集，且左乘初等矩阵可逆。"
+      },
+      "width": 7,
+      "height": 3.4,
+      "depth": 0.14
+    },
+    "props": [
+      {
+        "kind": "board",
+        "title": "规则与边界",
+        "body": "每次操作必须作用于整行，不能只改单个元素。",
+        "placement": "left"
+      },
+      {
+        "kind": "board",
+        "title": "当前任务",
+        "body": "玩家先辨认三类初等行变换并完成左乘验证，再把一个3×4矩阵按列指针化为行阶梯形与简化行阶梯形，修复不合法的操作记录和漏清的主元列。",
+        "placement": "right"
+      },
+      {
+        "kind": "label",
+        "title": "常见错误",
+        "body": "倍乘变换的倍数可以取0，只要最后还有非零行就可以。",
+        "placement": "front"
+      }
+    ],
+    "entities": [
+      {
+        "entityId": "scene.obj.kp.row-operation-types",
+        "label": "三类初等行变换及其可逆性",
+        "category": "educational",
+        "sceneRole": "support",
+        "conceptId": "kp.row-operation-types",
+        "objectiveId": "goal.1",
+        "gameObjectId": "obj.kp.row-operation-types",
+        "interactionId": "task.1",
+        "assetId": "model.alu-module",
+        "assetSource": "kit",
+        "assetType": "model",
+        "semanticRole": "representation",
+        "supportedInteractions": [
+          "inspect"
+        ],
+        "position": [
+          -6.15,
+          0.22,
+          -4.15
+        ],
+        "scale": 1,
+        "visualPriority": 3,
+        "initialState": "visible",
+        "feedbackBinding": {
+          "taskId": "",
+          "feedbackRef": ""
+        },
+        "unlockCondition": "进入任务空间即可开始",
+        "isFocal": false
+      },
+      {
+        "entityId": "scene.obj.kp.elementary-matrices",
+        "label": "初等矩阵与左乘表示",
+        "category": "educational",
+        "sceneRole": "focal",
+        "conceptId": "kp.elementary-matrices",
+        "objectiveId": "goal.1",
+        "gameObjectId": "obj.kp.elementary-matrices",
+        "interactionId": "task.1",
+        "assetId": "",
+        "assetSource": "procedural",
+        "assetType": "board",
+        "semanticRole": "representation",
+        "supportedInteractions": [
+          "inspect"
+        ],
+        "position": [
+          0,
+          0.22,
+          -5.1
+        ],
+        "scale": 1,
+        "visualPriority": 1,
+        "initialState": "visible",
+        "feedbackBinding": {
+          "taskId": "",
+          "feedbackRef": ""
+        },
+        "unlockCondition": "进入任务空间即可开始",
+        "isFocal": true
+      },
+      {
+        "entityId": "scene.obj.kp.row-echelon",
+        "label": "行阶梯形与简化行阶梯形",
+        "category": "educational",
+        "sceneRole": "support",
+        "conceptId": "kp.row-echelon",
+        "objectiveId": "goal.2",
+        "gameObjectId": "obj.kp.row-echelon",
+        "interactionId": "task.3",
+        "assetId": "model.register-bank",
+        "assetSource": "kit",
+        "assetType": "model",
+        "semanticRole": "representation",
+        "supportedInteractions": [
+          "inspect"
+        ],
+        "position": [
+          -4.25,
+          0.22,
+          -4.15
+        ],
+        "scale": 1,
+        "visualPriority": 3,
+        "initialState": "visible",
+        "feedbackBinding": {
+          "taskId": "",
+          "feedbackRef": ""
+        },
+        "unlockCondition": "完成 level.1 后解锁",
+        "isFocal": false
+      },
+      {
+        "entityId": "scene.obj.kp.gaussian-elimination",
+        "label": "高斯消元：向下化阶梯形",
+        "category": "educational",
+        "sceneRole": "support",
+        "conceptId": "kp.gaussian-elimination",
+        "objectiveId": "goal.2",
+        "gameObjectId": "obj.kp.gaussian-elimination",
+        "interactionId": "task.3",
+        "assetId": "model.workshop-box-small",
+        "assetSource": "kit",
+        "assetType": "model",
+        "semanticRole": "representation",
+        "supportedInteractions": [
+          "inspect"
+        ],
+        "position": [
+          -2.25,
+          0.22,
+          -4.15
+        ],
+        "scale": 1,
+        "visualPriority": 3,
+        "initialState": "visible",
+        "feedbackBinding": {
+          "taskId": "",
+          "feedbackRef": ""
+        },
+        "unlockCondition": "完成 level.1 后解锁",
+        "isFocal": false
+      },
+      {
+        "entityId": "scene.obj.kp.gauss-jordan",
+        "label": "高斯-约当消元与简化行阶梯形",
+        "category": "educational",
+        "sceneRole": "support",
+        "conceptId": "kp.gauss-jordan",
+        "objectiveId": "goal.2",
+        "gameObjectId": "obj.kp.gauss-jordan",
+        "interactionId": "task.3",
+        "assetId": "model.workshop-conveyor-stripe",
+        "assetSource": "kit",
+        "assetType": "model",
+        "semanticRole": "representation",
+        "supportedInteractions": [
+          "inspect"
+        ],
+        "position": [
+          2.25,
+          0.22,
+          -4.15
+        ],
+        "scale": 1,
+        "visualPriority": 3,
+        "initialState": "visible",
+        "feedbackBinding": {
+          "taskId": "",
+          "feedbackRef": ""
+        },
+        "unlockCondition": "完成 level.1 后解锁",
+        "isFocal": false
+      },
+      {
+        "entityId": "scene.obj.kp.rank-invariance",
+        "label": "初等行变换的不变量：秩与解集",
+        "category": "educational",
+        "sceneRole": "support",
+        "conceptId": "kp.rank-invariance",
+        "objectiveId": "goal.3",
+        "gameObjectId": "obj.kp.rank-invariance",
+        "interactionId": "task.5",
+        "assetId": "model.workshop-crane",
+        "assetSource": "kit",
+        "assetType": "model",
+        "semanticRole": "representation",
+        "supportedInteractions": [
+          "inspect"
+        ],
+        "position": [
+          4.25,
+          0.22,
+          -4.15
+        ],
+        "scale": 1,
+        "visualPriority": 3,
+        "initialState": "visible",
+        "feedbackBinding": {
+          "taskId": "",
+          "feedbackRef": ""
+        },
+        "unlockCondition": "完成 level.2 后解锁",
+        "isFocal": false
+      },
+      {
+        "entityId": "scene.obj.kp.solve-linear-system",
+        "label": "用行变换解线性方程组并判定解结构",
+        "category": "educational",
+        "sceneRole": "support",
+        "conceptId": "kp.solve-linear-system",
+        "objectiveId": "goal.3",
+        "gameObjectId": "obj.kp.solve-linear-system",
+        "interactionId": "task.5",
+        "assetId": "model.workshop-hopper-high-square",
+        "assetSource": "kit",
+        "assetType": "model",
+        "semanticRole": "representation",
+        "supportedInteractions": [
+          "inspect"
+        ],
+        "position": [
+          6.15,
+          0.22,
+          -4.15
+        ],
+        "scale": 1,
+        "visualPriority": 3,
+        "initialState": "visible",
+        "feedbackBinding": {
+          "taskId": "",
+          "feedbackRef": ""
+        },
+        "unlockCondition": "完成 level.2 后解锁",
+        "isFocal": false
+      },
+      {
+        "entityId": "scene.obj.task-1.target.1",
+        "label": "目标对象：三类初等行变换及其可逆性",
+        "category": "interactive",
+        "sceneRole": "primary",
+        "conceptId": "kp.row-operation-types",
+        "objectiveId": "goal.1",
+        "gameObjectId": "obj.task-1.target.1",
+        "interactionId": "task.1",
+        "assetId": "model.workshop-machine-window",
+        "assetSource": "kit",
+        "assetType": "model",
+        "semanticRole": "target",
+        "supportedInteractions": [
+          "inspect",
+          "select"
+        ],
+        "position": [
+          -5.4,
+          0.22,
+          0
+        ],
+        "scale": 1,
+        "visualPriority": 2,
+        "initialState": "ready",
+        "feedbackBinding": {
+          "taskId": "",
+          "feedbackRef": ""
+        },
+        "unlockCondition": "进入任务空间即可开始",
+        "isFocal": false
+      },
+      {
+        "entityId": "scene.obj.task-1.evidence.2",
+        "label": "证据材料：初等矩阵与左乘表示",
+        "category": "educational",
+        "sceneRole": "support",
+        "conceptId": "kp.elementary-matrices",
+        "objectiveId": "goal.1",
+        "gameObjectId": "obj.task-1.evidence.2",
+        "interactionId": "task.1",
+        "assetId": "model.workshop-screen-hanging-wide",
+        "assetSource": "kit",
+        "assetType": "model",
+        "semanticRole": "evidence",
+        "supportedInteractions": [
+          "inspect",
+          "select"
+        ],
+        "position": [
+          -6.35,
+          0.22,
+          -2.8
+        ],
+        "scale": 1.35,
+        "visualPriority": 3,
+        "initialState": "visible",
+        "feedbackBinding": {
+          "taskId": "",
+          "feedbackRef": ""
+        },
+        "unlockCondition": "进入任务空间即可开始",
+        "isFocal": false
+      },
+      {
+        "entityId": "scene.obj.task-2.tool.1",
+        "label": "操作工具：三类初等行变换及其可逆性",
+        "category": "interactive",
+        "sceneRole": "primary",
+        "conceptId": "kp.row-operation-types",
+        "objectiveId": "goal.1",
+        "gameObjectId": "obj.task-2.tool.1",
+        "interactionId": "task.2",
+        "assetId": "model.workshop-robot-arm",
+        "assetSource": "kit",
+        "assetType": "model",
+        "semanticRole": "tool",
+        "supportedInteractions": [
+          "set-parameter",
+          "run",
+          "adjust",
+          "predict"
+        ],
+        "position": [
+          -3.24,
+          0.22,
+          1.57
+        ],
+        "scale": 1,
+        "visualPriority": 2,
+        "initialState": "ready",
+        "feedbackBinding": {
+          "taskId": "",
+          "feedbackRef": ""
+        },
+        "unlockCondition": "进入任务空间即可开始",
+        "isFocal": false
+      },
+      {
+        "entityId": "scene.obj.task-2.target.2",
+        "label": "目标对象：初等矩阵与左乘表示",
+        "category": "interactive",
+        "sceneRole": "primary",
+        "conceptId": "kp.elementary-matrices",
+        "objectiveId": "goal.1",
+        "gameObjectId": "obj.task-2.target.2",
+        "interactionId": "task.2",
+        "assetId": "model.alu-module",
+        "assetSource": "kit",
+        "assetType": "model",
+        "semanticRole": "target",
+        "supportedInteractions": [
+          "inspect",
+          "select"
+        ],
+        "position": [
+          -1.08,
+          0.22,
+          0.97
+        ],
+        "scale": 1,
+        "visualPriority": 2,
+        "initialState": "ready",
+        "feedbackBinding": {
+          "taskId": "",
+          "feedbackRef": ""
+        },
+        "unlockCondition": "进入任务空间即可开始",
+        "isFocal": false
+      },
+      {
+        "entityId": "scene.obj.task-2.feedback.3",
+        "label": "反馈装置：三类初等行变换及其可逆性",
+        "category": "feedback",
+        "sceneRole": "feedback",
+        "conceptId": "kp.row-operation-types",
+        "objectiveId": "goal.1",
+        "gameObjectId": "obj.task-2.feedback.3",
+        "interactionId": "task.2",
+        "assetId": "image.checkmark",
+        "assetSource": "kit",
+        "assetType": "image",
+        "semanticRole": "feedback",
+        "supportedInteractions": [
+          "inspect"
+        ],
+        "position": [
+          -3.55,
+          0.22,
+          4.25
+        ],
+        "scale": 1,
+        "visualPriority": 3,
+        "initialState": "hidden",
+        "feedbackBinding": {
+          "taskId": "task.2",
+          "feedbackRef": "feedback.task.2"
+        },
+        "unlockCondition": "进入任务空间即可开始",
+        "isFocal": false
+      },
+      {
+        "entityId": "scene.obj.task-2.evidence.4",
+        "label": "证据材料：初等矩阵与左乘表示",
+        "category": "educational",
+        "sceneRole": "support",
+        "conceptId": "kp.elementary-matrices",
+        "objectiveId": "goal.1",
+        "gameObjectId": "obj.task-2.evidence.4",
+        "interactionId": "task.2",
+        "assetId": "model.register-bank",
+        "assetSource": "kit",
+        "assetType": "model",
+        "semanticRole": "evidence",
+        "supportedInteractions": [
+          "inspect",
+          "select"
+        ],
+        "position": [
+          -6.35,
+          0.22,
+          2.8
+        ],
+        "scale": 1,
+        "visualPriority": 3,
+        "initialState": "visible",
+        "feedbackBinding": {
+          "taskId": "",
+          "feedbackRef": ""
+        },
+        "unlockCondition": "进入任务空间即可开始",
+        "isFocal": false
+      },
+      {
+        "entityId": "scene.obj.task-3.target.1",
+        "label": "目标对象：行阶梯形与简化行阶梯形",
+        "category": "interactive",
+        "sceneRole": "primary",
+        "conceptId": "kp.row-echelon",
+        "objectiveId": "goal.2",
+        "gameObjectId": "obj.task-3.target.1",
+        "interactionId": "task.3",
+        "assetId": "image.index-pages",
+        "assetSource": "kit",
+        "assetType": "image",
+        "semanticRole": "target",
+        "supportedInteractions": [
+          "inspect",
+          "select"
+        ],
+        "position": [
+          1.08,
+          0.22,
+          -0.97
+        ],
+        "scale": 1.8,
+        "visualPriority": 2,
+        "initialState": "ready",
+        "feedbackBinding": {
+          "taskId": "",
+          "feedbackRef": ""
+        },
+        "unlockCondition": "完成 level.1 后解锁",
+        "isFocal": false
+      },
+      {
+        "entityId": "scene.obj.task-3.target.2",
+        "label": "目标对象：高斯消元：向下化阶梯形",
+        "category": "interactive",
+        "sceneRole": "primary",
+        "conceptId": "kp.gaussian-elimination",
+        "objectiveId": "goal.2",
+        "gameObjectId": "obj.task-3.target.2",
+        "interactionId": "task.3",
+        "assetId": "image.retry",
+        "assetSource": "kit",
+        "assetType": "image",
+        "semanticRole": "target",
+        "supportedInteractions": [
+          "inspect",
+          "select"
+        ],
+        "position": [
+          3.24,
+          0.22,
+          -1.57
+        ],
+        "scale": 1,
+        "visualPriority": 2,
+        "initialState": "ready",
+        "feedbackBinding": {
+          "taskId": "",
+          "feedbackRef": ""
+        },
+        "unlockCondition": "完成 level.1 后解锁",
+        "isFocal": false
+      },
+      {
+        "entityId": "scene.obj.task-3.target.3",
+        "label": "目标对象：高斯-约当消元与简化行阶梯形",
+        "category": "interactive",
+        "sceneRole": "primary",
+        "conceptId": "kp.gauss-jordan",
+        "objectiveId": "goal.2",
+        "gameObjectId": "obj.task-3.target.3",
+        "interactionId": "task.3",
+        "assetId": "image.spinning-jenny",
+        "assetSource": "kit",
+        "assetType": "image",
+        "semanticRole": "target",
+        "supportedInteractions": [
+          "inspect",
+          "select"
+        ],
+        "position": [
+          5.4,
+          0.22,
+          0
+        ],
+        "scale": 1,
+        "visualPriority": 2,
+        "initialState": "ready",
+        "feedbackBinding": {
+          "taskId": "",
+          "feedbackRef": ""
+        },
+        "unlockCondition": "完成 level.1 后解锁",
+        "isFocal": false
+      },
+      {
+        "entityId": "scene.obj.task-3.evidence.4",
+        "label": "证据材料：行阶梯形与简化行阶梯形",
+        "category": "educational",
+        "sceneRole": "support",
+        "conceptId": "kp.row-echelon",
+        "objectiveId": "goal.2",
+        "gameObjectId": "obj.task-3.evidence.4",
+        "interactionId": "task.3",
+        "assetId": "model.workshop-box-small",
+        "assetSource": "kit",
+        "assetType": "model",
+        "semanticRole": "evidence",
+        "supportedInteractions": [
+          "inspect",
+          "select"
+        ],
+        "position": [
+          6.35,
+          0.22,
+          -2.8
+        ],
+        "scale": 1,
+        "visualPriority": 3,
+        "initialState": "visible",
+        "feedbackBinding": {
+          "taskId": "",
+          "feedbackRef": ""
+        },
+        "unlockCondition": "完成 level.1 后解锁",
+        "isFocal": false
+      },
+      {
+        "entityId": "scene.obj.task-4.target.1",
+        "label": "目标对象：行阶梯形与简化行阶梯形",
+        "category": "interactive",
+        "sceneRole": "primary",
+        "conceptId": "kp.row-echelon",
+        "objectiveId": "goal.2",
+        "gameObjectId": "obj.task-4.target.1",
+        "interactionId": "task.4",
+        "assetId": "model.workshop-conveyor-stripe",
+        "assetSource": "kit",
+        "assetType": "model",
+        "semanticRole": "target",
+        "supportedInteractions": [
+          "inspect",
+          "select"
+        ],
+        "position": [
+          -5.55,
+          0.22,
+          -1.55
+        ],
+        "scale": 1,
+        "visualPriority": 2,
+        "initialState": "ready",
+        "feedbackBinding": {
+          "taskId": "",
+          "feedbackRef": ""
+        },
+        "unlockCondition": "完成 level.1 后解锁",
+        "isFocal": false
+      },
+      {
+        "entityId": "scene.obj.task-4.tool.2",
+        "label": "操作工具：高斯消元：向下化阶梯形",
+        "category": "interactive",
+        "sceneRole": "primary",
+        "conceptId": "kp.gaussian-elimination",
+        "objectiveId": "goal.2",
+        "gameObjectId": "obj.task-4.tool.2",
+        "interactionId": "task.4",
+        "assetId": "model.workshop-crane",
+        "assetSource": "kit",
+        "assetType": "model",
+        "semanticRole": "tool",
+        "supportedInteractions": [
+          "diagnose",
+          "select",
+          "submit"
+        ],
+        "position": [
+          -5.55,
+          0.22,
+          1.55
+        ],
+        "scale": 1,
+        "visualPriority": 2,
+        "initialState": "ready",
+        "feedbackBinding": {
+          "taskId": "",
+          "feedbackRef": ""
+        },
+        "unlockCondition": "完成 level.1 后解锁",
+        "isFocal": false
+      },
+      {
+        "entityId": "scene.obj.task-4.evidence.3",
+        "label": "证据材料：高斯-约当消元与简化行阶梯形",
+        "category": "educational",
+        "sceneRole": "support",
+        "conceptId": "kp.gauss-jordan",
+        "objectiveId": "goal.2",
+        "gameObjectId": "obj.task-4.evidence.3",
+        "interactionId": "task.4",
+        "assetId": "model.workshop-hopper-high-square",
+        "assetSource": "kit",
+        "assetType": "model",
+        "semanticRole": "evidence",
+        "supportedInteractions": [
+          "inspect",
+          "select"
+        ],
+        "position": [
+          6.35,
+          0.22,
+          2.8
+        ],
+        "scale": 1,
+        "visualPriority": 3,
+        "initialState": "visible",
+        "feedbackBinding": {
+          "taskId": "",
+          "feedbackRef": ""
+        },
+        "unlockCondition": "完成 level.1 后解锁",
+        "isFocal": false
+      },
+      {
+        "entityId": "scene.obj.task-5.character.1",
+        "label": "角色：初等行变换的不变量：秩与解集",
+        "category": "educational",
+        "sceneRole": "support",
+        "conceptId": "kp.rank-invariance",
+        "objectiveId": "goal.3",
+        "gameObjectId": "obj.task-5.character.1",
+        "interactionId": "task.5",
+        "assetId": "model.workshop-screen-hanging-wide",
+        "assetSource": "kit",
+        "assetType": "model",
+        "semanticRole": "character",
+        "supportedInteractions": [
+          "select",
+          "explain"
+        ],
+        "position": [
+          -2.1,
+          0.22,
+          -2.55
+        ],
+        "scale": 1.35,
+        "visualPriority": 3,
+        "initialState": "visible",
+        "feedbackBinding": {
+          "taskId": "",
+          "feedbackRef": ""
+        },
+        "unlockCondition": "完成 level.2 后解锁",
+        "isFocal": false
+      },
+      {
+        "entityId": "scene.obj.task-5.evidence.2",
+        "label": "证据材料：用行变换解线性方程组并判定解结构",
+        "category": "educational",
+        "sceneRole": "support",
+        "conceptId": "kp.solve-linear-system",
+        "objectiveId": "goal.3",
+        "gameObjectId": "obj.task-5.evidence.2",
+        "interactionId": "task.5",
+        "assetId": "image.workshop-backdrop",
+        "assetSource": "kit",
+        "assetType": "image",
+        "semanticRole": "evidence",
+        "supportedInteractions": [
+          "inspect",
+          "select"
+        ],
+        "position": [
+          2.5,
+          0.22,
+          3.55
+        ],
+        "scale": 1.8,
+        "visualPriority": 3,
+        "initialState": "visible",
+        "feedbackBinding": {
+          "taskId": "",
+          "feedbackRef": ""
+        },
+        "unlockCondition": "完成 level.2 后解锁",
+        "isFocal": false
+      },
+      {
+        "entityId": "scene.obj.task-5.target.3",
+        "label": "目标对象：初等行变换的不变量：秩与解集",
+        "category": "interactive",
+        "sceneRole": "primary",
+        "conceptId": "kp.rank-invariance",
+        "objectiveId": "goal.3",
+        "gameObjectId": "obj.task-5.target.3",
+        "interactionId": "task.5",
+        "assetId": "model.workshop-machine-window",
+        "assetSource": "kit",
+        "assetType": "model",
+        "semanticRole": "target",
+        "supportedInteractions": [
+          "inspect",
+          "select"
+        ],
+        "position": [
+          5.55,
+          0.22,
+          -1.55
+        ],
+        "scale": 1,
+        "visualPriority": 2,
+        "initialState": "ready",
+        "feedbackBinding": {
+          "taskId": "",
+          "feedbackRef": ""
+        },
+        "unlockCondition": "完成 level.2 后解锁",
+        "isFocal": false
+      },
+      {
+        "entityId": "scene.obj.task-6.target.1",
+        "label": "目标对象：初等行变换的不变量：秩与解集",
+        "category": "interactive",
+        "sceneRole": "primary",
+        "conceptId": "kp.rank-invariance",
+        "objectiveId": "goal.3",
+        "gameObjectId": "obj.task-6.target.1",
+        "interactionId": "task.6",
+        "assetId": "model.workshop-robot-arm",
+        "assetSource": "kit",
+        "assetType": "model",
+        "semanticRole": "target",
+        "supportedInteractions": [
+          "inspect",
+          "select"
+        ],
+        "position": [
+          5.55,
+          0.22,
+          1.55
+        ],
+        "scale": 1,
+        "visualPriority": 2,
+        "initialState": "ready",
+        "feedbackBinding": {
+          "taskId": "",
+          "feedbackRef": ""
+        },
+        "unlockCondition": "完成 level.2 后解锁",
+        "isFocal": false
+      },
+      {
+        "entityId": "scene.obj.task-6.tool.2",
+        "label": "操作工具：用行变换解线性方程组并判定解结构",
+        "category": "interactive",
+        "sceneRole": "primary",
+        "conceptId": "kp.solve-linear-system",
+        "objectiveId": "goal.3",
+        "gameObjectId": "obj.task-6.tool.2",
+        "interactionId": "task.6",
+        "assetId": "",
+        "assetSource": "procedural",
+        "assetType": "instrument",
+        "semanticRole": "tool",
+        "supportedInteractions": [
+          "submit",
+          "explain"
+        ],
+        "position": [
+          2.4,
+          0.22,
+          1.7
+        ],
+        "scale": 1,
+        "visualPriority": 2,
+        "initialState": "ready",
+        "feedbackBinding": {
+          "taskId": "",
+          "feedbackRef": ""
+        },
+        "unlockCondition": "完成 level.2 后解锁",
+        "isFocal": false
+      },
+      {
+        "entityId": "scene.obj.task-6.evidence.3",
+        "label": "证据材料：初等行变换的不变量：秩与解集",
+        "category": "educational",
+        "sceneRole": "support",
+        "conceptId": "kp.rank-invariance",
+        "objectiveId": "goal.3",
+        "gameObjectId": "obj.task-6.evidence.3",
+        "interactionId": "task.6",
+        "assetId": "model.alu-module",
+        "assetSource": "kit",
+        "assetType": "model",
+        "semanticRole": "evidence",
+        "supportedInteractions": [
+          "inspect",
+          "select"
+        ],
+        "position": [
+          4.5,
+          0.22,
+          3.55
+        ],
+        "scale": 1,
+        "visualPriority": 3,
+        "initialState": "visible",
+        "feedbackBinding": {
+          "taskId": "",
+          "feedbackRef": ""
+        },
+        "unlockCondition": "完成 level.2 后解锁",
+        "isFocal": false
+      }
+    ],
+    "ambientEntities": [],
+    "layout": {
+      "grammar": "workshop",
+      "coordinateSystem": "threejs-y-up",
+      "bounds": {
+        "x": [
+          -7.6,
+          7.6
+        ],
+        "z": [
+          -6.4,
+          6.4
+        ]
+      },
+      "focal": {
+        "position": [
+          0,
+          1.55,
+          -5.1
+        ],
+        "rotationY": 0.04,
+        "size": [
+          7,
+          3.4,
+          0.14
+        ]
+      },
+      "nodes": [
+        {
+          "entityId": "scene.obj.task-1.target.1",
+          "position": [
+            -5.4,
+            0.22,
+            0
+          ],
+          "category": "interactive"
+        },
+        {
+          "entityId": "scene.obj.task-2.tool.1",
+          "position": [
+            -3.24,
+            0.22,
+            1.57
+          ],
+          "category": "interactive"
+        },
+        {
+          "entityId": "scene.obj.task-2.target.2",
+          "position": [
+            -1.08,
+            0.22,
+            0.97
+          ],
+          "category": "interactive"
+        },
+        {
+          "entityId": "scene.obj.task-3.target.1",
+          "position": [
+            1.08,
+            0.22,
+            -0.97
+          ],
+          "category": "interactive"
+        },
+        {
+          "entityId": "scene.obj.task-3.target.2",
+          "position": [
+            3.24,
+            0.22,
+            -1.57
+          ],
+          "category": "interactive"
+        },
+        {
+          "entityId": "scene.obj.task-3.target.3",
+          "position": [
+            5.4,
+            0.22,
+            0
+          ],
+          "category": "interactive"
+        }
+      ],
+      "route": {
+        "nodeIds": [
+          "scene.obj.task-1.target.1",
+          "scene.obj.task-2.tool.1",
+          "scene.obj.task-2.target.2",
+          "scene.obj.task-3.target.1",
+          "scene.obj.task-3.target.2",
+          "scene.obj.task-3.target.3"
+        ],
+        "playerStart": [
+          0,
+          0,
+          5.4
+        ],
+        "width": 0.9,
+        "minNodeDistance": 2.24
+      },
+      "cameraFrame": {
+        "mode": "isometric-orthographic-2.5d",
+        "minX": -7.6,
+        "maxX": 7.6,
+        "minZ": -6.4,
+        "maxZ": 6.4,
+        "lookAt": [
+          0,
+          0.35,
+          -1.9
+        ],
+        "aspect": "16:9",
+        "portraitAspect": "9:16",
+        "note": "保留现有 CameraRig；此处只声明可见框与投影安全区。"
+      },
+      "uiSafeArea": {
+        "top": 0.16,
+        "bottom": 0.13,
+        "left": 0.07,
+        "right": 0.07
+      },
+      "projection": {
+        "focalCenterRatio": 0,
+        "focalClearance": 1.92,
+        "note": "投影可读性以 16:9 桌面与 9:16 竖屏的同一相机框检查；不修改 CameraRig。"
+      },
+      "checks": [
+        {
+          "code": "focal-inside-camera-frame",
+          "status": "pass",
+          "detail": "focal 0,1.55,-5.1 必须落在 2.5D 可见区域"
+        },
+        {
+          "code": "focal-visual-center",
+          "status": "pass",
+          "detail": "focal 横向偏移比例 0.00，需 <= 0.34"
+        },
+        {
+          "code": "focal-clearance",
+          "status": "pass",
+          "detail": "教学/交互对象与 focal 的最小间距 1.92，需 >= 0.55"
+        },
+        {
+          "code": "focal-occlusion",
+          "status": "pass",
+          "detail": "focal 前方中央通道无遮挡"
+        },
+        {
+          "code": "entity-bounds",
+          "status": "pass",
+          "detail": "全部实体在可见边界内"
+        },
+        {
+          "code": "entity-overlap",
+          "status": "pass",
+          "detail": "重要实体无投影重叠"
+        },
+        {
+          "code": "route-spacing",
+          "status": "pass",
+          "detail": "路线节点最小间距 2.24，需 >= 1.15"
+        },
+        {
+          "code": "route-clearance",
+          "status": "pass",
+          "detail": "路线节点必须留在中央可走区域，避开侧牌与 UI 安全区"
+        },
+        {
+          "code": "ui-safe-area",
+          "status": "pass",
+          "detail": "HUD 顶部 16%、底部 13%、左右 7% 不放置 focal 与主交互对象"
+        }
+      ]
+    }
+  },
+  "layout": {
+    "grammar": "workshop",
+    "coordinateSystem": "threejs-y-up",
+    "bounds": {
+      "x": [
+        -7.6,
+        7.6
+      ],
+      "z": [
+        -6.4,
+        6.4
+      ]
+    },
+    "focal": {
+      "position": [
+        0,
+        1.55,
+        -5.1
+      ],
+      "rotationY": 0.04,
+      "size": [
+        7,
+        3.4,
+        0.14
+      ]
+    },
+    "nodes": [
+      {
+        "entityId": "scene.obj.task-1.target.1",
+        "position": [
+          -5.4,
+          0.22,
+          0
+        ],
+        "category": "interactive"
+      },
+      {
+        "entityId": "scene.obj.task-2.tool.1",
+        "position": [
+          -3.24,
+          0.22,
+          1.57
+        ],
+        "category": "interactive"
+      },
+      {
+        "entityId": "scene.obj.task-2.target.2",
+        "position": [
+          -1.08,
+          0.22,
+          0.97
+        ],
+        "category": "interactive"
+      },
+      {
+        "entityId": "scene.obj.task-3.target.1",
+        "position": [
+          1.08,
+          0.22,
+          -0.97
+        ],
+        "category": "interactive"
+      },
+      {
+        "entityId": "scene.obj.task-3.target.2",
+        "position": [
+          3.24,
+          0.22,
+          -1.57
+        ],
+        "category": "interactive"
+      },
+      {
+        "entityId": "scene.obj.task-3.target.3",
+        "position": [
+          5.4,
+          0.22,
+          0
+        ],
+        "category": "interactive"
+      }
+    ],
+    "route": {
+      "nodeIds": [
+        "scene.obj.task-1.target.1",
+        "scene.obj.task-2.tool.1",
+        "scene.obj.task-2.target.2",
+        "scene.obj.task-3.target.1",
+        "scene.obj.task-3.target.2",
+        "scene.obj.task-3.target.3"
+      ],
+      "playerStart": [
+        0,
+        0,
+        5.4
+      ],
+      "width": 0.9,
+      "minNodeDistance": 2.24
+    },
+    "cameraFrame": {
+      "mode": "isometric-orthographic-2.5d",
+      "minX": -7.6,
+      "maxX": 7.6,
+      "minZ": -6.4,
+      "maxZ": 6.4,
+      "lookAt": [
+        0,
+        0.35,
+        -1.9
+      ],
+      "aspect": "16:9",
+      "portraitAspect": "9:16",
+      "note": "保留现有 CameraRig；此处只声明可见框与投影安全区。"
+    },
+    "uiSafeArea": {
+      "top": 0.16,
+      "bottom": 0.13,
+      "left": 0.07,
+      "right": 0.07
+    },
+    "projection": {
+      "focalCenterRatio": 0,
+      "focalClearance": 1.92,
+      "note": "投影可读性以 16:9 桌面与 9:16 竖屏的同一相机框检查；不修改 CameraRig。"
+    },
+    "checks": [
+      {
+        "code": "focal-inside-camera-frame",
+        "status": "pass",
+        "detail": "focal 0,1.55,-5.1 必须落在 2.5D 可见区域"
+      },
+      {
+        "code": "focal-visual-center",
+        "status": "pass",
+        "detail": "focal 横向偏移比例 0.00，需 <= 0.34"
+      },
+      {
+        "code": "focal-clearance",
+        "status": "pass",
+        "detail": "教学/交互对象与 focal 的最小间距 1.92，需 >= 0.55"
+      },
+      {
+        "code": "focal-occlusion",
+        "status": "pass",
+        "detail": "focal 前方中央通道无遮挡"
+      },
+      {
+        "code": "entity-bounds",
+        "status": "pass",
+        "detail": "全部实体在可见边界内"
+      },
+      {
+        "code": "entity-overlap",
+        "status": "pass",
+        "detail": "重要实体无投影重叠"
+      },
+      {
+        "code": "route-spacing",
+        "status": "pass",
+        "detail": "路线节点最小间距 2.24，需 >= 1.15"
+      },
+      {
+        "code": "route-clearance",
+        "status": "pass",
+        "detail": "路线节点必须留在中央可走区域，避开侧牌与 UI 安全区"
+      },
+      {
+        "code": "ui-safe-area",
+        "status": "pass",
+        "detail": "HUD 顶部 16%、底部 13%、左右 7% 不放置 focal 与主交互对象"
+      }
+    ]
+  },
+  "blockout": {
+    "stage": "validated",
+    "unit": "meter",
+    "coordinateSystem": "threejs-y-up",
+    "focalBox": {
+      "width": 7,
+      "height": 3.4,
+      "depth": 0.14,
+      "position": [
+        0,
+        1.55,
+        -5.1
+      ],
+      "rotationY": 0.04
+    },
+    "entities": [
+      {
+        "entityId": "scene.obj.kp.row-operation-types",
+        "category": "educational",
+        "center": [
+          -6.15,
+          0.57,
+          -4.15
+        ],
+        "footprint": [
+          1.05,
+          0.8
+        ],
+        "height": 0.8,
+        "interactionRadius": 0,
+        "visualPriority": 3
+      },
+      {
+        "entityId": "scene.obj.kp.row-echelon",
+        "category": "educational",
+        "center": [
+          -4.25,
+          0.57,
+          -4.15
+        ],
+        "footprint": [
+          1.05,
+          0.8
+        ],
+        "height": 0.8,
+        "interactionRadius": 0,
+        "visualPriority": 3
+      },
+      {
+        "entityId": "scene.obj.kp.gaussian-elimination",
+        "category": "educational",
+        "center": [
+          -2.25,
+          0.57,
+          -4.15
+        ],
+        "footprint": [
+          1.05,
+          0.8
+        ],
+        "height": 0.8,
+        "interactionRadius": 0,
+        "visualPriority": 3
+      },
+      {
+        "entityId": "scene.obj.kp.gauss-jordan",
+        "category": "educational",
+        "center": [
+          2.25,
+          0.57,
+          -4.15
+        ],
+        "footprint": [
+          1.05,
+          0.8
+        ],
+        "height": 0.8,
+        "interactionRadius": 0,
+        "visualPriority": 3
+      },
+      {
+        "entityId": "scene.obj.kp.rank-invariance",
+        "category": "educational",
+        "center": [
+          4.25,
+          0.57,
+          -4.15
+        ],
+        "footprint": [
+          1.05,
+          0.8
+        ],
+        "height": 0.8,
+        "interactionRadius": 0,
+        "visualPriority": 3
+      },
+      {
+        "entityId": "scene.obj.kp.solve-linear-system",
+        "category": "educational",
+        "center": [
+          6.15,
+          0.57,
+          -4.15
+        ],
+        "footprint": [
+          1.05,
+          0.8
+        ],
+        "height": 0.8,
+        "interactionRadius": 0,
+        "visualPriority": 3
+      },
+      {
+        "entityId": "scene.obj.task-1.target.1",
+        "category": "interactive",
+        "center": [
+          -5.4,
+          0.57,
+          0
+        ],
+        "footprint": [
+          1.2,
+          1
+        ],
+        "height": 0.9,
+        "interactionRadius": 0.75,
+        "visualPriority": 2
+      },
+      {
+        "entityId": "scene.obj.task-1.evidence.2",
+        "category": "educational",
+        "center": [
+          -6.35,
+          0.57,
+          -2.8
+        ],
+        "footprint": [
+          1.05,
+          0.8
+        ],
+        "height": 0.8,
+        "interactionRadius": 0,
+        "visualPriority": 3
+      },
+      {
+        "entityId": "scene.obj.task-2.tool.1",
+        "category": "interactive",
+        "center": [
+          -3.24,
+          0.57,
+          1.57
+        ],
+        "footprint": [
+          1.2,
+          1
+        ],
+        "height": 0.9,
+        "interactionRadius": 0.75,
+        "visualPriority": 2
+      },
+      {
+        "entityId": "scene.obj.task-2.target.2",
+        "category": "interactive",
+        "center": [
+          -1.08,
+          0.57,
+          0.97
+        ],
+        "footprint": [
+          1.2,
+          1
+        ],
+        "height": 0.9,
+        "interactionRadius": 0.75,
+        "visualPriority": 2
+      },
+      {
+        "entityId": "scene.obj.task-2.feedback.3",
+        "category": "feedback",
+        "center": [
+          -3.55,
+          0.57,
+          4.25
+        ],
+        "footprint": [
+          0.65,
+          0.55
+        ],
+        "height": 0.55,
+        "interactionRadius": 0,
+        "visualPriority": 3
+      },
+      {
+        "entityId": "scene.obj.task-2.evidence.4",
+        "category": "educational",
+        "center": [
+          -6.35,
+          0.57,
+          2.8
+        ],
+        "footprint": [
+          1.05,
+          0.8
+        ],
+        "height": 0.8,
+        "interactionRadius": 0,
+        "visualPriority": 3
+      },
+      {
+        "entityId": "scene.obj.task-3.target.1",
+        "category": "interactive",
+        "center": [
+          1.08,
+          0.57,
+          -0.97
+        ],
+        "footprint": [
+          1.2,
+          1
+        ],
+        "height": 0.9,
+        "interactionRadius": 0.75,
+        "visualPriority": 2
+      },
+      {
+        "entityId": "scene.obj.task-3.target.2",
+        "category": "interactive",
+        "center": [
+          3.24,
+          0.57,
+          -1.57
+        ],
+        "footprint": [
+          1.2,
+          1
+        ],
+        "height": 0.9,
+        "interactionRadius": 0.75,
+        "visualPriority": 2
+      },
+      {
+        "entityId": "scene.obj.task-3.target.3",
+        "category": "interactive",
+        "center": [
+          5.4,
+          0.57,
+          0
+        ],
+        "footprint": [
+          1.2,
+          1
+        ],
+        "height": 0.9,
+        "interactionRadius": 0.75,
+        "visualPriority": 2
+      },
+      {
+        "entityId": "scene.obj.task-3.evidence.4",
+        "category": "educational",
+        "center": [
+          6.35,
+          0.57,
+          -2.8
+        ],
+        "footprint": [
+          1.05,
+          0.8
+        ],
+        "height": 0.8,
+        "interactionRadius": 0,
+        "visualPriority": 3
+      },
+      {
+        "entityId": "scene.obj.task-4.target.1",
+        "category": "interactive",
+        "center": [
+          -5.55,
+          0.57,
+          -1.55
+        ],
+        "footprint": [
+          1.2,
+          1
+        ],
+        "height": 0.9,
+        "interactionRadius": 0.75,
+        "visualPriority": 2
+      },
+      {
+        "entityId": "scene.obj.task-4.tool.2",
+        "category": "interactive",
+        "center": [
+          -5.55,
+          0.57,
+          1.55
+        ],
+        "footprint": [
+          1.2,
+          1
+        ],
+        "height": 0.9,
+        "interactionRadius": 0.75,
+        "visualPriority": 2
+      },
+      {
+        "entityId": "scene.obj.task-4.evidence.3",
+        "category": "educational",
+        "center": [
+          6.35,
+          0.57,
+          2.8
+        ],
+        "footprint": [
+          1.05,
+          0.8
+        ],
+        "height": 0.8,
+        "interactionRadius": 0,
+        "visualPriority": 3
+      },
+      {
+        "entityId": "scene.obj.task-5.character.1",
+        "category": "educational",
+        "center": [
+          -2.1,
+          0.57,
+          -2.55
+        ],
+        "footprint": [
+          1.05,
+          0.8
+        ],
+        "height": 0.8,
+        "interactionRadius": 0,
+        "visualPriority": 3
+      },
+      {
+        "entityId": "scene.obj.task-5.evidence.2",
+        "category": "educational",
+        "center": [
+          2.5,
+          0.57,
+          3.55
+        ],
+        "footprint": [
+          1.05,
+          0.8
+        ],
+        "height": 0.8,
+        "interactionRadius": 0,
+        "visualPriority": 3
+      },
+      {
+        "entityId": "scene.obj.task-5.target.3",
+        "category": "interactive",
+        "center": [
+          5.55,
+          0.57,
+          -1.55
+        ],
+        "footprint": [
+          1.2,
+          1
+        ],
+        "height": 0.9,
+        "interactionRadius": 0.75,
+        "visualPriority": 2
+      },
+      {
+        "entityId": "scene.obj.task-6.target.1",
+        "category": "interactive",
+        "center": [
+          5.55,
+          0.57,
+          1.55
+        ],
+        "footprint": [
+          1.2,
+          1
+        ],
+        "height": 0.9,
+        "interactionRadius": 0.75,
+        "visualPriority": 2
+      },
+      {
+        "entityId": "scene.obj.task-6.tool.2",
+        "category": "interactive",
+        "center": [
+          2.4,
+          0.57,
+          1.7
+        ],
+        "footprint": [
+          1.2,
+          1
+        ],
+        "height": 0.9,
+        "interactionRadius": 0.75,
+        "visualPriority": 2
+      },
+      {
+        "entityId": "scene.obj.task-6.evidence.3",
+        "category": "educational",
+        "center": [
+          4.5,
+          0.57,
+          3.55
+        ],
+        "footprint": [
+          1.05,
+          0.8
+        ],
+        "height": 0.8,
+        "interactionRadius": 0,
+        "visualPriority": 3
+      }
+    ],
+    "route": {
+      "nodeIds": [
+        "scene.obj.task-1.target.1",
+        "scene.obj.task-2.tool.1",
+        "scene.obj.task-2.target.2",
+        "scene.obj.task-3.target.1",
+        "scene.obj.task-3.target.2",
+        "scene.obj.task-3.target.3"
+      ],
+      "width": 0.9,
+      "clearance": 0.55,
+      "playerStart": [
+        0,
+        0,
+        5.4
+      ],
+      "minNodeDistance": 2.24
+    },
+    "camera": {
+      "mode": "isometric-orthographic-2.5d",
+      "minX": -7.6,
+      "maxX": 7.6,
+      "minZ": -6.4,
+      "maxZ": 6.4,
+      "lookAt": [
+        0,
+        0.35,
+        -1.9
+      ],
+      "aspect": "16:9",
+      "portraitAspect": "9:16",
+      "note": "保留现有 CameraRig；此处只声明可见框与投影安全区。"
+    },
+    "uiSafeArea": {
+      "top": 0.16,
+      "bottom": 0.13,
+      "left": 0.07,
+      "right": 0.07
+    },
+    "metrics": {
+      "focalCenterRatio": 0,
+      "focalClearance": 1.92,
+      "entityCount": 25
+    },
+    "checks": [
+      {
+        "code": "focal-inside-camera-frame",
+        "status": "pass",
+        "detail": "focal 0,1.55,-5.1 必须落在 2.5D 可见区域"
+      },
+      {
+        "code": "focal-visual-center",
+        "status": "pass",
+        "detail": "focal 横向偏移比例 0.00，需 <= 0.34"
+      },
+      {
+        "code": "focal-clearance",
+        "status": "pass",
+        "detail": "教学/交互对象与 focal 的最小间距 1.92，需 >= 0.55"
+      },
+      {
+        "code": "focal-occlusion",
+        "status": "pass",
+        "detail": "focal 前方中央通道无遮挡"
+      },
+      {
+        "code": "entity-bounds",
+        "status": "pass",
+        "detail": "全部实体在可见边界内"
+      },
+      {
+        "code": "entity-overlap",
+        "status": "pass",
+        "detail": "重要实体无投影重叠"
+      },
+      {
+        "code": "route-spacing",
+        "status": "pass",
+        "detail": "路线节点最小间距 2.24，需 >= 1.15"
+      },
+      {
+        "code": "route-clearance",
+        "status": "pass",
+        "detail": "路线节点必须留在中央可走区域，避开侧牌与 UI 安全区"
+      },
+      {
+        "code": "ui-safe-area",
+        "status": "pass",
+        "detail": "HUD 顶部 16%、底部 13%、左右 7% 不放置 focal 与主交互对象"
+      }
+    ],
+    "assetAssembly": "allowed-after-blockout"
+  },
+  "taskBindings": [
+    {
+      "taskId": "task.1",
+      "levelId": "level.1",
+      "interactionType": "inspection",
+      "mode": "exploration",
+      "focalObjectId": "obj.kp.elementary-matrices",
+      "primaryObjectIds": [
+        "obj.kp.row-operation-types",
+        "obj.kp.elementary-matrices",
+        "obj.task-1.target.1",
+        "obj.task-1.evidence.2"
+      ],
+      "feedbackObjectIds": [],
+      "sceneObjectIds": [
+        "scene.obj.kp.elementary-matrices",
+        "scene.obj.kp.row-operation-types",
+        "scene.obj.task-1.target.1",
+        "scene.obj.task-1.evidence.2"
+      ],
+      "propIds": [
+        "prop.task",
+        "prop.error"
+      ],
+      "executionStatus": "planned",
+      "bindingStatus": "bound",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "inspectedObjectIds",
+          "findings"
+        ],
+        "properties": {
+          "inspectedObjectIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "minItems": 1,
+            "maxItems": 6
+          },
+          "findings": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500
+          }
+        }
+      },
+      "action": "inspect",
+      "actions": [
+        "inspect",
+        "select",
+        "compare"
+      ],
+      "submitAction": "submit",
+      "validationRef": "submit.payload",
+      "stateTransition": {
+        "initial": "ready",
+        "onSuccess": "completed",
+        "onFailure": "retry"
+      },
+      "feedbackRef": "feedback.task.1",
+      "evidenceFields": [
+        "inspectedObjectIds",
+        "findings"
+      ]
+    },
+    {
+      "taskId": "task.2",
+      "levelId": "level.1",
+      "interactionType": "simulation",
+      "mode": "simulation",
+      "focalObjectId": "obj.kp.elementary-matrices",
+      "primaryObjectIds": [
+        "obj.task-2.tool.1",
+        "obj.task-2.target.2",
+        "obj.task-2.evidence.4"
+      ],
+      "feedbackObjectIds": [
+        "obj.task-2.feedback.3"
+      ],
+      "sceneObjectIds": [
+        "scene.obj.task-2.tool.1",
+        "scene.obj.task-2.target.2",
+        "scene.obj.task-2.evidence.4",
+        "scene.obj.task-2.feedback.3"
+      ],
+      "propIds": [],
+      "executionStatus": "planned",
+      "bindingStatus": "bound",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "parameterValues",
+          "prediction",
+          "observation"
+        ],
+        "properties": {
+          "parameterValues": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "prediction": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 300
+          },
+          "observation": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 400
+          }
+        }
+      },
+      "action": "set-parameter",
+      "actions": [
+        "set-parameter",
+        "run",
+        "adjust",
+        "predict"
+      ],
+      "submitAction": "submit",
+      "validationRef": "matrix.row-echelon",
+      "stateTransition": {
+        "initial": "ready",
+        "onSuccess": "completed",
+        "onFailure": "retry"
+      },
+      "feedbackRef": "feedback.task.2",
+      "evidenceFields": [
+        "parameterValues",
+        "prediction",
+        "observation"
+      ]
+    },
+    {
+      "taskId": "task.3",
+      "levelId": "level.2",
+      "interactionType": "sequencing",
+      "mode": "challenge",
+      "focalObjectId": "obj.kp.elementary-matrices",
+      "primaryObjectIds": [
+        "obj.kp.row-echelon",
+        "obj.kp.gaussian-elimination",
+        "obj.kp.gauss-jordan",
+        "obj.task-3.target.1",
+        "obj.task-3.target.2",
+        "obj.task-3.target.3",
+        "obj.task-3.evidence.4"
+      ],
+      "feedbackObjectIds": [],
+      "sceneObjectIds": [
+        "scene.obj.kp.row-echelon",
+        "scene.obj.kp.gaussian-elimination",
+        "scene.obj.kp.gauss-jordan",
+        "scene.obj.task-3.target.1",
+        "scene.obj.task-3.target.2",
+        "scene.obj.task-3.target.3",
+        "scene.obj.task-3.evidence.4"
+      ],
+      "propIds": [],
+      "executionStatus": "playable",
+      "bindingStatus": "bound",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "orderedIds",
+          "rationale"
+        ],
+        "properties": {
+          "orderedIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "minItems": 2,
+            "maxItems": 8
+          },
+          "rationale": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 400
+          }
+        }
+      },
+      "action": "order",
+      "actions": [
+        "order",
+        "compare"
+      ],
+      "submitAction": "submit",
+      "validationRef": "route.order",
+      "stateTransition": {
+        "initial": "ready",
+        "onSuccess": "completed",
+        "onFailure": "retry"
+      },
+      "feedbackRef": "feedback.task.3",
+      "evidenceFields": [
+        "orderedIds",
+        "rationale"
+      ]
+    },
+    {
+      "taskId": "task.4",
+      "levelId": "level.2",
+      "interactionType": "diagnosis",
+      "mode": "challenge",
+      "focalObjectId": "obj.kp.elementary-matrices",
+      "primaryObjectIds": [
+        "obj.task-4.target.1",
+        "obj.task-4.tool.2",
+        "obj.task-4.evidence.3"
+      ],
+      "feedbackObjectIds": [],
+      "sceneObjectIds": [
+        "scene.obj.task-4.target.1",
+        "scene.obj.task-4.tool.2",
+        "scene.obj.task-4.evidence.3"
+      ],
+      "propIds": [],
+      "executionStatus": "planned",
+      "bindingStatus": "bound",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "hypothesisId",
+          "checks",
+          "fix",
+          "retest"
+        ],
+        "properties": {
+          "hypothesisId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 300
+            },
+            "minItems": 1,
+            "maxItems": 5
+          },
+          "fix": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 300
+          },
+          "retest": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 300
+          }
+        }
+      },
+      "action": "diagnose",
+      "actions": [
+        "diagnose",
+        "select",
+        "submit"
+      ],
+      "submitAction": "submit",
+      "validationRef": "submit.payload",
+      "stateTransition": {
+        "initial": "ready",
+        "onSuccess": "completed",
+        "onFailure": "retry"
+      },
+      "feedbackRef": "feedback.task.4",
+      "evidenceFields": [
+        "hypothesisId",
+        "checks",
+        "fix",
+        "retest"
+      ]
+    },
+    {
+      "taskId": "task.5",
+      "levelId": "level.3",
+      "interactionType": "decision-making",
+      "mode": "challenge",
+      "focalObjectId": "obj.kp.elementary-matrices",
+      "primaryObjectIds": [
+        "obj.kp.rank-invariance",
+        "obj.kp.solve-linear-system",
+        "obj.task-5.character.1",
+        "obj.task-5.evidence.2",
+        "obj.task-5.target.3"
+      ],
+      "feedbackObjectIds": [],
+      "sceneObjectIds": [
+        "scene.obj.kp.rank-invariance",
+        "scene.obj.kp.solve-linear-system",
+        "scene.obj.task-5.character.1",
+        "scene.obj.task-5.evidence.2",
+        "scene.obj.task-5.target.3"
+      ],
+      "propIds": [],
+      "executionStatus": "planned",
+      "bindingStatus": "bound",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "choiceId",
+          "evidenceIds",
+          "rationale"
+        ],
+        "properties": {
+          "choiceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "evidenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "minItems": 1,
+            "maxItems": 6
+          },
+          "rationale": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500
+          }
+        }
+      },
+      "action": "select",
+      "actions": [
+        "select",
+        "explain",
+        "submit"
+      ],
+      "submitAction": "submit",
+      "validationRef": "submit.payload",
+      "stateTransition": {
+        "initial": "ready",
+        "onSuccess": "completed",
+        "onFailure": "retry"
+      },
+      "feedbackRef": "feedback.task.5",
+      "evidenceFields": [
+        "choiceId",
+        "evidenceIds",
+        "rationale"
+      ]
+    },
+    {
+      "taskId": "task.6",
+      "levelId": "level.3",
+      "interactionType": "challenge",
+      "mode": "challenge",
+      "focalObjectId": "obj.kp.elementary-matrices",
+      "primaryObjectIds": [
+        "obj.task-6.target.1",
+        "obj.task-6.tool.2",
+        "obj.task-6.evidence.3"
+      ],
+      "feedbackObjectIds": [],
+      "sceneObjectIds": [
+        "scene.obj.task-6.target.1",
+        "scene.obj.task-6.tool.2",
+        "scene.obj.task-6.evidence.3"
+      ],
+      "propIds": [],
+      "executionStatus": "planned",
+      "bindingStatus": "bound",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "answer",
+          "work",
+          "explanation"
+        ],
+        "properties": {
+          "answer": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "work": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 800
+          },
+          "explanation": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500
+          }
+        }
+      },
+      "action": "submit",
+      "actions": [
+        "submit",
+        "explain"
+      ],
+      "submitAction": "submit",
+      "validationRef": "submit.payload",
+      "stateTransition": {
+        "initial": "ready",
+        "onSuccess": "completed",
+        "onFailure": "retry"
+      },
+      "feedbackRef": "feedback.task.6",
+      "evidenceFields": [
+        "answer",
+        "work",
+        "explanation"
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "assetId": "model.alu-module",
+      "assetType": "model",
+      "semanticRole": "prop",
+      "compatibleGrammar": [
+        "*"
+      ],
+      "compatibleBiome": [],
+      "supportedInteractions": [
+        "inspect"
+      ],
+      "visualStyle": "stylized low-poly",
+      "scale": 1,
+      "kit": "",
+      "label": "算术逻辑单元模组",
+      "purpose": "CPU 运算工位。学生核对 ADD 或 SUB 操作，从寄存器组接收操作数并验证运算输出。",
+      "kind": "model"
+    },
+    {
+      "assetId": "model.register-bank",
+      "assetType": "model",
+      "semanticRole": "prop",
+      "compatibleGrammar": [
+        "*"
+      ],
+      "compatibleBiome": [],
+      "supportedInteractions": [
+        "inspect"
+      ],
+      "visualStyle": "stylized low-poly",
+      "scale": 1,
+      "kit": "",
+      "label": "四槽寄存器组",
+      "purpose": "CPU 译码读数工位。学生根据指令识别两个源寄存器，依次读数，将读取记录送往运算单元。",
+      "kind": "model"
+    },
+    {
+      "assetId": "model.workshop-box-small",
+      "assetType": "model",
+      "semanticRole": "prop",
+      "compatibleGrammar": [
+        "workshop"
+      ],
+      "compatibleBiome": [
+        "industrial",
+        "interior"
+      ],
+      "supportedInteractions": [
+        "inspect"
+      ],
+      "visualStyle": "stylized low-poly",
+      "scale": 1,
+      "kit": "kit.workshop",
+      "label": "周转箱",
+      "purpose": "可搬运的周转箱，用作工件、半成品或证据载体。",
+      "kind": "model"
+    },
+    {
+      "assetId": "model.workshop-conveyor-stripe",
+      "assetType": "model",
+      "semanticRole": "prop",
+      "compatibleGrammar": [
+        "workshop"
+      ],
+      "compatibleBiome": [
+        "industrial",
+        "interior"
+      ],
+      "supportedInteractions": [
+        "inspect",
+        "run",
+        "assemble",
+        "repair"
+      ],
+      "visualStyle": "stylized low-poly",
+      "scale": 1,
+      "kit": "kit.workshop",
+      "label": "条纹传送带",
+      "purpose": "把工件按工序送到下一工位的传送带，适合承载顺序与节拍任务。",
+      "kind": "model"
+    },
+    {
+      "assetId": "model.workshop-crane",
+      "assetType": "model",
+      "semanticRole": "prop",
+      "compatibleGrammar": [
+        "workshop"
+      ],
+      "compatibleBiome": [
+        "industrial",
+        "interior"
+      ],
+      "supportedInteractions": [
+        "inspect",
+        "run",
+        "assemble",
+        "repair"
+      ],
+      "visualStyle": "stylized low-poly",
+      "scale": 1,
+      "kit": "kit.workshop",
+      "label": "车间吊运机",
+      "purpose": "移动重物的吊运设备，适合做工序顺序与安全边界任务。",
+      "kind": "model"
+    },
+    {
+      "assetId": "model.workshop-hopper-high-square",
+      "assetType": "model",
+      "semanticRole": "prop",
+      "compatibleGrammar": [
+        "workshop"
+      ],
+      "compatibleBiome": [
+        "industrial",
+        "interior"
+      ],
+      "supportedInteractions": [
+        "inspect"
+      ],
+      "visualStyle": "stylized low-poly",
+      "scale": 1,
+      "kit": "kit.workshop",
+      "label": "高位料斗",
+      "purpose": "把原料送入产线的料斗，可表示输入、批料与供给条件。",
+      "kind": "model"
+    },
+    {
+      "assetId": "model.workshop-machine-window",
+      "assetType": "model",
+      "semanticRole": "tool",
+      "compatibleGrammar": [
+        "workshop"
+      ],
+      "compatibleBiome": [
+        "industrial",
+        "interior"
+      ],
+      "supportedInteractions": [
+        "inspect",
+        "set-parameter",
+        "run",
+        "adjust",
+        "assemble",
+        "repair"
+      ],
+      "visualStyle": "stylized low-poly",
+      "scale": 1,
+      "kit": "kit.workshop",
+      "label": "观察窗机床",
+      "purpose": "带观察窗的加工机床，适合展示参数改变后的加工结果。",
+      "kind": "model"
+    },
+    {
+      "assetId": "model.workshop-screen-hanging-wide",
+      "assetType": "model",
+      "semanticRole": "evidence",
+      "compatibleGrammar": [
+        "workshop"
+      ],
+      "compatibleBiome": [
+        "industrial",
+        "interior"
+      ],
+      "supportedInteractions": [
+        "inspect",
+        "observe",
+        "compare"
+      ],
+      "visualStyle": "stylized low-poly",
+      "scale": 1.35,
+      "kit": "kit.workshop",
+      "label": "车间看板",
+      "purpose": "悬挂在产线上方的看板，用于显示工序、参数或状态。",
+      "kind": "model"
+    },
+    {
+      "assetId": "model.workshop-robot-arm",
+      "assetType": "model",
+      "semanticRole": "tool",
+      "compatibleGrammar": [
+        "workshop"
+      ],
+      "compatibleBiome": [
+        "industrial",
+        "interior"
+      ],
+      "supportedInteractions": [
+        "inspect",
+        "run",
+        "assemble",
+        "repair"
+      ],
+      "visualStyle": "stylized low-poly",
+      "scale": 1,
+      "kit": "kit.workshop",
+      "label": "装配机械臂",
+      "purpose": "单臂装配工位，可承载取件、对准与放置操作。",
+      "kind": "model"
+    },
+    {
+      "assetId": "image.checkmark",
+      "assetType": "image",
+      "semanticRole": "environment",
+      "compatibleGrammar": [
+        "*"
+      ],
+      "compatibleBiome": [],
+      "supportedInteractions": [
+        "observe",
+        "inspect"
+      ],
+      "visualStyle": "concept backdrop",
+      "scale": 1,
+      "kit": "",
+      "label": "完成勾选图标",
+      "purpose": "标记学习证据已收集或任务已完成。适合与简短的证据说明并排。",
+      "kind": "image"
+    },
+    {
+      "assetId": "image.index-pages",
+      "assetType": "image",
+      "semanticRole": "environment",
+      "compatibleGrammar": [
+        "*"
+      ],
+      "compatibleBiome": [],
+      "supportedInteractions": [
+        "observe",
+        "inspect"
+      ],
+      "visualStyle": "concept backdrop",
+      "scale": 1.8,
+      "kit": "",
+      "label": "索引页工作台插画",
+      "purpose": "表现分层索引页的空间关系，用作数据库关卡的封面或背景。真实键值和路径由关卡实时绘制。",
+      "kind": "image"
+    },
+    {
+      "assetId": "image.retry",
+      "assetType": "image",
+      "semanticRole": "environment",
+      "compatibleGrammar": [
+        "*"
+      ],
+      "compatibleBiome": [],
+      "supportedInteractions": [
+        "observe",
+        "inspect"
+      ],
+      "visualStyle": "concept backdrop",
+      "scale": 1,
+      "kit": "",
+      "label": "待修正叉号图标",
+      "purpose": "标记当前选择需要检查。与下一步修正提示并排。",
+      "kind": "image"
+    },
+    {
+      "assetId": "image.spinning-jenny",
+      "assetType": "image",
+      "semanticRole": "environment",
+      "compatibleGrammar": [
+        "*"
+      ],
+      "compatibleBiome": [],
+      "supportedInteractions": [
+        "observe",
+        "inspect"
+      ],
+      "visualStyle": "concept backdrop",
+      "scale": 1,
+      "kit": "",
+      "label": "1836 年珍妮纺纱机版画",
+      "purpose": "工业革命观察卡，可请学生从图中找出多锭纺纱的线索。版画表现珍妮纺纱机的改进机型。",
+      "kind": "image"
+    },
+    {
+      "assetId": "image.workshop-backdrop",
+      "assetType": "image",
+      "semanticRole": "environment",
+      "compatibleGrammar": [
+        "workshop"
+      ],
+      "compatibleBiome": [
+        "industrial",
+        "interior"
+      ],
+      "supportedInteractions": [
+        "observe",
+        "inspect",
+        "compare"
+      ],
+      "visualStyle": "concept backdrop",
+      "scale": 1.8,
+      "kit": "kit.workshop",
+      "label": "工坊产线素材总览图",
+      "purpose": "工坊产线 kit 的模型总览，用于素材库预览与搭景参考。",
+      "kind": "image"
+    }
+  ],
+  "quality": {
+    "ok": true,
+    "status": "pass",
+    "errors": [],
+    "warnings": [],
+    "checks": [
+      {
+        "id": "identity",
+        "status": "pass",
+        "detail": ""
+      },
+      {
+        "id": "learning-design-ref",
+        "status": "pass",
+        "detail": ""
+      },
+      {
+        "id": "game-design-ref",
+        "status": "pass",
+        "detail": ""
+      },
+      {
+        "id": "grammar",
+        "status": "pass",
+        "detail": ""
+      },
+      {
+        "id": "focal-renderer",
+        "status": "pass",
+        "detail": ""
+      },
+      {
+        "id": "focal-data",
+        "status": "pass",
+        "detail": ""
+      },
+      {
+        "id": "focal-binding",
+        "status": "pass",
+        "detail": ""
+      },
+      {
+        "id": "entity-coverage",
+        "status": "pass",
+        "detail": ""
+      },
+      {
+        "id": "entity-refs",
+        "status": "pass",
+        "detail": ""
+      },
+      {
+        "id": "task-bindings",
+        "status": "pass",
+        "detail": ""
+      },
+      {
+        "id": "composition",
+        "status": "pass",
+        "detail": ""
+      },
+      {
+        "id": "props",
+        "status": "pass",
+        "detail": ""
+      },
+      {
+        "id": "assets",
+        "status": "pass",
+        "detail": ""
+      },
+      {
+        "id": "kit",
+        "status": "pass",
+        "detail": ""
+      },
+      {
+        "id": "layout",
+        "status": "pass",
+        "detail": ""
+      },
+      {
+        "id": "blockout",
+        "status": "pass",
+        "detail": ""
+      },
+      {
+        "id": "no-renderer-leak",
+        "status": "pass",
+        "detail": ""
+      },
+      {
+        "id": "no-game-internals",
+        "status": "pass",
+        "detail": ""
+      },
+      {
+        "id": "execution-honesty",
+        "status": "pass",
+        "detail": ""
+      }
+    ],
+    "stats": {
+      "entities": 26,
+      "educational": 14,
+      "interactive": 11,
+      "feedback": 1,
+      "environment": 0,
+      "decoration": 0,
+      "props": 3,
+      "assets": 14
+    }
+  },
+  "provenance": {
+    "generator": "scene-design-compiler",
+    "generationMode": "llm",
+    "model": "deepseek-v4.1-flash",
+    "generatedAt": "2026-12-05T18:42:16.035Z",
+    "blockoutBeforeAssets": true,
+    "note": "先校验 blockout，再按 Grammar 兼容性装配 Kit；缺资产时保留程序化几何体。"
+  },
+  "compatibility": {
+    "renderer": "game-vite/KnowledgeGame",
+    "gameSpecCompiler": "lib/game-spec.js",
+    "cameraRig": "unchanged",
+    "interactionEngine": "unchanged"
+  }
+}

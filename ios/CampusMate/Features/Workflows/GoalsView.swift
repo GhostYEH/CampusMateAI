@@ -185,7 +185,7 @@ struct AgentJobsView: View {
                 if let runID = job["latest_run_id"].string {
                     NavigationLink { AgentRunView(runID: runID) } label: {
                         VStack(alignment: .leading, spacing: 6) {
-                            Text(["learning_goal":"学习目标", "final_review":"期末复习", "course_research":"课程研究", "notice_workflow":"通知事务", "interactive_classroom":"互动课堂"][job["job_kind"].text] ?? "学习任务")
+                            Text(["learning_goal":"学习目标", "final_review":"期末复习", "course_research":"课程研究", "notice_workflow":"通知事务"][job["job_kind"].text] ?? "学习任务")
                             Text(job["status"].text.agentStatus + " · " + job["created_at"].text).font(.caption).foregroundStyle(.secondary)
                         }
                     }

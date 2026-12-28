@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { classroomDestination } from "../features/hewan/entry.js";
+import { useNavigate, useLocation } from "react-router-dom";
 import { qrCreate, qrExchange, qrStatus } from "../data/api.js";
 import { qrStatusState } from "../data/alignment.js";
 import { useApp } from "../app/AppContext.jsx";
@@ -13,6 +14,7 @@ import RippleDistortion from "../components/RippleDistortion.jsx";
 export default function LoginPage() {
   const { session, login, applyQrLoginResult, tryTrustedLogin, reduceMotion } = useApp();
   const navigate = useNavigate();
+  const destination = classroomDestination(useLocation().state?.from?.pathname);
   const [mode, setMode] = useState("account");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -33,18 +35,18 @@ export default function LoginPage() {
   useEffect(() => {
     let active = true;
     if (session) {
-      navigate("/home", { replace: true });
+      navigate(destination, { replace: true });
       return undefined;
     }
     tryTrustedLogin().then((ok) => {
-      if (active && ok) navigate("/home", { replace: true });
+      if (active && ok) navigate(destination, { replace: true });
       if (active) setChecking(false);
     });
     return () => {
       active = false;
       stopQrPolling();
     };
-  }, [session, navigate, tryTrustedLogin]);
+  }, [session, navigate, tryTrustedLogin, destination]);
 
   async function submit(event) {
     event.preventDefault();
@@ -52,7 +54,7 @@ export default function LoginPage() {
     setLoading(true);
     try {
       await login(username.trim(), password);
-      navigate("/home", { replace: true });
+      navigate(destination, { replace: true });
     } catch (err) {
       setError(err.message || "登录失败，请稍后重试");
     } finally {
@@ -87,7 +89,7 @@ export default function LoginPage() {
               const tokenPair = await qrExchange(sessionData.session_id, sessionData.browser_token);
               if (mine !== qrEpoch.current) return;
               applyQrLoginResult(tokenPair);
-              navigate("/home", { replace: true });
+              navigate(destination, { replace: true });
             } catch (exchangeError) {
               if (mine !== qrEpoch.current) return;
               setQr((current) => ({ ...current, state: "error", error: exchangeError?.response?.data?.detail || exchangeError?.message || "二维码登录失败，请重新生成" }));

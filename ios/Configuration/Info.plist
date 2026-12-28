@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>HewanWebOrigin</key>
+	<string>$(HEWAN_WEB_ORIGIN)</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>连接你配置的本地 CampusMate 服务，以同步课程、待办和学习记录。</string>
 	<key>NSCameraUsageDescription</key>

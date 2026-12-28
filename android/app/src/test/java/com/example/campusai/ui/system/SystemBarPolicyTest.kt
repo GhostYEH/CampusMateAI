@@ -56,13 +56,15 @@ class SystemBarPolicyTest {
     }
 
     @Test
-    fun classroomHubKeepsLightIconsOnTheArtworkInBothThemes() {
-        listOf(false, true).forEach { darkTheme ->
-            val policy = systemBarPolicy(route = "classroom-hub", darkTheme = darkTheme, authenticated = true)
-            assertFalse(policy.darkStatusBarIcons)
-            assertFalse(policy.darkNavigationBarIcons)
+    fun hewanEntrancesKeepLightIconsOnTheArtworkInBothThemes() {
+        for (route in listOf("classroom-hub", "course-classroom/{courseId}")) {
+            listOf(false, true).forEach { darkTheme ->
+                val policy = systemBarPolicy(route = route, darkTheme = darkTheme, authenticated = true)
+                assertFalse(policy.darkStatusBarIcons)
+                assertFalse(policy.darkNavigationBarIcons)
+            }
+            assertTrue(routeOwnsStatusBarInset(route))
         }
-        assertTrue(routeOwnsStatusBarInset("classroom-hub"))
     }
 
     @Test

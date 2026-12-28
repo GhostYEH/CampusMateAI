@@ -1,0 +1,84 @@
+{
+ "id": "furn.workbench-01",
+ "name": "工坊工作台",
+ "category": "furniture",
+ "group": "B",
+ "slot": "Workbench",
+ "source": {
+  "site": "Poly Pizza",
+  "pack": "Kenney Low Poly Furniture & Decor",
+  "author": "Kenney",
+  "url": "https://poly.pizza/m/pX3YnfKa6Q",
+  "originalFile": "assets/incoming/polypizza/workbench-kenney/model.glb",
+  "originalFormat": "GLB"
+ },
+ "license": {
+  "spdx": "CC0-1.0",
+  "name": "Creative Commons Zero 1.0 Universal",
+  "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "file": "licenses/polypizza/workbench-kenney/LICENSE.txt",
+  "attributionRequired": false
+ },
+ "files": {
+  "glb": "approved/furniture/furn-workbench-01.glb",
+  "preview": "previews/furn-workbench-01.png",
+  "thumbnail": "thumbnails/furn-workbench-01.jpg",
+  "metadata": "approved/furniture/furn-workbench-01.json"
+ },
+ "dimensions": {
+  "unit": "m",
+  "size": [
+   1.213,
+   1.072,
+   1.129
+  ],
+  "bounds": [
+   [
+    -0.606,
+    0.0,
+    -0.564
+   ],
+   [
+    0.606,
+    1.072,
+    0.564
+   ]
+  ],
+  "minY": 0.0,
+  "centerXZ": [
+   0.0,
+   0.0
+  ]
+ },
+ "geometry": {
+  "triangles": 226,
+  "vertices": 376,
+  "meshes": 5,
+  "primitives": 5,
+  "nodes": 7
+ },
+ "textures": [],
+ "runtime": {
+  "scale": 4.2,
+  "yawDeg": 0.0,
+  "doubleSided": false,
+  "upAxis": "Y",
+  "forwardAxis": "+Z",
+  "origin": "center-bottom"
+ },
+ "lod": {
+  "generated": [
+   {
+    "level": 0,
+    "file": "approved/furniture/furn-workbench-01.glb",
+    "ratio": 1.0
+   }
+  ],
+  "planned": [
+   "LOD1 50% triangles",
+   "LOD2 25% triangles"
+  ],
+  "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+ },
+ "styleProfile": "manifest/style-profile.json"
+}

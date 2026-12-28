@@ -246,7 +246,7 @@
 | POST | `/activities/{id}/registration` | registerActivity | 旧活动封装；后端未注册活动接口 |
 | DELETE | `/activities/{id}/registration` | cancelActivityRegistration | 旧活动封装；后端未注册活动接口 |
 
-覆盖方式：280 个后端操作均在模块手册中列出。下表以外的动态 fetch、SSE、语音与 WebSocket 调用见[接入约定](integration.md)。
+覆盖方式：263 个后端操作均在模块手册中列出。下表以外的动态 fetch、SSE、语音与 WebSocket 调用见[接入约定](integration.md)。
 
 `POST /assistant/asr`（本地语音识别）当前没有 Web 封装；Web、HarmonyOS、微信小程序待适配。Android 与 iOS 已接入，均未完成真机录音验收，详见[语音输入契约](10-assistant-knowledge.md#post-apiv1assistantasr)。
 
@@ -269,7 +269,5 @@
 当前 Web 未创建实时语音 WebSocket；后端已经注册的 /focus/realtime-voice/ws/{session_id} 仍完整列入 [实时语音协议](response-contracts.md#voice)。
 
 2026-10-08 新增设备及学习偏好接口本轮未开发 Web 封装，客户端适配待后续任务；完整契约见[设备](15-devices.md)及[学习状态](11-learner.md)。
-
-Android 使用 LearningRoomApi 接入[协作讨论与音视频](14-collaboration.md)。
 
 `/classroom` 和 `/courses/:courseId/classroom` 共用 `HewanClassroomPage`。`webreact/src/data/hewanLive.js` 的 `connectHewan` 负责 [WS /api/v1/hewan/live](hewan-live.md) 首帧认证、心跳与重连。`webreact/src/features/hewan/HewanLivePanel.jsx` 处理 UID 审批、成员和讨论，`SharedLesson.jsx` 显示同步题面与投票。`VirtualClassmates.jsx` 只在本机处理互动与笔记。

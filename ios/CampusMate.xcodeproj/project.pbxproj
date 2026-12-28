@@ -254,6 +254,7 @@
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				HEWAN_WEB_ORIGIN = "";
 				INFOPLIST_FILE = Configuration/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = CampusMate;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
@@ -287,6 +288,7 @@
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				HEWAN_WEB_ORIGIN = "";
 				INFOPLIST_FILE = Configuration/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = CampusMate;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";

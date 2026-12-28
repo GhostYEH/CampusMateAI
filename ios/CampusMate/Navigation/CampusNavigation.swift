@@ -13,9 +13,8 @@ enum CampusRoute: Hashable {
     case profile
     case focus
     case focusHistory
-    case classroomHub
+    case hewan
     case counselor
-    case learningRooms
     case goals
     case finalReview
     case courseResearch
@@ -151,9 +150,8 @@ struct CampusRouteView: View {
         case .profile: ProfileView()
         case .focus: FocusSetupView()
         case .focusHistory: FocusHistoryView()
-        case .classroomHub: ClassroomHubView()
+        case .hewan: HewanView()
         case .counselor: AssistantView()
-        case .learningRooms: LearningRoomsView()
         case .goals: GoalsView()
         case .finalReview: FinalReviewView()
         case .courseResearch: CourseResearchView()

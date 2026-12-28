@@ -1,0 +1,190 @@
+{
+  "islandId": "island.tree",
+  "title": "树塔工坊：点查与页分裂",
+  "grammar": "workshop",
+  "oneLine": "在树塔中沿键导航，并亲手触发一次页分裂。",
+  "entryState": "玩家以工坊见习机师身份进岛，已知键、页、指针和索引会加速查询，带着目标键卡、巡查手账和一枚空白校准徽记。",
+  "exitState": "玩家离岛时能手动完成点查路径、演示满叶页分裂和分隔键上提，并在父节点溢出时说明继续向上处理；带走校准徽记，树塔恢复通行，故事推进到范围访问工区的开放。",
+  "story": {
+    "premise": "树塔工坊的夜间巡检灯失控，索引书架被误标成仓库货架，查询队伍在塔里绕圈。",
+    "beat": "玩家受命进入塔内校准导航灯与写入台，在两轮紧急维修中让秩序重新亮起。",
+    "obstacle": "浓雾、沉重闸门和只会按旧图纸工作的机械让每一步都必须先看清标记再动手。",
+    "reveal": "塔顶铭牌亮起：工坊真正守护的不是一堆键，而是可预测的花费与经得起改写的秩序。"
+  },
+  "art": {
+    "mood": "冷青灯带在铁灰塔架间缓慢巡检，琥珀警示灯把每一次写入照得像一次微型铸造。",
+    "palette": [
+      "#2f3b43",
+      "#0e7c86",
+      "#f0a83c",
+      "#8d4b2b",
+      "#d9e3e3"
+    ],
+    "materials": [
+      "主结构：氧化铁灰钢梁与铆接格栅，承托塔架、导轨和父节点键架，主色呼应 #2f3b43。",
+      "强调：冷青珐琅发光刻度与磨砂银轨道，用来标出当前比较层、访问路径和叶页边界，呼应 #0e7c86 与 #d9e3e3。",
+      "危险/边界：琥珀热处理漆与锈铜缓冲片，包住满页料箱、断桥红光和溢出警示，呼应 #f0a83c 与 #8d4b2b。"
+    ]
+  },
+  "entities": [
+    {
+      "id": "ent.root-dial",
+      "label": "根钥盘",
+      "role": "landmark",
+      "description": "塔顶的分隔键转盘代表根节点，是每次点查路径的起点。",
+      "interactionPrimitive": "inspect"
+    },
+    {
+      "id": "ent.branch-rails",
+      "label": "分支导轨",
+      "role": "interactable",
+      "description": "从根向叶铺开的冷青导轨，承载逐层选择子节点的空间路径。",
+      "interactionPrimitive": "trace"
+    },
+    {
+      "id": "ent.separator-gauges",
+      "label": "分隔键刻度环",
+      "role": "interactable",
+      "description": "每层节点外圈的刻度环，用来把目标键与当前分隔键放在同一标尺上比较。",
+      "interactionPrimitive": "compare"
+    },
+    {
+      "id": "ent.leaf-archive",
+      "label": "叶页档案柜",
+      "role": "interactable",
+      "description": "塔底存放目标记录与指针的有序柜体，点查最终在这里落页。",
+      "interactionPrimitive": "inspect"
+    },
+    {
+      "id": "ent.query-lantern",
+      "label": "点查提灯",
+      "role": "prop",
+      "description": "玩家携带的目标键光灯，能把经过的页和导轨依次照亮，留下访问痕迹。",
+      "interactionPrimitive": "highlight"
+    },
+    {
+      "id": "ent.insertion-press",
+      "label": "插入压铸机",
+      "role": "interactable",
+      "description": "负责把新键压入叶页的写入台，是页分裂任务的起点。",
+      "interactionPrimitive": "run"
+    },
+    {
+      "id": "ent.full-leaf-crate",
+      "label": "满叶页料箱",
+      "role": "hazard",
+      "description": "已经装满的叶页料箱，继续压入新键前必须先判断它是否会溢出。",
+      "interactionPrimitive": "inspect"
+    },
+    {
+      "id": "ent.split-saw",
+      "label": "页分裂滑轨锯",
+      "role": "interactable",
+      "description": "沿有序边界把满叶页分成两页的机械滑轨，演示一页变两页的瞬间。",
+      "interactionPrimitive": "disassemble"
+    },
+    {
+      "id": "ent.promotion-lift",
+      "label": "分隔键升降梯",
+      "role": "interactable",
+      "description": "把新分隔键送往父节点的升降机构，让叶页之间重新接上导航标记。",
+      "interactionPrimitive": "route"
+    },
+    {
+      "id": "ent.parent-rack",
+      "label": "父节点键架",
+      "role": "interactable",
+      "description": "父节点中存放分隔键的键架，接收上来的标记，并在过满时继续请求上层调整。",
+      "interactionPrimitive": "order"
+    },
+    {
+      "id": "ent.balance-bell",
+      "label": "平衡钟",
+      "role": "reward",
+      "description": "完成一次正确写入校准后鸣响的铜钟，象征各条查询路径仍保持可预测的层数。",
+      "interactionPrimitive": "collect"
+    },
+    {
+      "id": "ent.fragment-bin",
+      "label": "碎片回收槽",
+      "role": "prop",
+      "description": "收集分裂后空余空间标记和旧页封条的槽口，提醒写入会留下成本痕迹。",
+      "interactionPrimitive": "observe"
+    }
+  ],
+  "interactions": [
+    {
+      "id": "int.trace-point-query",
+      "primitive": "trace",
+      "target": "ent.branch-rails",
+      "learnerAction": "点亮目标键，从根钥盘开始，每到一层就把目标键与当前分隔键比较，只沿一个子节点走，直到叶页档案柜。",
+      "feedback": "路径正确的页依次亮冷青；若选错分支，导轨回弹并把错误比较处闪成琥珀，玩家需重新选择。"
+    },
+    {
+      "id": "int.predict-leaf",
+      "primitive": "predict",
+      "target": "ent.full-leaf-crate",
+      "learnerAction": "在插入前预测满叶页会怎样分裂，写出左页与右页各自保留哪些键，以及父节点应收到哪个分隔键。",
+      "feedback": "预测牌与实际分裂结果一致时，滑轨锯平稳展开；若边界或上提键判断错误，满页料箱亮起琥珀警示并要求重新排序键卡。"
+    },
+    {
+      "id": "int.run-split",
+      "primitive": "run",
+      "target": "ent.insertion-press",
+      "learnerAction": "把新键压入满叶页并启动分裂，观察两页分别保留有序键，再将分隔键送往父节点。",
+      "feedback": "分裂成功时两页之间出现冷青接缝，父键架新增分隔键；若跳过父节点更新，叶页之间出现断桥红光。"
+    },
+    {
+      "id": "int.compare-balance",
+      "primitive": "compare",
+      "target": "ent.parent-rack",
+      "learnerAction": "比较插入前后从根到任意叶的访问层数，并检查父节点是否因新增分隔键而过满。",
+      "feedback": "若层数保持一致且上层仍有序，平衡钟亮起；若父节点也满却未继续向上处理，红光沿上层蔓延。"
+    },
+    {
+      "id": "int.teach-back-cost",
+      "primitive": "teach-back",
+      "target": "ent.balance-bell",
+      "learnerAction": "向工坊回报索引加速为何不是免费的，至少说清有序性、平衡性、分裂时更新父节点和空间余量代价。",
+      "feedback": "回答覆盖要点时，徽记刻上冷青编号；漏掉写入成本时，回收槽吐出一张碎片账单。"
+    }
+  ],
+  "assessments": [
+    {
+      "id": "as.search-path",
+      "type": "performance-task",
+      "prompt": "给定一棵小型 B+ 树和目标键，逐层写下你比较的分隔键、选择的子节点、最终到达的叶页，并说明访问了几层。",
+      "successCriteria": [
+        "每层只沿一个子节点继续，选择与该层分隔键区间一致",
+        "到达包含目标键的正确叶页，并准确报出访问层数",
+        "没有描述为逐条扫描或访问无关叶页"
+      ],
+      "gate": false
+    },
+    {
+      "id": "as.split-demo",
+      "type": "gate-check",
+      "prompt": "向指定满叶页插入一个新键，演示分裂、确定父节点新增的分隔键；若父节点也满，说明继续向上处理以及根分裂对树高的影响。",
+      "successCriteria": [
+        "插入后两页仍保持有序，记录没有丢失或重复",
+        "能说出叶页分裂后需要把分隔键写入父节点",
+        "能判断父节点是否溢出，并说明必要时继续向上分裂；根分裂会增加树高"
+      ],
+      "gate": true
+    },
+    {
+      "id": "as.cost-reflection",
+      "type": "reflection",
+      "prompt": "用两三句话说明：为什么这棵树能用少量页访问完成点查，页分裂维护了哪些性质，又带来了哪些写入或空间代价。",
+      "successCriteria": [
+        "点明有序、分层和高扇出带来的少量页访问",
+        "说明页分裂维持叶页有序和树的平衡",
+        "提到更新父节点、可能继续分裂以及空间余量或碎片成本"
+      ],
+      "gate": false
+    }
+  ],
+  "qaRisks": [
+    "教学模型采用小容量页面来可视化真实数据库中的页分裂；具体页大小、填充因子和父节点分裂策略因数据库实现而异。"
+  ]
+}

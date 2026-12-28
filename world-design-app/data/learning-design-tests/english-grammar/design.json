@@ -1,0 +1,852 @@
+{
+  "designVersion": "1.0",
+  "contract": "learning-design",
+  "designId": "ld-3372d812f92b",
+  "basicInformation": {
+    "subject": "英语语法",
+    "subjectArea": "language-literature",
+    "topic": "英语定语从句",
+    "targetAudience": "初中学习者",
+    "audienceCode": "k12-junior",
+    "difficulty": 3,
+    "estimatedDuration": 60,
+    "learningScope": {
+      "includes": [
+        "定语从句的基本结构与先行词位置",
+        "关系代词 who/which/that/whose 的指代与从句成分",
+        "关系副词 where/when/why 的典型用法及与关系代词的边界",
+        "限制性与非限制性定语从句的标点和语义差别",
+        "合并句子与常见错误修改"
+      ],
+      "excludes": [
+        "介词+关系代词的全部细节与例外体系",
+        "关系代词省略的完整条件体系",
+        "复杂嵌套、学术长句和所有语用例外"
+      ]
+    },
+    "language": "zh-CN"
+  },
+  "prerequisiteGaps": [
+    {
+      "description": "学生需能识别简单句的主语、宾语和所有格结构，否则难以把关系词还原到从句中判断缺失成分。",
+      "neededFor": "kp.relative-pronoun-role",
+      "suggestion": "课前用2分钟做‘找主语/宾语/所有格’快问快答，并在板书中保留句子成分标记。"
+    },
+    {
+      "description": "学生需知道名词短语可由介词短语后置修饰，能区分中心名词与修饰语。",
+      "neededFor": "kp.relative-clause-form",
+      "suggestion": "用 The girl in red 示例快速圈出中心词，不展开讲授，只作为先行词识别的前置经验。"
+    }
+  ],
+  "learningObjectives": [
+    {
+      "objectiveId": "goal.1",
+      "description": "给定包含先行词和两个分句的句子对，学生能标出主句、从句和先行词，并选择 who/which/that/whose 中合适的关系代词，达到关系词替代成分与先行词指代一致的标准。",
+      "cognitiveLevel": "analyze",
+      "expectedEvidence": "学生提交三组句子的标注图：每组包含先行词圈画、从句边界、关系词替代成分和选择理由；教师依据标注是否与从句缺失成分一致、关系词是否与先行词指代一致判定。",
+      "difficulty": 3,
+      "prerequisites": [],
+      "knowledgePointIds": [
+        "kp.relative-clause-form",
+        "kp.relative-pronoun-role",
+        "kp.relative-clause-recognition"
+      ],
+      "transfer": "把先行词由人改为物，其他句子结构和从句缺失成分不变，学生仍需选对关系词并说明理由。",
+      "misconceptionIds": [
+        "goal.1.m1",
+        "goal.1.m2"
+      ]
+    },
+    {
+      "objectiveId": "goal.2",
+      "description": "面对两个可合并的句子或一段需改写的短文，学生能选择关系代词或关系副词把第二个句子改为定语从句，保留原意，并改正重复代词、错用 where/when 等错误，达到至少三处合并中两处正确且能说明一处边界。",
+      "cognitiveLevel": "apply",
+      "expectedEvidence": "学生独立完成三组句子合并和一处错句修改，提交合并后的短文，并在每句旁标注先行词、从句缺失成分和选择关系词的理由；教师依据标注与句子正确性判定。",
+      "difficulty": 4,
+      "prerequisites": [
+        "goal.1"
+      ],
+      "knowledgePointIds": [
+        "kp.relative-adverb-selection",
+        "kp.restrictive-nonrestrictive",
+        "kp.combine-and-edit"
+      ],
+      "transfer": "把校园介绍情境改为家庭旅行介绍，句子对结构和缺失成分类型不变，学生仍需完成合并并说明关系词选择。",
+      "misconceptionIds": [
+        "goal.2.m1",
+        "goal.2.m2"
+      ]
+    }
+  ],
+  "knowledgeStructure": [
+    {
+      "knowledgePointId": "kp.relative-clause-form",
+      "title": "定语从句的形式与先行词位置",
+      "explanation": "定语从句不是单独成句，而是像形容词一样修饰前面的名词。识别时先划出主句，再找到被修饰的先行词，最后看关系词引导的从句。关系词不能只是‘连接词’，它在从句中必须替代一个成分；如果从句里又保留了这个成分，就会出现重复。",
+      "keyConcepts": [
+        "先行词",
+        "关系词",
+        "主句",
+        "从句",
+        "后置修饰"
+      ],
+      "formulas": [],
+      "rules": [
+        "定语从句紧跟在先行词之后，由关系词引导。",
+        "关系词在从句中充当成分，不能与从句内同成分重复。"
+      ],
+      "prerequisites": [],
+      "relationships": [
+        {
+          "targetId": "kp.relative-pronoun-role",
+          "type": "prerequisite",
+          "description": "先建立先行词和从句位置框架，才能判断关系词在从句中的成分。"
+        }
+      ],
+      "examples": [
+        {
+          "kind": "worked",
+          "text": "例句：The man who lives next door is a doctor. 先找主句 The man is a doctor；被修饰的名词 the man 是先行词；who lives next door 是定语从句；who 指 the man，并在从句中作 lives 的主语。若写成 The man who he lives next door，who 与 he 重复，从句成分就错了。"
+        },
+        {
+          "kind": "boundary",
+          "text": "The girl in the red dress who won the prize is my sister. 先行词是 the girl，不是离 who 更近的 the red dress；因为 who 指人，且 in the red dress 只是修饰 the girl 的介词短语。判断先行词要结合关系词指代和整句意义。"
+        }
+      ],
+      "type": "structure",
+      "difficulty": 2,
+      "masteryEvidence": "学生在一组含定语从句的句子中独立圈出先行词、用括号标出从句、用箭头标出关系词所指，并口头说明主句是否完整。",
+      "sourceRefs": []
+    },
+    {
+      "knowledgePointId": "kp.relative-pronoun-role",
+      "title": "关系代词的选择与从句成分",
+      "explanation": "判断关系代词时不要只背‘人用 who、物用 which’。先把关系词还原到从句中：它替代的是主语、宾语还是‘谁的’。指人和指物决定候选范围，缺失成分决定最终形式；whose 的特殊性在于它后面还要带名词。",
+      "keyConcepts": [
+        "关系代词",
+        "主语",
+        "宾语",
+        "所有格",
+        "指代"
+      ],
+      "formulas": [],
+      "rules": [
+        "关系代词在限制性从句中作宾语时可省略，作主语时不能省略。",
+        "whose 后必须接名词，表示先行词的所属关系。",
+        "that 通常不用于非限制性从句，也不直接放在介词后。"
+      ],
+      "prerequisites": [
+        "kp.relative-clause-form"
+      ],
+      "relationships": [
+        {
+          "targetId": "kp.relative-clause-recognition",
+          "type": "prerequisite",
+          "description": "只有先掌握关系代词的候选范围和成分对应，才能完成从句缺失成分的还原判断。"
+        },
+        {
+          "targetId": "kp.relative-adverb-selection",
+          "type": "contrast",
+          "description": "关系代词替代主语、宾语或所有格，关系副词替代状语，两者容易因先行词表面类别混淆。"
+        }
+      ],
+      "examples": [
+        {
+          "kind": "worked",
+          "text": "The girl who sits next to me is my cousin. 先行词 the girl 指人，who 在从句中作主语；The book which/that I bought yesterday is interesting. 先行词 the book 指物，关系词作 bought 的宾语，可省略为 The book I bought yesterday...；The boy whose bike is red is Tom. whose 在从句中作 bike 的定语。"
+        },
+        {
+          "kind": "boundary",
+          "text": "The man whom we met yesterday is a writer. 这里关系词作 met 的宾语，用 whom 更正式，也可用 who 或 that；但不能因为先行词指人就直接用 who 作主语而忽略从句已有主语 we。若写成 The man who we met him，关系词与 him 重复。"
+        }
+      ],
+      "type": "relation",
+      "difficulty": 3,
+      "masteryEvidence": "学生完成一张对照表：为每个句子填写先行词指人/物、关系词在从句中的成分、所选关系词，并用一句话说明理由。",
+      "sourceRefs": []
+    },
+    {
+      "knowledgePointId": "kp.relative-clause-recognition",
+      "title": "划分主从句与判定缺失成分",
+      "explanation": "这个程序把语法判断变成可检查的步骤：先行词决定关系词指谁，从句边界决定看哪一段，成分还原决定关系词在从句中干什么。学生只要每一步留下标记，就能发现自己是在先行词、边界还是重复成分上出错。",
+      "keyConcepts": [
+        "先行词",
+        "从句边界",
+        "成分还原",
+        "重复代词"
+      ],
+      "formulas": [],
+      "rules": [
+        "先圈先行词，再用括号标出关系词到从句结束的部分。",
+        "把关系词还原成先行词后，检查从句是否缺主语、宾语或所有格。",
+        "若从句中已有代词指代先行词，合并时须删除该代词。"
+      ],
+      "prerequisites": [
+        "kp.relative-clause-form",
+        "kp.relative-pronoun-role"
+      ],
+      "relationships": [
+        {
+          "targetId": "kp.combine-and-edit",
+          "type": "application",
+          "description": "合并句子时需要先完成先行词确定与缺失成分判定，否则会保留重复代词或选错关系词。"
+        }
+      ],
+      "examples": [
+        {
+          "kind": "worked",
+          "text": "句子：I know the boy. He is playing basketball. 先确定两句话都谈 the boy，the boy 是先行词；第二句去掉 He 后缺主语，用 who/that 引导：I know the boy who is playing basketball. 若保留 He 写成 who he is playing，就多了一个主语。"
+        },
+        {
+          "kind": "boundary",
+          "text": "The book that I bought yesterday is interesting. that 在从句中作 bought 的宾语，所以不能写成 that I bought it yesterday；但 that 作主语时不能随便省略，如 The book that is on the desk is mine 中 that 不能删。"
+        }
+      ],
+      "type": "procedure",
+      "difficulty": 3,
+      "masteryEvidence": "学生在四个句子中独立完成标注：先行词、从句边界、关系词替代的成分，并指出其中一句是否多出重复代词。",
+      "sourceRefs": []
+    },
+    {
+      "knowledgePointId": "kp.relative-adverb-selection",
+      "title": "关系副词 where/when/why 与关系代词的边界",
+      "explanation": "关系副词不是‘地点名词专用词’。判断时仍要回到从句：把先行词还原进去，看它在从句中作主语、宾语还是状语。作状语才考虑 where/when/why；作主语或宾语时用关系代词。这样就能解释为什么 the school 后面既可能用 where，也可能用 that/which。",
+      "keyConcepts": [
+        "关系副词",
+        "地点状语",
+        "时间状语",
+        "原因状语",
+        "成分缺失"
+      ],
+      "formulas": [],
+      "rules": [
+        "先行词是地点且从句缺地点状语时，可用 where 或 in/at which。",
+        "先行词是时间且从句缺时间状语时，可用 when。",
+        "先行词是 reason 且从句缺原因状语时，可用 why。"
+      ],
+      "prerequisites": [
+        "kp.relative-pronoun-role",
+        "kp.relative-clause-recognition"
+      ],
+      "relationships": [
+        {
+          "targetId": "kp.relative-pronoun-role",
+          "type": "contrast",
+          "description": "同样引导定语从句，关系代词替代主语/宾语/所有格，关系副词替代状语，不能用名词类别直接互换。"
+        },
+        {
+          "targetId": "kp.combine-and-edit",
+          "type": "application",
+          "description": "合并地点或时间句子时，必须先判断删除重复成分后缺的是状语还是主语/宾语。"
+        }
+      ],
+      "examples": [
+        {
+          "kind": "worked",
+          "text": "This is the school where we studied ten years ago. 从句 we studied ten years ago 不缺主语或宾语，缺地点状语，所以用 where。对比：This is the school that/which we visited last week. visited 后缺宾语，school 是宾语，所以用 that/which，不能用 where。"
+        },
+        {
+          "kind": "boundary",
+          "text": "I'll never forget the day when we met. met 是不及物用法，缺时间状语，用 when；但 I'll never forget the day that we spent together. spent 后缺宾语，day 作 spent 的宾语，所以用 that/which，不能用 when。"
+        }
+      ],
+      "type": "relation",
+      "difficulty": 4,
+      "masteryEvidence": "学生完成四组 where/which 或 when/that 的二选一，并在每组旁写从句缺状语还是缺主语/宾语。",
+      "sourceRefs": []
+    },
+    {
+      "knowledgePointId": "kp.restrictive-nonrestrictive",
+      "title": "限制性与非限制性定语从句的差别",
+      "explanation": "限制性从句像筛子，把先行词的范围缩小；非限制性从句像补充说明，不给先行词分类。标点提示读者是否把从句当作必要信息。关系词选择也受此影响：非限制性从句通常不用 that，作宾语的关系词也不能省略。",
+      "keyConcepts": [
+        "限制性从句",
+        "非限制性从句",
+        "逗号",
+        "所指范围",
+        "补充信息"
+      ],
+      "formulas": [],
+      "rules": [
+        "非限制性定语从句前有逗号，关系词通常用 which/who/whose，不用 that。",
+        "非限制性从句中关系代词作宾语也不能省略。",
+        "删除非限制性从句不改变主句的基本所指；删除限制性从句常会改变所指范围。"
+      ],
+      "prerequisites": [
+        "kp.relative-clause-form",
+        "kp.relative-pronoun-role"
+      ],
+      "relationships": [
+        {
+          "targetId": "kp.relative-pronoun-role",
+          "type": "contrast",
+          "description": "限制性从句可用 that，非限制性从句通常不用 that；同一个关系词在两种从句中的可接受性不同。"
+        },
+        {
+          "targetId": "kp.combine-and-edit",
+          "type": "application",
+          "description": "合并句子时是否加逗号、能否用 that，取决于合并后是限制性还是非限制性关系。"
+        }
+      ],
+      "examples": [
+        {
+          "kind": "worked",
+          "text": "The students who passed the exam got a prize. 限制性从句说明只有通过考试的那部分学生得奖。The students, who passed the exam, got a prize. 非限制性从句补充说明这些学生都通过了考试，主句说他们都得奖。两句的 the students 所指范围不同。"
+        },
+        {
+          "kind": "boundary",
+          "text": "My brother, who lives in Beijing, is a teacher. 去掉 who lives in Beijing，主句 My brother is a teacher 仍成立；但 The brother who lives in Beijing is a teacher 中，若去掉从句，the brother 的所指会变得不明确。逗号不是可有可无的装饰。"
+        }
+      ],
+      "type": "structure",
+      "difficulty": 4,
+      "masteryEvidence": "学生为两组带逗号与不带逗号的句子标出主句所指范围，改掉非限制性从句中的 that，并说明删除从句后主句是否仍成立。",
+      "sourceRefs": []
+    },
+    {
+      "knowledgePointId": "kp.combine-and-edit",
+      "title": "合并句子与常见错误修改",
+      "explanation": "合并句子的关键不是把两个句子硬拼在一起，而是先做‘删除重复成分’这一步，再判断剩下的从句缺什么。缺主语或宾语用关系代词，缺状语才考虑关系副词；有逗号时还要检查是否误用了 that。最后通读一遍，确认原意没有丢失。",
+      "keyConcepts": [
+        "合并句子",
+        "删除重复成分",
+        "关系词选择",
+        "主谓一致",
+        "逗号"
+      ],
+      "formulas": [],
+      "rules": [
+        "删除从句中与先行词重复的代词或名词，避免关系词后保留同一成分。",
+        "关系词作从句主语时，从句谓语与先行词保持数的一致。",
+        "非限制性合并要加逗号，并避免使用 that。"
+      ],
+      "prerequisites": [
+        "kp.relative-clause-recognition",
+        "kp.relative-adverb-selection",
+        "kp.restrictive-nonrestrictive"
+      ],
+      "relationships": [
+        {
+          "targetId": "kp.relative-clause-recognition",
+          "type": "application",
+          "description": "合并前必须完成先行词与缺失成分判定，否则删除和选择关系词都会失去依据。"
+        },
+        {
+          "targetId": "kp.restrictive-nonrestrictive",
+          "type": "application",
+          "description": "合并时是否加逗号、能否用 that，必须用限制性与非限制性的语义差别来检查。"
+        }
+      ],
+      "examples": [
+        {
+          "kind": "worked",
+          "text": "原句：I visited a village. My grandmother lived in the village. 先行词是 the village；第二句 in the village 与先行词重复，删除后剩 My grandmother lived in，缺地点状语，用 where：I visited a village where my grandmother lived. 若第二句是 I visited a village. We built the village last year. 删除 the village 后 built 缺宾语，用 that/which：I visited a village that we built last year."
+        },
+        {
+          "kind": "boundary",
+          "text": "错误：The man who I saw him yesterday is my teacher. 关系词 who 已替代 him，应删除 him，改为 The man who/whom I saw yesterday is my teacher。另一个边界：The book, that I bought yesterday, is interesting 中非限制性从句不能用 that，应改为 which。"
+        }
+      ],
+      "type": "procedure",
+      "difficulty": 4,
+      "masteryEvidence": "学生把三组句子合并成定语从句，完成一处错句修改，并在每句旁标注先行词、删除的重复成分和关系词选择理由。",
+      "sourceRefs": []
+    }
+  ],
+  "misconceptions": [
+    {
+      "misconceptionId": "goal.1.m1",
+      "objectiveId": "goal.1",
+      "relatedKnowledgePoint": "kp.relative-clause-form",
+      "description": "先行词就是离关系词最近的那个名词。",
+      "cause": "学生把空间距离当作判定先行词的唯一线索，没有利用关系词的指代和从句意义来校验中心名词。",
+      "correction": "用‘关系词还原法’对照：把 who 换成 the girl，确认 who 指人；再比较 the girl 与 the red dress 哪个能被 who 指代。",
+      "symptom": "在 The girl in the red dress who won the prize is my sister 中把 the red dress 当作先行词，或无法解释 who 为什么指 the girl。",
+      "probe": "问：who 在从句中指谁？如果把 who 换成 the girl，句子是否通顺？"
+    },
+    {
+      "misconceptionId": "goal.1.m2",
+      "objectiveId": "goal.1",
+      "relatedKnowledgePoint": "kp.relative-pronoun-role",
+      "description": "that 可以代替所有关系词，所以 whose 也能换成 that。",
+      "cause": "学生把 that 记成万能关系词，忽略了关系词在从句中作所有格时需要用 whose 这一成分限制。",
+      "correction": "对照 who/which/that 替代主语或宾语，而 whose 替代所有格并后接名词；用‘whose + 名词 = 先行词的’作替换检查。",
+      "symptom": "把 The boy whose bike is red is Tom 改写成 The boy that bike is red is Tom，或认为 that 后面可以直接接名词表所属。",
+      "probe": "问：whose 后面的 bike 和 the boy 是什么关系？that 能在从句中作‘谁的’吗？"
+    },
+    {
+      "misconceptionId": "goal.2.m1",
+      "objectiveId": "goal.2",
+      "relatedKnowledgePoint": "kp.relative-adverb-selection",
+      "description": "地点名词后面一定用 where，时间名词后面一定用 when。",
+      "cause": "学生把先行词语义类别直接映射成关系词，没有回到从句检查关系词替代的是状语还是主语/宾语。",
+      "correction": "用同一先行词的两句对照：the school where we studied 与 the school that we visited，要求学生标出从句缺状语还是缺宾语。",
+      "symptom": "把 This is the school that we visited last week 写成 This is the school where we visited last week，忽略 visited 后缺宾语。",
+      "probe": "问：visited 后面缺宾语还是缺地点状语？把 the school 放回从句，是 visited the school 还是 visited in the school？"
+    },
+    {
+      "misconceptionId": "goal.2.m2",
+      "objectiveId": "goal.2",
+      "relatedKnowledgePoint": "kp.restrictive-nonrestrictive",
+      "description": "逗号只是停顿，非限制性从句里也可以随便用 that。",
+      "cause": "学生把标点当成朗读停顿，没有把逗号理解为限制性与非限制性语义差别的形式标记。",
+      "correction": "用 The students who passed... 与 The students, who passed... 对照所指范围，并固定‘逗号后通常不用 that’的检查步骤。",
+      "symptom": "写出 My brother, that lives in Beijing, is a teacher，并认为与 who 版本意思完全一样。",
+      "probe": "问：去掉逗号后主句所指有没有变化？非限制性从句中通常能不能用 that？"
+    }
+  ],
+  "teachingContent": {
+    "conceptExplanations": [
+      {
+        "knowledgePointId": "kp.relative-clause-form",
+        "text": "定语从句不是单独成句，而是像形容词一样修饰前面的名词。识别时先划出主句，再找到被修饰的先行词，最后看关系词引导的从句。关系词不能只是‘连接词’，它在从句中必须替代一个成分；如果从句里又保留了这个成分，就会出现重复。"
+      },
+      {
+        "knowledgePointId": "kp.relative-pronoun-role",
+        "text": "判断关系代词时不要只背‘人用 who、物用 which’。先把关系词还原到从句中：它替代的是主语、宾语还是‘谁的’。指人和指物决定候选范围，缺失成分决定最终形式；whose 的特殊性在于它后面还要带名词。"
+      },
+      {
+        "knowledgePointId": "kp.relative-clause-recognition",
+        "text": "这个程序把语法判断变成可检查的步骤：先行词决定关系词指谁，从句边界决定看哪一段，成分还原决定关系词在从句中干什么。学生只要每一步留下标记，就能发现自己是在先行词、边界还是重复成分上出错。"
+      },
+      {
+        "knowledgePointId": "kp.relative-adverb-selection",
+        "text": "关系副词不是‘地点名词专用词’。判断时仍要回到从句：把先行词还原进去，看它在从句中作主语、宾语还是状语。作状语才考虑 where/when/why；作主语或宾语时用关系代词。这样就能解释为什么 the school 后面既可能用 where，也可能用 that/which。"
+      },
+      {
+        "knowledgePointId": "kp.restrictive-nonrestrictive",
+        "text": "限制性从句像筛子，把先行词的范围缩小；非限制性从句像补充说明，不给先行词分类。标点提示读者是否把从句当作必要信息。关系词选择也受此影响：非限制性从句通常不用 that，作宾语的关系词也不能省略。"
+      },
+      {
+        "knowledgePointId": "kp.combine-and-edit",
+        "text": "合并句子的关键不是把两个句子硬拼在一起，而是先做‘删除重复成分’这一步，再判断剩下的从句缺什么。缺主语或宾语用关系代词，缺状语才考虑关系副词；有逗号时还要检查是否误用了 that。最后通读一遍，确认原意没有丢失。"
+      }
+    ],
+    "formulasAndRules": [
+      {
+        "knowledgePointId": "kp.relative-clause-form",
+        "formulas": [],
+        "rules": [
+          "定语从句紧跟在先行词之后，由关系词引导。",
+          "关系词在从句中充当成分，不能与从句内同成分重复。"
+        ]
+      },
+      {
+        "knowledgePointId": "kp.relative-pronoun-role",
+        "formulas": [],
+        "rules": [
+          "关系代词在限制性从句中作宾语时可省略，作主语时不能省略。",
+          "whose 后必须接名词，表示先行词的所属关系。",
+          "that 通常不用于非限制性从句，也不直接放在介词后。"
+        ]
+      },
+      {
+        "knowledgePointId": "kp.relative-clause-recognition",
+        "formulas": [],
+        "rules": [
+          "先圈先行词，再用括号标出关系词到从句结束的部分。",
+          "把关系词还原成先行词后，检查从句是否缺主语、宾语或所有格。",
+          "若从句中已有代词指代先行词，合并时须删除该代词。"
+        ]
+      },
+      {
+        "knowledgePointId": "kp.relative-adverb-selection",
+        "formulas": [],
+        "rules": [
+          "先行词是地点且从句缺地点状语时，可用 where 或 in/at which。",
+          "先行词是时间且从句缺时间状语时，可用 when。",
+          "先行词是 reason 且从句缺原因状语时，可用 why。"
+        ]
+      },
+      {
+        "knowledgePointId": "kp.restrictive-nonrestrictive",
+        "formulas": [],
+        "rules": [
+          "非限制性定语从句前有逗号，关系词通常用 which/who/whose，不用 that。",
+          "非限制性从句中关系代词作宾语也不能省略。",
+          "删除非限制性从句不改变主句的基本所指；删除限制性从句常会改变所指范围。"
+        ]
+      },
+      {
+        "knowledgePointId": "kp.combine-and-edit",
+        "formulas": [],
+        "rules": [
+          "删除从句中与先行词重复的代词或名词，避免关系词后保留同一成分。",
+          "关系词作从句主语时，从句谓语与先行词保持数的一致。",
+          "非限制性合并要加逗号，并避免使用 that。"
+        ]
+      }
+    ],
+    "workedExamples": [
+      {
+        "knowledgePointId": "kp.relative-clause-form",
+        "example": "例句：The man who lives next door is a doctor. 先找主句 The man is a doctor；被修饰的名词 the man 是先行词；who lives next door 是定语从句；who 指 the man，并在从句中作 lives 的主语。若写成 The man who he lives next door，who 与 he 重复，从句成分就错了。",
+        "boundaryCase": "The girl in the red dress who won the prize is my sister. 先行词是 the girl，不是离 who 更近的 the red dress；因为 who 指人，且 in the red dress 只是修饰 the girl 的介词短语。判断先行词要结合关系词指代和整句意义。"
+      },
+      {
+        "knowledgePointId": "kp.relative-pronoun-role",
+        "example": "The girl who sits next to me is my cousin. 先行词 the girl 指人，who 在从句中作主语；The book which/that I bought yesterday is interesting. 先行词 the book 指物，关系词作 bought 的宾语，可省略为 The book I bought yesterday...；The boy whose bike is red is Tom. whose 在从句中作 bike 的定语。",
+        "boundaryCase": "The man whom we met yesterday is a writer. 这里关系词作 met 的宾语，用 whom 更正式，也可用 who 或 that；但不能因为先行词指人就直接用 who 作主语而忽略从句已有主语 we。若写成 The man who we met him，关系词与 him 重复。"
+      },
+      {
+        "knowledgePointId": "kp.relative-clause-recognition",
+        "example": "句子：I know the boy. He is playing basketball. 先确定两句话都谈 the boy，the boy 是先行词；第二句去掉 He 后缺主语，用 who/that 引导：I know the boy who is playing basketball. 若保留 He 写成 who he is playing，就多了一个主语。",
+        "boundaryCase": "The book that I bought yesterday is interesting. that 在从句中作 bought 的宾语，所以不能写成 that I bought it yesterday；但 that 作主语时不能随便省略，如 The book that is on the desk is mine 中 that 不能删。"
+      },
+      {
+        "knowledgePointId": "kp.relative-adverb-selection",
+        "example": "This is the school where we studied ten years ago. 从句 we studied ten years ago 不缺主语或宾语，缺地点状语，所以用 where。对比：This is the school that/which we visited last week. visited 后缺宾语，school 是宾语，所以用 that/which，不能用 where。",
+        "boundaryCase": "I'll never forget the day when we met. met 是不及物用法，缺时间状语，用 when；但 I'll never forget the day that we spent together. spent 后缺宾语，day 作 spent 的宾语，所以用 that/which，不能用 when。"
+      },
+      {
+        "knowledgePointId": "kp.restrictive-nonrestrictive",
+        "example": "The students who passed the exam got a prize. 限制性从句说明只有通过考试的那部分学生得奖。The students, who passed the exam, got a prize. 非限制性从句补充说明这些学生都通过了考试，主句说他们都得奖。两句的 the students 所指范围不同。",
+        "boundaryCase": "My brother, who lives in Beijing, is a teacher. 去掉 who lives in Beijing，主句 My brother is a teacher 仍成立；但 The brother who lives in Beijing is a teacher 中，若去掉从句，the brother 的所指会变得不明确。逗号不是可有可无的装饰。"
+      },
+      {
+        "knowledgePointId": "kp.combine-and-edit",
+        "example": "原句：I visited a village. My grandmother lived in the village. 先行词是 the village；第二句 in the village 与先行词重复，删除后剩 My grandmother lived in，缺地点状语，用 where：I visited a village where my grandmother lived. 若第二句是 I visited a village. We built the village last year. 删除 the village 后 built 缺宾语，用 that/which：I visited a village that we built last year.",
+        "boundaryCase": "错误：The man who I saw him yesterday is my teacher. 关系词 who 已替代 him，应删除 him，改为 The man who/whom I saw yesterday is my teacher。另一个边界：The book, that I bought yesterday, is interesting 中非限制性从句不能用 that，应改为 which。"
+      }
+    ],
+    "connections": [
+      {
+        "fromKnowledgePointId": "kp.relative-clause-form",
+        "toKnowledgePointId": "kp.relative-pronoun-role",
+        "type": "prerequisite",
+        "description": "先建立先行词和从句位置框架，才能判断关系词在从句中的成分。"
+      },
+      {
+        "fromKnowledgePointId": "kp.relative-pronoun-role",
+        "toKnowledgePointId": "kp.relative-clause-recognition",
+        "type": "prerequisite",
+        "description": "只有先掌握关系代词的候选范围和成分对应，才能完成从句缺失成分的还原判断。"
+      },
+      {
+        "fromKnowledgePointId": "kp.relative-pronoun-role",
+        "toKnowledgePointId": "kp.relative-adverb-selection",
+        "type": "contrast",
+        "description": "关系代词替代主语、宾语或所有格，关系副词替代状语，两者容易因先行词表面类别混淆。"
+      },
+      {
+        "fromKnowledgePointId": "kp.relative-clause-form",
+        "toKnowledgePointId": "kp.relative-clause-recognition",
+        "type": "prerequisite",
+        "description": "先修知识：定语从句的形式与先行词位置"
+      },
+      {
+        "fromKnowledgePointId": "kp.relative-clause-recognition",
+        "toKnowledgePointId": "kp.combine-and-edit",
+        "type": "application",
+        "description": "合并句子时需要先完成先行词确定与缺失成分判定，否则会保留重复代词或选错关系词。"
+      },
+      {
+        "fromKnowledgePointId": "kp.relative-pronoun-role",
+        "toKnowledgePointId": "kp.relative-adverb-selection",
+        "type": "prerequisite",
+        "description": "先修知识：关系代词的选择与从句成分"
+      },
+      {
+        "fromKnowledgePointId": "kp.relative-clause-recognition",
+        "toKnowledgePointId": "kp.relative-adverb-selection",
+        "type": "prerequisite",
+        "description": "先修知识：划分主从句与判定缺失成分"
+      },
+      {
+        "fromKnowledgePointId": "kp.relative-adverb-selection",
+        "toKnowledgePointId": "kp.relative-pronoun-role",
+        "type": "contrast",
+        "description": "同样引导定语从句，关系代词替代主语/宾语/所有格，关系副词替代状语，不能用名词类别直接互换。"
+      },
+      {
+        "fromKnowledgePointId": "kp.relative-adverb-selection",
+        "toKnowledgePointId": "kp.combine-and-edit",
+        "type": "application",
+        "description": "合并地点或时间句子时，必须先判断删除重复成分后缺的是状语还是主语/宾语。"
+      },
+      {
+        "fromKnowledgePointId": "kp.relative-clause-form",
+        "toKnowledgePointId": "kp.restrictive-nonrestrictive",
+        "type": "prerequisite",
+        "description": "先修知识：定语从句的形式与先行词位置"
+      },
+      {
+        "fromKnowledgePointId": "kp.relative-pronoun-role",
+        "toKnowledgePointId": "kp.restrictive-nonrestrictive",
+        "type": "prerequisite",
+        "description": "先修知识：关系代词的选择与从句成分"
+      },
+      {
+        "fromKnowledgePointId": "kp.restrictive-nonrestrictive",
+        "toKnowledgePointId": "kp.relative-pronoun-role",
+        "type": "contrast",
+        "description": "限制性从句可用 that，非限制性从句通常不用 that；同一个关系词在两种从句中的可接受性不同。"
+      },
+      {
+        "fromKnowledgePointId": "kp.restrictive-nonrestrictive",
+        "toKnowledgePointId": "kp.combine-and-edit",
+        "type": "application",
+        "description": "合并句子时是否加逗号、能否用 that，取决于合并后是限制性还是非限制性关系。"
+      },
+      {
+        "fromKnowledgePointId": "kp.relative-clause-recognition",
+        "toKnowledgePointId": "kp.combine-and-edit",
+        "type": "prerequisite",
+        "description": "先修知识：划分主从句与判定缺失成分"
+      },
+      {
+        "fromKnowledgePointId": "kp.relative-adverb-selection",
+        "toKnowledgePointId": "kp.combine-and-edit",
+        "type": "prerequisite",
+        "description": "先修知识：关系副词 where/when/why 与关系代词的边界"
+      },
+      {
+        "fromKnowledgePointId": "kp.restrictive-nonrestrictive",
+        "toKnowledgePointId": "kp.combine-and-edit",
+        "type": "prerequisite",
+        "description": "先修知识：限制性与非限制性定语从句的差别"
+      },
+      {
+        "fromKnowledgePointId": "kp.combine-and-edit",
+        "toKnowledgePointId": "kp.relative-clause-recognition",
+        "type": "application",
+        "description": "合并前必须完成先行词与缺失成分判定，否则删除和选择关系词都会失去依据。"
+      },
+      {
+        "fromKnowledgePointId": "kp.combine-and-edit",
+        "toKnowledgePointId": "kp.restrictive-nonrestrictive",
+        "type": "application",
+        "description": "合并时是否加逗号、能否用 that，必须用限制性与非限制性的语义差别来检查。"
+      }
+    ],
+    "keyTips": [
+      {
+        "objectiveId": "goal.1",
+        "text": "先找被修饰的名词，再看关系词后面的从句缺什么成分。"
+      },
+      {
+        "objectiveId": "goal.1",
+        "text": "把关系词放回从句：缺主语、缺宾语还是缺‘谁的’？"
+      },
+      {
+        "objectiveId": "goal.2",
+        "text": "先判断第二个句子中哪个词与先行词重复。"
+      },
+      {
+        "objectiveId": "goal.2",
+        "text": "删除重复成分后，看从句缺状语还是缺主语/宾语。"
+      }
+    ]
+  },
+  "assessmentDesign": [
+    {
+      "assessmentId": "ab.goal.1",
+      "objectiveId": "goal.1",
+      "assessmentType": "formative-inline",
+      "expectedResult": "学生提交三组句子的标注图：每组包含先行词圈画、从句边界、关系词替代成分和选择理由；教师依据标注是否与从句缺失成分一致、关系词是否与先行词指代一致判定。",
+      "evaluationCriteria": [
+        {
+          "level": "meets",
+          "criterion": "能独立圈出先行词、划出从句边界，并在三组句子中全部选对关系词且说明其替代从句中的主语/宾语/所有格。"
+        },
+        {
+          "level": "approaching",
+          "criterion": "能划出从句并选对多数关系词，但有一处把先行词或从句缺失成分判断错，经提示能改。"
+        },
+        {
+          "level": "needs-support",
+          "criterion": "需要教师逐句提示才能找到先行词，关系词选择主要靠记忆，不能说明替代成分。"
+        }
+      ],
+      "knowledgePointIds": [
+        "kp.relative-clause-form",
+        "kp.relative-pronoun-role",
+        "kp.relative-clause-recognition"
+      ],
+      "misconceptionIds": [
+        "goal.1.m1",
+        "goal.1.m2"
+      ],
+      "transfer": "把先行词由人改为物，其他句子结构和从句缺失成分不变，学生仍需选对关系词并说明理由。"
+    },
+    {
+      "assessmentId": "ab.goal.2",
+      "objectiveId": "goal.2",
+      "assessmentType": "performance-task",
+      "expectedResult": "学生独立完成三组句子合并和一处错句修改，提交合并后的短文，并在每句旁标注先行词、从句缺失成分和选择关系词的理由；教师依据标注与句子正确性判定。",
+      "evaluationCriteria": [
+        {
+          "level": "meets",
+          "criterion": "三组合并中至少两组完全正确，另一组仅有不影响意义的标点小误；能标注先行词、缺失成分，并正确解释 where/that 或逗号选择的一处边界。"
+        },
+        {
+          "level": "approaching",
+          "criterion": "能完成多数合并，但有一处关系词选择或重复代词错误；经提示能说明缺失成分并改正。"
+        },
+        {
+          "level": "needs-support",
+          "criterion": "合并时保留重复代词或按名词类别硬套 where/that，无法说明从句缺什么成分，需要逐句支架。"
+        }
+      ],
+      "knowledgePointIds": [
+        "kp.relative-adverb-selection",
+        "kp.restrictive-nonrestrictive",
+        "kp.combine-and-edit"
+      ],
+      "misconceptionIds": [
+        "goal.2.m1",
+        "goal.2.m2"
+      ],
+      "transfer": "把校园介绍情境改为家庭旅行介绍，句子对结构和缺失成分类型不变，学生仍需完成合并并说明关系词选择。"
+    }
+  ],
+  "quality": {
+    "status": "pass",
+    "errors": [],
+    "warnings": [],
+    "checks": [
+      {
+        "id": "identity",
+        "status": "pass",
+        "detail": "designId=ld-3372d812f92b"
+      },
+      {
+        "id": "ids.unique",
+        "status": "pass",
+        "detail": "6 个知识点、2 个目标"
+      },
+      {
+        "id": "refs.integrity",
+        "status": "pass",
+        "detail": "引用完整"
+      },
+      {
+        "id": "prerequisites.dag",
+        "status": "pass",
+        "detail": "先修关系无环且顺序合理"
+      },
+      {
+        "id": "objectives.prerequisites",
+        "status": "pass",
+        "detail": "目标先修顺序合理"
+      },
+      {
+        "id": "objectives.verifiable",
+        "status": "pass",
+        "detail": "2 个目标均含可观察动作与证据要求"
+      },
+      {
+        "id": "knowledge.fields",
+        "status": "pass",
+        "detail": "关键概念与掌握证据已检查"
+      },
+      {
+        "id": "knowledge.connected",
+        "status": "pass",
+        "detail": "6 个节点、28 条边、1 个连通分量"
+      },
+      {
+        "id": "knowledge.duplicates",
+        "status": "pass",
+        "detail": "重复对：0"
+      },
+      {
+        "id": "knowledge.count",
+        "status": "pass",
+        "detail": "6 个知识点，平均 10 分钟/个"
+      },
+      {
+        "id": "knowledge.depth-fit",
+        "status": "pass",
+        "detail": "平均 3.3 / 最高 4，上限 4"
+      },
+      {
+        "id": "misconceptions.quality",
+        "status": "pass",
+        "detail": "4 条误解"
+      },
+      {
+        "id": "assessment.aligned",
+        "status": "pass",
+        "detail": "2 个考核与 2 个目标一一对应"
+      },
+      {
+        "id": "teaching.complete",
+        "status": "pass",
+        "detail": "6 条概念解释、6 组示例、18 条联系"
+      },
+      {
+        "id": "subject.consistency",
+        "status": "pass",
+        "detail": "本学科方法命中 6 个知识点；最强外部学科 chemistry 主题词命中 3 个"
+      },
+      {
+        "id": "formulas.fit",
+        "status": "pass",
+        "detail": "0 条公式通过结构检查"
+      },
+      {
+        "id": "source.grounding",
+        "status": "pass",
+        "detail": "主题生成模式，未引用外部材料"
+      },
+      {
+        "id": "scope.present",
+        "status": "pass",
+        "detail": "包含 5 项，排除 3 项"
+      },
+      {
+        "id": "prerequisite.gaps",
+        "status": "pass",
+        "detail": "2 项先修缺口"
+      },
+      {
+        "id": "audience.fit",
+        "status": "pass",
+        "detail": "初中学习者 / 60 分钟"
+      },
+      {
+        "id": "compatibility.plan-v2",
+        "status": "pass",
+        "detail": "6 个知识点、2 个目标与 V2 完全一致"
+      }
+    ],
+    "stats": {
+      "subjectFamily": "language",
+      "knowledgePoints": 6,
+      "objectives": 2,
+      "misconceptions": 4,
+      "assessments": 2,
+      "formulas": 0,
+      "rules": 17,
+      "relationships": 10,
+      "prerequisiteEdges": 10,
+      "connections": 18,
+      "sourceRefs": 0,
+      "sourceCoverage": 0,
+      "graphComponents": 1,
+      "duplicatePairs": 0,
+      "difficultyMean": 3.3,
+      "difficultyMax": 4
+    }
+  },
+  "provenance": {
+    "sourceMode": "topic-only",
+    "sourceChars": 0,
+    "generatedAt": "2026-12-05T17:23:57.854Z",
+    "model": "deepseek-v4.1-flash",
+    "planVersion": 2,
+    "projection": "native",
+    "derivedFields": []
+  },
+  "compatibility": {
+    "planVersion": 2,
+    "planSchema": "learning-plan-v2",
+    "idSchemes": {
+      "knowledgePoint": "kp.*",
+      "objective": "goal.N",
+      "assessment": "ab.goal.N",
+      "misconception": "goal.N.mK"
+    }
+  }
+}

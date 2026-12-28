@@ -4,7 +4,7 @@ import Testing
 
 @Suite("Trusted navigation and QR login")
 struct TrustAndQRTests {
-    @Test func classroomOriginsMustMatchExactly() {
+    @Test func trustedOriginsMustMatchExactly() {
         #expect(URLPolicy.isTrusted("https://class.example/player?id=1", origins: ["https://class.example"]))
         #expect(!URLPolicy.isTrusted("https://class.example.evil.test/player", origins: ["https://class.example"]))
         #expect(!URLPolicy.isTrusted("https://class.example:444/player", origins: ["https://class.example"]))

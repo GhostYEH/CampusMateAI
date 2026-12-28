@@ -19,3 +19,6 @@
 #   - 禁止 HTTP 明文, 禁止保留开发局域网 IP。
 DEV_HOST=127.0.0.1
 PROD_API_BASE_URL=
+
+# 河湾学苑主站 HTTPS 源，例如 https://campus.example.edu，勿填 API 路径或令牌。
+HEWAN_WEB_ORIGIN=

@@ -1,4 +1,5 @@
 import java.io.File
+import java.net.URI
 import java.util.Properties
 
 plugins {
@@ -86,6 +87,18 @@ android {
             "$configuredApiBaseUrl/"
         }
         buildConfigField("String", "API_BASE_URL", "\"$normalizedApiBaseUrl\"")
+        val hewanOrigin = (providers.gradleProperty("HEWAN_WEB_ORIGIN").orNull
+            ?: localProperties.getProperty("HEWAN_WEB_ORIGIN")).orEmpty().trim()
+        if (hewanOrigin.isNotEmpty()) {
+            val site = runCatching { URI(hewanOrigin) }.getOrNull()
+            require(site != null && !site.host.isNullOrBlank() &&
+                site.scheme?.lowercase() in setOf("http", "https") && site.rawUserInfo == null &&
+                site.rawPath in listOf("", "/") && site.rawQuery == null && site.rawFragment == null &&
+                (site.port == -1 || site.port in 1..65535)) {
+                "HEWAN_WEB_ORIGIN 只允许填写站点地址，请去掉账号、路径、查询参数和片段"
+            }
+        }
+        buildConfigField("String", "HEWAN_WEB_ORIGIN", "\"$hewanOrigin\"")
         buildConfigField("boolean", "BEHAVIOR_RUST_PREPROCESSING", behaviorRustEnabled.toString())
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -128,6 +141,9 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
     }
     androidResources {
         // ExpressionModelRunner maps the model with AssetManager.openFd().

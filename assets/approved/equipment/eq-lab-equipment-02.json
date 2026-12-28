@@ -1,0 +1,95 @@
+{
+ "id": "eq.lab-equipment-02",
+ "name": "实验分析台",
+ "category": "equipment",
+ "group": "C",
+ "slot": "Laboratory Equipment",
+ "source": {
+  "site": "Kenney",
+  "pack": "Space Station Kit",
+  "author": "Kenney",
+  "url": "https://kenney.nl/assets/space-station-kit",
+  "originalFile": "assets/incoming/kenney/kenney_space-station-kit/Models/GLB format/table-inset.glb",
+  "originalFormat": "GLB"
+ },
+ "license": {
+  "spdx": "CC0-1.0",
+  "name": "Creative Commons Zero 1.0 Universal",
+  "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "file": "licenses/kenney/space-station-kit-LICENSE.txt",
+  "attributionRequired": false
+ },
+ "files": {
+  "glb": "approved/equipment/eq-lab-equipment-02.glb",
+  "preview": "previews/eq-lab-equipment-02.png",
+  "thumbnail": "thumbnails/eq-lab-equipment-02.jpg",
+  "metadata": "approved/equipment/eq-lab-equipment-02.json"
+ },
+ "dimensions": {
+  "unit": "m",
+  "size": [
+   1.366,
+   0.44,
+   0.816
+  ],
+  "bounds": [
+   [
+    -0.683,
+    0.0,
+    -0.408
+   ],
+   [
+    0.683,
+    0.44,
+    0.408
+   ]
+  ],
+  "minY": 0.0,
+  "centerXZ": [
+   0.0,
+   0.0
+  ]
+ },
+ "geometry": {
+  "triangles": 122,
+  "vertices": 208,
+  "meshes": 1,
+  "primitives": 1,
+  "nodes": 1
+ },
+ "textures": [
+  {
+   "mimeType": "image/png",
+   "size": [
+    512,
+    512
+   ],
+   "bytes": 3444,
+   "embedded": true,
+   "name": null
+  }
+ ],
+ "runtime": {
+  "scale": 1.1,
+  "yawDeg": 0.0,
+  "doubleSided": false,
+  "upAxis": "Y",
+  "forwardAxis": "+Z",
+  "origin": "center-bottom"
+ },
+ "lod": {
+  "generated": [
+   {
+    "level": 0,
+    "file": "approved/equipment/eq-lab-equipment-02.glb",
+    "ratio": 1.0
+   }
+  ],
+  "planned": [
+   "LOD1 50% triangles",
+   "LOD2 25% triangles"
+  ],
+  "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+ },
+ "styleProfile": "manifest/style-profile.json"
+}

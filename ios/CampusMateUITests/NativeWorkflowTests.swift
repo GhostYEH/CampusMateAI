@@ -365,35 +365,12 @@ final class NativeWorkflowTests: XCTestCase {
         snapshot(app, "03-focus-hall")
         back(app)
 
-        // 互动课堂 → 共同课堂
-        XCTAssertTrue(app.buttons["进入互动课堂"].waitForExistence(timeout: 8))
-        openFromHome(app, "进入互动课堂")
-        XCTAssertTrue(app.staticTexts["同学一起学"].waitForExistence(timeout: 8))
-        app.staticTexts["同学一起学"].tap()
-        XCTAssertTrue(app.buttons["新建讨论课堂"].waitForExistence(timeout: 10))
-        app.buttons["新建讨论课堂"].tap()
-        let roomTitle = "原生协作验证 " + UUID().uuidString.prefix(6)
-        app.alerts.textFields.firstMatch.typeText(roomTitle)
-        app.alerts.buttons["创建"].tap()
-        XCTAssertTrue(app.staticTexts[roomTitle].waitForExistence(timeout: 15))
-        let chatInput = app.textFields["和同学聊聊…"]
-        XCTAssertTrue(chatInput.waitForExistence(timeout: 6))
-        XCTAssertTrue(app.buttons["room.mic"].exists, "共同课堂输入框应提供语音入口")
-        chatInput.tap()
-        if !app.keyboards.element.waitForExistence(timeout: 3) {
-            chatInput.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-        }
-        XCTAssertTrue(app.keyboards.element.waitForExistence(timeout: 5), "共同课堂输入框应获得键盘焦点")
-        chatInput.typeText("这是一条原生验证消息")
-        app.buttons["发送"].tap()
-        XCTAssertTrue(app.staticTexts["这是一条原生验证消息"].waitForExistence(timeout: 10))
-        snapshot(app, "04-learning-room")
-        app.buttons["room.leave"].tap()
-        let confirmLeave = app.buttons["room.leave.confirm"].firstMatch
-        XCTAssertTrue(confirmLeave.waitForExistence(timeout: 5))
-        confirmLeave.tap()
-        XCTAssertTrue(app.buttons["新建讨论课堂"].waitForExistence(timeout: 10))
-        snapshot(app, "05-learning-rooms")
+        // 浏览器登录独立于原生会话，测试停留在确认页。
+        XCTAssertTrue(app.buttons["进入河湾学苑"].waitForExistence(timeout: 8))
+        openFromHome(app, "进入河湾学苑")
+        XCTAssertTrue(app.buttons["hewan.open"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["hewan.loginHint"].exists)
+        snapshot(app, "04-hewan")
     }
 
     func testMainScreensNavigationAndLayout() async throws {
@@ -611,6 +588,3 @@ final class NativeWorkflowTests: XCTestCase {
         XCTAssertTrue(app.buttons["assistant.workflow.goals"].waitForExistence(timeout: 5), "返回后应保留工作流菜单弹层")
     }
 }
-
-
-

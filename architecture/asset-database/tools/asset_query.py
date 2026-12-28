@@ -383,7 +383,7 @@ def resolve_asset(db, asset_id):
             "name": lic.get("name"),
             "url": lic.get("url"),
             "attributionRequired": lic.get("attributionRequired"),
-            "file": lic.get("file"),
+            "file": rec["licensePath"].removeprefix("assets/"),
         },
         "semanticTags": list(rec.get("semanticTags", [])),
         "compositionSlots": list(rec.get("compositionSlots", [])),

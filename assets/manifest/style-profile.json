@@ -1,0 +1,70 @@
+{
+ "name": "Polished Stylized Isometric 2.5D",
+ "qualityTier": "Balanced Quality",
+ "palette": {
+  "ivory": "#EADCC4",
+  "ivoryLight": "#F7EFE0",
+  "bone": "#D6C4A8",
+  "cream": "#FFF6E4",
+  "tealDark": "#18544F",
+  "teal": "#288278",
+  "tealLight": "#60A89D",
+  "tealPale": "#98C8BE",
+  "goldDark": "#8C501C",
+  "gold": "#C67F2D",
+  "goldLight": "#DEA552",
+  "terracotta": "#B4654B",
+  "slate": "#6F7B7B",
+  "olive": "#8A8A4E",
+  "mauve": "#9C7B8A",
+  "warmGray": "#AFA68F",
+  "warmGrayDark": "#7C7462"
+ },
+ "materialRules": {
+  "default": {
+   "metallic": 0.0,
+   "roughness": 0.78
+  },
+  "metal": {
+   "metallic": 0.35,
+   "roughness": 0.48
+  },
+  "woodAndCloth": {
+   "metallic": 0.0,
+   "roughness": 0.72
+  },
+  "glass": {
+   "metallic": 0.0,
+   "roughness": 0.12,
+   "alphaMode": "BLEND",
+   "alpha": 0.66
+  },
+  "textureMaxSize": 1024,
+  "note": "Kenney palette textures are 512x512; they are embedded and never upscaled."
+ },
+ "geometryRules": {
+  "unit": "meter",
+  "upAxis": "Y",
+  "forwardAxis": "+Z",
+  "origin": "center-bottom (XZ centered, minY = 0)",
+  "walls": "length along X, front face +Z; doors/windows/arches share the wall plane",
+  "stairs": "ascend toward +Z",
+  "silhouette": "rounded low-poly, readable at 35.264 deg elevation"
+ },
+ "renderProfile": {
+  "camera": "orthographic isometric, azimuth 45 deg, elevation 35.264 deg",
+  "toneMapping": "ACESFilmic, exposure 0.94",
+  "keyLight": "warm 0xFFF0D6, intensity 2.9, from (5,9,6)",
+  "fillLight": "cool teal 0xBFE4DD, intensity 0.55",
+  "rimLight": "gold 0xFFC98A, intensity 0.5",
+  "background": "#F7F2E7",
+  "ground": "#E6DDCC",
+  "shadows": "PCFSoft, opacity 0.26"
+ },
+ "biomeOverrides": {
+  "default": "ivory + teal + gold as specified",
+  "lab": "more teal_pale glass, cooler fill, keep gold as accent",
+  "industrial": "more warm_gray_dark and gold_dark, teal only on screens",
+  "archive": "more wood/gold, ivory walls, teal book spines"
+ }
+}

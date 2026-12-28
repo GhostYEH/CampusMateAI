@@ -13,7 +13,7 @@ function run(command, args) {
 }
 
 /**
- * PDF 抽取：优先 pdftotext（PATH 内 D:\App\texlive\2025\bin\windows\pdftotext.exe），
+ * PDF 抽取：优先 pdftotext（通过 PATH 查找），
  * 失败回退 python + pypdf。两次尝试都必须记录 exitCode 与 stderr；不静默吞错。
  */
 export function readPdf(filePath) {

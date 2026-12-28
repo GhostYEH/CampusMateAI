@@ -1,0 +1,199 @@
+{
+  "islandId": "island.factory",
+  "title": "纺织工厂岛",
+  "grammar": "workshop",
+  "oneLine": "上手操作机器与节拍钟，观察生产流程怎样改写劳动。",
+  "entryState": "玩家带着资源岛线索、一张订单牌和新任车间调度员身份进入工厂，已知道英国具备煤、资本和海外市场等条件。",
+  "exitState": "离岛时能按顺序说明纺织从原料到成品的工厂流程，比较家庭纺织与工厂生产，并用至少两种证据解释劳动纪律形成；玩家带走城市劳动区闸门钥匙，故事推进到工厂制度如何塑造城市与新社会阶层。",
+  "story": {
+    "premise": "订单堆到梁下，布匹却总在错误的时刻断裂；车间像一台会喘气的铁兽，等待新调度员来安抚。",
+    "beat": "玩家在轰鸣车间里从一台沉默的旧纺车走到闪着琥珀光的动力织机，试着让喧嚣重新合拍。",
+    "obstacle": "噪音、蒸汽、重复警告和互相冲突的班组指令，让玩家难以判断先救哪一处。",
+    "reveal": "离岛时揭开：车间真正服从的不是墙上的钟，而是许多人的时间被调到同一拍。"
+  },
+  "art": {
+    "mood": "冷青晨光穿过煤烟，琥珀灯点在铁梁之间跳动，整座车间像一台被唤醒的巨兽。",
+    "palette": [
+      "#39434a",
+      "#6f8f96",
+      "#d69b3c",
+      "#1f2b31",
+      "#b7c7c4"
+    ],
+    "materials": [
+      "主结构：铁灰铆接钢梁、煤烟熏黑的木地板和冷青灰金属机架，呼应 #39434a、#1f2b31 与 #6f8f96。",
+      "强调：琥珀色班次灯、发光传动皮带和浅灰金属仪表盘，让关键机器与节拍点从暗处浮现。",
+      "危险/边界：黑琥珀警示条、高压蒸汽阀和冷白停机环，用 #d69b3c 与 #b7c7c4 划出不能靠近的边界。"
+    ]
+  },
+  "entities": [
+    {
+      "id": "ent.home-loom",
+      "label": "家庭纺车",
+      "role": "interactable",
+      "description": "靠墙摆放的旧式家庭纺车，木轮上有磨亮的痕迹；它作为工厂生产出现前的对照物留在这里。",
+      "interactionPrimitive": "compare"
+    },
+    {
+      "id": "ent.cotton-bale",
+      "label": "原料棉包",
+      "role": "prop",
+      "description": "压得紧实的棉包堆在入口旁，麻绳和标签显示它即将进入车间流程。",
+      "interactionPrimitive": "inspect"
+    },
+    {
+      "id": "ent.carding-machine",
+      "label": "梳棉机",
+      "role": "interactable",
+      "description": "带有一排排针齿的梳棉机，用来把原料松解、清理并整理成可继续加工的棉条。",
+      "interactionPrimitive": "inspect"
+    },
+    {
+      "id": "ent.mule-frame",
+      "label": "走锭纺纱机",
+      "role": "interactable",
+      "description": "长列移动的纺纱机，锭子随车架往复运行；它承担把棉条变成纱线的关键步骤。",
+      "interactionPrimitive": "observe"
+    },
+    {
+      "id": "ent.power-loom",
+      "label": "动力织机",
+      "role": "hero",
+      "description": "车间中央最大的机器，琥珀灯沿着梭道闪烁；它把纱线织成成匹的布。",
+      "interactionPrimitive": "run"
+    },
+    {
+      "id": "ent.line-shaft",
+      "label": "传动轴与皮带",
+      "role": "landmark",
+      "description": "贯穿天花板的铁轴和下垂皮带，把外部动力分配给不同机器，也是车间空间最显眼的骨架。",
+      "interactionPrimitive": "trace"
+    },
+    {
+      "id": "ent.clock",
+      "label": "节拍钟",
+      "role": "interactable",
+      "description": "高悬在铁梁上的大钟，指针旁刻着班次和换班信号；它把一天切成可管理的区间。",
+      "interactionPrimitive": "set-parameter"
+    },
+    {
+      "id": "ent.rules-board",
+      "label": "厂规公告板",
+      "role": "signage",
+      "description": "钉在墙上的规章板，写有上工、请假、迟到和罚款提示；它把车间要求变成看得见的条文。",
+      "interactionPrimitive": "annotate"
+    },
+    {
+      "id": "ent.division-bench",
+      "label": "分工台",
+      "role": "interactable",
+      "description": "摆满工序卡和线轴的台面，玩家在这里安排不同岗位如何接续前后步骤。",
+      "interactionPrimitive": "order"
+    },
+    {
+      "id": "ent.foreman",
+      "label": "监工工位",
+      "role": "npc",
+      "description": "站在织机之间的监工，不是单独的反派，而是规则被执行的岗位；玩家可通过他观察日常管理。",
+      "interactionPrimitive": "dialogue-choice"
+    },
+    {
+      "id": "ent.worker-ledger",
+      "label": "工时与工资牌",
+      "role": "interactable",
+      "description": "记录工时、产量、工资和罚款的牌子，让工人得到什么与让出什么都能被量化。",
+      "interactionPrimitive": "measure"
+    },
+    {
+      "id": "ent.city-gate",
+      "label": "通往城市的闸门",
+      "role": "portal",
+      "description": "车间尽头的铁门，门外传来城市街道和更多工厂的声响，是本岛出口。",
+      "interactionPrimitive": "navigate"
+    }
+  ],
+  "interactions": [
+    {
+      "id": "int.home-vs-factory",
+      "primitive": "compare",
+      "target": "ent.home-loom",
+      "learnerAction": "把家庭纺车与动力织机并排观察，按产出速度、控制方式和工序集中度放置对照牌。",
+      "feedback": "对照正确时，旧纺车灯光变暗，动力织机与分工台亮起连续光带；若只看单一机器，缺失的对照牌会在原地闪烁。"
+    },
+    {
+      "id": "int.process-order",
+      "primitive": "order",
+      "target": "ent.division-bench",
+      "learnerAction": "把棉包、梳棉、纺纱、织布、验布、打包六张工序卡按生产顺序排好，并标出每一步依赖的前一步。",
+      "feedback": "顺序正确时，棉包到布匹的路径依次点亮，布卷顺利落下；顺序错误时，卡片被锁住，棉线在错误节点打结。"
+    },
+    {
+      "id": "int.drive-trace",
+      "primitive": "trace",
+      "target": "ent.line-shaft",
+      "learnerAction": "沿皮带和传动轴追踪动力如何从一个源点传到梳棉机、纺纱机和织机。",
+      "feedback": "追踪成功时，琥珀脉冲沿皮带依次经过各机器；漏掉节点时，对应皮带停止转动并弹出未连接的问号。"
+    },
+    {
+      "id": "int.clock-pace",
+      "primitive": "set-parameter",
+      "target": "ent.clock",
+      "learnerAction": "调整节拍钟的班次间隔和换班提示，让机器尽量不断转、工人又有可执行的换班时间。",
+      "feedback": "设置合理时，布匹堆积下降，换班灯平稳切换；过快时断纱增多，过慢时订单牌堆积并压低车间灯。"
+    },
+    {
+      "id": "int.foreman-choice",
+      "primitive": "dialogue-choice",
+      "target": "ent.foreman",
+      "learnerAction": "面对迟到、断纱和换班latency三种情境，选择与机器节奏和厂规相符的处理方式，并追问为什么这样规定。",
+      "feedback": "选择合理时，厂规板盖下通过章，班组重新合拍；选择随意处理时，罚款牌和停工提示同时增加，织机短暂停摆。"
+    },
+    {
+      "id": "int.ledger-measure",
+      "primitive": "measure",
+      "target": "ent.worker-ledger",
+      "learnerAction": "比较工时、产量、工资和罚款四列数字，标出工人可能获得的东西与让出的东西。",
+      "feedback": "标注完成时，工资柱上升、自主时间条缩短，收益与代价同时显形；若只选一列，数字会漂浮并拒绝归档。"
+    }
+  ],
+  "assessments": [
+    {
+      "id": "as.textile.process",
+      "type": "performance-task",
+      "prompt": "在分工台上重建从原料到成品的纺织流程，并口述工厂生产与家庭纺织的两个差别。",
+      "successCriteria": [
+        "流程包含原料准备、梳棉或松棉、纺纱、织布、验布、打包中的关键环节，且不颠倒依赖关系",
+        "能指出家庭纺织多由家庭内手工完成，而工厂把多道工序集中到同一空间并使用机器",
+        "能说明产量、工序衔接或监督方式至少一项发生变化"
+      ],
+      "gate": false
+    },
+    {
+      "id": "as.labor.clock",
+      "type": "formative-inline",
+      "prompt": "调整节拍钟后回答：为什么机器连续运转会推动固定工时、换班和准时要求？",
+      "successCriteria": [
+        "能用工序依赖或机器节奏解释至少一种纪律的形成",
+        "能说出准时、换班或罚款之一如何减少停工或混乱",
+        "不把纪律解释为工人天生懒惰，而是联系生产组织"
+      ],
+      "gate": false
+    },
+    {
+      "id": "as.labor.exit",
+      "type": "gate-check",
+      "prompt": "离岛前用厂规板、节拍钟和工资牌中的至少两类证据，说明工厂劳动让工人获得和失去了什么。",
+      "successCriteria": [
+        "至少引用两类指定证据，并把证据与结论对应起来",
+        "能说出获得项，如较稳定的现金工资、专门技能机会或进入城市劳动力市场的渠道",
+        "能说出失去项，如自主安排节奏的空间减少、罚款约束或家庭副业独立性下降",
+        "能把结论连回机器、工厂和城市劳动的关系"
+      ],
+      "gate": true
+    }
+  ],
+  "qaRisks": [
+    "本岛把多个年代和地区的纺织机械放进一个典型化车间，只是教学模型，不代表某一座真实工厂的完整设备清单。",
+    "传动轴抽象表示外部动力分配；水力、蒸汽和不同动力形式并非在同一工厂、同一时期普遍并存。"
+  ]
+}

@@ -1,0 +1,84 @@
+{
+ "id": "furn.cabinet-02",
+ "name": "抽屉柜",
+ "category": "furniture",
+ "group": "B",
+ "slot": "Cabinet",
+ "source": {
+  "site": "Kenney",
+  "pack": "Furniture Kit",
+  "author": "Kenney",
+  "url": "https://kenney.nl/assets/furniture-kit",
+  "originalFile": "assets/incoming/kenney/kenney_furniture-kit/Models/GLTF format/cabinetBedDrawer.glb",
+  "originalFormat": "GLB"
+ },
+ "license": {
+  "spdx": "CC0-1.0",
+  "name": "Creative Commons Zero 1.0 Universal",
+  "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "file": "licenses/kenney/furniture-kit-LICENSE.txt",
+  "attributionRequired": false
+ },
+ "files": {
+  "glb": "approved/furniture/furn-cabinet-02.glb",
+  "preview": "previews/furn-cabinet-02.png",
+  "thumbnail": "thumbnails/furn-cabinet-02.jpg",
+  "metadata": "approved/furniture/furn-cabinet-02.json"
+ },
+ "dimensions": {
+  "unit": "m",
+  "size": [
+   0.851,
+   0.842,
+   0.695
+  ],
+  "bounds": [
+   [
+    -0.426,
+    0.0,
+    -0.348
+   ],
+   [
+    0.426,
+    0.842,
+    0.348
+   ]
+  ],
+  "minY": 0.0,
+  "centerXZ": [
+   0.0,
+   0.0
+  ]
+ },
+ "geometry": {
+  "triangles": 182,
+  "vertices": 588,
+  "meshes": 6,
+  "primitives": 6,
+  "nodes": 9
+ },
+ "textures": [],
+ "runtime": {
+  "scale": 3.2,
+  "yawDeg": 0.0,
+  "doubleSided": false,
+  "upAxis": "Y",
+  "forwardAxis": "+Z",
+  "origin": "center-bottom"
+ },
+ "lod": {
+  "generated": [
+   {
+    "level": 0,
+    "file": "approved/furniture/furn-cabinet-02.glb",
+    "ratio": 1.0
+   }
+  ],
+  "planned": [
+   "LOD1 50% triangles",
+   "LOD2 25% triangles"
+  ],
+  "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+ },
+ "styleProfile": "manifest/style-profile.json"
+}

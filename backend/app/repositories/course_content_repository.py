@@ -4,7 +4,7 @@ import json
 import uuid
 from contextlib import contextmanager
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any, Iterator, Optional
 
 from ..database.sqlite_db import Database
@@ -498,8 +498,20 @@ class CourseContentRepository:
         file_size: int,
         expires_at: Optional[str] = None,
     ) -> dict:
-        now = _now()
         with self._db.transaction(immediate=True) as conn:
+            # Cleanup compares cached_at as a version. Two writes can share a
+            # clock tick, even when the path, content and expiry are identical.
+            now = _now()
+            previous = conn.execute(
+                "SELECT cached_at FROM course_resource_cache WHERE item_id=? AND user_id=?",
+                (item_id, user_id),
+            ).fetchone()
+            if previous:
+                last = datetime.fromisoformat(previous["cached_at"])
+                if last.tzinfo is None:
+                    last = last.replace(tzinfo=timezone.utc)
+                if datetime.fromisoformat(now) <= last:
+                    now = (last + timedelta(microseconds=1)).isoformat()
             conn.execute(
                 """INSERT INTO course_resource_cache
                    (item_id,user_id,course_id,relative_path,content_hash,mime_type,file_size,cached_at,last_accessed_at,expires_at)

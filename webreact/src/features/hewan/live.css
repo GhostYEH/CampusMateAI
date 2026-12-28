@@ -285,3 +285,11 @@
   .hw-identity .hw-availability { margin: 5px 0 0; }
   .hw-toast { inset: auto 5vw calc(82px + env(safe-area-inset-bottom)); text-align: center; margin: 0 auto; }
 }
+
+.hw-follow a { color: inherit; text-decoration: underline; }
+.hw-remote { align-self: start; padding: 24px; }
+.hw-remote h2 { margin: 0 0 12px; font-size: 18px; }
+.hw-remote p { line-height: 1.75; }
+@media (max-width: 780px) {
+  .hw-remote { grid-area: lab; padding: 16px; }
+}

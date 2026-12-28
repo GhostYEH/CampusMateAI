@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "shell-course-binding/1.0",
+  "shellId": "shell.hewang.archipelago",
+  "worldId": "world.shell.hewang",
+  "courseId": "course.chemistry.bonding",
+  "courseTitle": "化学键与物质结构",
+  "lessonFile": "res://data/lessons/lesson.shell.chemistry-bonds.json",
+  "lessonId": "lesson.shell.chemistry-bonds",
+  "npcBindings": [
+    {
+      "anchorId": "npc.anchor.chemistry.mentor",
+      "displayName": "化学导师·溶",
+      "role": "mentor",
+      "lessonId": "lesson.shell.chemistry-bonds",
+      "allowedSubjectTypes": ["chemistry"]
+    }
+  ],
+  "stationBindings": [
+    {
+      "facilityId": "facility.11.chemistry-bench",
+      "interactableId": "int.facility.11.chemistry-bench",
+      "lessonActivityId": "act.shell.chem.bond-classify",
+      "stationName": "化学键分类实验台"
+    }
+  ],
+  "unlocks": [
+    {
+      "targetId": "facility.11.chemistry-bench",
+      "condition": "lesson.shell.chemistry-bonds.check.passed"
+    }
+  ],
+  "assets": [],
+  "rules": [
+    "只允许绑定现有 anchorId / interactableId / contentSlot。",
+    "不得写入岛屿、设施、桥梁坐标；不得修改 world-shell-v2 数据。",
+    "课程更新通过 WorldPatch 只改课程内容、任务、活动、NPC 绑定与解锁状态。"
+  ]
+}

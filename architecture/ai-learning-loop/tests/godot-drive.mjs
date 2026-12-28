@@ -1,9 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const ROOT = 'G:\\组件测试';
-const PLAYWRIGHT = 'G:\\组件测试\\world-design-app\\node_modules\\playwright\\index.mjs';
+const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
+const PLAYWRIGHT = path.join(ROOT, 'world-design-app/node_modules/playwright/index.mjs');
 const outDir = path.join(ROOT, 'integration', 'ai-learning-loop', 'evidence', 'browser');
 fs.mkdirSync(outDir, { recursive: true });
 
@@ -39,7 +39,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const report = { worldId, steps: [] };
 let cursor = 0;
 
-await page.goto('http://127.0.0.1:8777/index.html?world=' + encodeURIComponent(worldId), { waitUntil: 'domcontentloaded' });
+await page.goto((process.env.HEWAN_STUDIO_URL || 'http://127.0.0.1:18948') + '/play/index.html?world=' + encodeURIComponent(worldId), { waitUntil: 'domcontentloaded' });
 
 for (const c of cmds) {
   const before = cursor;

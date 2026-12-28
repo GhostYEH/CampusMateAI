@@ -1,0 +1,250 @@
+{
+  "title": "数据库索引与 B+ 树：从查询加速到页分裂",
+  "subtitle": "用可探索岛屿理解索引如何把全表寻找变成有序路径与叶链扫描",
+  "subjectArea": "computer-science",
+  "audience": "undergraduate",
+  "estimatedMinutes": 90,
+  "bigIdea": "索引的价值在于用有序、分层且按页组织的结构，把查找和范围访问变成可预测的少量页访问。",
+  "essentialQuestions": [
+    "为什么有时加索引会变快，有时几乎没用，甚至让写入变慢？",
+    "B+ 树的层次、页分裂和叶链分别解决了什么问题？",
+    "面对一个查询，怎样判断它更需要点查、范围扫描还是回表优化？"
+  ],
+  "knowledgePoints": [
+    {
+      "id": "kp.index.need",
+      "title": "索引加速的本质：有序路标与页级访问",
+      "type": "relation",
+      "difficulty": 2,
+      "why": "全表扫描可能需要逐页查看大量记录；索引把搜索键按有序结构组织，让查询先定位少量候选页，从而减少比较和页访问。",
+      "prerequisites": [],
+      "evidence": "能用路标和页码比喻解释索引为何缩小搜索范围，并说出索引不是万能的。"
+    },
+    {
+      "id": "kp.bptree.layout",
+      "title": "B+ 树结构：内部节点、叶节点与叶链",
+      "type": "structure",
+      "difficulty": 2,
+      "why": "它是理解点查、插入和范围查询的共同底座；内部节点负责导航，叶节点承载键与记录定位，叶链把相邻键串联起来。",
+      "prerequisites": [
+        "kp.index.need"
+      ],
+      "evidence": "能画出根、内部节点、叶节点和叶链，并说明内部键如何划分搜索区间。"
+    },
+    {
+      "id": "kp.bptree.search",
+      "title": "点查路径：从根到叶的逐层导航",
+      "type": "process",
+      "difficulty": 2,
+      "why": "掌握路径后，能解释为什么高扇出的平衡树只需少量层级就能定位一个键。",
+      "prerequisites": [
+        "kp.bptree.layout"
+      ],
+      "evidence": "给定一棵小型 B+ 树，能按分隔键逐层选择子节点，找到目标叶页并说明访问了几层。"
+    },
+    {
+      "id": "kp.bptree.split",
+      "title": "插入与页分裂：叶子满了如何保持平衡",
+      "type": "process",
+      "difficulty": 3,
+      "why": "页分裂解释插入为何能保持 B+ 树有序和平衡，也解释索引写入成本和空间碎片从哪里来。",
+      "prerequisites": [
+        "kp.bptree.layout",
+        "kp.bptree.search"
+      ],
+      "evidence": "能演示向满叶页插入键后分裂、向上提升分隔键，必要时继续分裂父节点。"
+    },
+    {
+      "id": "kp.bptree.range",
+      "title": "范围查询：定位起点后沿叶链扫描",
+      "type": "process",
+      "difficulty": 3,
+      "why": "范围查询不是从根重复查找每个键，而是先找到左边界，再沿叶链顺序读取，直到越过右边界。",
+      "prerequisites": [
+        "kp.bptree.layout",
+        "kp.bptree.search"
+      ],
+      "evidence": "给定条件 a<=k<b，能找出起始叶页、沿叶链收集结果并说明何时停止。"
+    },
+    {
+      "id": "kp.bptree.fanout",
+      "title": "扇出、树高与页级输入/输出",
+      "type": "parameter",
+      "difficulty": 3,
+      "why": "索引加速的关键不只是树形，还在于一个节点通常对应一个页；较大扇出能降低树高和页访问次数。",
+      "prerequisites": [
+        "kp.bptree.layout"
+      ],
+      "evidence": "能用节点容量或扇出估算小型 B+ 树的层数，并解释为什么减少页访问会提升查询速度。"
+    },
+    {
+      "id": "kp.index.tradeoff",
+      "title": "何时值得用索引：匹配行数、回表与更新代价",
+      "type": "relation",
+      "difficulty": 3,
+      "why": "索引把查询加速与写入、存储成本联系起来；匹配行数少、能覆盖所需列时收益更大，匹配大量行、频繁回表或写入密集时收益可能变小。",
+      "prerequisites": [
+        "kp.index.need",
+        "kp.bptree.range",
+        "kp.bptree.split"
+      ],
+      "evidence": "面对点查、小范围、大范围和写入密集四类场景，能判断索引是否有帮助并给出原因。"
+    }
+  ],
+  "islands": [
+    {
+      "id": "island.index",
+      "title": "路标港：为什么不全表寻找",
+      "grammar": "laboratory",
+      "knowledgePointIds": [
+        "kp.index.need",
+        "kp.bptree.layout"
+      ],
+      "position": {
+        "x": 24,
+        "y": 34
+      },
+      "radius": 13,
+      "biome": "abstract",
+      "oneLine": "拆开索引路标，看清有序结构如何缩小搜索范围。",
+      "storyBeat": "玩家进入路标港时，街上的记录像散乱摊位；拖动“全表扫描”手柄看逐页巡检，再转动“索引路标”装置把键排列成分层路牌，离岛时揭开 B+ 树叶页与内部页的分工。"
+    },
+    {
+      "id": "island.tree",
+      "title": "树塔工坊：点查与页分裂",
+      "grammar": "workshop",
+      "knowledgePointIds": [
+        "kp.bptree.search",
+        "kp.bptree.split"
+      ],
+      "position": {
+        "x": 52,
+        "y": 44
+      },
+      "radius": 12,
+      "biome": "industrial",
+      "oneLine": "在树塔中沿键导航，并亲手触发一次页分裂。",
+      "storyBeat": "玩家登上树塔后，用分隔键转盘选择子节点到达叶页；插入器会把满叶页一分为二并把分隔键提升到父节点，离岛时看到有序性、平衡性和写入成本如何同时被维护。"
+    },
+    {
+      "id": "island.range",
+      "title": "叶链回廊：范围扫描与代价天平",
+      "grammar": "laboratory",
+      "knowledgePointIds": [
+        "kp.bptree.range",
+        "kp.bptree.fanout",
+        "kp.index.tradeoff"
+      ],
+      "position": {
+        "x": 76,
+        "y": 68
+      },
+      "radius": 12,
+      "biome": "abstract",
+      "oneLine": "拉出范围窗口，沿叶链取数，再权衡查询收益。",
+      "storyBeat": "玩家进入回廊后，滑动左右边界光门，从起始叶页沿叶链收集记录；页容量旋钮会改变扇出和需要访问的叶页数量，代价天平会根据匹配行数、回表成本和写入压力倾斜，离岛时揭开“索引不一定越快越好”的判断规则。"
+    }
+  ],
+  "paths": [
+    {
+      "from": "island.index",
+      "to": "island.tree",
+      "type": "bridge",
+      "label": "带着“如何定位键”的问题上塔",
+      "travelSeconds": 20
+    },
+    {
+      "from": "island.tree",
+      "to": "island.range",
+      "type": "cable",
+      "label": "把点查路径改造成连续范围窗口",
+      "travelSeconds": 25
+    }
+  ],
+  "acts": [
+    {
+      "id": "act.1",
+      "title": "第一幕：从全表巡游到树形定位",
+      "goal": "理解为什么索引能减少搜索范围，并能在 B+ 树中从根导航到叶。",
+      "islandIds": [
+        "island.index",
+        "island.tree"
+      ]
+    },
+    {
+      "id": "act.2",
+      "title": "第二幕：范围扫描与代价权衡",
+      "goal": "把叶链扫描、扇出和索引代价结合起来，能针对查询场景判断是否使用索引。",
+      "islandIds": [
+        "island.range"
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "ab.index.inline",
+      "type": "formative-inline",
+      "knowledgePointIds": [
+        "kp.index.need",
+        "kp.bptree.layout"
+      ],
+      "description": "在路标港完成即时任务：把一组无序键摆成分层路牌，标出根、内部页、叶页和叶链；通过标准是能说明内部页导航、叶页负责记录定位，并解释为何搜索范围缩小。",
+      "gate": false
+    },
+    {
+      "id": "ab.tree.inline",
+      "type": "formative-inline",
+      "knowledgePointIds": [
+        "kp.bptree.search"
+      ],
+      "description": "在树塔工坊用导航盘完成一次点查；通过标准是逐层选择正确子节点，找到目标叶页，并说出自己访问了几层。",
+      "gate": false
+    },
+    {
+      "id": "ab.tree.gate",
+      "type": "gate-check",
+      "knowledgePointIds": [
+        "kp.bptree.split"
+      ],
+      "description": "门禁任务：向满叶页插入一个键，手动完成叶页分裂和父节点分隔键更新；通过标准是叶页仍有序、父节点区间仍正确，必要时能继续向上分裂。",
+      "gate": true
+    },
+    {
+      "id": "ab.range.gate",
+      "type": "gate-check",
+      "knowledgePointIds": [
+        "kp.bptree.range"
+      ],
+      "description": "门禁任务：设置左边界与右边界，沿叶链扫描结果并在正确位置停止；通过标准是不重复从根查找每个键，能说清起点定位、扫描顺序和终止条件。",
+      "gate": true
+    },
+    {
+      "id": "ab.tradeoff.inline",
+      "type": "formative-inline",
+      "knowledgePointIds": [
+        "kp.bptree.fanout",
+        "kp.index.tradeoff"
+      ],
+      "description": "在代价天平上调节扇出、匹配行数和回表压力；通过标准是能解释树高变化对页访问的影响，并判断点查、小范围、大范围和写入密集场景中索引是否值得使用。",
+      "gate": false
+    },
+    {
+      "id": "ab.final",
+      "type": "transfer-task",
+      "knowledgePointIds": [
+        "kp.index.need",
+        "kp.bptree.layout",
+        "kp.bptree.search",
+        "kp.bptree.split",
+        "kp.bptree.range",
+        "kp.bptree.fanout",
+        "kp.index.tradeoff"
+      ],
+      "description": "最终迁移任务：为“按日期范围查订单并读取状态”和“频繁更新库存”两个新场景设计索引策略，画出对应 B+ 树访问路线、可能页分裂点、范围扫描路径和代价风险；通过标准是方案能同时解释查询加速、写入代价和边界条件。",
+      "gate": false
+    }
+  ],
+  "warnings": [
+    "不同数据库产品在 B+ 树的节点大小、填充因子、叶链方向、回表方式和多版本并发控制处理上会有实现差异；本课程按通用关系数据库索引模型讲解，具体细节需以所用数据库文档为准。"
+  ]
+}

@@ -184,10 +184,10 @@ function Classroom({ uid, frameRef, src, toolbar }) {
   return <>
     {follow ? <header className="hw-follow">
       <h1><Radio size={21} />河湾学苑 · 同步课堂</h1>
-      <button className="hw-button" type="button" onClick={() => setPractice(room.id)}>切到个人练习</button>
+      {src && <button className="hw-button" type="button" onClick={() => setPractice(room.id)}>切到个人练习</button>}
     </header> : toolbar}
     <div className="hewan-classroom-content">
-      <section className="hw-lab" hidden={follow} aria-label="河湾学苑物联网课堂">
+      {src && <section className="hw-lab" hidden={follow} aria-label="河湾学苑物联网课堂">
         <iframe ref={frameRef} className="hewan-classroom-frame" title="河湾学苑物联网在线课堂"
           src={src} allow="autoplay; fullscreen; serial" referrerPolicy="no-referrer" />
         {live.labStatus === "connecting" && <div className="hewan-classroom-status" role="status">
@@ -203,7 +203,12 @@ function Classroom({ uid, frameRef, src, toolbar }) {
             <RefreshCw size={15} />重新连接实验台
           </button>
         </div>}
-      </section>
+      </section>}
+      {!src && !follow && <section className="hw-card hw-remote">
+        <h2>跟随同学一起实验</h2>
+        <p>输入开启实验台的同学的 UID。对方同意后，这里会显示当前题目，你可以投票、举手和讨论。</p>
+        <p>需要独立操作硬件或生成课程时，请在运行河湾实验台的电脑上打开课堂。</p>
+      </section>}
       {follow && <SharedLesson live={live} />}
       <aside className="hewan-side" ref={panel} aria-label="河湾联机课堂">
         <section className="hw-card hw-identity">

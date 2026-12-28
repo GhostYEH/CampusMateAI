@@ -1,7 +1,7 @@
 # GENERATOR_REPORT — World Generation 管线交付报告
 
 - 生成时间：2026-12-06（UTC+8）
-- 项目根：`G:\组件测试`
+- 项目根：`.`
 - 执行环境：Windows，Node v22.23.2，Python 3.13.18，PowerShell 7.6.4
 - 总体结论：**PASS（附一项已记录的外部依赖阻断：LLM 网关 401，详见 §5）**
   - 物理世界基线 bundle（rev 0）：校验 0 error / 0 warning。
@@ -48,8 +48,8 @@ GD design.json ──┘        │
 | 补丁章节 | `chap.newton-laws-2` |
 | patchId | `patch.002.system-diagnosis`（baseRevision 0 → targetRevision 1） |
 | seed | `1337`（固定，确定性复算） |
-| LD 输入 | `G:\组件测试\world-design-app\data\learning-design-tests\newton-laws\design.json`（designId `ld-a559f468c950`） |
-| GD 输入 | `G:\组件测试\world-design-app\data\game-design-tests\newton-laws\design.json` |
+| LD 输入 | `architecture/world-generation/fixtures/newton-laws/learning-design.json`（designId `ld-a559f468c950`） |
+| GD 输入 | `architecture/world-generation/fixtures/newton-laws/game-design.json` |
 | 资产索引 | `architecture\asset-database\asset-index.json`（138 条） |
 | 导出器 | `architecture\asset-database\tools\export_runtime_manifest.py`（真实调用） |
 
@@ -65,8 +65,8 @@ GD design.json ──┘        │
 node architecture/world-generation/tools/generate-world.mjs --use-llm --emit-patch
 # 等价显式命令：
 # node architecture/world-generation/tools/generate-world.mjs `
-#   --learning-design world-design-app/data/learning-design-tests/newton-laws/design.json `
-#   --game-design     world-design-app/data/game-design-tests/newton-laws/design.json `
+#   --learning-design architecture/world-generation/fixtures/newton-laws/learning-design.json `
+#   --game-design     architecture/world-generation/fixtures/newton-laws/game-design.json `
 #   --use-llm --seed 1337 --emit-patch
 ```
 
@@ -163,18 +163,18 @@ node architecture/schema/validate-world.mjs --bundle `
 
 | 产物 | 绝对路径 |
 |---|---|
-| 基线 bundle | `G:\组件测试\architecture\world-generation\build\world.physics.mechanics\bundle.json`（worldRevision 0，specHash `7190d88b84e5819b…ff9e583a`） |
-| 补丁 bundle | `G:\组件测试\architecture\world-generation\build\world.physics.mechanics\bundle.rev1.json`（worldRevision 1） |
-| 基线 WorldSpec | `G:\组件测试\architecture\world-generation\build\world.physics.mechanics\world-spec.json` |
-| 补丁 WorldSpec | `G:\组件测试\architecture\world-generation\build\world.physics.mechanics\world-spec.rev1.json` |
-| 基线快照 | `G:\组件测试\architecture\world-generation\build\world.physics.mechanics\world-spec.snapshot.json` |
-| 资产清单 | `G:\组件测试\architecture\world-generation\build\world.physics.mechanics\asset-manifest.json`（20 条） |
-| 生成清单 | `G:\组件测试\architecture\world-generation\build\world.physics.mechanics\generation-manifest.json` |
-| 生成报告 | `G:\组件测试\architecture\world-generation\build\world.physics.mechanics\report.json` |
-| 编译报告 | `G:\组件测试\architecture\world-generation\build\world.physics.mechanics\compile-report.json` |
-| 补丁文件 | `G:\组件测试\architecture\world-generation\build\world.physics.mechanics\patches\patch.002.system-diagnosis.json` |
-| 补丁报告 | `G:\组件测试\architecture\world-generation\build\world.physics.mechanics\patch-report.json` |
-| Token 账本 | `G:\组件测试\architecture\world-generation\build\token-usage.jsonl` |
+| 基线 bundle | `architecture\world-generation\build\world.physics.mechanics\bundle.json`（worldRevision 0，specHash `7190d88b84e5819b…ff9e583a`） |
+| 补丁 bundle | `architecture\world-generation\build\world.physics.mechanics\bundle.rev1.json`（worldRevision 1） |
+| 基线 WorldSpec | `architecture\world-generation\build\world.physics.mechanics\world-spec.json` |
+| 补丁 WorldSpec | `architecture\world-generation\build\world.physics.mechanics\world-spec.rev1.json` |
+| 基线快照 | `architecture\world-generation\build\world.physics.mechanics\world-spec.snapshot.json` |
+| 资产清单 | `architecture\world-generation\build\world.physics.mechanics\asset-manifest.json`（20 条） |
+| 生成清单 | `architecture\world-generation\build\world.physics.mechanics\generation-manifest.json` |
+| 生成报告 | `architecture\world-generation\build\world.physics.mechanics\report.json` |
+| 编译报告 | `architecture\world-generation\build\world.physics.mechanics\compile-report.json` |
+| 补丁文件 | `architecture\world-generation\build\world.physics.mechanics\patches\patch.002.system-diagnosis.json` |
+| 补丁报告 | `architecture\world-generation\build\world.physics.mechanics\patch-report.json` |
+| Token 账本 | `architecture\world-generation\build\token-usage.jsonl` |
 
 ### 4.4 目标覆盖核算
 
@@ -191,7 +191,7 @@ node architecture/schema/validate-world.mjs --bundle `
 
 - 开关：`--use-llm`；阶段：`world-brief`（仅喂世界简报，未把整份 spec 交给模型）。
 - 网关：`http://127.0.0.1:3010/v1`（`world-design-app/.env`：`LLM_BASE_URL`、`LLM_MODEL=deepseek-v4.1-flash`；密钥仅从环境读取，未写入任何产物/日志）。
-- 账本路径：`G:\组件测试\architecture\world-generation\build\token-usage.jsonl`；**累计行数 1**。
+- 账本路径：`architecture\world-generation\build\token-usage.jsonl`；**累计行数 1**。
 
 | 记录字段 | 值 |
 |---|---|
@@ -228,9 +228,9 @@ node architecture/schema/validate-world.mjs --bundle `
 
 ### 6.1 输入与范围
 
-- 模板索引（只读）：`G:\组件测试\godot-client\data\templates\index.json`（6 个 `templateId`）。
-- 模板源 spec（只读，字节不变）：`G:\组件测试\architecture\world-templates\base-worlds\<prefix>\world-spec.json`。
-- 知识点来源：`world-design-app/data/learning-design-tests/newton-laws/design.json` 的 `knowledgeStructure`（6 条 KP）。
+- 模板索引（只读）：`godot-client\data\templates\index.json`（6 个 `templateId`）。
+- 模板源 spec（只读，字节不变）：`architecture\world-templates\base-worlds\<prefix>\world-spec.json`。
+- 知识点来源：`architecture/world-generation/fixtures/newton-laws/learning-design.json` 的 `knowledgeStructure`（6 条 KP）。
 - 可写产物目录：`architecture\world-generation\build\templates\<prefix>\`。
 
 ### 6.2 执行命令
@@ -265,7 +265,7 @@ node architecture/world-generation/tools/compile-template-bundles.mjs --publish
 
 ### 6.5 发布产物
 
-目录：`G:\组件测试\godot-client\data\templates\bundles\`
+目录：`godot-client\data\templates\bundles\`
 
 | 文件 | 内容 |
 |---|---|

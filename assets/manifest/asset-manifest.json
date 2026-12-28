@@ -1,0 +1,6299 @@
+{
+ "schemaVersion": "1.0.0",
+ "project": {
+  "name": "矩阵的秩 · 2.5D 知识岛",
+  "library": "第一批 2.5D 游戏美术资产库",
+  "style": "Polished Stylized Isometric 2.5D",
+  "qualityTier": "Balanced Quality",
+  "unit": "meter",
+  "engine": "Three.js (browser)"
+ },
+ "generatedAt": "2026-12-06",
+ "styleProfile": "manifest/style-profile.json",
+ "counts": {
+  "total": 54,
+  "byCategory": {
+   "environment": 17,
+   "furniture": 11,
+   "equipment": 10,
+   "decoration": 9,
+   "interactive": 7
+  },
+  "byGroup": {
+   "A": 17,
+   "B": 11,
+   "C": 10,
+   "D": 9,
+   "E": 7
+  },
+  "trianglesTotal": 8523,
+  "bytesTotal": 774828,
+  "sources": {
+   "kenneyPacks": 6,
+   "polyPizzaModels": 2,
+   "ambientCGMaterials": 6
+  }
+ },
+ "validation": {
+  "glbMagicOK": 54,
+  "externalImageURIs": 0,
+  "embeddedTextureAssets": 37,
+  "textureMaxSize": 512,
+  "maxAssetBytes": 65292,
+  "maxAssetTriangles": 1182,
+  "uniqueSourceFiles": 54,
+  "uniqueGlbHashes": 54
+ },
+ "assets": [
+  {
+   "id": "env.arch-01",
+   "slug": "env-arch-01",
+   "name": "圆拱门洞",
+   "category": "environment",
+   "group": "A",
+   "slot": "Arches",
+   "purpose": "2 米宽圆拱门洞墙，不含门扇。",
+   "tags": [
+    "modular",
+    "arch",
+    "doorway"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Building Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/building-kit",
+    "originalFile": "assets/incoming/kenney/kenney_building-kit/Models/GLB format/wall-doorway-round.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/building-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/environment/env-arch-01.glb",
+    "preview": "previews/env-arch-01.png",
+    "thumbnail": "thumbnails/env-arch-01.jpg",
+    "metadata": "approved/environment/env-arch-01.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     2.0,
+     2.4,
+     0.2
+    ],
+    "bounds": [
+     [
+      -1.0,
+      0.0,
+      -0.1
+     ],
+     [
+      1.0,
+      2.4,
+      0.1
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 164,
+    "vertices": 184,
+    "meshes": 1,
+    "primitives": 1,
+    "nodes": 1
+   },
+   "materials": [
+    {
+     "name": "colormap",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": true
+    }
+   ],
+   "textures": [
+    {
+     "mimeType": "image/png",
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 4012,
+     "embedded": true,
+     "name": null
+    }
+   ],
+   "integrity": {
+    "bytes": 13432,
+    "sha256": "c0767f3115faa93657863fc82ecd269856d80e7f36e7397a130c7a9cf4f05ac2",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 1.0,
+    "yawDeg": -90.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/environment/env-arch-01.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "env.wall-corner-01",
+   "slug": "env-wall-corner-01",
+   "name": "转角墙体",
+   "category": "environment",
+   "group": "A",
+   "slot": "Corner Walls",
+   "purpose": "L 形转角墙，与标准墙体拼接成房间。",
+   "tags": [
+    "modular",
+    "wall",
+    "corner"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Building Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/building-kit",
+    "originalFile": "assets/incoming/kenney/kenney_building-kit/Models/GLB format/wall-corner.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/building-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/environment/env-wall-corner-01.glb",
+    "preview": "previews/env-wall-corner-01.png",
+    "thumbnail": "thumbnails/env-wall-corner-01.jpg",
+    "metadata": "approved/environment/env-wall-corner-01.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     2.0,
+     2.4,
+     2.0
+    ],
+    "bounds": [
+     [
+      -1.0,
+      0.0,
+      -1.0
+     ],
+     [
+      1.0,
+      2.4,
+      1.0
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 16,
+    "vertices": 30,
+    "meshes": 1,
+    "primitives": 1,
+    "nodes": 1
+   },
+   "materials": [
+    {
+     "name": "colormap",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": true
+    }
+   ],
+   "textures": [
+    {
+     "mimeType": "image/png",
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 4012,
+     "embedded": true,
+     "name": null
+    }
+   ],
+   "integrity": {
+    "bytes": 6668,
+    "sha256": "c6875d9e07013160d77e58e4eb4d6c40bb30fd62250cd79fa04f60f7a9f256dc",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 1.0,
+    "yawDeg": -90.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/environment/env-wall-corner-01.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "env.door-01",
+   "slug": "env-door-01",
+   "name": "圆拱门",
+   "category": "environment",
+   "group": "A",
+   "slot": "Doors",
+   "purpose": "带圆拱顶的门扇，适合工坊与实验室入口。",
+   "tags": [
+    "modular",
+    "door",
+    "arch"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Building Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/building-kit",
+    "originalFile": "assets/incoming/kenney/kenney_building-kit/Models/GLB format/door-rotate-round-a.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/building-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/environment/env-door-01.glb",
+    "preview": "previews/env-door-01.png",
+    "thumbnail": "thumbnails/env-door-01.jpg",
+    "metadata": "approved/environment/env-door-01.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     0.925,
+     2.1,
+     0.25
+    ],
+    "bounds": [
+     [
+      -0.462,
+      0.0,
+      -0.125
+     ],
+     [
+      0.462,
+      2.1,
+      0.125
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 172,
+    "vertices": 282,
+    "meshes": 2,
+    "primitives": 2,
+    "nodes": 3
+   },
+   "materials": [
+    {
+     "name": "colormap",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": true
+    }
+   ],
+   "textures": [
+    {
+     "mimeType": "image/png",
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 4012,
+     "embedded": true,
+     "name": null
+    }
+   ],
+   "integrity": {
+    "bytes": 17828,
+    "sha256": "69a532c39c541383c9fe2c70b955ead7c16dabf41a0058dc1aeb838cd6f139a4",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 1.0,
+    "yawDeg": -90.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/environment/env-door-01.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "env.door-02",
+   "slug": "env-door-02",
+   "name": "方角门",
+   "category": "environment",
+   "group": "A",
+   "slot": "Doors",
+   "purpose": "方角门扇，与标准门洞墙配合使用。",
+   "tags": [
+    "modular",
+    "door",
+    "square"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Building Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/building-kit",
+    "originalFile": "assets/incoming/kenney/kenney_building-kit/Models/GLB format/door-rotate-square-a.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/building-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/environment/env-door-02.glb",
+    "preview": "previews/env-door-02.png",
+    "thumbnail": "thumbnails/env-door-02.jpg",
+    "metadata": "approved/environment/env-door-02.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     0.925,
+     2.1,
+     0.25
+    ],
+    "bounds": [
+     [
+      -0.462,
+      0.0,
+      -0.125
+     ],
+     [
+      0.462,
+      2.1,
+      0.125
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 188,
+    "vertices": 320,
+    "meshes": 2,
+    "primitives": 2,
+    "nodes": 3
+   },
+   "materials": [
+    {
+     "name": "colormap",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": true
+    }
+   ],
+   "textures": [
+    {
+     "mimeType": "image/png",
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 4012,
+     "embedded": true,
+     "name": null
+    }
+   ],
+   "integrity": {
+    "bytes": 19232,
+    "sha256": "967fda64eafc059be4774707f49ce7c47932ebd47ac21181fb14065ed6e8b315",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 1.0,
+    "yawDeg": -90.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/environment/env-door-02.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "env.floor-tile-01",
+   "slug": "env-floor-tile-01",
+   "name": "标准地砖 2×2 m",
+   "category": "environment",
+   "group": "A",
+   "slot": "Floor Tiles",
+   "purpose": "2×2 米模块化地砖，作为室内地面基础网格。",
+   "tags": [
+    "modular",
+    "floor",
+    "2m"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Building Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/building-kit",
+    "originalFile": "assets/incoming/kenney/kenney_building-kit/Models/GLB format/floor.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/building-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/environment/env-floor-tile-01.glb",
+    "preview": "previews/env-floor-tile-01.png",
+    "thumbnail": "thumbnails/env-floor-tile-01.jpg",
+    "metadata": "approved/environment/env-floor-tile-01.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     2.0,
+     0.1,
+     2.0
+    ],
+    "bounds": [
+     [
+      -1.0,
+      0.0,
+      -1.0
+     ],
+     [
+      1.0,
+      0.1,
+      1.0
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 12,
+    "vertices": 24,
+    "meshes": 1,
+    "primitives": 1,
+    "nodes": 1
+   },
+   "materials": [
+    {
+     "name": "colormap",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": true,
+     "baseColorTexture": true
+    }
+   ],
+   "textures": [
+    {
+     "mimeType": "image/png",
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 4012,
+     "embedded": true,
+     "name": null
+    }
+   ],
+   "integrity": {
+    "bytes": 6308,
+    "sha256": "1e1dfd2a63c93a533f73bd0a4ec917dfc22f527e93b824c842b23b886e8be53e",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 1.0,
+    "yawDeg": 0.0,
+    "doubleSided": true,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/environment/env-floor-tile-01.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "env.floor-tile-02",
+   "slug": "env-floor-tile-02",
+   "name": "半宽地砖 1×2 m",
+   "category": "environment",
+   "group": "A",
+   "slot": "Floor Tiles",
+   "purpose": "1×2 米地砖，用于补齐靠墙或走廊边缘。",
+   "tags": [
+    "modular",
+    "floor",
+    "1m"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Building Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/building-kit",
+    "originalFile": "assets/incoming/kenney/kenney_building-kit/Models/GLB format/floor-half.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/building-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/environment/env-floor-tile-02.glb",
+    "preview": "previews/env-floor-tile-02.png",
+    "thumbnail": "thumbnails/env-floor-tile-02.jpg",
+    "metadata": "approved/environment/env-floor-tile-02.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     1.0,
+     0.1,
+     2.0
+    ],
+    "bounds": [
+     [
+      -0.5,
+      0.0,
+      -1.0
+     ],
+     [
+      0.5,
+      0.1,
+      1.0
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 12,
+    "vertices": 24,
+    "meshes": 1,
+    "primitives": 1,
+    "nodes": 1
+   },
+   "materials": [
+    {
+     "name": "colormap",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": true,
+     "baseColorTexture": true
+    }
+   ],
+   "textures": [
+    {
+     "mimeType": "image/png",
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 4012,
+     "embedded": true,
+     "name": null
+    }
+   ],
+   "integrity": {
+    "bytes": 6316,
+    "sha256": "16c0785f632b257b456bd2ccb67eef1ae60e026430a67ebbe8b818bb01c25b81",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 1.0,
+    "yawDeg": 0.0,
+    "doubleSided": true,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/environment/env-floor-tile-02.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "env.floor-tile-03",
+   "slug": "env-floor-tile-03",
+   "name": "小地砖 1×1 m",
+   "category": "environment",
+   "group": "A",
+   "slot": "Floor Tiles",
+   "purpose": "1×1 米地砖，用于转角、设备脚下和小平台。",
+   "tags": [
+    "modular",
+    "floor",
+    "1m"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Building Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/building-kit",
+    "originalFile": "assets/incoming/kenney/kenney_building-kit/Models/GLB format/floor-quarter.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/building-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/environment/env-floor-tile-03.glb",
+    "preview": "previews/env-floor-tile-03.png",
+    "thumbnail": "thumbnails/env-floor-tile-03.jpg",
+    "metadata": "approved/environment/env-floor-tile-03.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     1.0,
+     0.1,
+     1.0
+    ],
+    "bounds": [
+     [
+      -0.5,
+      0.0,
+      -0.5
+     ],
+     [
+      0.5,
+      0.1,
+      0.5
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 12,
+    "vertices": 24,
+    "meshes": 1,
+    "primitives": 1,
+    "nodes": 1
+   },
+   "materials": [
+    {
+     "name": "colormap",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": true,
+     "baseColorTexture": true
+    }
+   ],
+   "textures": [
+    {
+     "mimeType": "image/png",
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 4012,
+     "embedded": true,
+     "name": null
+    }
+   ],
+   "integrity": {
+    "bytes": 6396,
+    "sha256": "64296a97770bcfffcb31a7c67f5b5b80311dc9c5a7f3eb40b3454c134556b07f",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 1.0,
+    "yawDeg": 0.0,
+    "doubleSided": true,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/environment/env-floor-tile-03.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "env.pillar-01",
+   "slug": "env-pillar-01",
+   "name": "标准方柱",
+   "category": "environment",
+   "group": "A",
+   "slot": "Pillars",
+   "purpose": "0.5 米直径、2.4 米高圆柱，用于结构支撑。",
+   "tags": [
+    "modular",
+    "pillar",
+    "column"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Building Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/building-kit",
+    "originalFile": "assets/incoming/kenney/kenney_building-kit/Models/GLB format/column.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/building-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/environment/env-pillar-01.glb",
+    "preview": "previews/env-pillar-01.png",
+    "thumbnail": "thumbnails/env-pillar-01.jpg",
+    "metadata": "approved/environment/env-pillar-01.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     0.5,
+     2.4,
+     0.5
+    ],
+    "bounds": [
+     [
+      -0.25,
+      0.0,
+      -0.25
+     ],
+     [
+      0.25,
+      2.4,
+      0.25
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 38,
+    "vertices": 52,
+    "meshes": 1,
+    "primitives": 1,
+    "nodes": 1
+   },
+   "materials": [
+    {
+     "name": "colormap",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": true
+    }
+   ],
+   "textures": [
+    {
+     "mimeType": "image/png",
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 4012,
+     "embedded": true,
+     "name": null
+    }
+   ],
+   "integrity": {
+    "bytes": 7524,
+    "sha256": "38bdaa7d9b38211183ca8e4e704fad3cc47c383bb66ffb48ab6cc6ce4ba8f805",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 1.0,
+    "yawDeg": 0.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/environment/env-pillar-01.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "env.pillar-02",
+   "slug": "env-pillar-02",
+   "name": "宽柱",
+   "category": "environment",
+   "group": "A",
+   "slot": "Pillars",
+   "purpose": "0.7 米宽柱，适合大厅与门廊。",
+   "tags": [
+    "modular",
+    "pillar",
+    "wide"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Building Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/building-kit",
+    "originalFile": "assets/incoming/kenney/kenney_building-kit/Models/GLB format/column-wide.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/building-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/environment/env-pillar-02.glb",
+    "preview": "previews/env-pillar-02.png",
+    "thumbnail": "thumbnails/env-pillar-02.jpg",
+    "metadata": "approved/environment/env-pillar-02.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     0.7,
+     2.4,
+     0.7
+    ],
+    "bounds": [
+     [
+      -0.35,
+      0.0,
+      -0.35
+     ],
+     [
+      0.35,
+      2.4,
+      0.35
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 38,
+    "vertices": 52,
+    "meshes": 1,
+    "primitives": 1,
+    "nodes": 1
+   },
+   "materials": [
+    {
+     "name": "colormap",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": true
+    }
+   ],
+   "textures": [
+    {
+     "mimeType": "image/png",
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 4012,
+     "embedded": true,
+     "name": null
+    }
+   ],
+   "integrity": {
+    "bytes": 7592,
+    "sha256": "37f790af2e15e968ee916f19eb4c33838e26400cd1da9eabfa5272d500febb73",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 1.0,
+    "yawDeg": 0.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/environment/env-pillar-02.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "env.platform-01",
+   "slug": "env-platform-01",
+   "name": "金属平台 1.2×1.2 m",
+   "category": "environment",
+   "group": "A",
+   "slot": "Platforms",
+   "purpose": "1.2 米见方的金属承重平台，带面板细节，适合抬高设备或展台。",
+   "tags": [
+    "modular",
+    "platform",
+    "metal"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Space Station Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/space-station-kit",
+    "originalFile": "assets/incoming/kenney/kenney_space-station-kit/Models/GLB format/floor-panel.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/space-station-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/environment/env-platform-01.glb",
+    "preview": "previews/env-platform-01.png",
+    "thumbnail": "thumbnails/env-platform-01.jpg",
+    "metadata": "approved/environment/env-platform-01.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     1.2,
+     0.36,
+     1.2
+    ],
+    "bounds": [
+     [
+      -0.6,
+      0.0,
+      -0.6
+     ],
+     [
+      0.6,
+      0.36,
+      0.6
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 92,
+    "vertices": 144,
+    "meshes": 1,
+    "primitives": 1,
+    "nodes": 1
+   },
+   "materials": [
+    {
+     "name": "colormap",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": true
+    }
+   ],
+   "textures": [
+    {
+     "mimeType": "image/png",
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 3344,
+     "embedded": true,
+     "name": null
+    }
+   ],
+   "integrity": {
+    "bytes": 10540,
+    "sha256": "66703696bbcf5f85d038b45d756a7492a1a08b2dc8df016914a3d5824845b29b",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 1.2,
+    "yawDeg": 0.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/environment/env-platform-01.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "env.platform-02",
+   "slug": "env-platform-02",
+   "name": "加高平台 1.2×1.2 m",
+   "category": "environment",
+   "group": "A",
+   "slot": "Platforms",
+   "purpose": "带 30 cm 厚度的加高平台，用于制造高低差。",
+   "tags": [
+    "modular",
+    "platform",
+    "raised"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Space Station Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/space-station-kit",
+    "originalFile": "assets/incoming/kenney/kenney_space-station-kit/Models/GLB format/floor.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/space-station-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/environment/env-platform-02.glb",
+    "preview": "previews/env-platform-02.png",
+    "thumbnail": "thumbnails/env-platform-02.jpg",
+    "metadata": "approved/environment/env-platform-02.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     1.2,
+     0.36,
+     1.2
+    ],
+    "bounds": [
+     [
+      -0.6,
+      0.0,
+      -0.6
+     ],
+     [
+      0.6,
+      0.36,
+      0.6
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 12,
+    "vertices": 24,
+    "meshes": 1,
+    "primitives": 1,
+    "nodes": 1
+   },
+   "materials": [
+    {
+     "name": "colormap",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": true,
+     "baseColorTexture": true
+    }
+   ],
+   "textures": [
+    {
+     "mimeType": "image/png",
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 3344,
+     "embedded": true,
+     "name": null
+    }
+   ],
+   "integrity": {
+    "bytes": 5716,
+    "sha256": "52b4c58cb8f2c91e518949114dcf580f8b2bd1d015b1903c3a223835fa708c23",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 1.2,
+    "yawDeg": 0.0,
+    "doubleSided": true,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/environment/env-platform-02.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "env.railing-01",
+   "slug": "env-railing-01",
+   "name": "平台护栏",
+   "category": "environment",
+   "group": "A",
+   "slot": "Railings",
+   "purpose": "1.8 米长金属护栏，用于平台与夹层边缘。",
+   "tags": [
+    "modular",
+    "railing",
+    "metal"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Space Station Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/space-station-kit",
+    "originalFile": "assets/incoming/kenney/kenney_space-station-kit/Models/GLB format/balcony-rail.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/space-station-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/environment/env-railing-01.glb",
+    "preview": "previews/env-railing-01.png",
+    "thumbnail": "thumbnails/env-railing-01.jpg",
+    "metadata": "approved/environment/env-railing-01.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     1.8,
+     0.72,
+     1.26
+    ],
+    "bounds": [
+     [
+      -0.9,
+      0.0,
+      -0.63
+     ],
+     [
+      0.9,
+      0.72,
+      0.63
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 214,
+    "vertices": 388,
+    "meshes": 1,
+    "primitives": 1,
+    "nodes": 1
+   },
+   "materials": [
+    {
+     "name": "colormap",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": true
+    }
+   ],
+   "textures": [
+    {
+     "mimeType": "image/png",
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 3344,
+     "embedded": true,
+     "name": null
+    }
+   ],
+   "integrity": {
+    "bytes": 19832,
+    "sha256": "4394398ff5b3ee122f674966f603a928f37f0e3e71dafec436975688a591e702",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 1.8,
+    "yawDeg": 0.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/environment/env-railing-01.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "env.stairs-01",
+   "slug": "env-stairs-01",
+   "name": "封闭楼梯",
+   "category": "environment",
+   "group": "A",
+   "slot": "Stairs",
+   "purpose": "2.5 米高封闭式楼梯，用于楼层连接。",
+   "tags": [
+    "modular",
+    "stairs",
+    "2.5m"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Building Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/building-kit",
+    "originalFile": "assets/incoming/kenney/kenney_building-kit/Models/GLB format/stairs-closed.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/building-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/environment/env-stairs-01.glb",
+    "preview": "previews/env-stairs-01.png",
+    "thumbnail": "thumbnails/env-stairs-01.jpg",
+    "metadata": "approved/environment/env-stairs-01.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     1.3,
+     2.5,
+     4.0
+    ],
+    "bounds": [
+     [
+      -0.65,
+      0.0,
+      -2.0
+     ],
+     [
+      0.65,
+      2.5,
+      2.0
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 148,
+    "vertices": 268,
+    "meshes": 1,
+    "primitives": 1,
+    "nodes": 1
+   },
+   "materials": [
+    {
+     "name": "colormap",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": true
+    }
+   ],
+   "textures": [
+    {
+     "mimeType": "image/png",
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 4012,
+     "embedded": true,
+     "name": null
+    }
+   ],
+   "integrity": {
+    "bytes": 15812,
+    "sha256": "f74a1dc09d35df6aab816f5b768ec0843786ed70890309cb14533ad7b78dbc07",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 1.0,
+    "yawDeg": 0.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/environment/env-stairs-01.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "env.wall-01",
+   "slug": "env-wall-01",
+   "name": "标准墙体 2×2.4 m",
+   "category": "environment",
+   "group": "A",
+   "slot": "Walls",
+   "purpose": "2 米宽、2.4 米高的模块化墙体，室内隔断基础件。",
+   "tags": [
+    "modular",
+    "wall",
+    "2m"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Building Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/building-kit",
+    "originalFile": "assets/incoming/kenney/kenney_building-kit/Models/GLB format/wall.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/building-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/environment/env-wall-01.glb",
+    "preview": "previews/env-wall-01.png",
+    "thumbnail": "thumbnails/env-wall-01.jpg",
+    "metadata": "approved/environment/env-wall-01.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     2.0,
+     2.4,
+     0.1
+    ],
+    "bounds": [
+     [
+      -1.0,
+      0.0,
+      -0.05
+     ],
+     [
+      1.0,
+      2.4,
+      0.05
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 10,
+    "vertices": 20,
+    "meshes": 1,
+    "primitives": 1,
+    "nodes": 1
+   },
+   "materials": [
+    {
+     "name": "colormap",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": true
+    }
+   ],
+   "textures": [
+    {
+     "mimeType": "image/png",
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 4012,
+     "embedded": true,
+     "name": null
+    }
+   ],
+   "integrity": {
+    "bytes": 6296,
+    "sha256": "76fd2aed189088ef9b38c8ec6e98a6eca534a33a8c6bc2f7fe0034c7080188be",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 1.0,
+    "yawDeg": -90.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/environment/env-wall-01.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "env.wall-low-01",
+   "slug": "env-wall-low-01",
+   "name": "半高墙 1.2 m",
+   "category": "environment",
+   "group": "A",
+   "slot": "Walls",
+   "purpose": "1.2 米高矮墙，用于分区而不遮挡视线。",
+   "tags": [
+    "modular",
+    "wall",
+    "low"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Building Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/building-kit",
+    "originalFile": "assets/incoming/kenney/kenney_building-kit/Models/GLB format/wall-low.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/building-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/environment/env-wall-low-01.glb",
+    "preview": "previews/env-wall-low-01.png",
+    "thumbnail": "thumbnails/env-wall-low-01.jpg",
+    "metadata": "approved/environment/env-wall-low-01.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     2.0,
+     1.2,
+     0.1
+    ],
+    "bounds": [
+     [
+      -1.0,
+      0.0,
+      -0.05
+     ],
+     [
+      1.0,
+      1.2,
+      0.05
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     -0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 10,
+    "vertices": 20,
+    "meshes": 1,
+    "primitives": 1,
+    "nodes": 1
+   },
+   "materials": [
+    {
+     "name": "colormap",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": true
+    }
+   ],
+   "textures": [
+    {
+     "mimeType": "image/png",
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 4012,
+     "embedded": true,
+     "name": null
+    }
+   ],
+   "integrity": {
+    "bytes": 6304,
+    "sha256": "65732983db49a5da13bf596ebdc960d7945a8d5dd62b00a73b3211ae0fcd9ae7",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 1.0,
+    "yawDeg": -90.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/environment/env-wall-low-01.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "env.window-01",
+   "slug": "env-window-01",
+   "name": "宽窗墙 4 m",
+   "category": "environment",
+   "group": "A",
+   "slot": "Windows",
+   "purpose": "4 米宽横向长窗墙，提供大面积采光。",
+   "tags": [
+    "modular",
+    "window",
+    "wide"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Building Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/building-kit",
+    "originalFile": "assets/incoming/kenney/kenney_building-kit/Models/GLB format/wall-window-wide-square.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/building-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/environment/env-window-01.glb",
+    "preview": "previews/env-window-01.png",
+    "thumbnail": "thumbnails/env-window-01.jpg",
+    "metadata": "approved/environment/env-window-01.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     4.0,
+     2.4,
+     0.2
+    ],
+    "bounds": [
+     [
+      -2.0,
+      0.0,
+      -0.1
+     ],
+     [
+      2.0,
+      2.4,
+      0.1
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 98,
+    "vertices": 116,
+    "meshes": 2,
+    "primitives": 2,
+    "nodes": 2
+   },
+   "materials": [
+    {
+     "name": "colormap",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": true
+    },
+    {
+     "name": "glass",
+     "metallic": 0.0,
+     "roughness": 0.12,
+     "alphaMode": "BLEND",
+     "doubleSided": true,
+     "baseColorTexture": false
+    }
+   ],
+   "textures": [
+    {
+     "mimeType": "image/png",
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 4012,
+     "embedded": true,
+     "name": null
+    }
+   ],
+   "integrity": {
+    "bytes": 11816,
+    "sha256": "0061ba5b2d619f18979dc150c9b8ca8aee15b8645ac38b4afb98be429e91bdb8",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 1.0,
+    "yawDeg": -90.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/environment/env-window-01.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "env.window-02",
+   "slug": "env-window-02",
+   "name": "圆窗墙",
+   "category": "environment",
+   "group": "A",
+   "slot": "Windows",
+   "purpose": "2 米宽圆窗墙，适合实验室与观测区。",
+   "tags": [
+    "modular",
+    "window",
+    "round"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Building Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/building-kit",
+    "originalFile": "assets/incoming/kenney/kenney_building-kit/Models/GLB format/wall-window-round.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/building-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/environment/env-window-02.glb",
+    "preview": "previews/env-window-02.png",
+    "thumbnail": "thumbnails/env-window-02.jpg",
+    "metadata": "approved/environment/env-window-02.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     2.0,
+     2.4,
+     0.2
+    ],
+    "bounds": [
+     [
+      -1.0,
+      0.0,
+      -0.1
+     ],
+     [
+      1.0,
+      2.4,
+      0.1
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 216,
+    "vertices": 230,
+    "meshes": 2,
+    "primitives": 2,
+    "nodes": 2
+   },
+   "materials": [
+    {
+     "name": "colormap",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": true
+    },
+    {
+     "name": "glass",
+     "metallic": 0.0,
+     "roughness": 0.12,
+     "alphaMode": "BLEND",
+     "doubleSided": true,
+     "baseColorTexture": false
+    }
+   ],
+   "textures": [
+    {
+     "mimeType": "image/png",
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 4012,
+     "embedded": true,
+     "name": null
+    }
+   ],
+   "integrity": {
+    "bytes": 16888,
+    "sha256": "b55e7273e55f2e24a28dbcb5264b41d60077f179ba7b72556c72cfc74f786768",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 1.0,
+    "yawDeg": -90.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/environment/env-window-02.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "furn.bookshelf-01",
+   "slug": "furn-bookshelf-01",
+   "name": "开架书柜",
+   "category": "furniture",
+   "group": "B",
+   "slot": "Bookshelf",
+   "purpose": "四层开放书柜，适合档案与教材陈列。",
+   "tags": [
+    "bookshelf",
+    "storage"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Furniture Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/furniture-kit",
+    "originalFile": "assets/incoming/kenney/kenney_furniture-kit/Models/GLTF format/bookcaseOpen.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/furniture-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/furniture/furn-bookshelf-01.glb",
+    "preview": "previews/furn-bookshelf-01.png",
+    "thumbnail": "thumbnails/furn-bookshelf-01.jpg",
+    "metadata": "approved/furniture/furn-bookshelf-01.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     0.82,
+     1.804,
+     0.512
+    ],
+    "bounds": [
+     [
+      -0.41,
+      0.0,
+      -0.256
+     ],
+     [
+      0.41,
+      1.804,
+      0.256
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 320,
+    "vertices": 400,
+    "meshes": 1,
+    "primitives": 1,
+    "nodes": 1
+   },
+   "materials": [
+    {
+     "name": "wood",
+     "metallic": 0.0,
+     "roughness": 0.72,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": false
+    }
+   ],
+   "textures": [],
+   "integrity": {
+    "bytes": 18160,
+    "sha256": "e816d7710ae30f34438c5139046ace151b48eda5c61a600258c8ed6fe2e08fa9",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 2.05,
+    "yawDeg": 0.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/furniture/furn-bookshelf-01.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "furn.bookshelf-02",
+   "slug": "furn-bookshelf-02",
+   "name": "闭架书柜",
+   "category": "furniture",
+   "group": "B",
+   "slot": "Bookshelf",
+   "purpose": "带门书柜，适合贵重资料收纳。",
+   "tags": [
+    "bookshelf",
+    "storage"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Furniture Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/furniture-kit",
+    "originalFile": "assets/incoming/kenney/kenney_furniture-kit/Models/GLTF format/bookcaseClosed.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/furniture-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/furniture/furn-bookshelf-02.glb",
+    "preview": "previews/furn-bookshelf-02.png",
+    "thumbnail": "thumbnails/furn-bookshelf-02.jpg",
+    "metadata": "approved/furniture/furn-bookshelf-02.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     0.84,
+     1.785,
+     0.525
+    ],
+    "bounds": [
+     [
+      -0.42,
+      0.0,
+      -0.262
+     ],
+     [
+      0.42,
+      1.785,
+      0.262
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 372,
+    "vertices": 540,
+    "meshes": 1,
+    "primitives": 1,
+    "nodes": 1
+   },
+   "materials": [
+    {
+     "name": "wood",
+     "metallic": 0.0,
+     "roughness": 0.72,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": false
+    }
+   ],
+   "textures": [],
+   "integrity": {
+    "bytes": 23264,
+    "sha256": "7244c3d51d8c6b9c3b6129d3f7189501f14282dfe2b1404e50005b634fd2920a",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 2.1,
+    "yawDeg": 0.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/furniture/furn-bookshelf-02.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "furn.cabinet-01",
+   "slug": "furn-cabinet-01",
+   "name": "低柜",
+   "category": "furniture",
+   "group": "B",
+   "slot": "Cabinet",
+   "purpose": "带台面的低矮储物柜，可作边柜或设备台。",
+   "tags": [
+    "cabinet",
+    "storage"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Furniture Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/furniture-kit",
+    "originalFile": "assets/incoming/kenney/kenney_furniture-kit/Models/GLTF format/kitchenCabinet.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/furniture-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/furniture/furn-cabinet-01.glb",
+    "preview": "previews/furn-cabinet-01.png",
+    "thumbnail": "thumbnails/furn-cabinet-01.jpg",
+    "metadata": "approved/furniture/furn-cabinet-01.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     0.86,
+     0.9,
+     0.9
+    ],
+    "bounds": [
+     [
+      -0.43,
+      0.0,
+      -0.45
+     ],
+     [
+      0.43,
+      0.9,
+      0.45
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 114,
+    "vertices": 406,
+    "meshes": 5,
+    "primitives": 5,
+    "nodes": 7
+   },
+   "materials": [
+    {
+     "name": "metal",
+     "metallic": 0.35,
+     "roughness": 0.48,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": false
+    },
+    {
+     "name": "wood",
+     "metallic": 0.0,
+     "roughness": 0.72,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": false
+    },
+    {
+     "name": "woodDark",
+     "metallic": 0.0,
+     "roughness": 0.72,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": false
+    }
+   ],
+   "textures": [],
+   "integrity": {
+    "bytes": 11200,
+    "sha256": "50d7a3a23cf7ea80d6be212eb079927fa50f3e05a79e7f6f597d5ae4cd14d2bf",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 2.0,
+    "yawDeg": 0.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/furniture/furn-cabinet-01.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "furn.cabinet-02",
+   "slug": "furn-cabinet-02",
+   "name": "抽屉柜",
+   "category": "furniture",
+   "group": "B",
+   "slot": "Cabinet",
+   "purpose": "三抽屉矮柜，适合存放工具与资料。",
+   "tags": [
+    "cabinet",
+    "drawer"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Furniture Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/furniture-kit",
+    "originalFile": "assets/incoming/kenney/kenney_furniture-kit/Models/GLTF format/cabinetBedDrawer.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/furniture-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/furniture/furn-cabinet-02.glb",
+    "preview": "previews/furn-cabinet-02.png",
+    "thumbnail": "thumbnails/furn-cabinet-02.jpg",
+    "metadata": "approved/furniture/furn-cabinet-02.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     0.851,
+     0.842,
+     0.695
+    ],
+    "bounds": [
+     [
+      -0.426,
+      0.0,
+      -0.348
+     ],
+     [
+      0.426,
+      0.842,
+      0.348
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 182,
+    "vertices": 588,
+    "meshes": 6,
+    "primitives": 6,
+    "nodes": 9
+   },
+   "materials": [
+    {
+     "name": "wood",
+     "metallic": 0.0,
+     "roughness": 0.72,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": false
+    },
+    {
+     "name": "_defaultMat",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": false
+    },
+    {
+     "name": "metal",
+     "metallic": 0.35,
+     "roughness": 0.48,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": false
+    }
+   ],
+   "textures": [],
+   "integrity": {
+    "bytes": 17056,
+    "sha256": "ac34f013803c8468232a5f0d501fc04e02448fe97dcd6d7def75b0cf6fe3e5ba",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 3.2,
+    "yawDeg": 0.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/furniture/furn-cabinet-02.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "furn.chair-01",
+   "slug": "furn-chair-01",
+   "name": "办公椅",
+   "category": "furniture",
+   "group": "B",
+   "slot": "Chair",
+   "purpose": "带扶手的转椅，适合控制台与办公桌。",
+   "tags": [
+    "chair",
+    "office"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Furniture Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/furniture-kit",
+    "originalFile": "assets/incoming/kenney/kenney_furniture-kit/Models/GLTF format/chairDesk.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/furniture-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/furniture/furn-chair-01.glb",
+    "preview": "previews/furn-chair-01.png",
+    "thumbnail": "thumbnails/furn-chair-01.jpg",
+    "metadata": "approved/furniture/furn-chair-01.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     0.559,
+     1.015,
+     0.525
+    ],
+    "bounds": [
+     [
+      -0.28,
+      0.0,
+      -0.262
+     ],
+     [
+      0.28,
+      1.015,
+      0.262
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     -0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 588,
+    "vertices": 1698,
+    "meshes": 3,
+    "primitives": 3,
+    "nodes": 4
+   },
+   "materials": [
+    {
+     "name": "metalMedium",
+     "metallic": 0.35,
+     "roughness": 0.48,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": false
+    },
+    {
+     "name": "carpet",
+     "metallic": 0.0,
+     "roughness": 0.72,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": false
+    }
+   ],
+   "textures": [],
+   "integrity": {
+    "bytes": 39504,
+    "sha256": "3290e3d52011d5503e77a39a10e64d926d5c110b7c824395f2a8f5a10d53288f",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 1.67,
+    "yawDeg": 0.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/furniture/furn-chair-01.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "furn.chair-02",
+   "slug": "furn-chair-02",
+   "name": "木椅",
+   "category": "furniture",
+   "group": "B",
+   "slot": "Chair",
+   "purpose": "简洁木椅，适合阅览与讨论区。",
+   "tags": [
+    "chair",
+    "wood"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Furniture Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/furniture-kit",
+    "originalFile": "assets/incoming/kenney/kenney_furniture-kit/Models/GLTF format/chair.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/furniture-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/furniture/furn-chair-02.glb",
+    "preview": "previews/furn-chair-02.png",
+    "thumbnail": "thumbnails/furn-chair-02.jpg",
+    "metadata": "approved/furniture/furn-chair-02.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     0.38,
+     0.893,
+     0.38
+    ],
+    "bounds": [
+     [
+      -0.19,
+      0.0,
+      -0.19
+     ],
+     [
+      0.19,
+      0.893,
+      0.19
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 170,
+    "vertices": 230,
+    "meshes": 1,
+    "primitives": 1,
+    "nodes": 1
+   },
+   "materials": [
+    {
+     "name": "wood",
+     "metallic": 0.0,
+     "roughness": 0.72,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": false
+    }
+   ],
+   "textures": [],
+   "integrity": {
+    "bytes": 10928,
+    "sha256": "c4353134f41933d94b06a3318c4e4389c50c310c94837201960a3130331c088b",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 1.9,
+    "yawDeg": 0.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/furniture/furn-chair-02.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "furn.desk-01",
+   "slug": "furn-desk-01",
+   "name": "办公桌",
+   "category": "furniture",
+   "group": "B",
+   "slot": "Desk",
+   "purpose": "带抽屉的办公桌，适合教师工位与记录区。",
+   "tags": [
+    "desk",
+    "office"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Furniture Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/furniture-kit",
+    "originalFile": "assets/incoming/kenney/kenney_furniture-kit/Models/GLTF format/desk.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/furniture-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/furniture/furn-desk-01.glb",
+    "preview": "previews/furn-desk-01.png",
+    "thumbnail": "thumbnails/furn-desk-01.jpg",
+    "metadata": "approved/furniture/furn-desk-01.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     1.506,
+     0.788,
+     0.804
+    ],
+    "bounds": [
+     [
+      -0.753,
+      0.0,
+      -0.402
+     ],
+     [
+      0.753,
+      0.788,
+      0.402
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 198,
+    "vertices": 380,
+    "meshes": 3,
+    "primitives": 3,
+    "nodes": 4
+   },
+   "materials": [
+    {
+     "name": "wood",
+     "metallic": 0.0,
+     "roughness": 0.72,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": false
+    },
+    {
+     "name": "metal",
+     "metallic": 0.35,
+     "roughness": 0.48,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": false
+    }
+   ],
+   "textures": [],
+   "integrity": {
+    "bytes": 15540,
+    "sha256": "1191527f1d8116c52d993b81497fc1275f8ca7e4b4e4185ea745128420a42cb1",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 2.05,
+    "yawDeg": 0.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/furniture/furn-desk-01.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "furn.display-case-01",
+   "slug": "furn-display-case-01",
+   "name": "玻璃展示台",
+   "category": "furniture",
+   "group": "B",
+   "slot": "Display Case",
+   "purpose": "玻璃罩展示台，用于陈列概念模型与学习成果。",
+   "tags": [
+    "display",
+    "glass",
+    "museum"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Space Station Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/space-station-kit",
+    "originalFile": "assets/incoming/kenney/kenney_space-station-kit/Models/GLB format/table-display.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/space-station-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/furniture/furn-display-case-01.glb",
+    "preview": "previews/furn-display-case-01.png",
+    "thumbnail": "thumbnails/furn-display-case-01.jpg",
+    "metadata": "approved/furniture/furn-display-case-01.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     1.676,
+     0.81,
+     1.101
+    ],
+    "bounds": [
+     [
+      -0.838,
+      0.0,
+      -0.551
+     ],
+     [
+      0.838,
+      0.81,
+      0.551
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 240,
+    "vertices": 418,
+    "meshes": 2,
+    "primitives": 2,
+    "nodes": 2
+   },
+   "materials": [
+    {
+     "name": "colormap",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": true
+    }
+   ],
+   "textures": [
+    {
+     "mimeType": "image/png",
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 3444,
+     "embedded": true,
+     "name": null
+    }
+   ],
+   "integrity": {
+    "bytes": 22380,
+    "sha256": "43f193dcf777e1989a00fcefbb1ea1fb5ed103bd518c83b3c563178048d3e717",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 1.35,
+    "yawDeg": 0.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/furniture/furn-display-case-01.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "furn.stool-01",
+   "slug": "furn-stool-01",
+   "name": "高脚凳",
+   "category": "furniture",
+   "group": "B",
+   "slot": "Stool",
+   "purpose": "方形高脚凳，适合工作台与吧台。",
+   "tags": [
+    "stool",
+    "wood"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Furniture Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/furniture-kit",
+    "originalFile": "assets/incoming/kenney/kenney_furniture-kit/Models/GLTF format/stoolBarSquare.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/furniture-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/furniture/furn-stool-01.glb",
+    "preview": "previews/furn-stool-01.png",
+    "thumbnail": "thumbnails/furn-stool-01.jpg",
+    "metadata": "approved/furniture/furn-stool-01.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     0.292,
+     0.769,
+     0.28
+    ],
+    "bounds": [
+     [
+      -0.146,
+      0.0,
+      -0.14
+     ],
+     [
+      0.146,
+      0.769,
+      0.14
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     -0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 142,
+    "vertices": 388,
+    "meshes": 2,
+    "primitives": 2,
+    "nodes": 3
+   },
+   "materials": [
+    {
+     "name": "wood",
+     "metallic": 0.0,
+     "roughness": 0.72,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": false
+    },
+    {
+     "name": "carpet",
+     "metallic": 0.0,
+     "roughness": 0.72,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": false
+    }
+   ],
+   "textures": [],
+   "integrity": {
+    "bytes": 10164,
+    "sha256": "a19f2074964df4f2d011568591aec66be4a73a23af14d6f9bbbcfda893773255",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 1.9,
+    "yawDeg": 0.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/furniture/furn-stool-01.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "furn.storage-cart-01",
+   "slug": "furn-storage-cart-01",
+   "name": "储物手推车",
+   "category": "furniture",
+   "group": "B",
+   "slot": "Storage Cart",
+   "purpose": "带货箱的手推车，用于物料周转与收纳。",
+   "tags": [
+    "cart",
+    "storage",
+    "mobile"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Mini Shop",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/mini-shop",
+    "originalFile": "assets/incoming/kenney/kenney_mini-shop/Models/GLB format/hand-truck.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/mini-shop-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/furniture/furn-storage-cart-01.glb",
+    "preview": "previews/furn-storage-cart-01.png",
+    "thumbnail": "thumbnails/furn-storage-cart-01.jpg",
+    "metadata": "approved/furniture/furn-storage-cart-01.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     0.784,
+     1.148,
+     0.773
+    ],
+    "bounds": [
+     [
+      -0.392,
+      0.0,
+      -0.386
+     ],
+     [
+      0.392,
+      1.148,
+      0.386
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 334,
+    "vertices": 582,
+    "meshes": 2,
+    "primitives": 2,
+    "nodes": 2
+   },
+   "materials": [
+    {
+     "name": "colormap",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": true
+    }
+   ],
+   "textures": [
+    {
+     "mimeType": "image/png",
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 3672,
+     "embedded": true,
+     "name": null
+    }
+   ],
+   "integrity": {
+    "bytes": 28956,
+    "sha256": "0eb64998c9b174d013ebe72828f0d87febbcfed3429f92f07bb2f3298b1f3a9a",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 2.1,
+    "yawDeg": 0.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/furniture/furn-storage-cart-01.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "furn.workbench-01",
+   "slug": "furn-workbench-01",
+   "name": "工坊工作台",
+   "category": "furniture",
+   "group": "B",
+   "slot": "Workbench",
+   "purpose": "带背板和工具细节的木质工作台，工坊核心操作位。",
+   "tags": [
+    "workbench",
+    "wood",
+    "craft"
+   ],
+   "source": {
+    "site": "Poly Pizza",
+    "pack": "Kenney Low Poly Furniture & Decor",
+    "author": "Kenney",
+    "url": "https://poly.pizza/m/pX3YnfKa6Q",
+    "originalFile": "assets/incoming/polypizza/workbench-kenney/model.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/polypizza/workbench-kenney/LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/furniture/furn-workbench-01.glb",
+    "preview": "previews/furn-workbench-01.png",
+    "thumbnail": "thumbnails/furn-workbench-01.jpg",
+    "metadata": "approved/furniture/furn-workbench-01.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     1.213,
+     1.072,
+     1.129
+    ],
+    "bounds": [
+     [
+      -0.606,
+      0.0,
+      -0.564
+     ],
+     [
+      0.606,
+      1.072,
+      0.564
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 226,
+    "vertices": 376,
+    "meshes": 5,
+    "primitives": 5,
+    "nodes": 7
+   },
+   "materials": [
+    {
+     "name": "woodDark",
+     "metallic": 0.0,
+     "roughness": 0.72,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": false
+    },
+    {
+     "name": "wood",
+     "metallic": 0.0,
+     "roughness": 0.72,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": false
+    },
+    {
+     "name": "metal",
+     "metallic": 0.35,
+     "roughness": 0.48,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": false
+    },
+    {
+     "name": "rock",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": false
+    }
+   ],
+   "textures": [],
+   "integrity": {
+    "bytes": 21508,
+    "sha256": "e18b847781c0c894c1e5a9cb5c67aa42110d4e68f6395493b6990441b3d3be51",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 4.2,
+    "yawDeg": 0.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/furniture/furn-workbench-01.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "eq.computer-terminal-01",
+   "slug": "eq-computer-terminal-01",
+   "name": "计算机终端",
+   "category": "equipment",
+   "group": "C",
+   "slot": "Computer Terminal",
+   "purpose": "立式计算机终端，适合作为信息查询点。",
+   "tags": [
+    "terminal",
+    "computer",
+    "screen"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Space Station Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/space-station-kit",
+    "originalFile": "assets/incoming/kenney/kenney_space-station-kit/Models/GLB format/computer.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/space-station-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/equipment/eq-computer-terminal-01.glb",
+    "preview": "previews/eq-computer-terminal-01.png",
+    "thumbnail": "thumbnails/eq-computer-terminal-01.jpg",
+    "metadata": "approved/equipment/eq-computer-terminal-01.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     0.494,
+     0.661,
+     0.455
+    ],
+    "bounds": [
+     [
+      -0.247,
+      0.0,
+      -0.228
+     ],
+     [
+      0.247,
+      0.661,
+      0.228
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 140,
+    "vertices": 242,
+    "meshes": 1,
+    "primitives": 1,
+    "nodes": 1
+   },
+   "materials": [
+    {
+     "name": "colormap",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": true
+    }
+   ],
+   "textures": [
+    {
+     "mimeType": "image/png",
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 3444,
+     "embedded": true,
+     "name": null
+    }
+   ],
+   "integrity": {
+    "bytes": 14508,
+    "sha256": "818927d9755d6cd5c45e70e89cb6a8c00bd47a8a8efc8912fd1c942d43bde9f0",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 1.0,
+    "yawDeg": 5156.6,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/equipment/eq-computer-terminal-01.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "eq.control-console-01",
+   "slug": "eq-control-console-01",
+   "name": "控制台",
+   "category": "equipment",
+   "group": "C",
+   "slot": "Control Console",
+   "purpose": "带大屏与按键的斜面控制台，用于总控与调度。",
+   "tags": [
+    "console",
+    "control",
+    "screen"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Space Station Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/space-station-kit",
+    "originalFile": "assets/incoming/kenney/kenney_space-station-kit/Models/GLB format/computer-system.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/space-station-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/equipment/eq-control-console-01.glb",
+    "preview": "previews/eq-control-console-01.png",
+    "thumbnail": "thumbnails/eq-control-console-01.jpg",
+    "metadata": "approved/equipment/eq-control-console-01.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     0.895,
+     0.6,
+     1.006
+    ],
+    "bounds": [
+     [
+      -0.447,
+      0.0,
+      -0.503
+     ],
+     [
+      0.447,
+      0.6,
+      0.503
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 176,
+    "vertices": 306,
+    "meshes": 1,
+    "primitives": 1,
+    "nodes": 1
+   },
+   "materials": [
+    {
+     "name": "colormap",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": true
+    }
+   ],
+   "textures": [
+    {
+     "mimeType": "image/png",
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 3444,
+     "embedded": true,
+     "name": null
+    }
+   ],
+   "integrity": {
+    "bytes": 17016,
+    "sha256": "45288b575f5851a706202cee2c69e6e80cd1482f2bec449402c25ecac8ad1db8",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 1.0,
+    "yawDeg": 5156.6,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/equipment/eq-control-console-01.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "eq.display-screen-01",
+   "slug": "eq-display-screen-01",
+   "name": "壁挂显示屏",
+   "category": "equipment",
+   "group": "C",
+   "slot": "Display Screen",
+   "purpose": "大尺寸壁挂显示屏，适合任务板与数据看板。",
+   "tags": [
+    "screen",
+    "display",
+    "wall"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Factory Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/factory-kit",
+    "originalFile": "assets/incoming/kenney/kenney_factory-kit/Models/GLB format/screen-panel-wide.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/factory-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/equipment/eq-display-screen-01.glb",
+    "preview": "previews/eq-display-screen-01.png",
+    "thumbnail": "thumbnails/eq-display-screen-01.jpg",
+    "metadata": "approved/equipment/eq-display-screen-01.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     1.2,
+     0.991,
+     0.657
+    ],
+    "bounds": [
+     [
+      -0.6,
+      0.0,
+      -0.329
+     ],
+     [
+      0.6,
+      0.991,
+      0.329
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 162,
+    "vertices": 276,
+    "meshes": 1,
+    "primitives": 1,
+    "nodes": 1
+   },
+   "materials": [
+    {
+     "name": "colormap",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": true
+    }
+   ],
+   "textures": [
+    {
+     "mimeType": "image/png",
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 2812,
+     "embedded": true,
+     "name": null
+    }
+   ],
+   "integrity": {
+    "bytes": 15204,
+    "sha256": "b4ce074ff9d4a3325a26f9d3493e64ae85a12f6226aef234611297813ee2dbde",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 1.0,
+    "yawDeg": 180.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/equipment/eq-display-screen-01.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "eq.industrial-machine-01",
+   "slug": "eq-industrial-machine-01",
+   "name": "观察窗工业机",
+   "category": "equipment",
+   "group": "C",
+   "slot": "Industrial Machine",
+   "purpose": "带观察窗的工业设备，可作加工与检测主机。",
+   "tags": [
+    "machine",
+    "industrial",
+    "window"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Factory Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/factory-kit",
+    "originalFile": "assets/incoming/kenney/kenney_factory-kit/Models/GLB format/machine-window.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/factory-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/equipment/eq-industrial-machine-01.glb",
+    "preview": "previews/eq-industrial-machine-01.png",
+    "thumbnail": "thumbnails/eq-industrial-machine-01.jpg",
+    "metadata": "approved/equipment/eq-industrial-machine-01.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     1.5,
+     1.29,
+     1.2
+    ],
+    "bounds": [
+     [
+      -0.75,
+      -0.0,
+      -0.6
+     ],
+     [
+      0.75,
+      1.29,
+      0.6
+     ]
+    ],
+    "minY": -0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 428,
+    "vertices": 1420,
+    "meshes": 2,
+    "primitives": 2,
+    "nodes": 3
+   },
+   "materials": [
+    {
+     "name": "colormap",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": true
+    },
+    {
+     "name": "material-glass",
+     "metallic": 0.0,
+     "roughness": 0.12,
+     "alphaMode": "BLEND",
+     "doubleSided": true,
+     "baseColorTexture": false
+    }
+   ],
+   "textures": [
+    {
+     "mimeType": "image/png",
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 2812,
+     "embedded": true,
+     "name": null
+    }
+   ],
+   "integrity": {
+    "bytes": 32876,
+    "sha256": "3f5a194e7795c5b32ae44aa1a0a38fc343db306e2784bde7fcde471b86f7aa16",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 1.0,
+    "yawDeg": -90.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/equipment/eq-industrial-machine-01.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "eq.industrial-machine-02",
+   "slug": "eq-industrial-machine-02",
+   "name": "管线接口机",
+   "category": "equipment",
+   "group": "C",
+   "slot": "Industrial Machine",
+   "purpose": "带管线接口的工业机，适合产线节点。",
+   "tags": [
+    "machine",
+    "industrial",
+    "pipe"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Factory Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/factory-kit",
+    "originalFile": "assets/incoming/kenney/kenney_factory-kit/Models/GLB format/machine-connection-hole.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/factory-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/equipment/eq-industrial-machine-02.glb",
+    "preview": "previews/eq-industrial-machine-02.png",
+    "thumbnail": "thumbnails/eq-industrial-machine-02.jpg",
+    "metadata": "approved/equipment/eq-industrial-machine-02.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     1.5,
+     1.293,
+     1.2
+    ],
+    "bounds": [
+     [
+      -0.75,
+      -0.0,
+      -0.6
+     ],
+     [
+      0.75,
+      1.293,
+      0.6
+     ]
+    ],
+    "minY": -0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 294,
+    "vertices": 508,
+    "meshes": 1,
+    "primitives": 1,
+    "nodes": 1
+   },
+   "materials": [
+    {
+     "name": "colormap",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": true
+    }
+   ],
+   "textures": [
+    {
+     "mimeType": "image/png",
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 2812,
+     "embedded": true,
+     "name": null
+    }
+   ],
+   "integrity": {
+    "bytes": 24192,
+    "sha256": "40bbad44da57c7f9b5c2f1176261fe2deb5a2d204860f6741350aa174e3259b2",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 1.0,
+    "yawDeg": -90.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/equipment/eq-industrial-machine-02.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "eq.industrial-machine-03",
+   "slug": "eq-industrial-machine-03",
+   "name": "方形料斗",
+   "category": "equipment",
+   "group": "C",
+   "slot": "Industrial Machine",
+   "purpose": "大型方形料斗，用于上料与仓储环节。",
+   "tags": [
+    "machine",
+    "hopper",
+    "industrial"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Factory Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/factory-kit",
+    "originalFile": "assets/incoming/kenney/kenney_factory-kit/Models/GLB format/hopper-square.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/factory-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/equipment/eq-industrial-machine-03.glb",
+    "preview": "previews/eq-industrial-machine-03.png",
+    "thumbnail": "thumbnails/eq-industrial-machine-03.jpg",
+    "metadata": "approved/equipment/eq-industrial-machine-03.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     1.117,
+     1.0,
+     1.117
+    ],
+    "bounds": [
+     [
+      -0.559,
+      0.0,
+      -0.559
+     ],
+     [
+      0.559,
+      1.0,
+      0.559
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 104,
+    "vertices": 168,
+    "meshes": 1,
+    "primitives": 1,
+    "nodes": 1
+   },
+   "materials": [
+    {
+     "name": "colormap",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": true
+    }
+   ],
+   "textures": [
+    {
+     "mimeType": "image/png",
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 2812,
+     "embedded": true,
+     "name": null
+    }
+   ],
+   "integrity": {
+    "bytes": 11004,
+    "sha256": "937f10fe94927546e45eb1ae5a47b95aa289b358fdecbcf49ef0d3a34704ea94",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 1.0,
+    "yawDeg": -90.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/equipment/eq-industrial-machine-03.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "eq.lab-equipment-01",
+   "slug": "eq-lab-equipment-01",
+   "name": "实验扫描门",
+   "category": "equipment",
+   "group": "C",
+   "slot": "Laboratory Equipment",
+   "purpose": "拱形扫描舱，用于样品检测与实验流程。",
+   "tags": [
+    "lab",
+    "scanner",
+    "arch"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Factory Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/factory-kit",
+    "originalFile": "assets/incoming/kenney/kenney_factory-kit/Models/GLB format/scanner-high.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/factory-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/equipment/eq-lab-equipment-01.glb",
+    "preview": "previews/eq-lab-equipment-01.png",
+    "thumbnail": "thumbnails/eq-lab-equipment-01.jpg",
+    "metadata": "approved/equipment/eq-lab-equipment-01.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     1.774,
+     1.27,
+     0.484
+    ],
+    "bounds": [
+     [
+      -0.887,
+      0.0,
+      -0.242
+     ],
+     [
+      0.887,
+      1.27,
+      0.242
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 240,
+    "vertices": 384,
+    "meshes": 1,
+    "primitives": 1,
+    "nodes": 1
+   },
+   "materials": [
+    {
+     "name": "colormap",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": true
+    }
+   ],
+   "textures": [
+    {
+     "mimeType": "image/png",
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 2812,
+     "embedded": true,
+     "name": null
+    }
+   ],
+   "integrity": {
+    "bytes": 19624,
+    "sha256": "a4b344c6e7ead8ab4121233039d839a998786d008b849f27d0859b4b6f7a0d5d",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 1.0,
+    "yawDeg": -90.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/equipment/eq-lab-equipment-01.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "eq.lab-equipment-02",
+   "slug": "eq-lab-equipment-02",
+   "name": "实验分析台",
+   "category": "equipment",
+   "group": "C",
+   "slot": "Laboratory Equipment",
+   "purpose": "带凹槽工作面的实验分析台，可摆放仪器。",
+   "tags": [
+    "lab",
+    "bench",
+    "analysis"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Space Station Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/space-station-kit",
+    "originalFile": "assets/incoming/kenney/kenney_space-station-kit/Models/GLB format/table-inset.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/space-station-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/equipment/eq-lab-equipment-02.glb",
+    "preview": "previews/eq-lab-equipment-02.png",
+    "thumbnail": "thumbnails/eq-lab-equipment-02.jpg",
+    "metadata": "approved/equipment/eq-lab-equipment-02.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     1.366,
+     0.44,
+     0.816
+    ],
+    "bounds": [
+     [
+      -0.683,
+      0.0,
+      -0.408
+     ],
+     [
+      0.683,
+      0.44,
+      0.408
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 122,
+    "vertices": 208,
+    "meshes": 1,
+    "primitives": 1,
+    "nodes": 1
+   },
+   "materials": [
+    {
+     "name": "colormap",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": true
+    }
+   ],
+   "textures": [
+    {
+     "mimeType": "image/png",
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 3444,
+     "embedded": true,
+     "name": null
+    }
+   ],
+   "integrity": {
+    "bytes": 13204,
+    "sha256": "8007c418a96289ba5db0d45c90f133229938d1cd3635b0d86639e6154e0dc932",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 1.1,
+    "yawDeg": 0.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/equipment/eq-lab-equipment-02.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "eq.storage-equipment-01",
+   "slug": "eq-storage-equipment-01",
+   "name": "高储物罐",
+   "category": "equipment",
+   "group": "C",
+   "slot": "Storage Equipment",
+   "purpose": "带箍的高储物罐，适合原料与样品收纳。",
+   "tags": [
+    "storage",
+    "container",
+    "tank"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Space Station Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/space-station-kit",
+    "originalFile": "assets/incoming/kenney/kenney_space-station-kit/Models/GLB format/container-tall.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/space-station-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/equipment/eq-storage-equipment-01.glb",
+    "preview": "previews/eq-storage-equipment-01.png",
+    "thumbnail": "thumbnails/eq-storage-equipment-01.jpg",
+    "metadata": "approved/equipment/eq-storage-equipment-01.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     0.6,
+     0.9,
+     0.6
+    ],
+    "bounds": [
+     [
+      -0.3,
+      0.0,
+      -0.3
+     ],
+     [
+      0.3,
+      0.9,
+      0.3
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 116,
+    "vertices": 204,
+    "meshes": 2,
+    "primitives": 2,
+    "nodes": 2
+   },
+   "materials": [
+    {
+     "name": "colormap",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": true
+    }
+   ],
+   "textures": [
+    {
+     "mimeType": "image/png",
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 3444,
+     "embedded": true,
+     "name": null
+    }
+   ],
+   "integrity": {
+    "bytes": 13840,
+    "sha256": "4a8e9541908590e90aa2fdfcb4dd4919e63aefd1666a2b8610abba56fab07a6a",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 1.0,
+    "yawDeg": 0.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/equipment/eq-storage-equipment-01.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "eq.storage-equipment-02",
+   "slug": "eq-storage-equipment-02",
+   "name": "周转箱",
+   "category": "equipment",
+   "group": "C",
+   "slot": "Storage Equipment",
+   "purpose": "带束带的工业周转箱，适合物料暂存。",
+   "tags": [
+    "storage",
+    "crate"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Factory Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/factory-kit",
+    "originalFile": "assets/incoming/kenney/kenney_factory-kit/Models/GLB format/box-wide.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/factory-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/equipment/eq-storage-equipment-02.glb",
+    "preview": "previews/eq-storage-equipment-02.png",
+    "thumbnail": "thumbnails/eq-storage-equipment-02.jpg",
+    "metadata": "approved/equipment/eq-storage-equipment-02.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     0.595,
+     0.55,
+     1.0
+    ],
+    "bounds": [
+     [
+      -0.297,
+      0.0,
+      -0.5
+     ],
+     [
+      0.297,
+      0.55,
+      0.5
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 70,
+    "vertices": 116,
+    "meshes": 1,
+    "primitives": 1,
+    "nodes": 1
+   },
+   "materials": [
+    {
+     "name": "colormap",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": true
+    }
+   ],
+   "textures": [
+    {
+     "mimeType": "image/png",
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 2812,
+     "embedded": true,
+     "name": null
+    }
+   ],
+   "integrity": {
+    "bytes": 8888,
+    "sha256": "eabedfb2b84dc0069833f977dea75c07441c5da54d8ef471e7875bdbd45285e5",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 1.0,
+    "yawDeg": 0.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/equipment/eq-storage-equipment-02.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "deco.books-01",
+   "slug": "deco-books-01",
+   "name": "书堆",
+   "category": "decoration",
+   "group": "D",
+   "slot": "Books",
+   "purpose": "一摞平放书籍，用于桌面与书架补细节。",
+   "tags": [
+    "books",
+    "paper",
+    "prop"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Furniture Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/furniture-kit",
+    "originalFile": "assets/incoming/kenney/kenney_furniture-kit/Models/GLTF format/books.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/furniture-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/decoration/deco-books-01.glb",
+    "preview": "previews/deco-books-01.png",
+    "thumbnail": "thumbnails/deco-books-01.jpg",
+    "metadata": "approved/decoration/deco-books-01.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     0.301,
+     0.208,
+     0.189
+    ],
+    "bounds": [
+     [
+      -0.15,
+      0.0,
+      -0.094
+     ],
+     [
+      0.15,
+      0.208,
+      0.094
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 62,
+    "vertices": 424,
+    "meshes": 4,
+    "primitives": 4,
+    "nodes": 5
+   },
+   "materials": [
+    {
+     "name": "carpetDarker",
+     "metallic": 0.0,
+     "roughness": 0.72,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": false
+    },
+    {
+     "name": "carpetWhite",
+     "metallic": 0.0,
+     "roughness": 0.72,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": false
+    },
+    {
+     "name": "plant",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": false
+    },
+    {
+     "name": "metal",
+     "metallic": 0.35,
+     "roughness": 0.48,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": false
+    }
+   ],
+   "textures": [],
+   "integrity": {
+    "bytes": 7536,
+    "sha256": "769b207fcb0a5215f5b7613f249c7516cb535ffc90852d6872556cbe9fb7f11c",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 2.0,
+    "yawDeg": 0.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/decoration/deco-books-01.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "deco.ceiling-lamp-01",
+   "slug": "deco-ceiling-lamp-01",
+   "name": "方形吊灯",
+   "category": "decoration",
+   "group": "D",
+   "slot": "Ceiling Lamp",
+   "purpose": "方形灯罩吊灯，提供室内主照明。",
+   "tags": [
+    "lamp",
+    "ceiling",
+    "light"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Furniture Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/furniture-kit",
+    "originalFile": "assets/incoming/kenney/kenney_furniture-kit/Models/GLTF format/lampSquareCeiling.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/furniture-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/decoration/deco-ceiling-lamp-01.glb",
+    "preview": "previews/deco-ceiling-lamp-01.png",
+    "thumbnail": "thumbnails/deco-ceiling-lamp-01.jpg",
+    "metadata": "approved/decoration/deco-ceiling-lamp-01.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     0.312,
+     0.598,
+     0.312
+    ],
+    "bounds": [
+     [
+      -0.156,
+      0.0,
+      -0.156
+     ],
+     [
+      0.156,
+      0.598,
+      0.156
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 60,
+    "vertices": 192,
+    "meshes": 2,
+    "primitives": 2,
+    "nodes": 3
+   },
+   "materials": [
+    {
+     "name": "lamp",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": false
+    },
+    {
+     "name": "metal",
+     "metallic": 0.35,
+     "roughness": 0.48,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": false
+    }
+   ],
+   "textures": [],
+   "integrity": {
+    "bytes": 6016,
+    "sha256": "5384ca936a30a771d731ae608fbe42c815ee1b8ec9726f273c170ac129572c99",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 2.6,
+    "yawDeg": 0.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/decoration/deco-ceiling-lamp-01.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "deco.container-01",
+   "slug": "deco-container-01",
+   "name": "圆桶容器",
+   "category": "decoration",
+   "group": "D",
+   "slot": "Containers",
+   "purpose": "带箍圆桶，可作储物或场景陈设。",
+   "tags": [
+    "container",
+    "barrel"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Space Station Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/space-station-kit",
+    "originalFile": "assets/incoming/kenney/kenney_space-station-kit/Models/GLB format/container-wide.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/space-station-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/decoration/deco-container-01.glb",
+    "preview": "previews/deco-container-01.png",
+    "thumbnail": "thumbnails/deco-container-01.jpg",
+    "metadata": "approved/decoration/deco-container-01.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     0.6,
+     0.7,
+     0.6
+    ],
+    "bounds": [
+     [
+      -0.3,
+      0.0,
+      -0.3
+     ],
+     [
+      0.3,
+      0.7,
+      0.3
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 116,
+    "vertices": 208,
+    "meshes": 1,
+    "primitives": 1,
+    "nodes": 1
+   },
+   "materials": [
+    {
+     "name": "colormap",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": true
+    }
+   ],
+   "textures": [
+    {
+     "mimeType": "image/png",
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 3444,
+     "embedded": true,
+     "name": null
+    }
+   ],
+   "integrity": {
+    "bytes": 13028,
+    "sha256": "eee3e7ac8f004db8d1e3da3606961273f6694c9288b471778f201a4e8411e0e2",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 1.0,
+    "yawDeg": 0.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/decoration/deco-container-01.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "deco.container-02",
+   "slug": "deco-container-02",
+   "name": "垃圾桶",
+   "category": "decoration",
+   "group": "D",
+   "slot": "Containers",
+   "purpose": "简洁圆柱垃圾桶，适合工位与走廊。",
+   "tags": [
+    "trash",
+    "container"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Furniture Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/furniture-kit",
+    "originalFile": "assets/incoming/kenney/kenney_furniture-kit/Models/GLTF format/trashcan.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/furniture-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/decoration/deco-container-02.glb",
+    "preview": "previews/deco-container-02.png",
+    "thumbnail": "thumbnails/deco-container-02.jpg",
+    "metadata": "approved/decoration/deco-container-02.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     0.332,
+     0.685,
+     0.375
+    ],
+    "bounds": [
+     [
+      -0.166,
+      0.0,
+      -0.187
+     ],
+     [
+      0.166,
+      0.685,
+      0.187
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 68,
+    "vertices": 232,
+    "meshes": 2,
+    "primitives": 2,
+    "nodes": 3
+   },
+   "materials": [
+    {
+     "name": "metal",
+     "metallic": 0.35,
+     "roughness": 0.48,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": false
+    },
+    {
+     "name": "metalDark",
+     "metallic": 0.35,
+     "roughness": 0.48,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": false
+    }
+   ],
+   "textures": [],
+   "integrity": {
+    "bytes": 6896,
+    "sha256": "e3f9962f44fbedbf9eee42fee4a36e9fa524bfe27598bfd11fd6884455b93bec",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 1.6,
+    "yawDeg": 0.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/decoration/deco-container-02.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "deco.prop-01",
+   "slug": "deco-prop-01",
+   "name": "方尖碑摆件",
+   "category": "decoration",
+   "group": "D",
+   "slot": "Decorative Props",
+   "purpose": "方尖碑式装饰摆件，适合门厅与纪念角。",
+   "tags": [
+    "obelisk",
+    "monument",
+    "prop"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Nature Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/nature-kit",
+    "originalFile": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/statue_obelisk.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/nature-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/decoration/deco-prop-01.glb",
+    "preview": "previews/deco-prop-01.png",
+    "thumbnail": "thumbnails/deco-prop-01.jpg",
+    "metadata": "approved/decoration/deco-prop-01.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     0.368,
+     1.05,
+     0.368
+    ],
+    "bounds": [
+     [
+      -0.184,
+      0.0,
+      -0.184
+     ],
+     [
+      0.184,
+      1.05,
+      0.184
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 38,
+    "vertices": 128,
+    "meshes": 2,
+    "primitives": 2,
+    "nodes": 3
+   },
+   "materials": [
+    {
+     "name": "stoneDark",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": false
+    },
+    {
+     "name": "stone",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": false
+    }
+   ],
+   "textures": [],
+   "integrity": {
+    "bytes": 4700,
+    "sha256": "dc0ad3e2ece312b0d367932318b8c22d7b9f63d71fd2b42a0d9f0c8644eb006d",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 1.2,
+    "yawDeg": 0.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/decoration/deco-prop-01.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "deco.prop-02",
+   "slug": "deco-prop-02",
+   "name": "齿轮摆件",
+   "category": "decoration",
+   "group": "D",
+   "slot": "Decorative Props",
+   "purpose": "立式齿轮装饰，适合工坊主题墙面。",
+   "tags": [
+    "gear",
+    "industrial",
+    "prop"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Factory Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/factory-kit",
+    "originalFile": "assets/incoming/kenney/kenney_factory-kit/Models/GLB format/cog-a.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/factory-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/decoration/deco-prop-02.glb",
+    "preview": "previews/deco-prop-02.png",
+    "thumbnail": "thumbnails/deco-prop-02.jpg",
+    "metadata": "approved/decoration/deco-prop-02.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     0.8,
+     0.18,
+     0.8
+    ],
+    "bounds": [
+     [
+      -0.4,
+      0.0,
+      -0.4
+     ],
+     [
+      0.4,
+      0.18,
+      0.4
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 160,
+    "vertices": 240,
+    "meshes": 1,
+    "primitives": 1,
+    "nodes": 1
+   },
+   "materials": [
+    {
+     "name": "colormap",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": true
+    }
+   ],
+   "textures": [
+    {
+     "mimeType": "image/png",
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 2812,
+     "embedded": true,
+     "name": null
+    }
+   ],
+   "integrity": {
+    "bytes": 13916,
+    "sha256": "e7487e8e55079e2586188fd0af47ba9c4959a4eb3d3b12e72abb2f9f466789f6",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 0.8,
+    "yawDeg": 0.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/decoration/deco-prop-02.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "deco.desk-lamp-01",
+   "slug": "deco-desk-lamp-01",
+   "name": "圆罩台灯",
+   "category": "decoration",
+   "group": "D",
+   "slot": "Desk Lamp",
+   "purpose": "圆罩台灯，适合工位与阅读区。",
+   "tags": [
+    "lamp",
+    "desk",
+    "light"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Furniture Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/furniture-kit",
+    "originalFile": "assets/incoming/kenney/kenney_furniture-kit/Models/GLTF format/lampRoundTable.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/furniture-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/decoration/deco-desk-lamp-01.glb",
+    "preview": "previews/deco-desk-lamp-01.png",
+    "thumbnail": "thumbnails/deco-desk-lamp-01.jpg",
+    "metadata": "approved/decoration/deco-desk-lamp-01.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     0.304,
+     0.628,
+     0.351
+    ],
+    "bounds": [
+     [
+      -0.152,
+      0.0,
+      -0.176
+     ],
+     [
+      0.152,
+      0.628,
+      0.176
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 76,
+    "vertices": 240,
+    "meshes": 2,
+    "primitives": 2,
+    "nodes": 3
+   },
+   "materials": [
+    {
+     "name": "metal",
+     "metallic": 0.35,
+     "roughness": 0.48,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": false
+    },
+    {
+     "name": "lamp",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": false
+    }
+   ],
+   "textures": [],
+   "integrity": {
+    "bytes": 7044,
+    "sha256": "bc3d8dbac9f139d2277730cd2e12470def8e2716823502dd61029a61b8577d64",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 2.0,
+    "yawDeg": 0.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/decoration/deco-desk-lamp-01.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "deco.plant-01",
+   "slug": "deco-plant-01",
+   "name": "盆栽",
+   "category": "decoration",
+   "group": "D",
+   "slot": "Plants",
+   "purpose": "直立式盆栽，为室内增加绿意与尺度参照。",
+   "tags": [
+    "plant",
+    "green",
+    "indoor"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Furniture Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/furniture-kit",
+    "originalFile": "assets/incoming/kenney/kenney_furniture-kit/Models/GLTF format/pottedPlant.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/furniture-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/decoration/deco-plant-01.glb",
+    "preview": "previews/deco-plant-01.png",
+    "thumbnail": "thumbnails/deco-plant-01.jpg",
+    "metadata": "approved/decoration/deco-plant-01.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     0.382,
+     1.177,
+     0.435
+    ],
+    "bounds": [
+     [
+      -0.191,
+      0.0,
+      -0.217
+     ],
+     [
+      0.191,
+      1.177,
+      0.217
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     -0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 60,
+    "vertices": 192,
+    "meshes": 3,
+    "primitives": 3,
+    "nodes": 4
+   },
+   "materials": [
+    {
+     "name": "wood",
+     "metallic": 0.0,
+     "roughness": 0.72,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": false
+    },
+    {
+     "name": "woodDark",
+     "metallic": 0.0,
+     "roughness": 0.72,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": false
+    },
+    {
+     "name": "plant",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": false
+    }
+   ],
+   "textures": [],
+   "integrity": {
+    "bytes": 8172,
+    "sha256": "e4bff78687d5057904e8df786cfb5fa23749af2c569db3506c864be5620c5a61",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 1.8,
+    "yawDeg": 0.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/decoration/deco-plant-01.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "deco.wall-lamp-01",
+   "slug": "deco-wall-lamp-01",
+   "name": "壁灯",
+   "category": "decoration",
+   "group": "D",
+   "slot": "Wall Lamp",
+   "purpose": "墙面壁灯，用于走廊与展墙补光。",
+   "tags": [
+    "lamp",
+    "wall",
+    "light"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Furniture Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/furniture-kit",
+    "originalFile": "assets/incoming/kenney/kenney_furniture-kit/Models/GLTF format/lampWall.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/furniture-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/decoration/deco-wall-lamp-01.glb",
+    "preview": "previews/deco-wall-lamp-01.png",
+    "thumbnail": "thumbnails/deco-wall-lamp-01.jpg",
+    "metadata": "approved/decoration/deco-wall-lamp-01.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     0.453,
+     0.186,
+     0.301
+    ],
+    "bounds": [
+     [
+      -0.227,
+      0.0,
+      -0.15
+     ],
+     [
+      0.227,
+      0.186,
+      0.15
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 42,
+    "vertices": 156,
+    "meshes": 2,
+    "primitives": 2,
+    "nodes": 3
+   },
+   "materials": [
+    {
+     "name": "metal",
+     "metallic": 0.35,
+     "roughness": 0.48,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": false
+    },
+    {
+     "name": "lamp",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": false
+    }
+   ],
+   "textures": [],
+   "integrity": {
+    "bytes": 5192,
+    "sha256": "4fc6aae90ef61ba7b8c20746a6622103fb8bfeca12f4839ea4fe7516b91be94a",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 2.0,
+    "yawDeg": 0.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/decoration/deco-wall-lamp-01.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "int.button-01",
+   "slug": "int-button-01",
+   "name": "圆形地钮",
+   "category": "interactive",
+   "group": "E",
+   "slot": "Buttons",
+   "purpose": "圆形地面按钮，可用于踩踏触发交互。",
+   "tags": [
+    "button",
+    "floor",
+    "trigger"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Factory Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/factory-kit",
+    "originalFile": "assets/incoming/kenney/kenney_factory-kit/Models/GLB format/button-floor-round.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/factory-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/interactive/int-button-01.glb",
+    "preview": "previews/int-button-01.png",
+    "thumbnail": "thumbnails/int-button-01.jpg",
+    "metadata": "approved/interactive/int-button-01.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     0.7,
+     0.21,
+     0.7
+    ],
+    "bounds": [
+     [
+      -0.35,
+      0.0,
+      -0.35
+     ],
+     [
+      0.35,
+      0.21,
+      0.35
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 92,
+    "vertices": 144,
+    "meshes": 2,
+    "primitives": 2,
+    "nodes": 2
+   },
+   "materials": [
+    {
+     "name": "colormap",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": true
+    }
+   ],
+   "textures": [
+    {
+     "mimeType": "image/png",
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 2812,
+     "embedded": true,
+     "name": null
+    }
+   ],
+   "integrity": {
+    "bytes": 11064,
+    "sha256": "b6911564d2a6d88002fedb5c2592ad9f3439e883e02e1e378d1ca8e0338a2ced",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 1.4,
+    "yawDeg": 0.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/interactive/int-button-01.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "int.button-02",
+   "slug": "int-button-02",
+   "name": "方形地钮",
+   "category": "interactive",
+   "group": "E",
+   "slot": "Buttons",
+   "purpose": "方形地面按钮，可用于区域触发。",
+   "tags": [
+    "button",
+    "floor",
+    "trigger"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Factory Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/factory-kit",
+    "originalFile": "assets/incoming/kenney/kenney_factory-kit/Models/GLB format/button-floor-square.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/factory-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/interactive/int-button-02.glb",
+    "preview": "previews/int-button-02.png",
+    "thumbnail": "thumbnails/int-button-02.jpg",
+    "metadata": "approved/interactive/int-button-02.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     1.2,
+     0.21,
+     1.2
+    ],
+    "bounds": [
+     [
+      -0.6,
+      0.0,
+      -0.6
+     ],
+     [
+      0.6,
+      0.21,
+      0.6
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 102,
+    "vertices": 168,
+    "meshes": 2,
+    "primitives": 2,
+    "nodes": 2
+   },
+   "materials": [
+    {
+     "name": "colormap",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": true
+    }
+   ],
+   "textures": [
+    {
+     "mimeType": "image/png",
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 2812,
+     "embedded": true,
+     "name": null
+    }
+   ],
+   "integrity": {
+    "bytes": 12032,
+    "sha256": "0c932afa4ca81c47064d7ad33167b6c051236c6d9a9c78342e984b70023747dd",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 1.2,
+    "yawDeg": 0.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/interactive/int-button-02.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "int.holographic-projector-01",
+   "slug": "int-holographic-projector-01",
+   "name": "全息投影台",
+   "category": "interactive",
+   "group": "E",
+   "slot": "Holographic Projector",
+   "purpose": "投射行星全息影像的投影台，用于讲解与提示。",
+   "tags": [
+    "hologram",
+    "projector",
+    "display"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Space Station Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/space-station-kit",
+    "originalFile": "assets/incoming/kenney/kenney_space-station-kit/Models/GLB format/table-display-planet.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/space-station-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/interactive/int-holographic-projector-01.glb",
+    "preview": "previews/int-holographic-projector-01.png",
+    "thumbnail": "thumbnails/int-holographic-projector-01.jpg",
+    "metadata": "approved/interactive/int-holographic-projector-01.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     0.8,
+     0.64,
+     0.8
+    ],
+    "bounds": [
+     [
+      -0.4,
+      0.0,
+      -0.4
+     ],
+     [
+      0.4,
+      0.64,
+      0.4
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 140,
+    "vertices": 248,
+    "meshes": 3,
+    "primitives": 3,
+    "nodes": 3
+   },
+   "materials": [
+    {
+     "name": "colormap",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": true
+    }
+   ],
+   "textures": [
+    {
+     "mimeType": "image/png",
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 3444,
+     "embedded": true,
+     "name": null
+    }
+   ],
+   "integrity": {
+    "bytes": 16848,
+    "sha256": "7e81790af9f18ab982274fb9d492d7c6321d17ed142f7b8ad6d978ec0a637ea1",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 1.6,
+    "yawDeg": 0.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/interactive/int-holographic-projector-01.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "int.interactive-pedestal-01",
+   "slug": "int-interactive-pedestal-01",
+   "name": "交互基座",
+   "category": "interactive",
+   "group": "E",
+   "slot": "Interactive Pedestal",
+   "purpose": "古典石质基座，用于承载可交互展品与核心道具。",
+   "tags": [
+    "pedestal",
+    "interactive",
+    "stone"
+   ],
+   "source": {
+    "site": "Poly Pizza",
+    "pack": "Quaternius Low Poly Buildings",
+    "author": "Quaternius",
+    "url": "https://poly.pizza/m/wUeoDKnFBF",
+    "originalFile": "assets/incoming/polypizza/pedestal-quaternius/model.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/polypizza/pedestal-quaternius/LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/interactive/int-interactive-pedestal-01.glb",
+    "preview": "previews/int-interactive-pedestal-01.png",
+    "thumbnail": "thumbnails/int-interactive-pedestal-01.jpg",
+    "metadata": "approved/interactive/int-interactive-pedestal-01.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     0.697,
+     0.926,
+     0.697
+    ],
+    "bounds": [
+     [
+      -0.349,
+      0.0,
+      -0.349
+     ],
+     [
+      0.349,
+      0.926,
+      0.349
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 1182,
+    "vertices": 2066,
+    "meshes": 1,
+    "primitives": 1,
+    "nodes": 2
+   },
+   "materials": [
+    {
+     "name": "Marble",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": false
+    }
+   ],
+   "textures": [],
+   "integrity": {
+    "bytes": 65292,
+    "sha256": "8ad11cc12852ead7bfa9c17239ef599cf79d6d599012ccf604ce0f9840c82e10",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 0.4,
+    "yawDeg": 0.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/interactive/int-interactive-pedestal-01.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "int.lever-01",
+   "slug": "int-lever-01",
+   "name": "单杆操纵杆",
+   "category": "interactive",
+   "group": "E",
+   "slot": "Levers",
+   "purpose": "单杆操纵杆，用于机械控制与机关操作。",
+   "tags": [
+    "lever",
+    "control",
+    "mechanism"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Factory Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/factory-kit",
+    "originalFile": "assets/incoming/kenney/kenney_factory-kit/Models/GLB format/lever-single.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/factory-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/interactive/int-lever-01.glb",
+    "preview": "previews/int-lever-01.png",
+    "thumbnail": "thumbnails/int-lever-01.jpg",
+    "metadata": "approved/interactive/int-lever-01.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     0.6,
+     0.57,
+     0.408
+    ],
+    "bounds": [
+     [
+      -0.3,
+      0.0,
+      -0.204
+     ],
+     [
+      0.3,
+      0.57,
+      0.204
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 102,
+    "vertices": 182,
+    "meshes": 2,
+    "primitives": 2,
+    "nodes": 2
+   },
+   "materials": [
+    {
+     "name": "colormap",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": true
+    }
+   ],
+   "textures": [
+    {
+     "mimeType": "image/png",
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 2812,
+     "embedded": true,
+     "name": null
+    }
+   ],
+   "integrity": {
+    "bytes": 12464,
+    "sha256": "ea272dd33eb0de53343343e0b7df8e37675c17ede1115c576c1b166920046374",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 1.2,
+    "yawDeg": 0.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/interactive/int-lever-01.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "int.switch-01",
+   "slug": "int-switch-01",
+   "name": "墙面开关",
+   "category": "interactive",
+   "group": "E",
+   "slot": "Switches",
+   "purpose": "墙面拨动开关，用于灯光与设备启停。",
+   "tags": [
+    "switch",
+    "wall",
+    "toggle"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Space Station Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/space-station-kit",
+    "originalFile": "assets/incoming/kenney/kenney_space-station-kit/Models/GLB format/wall-switch.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/space-station-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/interactive/int-switch-01.glb",
+    "preview": "previews/int-switch-01.png",
+    "thumbnail": "thumbnails/int-switch-01.jpg",
+    "metadata": "approved/interactive/int-switch-01.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     0.14,
+     0.28,
+     0.035
+    ],
+    "bounds": [
+     [
+      -0.07,
+      0.0,
+      -0.018
+     ],
+     [
+      0.07,
+      0.28,
+      0.018
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 18,
+    "vertices": 28,
+    "meshes": 1,
+    "primitives": 1,
+    "nodes": 1
+   },
+   "materials": [
+    {
+     "name": "colormap",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": false,
+     "baseColorTexture": true
+    }
+   ],
+   "textures": [
+    {
+     "mimeType": "image/png",
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 3444,
+     "embedded": true,
+     "name": null
+    }
+   ],
+   "integrity": {
+    "bytes": 6124,
+    "sha256": "adafd788960ee7f8307b87aa24b481099a1b25efb633cd5abf4ea73737170e7c",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 1.4,
+    "yawDeg": 0.0,
+    "doubleSided": false,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/interactive/int-switch-01.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  },
+  {
+   "id": "int.task-marker-01",
+   "slug": "int-task-marker-01",
+   "name": "任务标记箭头",
+   "category": "interactive",
+   "group": "E",
+   "slot": "Task Marker",
+   "purpose": "地面箭头标记，用于指示任务方向与目标点。",
+   "tags": [
+    "marker",
+    "arrow",
+    "navigation"
+   ],
+   "source": {
+    "site": "Kenney",
+    "pack": "Factory Kit",
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/factory-kit",
+    "originalFile": "assets/incoming/kenney/kenney_factory-kit/Models/GLB format/indicator-special-arrow.glb",
+    "originalFormat": "GLB"
+   },
+   "license": {
+    "spdx": "CC0-1.0",
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "licenses/kenney/factory-kit-LICENSE.txt",
+    "attributionRequired": false
+   },
+   "files": {
+    "glb": "approved/interactive/int-task-marker-01.glb",
+    "preview": "previews/int-task-marker-01.png",
+    "thumbnail": "thumbnails/int-task-marker-01.jpg",
+    "metadata": "approved/interactive/int-task-marker-01.json"
+   },
+   "dimensions": {
+    "unit": "m",
+    "size": [
+     1.2,
+     0.0,
+     1.2
+    ],
+    "bounds": [
+     [
+      -0.6,
+      0.0,
+      -0.6
+     ],
+     [
+      0.6,
+      0.0,
+      0.6
+     ]
+    ],
+    "minY": 0.0,
+    "centerXZ": [
+     0.0,
+     0.0
+    ]
+   },
+   "geometry": {
+    "triangles": 15,
+    "vertices": 17,
+    "meshes": 1,
+    "primitives": 1,
+    "nodes": 1
+   },
+   "materials": [
+    {
+     "name": "colormap",
+     "metallic": 0.0,
+     "roughness": 0.78,
+     "alphaMode": "OPAQUE",
+     "doubleSided": true,
+     "baseColorTexture": true
+    }
+   ],
+   "textures": [
+    {
+     "mimeType": "image/png",
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 2812,
+     "embedded": true,
+     "name": null
+    }
+   ],
+   "integrity": {
+    "bytes": 4988,
+    "sha256": "9df6bcfcc53bfef94cf801ba3da5451d4de35635d65794ea6038d34e46e72f3f",
+    "glbVersion": 2
+   },
+   "runtime": {
+    "scale": 1.2,
+    "yawDeg": 0.0,
+    "doubleSided": true,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "origin": "center-bottom"
+   },
+   "lod": {
+    "generated": [
+     {
+      "level": 0,
+      "file": "approved/interactive/int-task-marker-01.glb",
+      "ratio": 1.0
+     }
+    ],
+    "planned": [
+     "LOD1 50% triangles",
+     "LOD2 25% triangles"
+    ],
+    "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+   }
+  }
+ ]
+}

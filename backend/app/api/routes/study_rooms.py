@@ -1,7 +1,6 @@
 """多人在线自习室：成员在席状态、共享番茄钟与房内文字鼓励。
 
-纯 HTTP 轮询，不涉及音视频与课件。与「共同课堂(learning_rooms)」是两套独立
-能力：这里只解决“一起自习、互相看见谁在专注、共用一个计时器、发一句鼓励”。
+纯 HTTP 轮询，不涉及音视频与课件。
 """
 
 from __future__ import annotations
@@ -191,7 +190,7 @@ def create(
 def room(
     room_id: str, user: UserRow = Depends(current_user), repo=Depends(_repository)
 ):
-    """accepted 成员读取课堂成员、在线状态与同步计时器。"""
+    """accepted 成员读取自习室成员、在线状态与同步计时器。"""
     return repo.get(room_id, user.id)
 
 

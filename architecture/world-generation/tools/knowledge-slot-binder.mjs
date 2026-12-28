@@ -619,7 +619,7 @@ function main() {
   } else if (args.ld) {
     kps = loadLearningKnowledge(path.resolve(args.ld));
   } else {
-    const ldPath = path.join(root, 'world-design-app', 'data', 'learning-design-tests', 'newton-laws', 'design.json');
+    const ldPath = path.join(root, 'architecture', 'world-generation', 'fixtures', 'newton-laws', 'learning-design.json');
     if (fs.existsSync(ldPath)) kps = loadLearningKnowledge(ldPath);
   }
 

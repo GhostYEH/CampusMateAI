@@ -38,7 +38,7 @@
 | eq-hoist | `assets/approved/education/equip.hoist.glb` | `assets/previews/equipment/eq-hoist.png` |
 | eq-machine-window | `assets/approved/education/equip.machine-window.glb` | `assets/previews/equipment/eq-machine-window.png` |
 
-影响：如果下游按 `previews/<GLB目录>/<assetId>.png` 拼路径，10 件会 404。必须读索引的 `previewPath` / `thumbnailPath`，或使用 `previewAbsolutePath`。
+影响：如果下游按 `previews/<GLB目录>/<assetId>.png` 拼路径，10 件会 404。必须读索引的 `previewPath` / `thumbnailPath`，从仓库根目录解析。
 
 ## 3. 许可路径失效（54 件）
 
@@ -129,7 +129,7 @@ GLB 实际唯一贴图为 `[512,512]` + `[768,192]`；内容一致，只是清�
 ## 8. 复核方法
 
 ```powershell
-python G:\组件测试\architecture\asset-database\build\build_asset_index.py
+python architecture\asset-database\build\build_asset_index.py
 ```
 
 输出 `verification`：

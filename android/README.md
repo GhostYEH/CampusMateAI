@@ -53,115 +53,32 @@ app/src/main/java/com/example/campusai/
 
 学习通还有独立的账号连接与同步链路：后端同步课程、课程通知、作业和考试；Android 可定期触发同步，并提示登录态失效或需重新验证。学习通系统通知监听只是辅助来源，不等同于账号同步。
 
-图书馆入口使用这条账号链路，只展示 `provider=chaoxing` 的真实课程。学生可在图书馆连接或同步学习通，再打开课程查看已同步的资料、知识点和互动课堂，并把课程或知识点作为目标带入自习室。结束时填写的学习感受会显示在总结、专注记录及相应课程的学习足迹中。自习室提供安静专注、AI 陪伴和摄像头专注三种可选方式；摄像头方式在进入专注后申请权限，本机观察结果仍需后续校准。
+图书馆入口使用这条账号链路，只展示 `provider=chaoxing` 的真实课程。学生可在图书馆连接或同步学习通，再打开课程查看已同步的资料、知识点和河湾学苑入口，并把课程或知识点作为目标带入自习室。结束时填写的学习感受会显示在总结、专注记录及相应课程的学习足迹中。自习室提供安静专注、AI 陪伴和摄像头专注三种可选方式；摄像头方式在进入专注后申请权限，本机观察结果仍需后续校准。
 
-## 互动课堂接入
+## 河湾学苑在线课堂
 
-Android 在图书馆进入课程资料与课程经典课堂，在课堂大厅选择自定义主题、上传个人资料并生成课堂。课程接口保留状态、计划、生成、进度、历史、重试和内容组成。自主选题的资料、生成、进度和历史使用 [`/self-classroom` 接口](../docs/api/14-magicclass.md#self-classroom)。课程已提取的个人上传资料可用于生成上下文，自定义资料按当前学生隔离，不混用其他课程资料。
+从校园地图、图书馆或专注大厅进入河湾学苑，Android 会在系统浏览器打开主站 `/classroom`。课程详情使用 `/courses/{courseId}/classroom`。只把课程 ID 作为编码后的路径段传给主站，网页首次进入需独立登录。实验台和联机互动由 [Web 主站](../docs/hewan-classroom.md) 提供。离开网页后，Android 专注记录只统计应用里的专注时段。
 
-课程经典、自主选题和受管工作台已接入原生播放入口，设备验证见[原生课堂审计](../docs/android-native-classroom-audit.md)。调试可使用[脱敏课堂联调服务器](../docs/api/integration.md#脱敏联调服务器真实上游不可用时)验证媒体和作答。
+在 `android/local.properties` 设置 `HEWAN_WEB_ORIGIN=https://study.example.org`，替换为实际 Web 站点，不填 API 路径、查询参数或登录信息。Gradle 的 `-PHEWAN_WEB_ORIGIN=...` 覆盖这个值。Release 和 Demo 构建只接受 HTTPS。Debug 额外允许本机回环地址和模拟器宿主机的 HTTP 地址。
 
-原生舞台适用于新旧课件。适合立体观察的新实验通过[结构化三维模型](../docs/api/response-contracts.md#三维实验配置)接入原生旋转、缩放和对象动画。普通数值实验通过[参数实验配置](../docs/api/response-contracts.md#普通参数实验配置)使用原生滑块、实时结果、预设、曲线和老师的参数演示。已有 ε–δ 实验保留二维曲线与三维时间轨迹。需要网页专用控件的实验根据播放计划切换运行时。
+Debug 未配置时，模拟器通过 `http://10.0.2.2:5174` 访问主站。此时网页按远程学生模式运行，可以加入联机课堂，无法直接访问电脑回环地址上的实验台。模拟器与真机均可通过下面的端口映射调试完整实验台。
 
-仍需网页的课堂操作可从应用内 [ClassroomViewer](app/src/main/java/com/example/campusai/ui/screens/courses/ClassroomViewer.kt) 打开。地址和跳转须通过 [ClassroomUrlPolicy](app/src/main/java/com/example/campusai/data/remote/ClassroomUrlPolicy.kt) 校验。正式构建要求公开 HTTPS 与可信 Origin 精确匹配，调试例外限代码规定的本地课堂入口。经典播放使用 `session_id` 与 `classroom_id`，受管工作台通过 `workspace_id`、`stage_id` 和 `scene_id` 读取场景。编辑在有权限的工作台完成，独立课堂应用使用自身的认证。共同课堂的课件共享与通话能力另见下文。
+### 通过 ADB 调试本机实验台
 
-课堂内的 AI 同学沿用上游 `ClassmatePanes`（小圆/阿拓/小满/阿哲的换页发言、沉默、点名与预算）；`ClassroomViewer` 另注入 `assets/classroom-rewards.js`（与 iOS 共用同一份脚本），规则与 Android 原生 `ClassroomRewardsEngine` 对齐：首次访问页面 +12 XP、首次交卷按答对题数 ×6、满分 +20、连击从第二份起 +12、重做按场景去重、成就 ID 与原生一致。网页账本 key 由「服务 + 账号 + 课堂地址」派生，不再使用不带账号信息的固定 key；旧 `campusmate:classroom-rewards:v1` 只在面板注明“未绑定账号、未并入”，不迁移也不删除。只有页面提供稳定的 `data-scene-id` 才记账，匹配不到稳定场景时 HUD 明确显示未计入进度，而不是按标题猜测。
-
-原生播放器现在有明确的播放会话：经典、自主选题、受管课堂和作业复习入口共用同一套生命周期；关闭弹窗、退出页面、换号或 ViewModel 清理时先按原账号落盘学习位置、奖励与待保存草稿，再释放 ExoPlayer、TTS、会话图片缓存与媒体监听并取消任务。旋转不会结束会话，当前页、缩放和草稿保持不变；关闭后重开同一课堂会创建新的播放器与缓存。`ClassroomViewer` 在实际加载、导航和麦克风授权前会独立校验调用方提供的可信 Origin，发布版仍只接受公开 HTTPS，调试版保留 `10.0.2.2`/`127.0.0.1:3000` 的课堂入口。
-
-### 课堂观察（互动课堂原生播放态）
-
-互动课堂原生播放器底部、页码栏上方有默认关闭的「课堂观察」开关。学生点击「开启课堂观察」后才申请 `CAMERA` 并启用前置 CameraX，原始画面仅在本机内存中处理。
-
-- 采样：CameraX `ImageAnalysis` 约 4 次/秒，ML Kit 快速模式返回人脸数量、头部 yaw/pitch；Y 平面平均亮度用于弱光判断。每个观察会话只绑定一条分析链，关闭时解绑。
-- 以单调时钟聚合 10 秒窗口，记录有效和无效采样数、人脸可见比例、yaw/pitch 统计、课堂阶段及主动翻页、交卷、提问次数。取帧时记录采样时间和阶段。晚于新样本到达的旧回调直接丢弃。课堂操作由对应播放器在发布时记录单调时间，已封窗口保持原快照。
-- 状态与原因：无脸、多脸、弱光、相机占用、采样中断、视频冻结、检测失败、权限拒绝或启动失败时，观察条显示「无法判断」并给出具体原因。连续 2 秒检测到人脸才确认；确认后连续 12 秒有效画面缺脸才转为无法判断；单帧漏检不改变状态。
-- 第一阶段边界：观察条只呈现可观察事实；无脸、弱光、采样不足时明确「无法判断」。低头、转头、安静听课和暂时没有操作都不是分心判据，必须结合当前课堂任务解释。正式学生提醒必须同时满足真实试点数据、覆盖率与误提示门禁；合成数据只用于代码和数值一致性验证，不能当成真实结论。
-- `ClassroomAttentionModel.kt` 读取 `assets/classroom_attention/model.json`，校验 schema、特征顺序、缺失值策略、归一化、Platt 校准和阈值。模型对完整且通过 `verdict=observable && face_visible_ratio>=0.2 && valid_coverage>=0.5` 的窗口推理。模型缺失、不兼容或窗口信号不足时回退到事实观察。
-- 学生提醒：只有产物 `release.eligible=true` 才显示正式开关，默认关闭、由学生主动开启。规则为连续 2 个可观察窗口、讲解/测验阶段抑制、120 秒冷却；提醒文案只描述最近约 20 秒的可观察信号，并提供「我在记笔记」（暂停 5 分钟）、「反馈误报」（暂停 10 分钟）、「暂停本堂」和「知道了」。Debug 的测试权重只显示「调试预览」，不能当作正式判断。
-- 发布验收用最终模型和导出阈值回放提醒。验收集至少包含 5 名有标注的参与者，且与训练集参与者完全分离。两组真实试点数据的双标注 Cohen κ 均须 ≥ 0.70。验收要求观察覆盖率 ≥ 80%、误提示 ≤ 1 次/小时、离题片段召回 ≥ 50%。当前合成权重仅用于 Debug 预览。
-- 代码：纯规则/窗口/导出在 `data/classroom/focus/ClassroomFocusObservationModel.kt` 与 `ClassroomObservationDebugExport.kt`；相机适配在 `ClassroomFocusObservationController.kt`；事件总线在 `ClassroomFocusActivityBus.kt`；端侧模型与提醒策略在 `ClassroomAttentionModel.kt` / `ClassroomAttentionReminderPolicy.kt`；UI 在 `ui/screens/courses/nativeplayer/ClassroomFocusObservationBar.kt` 与 `ClassroomAttentionReminderBar.kt`。单测覆盖 10 秒边界、截止后事件、无脸被操作覆盖的回归、无效画面、自动/手动翻页、重复交卷、关闭重开、旧会话回调、模型缺失/版本不匹配、覆盖门槛与提醒冷却。本轮完成 JVM 单测、`:app:assembleDebug`、模拟器安装与冷启动，并在仓库脱敏 fixture 下登录后从首页「互动课堂」→「最近学习」进入原生播放器第 1/6 页。播放器内实测：相机授权后无脸约 14 秒进入「无法判断 · 持续未检测到人脸」；随后每 8 秒主动翻页 3 次到第 4/6 页，判定仍保持「无法判断」，事实行继续显示当前窗口「翻页 1 交卷 0 提问 0」；退到系统分享/后台后观察条显示「课堂观察已在后台停止，返回后可重新开启」，`dumpsys media.camera` 的活动客户端为空；竖屏→横屏旋转后观察关闭且相机同样释放。Debug 导出行出现后，显式「关闭课堂观察」按钮本轮被导出入口抢占为系统分享，未稳定复现其点击路径；显式关闭释放以单测与代码核对为准，退出重进沿用审计记录但本轮未重新采样。本轮未连接真机；模拟器虚拟摄像头不能替代真实摄像头验收，真实人脸、眼镜、光照、机型差异、播放流畅度和耗电仍需实测。不能把编译、纯规则测试或模拟器无脸结论当作真机通过。
-
-### 课堂投入离线管线复现
-
-离线管线位于 [`ml/classroom_attention`](../ml/classroom_attention)，不依赖 sklearn/pandas；原始画面不进入数据集，窗口、标注和导出只使用匿名参与者/会话编号。完整字段、标注协议、指标和限制见该目录的 `README.md`。
+先从仓库根目录运行 `start_all.bat`。启动模拟器或连接一台开启 USB 调试的 Android 设备，在 `android/` 下执行以下命令，将网页、物联网实验台和课程工作台的本机端口映射到设备。主站代理后端接口。调试应用本身的登录如需连接本机 API，还需按下文配置 `API_BASE_URL`。
 
 ```powershell
-Set-Location (Join-Path $repoRoot 'ml/classroom_attention')
-$env:PYTHONPATH = 'src'
-python -m unittest discover -s tests -v
-
-# 确定性合成样例：生成窗口、双人标注、合并、LOPO 训练、评估、导出与 golden
-python -m classroom_attention.cli run-synthetic --workdir datasets/synthetic_v1 --seed 20261124
-
-# 真实数据就绪后：导入 -> 校验 -> 双人标注合并 -> 数据集 -> LOPO 训练/评估 -> 导出
-python -m classroom_attention.cli validate --manifest datasets/pilot_v1/manifest.csv `
-  --report datasets/pilot_v1/validation.json
-python -m classroom_attention.cli merge --manifest datasets/pilot_v1/manifest.csv `
-  --annotator-a "A01:datasets/pilot_v1/annotations/A01.csv" `
-  --annotator-b "A02:datasets/pilot_v1/annotations/A02.csv" `
-  --adjudication datasets/pilot_v1/annotations/adjudication.csv `
-  --output datasets/pilot_v1/merged.jsonl --report datasets/pilot_v1/merge-report.json
-python -m classroom_attention.cli build-dataset --manifest datasets/pilot_v1/manifest.csv `
-  --merged datasets/pilot_v1/merged.jsonl --output datasets/pilot_v1/dataset.jsonl `
-  --report datasets/pilot_v1/dataset-summary.json
-# 对独立验收集 datasets/pilot_release_v1 重跑校验、合并和数据集生成
-$trainKappa = (Get-Content datasets/pilot_v1/merge-report.json -Raw | ConvertFrom-Json).kappa
-$releaseKappa = (Get-Content datasets/pilot_release_v1/merge-report.json -Raw | ConvertFrom-Json).kappa
-python -m classroom_attention.cli train --dataset datasets/pilot_v1/dataset.jsonl `
-  --output-dir datasets/pilot_v1/artifacts --feature-set compare --data-source real `
-  --annotation-kappa $trainKappa --release-dataset datasets/pilot_release_v1/dataset.jsonl `
-  --release-annotation-kappa $releaseKappa
-python -m classroom_attention.cli evaluate --dataset datasets/pilot_release_v1/dataset.jsonl `
-  --model datasets/pilot_v1/artifacts/model-headpose.json `
-  --output datasets/pilot_v1/artifacts/release-replay-headpose.json
-python -m classroom_attention.cli export --model datasets/pilot_v1/artifacts/model-headpose.json `
-  --output datasets/pilot_v1/artifacts/model-headpose.android.json
-python -m classroom_attention.cli golden --dataset datasets/pilot_v1/dataset.jsonl `
-  --model datasets/pilot_v1/artifacts/model-headpose.json `
-  --output datasets/pilot_v1/artifacts/golden_inference.json
+adb reverse tcp:5174 tcp:5174
+adb reverse tcp:18947 tcp:18947
+adb reverse tcp:18948 tcp:18948
+.\gradlew.bat :app:installDebug -PHEWAN_WEB_ORIGIN=http://127.0.0.1:5174
 ```
 
-接入与回退：
-
-1. 只有 `model-headpose.json` 的 `release.eligible=true` 时，才把它复制为 `android/app/src/main/assets/classroom_attention/model.json`，并把 `golden_inference.json` 同步到 `android/app/src/test/resources/classroom_attention/golden_inference.json`；重新运行 `:app:testDebugUnitTest` 确认特征、logit、概率和判定一致。
-2. 开发验证用 `android/app/src/debug/assets/classroom_attention/model-preview.json`，Debug 构建只在 main assets 缺少正式产物时加载它，界面明确标注「调试预览」。
-3. 回退时删除 main assets 的 `model.json`（或保留 `release.eligible=false` 的产物），重建后即只显示事实观察；版本/schema 不兼容、JSON 损坏或信号质量不足时同样自动回退，无需改 UI。
-
-Android 侧验证命令（必须显式指向 JDK 21；本机未设置 `JAVA_HOME` 时 `java` 不在 PATH）：
-
-```powershell
-Set-Location (Join-Path $repoRoot 'android')
-.\gradlew.bat --no-daemon --max-workers=2 :app:testDebugUnitTest `
-  --tests "com.example.campusai.data.classroom.focus.*" `
-  --tests "com.example.campusai.data.classroom.nativeplayer.ClassroomQuizCoordinatorTest" `
-  --console=plain
-.\gradlew.bat --no-daemon --max-workers=2 :app:assembleDebug --console=plain
-```
-
-Debug 构建优先读取 main assets 的正式产物，缺失时使用合成预览权重。正式构建当前只提供事实观察。通过独立验收后，可从训练输出取得 `release.eligible=true` 的产物。Kotlin/Python 数值一致性由 `ClassroomAttentionModelTest` 读取 `app/src/test/resources/classroom_attention/golden_inference.json` 对照。重新训练后需把 `golden` 命令生成的样例同步到该测试资源。
-
-### 多人共同课堂
-
-“课程 → 同学一起学”进入原生课堂列表，支持创建讨论课堂、显示/复制本人 UID、发起人邀请、接受/拒绝邀请、课堂文字讨论和最多 8 人的 RTC 音视频。可加入已有 Web 课件课堂的通话；Android 目前显示共享页码与发起人翻页按钮，完整课件内容仍需 Web 学习空间。实现见 `data/remote/LearningRoomApi.kt`、`data/classroom/ClassroomCall.kt` 和 `ui/screens/classroom/`。
-
-课堂内提供专注监督：进入课堂后每 15 秒同步一次粗粒度在线心跳；用户可选开启摄像头端侧观察，只上报“专注/可能分心/明显分心/离开”，不上传画面、人脸或音频；发起人可查看成员状态并发送老师提醒，学生端在麦克风关闭时用系统 TTS 朗读私人提醒，避免经 RTC 传给其他同学。共同课堂仍无多人同步计时或历史专注记录。消息发送结果不确定时，页面保留原消息及幂等 ID，允许重试或确认放弃；这份待重试状态目前只保存在页面 ViewModel 内存中，应用进程结束后不能恢复。返回课堂列表后重新进入同一课堂仍可重试；登录凭证变化（包括自动刷新）会断开通话并清除待重试状态，应先检查消息记录再重发。客户端只显示最近 300 条已拉取消息，服务端增量分页不受该本地展示上限影响。
-
-后端必须配置 `VOLC_RTC_APP_ID`、`VOLC_RTC_APP_KEY` 并开通火山 RTC；客户端仅领取短期 Token，不包含 AppKey。按[音视频协议](../docs/api/14-magicclass.md#classroom-rtc)接入。默认入会关闭麦克风/摄像头，分别授权后开启；拒绝一项权限仍可使用另一项。后台通过可见通知的前台服务保持语音、停止摄像头，返回前台需手动重新开摄像头；通知可直接断开通话。Token 每 60 秒续期，到期前提醒也会触发续期，网络失败有界退避，到期停止通话。
-
-RTC 锁定版本为 `3.60.104.300`，通过 typed `RTCEngine` / `RTCRoom` API 接入，使用实际入会回调、远端发布回调与视频渲染。视频发送 360p/15fps，远端小画面订阅 180p/15fps、弱网回退音频；画面关闭会停止采集和发布。用户离开列表不等于退出成员关系；“结束共同课堂”会结束所有成员的课堂，操作前有确认。服务端离开后的已有凭证最长剩余 120 秒，详见后端文档。
-
-服务启动及 microphone 类型升级必须收到前台服务就绪确认才继续；服务归属按通话页面隔离，旧页面的关闭/销毁不能误停新通话。房间成功回调是初次入会及重连成功的唯一依据，网络恢复本身不显示“通话中”；重连时仍可立即关闭现有采集。权限回调同时检查课堂 ID 和本次通话代次，避免旧授权结果开启新通话的设备。Token 另有基于单调时钟的到期看门狗；超时和终态取消所有续期/开麦任务。视频画布只在视图或流改变时绑定，避免 RTT 更新触发重复重绑。
-
-`ClassroomServiceLeaseTest` 与 `ClassroomConnectionTrackerTest` 覆盖服务归属、旧回调、就绪通知和入会/重连状态规则；这些 JVM 测试仍须在指定 JDK 环境运行，不将语法解析或后端测试计作安卓测试通过。
-
-本次未完成真机验收。Android 编译必须使用下文指定的本地 JDK；缺失时停止 JVM 操作。发布前验证两台及八台真机互通、前后台/锁屏、权限拒绝、切网重连、连续续期与回声/丢包；界面显示的 RTT 只是网络往返，不能作为端到端低延迟结论。
-
-后续接入以 [课程侧 API](../docs/api/14-magicclass.md)、[独立学习空间 API](../docs/api/learning-space.md) 和 [接口流程](../docs/api/integration.md) 为准。课程侧复用本站登录态与课程权限校验，不直接调用受管服务的 `/internal/*`。先读取状态、资料和历史，再实现生成、异步进度、播放与写入；提供方可用性、浏览器打开条件和实际内容组成须分别确认。上述说明来自源码核对，不代表真机或真实提供方验收。
+调试结束后，分别执行 `adb reverse --remove tcp:5174`、`adb reverse --remove tcp:18947` 和 `adb reverse --remove tcp:18948`。
 
 ## 语音输入
 
-CPM 与共同课堂文字输入框复用 `SpeechInputButton`，将单声道 16kHz PCM16 WAV 上传到后端 `POST /assistant/asr`，识别结果追加到当前草稿；CPM 在识别等待期间输入的新文字也会保留。该能力由后端 SenseVoice 推理，与自习室系统语音识别和 RTC 通话分别管理。
+CPM 文字输入框使用 `SpeechInputButton`，将单声道 16kHz PCM16 WAV 上传到后端 `POST /assistant/asr`，识别结果追加到当前草稿；CPM 在识别等待期间输入的新文字也会保留。该能力由后端 SenseVoice 推理，与自习室系统语音识别和 RTC 通话分别管理。
 
 录音最多 60 秒，按 PCM 帧数截断，达到上限自动释放麦克风并提交识别；正在录音时，即使页面正在发送消息也能手动结束。录音初始化、停止等待与文件清理在后台线程执行。应用进入后台或离开组件时取消录音/识别并清理临时文件；旧请求不再回填，重新进入后需重新录制。ASR 使用独立的 60 秒读取、75 秒总请求超时，保留原有鉴权与 Token 刷新；空文本提示重说，服务繁忙提示稍后重试。
 
@@ -216,7 +133,7 @@ Set-Location (Join-Path $repoRoot 'android')
 
 ## Focus 架构与生命周期
 
-`ExpressionSessionManager` 是 Activity-owned 的专注会话协调器。表情识别与行为识别共用一条 `FocusCameraPipeline`，不为行为识别启动第二个摄像头。CameraX 只有在“辅助开启 + 摄像头权限 + 计时运行 + 页面可见 + App 在前台”且模式为 `FOCUS` 时运行；暂停、离开页面或生命周期结束时会解绑/暂停 camera use case。共同课堂复用同一条相机与模型链路，但使用独立的课堂门槛，且不会与专注页同时运行。
+`ExpressionSessionManager` 是 Activity-owned 的专注会话协调器。表情识别与行为识别共用一条 `FocusCameraPipeline`，不为行为识别启动第二个摄像头。CameraX 只有在“辅助开启 + 摄像头权限 + 计时运行 + 页面可见 + App 在前台”且模式为 `FOCUS` 时运行；暂停、离开页面或生命周期结束时会解绑/暂停 camera use case。
 
 专注页会把端侧已有行为/在席/表情观察翻译成“小伴老师”提醒：异常需持续数秒才出现，同类 3 分钟冷却、全局 45 秒冷却、每堂最多 8 次；恢复学习后给一次表扬。`SMART_GUARD` 模式下默认用系统 TTS 朗读，提醒卡也可关闭语音。该提醒只描述可观察行为，不作为专注度评分、心理判断或学习效果结论。
 
@@ -317,8 +234,6 @@ Debug 构建可在专注页的开发者工具中采集 `idle` 与 `visible_study
 
 八帧 TSM 复用相邻窗口中同一 Bitmap 的缩放后像素。Bitmap 内容变更时重新读取，模型重置或关闭时释放缓存。Rust 按窗口顺序把各帧写入现有 ONNX 输入，保留重复帧和原始 RGB 数值。
 
-原生课堂三维模型按帧批量进行透视投影、面片剔除、光照与深度排序。Kotlin 处理课件、对象动画和交互，Compose 绘制处理后的面片。
-
 Gradle 检测到 PATH 上的 `cargo-ndk` 和 SDK 内的 NDK 时，会在常规构建中先生成并打包 ARM64 和 x86_64 原生库。可用 `ANDROID_NDK_HOME` 指定 NDK。工具链缺失时，或显式使用 `-PbehaviorRust=false` 时，构建使用 Kotlin。运行时遇到原生库缺失或无法加载，也会回到 Kotlin 转换。
 
 准备 JDK 21、Rust、Android NDK 和 `cargo-ndk`，在 `android/` 中运行：
@@ -328,14 +243,14 @@ rustup target add aarch64-linux-android x86_64-linux-android
 .\gradlew.bat :app:assembleDebug
 .\gradlew.bat -PbehaviorRust=true -PbehaviorRustProbe=true :app:connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=com.example.campusai.data.behavior.BehaviorRustTensorTest"
 .\gradlew.bat -PbehaviorRust=true -PbehaviorRustProbe=true :app:connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=com.example.campusai.data.expression.CameraYuvRustTest"
-.\gradlew.bat -PbehaviorRust=true -PbehaviorRustProbe=true :app:connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=com.example.campusai.data.behavior.ClassroomRustBatchTest"
+.\gradlew.bat -PbehaviorRust=true -PbehaviorRustProbe=true :app:connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=com.example.campusai.data.behavior.TsmRustBatchTest"
 ```
 
 `-PbehaviorRust=true` 在缺少工具链时报错。`-PbehaviorRustProbe=true` 只把 Debug 包改为 `com.example.campusai.rustprobe`，方便与日常安装并存。设备端测试覆盖单帧、8 帧和表情张量的逐位对照及打包模型的合成图像推理。日志标签 `BehaviorRustBenchmark` 的耗时包含 JNI 和输入复制，用于模拟器对比。
 
 `CameraYuvBenchmark` 用合成的 640×480 帧比较 Kotlin 和 Rust 转换延迟，包含 JNI 和输出数组访问开销。它测量像素转换，Bitmap 创建、摄像头采集及模型推理在测量范围之外。
 
-`ClassroomRustBenchmark` 测量 16 个球体的每帧准备时间和 7 帧重叠的八帧 TSM 输入准备时间，包含 JNI 边界。Canvas 绘制和 ONNX 推理时间在测量范围之外。
+`TsmRustBenchmark` 测量 7 帧重叠的八帧 TSM 输入准备时间，包含 JNI 边界。ONNX 推理时间在测量范围之外。
 
 ## 运行要求
 

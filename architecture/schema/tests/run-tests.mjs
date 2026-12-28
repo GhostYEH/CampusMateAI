@@ -25,14 +25,14 @@ const cases = [];
 // bundle 正样本允许过渡期 ASSET-004（旧 approved/ 路径）警告，硬性要求 0 错误。
 cases.push({
   name: 'PASS bundle world.rank-basin (v1 legacy)',
-  args: ['--bundle', rel('architecture/world-generation/build/world.rank-basin/bundle.json')],
+  args: ['--bundle', rel('godot-client/data/bundle.json')],
   expectExit: 0,
   expectErrors: 0,
 });
 
 cases.push({
   name: 'PASS bundle world.photosynthesis-001 (v2 generic)',
-  args: ['--bundle', rel('architecture/world-generation/build/world.photosynthesis-001/bundle.json')],
+  args: ['--bundle', rel('architecture/schema/tests/fixtures/world.photosynthesis-001.bundle.json')],
   expectExit: 0,
   expectErrors: 0,
 });
@@ -47,7 +47,7 @@ cases.push({
 cases.push({
   name: 'PASS v1 spec + manifest (rank-basin 源文件)',
   args: [
-    rel('WorldDesign-矩阵的秩/WorldSpec-矩阵的秩.json'),
+    rel('architecture/schema/tests/fixtures/WorldSpec-矩阵的秩.json'),
     '--manifest', rel('assets/manifest/asset-manifest.json'),
   ],
   expectExit: 0,

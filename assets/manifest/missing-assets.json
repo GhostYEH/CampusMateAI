@@ -1,0 +1,94 @@
+{
+  "generatedAt": "2026-12-06",
+  "scope": "第一批资产库交付后仍缺失的内容（供 World Architect / Runtime 规划）",
+  "summary": {
+    "approvedAssets": 138,
+    "coverage": "A 环境 45 / B 建筑 17 模块 + 6 预制体 / C 家具 23 / D 教学设备 20 / E 交互 12 / F 角色 6",
+    "blocking": ["角色教学动作", "可开合门", "室内专用模块", "碰撞体", "LOD"]
+  },
+  "categories": [
+    {
+      "group": "A · World Environment",
+      "have": ["草地/沙地/夯土瓦片", "石板路 4 种", "水渠 4 种", "崖壁/崖顶/崖角/崖阶/瀑布", "岩石 4 种", "树 5 种", "灌木 3 种", "花 3 色", "蘑菇/倒木/树桩", "木桥/石桥", "栅栏/栅栏门", "道路 5 种"],
+      "missing": [
+        { "item": "地形过渡模块（草→沙、沙→石、水岸斜坡）", "priority": "high", "why": "拼地图时会出现硬边接缝" },
+        { "item": "坡道 / 台阶坡（可走）", "priority": "high", "why": "现有只有 2.5 m 高的楼梯，缺 0.3–0.6 m 高差过渡" },
+        { "item": "水面着色器 / 水流动画", "priority": "medium", "why": "现有水是半透明静态面片" },
+        { "item": "洞穴口 / 隧道", "priority": "medium" },
+        { "item": "树/灌木变体（每类 3–5 个形态）", "priority": "medium", "why": "重复感明显" },
+        { "item": "路灯 / 长椅 / 垃圾桶（户外街道家具）", "priority": "medium" },
+        { "item": "道路标线、斑马线、路缘石", "priority": "low" },
+        { "item": "天空盒 / HDRI", "priority": "low", "why": "Compatibility 下用纯色或渐变即可，暂不阻塞" }
+      ]
+    },
+    {
+      "group": "B · Architecture",
+      "have": ["6 栋建筑外壳预制体（House / Library / Laboratory / Research Center / Workshop / Tower）", "17 个模块化构件（墙/窗/门/地板/柱/楼梯/栏杆/平台）"],
+      "missing": [
+        { "item": "坡屋顶 / 天窗 / 烟囱 / 塔冠", "priority": "high", "why": "目前全部是平屋顶 + 女儿墙，天际线单调" },
+        { "item": "雨棚 / 门廊 / 台阶基座", "priority": "high", "why": "入口缺过渡，人物直接贴墙" },
+        { "item": "可开合门（带动画）", "priority": "high", "why": "现有门均为静态" },
+        { "item": "每类建筑的 2–3 个尺寸变体", "priority": "medium", "why": "同类只有 1 个，街区会重复" },
+        { "item": "室外走廊 / 阳台 / 连廊", "priority": "medium" },
+        { "item": "室内专用模块（踢脚线 / 天花 / 门套 / 隔断）", "priority": "high", "why": "室内场景目前只能复用外墙模块" },
+        { "item": "建筑外挂设备（空调外机、管线、天线）", "priority": "low" }
+      ]
+    },
+    {
+      "group": "C · Furniture",
+      "have": ["书架 3 种", "柜 2 种", "桌椅 4 种", "长椅 2 种", "工作台", "展示柜", "推车", "冰箱", "衣帽架", "书堆"],
+      "missing": [
+        { "item": "讲台 / 演讲台", "priority": "high", "why": "教学场景核心道具" },
+        { "item": "黑板 / 白板 / 投影幕", "priority": "high" },
+        { "item": "沙发 / 茶几 / 地毯", "priority": "medium", "why": "休息区氛围" },
+        { "item": "学生储物柜 / 更衣柜", "priority": "medium" },
+        { "item": "垃圾桶 / 饮水机 / 公告栏", "priority": "low" },
+        { "item": "窗帘 / 百叶", "priority": "low" }
+      ]
+    },
+    {
+      "group": "D · Educational Equipment",
+      "have": ["实验终端", "数据屏", "整面展示墙", "样本托盘", "样本容器", "齿轮", "传送带", "地面按钮", "小型吊机", "观察窗机器"],
+      "missing": [
+        { "item": "显微镜 / 望远镜 / 天球仪", "priority": "high" },
+        { "item": "化学器材（试管架、烧杯、通风橱、实验水槽）", "priority": "high" },
+        { "item": "物理器材（斜面、滑轮组、单摆、弹簧测力计）", "priority": "high" },
+        { "item": "数学教具（几何体组、坐标系模型、矩阵演示台）", "priority": "high", "why": "与「矩阵的秩」主题直接相关" },
+        { "item": "历史展品（展柜内文物、年表墙）", "priority": "medium" },
+        { "item": "地球仪 / 地图沙盘", "priority": "medium" }
+      ]
+    },
+    {
+      "group": "E · Interactive Objects",
+      "have": ["按钮 2 种", "拉杆", "开关", "全息投影器", "交互基座", "任务标记柱", "可交互门 3 种", "压力板", "方向箭头"],
+      "missing": [
+        { "item": "可开合门 / 闸机（带骨骼或位移动画）", "priority": "high" },
+        { "item": "可拾取道具（钥匙、卡片、书）", "priority": "high" },
+        { "item": "宝箱 / 奖励容器（开合动画）", "priority": "medium" },
+        { "item": "电梯 / 升降平台", "priority": "medium" },
+        { "item": "任务感叹号 / 问号悬浮标记（billboard）", "priority": "medium", "why": "现有 task-marker 是地面柱体" },
+        { "item": "机关联动件（齿轮组、转盘、拉绳）", "priority": "low" }
+      ]
+    },
+    {
+      "group": "F · Characters",
+      "have": ["6 个带骨骼 + 10 段动画的 NPC：学生 / 教师 / 科学家 / 研究员 / 店主 / 通用 NPC"],
+      "missing": [
+        { "item": "教学动作动画（阅读、书写、讲解、操作仪器、坐下）", "priority": "high", "why": "现有 10 段是战斗/运动向，教学场景几乎用不上" },
+        { "item": "对话动画（说话、点头、摇头、思考）", "priority": "high" },
+        { "item": "更多角色变体（女教师、儿童、保安、图书管理员、向导机器人）", "priority": "medium" },
+        { "item": "面部表情 / 口型（BlendShape 或贴图切换）", "priority": "medium" },
+        { "item": "动物 / 机械 NPC", "priority": "low" }
+      ]
+    },
+    {
+      "group": "技术项（非美术）",
+      "missing": [
+        { "item": "全部资产的碰撞体（-col.glb 或 Godot 内生成）", "priority": "high" },
+        { "item": "LOD1/LOD2（树、岩、建筑）", "priority": "medium" },
+        { "item": "NavigationMesh 数据", "priority": "medium" },
+        { "item": "室内专用碰撞与门洞触发器", "priority": "high" }
+      ]
+    }
+  ]
+}

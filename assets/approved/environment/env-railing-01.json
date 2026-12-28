@@ -1,0 +1,95 @@
+{
+ "id": "env.railing-01",
+ "name": "平台护栏",
+ "category": "environment",
+ "group": "A",
+ "slot": "Railings",
+ "source": {
+  "site": "Kenney",
+  "pack": "Space Station Kit",
+  "author": "Kenney",
+  "url": "https://kenney.nl/assets/space-station-kit",
+  "originalFile": "assets/incoming/kenney/kenney_space-station-kit/Models/GLB format/balcony-rail.glb",
+  "originalFormat": "GLB"
+ },
+ "license": {
+  "spdx": "CC0-1.0",
+  "name": "Creative Commons Zero 1.0 Universal",
+  "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "file": "licenses/kenney/space-station-kit-LICENSE.txt",
+  "attributionRequired": false
+ },
+ "files": {
+  "glb": "approved/environment/env-railing-01.glb",
+  "preview": "previews/env-railing-01.png",
+  "thumbnail": "thumbnails/env-railing-01.jpg",
+  "metadata": "approved/environment/env-railing-01.json"
+ },
+ "dimensions": {
+  "unit": "m",
+  "size": [
+   1.8,
+   0.72,
+   1.26
+  ],
+  "bounds": [
+   [
+    -0.9,
+    0.0,
+    -0.63
+   ],
+   [
+    0.9,
+    0.72,
+    0.63
+   ]
+  ],
+  "minY": 0.0,
+  "centerXZ": [
+   0.0,
+   0.0
+  ]
+ },
+ "geometry": {
+  "triangles": 214,
+  "vertices": 388,
+  "meshes": 1,
+  "primitives": 1,
+  "nodes": 1
+ },
+ "textures": [
+  {
+   "mimeType": "image/png",
+   "size": [
+    512,
+    512
+   ],
+   "bytes": 3344,
+   "embedded": true,
+   "name": null
+  }
+ ],
+ "runtime": {
+  "scale": 1.8,
+  "yawDeg": 0.0,
+  "doubleSided": false,
+  "upAxis": "Y",
+  "forwardAxis": "+Z",
+  "origin": "center-bottom"
+ },
+ "lod": {
+  "generated": [
+   {
+    "level": 0,
+    "file": "approved/environment/env-railing-01.glb",
+    "ratio": 1.0
+   }
+  ],
+  "planned": [
+   "LOD1 50% triangles",
+   "LOD2 25% triangles"
+  ],
+  "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+ },
+ "styleProfile": "manifest/style-profile.json"
+}

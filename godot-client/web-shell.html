@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="zh-CN" data-runtime-cache="off">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>$GODOT_PROJECT_NAME</title>
+  $GODOT_HEAD_INCLUDE
+  <style>
+    :root { color-scheme:dark }
+    body { margin:0; overflow:hidden; background:#0c2833; color:#ffefcd; font:16px system-ui,sans-serif }
+    #canvas { display:block; width:100vw; height:100dvh; outline:none; touch-action:none; user-select:none }
+    #status { position:fixed; inset:0; display:grid; align-content:center; justify-items:center;
+      padding:2rem; text-align:center; background:radial-gradient(ellipse at 50% 90%,#305853,#112f3c 60%,#071f29) }
+    #status[hidden], a[hidden] { display:none }
+    .seal { width:min(34vw,150px); color:#f4c774; animation:breathe 4s ease-in-out infinite }
+    h1 { margin:22px auto 10px; font:400 clamp(24px,4vw,44px) 'STKaiti','KaiTi',serif; letter-spacing:.22em; padding-left:.22em }
+    #message { color:#d3e4da; letter-spacing:.06em; font-size:14px }
+    progress { accent-color:#f3c778; margin:22px auto 6px; width:min(56vw,340px); height:5px }
+    a { color:#ffdc98; padding:12px }
+    @keyframes breathe { 50% { transform:translateY(-6px) } }
+    #shore, #tip { display:none }
+    #status.garden { isolation:isolate; padding:0 18px 16dvh; background:linear-gradient(#12394a,#275c65 45%,#80ab98 70%,#f4d89e 85%) }
+    .garden .seal { width:clamp(60px,13dvh,124px) }
+    .garden h1 { color:#fff4cf; margin-top:3dvh; font-size:clamp(33px,7dvh,65px); letter-spacing:.27em; padding-left:.27em }
+    .garden #shore { position:absolute; z-index:-1; bottom:0; width:100%; height:100%; display:block; pointer-events:none }
+    .garden #message { font-size:clamp(13px,1.95dvh,17px); color:#f4f3de; margin:.6em 0; line-height:1.55 }
+    .garden #tip { position:absolute; bottom:4.7dvh; font-size:14px; color:#fff0cc; display:block; letter-spacing:.08em }
+    .garden progress { width:min(66vw,330px); height:5px; border:0; border-radius:5px; overflow:hidden; margin-top:2.8dvh; background:#092f417d }
+    .garden progress::-webkit-progress-bar { background:transparent }
+    .garden progress::-webkit-progress-value { background:#efcc87; transition:width .28s ease }
+    .garden progress::-moz-progress-bar { background:#efcc87 }
+    .garden a { padding:10px 15px; border:1px solid #e7d5a2; background:#17444e; border-radius:6px; margin-top:6px }
+    #skiff { animation:float 5s ease-in-out infinite }
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
+    @media (max-height:490px) { .garden .seal { width:43px } .garden #tip { font-size:12px } .garden h1 { margin:1dvh 0 0 } }
+    @media (prefers-reduced-motion: reduce) { #status .seal,#skiff { animation:none } }
+  </style>
+</head>
+<body>
+  <canvas id="canvas" tabindex="0">浏览器不支持此播放器。</canvas>
+  <div id="status" role="status">
+    <svg id="shore" aria-hidden="true" viewBox="0 0 1440 850" preserveAspectRatio="xMidYMax slice">
+      <defs>
+        <linearGradient id="tide" x2="0" y2="1"><stop stop-color="#447d82"/><stop offset="1" stop-color="#0b303e"/></linearGradient>
+        <g id="pine"><path d="M-2 0h4v-16h12l-9-15h6L4-43h4L0-61l-8 18h4l-7 12h6l-9 15h12Z"/></g>
+        <g id="tower">
+          <path d="M-20 0v-92h40V0M-23-92h46v-8h-46Z"/>
+          <path d="M-26-100h52L9-127l-9-30-9 30ZM-1-148v-37h2v37M1-185q11 5 24 0v13q-13 5-24 0Z"/>
+          <path fill="#ffe2a1" d="M-4-63v-13a4 4 0 0 1 8 0v13ZM-4-31v-13a4 4 0 0 1 8 0v13Z"/>
+        </g>
+        <g id="spark" fill="#f4d49a"><path d="M0-5 1 0 0 5-1 0ZM-5 0 0-1 5 0 0 1Z"/></g>
+      </defs>
+      <g opacity=".7">
+        <use href="#spark" x="145" y="211"/><use href="#spark" x="332" y="275"/><use href="#spark" x="409" y="120"/><use href="#spark" x="568" y="206"/>
+        <use href="#spark" x="993" y="341"/><use href="#spark" x="1140" y="142"/><use href="#spark" x="1279" y="241"/>
+      </g>
+      <circle cx="1064" cy="605" r="89" fill="#ffe5a6" opacity=".18"/><circle cx="1064" cy="605" r="72" fill="#ffe4a6"/>
+      <path fill="#8bae98" d="M0 710V555l251-103 190 177 133-40 121 54 133-17 127-50 122 60 90-45 273-70v189Z"/>
+      <path fill="#558c84" d="M0 718V491l146 48 110-33 124 83 75 2 109 54 172 26 123-42 94-14 96 34 177-66 214-28v163Z"/>
+      <g fill="#295d61">
+        <use href="#tower" x="273" y="611"/><use href="#tower" x="378" y="611"/>
+        <path d="M292 550h67v63h-9v-22a24.5 24.5 0 0 0-49 0v22h-9Z"/>
+        <path d="M0 680V502l134 52 112 33 246 23 67 37 144 33Z"/>
+        <path d="M842 682c104-27 139-11 220-37s137-82 217-60l161-81v162Z"/>
+        <use href="#pine" x="214" y="594"/><use href="#pine" x="428" y="613"/><use href="#pine" x="453" y="618"/>
+        <use href="#pine" x="1193" y="607"/><use href="#pine" x="1232" y="589"/><use href="#pine" x="1305" y="580"/>
+      </g>
+      <path fill="url(#tide)" d="M0 670h1440v180H0Z"/>
+      <g fill="none" stroke-linecap="round">
+        <path stroke="#f4d798" stroke-width="3" opacity=".82" d="M1015 674h96m-81 7h50m-25 9h40m-56 9h48m-28 9h20m-34 13h24"/>
+        <path stroke="#b2d1ba" stroke-width="2" opacity=".52" d="M392 715h79m16-9h16m54 34h104m-4-32h57m-4-22h19m107 26h61m-68 23h38m130 29h70m25-25h69"/>
+        <path stroke="#254f55" stroke-width="3" d="M890 500q13 1 18 11 3-8 12-11m-1-17q10 1 13 9 6-10 13-11m14-14q9 0 14 7 3-6 10-8"/>
+      </g>
+      <g id="skiff" fill="#153f49"><path d="M760 690h66l-16 11h-39Zm30-1v-64h3v64Z"/><path fill="#fff0c0" d="M786 635v50h-28q19-25 28-50Zm11 8v42h22Z"/></g>
+      <g fill="#123d46">
+        <path d="M0 720V541q137 58 225 103l67-3v52l-77 24Zm288-79 197 14v27h-14a25 25 0 0 0-50 0h-16a45 45 0 0 0-90 0h-27Z"/>
+        <path d="M280 692q77 38 209 49L0 770v-84Zm830 55q195-25 225-84l105-58v169Z"/>
+        <use href="#pine" transform="translate(138 623) scale(2.2)"/><use href="#pine" transform="translate(206 645) scale(1.6)"/>
+        <use href="#pine" transform="translate(1364 659) scale(2.2)"/><use href="#pine" transform="translate(1313 687) scale(1.4)"/>
+      </g>
+      <path fill="#0b303e" d="M0 850V704q163 14 340 83l173 63Zm1440 0V688l-178 79-202 83Z"/>
+    </svg>
+    <svg class="seal" viewBox="0 0 160 160" aria-hidden="true" fill="none" stroke="currentColor">
+      <circle cx="80" cy="80" r="65"/><circle cx="80" cy="80" r="59" stroke-dasharray="1 6.13" stroke-width="4"/>
+      <path d="M80 3v22M80 135v22M3 80h22M135 80h22"/>
+      <path fill="#dfa952" d="m42 42 38 21 38-21-21 38 21 38-38-21-21-38Z"/>
+      <path fill="#ffdf98" d="M80 17 93 67 143 80 93 93 80 143 67 93 17 80 67 67Z"/>
+      <circle cx="80" cy="80" r="9" fill="#14424a"/>
+    </svg>
+    <h1 id="world-title">学习世界</h1>
+    <progress id="loading" max="100" aria-label="加载进度"></progress>
+    <p id="message">正在加载学习世界…</p>
+    <div id="tip">靠近金色印记即可收集，打开手账查看线索</div>
+    <a id="retry" href="" hidden>重新加载</a>
+    <a id="back" href="/ai-course.html" hidden>查看已有探索</a>
+  </div>
+  <script src="$GODOT_URL"></script>
+  <script>
+    const apiOrigin = location.pathname.startsWith('/play/') ? location.origin : 'http://127.0.0.1:8787';
+    window.learningWorldApiOrigin = apiOrigin;
+    const meter = document.getElementById('loading');
+    const cover = document.getElementById('status');
+    const message = document.getElementById('message');
+    const world = new URLSearchParams(location.search).get('world');
+    let garden = world === 'world.shell.hewang';
+    if (garden) cover.classList.add('garden');
+    document.getElementById('canvas').addEventListener('contextmenu', e => e.preventDefault());
+    function riverAmbience() {
+      let ac, master, breeze, filter, track, muted = false, district = '';
+      function note(freq, at, duration, volume, end=freq) {
+        const wave = ac.createOscillator(), envelope = ac.createGain();
+        wave.frequency.setValueAtTime(freq, at);
+        wave.frequency.exponentialRampToValueAtTime(end, at + duration);
+        envelope.gain.setValueAtTime(0, at);
+        envelope.gain.linearRampToValueAtTime(volume, at + Math.min(.025, duration*.23));
+        envelope.gain.exponentialRampToValueAtTime(.0001, at + duration);
+        wave.connect(envelope).connect(master);
+        wave.start(at); wave.stop(at + duration+.02);
+      }
+      function sound(id) {
+        if (muted || !ac || document.hidden || ac.state !== 'running') return;
+        const now = ac.currentTime;
+        if (id === 'step') {
+          note(129 + Math.random()*39,now,.084,.12,55);
+          const tick = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter();
+          tick.buffer = track; f.frequency.value = district==='island.snow'?1240:780;
+          g.gain.setValueAtTime(.11,now); g.gain.exponentialRampToValueAtTime(.0001,now+.097);
+          tick.connect(f).connect(g).connect(master); tick.start(now,Math.random(),.105);
+        } else if (id === 'seal') {
+          [659.26,987.77,1318.51].forEach((n,i)=>note(n,now+i*.122,1.12,.11));
+        } else if (id === 'bird') {
+          if (!['island.central','island.nature','island.history','island.knowledge','island.rest'].includes(district)) return;
+          const root = 1320+Math.random()*600;
+          note(root,now,.16,.024,root*1.52); note(root*1.41,now+.19,.2,.022,root*.87);
+        } else note(554.37,now,.22,.042,740);
+      }
+      function area(id) {
+        district=id;
+        if (!ac) return;
+        filter.frequency.setTargetAtTime(id==='island.volcano'||id==='island.cave-chamber'?176:id==='island.snow'?990:620,ac.currentTime,.9);
+        breeze.gain.setTargetAtTime(id==='island.volcano'?.27:.088,ac.currentTime,.9);
+      }
+      function start() {
+        if (muted || !window.AudioContext) return;
+        if (ac) { if (ac.state==='suspended') ac.resume(); return; }
+        ac = new AudioContext();
+        master = ac.createGain(); master.gain.value = .27; master.connect(ac.destination);
+        track = ac.createBuffer(1,ac.sampleRate*4,ac.sampleRate);
+        const data = track.getChannelData(0);
+        for(let i=0;i<data.length;i++) data[i]=Math.random()*2-1;
+        const wind = ac.createBufferSource();
+        wind.buffer = track; wind.loop=true; filter=ac.createBiquadFilter(); breeze=ac.createGain();
+        breeze.gain.value=0; wind.connect(filter).connect(breeze).connect(master); wind.start();
+        area(district); setInterval(()=>sound('bird'),8700);
+      }
+      for (const e of ['pointerdown','keydown']) addEventListener(e,start,{passive:true});
+      document.addEventListener('visibilitychange', () => {
+        if (ac) { if (document.hidden) ac.suspend(); else if (!muted) ac.resume(); }
+      });
+      return {area,play:sound,mute(value) {
+        muted=value;
+        if (!muted) start();
+        if (master) master.gain.setTargetAtTime(muted?0:.27,ac.currentTime,.03);
+      }};
+    }
+    // The base face travels in the pack. Only fetch glyphs needed by a new bundle.
+    async function courseFonts(bundle) {
+      const root = apiOrigin + '/game/hewang-font/';
+      async function read(path) {
+        const response = await fetch(root + path, {signal:AbortSignal.timeout(20000)});
+        if (!response.ok) throw new Error('课程字库加载失败，请重试');
+        return response;
+      }
+      const ranges = await (await read('coverage.json')).json();
+      // The gate's conversation is available even before a topic is chosen.
+      const letters = Array.from(new Set(JSON.stringify(bundle)+'伙伴兴趣帮忙聊聊逛逛邀请线索问疑改想联络回访史料相信分享发现导师雨云互证据抄本接续初见准备档馆长简气象'), c => c.codePointAt(0));
+      const needed = [];
+      ranges.forEach((pieces,i) => {
+        const match = pieces.some(([start,end,data]) => {
+          const bits = atob(data);
+          return letters.some(c => c >= start && c <= end && (bits.charCodeAt((c-start)>>3) & (1<<((c-start)%8))));
+        });
+        if (match) {
+          needed.push('HeWangExt' + String(i).padStart(2,'0') + '.ttf');
+        }
+      });
+      return Promise.all(needed.map(async file => new Uint8Array(await (await read(file)).arrayBuffer())));
+    }
+    async function enableGameCache() {
+      if (!navigator.serviceWorker || document.documentElement.dataset.runtimeCache !== 'on'
+          || !location.pathname.startsWith('/play/')) return;
+      try {
+        await navigator.serviceWorker.register('./web-runtime-cache.js', {scope:'./'});
+        if (!navigator.serviceWorker.controller) {
+          await new Promise(resolve => navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));
+        }
+      } catch { /* Private browsing and HTTP fall back to the standard loader. */ }
+    }
+    async function startWorld() {
+      const caching = Promise.race([enableGameCache(),new Promise(resolve=>setTimeout(resolve,650))]);
+      if (garden) {
+        document.title = '河湾学苑 · 群岛之旅';
+        document.getElementById('world-title').textContent = '河湾学苑';
+        window.riverSound = riverAmbience();
+      }
+      if (world) {
+        if (!/^[a-z0-9._-]+$/i.test(world)) throw new Error('世界标识无效');
+        const res = await fetch(apiOrigin + '/api/worlds/' + encodeURIComponent(world) + '/bundle',
+          { cache: 'no-store', signal: AbortSignal.timeout(12000) });
+        if (!res.ok) throw new Error('世界加载失败（HTTP ' + res.status + '）');
+        const bundle = await res.json();
+        if (bundle.worldId !== world || bundle.worldSpec?.worldId !== world) {
+          throw new Error('收到的世界与所选课程不一致');
+        }
+        window.learningWorldBundle = bundle;
+        if (bundle.worldSpec?.extensions?.shell) {
+          garden = true;
+          cover.classList.add('garden');
+          document.title = bundle.worldSpec.title || '河湾学苑';
+          document.getElementById('world-title').textContent = '河湾学苑';
+          const first = bundle.worldSpec.extensions.teaching?.studio?.itinerary?.[0];
+          if (first?.npcId) document.getElementById('tip').textContent =
+            '按 T 找'+first.teacher+'，靠近后按 E 交谈。也可以先自己逛逛。';
+          window.riverSound ??= riverAmbience();
+        }
+        window.learningWorldFonts = await courseFonts(bundle);
+      }
+      await caching;
+      const engine = new Engine($GODOT_CONFIG);
+      let drawn;
+      const firstFrame = new Promise(resolve => { drawn = resolve; });
+      window.learningWorldDrawn = drawn;
+      await engine.startGame({onProgress(loaded,total){
+        if(total>0) meter.value = Math.min(100,Math.round(100*loaded/total));
+        message.textContent = total && loaded>=total ? (garden ? '岛上的伙伴正在等你…' : '正在准备场景…') :
+          ('正在加载世界资源' + (total ? '　' + meter.value + '%' : '…'));
+      }});
+      message.textContent = garden ? '岛上的伙伴正在等你…' : '正在准备场景…';
+      let timeout;
+      try {
+        await Promise.race([firstFrame, new Promise((_,reject) => {
+          timeout = setTimeout(() => reject(new Error('场景准备超时，请重新加载')), 90000);
+        })]);
+      } finally {
+        clearTimeout(timeout);
+      }
+      delete window.learningWorldDrawn;
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      cover.hidden = true;
+      performance.mark('world-visible');
+    }
+    startWorld().catch((error) => {
+      message.textContent = error.message || '播放器加载失败';
+      meter.hidden = true;
+      document.getElementById('retry').hidden = false;
+      const back = document.getElementById('back');
+      back.href = apiOrigin + '/ai-course.html';
+      back.hidden = false;
+    });
+  </script>
+</body>
+</html>

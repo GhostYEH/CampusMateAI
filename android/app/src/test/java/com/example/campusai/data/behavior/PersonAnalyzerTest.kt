@@ -87,13 +87,8 @@ class PersonAnalyzerTest {
     }
 
     private fun detection(label: String, score: Float, box: RectF): Detection {
-        val category = mock<Category>()
-        whenever(category.label).thenReturn(label)
-        whenever(category.score).thenReturn(score)
-        return mock<Detection>().also {
-            whenever(it.categories).thenReturn(listOf(category))
-            whenever(it.boundingBox).thenReturn(box)
-        }
+        val category = Category(label, score)
+        return Detection.create(box, listOf(category))
     }
 
     private fun readyAnalyzer(detector: ObjectDetector): PersonAnalyzer {

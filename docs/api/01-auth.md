@@ -156,7 +156,7 @@ Web 封装：当前 Web 未找到直接封装；仍属于已注册后端接口�
 | 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
 | --- | --- | --- | --- | --- |
 | `id` | string | 是 | — | 当前资源标识 |
-| `uid` | string | 否 | default="" | 账号唯一 UID；当前实现与 `id` 相同，供共同课堂邀请使用 |
+| `uid` | string | 否 | default="" | 账号唯一 UID；当前实现与 `id` 相同，供河湾学苑联机申请使用 |
 | `username` | string | 是 | — | 登录用户名 |
 | `role` | string | 是 | — | — |
 | `name` | string | 否 | default="" | 名称 |

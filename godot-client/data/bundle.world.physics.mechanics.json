@@ -1,0 +1,3591 @@
+{
+  "bundleVersion": "runtime-world-bundle/1.0",
+  "worldId": "world.physics.mechanics",
+  "courseId": "course.university-physics",
+  "chapterId": "chap.newton-laws",
+  "worldRevision": 1,
+  "schemaVersion": "world-spec/2.0",
+  "worldSpec": {
+    "$schema": "https://world-contract.local/schema/world-spec-schema.json",
+    "schemaVersion": "world-spec/2.0",
+    "worldId": "world.physics.mechanics",
+    "courseId": "course.university-physics",
+    "chapterId": "chap.newton-laws",
+    "worldVersion": "1.0.0",
+    "revision": 1,
+    "updatedAt": "2026-12-06T03:31:32.699Z",
+    "title": "物理学 · 牛顿运动定律",
+    "englishTitle": "University Physics · Newton Laws",
+    "language": "zh-CN",
+    "worldTheme": "牛顿运动定律·校准站",
+    "worldPremise": "你是“牛顿力学校准站”的见习诊断员。站内的小车、电梯和体重秤因受力记录错乱而给出错误运动预测；你需先用证据判断运动状态是否改变，再装配受力图求合外力，随后划分系统边界、核对相互作用力对。每次修复都要提交可检验的图表、方程或预测，让站点恢复对牛顿三定律的可靠解释。",
+    "worldIdentity": "物理学·牛顿运动定律",
+    "mainStory": "合外力与加速度校准；电梯与连接体系统诊断",
+    "playerRole": "见习诊断员",
+    "mainConflict": "情境中的受力记录与运动预测存在矛盾，需要用证据与定律完成校准。",
+    "learningMotivation": "通过受力图和合外力判断力与运动状态变化的关系",
+    "tone": "guided-diagnostic",
+    "targetAudience": "高中学习者",
+    "coordinateSystem": {
+      "units": "meter",
+      "upAxis": "Y",
+      "forwardAxis": "+Z",
+      "handedness": "right-handed",
+      "origin": "力学广场中心地面，Y=0",
+      "axes": {
+        "x": "+X 东，-X 西",
+        "y": "+Y 上",
+        "z": "+Z 南，-Z 北"
+      },
+      "assetConvention": "asset forward +Z, origin center-bottom, minY=0, scale 1 unit = 1 meter",
+      "rotationUnit": "degree",
+      "yawPositive": "counter-clockwise-top-view"
+    },
+    "worldScale": {
+      "bounds": {
+        "x": [
+          -30,
+          30
+        ],
+        "y": [
+          0,
+          10
+        ],
+        "z": [
+          -34,
+          38
+        ]
+      },
+      "size": [
+        60,
+        10,
+        72
+      ],
+      "playableAreaSqM": 4320,
+      "outdoorRegionCount": 3,
+      "interiorCount": 1,
+      "buildingCount": 1,
+      "targetPlaytimeMinutes": 60,
+      "walkSpeed": 4,
+      "runSpeed": 7,
+      "fastTravel": false,
+      "rationale": "单章承载一个目标与两到三个活动；地图再大只会增加空跑。"
+    },
+    "mapTopology": {
+      "type": "hub-and-spoke",
+      "description": "力学广场为出生与对话枢纽；主路向北通往受力实验站；实验站室内为独立场景。",
+      "mainAxis": "力学广场 → 主路 → 受力实验站 → 室内装配台",
+      "branches": [
+        "力学广场 → 力学拱门"
+      ],
+      "loops": [],
+      "gates": [
+        "quest.q1.force-motion → 实验站室内"
+      ],
+      "whyNotBigger": "单章只承载一个目标与一组证据；保持路线紧凑。"
+    },
+    "chapters": [
+      {
+        "chapterId": "chap.newton-laws",
+        "title": "牛顿运动定律：受力图与第二定律",
+        "status": "released",
+        "isBase": true,
+        "order": 0,
+        "addedInRevision": 0,
+        "summary": "给定一个含水平面或斜向拉力的简单运动情境，学生能画出研究对象受力图、求出合外力并应用F_net=ma预测加速度大小和方向，达到受力对象不混、方向与单位正确、预测与计算一致的标准。",
+        "learningDesignRef": "ld-a559f468c950",
+        "gameDesignRef": "gd-399ad189ba0f",
+        "unlocks": [
+          "region.force-lab",
+          "quest.q1.force-motion"
+        ]
+      },
+      {
+        "chapterId": "chap.newton-laws-2",
+        "title": "相互作用力与系统边界",
+        "status": "released",
+        "isBase": false,
+        "order": 1,
+        "addedInRevision": 1,
+        "summary": "给定电梯、体重秤或相连小车等复合情境，学生能选择系统边界、区分内力与外力、标出相互作用力对，并用牛顿第二、第三定律预测或解释加速度/示数变化，达到系统选择与力的作用对象一致、解释可被受力分析支持的标准。",
+        "learningDesignRef": "ld-a559f468c950",
+        "gameDesignRef": "gd-399ad189ba0f",
+        "unlocks": [
+          "region.interaction-chamber",
+          "quest.q2.system-diagnosis"
+        ]
+      }
+    ],
+    "expansion": {
+      "mode": "base-plus-patches",
+      "baseRevision": 0,
+      "patchIds": [],
+      "policy": "append-only",
+      "notes": "后续章节只追加区域、任务与活动；不重生成力学广场与实验站。"
+    },
+    "compatibility": {
+      "minRuntimeSchema": "world-spec/2.0",
+      "backwardCompatibleTo": "1.0.0",
+      "migrationNotes": "v1 的 scenePath / dialogueTree 仍可读；新内容改用 sceneKey / dialogueId。"
+    },
+    "regions": [
+      {
+        "regionId": "region.mechanics-plaza",
+        "name": "力学广场",
+        "englishName": "Mechanics Plaza",
+        "type": "hub",
+        "chapterId": "chap.newton-laws",
+        "mapColor": "#DDE6C9",
+        "mapLabel": [
+          0,
+          24
+        ],
+        "theme": "开阔的校准站入口广场，导师在此发布任务；拱门作为方向地标。",
+        "teachingPurpose": "不承载新知识；完成接取任务、阅读目标与首次对话。",
+        "gamePurpose": "出生点、导师站位、任务接取与前往实验站的主路起点。",
+        "bounds": {
+          "x": [
+            -26,
+            26
+          ],
+          "y": [
+            0,
+            6
+          ],
+          "z": [
+            12,
+            36
+          ]
+        },
+        "polygon": [
+          [
+            -26,
+            12
+          ],
+          [
+            26,
+            12
+          ],
+          [
+            26,
+            36
+          ],
+          [
+            -26,
+            36
+          ]
+        ],
+        "buildings": [],
+        "npcs": [
+          "npc.professor.guide"
+        ],
+        "interactables": [],
+        "quests": [
+          "quest.q1.force-motion"
+        ],
+        "entryCondition": "新游戏开始。",
+        "exitCondition": "与导师完成对话并接取校准任务。",
+        "unlockCondition": {
+          "type": "always"
+        },
+        "connections": [
+          {
+            "to": "region.force-lab",
+            "via": "path.main",
+            "type": "walk",
+            "direction": "bidirectional",
+            "lengthMeters": 2
+          }
+        ],
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "regionId": "region.force-lab",
+        "name": "受力实验站",
+        "englishName": "Force Lab",
+        "type": "laboratory",
+        "chapterId": "chap.newton-laws",
+        "mapColor": "#E6EFEA",
+        "mapLabel": [
+          0,
+          -2
+        ],
+        "theme": "力学情境室外站台；分类分拣台与实验站入口相邻。",
+        "teachingPurpose": "判断运动状态是否改变，并为室内受力图装配任务做准备。",
+        "gamePurpose": "承载运动状态分类活动，连通主路与实验站室内。",
+        "bounds": {
+          "x": [
+            -18,
+            18
+          ],
+          "y": [
+            0,
+            6
+          ],
+          "z": [
+            -14,
+            10
+          ]
+        },
+        "polygon": [
+          [
+            -18,
+            -14
+          ],
+          [
+            18,
+            -14
+          ],
+          [
+            18,
+            10
+          ],
+          [
+            -18,
+            10
+          ]
+        ],
+        "buildings": [
+          "building.force-station"
+        ],
+        "npcs": [],
+        "interactables": [
+          "int.sort-board"
+        ],
+        "quests": [
+          "quest.q1.force-motion"
+        ],
+        "entryCondition": "沿主路从力学广场到达。",
+        "exitCondition": "完成分类分拣或进入实验站室内。",
+        "unlockCondition": {
+          "type": "always"
+        },
+        "connections": [
+          {
+            "to": "region.mechanics-plaza",
+            "via": "path.main",
+            "type": "walk",
+            "direction": "bidirectional",
+            "lengthMeters": 2
+          },
+          {
+            "to": "region.interaction-chamber",
+            "via": "path.branch-1",
+            "type": "walk",
+            "direction": "bidirectional",
+            "lengthMeters": 42
+          }
+        ],
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "regionId": "region.interaction-chamber",
+        "name": "相互作用诊断舱",
+        "englishName": "Interaction Chamber",
+        "type": "laboratory",
+        "chapterId": "chap.newton-laws-2",
+        "mapColor": "#E8E0F0",
+        "mapLabel": [
+          0,
+          -24
+        ],
+        "theme": "电梯与连接体情境舱；区分平衡力与相互作用力，选择系统边界。",
+        "teachingPurpose": "标注相互作用力对，区分内力与外力，并用整体法/隔离法解释示数变化。",
+        "gamePurpose": "承载力对配对活动，从实验站支路步行可达。",
+        "bounds": {
+          "x": [
+            -18,
+            18
+          ],
+          "y": [
+            0,
+            6
+          ],
+          "z": [
+            -32,
+            -16
+          ]
+        },
+        "polygon": [
+          [
+            -18,
+            -32
+          ],
+          [
+            18,
+            -32
+          ],
+          [
+            18,
+            -16
+          ],
+          [
+            -18,
+            -16
+          ]
+        ],
+        "buildings": [],
+        "npcs": [],
+        "interactables": [
+          "int.pair-board"
+        ],
+        "quests": [
+          "quest.q2.system-diagnosis"
+        ],
+        "entryCondition": "完成第一章节任务后沿支路进入。",
+        "exitCondition": "提交力对配对与系统边界诊断记录。",
+        "unlockCondition": {
+          "type": "quest-completed",
+          "questId": "quest.q1.force-motion"
+        },
+        "connections": [
+          {
+            "to": "region.force-lab",
+            "via": "path.branch-1",
+            "type": "walk",
+            "direction": "bidirectional",
+            "lengthMeters": 42
+          }
+        ],
+        "revision": {
+          "introducedIn": 1,
+          "stability": "stable"
+        }
+      }
+    ],
+    "terrain": {
+      "base": {
+        "id": "terrain.base",
+        "name": "校准站地面",
+        "y": 0,
+        "material": "concrete-lab",
+        "color": "#E6EFEA"
+      },
+      "layers": [
+        {
+          "id": "terrain.plaza",
+          "name": "广场层",
+          "y": 0,
+          "bounds": {
+            "x": [
+              -26,
+              26
+            ],
+            "y": [
+              0,
+              0
+            ],
+            "z": [
+              12,
+              36
+            ]
+          },
+          "surface": "stone-tile",
+          "color": "#DDE6C9"
+        },
+        {
+          "id": "terrain.lab-terrace",
+          "name": "实验站台地",
+          "y": 0.3,
+          "bounds": {
+            "x": [
+              -18,
+              18
+            ],
+            "y": [
+              0.3,
+              0.3
+            ],
+            "z": [
+              -14,
+              10
+            ]
+          },
+          "surface": "stone-tile",
+          "color": "#E6EFEA"
+        }
+      ],
+      "ramps": [],
+      "cliffs": [],
+      "revision": {
+        "introducedIn": 0,
+        "stability": "stable"
+      }
+    },
+    "paths": [
+      {
+        "pathId": "path.main",
+        "name": "主路",
+        "kind": "main",
+        "width": 6,
+        "surface": "stone",
+        "points": [
+          [
+            0,
+            14
+          ],
+          [
+            0,
+            11
+          ],
+          [
+            0,
+            8
+          ]
+        ],
+        "from": "region.mechanics-plaza",
+        "to": "region.force-lab",
+        "bidirectional": true,
+        "traversal": "walk",
+        "maxSlopeDeg": 8,
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "pathId": "path.branch-1",
+        "name": "连接支路",
+        "kind": "secondary",
+        "width": 4,
+        "surface": "stone",
+        "points": [
+          [
+            0,
+            -12
+          ],
+          [
+            0,
+            -15
+          ],
+          [
+            0,
+            -18
+          ]
+        ],
+        "from": "region.force-lab",
+        "to": "region.interaction-chamber",
+        "bidirectional": true,
+        "traversal": "walk",
+        "maxSlopeDeg": 8,
+        "revision": {
+          "introducedIn": 1,
+          "stability": "stable"
+        }
+      }
+    ],
+    "buildings": [
+      {
+        "buildingId": "building.force-station",
+        "name": "受力实验站 · 主体",
+        "theme": "模块化实验壳体；南门朝向广场主路。",
+        "footprint": {
+          "x": [
+            -9,
+            9
+          ],
+          "y": [
+            0.3,
+            6.3
+          ],
+          "z": [
+            -11,
+            9
+          ]
+        },
+        "height": 6.3,
+        "entrance": {
+          "position": [
+            0,
+            0.3,
+            9
+          ],
+          "facing": "south",
+          "width": 2.4
+        },
+        "interiorId": "interior.force-lab",
+        "mapColor": "#E6EFEA",
+        "assetRefs": [
+          "env.wall-01",
+          "env.floor-tile-01"
+        ],
+        "floors": 1,
+        "collision": "shell",
+        "chapterId": "chap.newton-laws",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      }
+    ],
+    "interiors": [
+      {
+        "interiorId": "interior.force-lab",
+        "name": "受力实验站 · 室内",
+        "parentBuilding": "building.force-station",
+        "sceneKey": "interior.force-lab",
+        "bounds": {
+          "x": [
+            -10,
+            10
+          ],
+          "y": [
+            0,
+            4.5
+          ],
+          "z": [
+            -8,
+            8
+          ]
+        },
+        "spawn": [
+          8,
+          0,
+          0
+        ],
+        "exitPortal": "portal.interior.force-lab.exit",
+        "zones": [
+          {
+            "zoneId": "zone.lab-entry",
+            "name": "入口区",
+            "type": "entry",
+            "bounds": {
+              "x": [
+                6,
+                10
+              ],
+              "y": [
+                0,
+                0
+              ],
+              "z": [
+                -4,
+                4
+              ]
+            }
+          },
+          {
+            "zoneId": "zone.force-bench",
+            "name": "受力装配区",
+            "type": "experiment",
+            "bounds": {
+              "x": [
+                -4,
+                4
+              ],
+              "y": [
+                0,
+                0
+              ],
+              "z": [
+                -6,
+                -2
+              ]
+            }
+          }
+        ],
+        "layoutObjects": [
+          {
+            "id": "obj.interior.force.lab.door",
+            "label": "入口门",
+            "kind": "door",
+            "rect": [
+              8,
+              10,
+              -1,
+              1
+            ],
+            "position": [
+              9,
+              0
+            ],
+            "assetId": "env.arch-01"
+          },
+          {
+            "id": "obj.interior.force.lab.console",
+            "label": "实验控制台",
+            "kind": "console",
+            "rect": [
+              -3,
+              3,
+              -6,
+              -2
+            ],
+            "position": [
+              0,
+              -4
+            ],
+            "assetId": "int.holographic-projector-01"
+          },
+          {
+            "id": "obj.interior.force.lab.bench",
+            "label": "工作台",
+            "kind": "table",
+            "rect": [
+              -7,
+              -1,
+              -5,
+              -2
+            ],
+            "position": [
+              -4,
+              -3.5
+            ],
+            "assetId": "furn.workbench-01"
+          }
+        ],
+        "npcs": [],
+        "interactables": [
+          "int.force-console"
+        ],
+        "quests": [
+          "quest.q1.force-motion"
+        ],
+        "assetRefs": [
+          "env.floor-tile-01",
+          "env.wall-01",
+          "furn.workbench-01",
+          "int.holographic-projector-01",
+          "env.window-01",
+          "furn.cabinet-01",
+          "deco.books-01",
+          "deco.desk-lamp-01",
+          "furn.chair-01"
+        ],
+        "chapterId": "chap.newton-laws",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      }
+    ],
+    "landmarks": [
+      {
+        "landmarkId": "landmark.mech-arch",
+        "name": "力学拱门",
+        "kind": "arch",
+        "position": [
+          0,
+          0,
+          21.6
+        ],
+        "footprint": {
+          "x": [
+            -2,
+            2
+          ],
+          "y": [
+            0,
+            5
+          ],
+          "z": [
+            16,
+            20
+          ]
+        },
+        "mapIcon": "arch",
+        "assetRefs": [
+          "env.arch-01"
+        ],
+        "chapterId": "chap.newton-laws",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      }
+    ],
+    "npcs": [
+      {
+        "npcId": "npc.professor.guide",
+        "name": "校准站导师",
+        "englishName": "Guide Professor",
+        "role": "teacher",
+        "title": "物理指导",
+        "chapterId": "chap.newton-laws",
+        "location": {
+          "scene": "region.mechanics-plaza",
+          "position": [
+            -2.5,
+            0,
+            22.1
+          ],
+          "facing": "north"
+        },
+        "relatedObjectives": [
+          "goal.1"
+        ],
+        "dialogueTopics": [
+          "力与运动状态变化的关系",
+          "受力图与合外力的求法",
+          "牛顿第二定律：合外力与加速度"
+        ],
+        "questIds": [
+          "quest.q1.force-motion"
+        ],
+        "interactionRules": {
+          "interact": "talk",
+          "range": 2.5,
+          "repeatable": true,
+          "firstTalkAuto": true,
+          "dialogueId": "dialogue.guide-intro",
+          "hintLevels": 3,
+          "socratic": true,
+          "errorDiagnosis": true
+        },
+        "characterAssetId": "char.teacher-01",
+        "barks": [
+          "先圈出“谁”是研究对象，再问每个力是谁施加给它的。",
+          "把力分解到运动方向和垂直方向，分别求代数和；合外力方向决定加速度方向。"
+        ],
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      }
+    ],
+    "dialogues": [
+      {
+        "dialogueId": "dialogue.guide-intro",
+        "npcId": "npc.professor.guide",
+        "title": "导师开场引导",
+        "startNodeId": "node.intro",
+        "nodes": [
+          {
+            "nodeId": "node.intro",
+            "speaker": "校准站导师",
+            "text": "见习诊断员，这里是牛顿运动定律·校准站。给定一个含水平面或斜向拉力的简单运动情境，学生能画出研究对象受力图、求出合外力并应用F_net=ma预测加速度大小和方向，达到受力对象不混、方向与单位正确、预…",
+            "choices": [
+              {
+                "choiceId": "choice.accept",
+                "text": "接受校准任务",
+                "next": "node.accept",
+                "effects": [
+                  {
+                    "type": "start-quest",
+                    "target": "quest.q1.force-motion"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "nodeId": "node.accept",
+            "speaker": "校准站导师",
+            "text": "先圈定研究对象，再逐力核对；完成后把证据提交到装配台与分拣台。",
+            "choices": []
+          }
+        ],
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      }
+    ],
+    "quests": [
+      {
+        "questId": "quest.q1.force-motion",
+        "title": "合外力与加速度校准",
+        "type": "main",
+        "chapterId": "chap.newton-laws",
+        "giver": "npc.professor.guide",
+        "regionId": "region.mechanics-plaza",
+        "prerequisites": [],
+        "objectiveIds": [
+          "goal.1"
+        ],
+        "objectives": [
+          {
+            "objectiveId": "goal.1",
+            "title": "力与运动状态变化的关系、受力图与合外力的求法、牛顿第二定律：合外力与加速度",
+            "description": "给定一个含水平面或斜向拉力的简单运动情境，学生能画出研究对象受力图、求出合外力并应用F_net=ma预测加速度大小和方向，达到受力对象不混、方向与单位正确、预测与计算一致的标准。",
+            "type": "apply",
+            "knowledgePointIds": [
+              "kp.force-motion-relation",
+              "kp.net-force-fbd",
+              "kp.newton-second-law"
+            ],
+            "activityIds": [
+              "act.01.force-assembly",
+              "act.02.motion-sort"
+            ],
+            "assessmentId": "assess.goal-1",
+            "required": true,
+            "order": 0
+          }
+        ],
+        "activityIds": [
+          "act.01.force-assembly",
+          "act.02.motion-sort"
+        ],
+        "evidenceIds": [
+          "ev.goal-1"
+        ],
+        "evidence": [
+          {
+            "evidenceId": "ev.goal-1",
+            "title": "力与运动状态变化的关系 记录",
+            "type": "record",
+            "producedByActivityId": "act.01.force-assembly",
+            "assessmentId": "assess.goal-1",
+            "required": true,
+            "artifactSchema": "goal.1-record/1.0",
+            "description": "提交一张受力图、合外力计算式、加速度计算式及一句速度变化预测；判定依据是受力图无“施于他物”的力、合外力方向正确、a=F_net/m数值和单位正确、预测方向与加速度一致。"
+          }
+        ],
+        "completion": "完成运动状态分类任务，并提交与运行反馈一致的受力图、合外力式、加速度值和速度变化预测。",
+        "rewards": {
+          "unlockRegions": [
+            "region.force-lab"
+          ],
+          "unlockQuests": [],
+          "items": [
+            "item.force-badge"
+          ],
+          "completeWorld": false
+        },
+        "mapBadge": [
+          0,
+          30
+        ],
+        "unlockCondition": {
+          "type": "always"
+        },
+        "repeatable": false,
+        "order": 0,
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "questId": "quest.q2.system-diagnosis",
+        "title": "电梯与连接体系统诊断",
+        "type": "main",
+        "chapterId": "chap.newton-laws-2",
+        "regionId": "region.interaction-chamber",
+        "prerequisites": [
+          "quest.q1.force-motion"
+        ],
+        "prerequisiteQuestIds": [
+          "quest.q1.force-motion"
+        ],
+        "objectiveIds": [
+          "goal.2"
+        ],
+        "objectives": [
+          {
+            "objectiveId": "goal.2",
+            "title": "相互作用力对与平衡力的区别、牛顿第三定律：等大反向、异体同时、选择系统与内外力分析",
+            "description": "给定电梯、体重秤或相连小车等复合情境，学生能选择系统边界、区分内力与外力、标出相互作用力对，并用牛顿第二、第三定律预测或解释加速度/示数变化，达到系统选择与力的作用对象一致、解释可被受力分析支持的标准。",
+            "type": "analyze",
+            "knowledgePointIds": [
+              "kp.interaction-pairs",
+              "kp.third-law",
+              "kp.system-modeling"
+            ],
+            "activityIds": [
+              "act.03.pair-match"
+            ],
+            "assessmentId": "assess.goal-2",
+            "required": true,
+            "order": 1
+          }
+        ],
+        "activityIds": [
+          "act.03.pair-match"
+        ],
+        "evidenceIds": [
+          "ev.goal-2"
+        ],
+        "evidence": [
+          {
+            "evidenceId": "ev.goal-2",
+            "title": "相互作用力对与平衡力的区别 记录",
+            "type": "record",
+            "producedByActivityId": "act.03.pair-match",
+            "assessmentId": "assess.goal-2",
+            "required": true,
+            "artifactSchema": "goal.2-record/1.0",
+            "description": "提交系统边界图、内外力清单、至少两对相互作用力标注，以及用整体法/隔离法得到的加速度或示数预测；判定依据是作用对象正确、第三定律配对不混入平衡力、内外力划分与所选系统一致、预测有计算或受力分析支持。"
+          }
+        ],
+        "completion": "完成力对配对，并提交电梯诊断中的系统边界、内外力清单、相互作用力标注和示数预测。",
+        "rewards": {
+          "unlockRegions": [],
+          "unlockQuests": [],
+          "items": [
+            "item.system-badge"
+          ],
+          "completeWorld": false
+        },
+        "unlockCondition": {
+          "type": "quest-completed",
+          "questId": "quest.q1.force-motion"
+        },
+        "repeatable": false,
+        "order": 1,
+        "revision": {
+          "introducedIn": 1,
+          "stability": "stable"
+        }
+      }
+    ],
+    "activities": [
+      {
+        "activityId": "act.01.force-assembly",
+        "title": "受力图装配与加速度预测",
+        "type": "construction",
+        "mode": "simulation",
+        "chapterId": "chap.newton-laws",
+        "regionId": "interior.force-lab",
+        "interactableId": "int.force-console",
+        "objectiveIds": [
+          "goal.1"
+        ],
+        "knowledgePointIds": [
+          "kp.force-motion-relation",
+          "kp.net-force-fbd",
+          "kp.newton-second-law"
+        ],
+        "gameDesignTaskIds": [
+          "task.1"
+        ],
+        "required": true,
+        "interaction": {
+          "type": "construction",
+          "actions": [
+            "construct",
+            "submit"
+          ],
+          "validator": "submit.payload",
+          "inputSchema": "task.1-input/1.0",
+          "params": {},
+          "maxAttempts": 3,
+          "timeLimitSeconds": 600,
+          "hintLadder": [
+            "先圈出“谁”是研究对象，再问每个力是谁施加给它的。",
+            "把力分解到运动方向和垂直方向，分别求代数和；合外力方向决定加速度方向。"
+          ],
+          "successFeedback": "装配有效：受力对象清楚，合外力和加速度方向一致，单位正确，预测能解释速度变化。",
+          "failureFeedback": "检查是否多画了小车施加的力、正方向是否统一、质量是否换算为kg；若预测与运行不符，先回到受力图逐力核对。"
+        },
+        "assessmentId": "assess.goal-1",
+        "execution": {
+          "status": "planned",
+          "validatorId": "submit.payload",
+          "runtime": "godot.physics-console",
+          "notes": "校验器注册表接入前为 planned；不使用 LLM 临场判分。"
+        },
+        "note": "task.1 对应上游 GD 任务；证据写入 ev.goal-1。",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "activityId": "act.02.motion-sort",
+        "title": "运动状态分类分拣",
+        "type": "classification",
+        "mode": "exploration",
+        "chapterId": "chap.newton-laws",
+        "regionId": "region.force-lab",
+        "interactableId": "int.sort-board",
+        "objectiveIds": [
+          "goal.1"
+        ],
+        "knowledgePointIds": [
+          "kp.force-motion-relation",
+          "kp.net-force-fbd",
+          "kp.newton-second-law"
+        ],
+        "gameDesignTaskIds": [
+          "task.2"
+        ],
+        "required": true,
+        "interaction": {
+          "type": "classification",
+          "actions": [
+            "classify",
+            "multi-select"
+          ],
+          "validator": "classify.labels",
+          "inputSchema": "task.2-input/1.0",
+          "params": {},
+          "maxAttempts": 3,
+          "timeLimitSeconds": 600,
+          "hintLadder": [
+            "先圈出“谁”是研究对象，再问每个力是谁施加给它的。",
+            "把力分解到运动方向和垂直方向，分别求代数和；合外力方向决定加速度方向。"
+          ],
+          "successFeedback": "分类正确：你把“是否运动”与“速度是否改变”分开，并用合外力为零解释匀速或静止。",
+          "failureFeedback": "再看速度箭头是否改变；有摩擦时把阻力纳入受力，不能把“最终停下”直接归因于没有推力。"
+        },
+        "assessmentId": "assess.goal-1",
+        "execution": {
+          "status": "planned",
+          "validatorId": "classify.labels",
+          "runtime": "godot.physics-console",
+          "notes": "校验器注册表接入前为 planned；不使用 LLM 临场判分。"
+        },
+        "note": "task.2 对应上游 GD 任务；证据写入 ev.goal-1。",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "activityId": "act.03.pair-match",
+        "title": "相互作用力对配对",
+        "type": "matching",
+        "mode": "exploration",
+        "chapterId": "chap.newton-laws-2",
+        "regionId": "region.interaction-chamber",
+        "interactableId": "int.pair-board",
+        "objectiveIds": [
+          "goal.2"
+        ],
+        "knowledgePointIds": [
+          "kp.interaction-pairs",
+          "kp.third-law",
+          "kp.system-modeling"
+        ],
+        "gameDesignTaskIds": [
+          "task.3"
+        ],
+        "required": true,
+        "interaction": {
+          "type": "matching",
+          "actions": [
+            "compare",
+            "select"
+          ],
+          "validator": "submit.payload",
+          "inputSchema": "task.3-input/1.0",
+          "params": {},
+          "maxAttempts": 3,
+          "timeLimitSeconds": 600,
+          "hintLadder": [
+            "先画一个圈表示你选的系统，圈内的物体之间作用力是内力，圈外对圈内的力才是外力。",
+            "对每个力问三件事：谁施加、作用在谁、它和谁是第三定律的一对；不要把异体作用力求进同一物体的合力。"
+          ],
+          "successFeedback": "配对正确：你先看作用对象，异体成对力不能相互抵消，同体等大反向力才可能平衡。",
+          "failureFeedback": "如果两力作用在同一物体上，它们不是第三定律对子；若分属两个物体，也不能放入同一合力计算。重标“谁对谁”后再连。"
+        },
+        "assessmentId": "assess.goal-2",
+        "execution": {
+          "status": "planned",
+          "validatorId": "submit.payload",
+          "runtime": "godot.physics-console",
+          "notes": "校验器注册表接入前为 planned；不使用 LLM 临场判分。"
+        },
+        "note": "task.3 对应上游 GD 任务；证据写入 ev.goal-2。",
+        "revision": {
+          "introducedIn": 1,
+          "stability": "stable"
+        }
+      }
+    ],
+    "interactables": [
+      {
+        "interactableId": "int.force-console",
+        "name": "受力装配台",
+        "kind": "console",
+        "location": {
+          "scene": "interior.force-lab",
+          "position": [
+            0,
+            0,
+            -4
+          ],
+          "facing": "south"
+        },
+        "assetRefs": [
+          "int.holographic-projector-01"
+        ],
+        "interaction": "use-console",
+        "activityId": "act.01.force-assembly",
+        "state": "available",
+        "prompt": "开始受力图装配",
+        "highlight": true,
+        "chapterId": "chap.newton-laws",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "interactableId": "int.sort-board",
+        "name": "运动状态分拣台",
+        "kind": "sort-board",
+        "location": {
+          "scene": "region.force-lab",
+          "position": [
+            0,
+            0,
+            -11
+          ],
+          "facing": "north"
+        },
+        "assetRefs": [
+          "eq.control-console-01"
+        ],
+        "interaction": "use-console",
+        "activityId": "act.02.motion-sort",
+        "state": "available",
+        "prompt": "开始运动状态分拣",
+        "highlight": true,
+        "chapterId": "chap.newton-laws",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "interactableId": "int.pair-board",
+        "name": "力对辨识台",
+        "kind": "matching-board",
+        "location": {
+          "scene": "region.interaction-chamber",
+          "position": [
+            0,
+            0,
+            -29
+          ],
+          "facing": "north"
+        },
+        "assetRefs": [
+          "eq.lab-equipment-02"
+        ],
+        "interaction": "use-console",
+        "activityId": "act.03.pair-match",
+        "state": "available",
+        "prompt": "开始力对配对",
+        "highlight": true,
+        "chapterId": "chap.newton-laws-2",
+        "revision": {
+          "introducedIn": 1,
+          "stability": "stable"
+        }
+      }
+    ],
+    "spawnPoints": {
+      "spawn.player.start": {
+        "scene": "region.mechanics-plaza",
+        "position": [
+          0,
+          0,
+          34
+        ],
+        "facing": [
+          0,
+          0,
+          -1
+        ],
+        "spawnType": "player-start",
+        "description": "世界南侧入口出生点。"
+      },
+      "spawn.interior.force-lab.interior": {
+        "scene": "interior.force-lab",
+        "position": [
+          8,
+          0,
+          0
+        ],
+        "facing": [
+          -1,
+          0,
+          0
+        ],
+        "spawnType": "portal-target"
+      },
+      "spawn.building.force-station.exit": {
+        "scene": "region.force-lab",
+        "position": [
+          0,
+          0.3,
+          9
+        ],
+        "facing": [
+          0,
+          0,
+          1
+        ],
+        "spawnType": "portal-target"
+      },
+      "spawn.chamber.entry": {
+        "scene": "region.interaction-chamber",
+        "position": [
+          0,
+          0,
+          -18
+        ],
+        "facing": "south",
+        "spawnType": "checkpoint",
+        "description": "诊断舱入口检查点。",
+        "chapterId": "chap.newton-laws-2"
+      }
+    },
+    "portals": [
+      {
+        "portalId": "portal.building.force-station.entry",
+        "name": "building.force-station 入口",
+        "from": {
+          "scene": "region.force-lab",
+          "position": [
+            0,
+            0.3,
+            9
+          ],
+          "facing": "south"
+        },
+        "to": {
+          "scene": "interior.force-lab",
+          "spawn": "spawn.interior.force-lab.interior",
+          "position": [
+            8,
+            0,
+            0
+          ]
+        },
+        "trigger": "interact",
+        "interactionText": "进入建筑",
+        "fadeSeconds": 0.3,
+        "exitPortalId": "portal.interior.force-lab.exit"
+      },
+      {
+        "portalId": "portal.interior.force-lab.exit",
+        "name": "interior.force-lab 出口",
+        "from": {
+          "scene": "interior.force-lab",
+          "position": [
+            9,
+            0,
+            0
+          ],
+          "facing": "east"
+        },
+        "to": {
+          "scene": "region.force-lab",
+          "spawn": "spawn.building.force-station.exit",
+          "position": [
+            0,
+            0.3,
+            9
+          ]
+        },
+        "trigger": "interact",
+        "interactionText": "离开建筑",
+        "fadeSeconds": 0.3,
+        "exitPortalId": "portal.building.force-station.entry"
+      }
+    ],
+    "navigation": {
+      "outdoor": {
+        "navId": "nav.outdoor",
+        "sceneKey": "world.outdoor",
+        "bounds": {
+          "x": [
+            -30,
+            30
+          ],
+          "y": [
+            0,
+            10
+          ],
+          "z": [
+            -34,
+            38
+          ]
+        },
+        "cellSize": 0.25,
+        "cellHeight": 0.2,
+        "agentRadius": 0.45,
+        "agentHeight": 1.8,
+        "stepHeight": 0.35,
+        "maxSlopeDeg": 30,
+        "walkable": [
+          "terrain.base",
+          "path.main",
+          "path.branch-1"
+        ],
+        "blocked": [
+          "building.force-station"
+        ],
+        "bridges": [],
+        "bakeMode": "editor-offline"
+      },
+      "interiors": [
+        {
+          "navId": "nav.interior.force-lab",
+          "sceneKey": "interior.force-lab",
+          "bounds": {
+            "x": [
+              -10,
+              10
+            ],
+            "y": [
+              0,
+              4.5
+            ],
+            "z": [
+              -8,
+              8
+            ]
+          },
+          "agentRadius": 0.4,
+          "stepHeight": 0.3,
+          "maxSlopeDeg": 30
+        }
+      ],
+      "pathfinding": {
+        "npcStatic": true,
+        "companionAgent": "NavigationAgent3D",
+        "player": "CharacterBody3D.move_and_slide",
+        "avoidDynamic": false
+      }
+    },
+    "assetReferences": [
+      {
+        "assetId": "env.wall-01",
+        "name": "标准墙体 2×2.4 m",
+        "category": "environment",
+        "usedIn": [
+          "building.force-station"
+        ],
+        "role": "实验站壳体与隔墙",
+        "estimatedCount": 1,
+        "placementRule": "确定性布局对齐网格，贴地摆放",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "assetId": "env.floor-tile-01",
+        "name": "标准地砖 2×2 m",
+        "category": "environment",
+        "usedIn": [
+          "building.force-station"
+        ],
+        "role": "室内与门厅地面",
+        "estimatedCount": 1,
+        "placementRule": "确定性布局对齐网格，贴地摆放",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "assetId": "furn.workbench-01",
+        "name": "工坊工作台",
+        "category": "furniture",
+        "usedIn": [
+          "interior.force-lab"
+        ],
+        "role": "室内布局",
+        "estimatedCount": 1,
+        "placementRule": "确定性布局对齐网格，贴地摆放",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "assetId": "int.holographic-projector-01",
+        "name": "全息投影台",
+        "category": "interactive",
+        "usedIn": [
+          "interior.force-lab"
+        ],
+        "role": "室内布局",
+        "estimatedCount": 1,
+        "placementRule": "确定性布局对齐网格，贴地摆放",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "assetId": "env.window-01",
+        "name": "宽窗墙 4 m",
+        "category": "environment",
+        "usedIn": [
+          "interior.force-lab"
+        ],
+        "role": "室内布局",
+        "estimatedCount": 1,
+        "placementRule": "确定性布局对齐网格，贴地摆放",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "assetId": "furn.cabinet-01",
+        "name": "低柜",
+        "category": "furniture",
+        "usedIn": [
+          "interior.force-lab"
+        ],
+        "role": "室内布局",
+        "estimatedCount": 1,
+        "placementRule": "确定性布局对齐网格，贴地摆放",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "assetId": "deco.books-01",
+        "name": "书堆",
+        "category": "decoration",
+        "usedIn": [
+          "interior.force-lab"
+        ],
+        "role": "室内布局",
+        "estimatedCount": 1,
+        "placementRule": "确定性布局对齐网格，贴地摆放",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "assetId": "deco.desk-lamp-01",
+        "name": "圆罩台灯",
+        "category": "decoration",
+        "usedIn": [
+          "interior.force-lab"
+        ],
+        "role": "室内布局",
+        "estimatedCount": 1,
+        "placementRule": "确定性布局对齐网格，贴地摆放",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "assetId": "furn.chair-01",
+        "name": "办公椅",
+        "category": "furniture",
+        "usedIn": [
+          "interior.force-lab"
+        ],
+        "role": "室内布局",
+        "estimatedCount": 1,
+        "placementRule": "确定性布局对齐网格，贴地摆放",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "assetId": "char.teacher-01",
+        "name": "教师 Teacher",
+        "category": "character",
+        "usedIn": [
+          "region.mechanics-plaza"
+        ],
+        "role": "导师角色模型",
+        "estimatedCount": 1,
+        "placementRule": "确定性布局对齐网格，贴地摆放",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "assetId": "eq.control-console-01",
+        "name": "控制台",
+        "category": "equipment",
+        "usedIn": [
+          "region.force-lab"
+        ],
+        "role": "分拣台控制台",
+        "estimatedCount": 1,
+        "placementRule": "确定性布局对齐网格，贴地摆放",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "assetId": "env.arch-01",
+        "name": "圆拱门洞",
+        "category": "environment",
+        "usedIn": [
+          "landmark.mech-arch"
+        ],
+        "role": "入口拱门",
+        "estimatedCount": 1,
+        "placementRule": "确定性布局对齐网格，贴地摆放",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "assetId": "deco.plant-01",
+        "name": "盆栽",
+        "category": "decoration",
+        "usedIn": [
+          "region.force-lab"
+        ],
+        "role": "站台布置",
+        "estimatedCount": 1,
+        "placementRule": "确定性布局对齐网格，贴地摆放",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "assetId": "env.pillar-01",
+        "name": "标准方柱",
+        "category": "environment",
+        "usedIn": [
+          "region.force-lab"
+        ],
+        "role": "站台布置",
+        "estimatedCount": 1,
+        "placementRule": "确定性布局对齐网格，贴地摆放",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "assetId": "env.railing-01",
+        "name": "平台护栏",
+        "category": "environment",
+        "usedIn": [
+          "region.force-lab"
+        ],
+        "role": "站台布置",
+        "estimatedCount": 1,
+        "placementRule": "确定性布局对齐网格，贴地摆放",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "assetId": "int.task-marker-01",
+        "name": "任务标记箭头",
+        "category": "interactive",
+        "usedIn": [
+          "region.force-lab"
+        ],
+        "role": "站台布置",
+        "estimatedCount": 1,
+        "placementRule": "确定性布局对齐网格，贴地摆放",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "assetId": "eq.lab-equipment-01",
+        "name": "实验扫描门",
+        "category": "equipment",
+        "usedIn": [
+          "region.force-lab"
+        ],
+        "role": "站台布置",
+        "estimatedCount": 1,
+        "placementRule": "确定性布局对齐网格，贴地摆放",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "assetId": "eq.display-screen-01",
+        "name": "壁挂显示屏",
+        "category": "equipment",
+        "usedIn": [
+          "region.force-lab"
+        ],
+        "role": "站台布置",
+        "estimatedCount": 1,
+        "placementRule": "确定性布局对齐网格，贴地摆放",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "assetId": "eq.industrial-machine-01",
+        "name": "观察窗工业机",
+        "category": "equipment",
+        "usedIn": [
+          "region.force-lab"
+        ],
+        "role": "站台布置",
+        "estimatedCount": 1,
+        "placementRule": "确定性布局对齐网格，贴地摆放",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "assetId": "furn.stool-01",
+        "name": "高脚凳",
+        "category": "furniture",
+        "usedIn": [
+          "region.force-lab"
+        ],
+        "role": "站台布置",
+        "estimatedCount": 1,
+        "placementRule": "确定性布局对齐网格，贴地摆放",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "assetId": "eq.lab-equipment-02",
+        "name": "eq.lab-equipment-02",
+        "category": "equipment",
+        "usedIn": [
+          "region.interaction-chamber"
+        ],
+        "role": "力对辨识台设备",
+        "estimatedCount": 1,
+        "placementRule": "确定性布局对齐网格，贴地摆放",
+        "revision": {
+          "introducedIn": 1,
+          "stability": "stable"
+        }
+      },
+      {
+        "assetId": "int.button-01",
+        "name": "int.button-01",
+        "category": "equipment",
+        "usedIn": [
+          "region.interaction-chamber"
+        ],
+        "role": "诊断舱确认按钮",
+        "estimatedCount": 1,
+        "placementRule": "确定性布局对齐网格，贴地摆放",
+        "revision": {
+          "introducedIn": 1,
+          "stability": "stable"
+        }
+      },
+      {
+        "assetId": "deco.container-01",
+        "name": "deco.container-01",
+        "category": "equipment",
+        "usedIn": [
+          "region.interaction-chamber"
+        ],
+        "role": "样本容器",
+        "estimatedCount": 1,
+        "placementRule": "确定性布局对齐网格，贴地摆放",
+        "revision": {
+          "introducedIn": 1,
+          "stability": "stable"
+        }
+      }
+    ],
+    "missingAssets": [],
+    "learningMappings": [
+      {
+        "objectiveId": "goal.1",
+        "objectiveSummary": "给定一个含水平面或斜向拉力的简单运动情境，学生能画出研究对象受力图、求出合外力并应用F_net=ma预测加速度大小和方向，达到受力对象不混、方向与单位正确、预测与计算一致的标准。",
+        "knowledgePointIds": [
+          "kp.force-motion-relation",
+          "kp.net-force-fbd",
+          "kp.newton-second-law"
+        ],
+        "questIds": [
+          "quest.q1.force-motion"
+        ],
+        "activityIds": [
+          "act.01.force-assembly",
+          "act.02.motion-sort"
+        ],
+        "regionIds": [
+          "region.force-lab",
+          "interior.force-lab"
+        ],
+        "npcIds": [
+          "npc.professor.guide"
+        ],
+        "interactableIds": [
+          "int.force-console",
+          "int.sort-board"
+        ],
+        "assessmentId": "assess.goal-1",
+        "evidenceId": "ev.goal-1",
+        "gameDesignTaskIds": [
+          "task.1",
+          "task.2"
+        ],
+        "evidenceDescription": "提交一张受力图、合外力计算式、加速度计算式及一句速度变化预测；判定依据是受力图无“施于他物”的力、合外力方向正确、a=F_net/m数值和单位正确、预测方向与加速度一致。",
+        "chapterId": "chap.newton-laws",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "objectiveId": "goal.2",
+        "objectiveSummary": "给定电梯、体重秤或相连小车等复合情境，学生能选择系统边界、区分内力与外力、标出相互作用力对，并用牛顿第二、第三定律预测或解释加速度/示数变化，达到系统选择与力的作用对象一致、解释可被受力分析支持的标准。",
+        "knowledgePointIds": [
+          "kp.interaction-pairs",
+          "kp.third-law",
+          "kp.system-modeling"
+        ],
+        "questIds": [
+          "quest.q2.system-diagnosis"
+        ],
+        "activityIds": [
+          "act.03.pair-match"
+        ],
+        "regionIds": [
+          "region.interaction-chamber"
+        ],
+        "npcIds": [],
+        "interactableIds": [
+          "int.pair-board"
+        ],
+        "assessmentId": "assess.goal-2",
+        "evidenceId": "ev.goal-2",
+        "gameDesignTaskIds": [
+          "task.3"
+        ],
+        "evidenceDescription": "提交系统边界图、内外力清单、至少两对相互作用力标注，以及用整体法/隔离法得到的加速度或示数预测；判定依据是作用对象正确、第三定律配对不混入平衡力、内外力划分与所选系统一致、预测有计算或受力分析支持。",
+        "chapterId": "chap.newton-laws-2",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      }
+    ],
+    "knowledgePointCoverage": [
+      {
+        "knowledgePointId": "kp.force-motion-relation",
+        "activityIds": [
+          "act.01.force-assembly",
+          "act.02.motion-sort"
+        ],
+        "regionIds": [
+          "region.force-lab",
+          "interior.force-lab"
+        ],
+        "assessmentId": "assess.goal-1",
+        "chapterId": "chap.newton-laws",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "knowledgePointId": "kp.net-force-fbd",
+        "activityIds": [
+          "act.01.force-assembly",
+          "act.02.motion-sort"
+        ],
+        "regionIds": [
+          "region.force-lab",
+          "interior.force-lab"
+        ],
+        "assessmentId": "assess.goal-1",
+        "chapterId": "chap.newton-laws",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "knowledgePointId": "kp.newton-second-law",
+        "activityIds": [
+          "act.01.force-assembly",
+          "act.02.motion-sort"
+        ],
+        "regionIds": [
+          "region.force-lab",
+          "interior.force-lab"
+        ],
+        "assessmentId": "assess.goal-1",
+        "chapterId": "chap.newton-laws",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      }
+    ],
+    "assessmentPlan": [
+      {
+        "assessmentId": "assess.goal-1",
+        "objectiveId": "goal.1",
+        "evidenceId": "ev.goal-1",
+        "validator": "submit.payload",
+        "required": true,
+        "passCriteria": [
+          "独立圈定研究对象，受力图只画外界对它的力；合外力和加速度方向正确，数值与单位正确，并能用加速度方向解释速度增减。"
+        ],
+        "feedback": {
+          "success": "装配有效：受力对象清楚，合外力和加速度方向一致，单位正确，预测能解释速度变化。",
+          "failure": "检查是否多画了小车施加的力、正方向是否统一、质量是否换算为kg；若预测与运行不符，先回到受力图逐力核对。",
+          "partial": "部分正确；先修正标注不清的力或作用对象。"
+        },
+        "weight": 50,
+        "scoring": {
+          "maxScore": 100,
+          "passingScore": 60,
+          "attempts": 3
+        },
+        "chapterId": "chap.newton-laws",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "assessmentId": "assess.goal-2",
+        "objectiveId": "goal.2",
+        "evidenceId": "ev.goal-2",
+        "validator": "submit.payload",
+        "required": true,
+        "passCriteria": [
+          "独立画出系统边界，内外力清单与所选系统一致；至少两对相互作用力作用对象标注正确且不混入平衡力；用整体法或隔离法得到的加速度/示数预测有受力分析支持。"
+        ],
+        "feedback": {
+          "success": "配对正确：你先看作用对象，异体成对力不能相互抵消，同体等大反向力才可能平衡。",
+          "failure": "如果两力作用在同一物体上，它们不是第三定律对子；若分属两个物体，也不能放入同一合力计算。重标“谁对谁”后再连。",
+          "partial": "部分正确；先修正标注不清的力或作用对象。"
+        },
+        "weight": 50,
+        "scoring": {
+          "maxScore": 100,
+          "passingScore": 60,
+          "attempts": 3
+        },
+        "chapterId": "chap.newton-laws-2",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      }
+    ],
+    "telemetry": [
+      {
+        "event": "world.enter",
+        "payload": [
+          "worldId",
+          "sessionId",
+          "timestamp",
+          "revision"
+        ]
+      },
+      {
+        "event": "activity.submit",
+        "payload": [
+          "worldId",
+          "activityId",
+          "assessmentId",
+          "attempt",
+          "score"
+        ]
+      }
+    ],
+    "performanceBudget": {
+      "renderer": "gl_compatibility",
+      "platform": "web",
+      "targetFps": 60,
+      "minFps": 30,
+      "resolution": {
+        "design": "1280×720",
+        "max": "1920×1080"
+      },
+      "drawCalls": {
+        "outdoorMax": 120,
+        "interiorMax": 80,
+        "visibleMax": 160
+      },
+      "triangles": {
+        "visibleMax": 80000
+      },
+      "textures": {
+        "maxSize": 1024,
+        "memoryMB": 24
+      },
+      "memory": {
+        "totalMB": 160
+      },
+      "shadows": {
+        "enabled": true,
+        "mapSize": 1024
+      },
+      "postProcessing": {
+        "ssao": false,
+        "ssr": false,
+        "volumetricFog": false
+      },
+      "loading": {
+        "threaded": [
+          "interior.force-lab"
+        ],
+        "unloadOnExit": true
+      }
+    },
+    "artDirection": {
+      "styleName": "Polished Stylized Isometric 2.5D",
+      "qualityTier": "Balanced Quality",
+      "camera": {
+        "projection": "orthogonal",
+        "azimuthDeg": 45,
+        "elevationDeg": 35.264,
+        "orthoSize": 20,
+        "followPlayer": true,
+        "rotate": false
+      },
+      "palette": {
+        "ivory": "#EADCC4",
+        "teal": "#288278",
+        "gold": "#C67F2D",
+        "grass": "#DDE6C9"
+      },
+      "lighting": {
+        "key": "warm 0xFFF0D6",
+        "fill": "cool teal 0xBFE4DD",
+        "shadows": "PCFSoft"
+      },
+      "materials": {
+        "defaultRoughness": 0.78,
+        "textureMaxSize": 1024
+      },
+      "iconography": {
+        "light": "力矢量箭头 + 研究对象轮廓",
+        "evidence": "盖章的记录卡"
+      }
+    },
+    "provenance": {
+      "generatedBy": "agent.world-generator",
+      "generatorVersion": "world-generator/0.1.0",
+      "generatedAt": "1970-01-01T00:00:00.000Z",
+      "sourceInputs": [
+        "ld-a559f468c950",
+        "gd-399ad189ba0f"
+      ],
+      "model": "deterministic",
+      "confidence": 0.9,
+      "notes": "世界由 generate-world.mjs 从 LD/GD 产物程序化生成；坐标来自确定性 layout solver。"
+    },
+    "quality": {
+      "status": "pass",
+      "errors": [],
+      "warnings": [],
+      "checkedAt": "1970-01-01T00:00:00.000Z",
+      "rulesVersion": "1.0.0"
+    },
+    "extensions": {
+      "generator": {
+        "name": "world-generator/0.1.0",
+        "seed": 1337,
+        "semanticSource": "ld-design.json"
+      }
+    }
+  },
+  "assetManifest": {
+    "manifestVersion": "runtime-asset-manifest/1.0",
+    "generatedAt": "2026-12-06T03:31:32.425Z",
+    "sourceIndex": "architecture/world-generation/build/world.physics.mechanics/asset-manifest.json",
+    "styleProfile": {},
+    "counts": {
+      "assets": 20,
+      "referenced": 20,
+      "unreferencedInSource": 0
+    },
+    "assets": [
+      {
+        "id": "char.teacher-01",
+        "slug": "char-teacher-01",
+        "name": "教师 Teacher",
+        "category": "character",
+        "group": "",
+        "slot": "",
+        "purpose": "可对话 NPC 角色（骨骼 + 10 段动画）",
+        "tags": [
+          "教师",
+          "老师",
+          "teacher",
+          "instructor",
+          "npc",
+          "lecturer",
+          "humanoid",
+          "教师 Teacher"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/animated-characters-protagonists-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/char-teacher-01.glb",
+          "preview": "previews/char-teacher-01.png",
+          "thumbnail": "thumbnails/char-teacher-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.653,
+            1.72,
+            0.479
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "教师",
+          "老师",
+          "teacher",
+          "instructor",
+          "npc",
+          "lecturer",
+          "humanoid",
+          "教师 Teacher"
+        ],
+        "compositionSlots": [
+          "npc.teacher"
+        ],
+        "performance": {
+          "triangleTier": "high",
+          "triangleCount": 1604,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 4096,
+          "webCostClass": "heavy",
+          "recommendedLod": "recommended"
+        }
+      },
+      {
+        "id": "deco.books-01",
+        "slug": "deco-books-01",
+        "name": "书堆",
+        "category": "decoration",
+        "group": "D",
+        "slot": "Books",
+        "purpose": "一摞平放书籍，用于桌面与书架补细节。",
+        "tags": [
+          "书堆",
+          "书",
+          "档案",
+          "books",
+          "book stack",
+          "paper",
+          "archive"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/deco-books-01.glb",
+          "preview": "previews/deco-books-01.png",
+          "thumbnail": "thumbnails/deco-books-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.301,
+            0.208,
+            0.189
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "书堆",
+          "书",
+          "档案",
+          "books",
+          "book stack",
+          "paper",
+          "archive"
+        ],
+        "compositionSlots": [
+          "decor.books"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 62,
+          "drawCallEstimate": 4,
+          "materialCount": 4,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "deco.desk-lamp-01",
+        "slug": "deco-desk-lamp-01",
+        "name": "圆罩台灯",
+        "category": "decoration",
+        "group": "D",
+        "slot": "Desk Lamp",
+        "purpose": "圆罩台灯，适合工位与阅读区。",
+        "tags": [
+          "台灯",
+          "桌面灯",
+          "照明",
+          "desk lamp",
+          "task light",
+          "lighting",
+          "圆罩台灯",
+          "lamp"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/deco-desk-lamp-01.glb",
+          "preview": "previews/deco-desk-lamp-01.png",
+          "thumbnail": "thumbnails/deco-desk-lamp-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.304,
+            0.628,
+            0.351
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "台灯",
+          "桌面灯",
+          "照明",
+          "desk lamp",
+          "task light",
+          "lighting",
+          "圆罩台灯",
+          "lamp"
+        ],
+        "compositionSlots": [
+          "lighting.desk"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 76,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "deco.plant-01",
+        "slug": "deco-plant-01",
+        "name": "盆栽",
+        "category": "decoration",
+        "group": "D",
+        "slot": "Plants",
+        "purpose": "直立式盆栽，为室内增加绿意与尺度参照。",
+        "tags": [
+          "盆栽",
+          "植物",
+          "绿植",
+          "potted plant",
+          "plant",
+          "greenery"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/deco-plant-01.glb",
+          "preview": "previews/deco-plant-01.png",
+          "thumbnail": "thumbnails/deco-plant-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.382,
+            1.177,
+            0.435
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "盆栽",
+          "植物",
+          "绿植",
+          "potted plant",
+          "plant",
+          "greenery"
+        ],
+        "compositionSlots": [
+          "decor.plant"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 60,
+          "drawCallEstimate": 3,
+          "materialCount": 3,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "env.arch-01",
+        "slug": "env-arch-01",
+        "name": "圆拱门洞",
+        "category": "structure",
+        "group": "A",
+        "slot": "Arches",
+        "purpose": "2 米宽圆拱门洞墙，不含门扇。",
+        "tags": [
+          "门洞",
+          "拱门",
+          "入口",
+          "doorway",
+          "arch",
+          "opening",
+          "entry",
+          "2m",
+          "圆拱门洞"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/env-arch-01.glb",
+          "preview": "previews/env-arch-01.png",
+          "thumbnail": "thumbnails/env-arch-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            2,
+            2.4,
+            0.2
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": -90,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "门洞",
+          "拱门",
+          "入口",
+          "doorway",
+          "arch",
+          "opening",
+          "entry",
+          "2m",
+          "圆拱门洞"
+        ],
+        "compositionSlots": [
+          "shell.doorway"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 164,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 1024,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "env.floor-tile-01",
+        "slug": "env-floor-tile-01",
+        "name": "标准地砖 2×2 m",
+        "category": "structure",
+        "group": "A",
+        "slot": "Floor Tiles",
+        "purpose": "2×2 米模块化地砖，作为室内地面基础网格。",
+        "tags": [
+          "地砖",
+          "地板",
+          "2x2",
+          "floor tile",
+          "floor",
+          "modular",
+          "grid",
+          "标准地砖 2x2 m",
+          "标准地砖",
+          "m"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/env-floor-tile-01.glb",
+          "preview": "previews/env-floor-tile-01.png",
+          "thumbnail": "thumbnails/env-floor-tile-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            2,
+            0.1,
+            2
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "地砖",
+          "地板",
+          "2x2",
+          "floor tile",
+          "floor",
+          "modular",
+          "grid",
+          "标准地砖 2x2 m",
+          "标准地砖",
+          "m"
+        ],
+        "compositionSlots": [
+          "shell.floor"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 12,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 1024,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "env.pillar-01",
+        "slug": "env-pillar-01",
+        "name": "标准方柱",
+        "category": "structure",
+        "group": "A",
+        "slot": "Pillars",
+        "purpose": "0.5 米直径、2.4 米高圆柱，用于结构支撑。",
+        "tags": [
+          "方柱",
+          "柱",
+          "结构柱",
+          "pillar",
+          "column",
+          "structural",
+          "标准方柱"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/env-pillar-01.glb",
+          "preview": "previews/env-pillar-01.png",
+          "thumbnail": "thumbnails/env-pillar-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.5,
+            2.4,
+            0.5
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "方柱",
+          "柱",
+          "结构柱",
+          "pillar",
+          "column",
+          "structural",
+          "标准方柱"
+        ],
+        "compositionSlots": [
+          "shell.pillar"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 38,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 1024,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "env.railing-01",
+        "slug": "env-railing-01",
+        "name": "平台护栏",
+        "category": "structure",
+        "group": "A",
+        "slot": "Railings",
+        "purpose": "1.8 米长金属护栏，用于平台与夹层边缘。",
+        "tags": [
+          "护栏",
+          "栏杆",
+          "防护",
+          "railing",
+          "guardrail",
+          "safety",
+          "平台护栏"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/env-railing-01.glb",
+          "preview": "previews/env-railing-01.png",
+          "thumbnail": "thumbnails/env-railing-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.8,
+            0.72,
+            1.26
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "护栏",
+          "栏杆",
+          "防护",
+          "railing",
+          "guardrail",
+          "safety",
+          "平台护栏"
+        ],
+        "compositionSlots": [
+          "shell.railing"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 214,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 1024,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "env.wall-01",
+        "slug": "env-wall-01",
+        "name": "标准墙体 2×2.4 m",
+        "category": "structure",
+        "group": "A",
+        "slot": "Walls",
+        "purpose": "2 米宽、2.4 米高的模块化墙体，室内隔断基础件。",
+        "tags": [
+          "墙",
+          "墙体",
+          "2x2.4",
+          "wall",
+          "modular",
+          "partition",
+          "标准墙体 2x2.4 m",
+          "标准墙体",
+          "m"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/env-wall-01.glb",
+          "preview": "previews/env-wall-01.png",
+          "thumbnail": "thumbnails/env-wall-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            2,
+            2.4,
+            0.1
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": -90,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "墙",
+          "墙体",
+          "2x2.4",
+          "wall",
+          "modular",
+          "partition",
+          "标准墙体 2x2.4 m",
+          "标准墙体",
+          "m"
+        ],
+        "compositionSlots": [
+          "shell.wall"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 10,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 1024,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "env.window-01",
+        "slug": "env-window-01",
+        "name": "宽窗墙 4 m",
+        "category": "structure",
+        "group": "A",
+        "slot": "Windows",
+        "purpose": "4 米宽横向长窗墙，提供大面积采光。",
+        "tags": [
+          "宽窗",
+          "窗墙",
+          "4m",
+          "window wall",
+          "window",
+          "daylight",
+          "glass",
+          "宽窗墙 4 m",
+          "宽窗墙",
+          "4",
+          "m"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/env-window-01.glb",
+          "preview": "previews/env-window-01.png",
+          "thumbnail": "thumbnails/env-window-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            4,
+            2.4,
+            0.2
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": -90,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "宽窗",
+          "窗墙",
+          "4m",
+          "window wall",
+          "window",
+          "daylight",
+          "glass",
+          "宽窗墙 4 m",
+          "宽窗墙",
+          "4",
+          "m"
+        ],
+        "compositionSlots": [
+          "shell.window.wide"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 98,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 1024,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "eq.control-console-01",
+        "slug": "eq-control-console-01",
+        "name": "控制台",
+        "category": "equipment",
+        "group": "C",
+        "slot": "Control Console",
+        "purpose": "带大屏与按键的斜面控制台，用于总控与调度。",
+        "tags": [
+          "控制台",
+          "主控台",
+          "console",
+          "control desk",
+          "operation"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/eq-control-console-01.glb",
+          "preview": "previews/eq-control-console-01.png",
+          "thumbnail": "thumbnails/eq-control-console-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.024,
+            0.6,
+            1.116
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 5156.6,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "控制台",
+          "主控台",
+          "console",
+          "control desk",
+          "operation"
+        ],
+        "compositionSlots": [
+          "control.console"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 176,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 1024,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "eq.display-screen-01",
+        "slug": "eq-display-screen-01",
+        "name": "壁挂显示屏",
+        "category": "equipment",
+        "group": "C",
+        "slot": "Display Screen",
+        "purpose": "大尺寸壁挂显示屏，适合任务板与数据看板。",
+        "tags": [
+          "显示屏",
+          "屏幕",
+          "壁挂",
+          "display screen",
+          "screen",
+          "wall mounted",
+          "briefing",
+          "壁挂显示屏"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/eq-display-screen-01.glb",
+          "preview": "previews/eq-display-screen-01.png",
+          "thumbnail": "thumbnails/eq-display-screen-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.2,
+            0.991,
+            0.657
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 180,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "显示屏",
+          "屏幕",
+          "壁挂",
+          "display screen",
+          "screen",
+          "wall mounted",
+          "briefing",
+          "壁挂显示屏"
+        ],
+        "compositionSlots": [
+          "display.wall"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 162,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 1024,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "eq.industrial-machine-01",
+        "slug": "eq-industrial-machine-01",
+        "name": "观察窗工业机",
+        "category": "equipment",
+        "group": "C",
+        "slot": "Industrial Machine",
+        "purpose": "带观察窗的工业设备，可作加工与检测主机。",
+        "tags": [
+          "工业机",
+          "观察窗",
+          "机器",
+          "industrial machine",
+          "machine",
+          "observation window",
+          "观察窗工业机",
+          "industrial-machine"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/eq-industrial-machine-01.glb",
+          "preview": "previews/eq-industrial-machine-01.png",
+          "thumbnail": "thumbnails/eq-industrial-machine-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.5,
+            1.29,
+            1.2
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": -90,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "工业机",
+          "观察窗",
+          "机器",
+          "industrial machine",
+          "machine",
+          "observation window",
+          "观察窗工业机",
+          "industrial-machine"
+        ],
+        "compositionSlots": [
+          "lab.machine"
+        ],
+        "performance": {
+          "triangleTier": "medium",
+          "triangleCount": 428,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 1024,
+          "webCostClass": "medium",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "eq.lab-equipment-01",
+        "slug": "eq-lab-equipment-01",
+        "name": "实验扫描门",
+        "category": "equipment",
+        "group": "C",
+        "slot": "Laboratory Equipment",
+        "purpose": "拱形扫描舱，用于样品检测与实验流程。",
+        "tags": [
+          "扫描门",
+          "实验设备",
+          "检测门",
+          "scanner",
+          "scan gate",
+          "lab equipment",
+          "实验扫描门"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/eq-lab-equipment-01.glb",
+          "preview": "previews/eq-lab-equipment-01.png",
+          "thumbnail": "thumbnails/eq-lab-equipment-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.774,
+            1.27,
+            0.484
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": -90,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "扫描门",
+          "实验设备",
+          "检测门",
+          "scanner",
+          "scan gate",
+          "lab equipment",
+          "实验扫描门"
+        ],
+        "compositionSlots": [
+          "lab.scanner"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 240,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 1024,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "furn.cabinet-01",
+        "slug": "furn-cabinet-01",
+        "name": "低柜",
+        "category": "furniture",
+        "group": "B",
+        "slot": "Cabinet",
+        "purpose": "带台面的低矮储物柜，可作边柜或设备台。",
+        "tags": [
+          "低柜",
+          "柜",
+          "储物柜",
+          "cabinet",
+          "low cabinet",
+          "storage"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/furn-cabinet-01.glb",
+          "preview": "previews/furn-cabinet-01.png",
+          "thumbnail": "thumbnails/furn-cabinet-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.86,
+            0.9,
+            0.9
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "低柜",
+          "柜",
+          "储物柜",
+          "cabinet",
+          "low cabinet",
+          "storage"
+        ],
+        "compositionSlots": [
+          "storage.cabinet"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 114,
+          "drawCallEstimate": 5,
+          "materialCount": 3,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "furn.chair-01",
+        "slug": "furn-chair-01",
+        "name": "办公椅",
+        "category": "furniture",
+        "group": "B",
+        "slot": "Chair",
+        "purpose": "带扶手的转椅，适合控制台与办公桌。",
+        "tags": [
+          "办公椅",
+          "椅子",
+          "座椅",
+          "office chair",
+          "chair",
+          "seating",
+          "swivel"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/furn-chair-01.glb",
+          "preview": "previews/furn-chair-01.png",
+          "thumbnail": "thumbnails/furn-chair-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.559,
+            1.015,
+            0.525
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "办公椅",
+          "椅子",
+          "座椅",
+          "office chair",
+          "chair",
+          "seating",
+          "swivel"
+        ],
+        "compositionSlots": [
+          "seating.task"
+        ],
+        "performance": {
+          "triangleTier": "medium",
+          "triangleCount": 588,
+          "drawCallEstimate": 3,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "medium",
+          "recommendedLod": "optional"
+        }
+      },
+      {
+        "id": "furn.stool-01",
+        "slug": "furn-stool-01",
+        "name": "高脚凳",
+        "category": "furniture",
+        "group": "B",
+        "slot": "Stool",
+        "purpose": "方形高脚凳，适合工作台与吧台。",
+        "tags": [
+          "高脚凳",
+          "凳子",
+          "实验凳",
+          "stool",
+          "lab stool",
+          "high stool",
+          "seating"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/furn-stool-01.glb",
+          "preview": "previews/furn-stool-01.png",
+          "thumbnail": "thumbnails/furn-stool-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.292,
+            0.769,
+            0.281
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "高脚凳",
+          "凳子",
+          "实验凳",
+          "stool",
+          "lab stool",
+          "high stool",
+          "seating"
+        ],
+        "compositionSlots": [
+          "seating.lab"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 142,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "furn.workbench-01",
+        "slug": "furn-workbench-01",
+        "name": "工坊工作台",
+        "category": "furniture",
+        "group": "B",
+        "slot": "Workbench",
+        "purpose": "带背板和工具细节的木质工作台，工坊核心操作位。",
+        "tags": [
+          "工作台",
+          "实验台",
+          "操作台",
+          "workbench",
+          "lab bench",
+          "standing desk",
+          "1.07m",
+          "工坊工作台"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/furn-workbench-01.glb",
+          "preview": "previews/furn-workbench-01.png",
+          "thumbnail": "thumbnails/furn-workbench-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.213,
+            1.072,
+            1.129
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "工作台",
+          "实验台",
+          "操作台",
+          "workbench",
+          "lab bench",
+          "standing desk",
+          "1.07m",
+          "工坊工作台"
+        ],
+        "compositionSlots": [
+          "lab.workbench"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 226,
+          "drawCallEstimate": 5,
+          "materialCount": 4,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "int.holographic-projector-01",
+        "slug": "int-holographic-projector-01",
+        "name": "全息投影台",
+        "category": "interactive",
+        "group": "E",
+        "slot": "Holographic Projector",
+        "purpose": "投射行星全息影像的投影台，用于讲解与提示。",
+        "tags": [
+          "全息投影",
+          "投影台",
+          "全息",
+          "holographic projector",
+          "hologram",
+          "display",
+          "全息投影台",
+          "projector"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/int-holographic-projector-01.glb",
+          "preview": "previews/int-holographic-projector-01.png",
+          "thumbnail": "thumbnails/int-holographic-projector-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.8,
+            0.64,
+            0.8
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "全息投影",
+          "投影台",
+          "全息",
+          "holographic projector",
+          "hologram",
+          "display",
+          "全息投影台",
+          "projector"
+        ],
+        "compositionSlots": [
+          "interaction.hologram"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 140,
+          "drawCallEstimate": 3,
+          "materialCount": 1,
+          "textureMemoryKB": 1024,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "int.task-marker-01",
+        "slug": "int-task-marker-01",
+        "name": "任务标记箭头",
+        "category": "interactive",
+        "group": "E",
+        "slot": "Task Marker",
+        "purpose": "地面箭头标记，用于指示任务方向与目标点。",
+        "tags": [
+          "任务标记",
+          "任务箭头",
+          "任务点",
+          "task marker",
+          "quest marker",
+          "waypoint",
+          "任务标记箭头",
+          "marker"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/int-task-marker-01.glb",
+          "preview": "previews/int-task-marker-01.png",
+          "thumbnail": "thumbnails/int-task-marker-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.2,
+            0,
+            1.2
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "任务标记",
+          "任务箭头",
+          "任务点",
+          "task marker",
+          "quest marker",
+          "waypoint",
+          "任务标记箭头",
+          "marker"
+        ],
+        "compositionSlots": [
+          "interaction.quest"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 15,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 1024,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "eq.lab-equipment-02",
+        "slug": "eq-lab-equipment-02",
+        "name": "实验分析台",
+        "category": "equipment",
+        "group": "equipment",
+        "slot": "lab.analysis-bench",
+        "purpose": "带凹槽工作面的实验分析台，可摆放仪器。",
+        "tags": [
+          "实验台",
+          "分析台",
+          "实验分析台",
+          "analysis table",
+          "lab bench",
+          "low table",
+          "sample",
+          "lab-bench"
+        ],
+        "license": {
+          "type": "unknown",
+          "copyright": "",
+          "source": ""
+        },
+        "files": {
+          "glb": "models/eq-lab-equipment-02.glb",
+          "preview": "assets/previews/equipment/eq.lab-equipment-02.png",
+          "thumbnail": "assets/thumbnails/equipment/eq.lab-equipment-02.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.366,
+            0.44,
+            0.816
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "doubleSided": true,
+          "upAxis": "Y",
+          "forwardAxis": "+Z",
+          "origin": "bottom-center",
+          "collision": "box"
+        },
+        "semanticTags": [
+          "实验台",
+          "分析台",
+          "实验分析台",
+          "analysis table",
+          "lab bench",
+          "low table",
+          "sample",
+          "lab-bench"
+        ],
+        "compositionSlots": [
+          "lab.analysis-bench"
+        ],
+        "performance": {
+          "lod": "high",
+          "estimatedTriangles": 0
+        }
+      },
+      {
+        "id": "int.button-01",
+        "slug": "int-button-01",
+        "name": "圆形地钮",
+        "category": "interactive",
+        "group": "interactive",
+        "slot": "interaction.button",
+        "purpose": "圆形地面按钮，可用于踩踏触发交互。",
+        "tags": [
+          "圆形地钮",
+          "按钮",
+          "地钮",
+          "round button",
+          "floor button",
+          "press",
+          "button"
+        ],
+        "license": {
+          "type": "unknown",
+          "copyright": "",
+          "source": ""
+        },
+        "files": {
+          "glb": "models/int-button-01.glb",
+          "preview": "assets/previews/interactive/int.button-01.png",
+          "thumbnail": "assets/thumbnails/interactive/int.button-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.7,
+            0.21,
+            0.7
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "doubleSided": true,
+          "upAxis": "Y",
+          "forwardAxis": "+Z",
+          "origin": "bottom-center",
+          "collision": "box"
+        },
+        "semanticTags": [
+          "圆形地钮",
+          "按钮",
+          "地钮",
+          "round button",
+          "floor button",
+          "press",
+          "button"
+        ],
+        "compositionSlots": [
+          "interaction.button"
+        ],
+        "performance": {
+          "lod": "high",
+          "estimatedTriangles": 0
+        }
+      },
+      {
+        "id": "deco.container-01",
+        "slug": "deco-container-01",
+        "name": "圆桶容器",
+        "category": "decoration",
+        "group": "decoration",
+        "slot": "decor.container",
+        "purpose": "带箍圆桶，可作储物或场景陈设。",
+        "tags": [
+          "圆桶",
+          "容器",
+          "桶",
+          "barrel",
+          "container",
+          "drum",
+          "圆桶容器"
+        ],
+        "license": {
+          "type": "unknown",
+          "copyright": "",
+          "source": ""
+        },
+        "files": {
+          "glb": "models/deco-container-01.glb",
+          "preview": "assets/previews/decoration/deco.container-01.png",
+          "thumbnail": "assets/thumbnails/decoration/deco.container-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.6,
+            0.7,
+            0.6
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "doubleSided": true,
+          "upAxis": "Y",
+          "forwardAxis": "+Z",
+          "origin": "bottom-center",
+          "collision": "box"
+        },
+        "semanticTags": [
+          "圆桶",
+          "容器",
+          "桶",
+          "barrel",
+          "container",
+          "drum",
+          "圆桶容器"
+        ],
+        "compositionSlots": [
+          "decor.container"
+        ],
+        "performance": {
+          "lod": "high",
+          "estimatedTriangles": 0
+        }
+      }
+    ]
+  },
+  "entryScene": {
+    "sceneKey": "region.mechanics-plaza",
+    "spawnId": "spawn.player.start",
+    "position": [
+      0,
+      0,
+      34
+    ],
+    "facing": [
+      0,
+      0,
+      -1
+    ]
+  },
+  "interiorSceneMap": {
+    "interior.force-lab": "generic.interior"
+  },
+  "sceneKeys": [
+    "generic.interior",
+    "region.mechanics-plaza"
+  ],
+  "generatedAt": "2026-12-06T03:31:32.700Z",
+  "specHash": "3eef3ffb398e8de76c9a13d8bc164538b3151b23d48382ac9978f24b0f4ac4d6",
+  "appliedPatches": [
+    {
+      "patchId": "patch.002.system-diagnosis",
+      "revision": 1,
+      "appliedAt": "2026-12-06T03:31:32.700Z",
+      "checksum": "3eef3ffb398e8de76c9a13d8bc164538b3151b23d48382ac9978f24b0f4ac4d6"
+    }
+  ],
+  "sourceRefs": {
+    "generatorVersion": "compile-bundle/0.1.0",
+    "assetIndexVersion": "",
+    "specFile": "world-spec.json"
+  },
+  "extensions": {
+    "runtime": {
+      "mode": "generic"
+    },
+    "patch-ids": [
+      "patch.002.system-diagnosis"
+    ]
+  }
+}

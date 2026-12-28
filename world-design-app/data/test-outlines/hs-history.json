@@ -1,0 +1,304 @@
+{
+  "title": "为什么是英国：工业革命的起源、城市与劳动",
+  "subtitle": "用可探索的岛屿世界追踪一场改变生产与社会的连锁反应",
+  "subjectArea": "humanities-history",
+  "audience": "k12-senior",
+  "estimatedMinutes": 45,
+  "bigIdea": "工业革命不是某个单独发明的结果，而是英国多种条件相互作用后，把机器、工厂、城市和新社会阶层连成一套持续变化的系统。",
+  "essentialQuestions": [
+    "为什么是英国，而不是同一时期其他地区，率先形成持续工业化的条件？",
+    "机器和工厂如何改变城市、劳动节奏与人们的社会位置？",
+    "当我们评价工业革命时，怎样同时看见生产力的跃升与普通人的代价？"
+  ],
+  "knowledgePoints": [
+    {
+      "id": "kp.uk.preconditions",
+      "title": "英国先发条件的拼图",
+      "type": "structure",
+      "difficulty": 2,
+      "why": "把政治制度、产权与专利、资本、海外市场、农业剩余和劳动力等条件放在同一张图中，避免把工业革命说成单一原因。",
+      "prerequisites": [],
+      "evidence": "能在条件拼图中指出至少四类相互关联的条件，并解释其中两类如何降低机械化生产的风险和成本。"
+    },
+    {
+      "id": "kp.uk.resources",
+      "title": "煤铁、水运与资本的参数调节",
+      "type": "parameter",
+      "difficulty": 3,
+      "why": "资源、交通和资本不是背景板，而是会改变机器规模、选址和扩张速度的变量。",
+      "prerequisites": [
+        "kp.uk.preconditions"
+      ],
+      "evidence": "能调节参数并说明煤铁供给、水运和铁路以及资本投入分别如何影响工厂扩张。"
+    },
+    {
+      "id": "kp.uk.steam",
+      "title": "蒸汽动力与交通的速度革命",
+      "type": "relation",
+      "difficulty": 3,
+      "why": "把煤铁供给、蒸汽机改良、工厂动力和运输网络连成因果链，解释动力如何突破自然地理限制。",
+      "prerequisites": [
+        "kp.uk.preconditions",
+        "kp.uk.resources"
+      ],
+      "evidence": "能画出至少四个环节的因果链，并指出某一环节不足会造成什么瓶颈。"
+    },
+    {
+      "id": "kp.uk.textile",
+      "title": "纺织机械化与工厂生产流程",
+      "type": "process",
+      "difficulty": 3,
+      "why": "纺织业是工业革命早期最典型的机械化场景，能显示机器如何改变工序、产量和组织方式。",
+      "prerequisites": [
+        "kp.uk.resources"
+      ],
+      "evidence": "能比较家庭纺织与工厂生产，按顺序说明原料进入、机器加工、分工和监督的流程。"
+    },
+    {
+      "id": "kp.uk.labor",
+      "title": "劳动纪律、分工与时间观念",
+      "type": "process",
+      "difficulty": 4,
+      "why": "机器需要稳定的工人、节奏和规章；劳动方式变化解释了工厂为什么不只是更大的作坊。",
+      "prerequisites": [
+        "kp.uk.textile"
+      ],
+      "evidence": "能从工序依赖、机器节奏和工厂规章中找出至少两种纪律形成的原因，并说明工人可能获得和失去什么。"
+    },
+    {
+      "id": "kp.uk.city",
+      "title": "工厂选址、人口聚集与城市压力",
+      "type": "relation",
+      "difficulty": 3,
+      "why": "工厂改变人口流向和城市空间，也把住房、供水、排污和交通问题推到前台。",
+      "prerequisites": [
+        "kp.uk.textile",
+        "kp.uk.labor"
+      ],
+      "evidence": "能在城市地图上把工厂、工人住区、交通和公共设施连接起来，解释城市增长与公共卫生压力的关系。"
+    },
+    {
+      "id": "kp.uk.classes",
+      "title": "阶级结构与社会位置重排",
+      "type": "structure",
+      "difficulty": 4,
+      "why": "工业革命改变了财富和权力分配，使工业资产阶级、产业工人和中间阶层的关系成为新的社会问题。",
+      "prerequisites": [
+        "kp.uk.city",
+        "kp.uk.labor"
+      ],
+      "evidence": "能用结构图说明至少三类群体的位置变化，并给出一类群体处境变化的证据。"
+    },
+    {
+      "id": "kp.uk.debate",
+      "title": "受益、代价与多因素解释的辩论",
+      "type": "argument",
+      "difficulty": 4,
+      "why": "把原因和影响放到同一论证框架里，既能避免单因果，也能评价技术进步与社会代价之间的关系。",
+      "prerequisites": [
+        "kp.uk.preconditions",
+        "kp.uk.resources",
+        "kp.uk.city",
+        "kp.uk.classes"
+      ],
+      "evidence": "能用证据支持一个判断，说明英国为何率先工业化，同时承认不同因素的权重差异并指出至少一项社会代价。"
+    }
+  ],
+  "islands": [
+    {
+      "id": "island.conditions",
+      "title": "先发条件实验室",
+      "grammar": "laboratory",
+      "knowledgePointIds": [
+        "kp.uk.preconditions",
+        "kp.uk.resources",
+        "kp.uk.steam"
+      ],
+      "position": {
+        "x": 22,
+        "y": 28
+      },
+      "radius": 13,
+      "biome": "historical",
+      "oneLine": "操作条件控制台，找出英国率先工业化的组合。",
+      "storyBeat": "玩家进入由地图、账本和煤铁样本组成的实验室，旋转制度、资本、煤铁和市场的旋钮；离岛时揭开为什么单项优势不足以解释工业化。"
+    },
+    {
+      "id": "island.factory",
+      "title": "纺织工厂岛",
+      "grammar": "workshop",
+      "knowledgePointIds": [
+        "kp.uk.textile",
+        "kp.uk.labor"
+      ],
+      "position": {
+        "x": 62,
+        "y": 26
+      },
+      "radius": 12,
+      "biome": "industrial",
+      "oneLine": "上手操作机器与节拍钟，观察生产流程怎样改写劳动。",
+      "storyBeat": "玩家进入轰鸣车间，比较家庭纺织和工厂流水线，调整工序与监督方式；离岛时揭开机器为何需要新的劳动纪律。"
+    },
+    {
+      "id": "island.city",
+      "title": "扩张城市区",
+      "grammar": "laboratory",
+      "knowledgePointIds": [
+        "kp.uk.city",
+        "kp.uk.classes"
+      ],
+      "position": {
+        "x": 34,
+        "y": 70
+      },
+      "radius": 12,
+      "biome": "urban",
+      "oneLine": "在动态城市地图上安置工厂、住区与公共设施。",
+      "storyBeat": "玩家进入拥堵的港口城市，拖动人口和工厂滑块，观察街区扩张、住房拥挤和阶层分区；离岛时揭开生产率提高背后的城市代价。"
+    },
+    {
+      "id": "island.debate",
+      "title": "证据辩论台",
+      "grammar": "debate-hall",
+      "knowledgePointIds": [
+        "kp.uk.debate"
+      ],
+      "position": {
+        "x": 76,
+        "y": 70
+      },
+      "radius": 10,
+      "biome": "historical",
+      "oneLine": "把证据卡摆上辩论台，给出不只看一面的解释。",
+      "storyBeat": "玩家带着前几座岛的证据进入议会式辩论厅，在“技术决定”“制度与市场”“劳动代价”立场间切换；离岛时形成自己的多因素结论。"
+    }
+  ],
+  "paths": [
+    {
+      "from": "island.conditions",
+      "to": "island.factory",
+      "type": "bridge",
+      "label": "把条件装进机器：看看哪一组合先让产量跃升。",
+      "travelSeconds": 18
+    },
+    {
+      "from": "island.factory",
+      "to": "island.city",
+      "type": "walk",
+      "label": "顺着货运和工人通勤的路线进入扩张中的城市。",
+      "travelSeconds": 22
+    },
+    {
+      "from": "island.city",
+      "to": "island.debate",
+      "type": "cable",
+      "label": "把城市证据接入辩论台，检验解释是否站得住。",
+      "travelSeconds": 20
+    },
+    {
+      "from": "island.conditions",
+      "to": "island.city",
+      "type": "boat",
+      "label": "沿港口和运河追踪原料、资本与人口的流动。",
+      "travelSeconds": 26
+    }
+  ],
+  "acts": [
+    {
+      "id": "act.1",
+      "title": "拼出英国的条件地图",
+      "goal": "识别英国率先工业化的多种条件，并理解这些条件如何相互作用。",
+      "islandIds": [
+        "island.conditions"
+      ]
+    },
+    {
+      "id": "act.2",
+      "title": "进入机器、工厂与城市",
+      "goal": "追踪机械化生产和劳动纪律如何推动城市扩张，并观察新的社会结构。",
+      "islandIds": [
+        "island.factory",
+        "island.city"
+      ]
+    },
+    {
+      "id": "act.3",
+      "title": "把解释带上辩论台",
+      "goal": "用证据评价工业革命的收益与代价，形成多因素解释并迁移到新情境。",
+      "islandIds": [
+        "island.debate"
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "ab.condition.form",
+      "type": "formative-inline",
+      "knowledgePointIds": [
+        "kp.uk.preconditions",
+        "kp.uk.resources"
+      ],
+      "description": "在先发条件实验室完成参数拼图：至少调出三类条件并解释其作用；通过标准是能说明任意两类条件之间的联系，而不是只列举名词。",
+      "gate": false
+    },
+    {
+      "id": "ab.steam.gate",
+      "type": "gate-check",
+      "knowledgePointIds": [
+        "kp.uk.steam"
+      ],
+      "description": "连接煤铁供给、蒸汽动力、工厂选址和运输网络的因果链；通过标准是完整说出四个环节，并解释一个瓶颈如何限制扩张。",
+      "gate": true
+    },
+    {
+      "id": "ab.factory.form",
+      "type": "formative-inline",
+      "knowledgePointIds": [
+        "kp.uk.textile",
+        "kp.uk.labor"
+      ],
+      "description": "操作纺织机和节拍钟后，比较家庭生产与工厂生产；通过标准是说出工序分工、机器节奏和监督方式各一项变化，并给出工人处境的一个例子。",
+      "gate": false
+    },
+    {
+      "id": "ab.city.gate",
+      "type": "gate-check",
+      "knowledgePointIds": [
+        "kp.uk.city",
+        "kp.uk.classes"
+      ],
+      "description": "在城市地图上布置工厂、工人住区、交通与公共设施；通过标准是能解释人口聚集与住房、卫生、交通压力的关系，并标出至少两类社会群体的位置变化。",
+      "gate": true
+    },
+    {
+      "id": "ab.debate.form",
+      "type": "formative-inline",
+      "knowledgePointIds": [
+        "kp.uk.debate"
+      ],
+      "description": "用证据卡完成两分钟论证：英国为何率先工业化，以及这一过程带来的主要代价；通过标准是至少使用两条证据，并明确说明自己没有把原因归结为单一因素。",
+      "gate": false
+    },
+    {
+      "id": "ab.final.transfer",
+      "type": "transfer-task",
+      "knowledgePointIds": [
+        "kp.uk.preconditions",
+        "kp.uk.resources",
+        "kp.uk.steam",
+        "kp.uk.textile",
+        "kp.uk.labor",
+        "kp.uk.city",
+        "kp.uk.classes",
+        "kp.uk.debate"
+      ],
+      "description": "在最后一幕完成迁移任务：给一个拥有港口、煤铁、资本和商业网络但制度与城市治理不同的虚构地区，判断它是否可能率先工业化，设计城市与劳动规则并说明风险；通过标准是用至少四种本课条件支撑判断，同时比较收益与代价。",
+      "gate": false
+    }
+  ],
+  "warnings": [
+    "英国通常被视为最早发生工业革命的国家；具体起点会随使用的历史指标不同而略有差异。",
+    "本课为45分钟概览，强调多因素相互作用；不同学者对制度、市场、资源和技术等因素的权重判断并不完全相同。"
+  ]
+}

@@ -1,0 +1,95 @@
+{
+ "id": "int.lever-01",
+ "name": "单杆操纵杆",
+ "category": "interactive",
+ "group": "E",
+ "slot": "Levers",
+ "source": {
+  "site": "Kenney",
+  "pack": "Factory Kit",
+  "author": "Kenney",
+  "url": "https://kenney.nl/assets/factory-kit",
+  "originalFile": "assets/incoming/kenney/kenney_factory-kit/Models/GLB format/lever-single.glb",
+  "originalFormat": "GLB"
+ },
+ "license": {
+  "spdx": "CC0-1.0",
+  "name": "Creative Commons Zero 1.0 Universal",
+  "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "file": "licenses/kenney/factory-kit-LICENSE.txt",
+  "attributionRequired": false
+ },
+ "files": {
+  "glb": "approved/interactive/int-lever-01.glb",
+  "preview": "previews/int-lever-01.png",
+  "thumbnail": "thumbnails/int-lever-01.jpg",
+  "metadata": "approved/interactive/int-lever-01.json"
+ },
+ "dimensions": {
+  "unit": "m",
+  "size": [
+   0.6,
+   0.57,
+   0.408
+  ],
+  "bounds": [
+   [
+    -0.3,
+    0.0,
+    -0.204
+   ],
+   [
+    0.3,
+    0.57,
+    0.204
+   ]
+  ],
+  "minY": 0.0,
+  "centerXZ": [
+   0.0,
+   0.0
+  ]
+ },
+ "geometry": {
+  "triangles": 102,
+  "vertices": 182,
+  "meshes": 2,
+  "primitives": 2,
+  "nodes": 2
+ },
+ "textures": [
+  {
+   "mimeType": "image/png",
+   "size": [
+    512,
+    512
+   ],
+   "bytes": 2812,
+   "embedded": true,
+   "name": null
+  }
+ ],
+ "runtime": {
+  "scale": 1.2,
+  "yawDeg": 0.0,
+  "doubleSided": false,
+  "upAxis": "Y",
+  "forwardAxis": "+Z",
+  "origin": "center-bottom"
+ },
+ "lod": {
+  "generated": [
+   {
+    "level": 0,
+    "file": "approved/interactive/int-lever-01.glb",
+    "ratio": 1.0
+   }
+  ],
+  "planned": [
+   "LOD1 50% triangles",
+   "LOD2 25% triangles"
+  ],
+  "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+ },
+ "styleProfile": "manifest/style-profile.json"
+}

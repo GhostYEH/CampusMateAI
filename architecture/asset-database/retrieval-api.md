@@ -5,7 +5,7 @@
 ## 1. 快速开始
 
 ```powershell
-cd G:\组件测试\architecture\asset-database
+cd architecture\asset-database
 
 # 列出 facet 与计数
 python tools\asset_query.py facets --facet byCategory
@@ -210,7 +210,7 @@ python tools\asset_query.py get arch.laboratory-01 --format summary
 
 ```python
 import sys
-sys.path.insert(0, r"G:\组件测试\architecture\asset-database\tools")
+sys.path.insert(0, r"architecture\asset-database\tools")
 import asset_query as aq
 
 aq.DB = aq.load_index()

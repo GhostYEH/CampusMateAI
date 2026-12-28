@@ -5,6 +5,7 @@ import { readLesson } from "./lesson.js";
 function useLabLesson(frameRef, src) {
   const [lab, setLab] = useState({ status: "connecting", lesson: null });
   useEffect(() => {
+    if (!src) return undefined;
     const frame = frameRef.current;
     const origin = new URL(src, location.href).origin;
     let last = Date.now(), key = "";
@@ -42,7 +43,7 @@ function useLabLesson(frameRef, src) {
       clearInterval(interval);
     };
   }, [frameRef, src]);
-  return lab;
+  return src ? lab : { status: "unconfigured", lesson: null };
 }
 
 export function useLiveClass(uid, frameRef, src) {

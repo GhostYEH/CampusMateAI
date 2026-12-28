@@ -16,7 +16,7 @@ class AppDataStoreGuardedWriteTest {
     @Test
     fun `guarded write drops a stale value at the datastore boundary`() = runTest {
         val store = AppDataStore(ApplicationProvider.getApplicationContext<Application>())
-        val key = "classroom_write_guard_test"
+        val key = "guarded_write_test"
 
         assertTrue("守卫放行时应报告真正写入", store.saveRawIf(key, "new", shouldWrite = { true }))
         assertFalse("守卫跳过时应报告未写入", store.saveRawIf(key, "old", shouldWrite = { false }))

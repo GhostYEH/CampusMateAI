@@ -1,0 +1,384 @@
+{
+  "schemaVersion": "teaching-lesson/1.0",
+  "lessonId": "lesson.shell.world-modern-history",
+  "worldId": "world.shell.hewang",
+  "title": "一幅航船画能告诉我们什么？",
+  "subtitle": "历史人文岛 · 文化展馆",
+  "knowledgePoint": {
+    "id": "kp.course-world-modern-history.t1",
+    "title": "地理大发现",
+    "summary": "地理大发现是指 15 至 17 世纪欧洲国家通过远洋航行开辟新航路、建立跨洲联系的历史过程。"
+  },
+  "npcId": "npc.anchor.history.curator",
+  "questId": "quest.world-modern-history",
+  "estimatedMinutes": 10,
+  "steps": [
+    {
+      "stepId": "intro",
+      "kind": "introduction",
+      "title": "初次见面",
+      "speaker": "馆长·简",
+      "pages": [
+        "展馆里有幅航船画。画的是远航，画家就一定在船上吗？陪我看看展签，再把几件展品背后的故事理清楚好吗？"
+      ],
+      "objectives": [
+        "区分画中事件和作品的创作时间",
+        "区分新航路、政治革命与工业生产的线索",
+        "为六张展品卡寻找合适的展区"
+      ],
+      "focus": [
+        "展签"
+      ]
+    },
+    {
+      "stepId": "concept",
+      "kind": "concept",
+      "title": "三条线索",
+      "speaker": "馆长·简",
+      "pages": [
+        "先看航线。15 至 17 世纪，欧洲航海者开辟跨洋航路，让许多地区有了新的联系。这段历史常被称作地理大发现。",
+        "再看人们争取的权利。英国议会和王权争执哪些权力属于谁，法国大革命中的《人权宣言》讨论人的权利。你会把这些放在哪个展区？",
+        "最后看生产方式。蒸汽机为工厂提供动力，机器生产改变了劳动组织。这是工业革命的一条线索。"
+      ],
+      "keyTerms": [
+        {
+          "term": "地理大发现",
+          "def": "地理大发现是指 15 至 17 世纪欧洲国家通过远洋航行开辟新航路、建立跨洲联系的历史过程。"
+        },
+        {
+          "term": "商业革命",
+          "def": "新航路的开辟推动了贸易范围和商品流通的变化。"
+        },
+        {
+          "term": "工业革命",
+          "def": "机器生产和工厂制度逐渐兴起，改变了生产方式。"
+        }
+      ],
+      "focus": [
+        "跨洋航路",
+        "权利",
+        "生产方式"
+      ]
+    },
+    {
+      "stepId": "explanation",
+      "kind": "explanation",
+      "title": "先看材料说了什么",
+      "speaker": "馆长·简",
+      "pages": [
+        "开辟航路和商路变化有联系，却是两件事。一张航线图记录了船往哪里走，一本商人账簿更适合研究卖了什么、卖了多少。"
+      ],
+      "formulas": [],
+      "focus": [
+        "航线图"
+      ]
+    },
+    {
+      "stepId": "example",
+      "kind": "worked_example",
+      "title": "试着布展",
+      "speaker": "馆长·简",
+      "prompt": "蒸汽机的模型适合放在哪里？",
+      "pages": [
+        "假设我们收到一张展示蒸汽机带动纺织机的图。就算机器生产的布料后来坐船运走，这张图最直接展示的仍是工厂怎样生产。"
+      ],
+      "takeaway": "先找材料能直接支持的判断。",
+      "focus": [
+        "工厂怎样生产"
+      ]
+    },
+    {
+      "stepId": "check",
+      "kind": "knowledge_check",
+      "title": "说说你的判断",
+      "speaker": "馆长·简",
+      "activityId": "act.world-modern-history.check",
+      "prompt": "一张示意图标出了欧洲船队在 15 世纪末开辟的跨洋航路。它最直接展示的是哪段历史？",
+      "hints": [
+        "先找图上最醒目的信息。",
+        "图里记录的是船队的航线，还是商品的价格？",
+        "想想哪件事与开辟新航路直接相关。"
+      ],
+      "success": "你抓住了开辟新航路这条线索。",
+      "retry": "看看这张图直接画出了什么。"
+    },
+    {
+      "stepId": "apply",
+      "kind": "application",
+      "title": "去文化展馆试试",
+      "speaker": "馆长·简",
+      "pages": [
+        "到文化展馆帮我分一分六张展品卡。看看每张卡最直接讲的是航海贸易、政治革命，还是工业生产。回来选一张，说说为什么这样分。"
+      ],
+      "activityId": "act.world-modern-history.apply",
+      "guidance": "到文化展馆帮我分一分六张展品卡。看看每张卡最直接讲的是航海贸易、政治革命，还是工业生产。回来选一张，说说为什么这样分。"
+    },
+    {
+      "stepId": "summary",
+      "kind": "summary",
+      "title": "带回发现",
+      "speaker": "馆长·简",
+      "points": [
+        "展品可以对应几段历史，要看它最直接展示了什么。",
+        "如果想研究贸易的变化，除了航船画，你还想找什么材料？"
+      ],
+      "next": "下次看展，记得分开看事件发生和记录形成的时间。",
+      "completion": "你和馆长·简的发现已记入手账。"
+    }
+  ],
+  "activities": [
+    {
+      "activityId": "act.world-modern-history.check",
+      "title": "说说你的判断",
+      "type": "choice",
+      "knowledgePointId": "kp.course-world-modern-history.t1",
+      "interaction": {
+        "type": "choice",
+        "validator": "choice",
+        "params": {
+          "prompt": "一张示意图标出了欧洲船队在 15 世纪末开辟的跨洋航路。它最直接展示的是哪段历史？",
+          "options": [
+            {
+              "id": "a",
+              "text": "地理大发现",
+              "correct": true,
+              "diagnosis": "你抓住了开辟新航路这条线索。"
+            },
+            {
+              "id": "b",
+              "text": "美国独立战争",
+              "correct": false,
+              "diagnosis": "材料描述的不是「美国独立战争」，请回到概念定义核对对象与条件。",
+              "remedy": "用“对象 → 行为 → 条件”三步对照原文。"
+            },
+            {
+              "id": "c",
+              "text": "商业革命与价格革命",
+              "correct": false,
+              "diagnosis": "航路变化确实会改变贸易，但价格变化还需要其他记录来证明。",
+              "remedy": "用“对象 → 行为 → 条件”三步对照原文。"
+            },
+            {
+              "id": "d",
+              "text": "英国资产阶级革命",
+              "correct": false,
+              "diagnosis": "材料描述的不是「英国资产阶级革命」，请回到概念定义核对对象与条件。",
+              "remedy": "用“对象 → 行为 → 条件”三步对照原文。"
+            }
+          ],
+          "success": "你抓住了开辟新航路这条线索。",
+          "failure": "看看这张图直接画出了什么。"
+        }
+      },
+      "evidence": {
+        "evidenceId": "ev.act.world-modern-history.check",
+        "rubric": [
+          {
+            "id": "accuracy",
+            "label": "结果正确",
+            "weight": 50
+          },
+          {
+            "id": "independence",
+            "label": "独立完成",
+            "weight": 30
+          },
+          {
+            "id": "hintEconomy",
+            "label": "提示使用",
+            "weight": 20
+          }
+        ]
+      }
+    },
+    {
+      "activityId": "act.world-modern-history.apply",
+      "title": "为展品找展区",
+      "type": "sort",
+      "knowledgePointId": "kp.course-world-modern-history.t1",
+      "interaction": {
+        "type": "sort",
+        "validator": "sort",
+        "params": {
+          "prompt": "请按展品卡的主题选一个展区。",
+          "categories": [
+            {
+              "id": "cat-1",
+              "label": "航海与贸易"
+            },
+            {
+              "id": "cat-2",
+              "label": "政治革命与权利"
+            },
+            {
+              "id": "cat-3",
+              "label": "工业与生产"
+            }
+          ],
+          "cards": [
+            {
+              "id": "card-1",
+              "label": "地理大发现"
+            },
+            {
+              "id": "card-2",
+              "label": "商业革命与价格革命"
+            },
+            {
+              "id": "card-3",
+              "label": "英国资产阶级革命"
+            },
+            {
+              "id": "card-4",
+              "label": "美国独立战争"
+            },
+            {
+              "id": "card-5",
+              "label": "法国大革命与《人权宣言》"
+            },
+            {
+              "id": "card-6",
+              "label": "蒸汽机与工厂制度"
+            }
+          ],
+          "answer": {
+            "card-1": "cat-1",
+            "card-2": "cat-1",
+            "card-3": "cat-2",
+            "card-4": "cat-2",
+            "card-5": "cat-2",
+            "card-6": "cat-3"
+          },
+          "feedback": "先找每张卡最直接的线索，留意航线、权利和生产方式。",
+          "success": "六张卡都有了合适的展区。带着你最想聊的一张回来吧。"
+        }
+      },
+      "evidence": {
+        "evidenceId": "ev.act.world-modern-history.apply",
+        "rubric": [
+          {
+            "id": "accuracy",
+            "label": "结果正确",
+            "weight": 50
+          },
+          {
+            "id": "independence",
+            "label": "独立完成",
+            "weight": 30
+          },
+          {
+            "id": "hintEconomy",
+            "label": "提示使用",
+            "weight": 20
+          }
+        ]
+      }
+    }
+  ],
+  "quests": [
+    {
+      "questId": "quest.world-modern-history",
+      "title": "一幅航船画能告诉我们什么？",
+      "summary": "到文化展馆帮我分一分六张展品卡。看看每张卡最直接讲的是航海贸易、政治革命，还是工业生产。回来选一张，说说为什么这样分。",
+      "status": "available",
+      "prerequisites": [],
+      "activityIds": [
+        "act.world-modern-history.check",
+        "act.world-modern-history.apply"
+      ],
+      "objectives": [
+        {
+          "objectiveId": "obj.check",
+          "title": "说说你的判断",
+          "activityIds": [
+            "act.world-modern-history.check"
+          ],
+          "required": true,
+          "knowledgePointIds": [
+            "kp.course-world-modern-history.t1"
+          ]
+        },
+        {
+          "objectiveId": "obj.apply",
+          "title": "为展品找展区",
+          "activityIds": [
+            "act.world-modern-history.apply"
+          ],
+          "required": true,
+          "knowledgePointIds": [
+            "kp.course-world-modern-history.t1",
+            "kp.course-world-modern-history.t2",
+            "kp.course-world-modern-history.t3"
+          ]
+        },
+        {
+          "objectiveId": "obj.learning.1",
+          "title": "从图上发现航线变化",
+          "activityIds": [
+            "act.world-modern-history.check"
+          ],
+          "required": false,
+          "knowledgePointIds": [
+            "kp.course-world-modern-history.t1",
+            "kp.course-world-modern-history.t2"
+          ]
+        },
+        {
+          "objectiveId": "obj.learning.2",
+          "title": "分辨权利与工业生产的线索",
+          "activityIds": [
+            "act.world-modern-history.check"
+          ],
+          "required": false,
+          "knowledgePointIds": [
+            "kp.course-world-modern-history.t3",
+            "kp.course-world-modern-history.t4",
+            "kp.course-world-modern-history.t5"
+          ]
+        }
+      ],
+      "evidence": [],
+      "rewards": {
+        "items": [],
+        "unlockQuests": []
+      },
+      "lessonId": "lesson.shell.world-modern-history"
+    }
+  ],
+  "stationBinding": {
+    "facilityId": "facility.24.museum",
+    "interactableId": "int.facility.24.museum",
+    "worldActivityId": "act.world-modern-history.apply",
+    "lessonActivityId": "act.world-modern-history.apply",
+    "stationName": "文化展馆",
+    "promptReady": "E 为展品找展区",
+    "promptLocked": "先和馆长·简商量一下。",
+    "promptDone": "带上发现，回去找馆长·简",
+    "promptReview": "E 回顾发现"
+  },
+  "provenance": {
+    "mode": "deterministic-course-package",
+    "llmGenerated": false,
+    "source": "course-spec + learning-design + game-design",
+    "worldMode": "shell",
+    "generatedAt": "2026-12-08T10:22:29.994Z"
+  },
+  "encounter": {
+    "mentorId": "npc.anchor.history.curator",
+    "facilityId": "facility.24.museum",
+    "islandId": "island.history",
+    "start": "历史人文岛 · 文化展馆",
+    "location": "历史人文岛 · 文化展馆",
+    "mission": "为展品寻找对应的历史线索",
+    "clue": "把发生的事和留下记录的时间分开，再看材料讲的是航线、权利还是生产方式。",
+    "sideTrip": {
+      "facilityId": "facility.24.museum",
+      "index": 24,
+      "label": "读两张展签",
+      "place": "历史人文岛 · 文化展馆",
+      "question": "同一幅航船画，为什么有两个相差几百年的年份？",
+      "recall": "你看过两张展签了。作品完成得更晚，我们能凭它判断画家亲历了这次航行吗？"
+    },
+    "allowTutor": true
+  }
+}

@@ -6,7 +6,7 @@ import {connectFocusCue} from '../public/focus-cue.mjs'
 const origin = 'http://127.0.0.1:5174'
 const yellow = 'mid'.repeat(16)
 
-function setup() {
+function setup(origins = [origin, 'http://localhost:5174']) {
   const screen = {head: '选择中点', stamp: 7, leds: Array(16).fill('lit')}
   const session = {rev: 3, canAct: true, activity: {title: '二分查找'}, screen,
     record: {total: 2, actions: ['private']}}
@@ -29,12 +29,25 @@ function setup() {
     setTimeout(callback, ms) { assert.equal(ms, 2500); this.expire = callback; return 1 },
     clearTimeout() { this.expire = null }
   }
-  const cue = connectFocusCue(session, () => devices, win)
+  const cue = connectFocusCue(session, () => devices, win, origins)
   const send = (type, rev = session.rev, from = origin, source = win.parent, activity = 0) =>
     win.message({data: {type: 'hewan:' + type, rev, activity}, origin: from, source})
   return {cue, send, win, session, devices, elements, intervals, messages, renders,
     last: () => messages.at(-1).data, ring: () => pixels.map(p => p.className).join('')}
 }
+
+test('custom web port replaces the default trust list and an empty list disables the bridge', () => {
+  const custom = 'http://127.0.0.1:53174'
+  const f = setup([custom])
+  f.send('connect')
+  f.send('connect', 3, custom, {})
+  assert.equal(f.messages.length, 0)
+  f.send('connect', 3, custom)
+  assert.equal(f.messages[0].target, custom)
+  const blocked = setup([])
+  blocked.send('connect')
+  assert.equal(blocked.messages.length, 0)
+})
 
 test('only the embedded classroom accepts a handshake from its own allowed parent', () => {
   const standalone = {}

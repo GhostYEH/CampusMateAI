@@ -167,7 +167,7 @@ def package(node, notices, output):
     with NamedTemporaryFile(prefix='hewan-', suffix='.zip', dir=output, delete=False) as stream:
         tmp = Path(stream.name)
     files = {}
-    banned = ['G:/组件测试', 'G:\\组件测试', 'C:\\Users\\ASUS', 'C:/Users/ASUS',
+    banned = [str(ROOT), ROOT.as_posix(), str(Path.home()), Path.home().as_posix(),
               'world-design-app/data/ai-course/builds/', 'bundle.world.topic-', 'data/worlds.json']
     try:
         with ZipFile(tmp, 'w', ZIP_DEFLATED, compresslevel=5) as z:

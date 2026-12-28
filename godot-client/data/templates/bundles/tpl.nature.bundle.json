@@ -1,0 +1,7429 @@
+{
+  "bundleVersion": "runtime-world-bundle/1.0",
+  "worldId": "world.template.nature",
+  "courseId": "course.nature",
+  "chapterId": "chap.nature.base",
+  "worldRevision": 0,
+  "schemaVersion": "world-spec/1.0",
+  "worldSpec": {
+    "schemaVersion": "world-spec/1.0",
+    "worldId": "world.template.nature",
+    "worldVersion": "1.0.0",
+    "title": "河谷观测站",
+    "englishTitle": "River Valley Field Station",
+    "language": "zh-CN",
+    "worldTheme": "河谷观测站 · 草绿、土黄与远山蓝；河谷、湿地、林地与观测塔组成的自然研究场。",
+    "worldPremise": "河谷观测站负责长期生态记录。你是新来的野外课程向导，要先从河谷营地出发、经过观景台、进入野外站与生态实验室，再把观察与系统型知识点挂到自然知识槽。",
+    "worldIdentity": "一座有机步道世界：河谷营地、观景台、野外站、生态实验室、湿地观察区、山脊观测塔。",
+    "mainStory": "观测站准备开放地理、生态、环境与跨学科课程。护林员要求你先完成一次样线巡检：点亮三处自然槽，再到山脊塔提交观察记录。",
+    "playerRole": "野外课程向导",
+    "mainConflict": "河谷正在换季，观测点需要重新校准；没有记录就无法开课。",
+    "learningMotivation": "每点亮一处自然槽，观测站的记录灯就亮起一段。",
+    "tone": "开阔、安静、带风声与水声。",
+    "targetAudience": "地理、生态、环境、生物与跨学科课程；适合观察、尺度、系统与因果型知识点。",
+    "coordinateSystem": {
+      "engine": "Godot 4",
+      "renderer": "gl_compatibility",
+      "units": "meter",
+      "upAxis": "Y",
+      "forwardAxis": "+Z",
+      "handedness": "right-handed (Godot)",
+      "origin": "河谷观测站南门出生点中心地面，Y=0",
+      "axes": {
+        "x": "+X 东，-X 西",
+        "z": "+Z 南，-Z 北",
+        "y": "+Y 上"
+      },
+      "assetConvention": "asset forward +Z, origin center-bottom, minY=0"
+    },
+    "worldScale": {
+      "bounds": {
+        "x": [
+          -56,
+          56
+        ],
+        "z": [
+          -56,
+          56
+        ],
+        "y": [
+          0,
+          12
+        ]
+      },
+      "size": {
+        "x": 112,
+        "z": 112,
+        "y": 12
+      },
+      "playableAreaSqM": 9100,
+      "outdoorRegionCount": 7,
+      "interiorCount": 2,
+      "buildingCount": 4,
+      "targetPlaytimeMinutes": 20,
+      "walkSpeed": 4.5,
+      "runSpeed": 6.2,
+      "fastTravel": false,
+      "rationale": "112×112 m 容纳 7 个区域、2 座可进入建筑与 1 条主环线；基础循环 20 分钟内完成，不把时间浪费在空跑。"
+    },
+    "mapTopology": {
+      "type": "hub-and-spoke-with-loop",
+      "description": "开放主地图（7 个室外区域）+ 2 个可进入室内场景；室内通过传送门切换，模板校准状态跨场景保留。",
+      "mainAxis": "河谷营地 → 观景台 → 野外站 → 生态实验室 → 湿地观察区 → 山脊观测塔 → 上游样地",
+      "branches": [
+        "中央枢纽 → 野外站",
+        "中央枢纽 → 生态实验室",
+        "中央枢纽 → 湿地观察区"
+      ],
+      "loops": [
+        "教学支路之间保留一条环路，避免回头路"
+      ],
+      "gates": [
+        "quest.arrival → 地图碑与两座建筑",
+        "quest.calibration → 三处教学槽 + 终审终端"
+      ],
+      "whyNotBigger": "模板只承担“空间自检 + 知识槽校准”；更大的地图属于具体课程生成阶段，由 WorldPatch 扩展。"
+    },
+    "regions": [
+      {
+        "regionId": "region.nature.river-camp",
+        "name": "河谷营地",
+        "type": "story",
+        "bounds": {
+          "x": [
+            -12,
+            12
+          ],
+          "z": [
+            36,
+            50
+          ],
+          "y": [
+            0.2,
+            12
+          ]
+        },
+        "polygon": [
+          [
+            -12,
+            36
+          ],
+          [
+            12,
+            36
+          ],
+          [
+            12,
+            50
+          ],
+          [
+            -12,
+            50
+          ]
+        ],
+        "elevation": 0.2,
+        "mapColor": "#C2CF9C",
+        "mapLabel": [
+          0,
+          38
+        ],
+        "teachingPurpose": "不承载新知识；完成营地登记、样线图与安全告知。",
+        "gamePurpose": "出生点、任务板、向导 NPC。",
+        "buildings": [
+          "building.camp-kiosk"
+        ],
+        "npcs": [
+          "npc.guide"
+        ],
+        "interactables": [
+          "int.nature.quest-board"
+        ],
+        "quests": [
+          "quest.nature.arrival"
+        ],
+        "landmarks": [],
+        "entryCondition": "新游戏开始。",
+        "exitCondition": "可随时离开。",
+        "connections": [
+          {
+            "to": "region.nature.viewpoint",
+            "via": "path.main",
+            "type": "walk"
+          }
+        ],
+        "extensions": {
+          "key": "river-camp"
+        }
+      },
+      {
+        "regionId": "region.nature.viewpoint",
+        "name": "观景台",
+        "type": "hub",
+        "bounds": {
+          "x": [
+            -18,
+            18
+          ],
+          "z": [
+            12,
+            34
+          ],
+          "y": [
+            0.2,
+            12
+          ]
+        },
+        "polygon": [
+          [
+            -18,
+            12
+          ],
+          [
+            18,
+            12
+          ],
+          [
+            18,
+            34
+          ],
+          [
+            -18,
+            34
+          ]
+        ],
+        "elevation": 0.2,
+        "mapColor": "#CED6A4",
+        "mapLabel": [
+          0,
+          14
+        ],
+        "teachingPurpose": "方向枢纽；用观测桩与地形模型提示三条样线。",
+        "gamePurpose": "地图碑、生态学家、主路分叉。",
+        "buildings": [],
+        "npcs": [
+          "npc.ecologist"
+        ],
+        "interactables": [
+          "int.nature.map-stele"
+        ],
+        "quests": [
+          "quest.nature.calibration"
+        ],
+        "landmarks": [],
+        "entryCondition": "从相邻区域步行进入。",
+        "exitCondition": "可随时离开。",
+        "connections": [
+          {
+            "to": "region.nature.river-camp",
+            "via": "path.main",
+            "type": "walk"
+          },
+          {
+            "to": "region.nature.wetland",
+            "via": "path.main",
+            "type": "walk"
+          },
+          {
+            "to": "region.nature.field-station",
+            "via": "path.field",
+            "type": "walk"
+          },
+          {
+            "to": "region.nature.eco-lab",
+            "via": "path.eco",
+            "type": "walk"
+          }
+        ],
+        "extensions": {
+          "key": "viewpoint"
+        }
+      },
+      {
+        "regionId": "region.nature.field-station",
+        "name": "野外站",
+        "type": "teaching",
+        "bounds": {
+          "x": [
+            -50,
+            -20
+          ],
+          "z": [
+            -2,
+            28
+          ],
+          "y": [
+            0.2,
+            12
+          ]
+        },
+        "polygon": [
+          [
+            -50,
+            -2
+          ],
+          [
+            -20,
+            -2
+          ],
+          [
+            -20,
+            28
+          ],
+          [
+            -50,
+            28
+          ]
+        ],
+        "elevation": 0.2,
+        "mapColor": "#BECB98",
+        "mapLabel": [
+          0,
+          0
+        ],
+        "teachingPurpose": "承载观察、记录、分类与样地型知识槽。",
+        "gamePurpose": "野外站入口、观察知识槽。",
+        "buildings": [
+          "building.field-station"
+        ],
+        "npcs": [
+          "npc.ranger"
+        ],
+        "interactables": [
+          "int.nature.slot.slot-a"
+        ],
+        "quests": [],
+        "landmarks": [],
+        "entryCondition": "从相邻区域步行进入。",
+        "exitCondition": "可随时离开。",
+        "connections": [
+          {
+            "to": "region.nature.viewpoint",
+            "via": "path.field",
+            "type": "walk"
+          },
+          {
+            "to": "region.nature.wetland",
+            "via": "path.wetland",
+            "type": "walk"
+          }
+        ],
+        "extensions": {
+          "key": "field-station"
+        }
+      },
+      {
+        "regionId": "region.nature.eco-lab",
+        "name": "生态实验室",
+        "type": "teaching",
+        "bounds": {
+          "x": [
+            20,
+            50
+          ],
+          "z": [
+            -2,
+            28
+          ],
+          "y": [
+            0.2,
+            12
+          ]
+        },
+        "polygon": [
+          [
+            20,
+            -2
+          ],
+          [
+            50,
+            -2
+          ],
+          [
+            50,
+            28
+          ],
+          [
+            20,
+            28
+          ]
+        ],
+        "elevation": 0.2,
+        "mapColor": "#C6D2A6",
+        "mapLabel": [
+          0,
+          0
+        ],
+        "teachingPurpose": "承载系统、因果、参数与模型型知识槽。",
+        "gamePurpose": "生态实验室入口、系统知识槽。",
+        "buildings": [
+          "building.eco-lab"
+        ],
+        "npcs": [
+          "npc.ecologist-lab"
+        ],
+        "interactables": [
+          "int.nature.slot.slot-b"
+        ],
+        "quests": [],
+        "landmarks": [],
+        "entryCondition": "从相邻区域步行进入。",
+        "exitCondition": "可随时离开。",
+        "connections": [
+          {
+            "to": "region.nature.viewpoint",
+            "via": "path.eco",
+            "type": "walk"
+          },
+          {
+            "to": "region.nature.wetland",
+            "via": "path.wetland",
+            "type": "walk"
+          }
+        ],
+        "extensions": {
+          "key": "eco-lab"
+        }
+      },
+      {
+        "regionId": "region.nature.wetland",
+        "name": "湿地观察区",
+        "type": "teaching",
+        "bounds": {
+          "x": [
+            -22,
+            22
+          ],
+          "z": [
+            -18,
+            10
+          ],
+          "y": [
+            0.2,
+            12
+          ]
+        },
+        "polygon": [
+          [
+            -22,
+            -18
+          ],
+          [
+            22,
+            -18
+          ],
+          [
+            22,
+            10
+          ],
+          [
+            -22,
+            10
+          ]
+        ],
+        "elevation": 0.2,
+        "mapColor": "#B8C894",
+        "mapLabel": [
+          0,
+          -16
+        ],
+        "teachingPurpose": "承载尺度、演化、适应与野外证据型知识槽。",
+        "gamePurpose": "木栈道、湿地知识槽、NPC 活动区。",
+        "buildings": [],
+        "npcs": [],
+        "interactables": [
+          "int.nature.slot.slot-c"
+        ],
+        "quests": [],
+        "landmarks": [],
+        "entryCondition": "从相邻区域步行进入。",
+        "exitCondition": "可随时离开。",
+        "connections": [
+          {
+            "to": "region.nature.viewpoint",
+            "via": "path.main",
+            "type": "walk"
+          },
+          {
+            "to": "region.nature.ridge-tower",
+            "via": "path.main",
+            "type": "walk"
+          },
+          {
+            "to": "region.nature.field-station",
+            "via": "path.wetland",
+            "type": "walk"
+          },
+          {
+            "to": "region.nature.eco-lab",
+            "via": "path.wetland",
+            "type": "walk"
+          },
+          {
+            "to": "region.nature.ridge-tower",
+            "via": "path.ridge",
+            "type": "walk"
+          }
+        ],
+        "extensions": {
+          "key": "wetland"
+        }
+      },
+      {
+        "regionId": "region.nature.ridge-tower",
+        "name": "山脊观测塔",
+        "type": "climax",
+        "bounds": {
+          "x": [
+            -16,
+            16
+          ],
+          "z": [
+            -50,
+            -22
+          ],
+          "y": [
+            0.2,
+            12
+          ]
+        },
+        "polygon": [
+          [
+            -16,
+            -50
+          ],
+          [
+            16,
+            -50
+          ],
+          [
+            16,
+            -22
+          ],
+          [
+            -16,
+            -22
+          ]
+        ],
+        "elevation": 0.2,
+        "mapColor": "#CBD4A6",
+        "mapLabel": [
+          0,
+          -48
+        ],
+        "teachingPurpose": "综合校准；要求前三槽全部点亮。",
+        "gamePurpose": "终审终端、观测塔地标。",
+        "buildings": [
+          "building.ridge-tower"
+        ],
+        "npcs": [
+          "npc.warden"
+        ],
+        "interactables": [
+          "int.nature.slot.slot-climax"
+        ],
+        "quests": [],
+        "landmarks": [],
+        "entryCondition": "从相邻区域步行进入。",
+        "exitCondition": "完成三处知识槽后激活终审。",
+        "connections": [
+          {
+            "to": "region.nature.wetland",
+            "via": "path.main",
+            "type": "walk"
+          },
+          {
+            "to": "region.nature.wetland",
+            "via": "path.ridge",
+            "type": "walk"
+          },
+          {
+            "to": "region.nature.upper-sample",
+            "via": "path.extension",
+            "type": "walk"
+          }
+        ],
+        "extensions": {
+          "key": "ridge-tower"
+        }
+      },
+      {
+        "regionId": "region.nature.upper-sample",
+        "name": "上游样地",
+        "type": "extension",
+        "bounds": {
+          "x": [
+            30,
+            50
+          ],
+          "z": [
+            -48,
+            -32
+          ],
+          "y": [
+            0.2,
+            12
+          ]
+        },
+        "polygon": [
+          [
+            30,
+            -48
+          ],
+          [
+            50,
+            -48
+          ],
+          [
+            50,
+            -32
+          ],
+          [
+            30,
+            -32
+          ]
+        ],
+        "elevation": 0.2,
+        "mapColor": "#B6C28E",
+        "mapLabel": [
+          0,
+          -46
+        ],
+        "teachingPurpose": "预留扩展地块；WorldPatch 新增样地从这里接入。",
+        "gamePurpose": "扩展标记、未来样地。",
+        "buildings": [],
+        "npcs": [],
+        "interactables": [
+          "int.nature.extension-marker"
+        ],
+        "quests": [],
+        "landmarks": [],
+        "entryCondition": "从相邻区域步行进入。",
+        "exitCondition": "可随时离开。",
+        "connections": [
+          {
+            "to": "region.nature.ridge-tower",
+            "via": "path.extension",
+            "type": "walk"
+          }
+        ],
+        "extensions": {
+          "key": "upper-sample"
+        }
+      }
+    ],
+    "terrain": {
+      "base": {
+        "id": "terrain.base",
+        "name": "河谷观测站基面",
+        "y": 0,
+        "material": "meadow",
+        "color": "#B7C48E"
+      },
+      "layers": [
+        {
+          "id": "terrain.nature.river-camp",
+          "name": "河谷营地台地",
+          "y": 0.2,
+          "bounds": {
+            "x": [
+              -12,
+              12
+            ],
+            "z": [
+              36,
+              50
+            ],
+            "y": [
+              0.2,
+              0.2
+            ]
+          },
+          "surface": "stone-tile",
+          "color": "#C2CF9C"
+        },
+        {
+          "id": "terrain.nature.viewpoint",
+          "name": "观景台台地",
+          "y": 0.2,
+          "bounds": {
+            "x": [
+              -18,
+              18
+            ],
+            "z": [
+              12,
+              34
+            ],
+            "y": [
+              0.2,
+              0.2
+            ]
+          },
+          "surface": "stone-tile",
+          "color": "#CED6A4"
+        },
+        {
+          "id": "terrain.nature.field-station",
+          "name": "野外站台地",
+          "y": 0.2,
+          "bounds": {
+            "x": [
+              -50,
+              -20
+            ],
+            "z": [
+              -2,
+              28
+            ],
+            "y": [
+              0.2,
+              0.2
+            ]
+          },
+          "surface": "grass",
+          "color": "#BECB98"
+        },
+        {
+          "id": "terrain.nature.eco-lab",
+          "name": "生态实验室台地",
+          "y": 0.2,
+          "bounds": {
+            "x": [
+              20,
+              50
+            ],
+            "z": [
+              -2,
+              28
+            ],
+            "y": [
+              0.2,
+              0.2
+            ]
+          },
+          "surface": "grass",
+          "color": "#C6D2A6"
+        },
+        {
+          "id": "terrain.nature.wetland",
+          "name": "湿地观察区台地",
+          "y": 0.2,
+          "bounds": {
+            "x": [
+              -22,
+              22
+            ],
+            "z": [
+              -18,
+              10
+            ],
+            "y": [
+              0.2,
+              0.2
+            ]
+          },
+          "surface": "grass",
+          "color": "#B8C894"
+        },
+        {
+          "id": "terrain.nature.ridge-tower",
+          "name": "山脊观测塔台地",
+          "y": 0.2,
+          "bounds": {
+            "x": [
+              -16,
+              16
+            ],
+            "z": [
+              -50,
+              -22
+            ],
+            "y": [
+              0.2,
+              0.2
+            ]
+          },
+          "surface": "grass",
+          "color": "#CBD4A6"
+        },
+        {
+          "id": "terrain.nature.upper-sample",
+          "name": "上游样地台地",
+          "y": 0.1,
+          "bounds": {
+            "x": [
+              30,
+              50
+            ],
+            "z": [
+              -48,
+              -32
+            ],
+            "y": [
+              0.1,
+              0.1
+            ]
+          },
+          "surface": "gravel",
+          "color": "#B6C28E"
+        }
+      ]
+    },
+    "paths": [
+      {
+        "pathId": "path.main",
+        "name": "河谷主步道",
+        "kind": "main",
+        "width": 6,
+        "points": [
+          [
+            0,
+            0.2,
+            50
+          ],
+          [
+            2,
+            0.2,
+            40
+          ],
+          [
+            -2,
+            0.2,
+            34
+          ],
+          [
+            0,
+            0.2,
+            24
+          ],
+          [
+            2,
+            0.2,
+            12
+          ],
+          [
+            -1,
+            0.2,
+            -2
+          ],
+          [
+            0,
+            0.2,
+            -22
+          ],
+          [
+            0,
+            0.2,
+            -32
+          ]
+        ],
+        "from": "region.nature.river-camp",
+        "to": "region.nature.ridge-tower",
+        "surface": "gravel-trail",
+        "extensions": {
+          "traffic": "player+npc"
+        }
+      },
+      {
+        "pathId": "path.field",
+        "name": "野外站小径",
+        "kind": "secondary",
+        "width": 4,
+        "points": [
+          [
+            0,
+            0.2,
+            26
+          ],
+          [
+            -20,
+            0.2,
+            26
+          ],
+          [
+            -32,
+            0.2,
+            26
+          ],
+          [
+            -34,
+            0.2,
+            20
+          ]
+        ],
+        "from": "region.nature.viewpoint",
+        "to": "region.nature.field-station",
+        "surface": "gravel-trail",
+        "extensions": {
+          "traffic": "player"
+        }
+      },
+      {
+        "pathId": "path.eco",
+        "name": "实验室小径",
+        "kind": "secondary",
+        "width": 4,
+        "points": [
+          [
+            2,
+            0.2,
+            26
+          ],
+          [
+            20,
+            0.2,
+            26
+          ],
+          [
+            32,
+            0.2,
+            26
+          ],
+          [
+            34,
+            0.2,
+            20
+          ]
+        ],
+        "from": "region.nature.viewpoint",
+        "to": "region.nature.eco-lab",
+        "surface": "gravel-trail",
+        "extensions": {
+          "traffic": "player"
+        }
+      },
+      {
+        "pathId": "path.wetland",
+        "name": "湿地栈道",
+        "kind": "secondary",
+        "width": 4,
+        "points": [
+          [
+            -18,
+            0.2,
+            4
+          ],
+          [
+            -8,
+            0.2,
+            -4
+          ],
+          [
+            8,
+            0.2,
+            -4
+          ],
+          [
+            18,
+            0.2,
+            4
+          ]
+        ],
+        "from": "region.nature.field-station",
+        "to": "region.nature.eco-lab",
+        "surface": "gravel-trail",
+        "extensions": {
+          "traffic": "player"
+        }
+      },
+      {
+        "pathId": "path.ridge",
+        "name": "山脊步道",
+        "kind": "secondary",
+        "width": 4,
+        "points": [
+          [
+            -16,
+            0.2,
+            -10
+          ],
+          [
+            -6,
+            0.2,
+            -16
+          ],
+          [
+            6,
+            0.2,
+            -16
+          ],
+          [
+            16,
+            0.2,
+            -10
+          ]
+        ],
+        "from": "region.nature.wetland",
+        "to": "region.nature.ridge-tower",
+        "surface": "gravel-trail",
+        "extensions": {
+          "traffic": "player"
+        }
+      },
+      {
+        "pathId": "path.extension",
+        "name": "上游便道",
+        "kind": "service",
+        "width": 4,
+        "points": [
+          [
+            2,
+            0.2,
+            -30
+          ],
+          [
+            30,
+            0.2,
+            -34
+          ]
+        ],
+        "from": "region.nature.ridge-tower",
+        "to": "region.nature.upper-sample",
+        "surface": "gravel-trail",
+        "extensions": {
+          "traffic": "player"
+        }
+      }
+    ],
+    "buildings": [
+      {
+        "buildingId": "building.field-station",
+        "name": "河谷野外站",
+        "type": "enterable",
+        "footprint": {
+          "x": [
+            -39.25,
+            -28.75
+          ],
+          "z": [
+            6.75,
+            17.25
+          ],
+          "y": [
+            0,
+            4.2
+          ]
+        },
+        "height": 4.2,
+        "floors": 1,
+        "entrances": [
+          {
+            "id": "building.field-station.door",
+            "position": [
+              -34,
+              0.2,
+              17.6
+            ],
+            "facing": "south",
+            "width": 2.2
+          }
+        ],
+        "interiorId": "interior.nature.field-station",
+        "theme": "木石野外站；内部是记录、标本与地形模型。",
+        "assetRefs": [
+          "arch.house-01"
+        ],
+        "extensions": {
+          "prefabAssetId": "arch.house-01",
+          "mapColor": "#F0E6CC",
+          "scaleMode": "fit-footprint"
+        }
+      },
+      {
+        "buildingId": "building.eco-lab",
+        "name": "生态实验室",
+        "type": "enterable",
+        "footprint": {
+          "x": [
+            26.95,
+            41.05
+          ],
+          "z": [
+            6.75,
+            17.25
+          ],
+          "y": [
+            0,
+            8.4
+          ]
+        },
+        "height": 8.4,
+        "floors": 1,
+        "entrances": [
+          {
+            "id": "building.eco-lab.door",
+            "position": [
+              34,
+              0.2,
+              17.6
+            ],
+            "facing": "south",
+            "width": 2.2
+          }
+        ],
+        "interiorId": "interior.nature.eco-lab",
+        "theme": "低矮生态实验室；一层是样本分析与生态模型。",
+        "assetRefs": [
+          "arch.research-center-01"
+        ],
+        "extensions": {
+          "prefabAssetId": "arch.research-center-01",
+          "mapColor": "#E6ECD2",
+          "scaleMode": "fit-footprint"
+        }
+      },
+      {
+        "buildingId": "building.camp-kiosk",
+        "name": "营地登记亭",
+        "type": "service",
+        "footprint": {
+          "x": [
+            -9.5,
+            -4.5
+          ],
+          "z": [
+            42,
+            46
+          ],
+          "y": [
+            0,
+            3.2
+          ]
+        },
+        "height": 3.2,
+        "floors": 1,
+        "entrances": [
+          {
+            "id": "building.camp-kiosk.door",
+            "position": [
+              -7,
+              0.2,
+              42
+            ],
+            "facing": "south",
+            "width": 2.2
+          }
+        ],
+        "interiorId": null,
+        "theme": "木结构营地登记亭。",
+        "assetRefs": [
+          "env.wall-low-01",
+          "env.wall-01",
+          "env.door-01"
+        ],
+        "extensions": {
+          "prefabAssetId": null,
+          "mapColor": "#F0E2C0",
+          "scaleMode": "fit-footprint"
+        }
+      },
+      {
+        "buildingId": "building.ridge-tower",
+        "name": "山脊观测塔",
+        "type": "landmark-building",
+        "footprint": {
+          "x": [
+            -3.1,
+            3.1
+          ],
+          "z": [
+            -39.25,
+            -32.75
+          ],
+          "y": [
+            0,
+            8.5
+          ]
+        },
+        "height": 8.5,
+        "floors": 1,
+        "entrances": [
+          {
+            "id": "building.ridge-tower.door",
+            "position": [
+              0,
+              0.2,
+              -32.6
+            ],
+            "facing": "south",
+            "width": 2.2
+          }
+        ],
+        "interiorId": null,
+        "theme": "山脊上的观测塔，塔顶有风向标。",
+        "assetRefs": [
+          "arch.tower-01"
+        ],
+        "extensions": {
+          "prefabAssetId": "arch.tower-01",
+          "mapColor": "#DAE0B8",
+          "scaleMode": "fit-footprint"
+        }
+      }
+    ],
+    "interiors": [
+      {
+        "interiorId": "interior.nature.field-station",
+        "name": "河谷野外站 · 记录厅",
+        "parentBuilding": "building.field-station",
+        "sceneKey": "interior.nature.field-station",
+        "bounds": {
+          "x": [
+            -11,
+            11
+          ],
+          "z": [
+            -7,
+            7
+          ],
+          "y": [
+            0,
+            4.2
+          ]
+        },
+        "spawn": [
+          8.8,
+          0,
+          0
+        ],
+        "exitPortal": "portal.nature.field-station.exit",
+        "zones": [
+          {
+            "id": "zone.field.entry",
+            "name": "入口区",
+            "bounds": {
+              "x": [
+                5,
+                11
+              ],
+              "z": [
+                -5,
+                5
+              ],
+              "y": [
+                0,
+                0
+              ]
+            },
+            "type": "entry"
+          },
+          {
+            "id": "zone.field.record",
+            "name": "记录区",
+            "bounds": {
+              "x": [
+                -6,
+                5
+              ],
+              "z": [
+                -5,
+                5
+              ],
+              "y": [
+                0,
+                0
+              ]
+            },
+            "type": "archive"
+          },
+          {
+            "id": "zone.field.sample",
+            "name": "标本区",
+            "bounds": {
+              "x": [
+                -11,
+                -6
+              ],
+              "z": [
+                -5,
+                5
+              ],
+              "y": [
+                0,
+                0
+              ]
+            },
+            "type": "storage"
+          }
+        ],
+        "layoutObjects": [
+          {
+            "id": "obj.nature.field-station.exit",
+            "label": "出口门",
+            "kind": "door",
+            "rect": [
+              -10.4,
+              -8.799999999999999,
+              -1.2,
+              1.2
+            ],
+            "position": [
+              -9.6,
+              0
+            ],
+            "assetId": "env.door-01",
+            "rotationDeg": 90,
+            "scale": 1
+          },
+          {
+            "id": "obj.nature.field-station.1",
+            "label": "野外站门",
+            "kind": "furniture",
+            "position": [
+              -9.6,
+              0
+            ],
+            "assetId": "env.door-01",
+            "rotationDeg": 90,
+            "scale": 1
+          },
+          {
+            "id": "obj.nature.field-station.2",
+            "label": "记录桌",
+            "kind": "furniture",
+            "position": [
+              -5.2,
+              -1.6
+            ],
+            "assetId": "furn.desk-01",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.nature.field-station.3",
+            "label": "角落工作台",
+            "kind": "furniture",
+            "position": [
+              2.4,
+              -4.6
+            ],
+            "assetId": "furn-desk-corner",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.nature.field-station.4",
+            "label": "标本柜 A",
+            "kind": "furniture",
+            "position": [
+              -8.4,
+              -5.2
+            ],
+            "assetId": "furn.cabinet-01",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.nature.field-station.5",
+            "label": "标本柜 B",
+            "kind": "furniture",
+            "position": [
+              7.8,
+              -5.2
+            ],
+            "assetId": "furn.cabinet-01",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.nature.field-station.6",
+            "label": "样本托盘 A",
+            "kind": "furniture",
+            "position": [
+              -2.6,
+              3.8
+            ],
+            "assetId": "eq-sample-tray",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.nature.field-station.7",
+            "label": "样本托盘 B",
+            "kind": "furniture",
+            "position": [
+              1.2,
+              3.8
+            ],
+            "assetId": "eq-sample-tray",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.nature.field-station.8",
+            "label": "样本容器",
+            "kind": "furniture",
+            "position": [
+              5,
+              3.8
+            ],
+            "assetId": "eq-sample-container",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.nature.field-station.9",
+            "label": "野外终端",
+            "kind": "furniture",
+            "position": [
+              6.8,
+              -1.2
+            ],
+            "assetId": "eq-lab-terminal",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.nature.field-station.10",
+            "label": "数据屏",
+            "kind": "furniture",
+            "position": [
+              0,
+              -6.8
+            ],
+            "assetId": "eq.display-screen-01",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.nature.field-station.11",
+            "label": "盆栽",
+            "kind": "furniture",
+            "position": [
+              -8.6,
+              5
+            ],
+            "assetId": "deco.plant-01",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.nature.field-station.12",
+            "label": "野外记录册",
+            "kind": "furniture",
+            "position": [
+              4.8,
+              -4.6
+            ],
+            "assetId": "deco.books-01",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.nature.field-station.13",
+            "label": "木椅",
+            "kind": "furniture",
+            "position": [
+              -5.2,
+              0.4
+            ],
+            "assetId": "furn.chair-02",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.nature.field-station.14",
+            "label": "地形全息台",
+            "kind": "furniture",
+            "position": [
+              -1,
+              -3.8
+            ],
+            "assetId": "int.holographic-projector-01",
+            "rotationDeg": 0,
+            "scale": 1
+          }
+        ],
+        "npcs": [
+          "npc.ranger"
+        ],
+        "interactables": [],
+        "quests": [
+          "quest.nature.arrival",
+          "quest.nature.calibration"
+        ],
+        "assetRefs": [
+          "env.door-01",
+          "furn.desk-01",
+          "furn-desk-corner",
+          "furn.cabinet-01",
+          "eq-sample-tray",
+          "eq-sample-container",
+          "eq-lab-terminal",
+          "eq.display-screen-01",
+          "deco.plant-01",
+          "deco.books-01",
+          "furn.chair-02",
+          "int.holographic-projector-01"
+        ],
+        "extensions": {
+          "theme": "草绿、土黄与远山蓝；河谷、湿地、林地与观测塔组成的自然研究场。",
+          "roomType": "field-station",
+          "fogColor": "#E8E2C8"
+        }
+      },
+      {
+        "interiorId": "interior.nature.eco-lab",
+        "name": "生态实验室 · 分析厅",
+        "parentBuilding": "building.eco-lab",
+        "sceneKey": "interior.nature.eco-lab",
+        "bounds": {
+          "x": [
+            -10,
+            10
+          ],
+          "z": [
+            -7,
+            7
+          ],
+          "y": [
+            0,
+            4.4
+          ]
+        },
+        "spawn": [
+          8.2,
+          0,
+          0
+        ],
+        "exitPortal": "portal.nature.eco-lab.exit",
+        "zones": [
+          {
+            "id": "zone.eco.entry",
+            "name": "入口区",
+            "bounds": {
+              "x": [
+                5,
+                10
+              ],
+              "z": [
+                -5,
+                5
+              ],
+              "y": [
+                0,
+                0
+              ]
+            },
+            "type": "entry"
+          },
+          {
+            "id": "zone.eco.analysis",
+            "name": "样本分析区",
+            "bounds": {
+              "x": [
+                -6,
+                5
+              ],
+              "z": [
+                -5,
+                5
+              ],
+              "y": [
+                0,
+                0
+              ]
+            },
+            "type": "experiment"
+          },
+          {
+            "id": "zone.eco.model",
+            "name": "生态模型区",
+            "bounds": {
+              "x": [
+                -10,
+                -6
+              ],
+              "z": [
+                -5,
+                5
+              ],
+              "y": [
+                0,
+                0
+              ]
+            },
+            "type": "display"
+          }
+        ],
+        "layoutObjects": [
+          {
+            "id": "obj.nature.eco-lab.exit",
+            "label": "出口门",
+            "kind": "door",
+            "rect": [
+              8.799999999999999,
+              10.4,
+              -1.2,
+              1.2
+            ],
+            "position": [
+              9.6,
+              0
+            ],
+            "assetId": "env.door-02",
+            "rotationDeg": 90,
+            "scale": 1
+          },
+          {
+            "id": "obj.nature.eco-lab.1",
+            "label": "实验室门",
+            "kind": "furniture",
+            "position": [
+              9.6,
+              0
+            ],
+            "assetId": "env.door-02",
+            "rotationDeg": 90,
+            "scale": 1
+          },
+          {
+            "id": "obj.nature.eco-lab.2",
+            "label": "分析台 A",
+            "kind": "furniture",
+            "position": [
+              -6.4,
+              -2.2
+            ],
+            "assetId": "eq.lab-equipment-02",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.nature.eco-lab.3",
+            "label": "分析台 B",
+            "kind": "furniture",
+            "position": [
+              0,
+              -2.2
+            ],
+            "assetId": "eq.lab-equipment-02",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.nature.eco-lab.4",
+            "label": "分析台 C",
+            "kind": "furniture",
+            "position": [
+              6.4,
+              -2.2
+            ],
+            "assetId": "eq.lab-equipment-02",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.nature.eco-lab.5",
+            "label": "样本盘 A",
+            "kind": "furniture",
+            "position": [
+              -4.8,
+              2.2
+            ],
+            "assetId": "eq-sample-tray",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.nature.eco-lab.6",
+            "label": "样本盘 B",
+            "kind": "furniture",
+            "position": [
+              0,
+              2.2
+            ],
+            "assetId": "eq-sample-tray",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.nature.eco-lab.7",
+            "label": "样本盘 C",
+            "kind": "furniture",
+            "position": [
+              4.8,
+              2.2
+            ],
+            "assetId": "eq-sample-tray",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.nature.eco-lab.8",
+            "label": "样本容器",
+            "kind": "furniture",
+            "position": [
+              8.4,
+              4.6
+            ],
+            "assetId": "eq-sample-container",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.nature.eco-lab.9",
+            "label": "生态终端",
+            "kind": "furniture",
+            "position": [
+              -8.4,
+              -5.2
+            ],
+            "assetId": "eq-lab-terminal",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.nature.eco-lab.10",
+            "label": "生态数据屏",
+            "kind": "furniture",
+            "position": [
+              0,
+              -6.6
+            ],
+            "assetId": "eq-data-screen",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.nature.eco-lab.11",
+            "label": "盆栽 A",
+            "kind": "furniture",
+            "position": [
+              -8.4,
+              5
+            ],
+            "assetId": "deco.plant-01",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.nature.eco-lab.12",
+            "label": "盆栽 B",
+            "kind": "furniture",
+            "position": [
+              8.4,
+              0.4
+            ],
+            "assetId": "deco.plant-01",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.nature.eco-lab.13",
+            "label": "生态模型台",
+            "kind": "furniture",
+            "position": [
+              0,
+              4.4
+            ],
+            "assetId": "int.holographic-projector-01",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.nature.eco-lab.14",
+            "label": "高脚凳",
+            "kind": "furniture",
+            "position": [
+              -3,
+              4.2
+            ],
+            "assetId": "furn.stool-01",
+            "rotationDeg": 0,
+            "scale": 1
+          }
+        ],
+        "npcs": [
+          "npc.ecologist"
+        ],
+        "interactables": [],
+        "quests": [
+          "quest.nature.arrival",
+          "quest.nature.calibration"
+        ],
+        "assetRefs": [
+          "env.door-02",
+          "eq.lab-equipment-02",
+          "eq-sample-tray",
+          "eq-sample-container",
+          "eq-lab-terminal",
+          "eq-data-screen",
+          "deco.plant-01",
+          "int.holographic-projector-01",
+          "furn.stool-01"
+        ],
+        "extensions": {
+          "theme": "草绿、土黄与远山蓝；河谷、湿地、林地与观测塔组成的自然研究场。",
+          "roomType": "eco-lab",
+          "fogColor": "#E8E2C8"
+        }
+      }
+    ],
+    "landmarks": [
+      {
+        "landmarkId": "landmark.nature.hub",
+        "name": "河谷观测站中央地标",
+        "type": "concept",
+        "regionId": "region.nature.viewpoint",
+        "position": [
+          0,
+          0.2,
+          20
+        ],
+        "assetRefs": [
+          "env.pillar-01",
+          "deco.prop-01"
+        ],
+        "narrativeMeaning": "模板方向枢纽；三条教学支路从脚下展开。"
+      },
+      {
+        "landmarkId": "landmark.nature.climax",
+        "name": "终审地标",
+        "type": "terminal",
+        "regionId": "region.nature.ridge-tower",
+        "position": [
+          0,
+          0.2,
+          -26.5
+        ],
+        "assetRefs": [
+          "int.interactive-pedestal-01",
+          "deco.prop-01"
+        ],
+        "narrativeMeaning": "模板校准终端；三处知识槽全部点亮后响应。"
+      }
+    ],
+    "npcs": [
+      {
+        "npcId": "npc.guide",
+        "name": "山禾",
+        "title": "营地向导",
+        "role": "quest-giver",
+        "sceneId": "region.nature.river-camp",
+        "position": [
+          0,
+          0,
+          45.5
+        ],
+        "facing": [
+          0,
+          0,
+          -1
+        ],
+        "appearance": {
+          "bodyColor": "#4E7A56",
+          "accentColor": "#C9A04A",
+          "silhouette": "worker"
+        },
+        "dialogueTopics": [
+          "营地登记",
+          "样线图",
+          "三处自然槽"
+        ],
+        "barks": [
+          "跟着样桩走。",
+          "看到异常先记录，再靠近。"
+        ],
+        "questIds": [
+          "quest.nature.arrival"
+        ],
+        "extensions": {
+          "characterAssetId": "char.npc-01",
+          "intro": "河谷营地先登记，再领样线图。湿地栈道会滑，走慢一点。"
+        }
+      },
+      {
+        "npcId": "npc.ecologist",
+        "name": "林望",
+        "title": "生态学家",
+        "role": "guide",
+        "sceneId": "region.nature.viewpoint",
+        "position": [
+          -6,
+          0,
+          28
+        ],
+        "facing": [
+          1,
+          0,
+          0
+        ],
+        "appearance": {
+          "bodyColor": "#3E6E5A",
+          "accentColor": "#C9A04A",
+          "silhouette": "guide"
+        },
+        "dialogueTopics": [
+          "野外站",
+          "生态实验室",
+          "湿地"
+        ],
+        "barks": [
+          "先看尺度，再看细节。",
+          "湿地是系统的交汇处。"
+        ],
+        "questIds": [
+          "quest.nature.calibration"
+        ],
+        "extensions": {
+          "characterAssetId": "char.scientist-01",
+          "intro": "观景台向西是野外站，向东是生态实验室，向北是湿地。三处都点亮，山脊塔才会收观察记录。"
+        }
+      },
+      {
+        "npcId": "npc.ranger",
+        "name": "木杉",
+        "title": "护林员",
+        "role": "teacher",
+        "sceneId": "region.nature.field-station",
+        "position": [
+          -2,
+          0,
+          -3.4
+        ],
+        "facing": [
+          0,
+          0,
+          1
+        ],
+        "appearance": {
+          "bodyColor": "#4E6E4A",
+          "accentColor": "#C9A04A",
+          "silhouette": "scholar"
+        },
+        "dialogueTopics": [
+          "样地记录",
+          "标本",
+          "季节变化"
+        ],
+        "barks": [
+          "没有记录，就没有观察。",
+          "标本要标注采集地。"
+        ],
+        "questIds": [],
+        "extensions": {
+          "characterAssetId": "char.npc-01",
+          "intro": "野外站承载观察、记录和分类。样地编号、日期、天气都要写清楚。"
+        }
+      },
+      {
+        "npcId": "npc.ecologist-lab",
+        "name": "叶澜",
+        "title": "生态研究员",
+        "role": "teacher",
+        "sceneId": "region.nature.eco-lab",
+        "position": [
+          3,
+          0,
+          3.6
+        ],
+        "facing": [
+          0,
+          0,
+          -1
+        ],
+        "appearance": {
+          "bodyColor": "#3E6E6A",
+          "accentColor": "#C9A04A",
+          "silhouette": "scholar"
+        },
+        "dialogueTopics": [
+          "系统模型",
+          "因果",
+          "参数"
+        ],
+        "barks": [
+          "相关不等于因果。",
+          "先画边界，再建模。"
+        ],
+        "questIds": [],
+        "extensions": {
+          "characterAssetId": "char.researcher-01",
+          "intro": "实验室承载系统、因果与参数。不要只给相关，要能指出机制。"
+        }
+      },
+      {
+        "npcId": "npc.warden",
+        "name": "岩叔",
+        "title": "山脊巡护员",
+        "role": "guide",
+        "sceneId": "region.nature.ridge-tower",
+        "position": [
+          3.5,
+          0,
+          -28
+        ],
+        "facing": [
+          0,
+          0,
+          1
+        ],
+        "appearance": {
+          "bodyColor": "#5E5A3E",
+          "accentColor": "#C9A04A",
+          "silhouette": "guide"
+        },
+        "dialogueTopics": [
+          "终审终端",
+          "观察记录",
+          "上游样地"
+        ],
+        "barks": [
+          "风大，站稳。",
+          "上游样地从便道接。"
+        ],
+        "questIds": [
+          "quest.nature.calibration"
+        ],
+        "extensions": {
+          "characterAssetId": "char.npc-01",
+          "intro": "山脊塔只认完整观察记录。三处自然槽全亮，塔前终端才会开。"
+        }
+      }
+    ],
+    "quests": [
+      {
+        "questId": "quest.nature.arrival",
+        "title": "抵达与导览",
+        "type": "main",
+        "giver": "npc.guide",
+        "regionId": "region.nature.river-camp",
+        "prerequisites": [],
+        "objectiveIds": [
+          "obj.act.nature.map",
+          "obj.act.nature.slot-a"
+        ],
+        "activityIds": [
+          "act.nature.map",
+          "act.nature.slot-a"
+        ],
+        "evidenceIds": [],
+        "completion": "与引导员交谈，查看地图碑，进入任意一座可进入建筑。",
+        "rewards": {
+          "unlockRegions": [],
+          "unlockQuests": [
+            "quest.nature.calibration"
+          ],
+          "items": [
+            "item.template-badge"
+          ]
+        },
+        "mapBadge": [
+          -6,
+          33
+        ],
+        "objectives": [
+          {
+            "objectiveId": "obj.act.nature.map",
+            "title": "河谷观测站基础循环",
+            "description": "河谷观测站基础循环",
+            "type": "apply",
+            "knowledgePointIds": [],
+            "activityIds": [
+              "act.nature.map"
+            ],
+            "assessmentId": null,
+            "required": true,
+            "order": 0
+          },
+          {
+            "objectiveId": "obj.act.nature.slot-a",
+            "title": "观察记录槽校准",
+            "description": "观察记录槽校准",
+            "type": "apply",
+            "knowledgePointIds": [],
+            "activityIds": [
+              "act.nature.slot-a"
+            ],
+            "assessmentId": null,
+            "required": true,
+            "order": 1
+          }
+        ]
+      },
+      {
+        "questId": "quest.nature.calibration",
+        "title": "模板校准",
+        "type": "main",
+        "giver": "npc.ecologist",
+        "regionId": "region.nature.viewpoint",
+        "prerequisites": [
+          "quest.nature.arrival"
+        ],
+        "objectiveIds": [
+          "obj.act.nature.slot-a",
+          "obj.act.nature.slot-b",
+          "obj.act.nature.slot-c",
+          "obj.act.nature.slot-climax"
+        ],
+        "activityIds": [
+          "act.nature.slot-a",
+          "act.nature.slot-b",
+          "act.nature.slot-c",
+          "act.nature.slot-climax"
+        ],
+        "evidenceIds": [],
+        "completion": "点亮三处教学知识槽，再到终审终端完成模板校准。",
+        "rewards": {
+          "unlockRegions": [],
+          "unlockQuests": [],
+          "items": [
+            "item.template-calibrated"
+          ]
+        },
+        "mapBadge": [
+          0,
+          -26
+        ],
+        "objectives": [
+          {
+            "objectiveId": "obj.act.nature.slot-a",
+            "title": "观察记录槽校准",
+            "description": "观察记录槽校准",
+            "type": "apply",
+            "knowledgePointIds": [],
+            "activityIds": [
+              "act.nature.slot-a"
+            ],
+            "assessmentId": null,
+            "required": true,
+            "order": 0
+          },
+          {
+            "objectiveId": "obj.act.nature.slot-b",
+            "title": "系统模型槽校准",
+            "description": "系统模型槽校准",
+            "type": "apply",
+            "knowledgePointIds": [],
+            "activityIds": [
+              "act.nature.slot-b"
+            ],
+            "assessmentId": null,
+            "required": true,
+            "order": 1
+          },
+          {
+            "objectiveId": "obj.act.nature.slot-c",
+            "title": "湿地演化槽校准",
+            "description": "湿地演化槽校准",
+            "type": "apply",
+            "knowledgePointIds": [],
+            "activityIds": [
+              "act.nature.slot-c"
+            ],
+            "assessmentId": null,
+            "required": true,
+            "order": 2
+          },
+          {
+            "objectiveId": "obj.act.nature.slot-climax",
+            "title": "综合校准槽校准",
+            "description": "综合校准槽校准",
+            "type": "apply",
+            "knowledgePointIds": [],
+            "activityIds": [
+              "act.nature.slot-climax"
+            ],
+            "assessmentId": null,
+            "required": true,
+            "order": 3
+          }
+        ]
+      }
+    ],
+    "activities": [
+      {
+        "activityId": "act.nature.map",
+        "title": "河谷观测站基础循环",
+        "type": "dialogue",
+        "mode": "exploration",
+        "regionId": "region.nature.river-camp",
+        "npcId": "npc.guide",
+        "interactableId": "int.nature.map-stele",
+        "objectiveIds": [],
+        "knowledgePointIds": [],
+        "gameDesignTaskIds": [],
+        "required": true,
+        "interaction": {
+          "type": "dialogue",
+          "actions": [
+            "talk",
+            "inspect-map",
+            "enter-building"
+          ],
+          "validator": "template.orientation"
+        },
+        "assessmentId": null,
+        "note": "模板基础循环：与引导员对话、查看地图碑、进入任一建筑。"
+      },
+      {
+        "activityId": "act.nature.extension",
+        "title": "扩展地块检查",
+        "type": "inspection",
+        "mode": "exploration",
+        "regionId": "region.nature.upper-sample",
+        "interactableId": "int.nature.extension-marker",
+        "objectiveIds": [],
+        "knowledgePointIds": [],
+        "gameDesignTaskIds": [],
+        "required": false,
+        "interaction": {
+          "type": "inspection",
+          "actions": [
+            "inspect"
+          ],
+          "validator": "template.extension-marker"
+        },
+        "assessmentId": null,
+        "note": "展示 WorldPatch 可接入位置；不产生学习证据。"
+      },
+      {
+        "activityId": "act.nature.npc.greeter",
+        "title": "山禾 · 营地向导",
+        "type": "dialogue",
+        "mode": "exploration",
+        "regionId": "region.nature.river-camp",
+        "npcId": "npc.guide",
+        "objectiveIds": [],
+        "knowledgePointIds": [],
+        "gameDesignTaskIds": [],
+        "required": true,
+        "interaction": {
+          "type": "dialogue",
+          "actions": [
+            "talk",
+            "ask-topic"
+          ],
+          "validator": "dialogue.flags"
+        },
+        "assessmentId": null,
+        "note": "河谷营地先登记，再领样线图。湿地栈道会滑，走慢一点。"
+      },
+      {
+        "activityId": "act.nature.npc.guide",
+        "title": "林望 · 生态学家",
+        "type": "dialogue",
+        "mode": "exploration",
+        "regionId": "region.nature.viewpoint",
+        "npcId": "npc.ecologist",
+        "objectiveIds": [],
+        "knowledgePointIds": [],
+        "gameDesignTaskIds": [],
+        "required": true,
+        "interaction": {
+          "type": "dialogue",
+          "actions": [
+            "talk",
+            "ask-topic"
+          ],
+          "validator": "dialogue.flags"
+        },
+        "assessmentId": null,
+        "note": "观景台向西是野外站，向东是生态实验室，向北是湿地。三处都点亮，山脊塔才会收观察记录。"
+      },
+      {
+        "activityId": "act.nature.npc.ranger",
+        "title": "木杉 · 护林员",
+        "type": "dialogue",
+        "mode": "exploration",
+        "regionId": "region.nature.field-station",
+        "npcId": "npc.ranger",
+        "objectiveIds": [],
+        "knowledgePointIds": [],
+        "gameDesignTaskIds": [],
+        "required": false,
+        "interaction": {
+          "type": "dialogue",
+          "actions": [
+            "talk",
+            "ask-topic"
+          ],
+          "validator": "dialogue.flags"
+        },
+        "assessmentId": null,
+        "note": "野外站承载观察、记录和分类。样地编号、日期、天气都要写清楚。"
+      },
+      {
+        "activityId": "act.nature.npc.ecologist",
+        "title": "叶澜 · 生态研究员",
+        "type": "dialogue",
+        "mode": "exploration",
+        "regionId": "region.nature.eco-lab",
+        "npcId": "npc.ecologist-lab",
+        "objectiveIds": [],
+        "knowledgePointIds": [],
+        "gameDesignTaskIds": [],
+        "required": false,
+        "interaction": {
+          "type": "dialogue",
+          "actions": [
+            "talk",
+            "ask-topic"
+          ],
+          "validator": "dialogue.flags"
+        },
+        "assessmentId": null,
+        "note": "实验室承载系统、因果与参数。不要只给相关，要能指出机制。"
+      },
+      {
+        "activityId": "act.nature.npc.warden",
+        "title": "岩叔 · 山脊巡护员",
+        "type": "dialogue",
+        "mode": "exploration",
+        "regionId": "region.nature.ridge-tower",
+        "npcId": "npc.warden",
+        "objectiveIds": [],
+        "knowledgePointIds": [],
+        "gameDesignTaskIds": [],
+        "required": true,
+        "interaction": {
+          "type": "dialogue",
+          "actions": [
+            "talk",
+            "ask-topic"
+          ],
+          "validator": "dialogue.flags"
+        },
+        "assessmentId": null,
+        "note": "山脊塔只认完整观察记录。三处自然槽全亮，塔前终端才会开。"
+      },
+      {
+        "activityId": "act.nature.slot-a",
+        "title": "观察记录槽校准",
+        "type": "inspection",
+        "mode": "exploration",
+        "regionId": "region.nature.field-station",
+        "interactableId": "int.nature.slot.slot-a",
+        "objectiveIds": [
+          "obj.act.nature.slot-a"
+        ],
+        "knowledgePointIds": [
+          "kp.force-motion-relation"
+        ],
+        "gameDesignTaskIds": [],
+        "required": true,
+        "interaction": {
+          "type": "inspection",
+          "actions": [
+            "inspect",
+            "activate-slot"
+          ],
+          "validator": "template.slot-probe"
+        },
+        "assessmentId": "assess.obj-act-nature-slot-a",
+        "note": "野外站最适合先训练什么？"
+      },
+      {
+        "activityId": "act.nature.slot-b",
+        "title": "系统模型槽校准",
+        "type": "inspection",
+        "mode": "exploration",
+        "regionId": "region.nature.eco-lab",
+        "interactableId": "int.nature.slot.slot-b",
+        "objectiveIds": [
+          "obj.act.nature.slot-b"
+        ],
+        "knowledgePointIds": [
+          "kp.net-force-fbd"
+        ],
+        "gameDesignTaskIds": [],
+        "required": true,
+        "interaction": {
+          "type": "inspection",
+          "actions": [
+            "inspect",
+            "activate-slot"
+          ],
+          "validator": "template.slot-probe"
+        },
+        "assessmentId": "assess.obj-act-nature-slot-b",
+        "note": "生态实验室最适合承载什么？"
+      },
+      {
+        "activityId": "act.nature.slot-c",
+        "title": "湿地演化槽校准",
+        "type": "inspection",
+        "mode": "exploration",
+        "regionId": "region.nature.wetland",
+        "interactableId": "int.nature.slot.slot-c",
+        "objectiveIds": [
+          "obj.act.nature.slot-c"
+        ],
+        "knowledgePointIds": [
+          "kp.newton-second-law"
+        ],
+        "gameDesignTaskIds": [],
+        "required": true,
+        "interaction": {
+          "type": "inspection",
+          "actions": [
+            "inspect",
+            "activate-slot"
+          ],
+          "validator": "template.slot-probe"
+        },
+        "assessmentId": "assess.obj-act-nature-slot-c",
+        "note": "湿地观察区最适合观察什么？"
+      },
+      {
+        "activityId": "act.nature.slot-climax",
+        "title": "综合校准槽校准",
+        "type": "inspection",
+        "mode": "exploration",
+        "regionId": "region.nature.ridge-tower",
+        "interactableId": "int.nature.slot.slot-climax",
+        "objectiveIds": [
+          "obj.act.nature.slot-climax"
+        ],
+        "knowledgePointIds": [
+          "kp.interaction-pairs",
+          "kp.third-law",
+          "kp.system-modeling"
+        ],
+        "gameDesignTaskIds": [],
+        "required": false,
+        "interaction": {
+          "type": "inspection",
+          "actions": [
+            "inspect",
+            "activate-slot"
+          ],
+          "validator": "template.slot-probe"
+        },
+        "assessmentId": "assess.obj-act-nature-slot-climax",
+        "note": "山脊观测塔在什么条件下开放终审？"
+      }
+    ],
+    "interactables": [
+      {
+        "interactableId": "int.nature.quest-board",
+        "name": "基础循环任务板",
+        "kind": "quest-board",
+        "location": {
+          "scene": "region.nature.river-camp",
+          "position": [
+            0,
+            0.2,
+            41
+          ]
+        },
+        "assetRefs": [
+          "eq.display-screen-01",
+          "env.pillar-01"
+        ],
+        "interaction": "inspect",
+        "activityId": "act.nature.map",
+        "state": "available",
+        "extensions": {
+          "purpose": "显示模板基础循环与当前进度"
+        }
+      },
+      {
+        "interactableId": "int.nature.map-stele",
+        "name": "模板地图碑",
+        "kind": "map-stele",
+        "location": {
+          "scene": "region.nature.viewpoint",
+          "position": [
+            -6,
+            0.2,
+            31
+          ]
+        },
+        "assetRefs": [
+          "int.holographic-projector-01",
+          "env.pillar-01"
+        ],
+        "interaction": "inspect",
+        "activityId": "act.nature.map",
+        "state": "available",
+        "extensions": {
+          "purpose": "展示 7 个区域、2 座可进入建筑与 3 条知识支路"
+        }
+      },
+      {
+        "interactableId": "int.nature.extension-marker",
+        "name": "扩展地块标记",
+        "kind": "extension-marker",
+        "location": {
+          "scene": "region.nature.upper-sample",
+          "position": [
+            40,
+            0.1,
+            -38
+          ]
+        },
+        "assetRefs": [
+          "env.pillar-01",
+          "deco.prop-01"
+        ],
+        "interaction": "inspect",
+        "activityId": "act.nature.extension",
+        "state": "available",
+        "extensions": {
+          "purpose": "WorldPatch 扩展入口；显示可新增区域/建筑/槽位"
+        }
+      },
+      {
+        "interactableId": "int.nature.slot.slot-a",
+        "name": "观察记录槽控制台",
+        "kind": "knowledge-slot-console",
+        "location": {
+          "scene": "region.nature.field-station",
+          "position": [
+            -30,
+            0.2,
+            26
+          ]
+        },
+        "assetRefs": [
+          "int.interactive-pedestal-01",
+          "eq.display-screen-01"
+        ],
+        "interaction": "inspect",
+        "activityId": "act.nature.slot-a",
+        "state": "available",
+        "extensions": {
+          "slotId": "slot.nature.a",
+          "probe": {
+            "prompt": "野外站最适合先训练什么？",
+            "options": [
+              "按样地记录并分类",
+              "排练戏剧",
+              "拆装发动机"
+            ],
+            "answer": 0,
+            "success": "观察记录槽已点亮：这里接受可复核的野外记录。",
+            "failure": "野外站的核心是观察、记录与分类。"
+          },
+          "unlockRule": "always"
+        }
+      },
+      {
+        "interactableId": "int.nature.slot.slot-b",
+        "name": "系统模型槽控制台",
+        "kind": "knowledge-slot-console",
+        "location": {
+          "scene": "region.nature.eco-lab",
+          "position": [
+            30,
+            0.2,
+            26
+          ]
+        },
+        "assetRefs": [
+          "int.interactive-pedestal-01",
+          "eq.display-screen-01"
+        ],
+        "interaction": "inspect",
+        "activityId": "act.nature.slot-b",
+        "state": "available",
+        "extensions": {
+          "slotId": "slot.nature.b",
+          "probe": {
+            "prompt": "生态实验室最适合承载什么？",
+            "options": [
+              "建立系统模型并验证因果",
+              "背诵历法",
+              "进行金属焊接"
+            ],
+            "answer": 0,
+            "success": "系统模型槽已点亮：这里接受可建模、可验证的系统知识。",
+            "failure": "生态实验室关心系统、因果与模型。"
+          },
+          "unlockRule": "always"
+        }
+      },
+      {
+        "interactableId": "int.nature.slot.slot-c",
+        "name": "湿地演化槽控制台",
+        "kind": "knowledge-slot-console",
+        "location": {
+          "scene": "region.nature.wetland",
+          "position": [
+            0,
+            0.2,
+            -6
+          ]
+        },
+        "assetRefs": [
+          "int.interactive-pedestal-01",
+          "eq.display-screen-01"
+        ],
+        "interaction": "inspect",
+        "activityId": "act.nature.slot-c",
+        "state": "available",
+        "extensions": {
+          "slotId": "slot.nature.c",
+          "probe": {
+            "prompt": "湿地观察区最适合观察什么？",
+            "options": [
+              "尺度、演化与系统交汇",
+              "舞台灯光",
+              "法律条文"
+            ],
+            "answer": 0,
+            "success": "湿地演化槽已点亮：这里接受跨尺度的自然证据。",
+            "failure": "湿地观察的是尺度、演化与系统交汇。"
+          },
+          "unlockRule": "always"
+        }
+      },
+      {
+        "interactableId": "int.nature.slot.slot-climax",
+        "name": "综合校准槽控制台",
+        "kind": "knowledge-slot-console",
+        "location": {
+          "scene": "region.nature.ridge-tower",
+          "position": [
+            0,
+            0.2,
+            -28
+          ]
+        },
+        "assetRefs": [
+          "int.interactive-pedestal-01",
+          "eq.display-screen-01"
+        ],
+        "interaction": "inspect",
+        "activityId": "act.nature.slot-climax",
+        "state": "locked",
+        "extensions": {
+          "slotId": "slot.nature.climax",
+          "probe": {
+            "prompt": "山脊观测塔在什么条件下开放终审？",
+            "options": [
+              "三处自然槽全部点亮",
+              "与营地向导对话一次",
+              "进入野外站即可"
+            ],
+            "answer": 0,
+            "success": "模板校准完成：河谷观测站已准备好接入第一门自然课程。",
+            "failure": "山脊塔只认完整的观察链。"
+          },
+          "unlockRule": "all-3-slots-active"
+        }
+      }
+    ],
+    "spawnPoints": {
+      "spawn.player.start": {
+        "scene": "region.nature.river-camp",
+        "position": [
+          0,
+          0,
+          46
+        ],
+        "facing": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "spawn.player.respawn": {
+        "scene": "region.nature.river-camp",
+        "position": [
+          0,
+          0,
+          46
+        ],
+        "facing": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "spawn.nature.start": {
+        "scene": "region.nature.river-camp",
+        "position": [
+          0,
+          0,
+          46
+        ],
+        "facing": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "spawn.nature.respawn": {
+        "scene": "region.nature.river-camp",
+        "position": [
+          0,
+          0,
+          46
+        ],
+        "facing": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "spawn.nature.outdoor": {
+        "scene": "region.nature.river-camp",
+        "position": [
+          0,
+          0,
+          44
+        ],
+        "facing": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "spawn.nature.field-station": {
+        "scene": "interior.nature.field-station",
+        "position": [
+          8.8,
+          0,
+          0
+        ],
+        "facing": [
+          -1,
+          0,
+          0
+        ]
+      },
+      "spawn.nature.eco-lab": {
+        "scene": "interior.nature.eco-lab",
+        "position": [
+          8.2,
+          0,
+          0
+        ],
+        "facing": [
+          -1,
+          0,
+          0
+        ]
+      }
+    },
+    "portals": [
+      {
+        "portalId": "portal.nature.field.entry",
+        "name": "河谷野外站入口",
+        "from": {
+          "scene": "region.nature.field-station",
+          "position": [
+            -34,
+            0.2,
+            17.6
+          ],
+          "facing": "north"
+        },
+        "to": {
+          "scene": "interior.nature.field-station",
+          "spawn": "spawn.nature.field-station",
+          "position": [
+            8.8,
+            0,
+            0
+          ]
+        },
+        "trigger": "interact",
+        "interactionText": "进入河谷野外站",
+        "fadeSeconds": 0.3,
+        "exitPortalId": "portal.nature.field-station.exit"
+      },
+      {
+        "portalId": "portal.nature.field-station.exit",
+        "name": "河谷野外站 · 记录厅出口",
+        "from": {
+          "scene": "interior.nature.field-station",
+          "position": [
+            9.8,
+            0,
+            0
+          ],
+          "facing": "east"
+        },
+        "to": {
+          "scene": "region.nature.field-station",
+          "spawn": "spawn.nature.outdoor",
+          "position": [
+            -34,
+            0.2,
+            18.8
+          ]
+        },
+        "trigger": "interact",
+        "interactionText": "返回户外",
+        "fadeSeconds": 0.3,
+        "exitPortalId": "portal.nature.field.entry"
+      },
+      {
+        "portalId": "portal.nature.eco.entry",
+        "name": "生态实验室入口",
+        "from": {
+          "scene": "region.nature.eco-lab",
+          "position": [
+            34,
+            0.2,
+            17.6
+          ],
+          "facing": "north"
+        },
+        "to": {
+          "scene": "interior.nature.eco-lab",
+          "spawn": "spawn.nature.eco-lab",
+          "position": [
+            8.2,
+            0,
+            0
+          ]
+        },
+        "trigger": "interact",
+        "interactionText": "进入生态实验室",
+        "fadeSeconds": 0.3,
+        "exitPortalId": "portal.nature.eco-lab.exit"
+      },
+      {
+        "portalId": "portal.nature.eco-lab.exit",
+        "name": "生态实验室 · 分析厅出口",
+        "from": {
+          "scene": "interior.nature.eco-lab",
+          "position": [
+            8.8,
+            0,
+            0
+          ],
+          "facing": "east"
+        },
+        "to": {
+          "scene": "region.nature.eco-lab",
+          "spawn": "spawn.nature.outdoor",
+          "position": [
+            34,
+            0.2,
+            18.8
+          ]
+        },
+        "trigger": "interact",
+        "interactionText": "返回户外",
+        "fadeSeconds": 0.3,
+        "exitPortalId": "portal.nature.eco.entry"
+      }
+    ],
+    "navigation": {
+      "outdoor": {
+        "navId": "nav.nature.outdoor",
+        "scene": "res://scenes/template/TemplateWorld.tscn",
+        "bounds": {
+          "x": [
+            -56,
+            56
+          ],
+          "z": [
+            -56,
+            56
+          ]
+        },
+        "cellSize": 0.25,
+        "cellHeight": 0.2,
+        "agentRadius": 0.45,
+        "agentHeight": 1.8,
+        "stepHeight": 0.35,
+        "maxSlopeDeg": 30,
+        "walkable": [
+          "terrain.nature.river-camp",
+          "terrain.nature.viewpoint",
+          "terrain.nature.field-station",
+          "terrain.nature.eco-lab",
+          "terrain.nature.wetland",
+          "terrain.nature.ridge-tower",
+          "terrain.nature.upper-sample",
+          "path.main",
+          "path.field",
+          "path.eco",
+          "path.wetland",
+          "path.ridge",
+          "path.extension"
+        ],
+        "blocked": [
+          "building.field-station",
+          "building.eco-lab",
+          "building.camp-kiosk",
+          "building.ridge-tower"
+        ],
+        "bridges": [],
+        "bakeMode": "runtime-grid"
+      },
+      "interiors": [
+        {
+          "navId": "nav.nature.field-station",
+          "scene": "res://scenes/template/TemplateInterior.tscn",
+          "bounds": {
+            "x": [
+              -11,
+              11
+            ],
+            "z": [
+              -7,
+              7
+            ]
+          },
+          "agentRadius": 0.4,
+          "stepHeight": 0.3,
+          "maxSlopeDeg": 30
+        },
+        {
+          "navId": "nav.nature.eco-lab",
+          "scene": "res://scenes/template/TemplateInterior.tscn",
+          "bounds": {
+            "x": [
+              -10,
+              10
+            ],
+            "z": [
+              -7,
+              7
+            ]
+          },
+          "agentRadius": 0.4,
+          "stepHeight": 0.3,
+          "maxSlopeDeg": 30
+        }
+      ]
+    },
+    "assetReferences": [
+      {
+        "assetId": "arch.house-01",
+        "name": "民宅 House",
+        "category": "environment",
+        "usedIn": [
+          "building.field-station"
+        ],
+        "role": "building-prefab",
+        "estimatedCount": 1,
+        "placementRule": "按 footprint 缩放并贴合地面",
+        "required": true
+      },
+      {
+        "assetId": "arch.research-center-01",
+        "name": "研究中心 Research Center",
+        "category": "environment",
+        "usedIn": [
+          "building.eco-lab"
+        ],
+        "role": "building-prefab",
+        "estimatedCount": 1,
+        "placementRule": "按 footprint 缩放并贴合地面",
+        "required": true
+      },
+      {
+        "assetId": "arch.tower-01",
+        "name": "钟塔 Tower",
+        "category": "environment",
+        "usedIn": [
+          "building.ridge-tower"
+        ],
+        "role": "building-prefab",
+        "estimatedCount": 1,
+        "placementRule": "按 footprint 缩放并贴合地面",
+        "required": true
+      },
+      {
+        "assetId": "char.npc-01",
+        "name": "通用NPC Generic NPC",
+        "category": "character",
+        "usedIn": [
+          "region.nature.river-camp",
+          "region.nature.field-station",
+          "region.nature.ridge-tower"
+        ],
+        "role": "npc-character",
+        "estimatedCount": 6,
+        "placementRule": "NPC 外观，按角色朝向站立",
+        "required": true
+      },
+      {
+        "assetId": "char.researcher-01",
+        "name": "研究员 Researcher",
+        "category": "character",
+        "usedIn": [
+          "region.nature.eco-lab"
+        ],
+        "role": "npc-character",
+        "estimatedCount": 2,
+        "placementRule": "NPC 外观，按角色朝向站立",
+        "required": true
+      },
+      {
+        "assetId": "char.scientist-01",
+        "name": "科学家 Scientist",
+        "category": "character",
+        "usedIn": [
+          "region.nature.viewpoint"
+        ],
+        "role": "npc-character",
+        "estimatedCount": 2,
+        "placementRule": "NPC 外观，按角色朝向站立",
+        "required": true
+      },
+      {
+        "assetId": "deco.books-01",
+        "name": "书堆",
+        "category": "decoration",
+        "usedIn": [
+          "interior.nature.field-station"
+        ],
+        "role": "interior-furniture",
+        "estimatedCount": 1,
+        "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+        "required": true
+      },
+      {
+        "assetId": "deco.plant-01",
+        "name": "盆栽",
+        "category": "decoration",
+        "usedIn": [
+          "interior.nature.field-station",
+          "interior.nature.eco-lab"
+        ],
+        "role": "interior-furniture",
+        "estimatedCount": 3,
+        "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+        "required": true
+      },
+      {
+        "assetId": "deco.prop-01",
+        "name": "方尖碑摆件",
+        "category": "decoration",
+        "usedIn": [
+          "region.nature.field-station",
+          "region.nature.eco-lab",
+          "region.nature.wetland",
+          "region.nature.ridge-tower",
+          "region.nature.river-camp"
+        ],
+        "role": "interactable",
+        "estimatedCount": 5,
+        "placementRule": "交互物构件",
+        "required": true
+      },
+      {
+        "assetId": "env.door-01",
+        "name": "圆拱门",
+        "category": "environment",
+        "usedIn": [
+          "building.camp-kiosk",
+          "interior.nature.field-station"
+        ],
+        "role": "interior-furniture",
+        "estimatedCount": 2,
+        "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+        "required": true
+      },
+      {
+        "assetId": "env.door-02",
+        "name": "方角门",
+        "category": "environment",
+        "usedIn": [
+          "interior.nature.eco-lab"
+        ],
+        "role": "interior-furniture",
+        "estimatedCount": 1,
+        "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+        "required": true
+      },
+      {
+        "assetId": "env.pillar-01",
+        "name": "标准方柱",
+        "category": "environment",
+        "usedIn": [
+          "region.nature.river-camp"
+        ],
+        "role": "interactable",
+        "estimatedCount": 1,
+        "placementRule": "交互物构件",
+        "required": true
+      },
+      {
+        "assetId": "env.wall-01",
+        "name": "标准墙体 2×2.4 m",
+        "category": "environment",
+        "usedIn": [
+          "building.camp-kiosk"
+        ],
+        "role": "kiosk-parts",
+        "estimatedCount": 1,
+        "placementRule": "程序化岗亭构件",
+        "required": true
+      },
+      {
+        "assetId": "env.wall-low-01",
+        "name": "半高墙 1.2 m",
+        "category": "environment",
+        "usedIn": [
+          "building.camp-kiosk"
+        ],
+        "role": "kiosk-parts",
+        "estimatedCount": 1,
+        "placementRule": "程序化岗亭构件",
+        "required": true
+      },
+      {
+        "assetId": "eq-data-screen",
+        "name": "数据屏",
+        "category": "equipment",
+        "usedIn": [
+          "interior.nature.eco-lab"
+        ],
+        "role": "interior-furniture",
+        "estimatedCount": 1,
+        "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+        "required": true
+      },
+      {
+        "assetId": "eq-lab-terminal",
+        "name": "实验终端机",
+        "category": "equipment",
+        "usedIn": [
+          "interior.nature.field-station",
+          "interior.nature.eco-lab"
+        ],
+        "role": "interior-furniture",
+        "estimatedCount": 2,
+        "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+        "required": true
+      },
+      {
+        "assetId": "eq-sample-container",
+        "name": "样本容器",
+        "category": "equipment",
+        "usedIn": [
+          "interior.nature.field-station",
+          "interior.nature.eco-lab"
+        ],
+        "role": "interior-furniture",
+        "estimatedCount": 2,
+        "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+        "required": true
+      },
+      {
+        "assetId": "eq-sample-tray",
+        "name": "样本托盘",
+        "category": "equipment",
+        "usedIn": [
+          "interior.nature.field-station",
+          "interior.nature.eco-lab"
+        ],
+        "role": "interior-furniture",
+        "estimatedCount": 5,
+        "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+        "required": true
+      },
+      {
+        "assetId": "eq.display-screen-01",
+        "name": "壁挂显示屏",
+        "category": "equipment",
+        "usedIn": [
+          "interior.nature.field-station",
+          "region.nature.field-station",
+          "region.nature.eco-lab",
+          "region.nature.wetland",
+          "region.nature.ridge-tower",
+          "region.nature.river-camp"
+        ],
+        "role": "interactable",
+        "estimatedCount": 6,
+        "placementRule": "交互物构件",
+        "required": true
+      },
+      {
+        "assetId": "eq.lab-equipment-02",
+        "name": "实验分析台",
+        "category": "equipment",
+        "usedIn": [
+          "interior.nature.eco-lab"
+        ],
+        "role": "interior-furniture",
+        "estimatedCount": 3,
+        "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+        "required": true
+      },
+      {
+        "assetId": "furn-desk-corner",
+        "name": "转角书桌",
+        "category": "furniture",
+        "usedIn": [
+          "interior.nature.field-station"
+        ],
+        "role": "interior-furniture",
+        "estimatedCount": 1,
+        "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+        "required": true
+      },
+      {
+        "assetId": "furn.cabinet-01",
+        "name": "低柜",
+        "category": "furniture",
+        "usedIn": [
+          "interior.nature.field-station"
+        ],
+        "role": "interior-furniture",
+        "estimatedCount": 2,
+        "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+        "required": true
+      },
+      {
+        "assetId": "furn.chair-02",
+        "name": "木椅",
+        "category": "furniture",
+        "usedIn": [
+          "interior.nature.field-station"
+        ],
+        "role": "interior-furniture",
+        "estimatedCount": 1,
+        "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+        "required": true
+      },
+      {
+        "assetId": "furn.desk-01",
+        "name": "办公桌",
+        "category": "furniture",
+        "usedIn": [
+          "interior.nature.field-station"
+        ],
+        "role": "interior-furniture",
+        "estimatedCount": 1,
+        "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+        "required": true
+      },
+      {
+        "assetId": "furn.stool-01",
+        "name": "高脚凳",
+        "category": "furniture",
+        "usedIn": [
+          "interior.nature.eco-lab"
+        ],
+        "role": "interior-furniture",
+        "estimatedCount": 1,
+        "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+        "required": true
+      },
+      {
+        "assetId": "int.holographic-projector-01",
+        "name": "全息投影台",
+        "category": "interactive",
+        "usedIn": [
+          "interior.nature.field-station",
+          "interior.nature.eco-lab",
+          "region.nature.river-camp"
+        ],
+        "role": "interactable",
+        "estimatedCount": 3,
+        "placementRule": "交互物构件",
+        "required": true
+      },
+      {
+        "assetId": "int.interactive-pedestal-01",
+        "name": "交互基座",
+        "category": "interactive",
+        "usedIn": [
+          "region.nature.field-station",
+          "region.nature.eco-lab",
+          "region.nature.wetland",
+          "region.nature.ridge-tower",
+          "region.nature.river-camp"
+        ],
+        "role": "interactable",
+        "estimatedCount": 5,
+        "placementRule": "交互物构件",
+        "required": true
+      },
+      {
+        "assetId": "nat-bush",
+        "name": "灌木",
+        "category": "nature",
+        "usedIn": [
+          "region.nature.eco-lab",
+          "region.nature.field-station"
+        ],
+        "role": "scenery",
+        "estimatedCount": 3,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      },
+      {
+        "assetId": "nat-bush-large",
+        "name": "大灌木",
+        "category": "nature",
+        "usedIn": [
+          "region.nature.field-station"
+        ],
+        "role": "scenery",
+        "estimatedCount": 1,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      },
+      {
+        "assetId": "nat-fence",
+        "name": "木栅栏 2 m",
+        "category": "nature",
+        "usedIn": [
+          "region.nature.river-camp"
+        ],
+        "role": "scenery",
+        "estimatedCount": 2,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      },
+      {
+        "assetId": "nat-flower-purple",
+        "name": "紫花",
+        "category": "nature",
+        "usedIn": [
+          "region.nature.river-camp"
+        ],
+        "role": "scenery",
+        "estimatedCount": 1,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      },
+      {
+        "assetId": "nat-flower-red",
+        "name": "红花",
+        "category": "nature",
+        "usedIn": [
+          "region.nature.viewpoint"
+        ],
+        "role": "scenery",
+        "estimatedCount": 1,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      },
+      {
+        "assetId": "nat-flower-yellow",
+        "name": "黄花",
+        "category": "nature",
+        "usedIn": [
+          "region.nature.viewpoint"
+        ],
+        "role": "scenery",
+        "estimatedCount": 1,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      },
+      {
+        "assetId": "nat-grass-tuft",
+        "name": "草丛",
+        "category": "nature",
+        "usedIn": [
+          "region.nature.river-camp"
+        ],
+        "role": "scenery",
+        "estimatedCount": 1,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      },
+      {
+        "assetId": "nat-log",
+        "name": "倒木",
+        "category": "nature",
+        "usedIn": [
+          "region.nature.wetland"
+        ],
+        "role": "scenery",
+        "estimatedCount": 2,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      },
+      {
+        "assetId": "nat-rock-a",
+        "name": "大岩石 A",
+        "category": "nature",
+        "usedIn": [
+          "region.nature.river-camp"
+        ],
+        "role": "scenery",
+        "estimatedCount": 1,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      },
+      {
+        "assetId": "nat-rock-b",
+        "name": "大岩石 B",
+        "category": "nature",
+        "usedIn": [
+          "region.nature.river-camp"
+        ],
+        "role": "scenery",
+        "estimatedCount": 1,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      },
+      {
+        "assetId": "nat-stone-tall",
+        "name": "立石",
+        "category": "nature",
+        "usedIn": [
+          "region.nature.wetland"
+        ],
+        "role": "scenery",
+        "estimatedCount": 2,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      },
+      {
+        "assetId": "nat-tree-broad",
+        "name": "圆冠树",
+        "category": "nature",
+        "usedIn": [
+          "region.nature.viewpoint",
+          "region.nature.river-camp"
+        ],
+        "role": "scenery",
+        "estimatedCount": 2,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      },
+      {
+        "assetId": "nat-tree-oak",
+        "name": "橡树",
+        "category": "nature",
+        "usedIn": [
+          "region.nature.viewpoint",
+          "region.nature.river-camp"
+        ],
+        "role": "scenery",
+        "estimatedCount": 2,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      },
+      {
+        "assetId": "nat-tree-pine",
+        "name": "高松",
+        "category": "nature",
+        "usedIn": [
+          "region.nature.field-station"
+        ],
+        "role": "scenery",
+        "estimatedCount": 1,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      },
+      {
+        "assetId": "nat-tree-pine-round",
+        "name": "圆冠松",
+        "category": "nature",
+        "usedIn": [
+          "region.nature.eco-lab"
+        ],
+        "role": "scenery",
+        "estimatedCount": 1,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      },
+      {
+        "assetId": "nat-tree-small",
+        "name": "小树",
+        "category": "nature",
+        "usedIn": [
+          "region.nature.viewpoint"
+        ],
+        "role": "scenery",
+        "estimatedCount": 2,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      }
+    ],
+    "missingAssets": [],
+    "learningMappings": [
+      {
+        "objectiveId": "obj.act.nature.slot-a",
+        "objectiveSummary": "观察记录槽：承载观察、记录、分类、样地与季节变化型知识点。",
+        "knowledgePointIds": [
+          "kp.force-motion-relation"
+        ],
+        "questIds": [
+          "quest.nature.arrival",
+          "quest.nature.calibration"
+        ],
+        "activityIds": [
+          "act.nature.slot-a"
+        ],
+        "regionIds": [
+          "region.nature.field-station"
+        ],
+        "npcIds": [],
+        "interactableIds": [
+          "int.nature.slot.slot-a"
+        ],
+        "assessmentId": "assess.obj-act-nature-slot-a",
+        "evidenceId": "ev.obj-act-nature-slot-a",
+        "gameDesignTaskIds": [],
+        "evidenceDescription": "观察记录槽校准 的探针记录。",
+        "chapterId": "chap.nature.base",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "objectiveId": "obj.act.nature.slot-b",
+        "objectiveSummary": "系统模型槽：承载系统、因果、参数、模型与尺度型知识点。",
+        "knowledgePointIds": [
+          "kp.net-force-fbd"
+        ],
+        "questIds": [
+          "quest.nature.calibration"
+        ],
+        "activityIds": [
+          "act.nature.slot-b"
+        ],
+        "regionIds": [
+          "region.nature.eco-lab"
+        ],
+        "npcIds": [],
+        "interactableIds": [
+          "int.nature.slot.slot-b"
+        ],
+        "assessmentId": "assess.obj-act-nature-slot-b",
+        "evidenceId": "ev.obj-act-nature-slot-b",
+        "gameDesignTaskIds": [],
+        "evidenceDescription": "系统模型槽校准 的探针记录。",
+        "chapterId": "chap.nature.base",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "objectiveId": "obj.act.nature.slot-c",
+        "objectiveSummary": "湿地演化槽：承载尺度、演化、适应、证据与野外判断型知识点。",
+        "knowledgePointIds": [
+          "kp.newton-second-law"
+        ],
+        "questIds": [
+          "quest.nature.calibration"
+        ],
+        "activityIds": [
+          "act.nature.slot-c"
+        ],
+        "regionIds": [
+          "region.nature.wetland"
+        ],
+        "npcIds": [],
+        "interactableIds": [
+          "int.nature.slot.slot-c"
+        ],
+        "assessmentId": "assess.obj-act-nature-slot-c",
+        "evidenceId": "ev.obj-act-nature-slot-c",
+        "gameDesignTaskIds": [],
+        "evidenceDescription": "湿地演化槽校准 的探针记录。",
+        "chapterId": "chap.nature.base",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "objectiveId": "obj.act.nature.slot-climax",
+        "objectiveSummary": "综合校准槽：章节终审；要求前三槽全部点亮后，综合调用观察、系统与野外证据知识。",
+        "knowledgePointIds": [
+          "kp.interaction-pairs",
+          "kp.third-law",
+          "kp.system-modeling"
+        ],
+        "questIds": [
+          "quest.nature.calibration"
+        ],
+        "activityIds": [
+          "act.nature.slot-climax"
+        ],
+        "regionIds": [
+          "region.nature.ridge-tower"
+        ],
+        "npcIds": [],
+        "interactableIds": [
+          "int.nature.slot.slot-climax"
+        ],
+        "assessmentId": "assess.obj-act-nature-slot-climax",
+        "evidenceId": "ev.obj-act-nature-slot-climax",
+        "gameDesignTaskIds": [],
+        "evidenceDescription": "综合校准槽校准 的探针记录。",
+        "chapterId": "chap.nature.base",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      }
+    ],
+    "knowledgePointCoverage": [
+      {
+        "knowledgePointId": "kp.force-motion-relation",
+        "activityIds": [
+          "act.nature.slot-a"
+        ],
+        "regionIds": [
+          "region.nature.field-station"
+        ],
+        "assessmentId": "assess.obj-act-nature-slot-a",
+        "chapterId": "chap.nature.base",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "knowledgePointId": "kp.net-force-fbd",
+        "activityIds": [
+          "act.nature.slot-b"
+        ],
+        "regionIds": [
+          "region.nature.eco-lab"
+        ],
+        "assessmentId": "assess.obj-act-nature-slot-b",
+        "chapterId": "chap.nature.base",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "knowledgePointId": "kp.newton-second-law",
+        "activityIds": [
+          "act.nature.slot-c"
+        ],
+        "regionIds": [
+          "region.nature.wetland"
+        ],
+        "assessmentId": "assess.obj-act-nature-slot-c",
+        "chapterId": "chap.nature.base",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "knowledgePointId": "kp.interaction-pairs",
+        "activityIds": [
+          "act.nature.slot-climax"
+        ],
+        "regionIds": [
+          "region.nature.ridge-tower"
+        ],
+        "assessmentId": "assess.obj-act-nature-slot-climax",
+        "chapterId": "chap.nature.base",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "knowledgePointId": "kp.third-law",
+        "activityIds": [
+          "act.nature.slot-climax"
+        ],
+        "regionIds": [
+          "region.nature.ridge-tower"
+        ],
+        "assessmentId": "assess.obj-act-nature-slot-climax",
+        "chapterId": "chap.nature.base",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "knowledgePointId": "kp.system-modeling",
+        "activityIds": [
+          "act.nature.slot-climax"
+        ],
+        "regionIds": [
+          "region.nature.ridge-tower"
+        ],
+        "assessmentId": "assess.obj-act-nature-slot-climax",
+        "chapterId": "chap.nature.base",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      }
+    ],
+    "assessmentPlan": [
+      {
+        "assessmentId": "assess.obj-act-nature-slot-a",
+        "objectiveId": "obj.act.nature.slot-a",
+        "evidenceId": "ev.obj-act-nature-slot-a",
+        "validator": "template.slot-probe",
+        "required": true,
+        "passCriteria": [
+          "完成「观察记录槽校准」探针并达到通过标准。"
+        ],
+        "feedback": {
+          "success": "知识槽已点亮，证据已入库。",
+          "failure": "再对照知识点完成探针判定。",
+          "partial": "部分正确，补全后重新提交。"
+        },
+        "weight": 25,
+        "scoring": {
+          "maxScore": 100,
+          "passingScore": 60,
+          "attempts": 3
+        },
+        "chapterId": "chap.nature.base",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "assessmentId": "assess.obj-act-nature-slot-b",
+        "objectiveId": "obj.act.nature.slot-b",
+        "evidenceId": "ev.obj-act-nature-slot-b",
+        "validator": "template.slot-probe",
+        "required": true,
+        "passCriteria": [
+          "完成「系统模型槽校准」探针并达到通过标准。"
+        ],
+        "feedback": {
+          "success": "知识槽已点亮，证据已入库。",
+          "failure": "再对照知识点完成探针判定。",
+          "partial": "部分正确，补全后重新提交。"
+        },
+        "weight": 25,
+        "scoring": {
+          "maxScore": 100,
+          "passingScore": 60,
+          "attempts": 3
+        },
+        "chapterId": "chap.nature.base",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "assessmentId": "assess.obj-act-nature-slot-c",
+        "objectiveId": "obj.act.nature.slot-c",
+        "evidenceId": "ev.obj-act-nature-slot-c",
+        "validator": "template.slot-probe",
+        "required": true,
+        "passCriteria": [
+          "完成「湿地演化槽校准」探针并达到通过标准。"
+        ],
+        "feedback": {
+          "success": "知识槽已点亮，证据已入库。",
+          "failure": "再对照知识点完成探针判定。",
+          "partial": "部分正确，补全后重新提交。"
+        },
+        "weight": 25,
+        "scoring": {
+          "maxScore": 100,
+          "passingScore": 60,
+          "attempts": 3
+        },
+        "chapterId": "chap.nature.base",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "assessmentId": "assess.obj-act-nature-slot-climax",
+        "objectiveId": "obj.act.nature.slot-climax",
+        "evidenceId": "ev.obj-act-nature-slot-climax",
+        "validator": "template.slot-probe",
+        "required": true,
+        "passCriteria": [
+          "完成「综合校准槽校准」探针并达到通过标准。"
+        ],
+        "feedback": {
+          "success": "知识槽已点亮，证据已入库。",
+          "failure": "再对照知识点完成探针判定。",
+          "partial": "部分正确，补全后重新提交。"
+        },
+        "weight": 25,
+        "scoring": {
+          "maxScore": 100,
+          "passingScore": 60,
+          "attempts": 3
+        },
+        "chapterId": "chap.nature.base",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      }
+    ],
+    "telemetry": [
+      {
+        "event": "world.enter",
+        "payload": [
+          "worldId",
+          "sessionId",
+          "timestamp"
+        ]
+      },
+      {
+        "event": "region.enter",
+        "payload": [
+          "regionId",
+          "fromRegionId",
+          "timestamp"
+        ]
+      },
+      {
+        "event": "npc.talk",
+        "payload": [
+          "npcId",
+          "dialogueNode",
+          "timestamp"
+        ]
+      },
+      {
+        "event": "slot.activate",
+        "payload": [
+          "slotId",
+          "slotKind",
+          "correct",
+          "attempt",
+          "timestamp"
+        ]
+      },
+      {
+        "event": "portal.enter",
+        "payload": [
+          "portalId",
+          "fromScene",
+          "toScene",
+          "timestamp"
+        ]
+      },
+      {
+        "event": "template.calibrated",
+        "payload": [
+          "templateId",
+          "activeSlotCount",
+          "timestamp"
+        ]
+      }
+    ],
+    "performanceBudget": {
+      "renderer": "gl_compatibility",
+      "platform": "web",
+      "targetFps": 60,
+      "minFps": 30,
+      "resolution": {
+        "design": "1280×720",
+        "max": "1920×1080"
+      },
+      "drawCalls": {
+        "outdoorMax": 160,
+        "interiorMax": 100,
+        "visibleMax": 220
+      },
+      "triangles": {
+        "visibleMax": 150000,
+        "totalSceneMax": 350000
+      },
+      "textures": {
+        "maxSize": 1024,
+        "memoryMB": 40
+      },
+      "memory": {
+        "totalMB": 220,
+        "glbMB": 40
+      },
+      "shadows": {
+        "enabled": true,
+        "mapSize": 1024,
+        "maxDistance": 40,
+        "casters": [
+          "directional-key"
+        ],
+        "smallProps": false,
+        "npcBlobShadow": true
+      },
+      "antiAliasing": {
+        "msaa": "disabled",
+        "screenSpace": "fxaa"
+      },
+      "postProcessing": {
+        "ssao": false,
+        "ssr": false,
+        "volumetricFog": false,
+        "bloom": "low",
+        "dof": "fake-depth-only"
+      },
+      "loading": {
+        "preload": [
+          "region.nature.river-camp",
+          "region.nature.viewpoint"
+        ],
+        "threaded": [
+          "interior.nature.field-station",
+          "interior.nature.eco-lab"
+        ],
+        "unloadOnExit": true
+      },
+      "instancing": {
+        "multiMesh": [
+          "nat-tree-oak",
+          "nat-tree-broad",
+          "nat-tree-pine",
+          "nat-tree-pine-round",
+          "nat-tree-small",
+          "nat-bush-large",
+          "nat-bush",
+          "nat-rock-a"
+        ],
+        "mergeStatic": true
+      },
+      "ui": {
+        "label3d": "only interactables/NPC names",
+        "maxVisibleLabels": 12
+      }
+    },
+    "artDirection": {
+      "styleName": "Polished Stylized Isometric 2.5D",
+      "qualityTier": "Balanced Quality",
+      "camera": {
+        "projection": "orthogonal",
+        "azimuthDeg": 45,
+        "elevationDeg": 35.264,
+        "orthoSize": 24,
+        "followPlayer": true,
+        "rotate": false,
+        "offset": [
+          16,
+          16.8,
+          16
+        ],
+        "lookAtOffset": [
+          0,
+          0.8,
+          0
+        ],
+        "near": 0.1,
+        "far": 220
+      },
+      "palette": {
+        "skyTop": "#6E9CB4",
+        "skyHorizon": "#E8E2C8",
+        "ground": "#B7C48E",
+        "path": "#D8C9A2",
+        "structure": "#E8E0C8",
+        "accent": "#3E7A5E",
+        "gold": "#C9A04A",
+        "regionDefault": "#C9D2A4"
+      },
+      "lighting": {
+        "key": "warm 0xFFF0D6, intensity 2.9, from (5,9,6)",
+        "fill": "cool 0xBFE4DD, intensity 0.55",
+        "rim": "#C9A04A intensity 0.5",
+        "background": "#E8E2C8",
+        "ground": "#B7C48E",
+        "shadows": "PCFSoft, opacity 0.26"
+      },
+      "materials": {
+        "defaultMetallic": 0,
+        "defaultRoughness": 0.78,
+        "metalMetallic": 0.35,
+        "metalRoughness": 0.48,
+        "glassAlpha": 0.66,
+        "textureMaxSize": 1024
+      },
+      "iconography": {
+        "observation": "观察记录槽 · memory/structure/process",
+        "model": "系统模型槽 · relation/parameter/process/structure",
+        "field": "湿地演化槽 · process/relation/affect/argument",
+        "synthesis": "综合校准槽 · any"
+      }
+    },
+    "buildNotes": {
+      "godotVersion": "4.x",
+      "renderer": "gl_compatibility",
+      "webExport": true,
+      "sceneTree": {
+        "res://scenes/template/TemplateWorld.tscn": "数据驱动模板世界根场景",
+        "res://scripts/template/TemplateWorld.gd": "读取 WorldSpec 并构建户外/建筑/室内/NPC/交互",
+        "res://data/templates/index.json": "模板清单",
+        "res://data/templates/tpl.nature.json": "本模板的运行时 WorldSpec"
+      },
+      "implementationOrder": [
+        "1. 读取 WorldSpec 并构建地形、区域台地与道路。",
+        "2. 按 prefab 资产构建建筑与碰撞，入口放置传送门。",
+        "3. 构建室内房间、家具、NPC 与出口传送门。",
+        "4. 放置知识槽控制台、地图碑与终审终端。",
+        "5. 验证基础循环：对话 → 地图 → 进入建筑 → 激活三槽 → 终审。"
+      ],
+      "acceptanceTests": [
+        "从出生点沿主路可走到中央枢纽与终审区域，全程无卡点。",
+        "两座可进入建筑均可进入与返回，返回位置正确。",
+        "至少 5 名 NPC 可对话，至少 4 个知识槽可交互。",
+        "三处教学知识槽全部激活后，终审终端才可激活。",
+        "Web 1280×720 下基础循环可完成。"
+      ]
+    },
+    "provenance": {
+      "designedAt": "2026-12-06",
+      "designer": "Template System — base world builder",
+      "inputs": [
+        {
+          "type": "Template Definition",
+          "path": "architecture/world-templates/tools/nature.mjs",
+          "id": "tpl.nature",
+          "date": "2026-12-06",
+          "note": "模板空间与槽位定义"
+        },
+        {
+          "type": "Asset Index",
+          "path": "architecture/asset-database/asset-index.json",
+          "id": "asset-index",
+          "date": "2026-12-06",
+          "note": "138 个可用 GLB"
+        }
+      ],
+      "missingInputs": [],
+      "warnings": [
+        "基础世界不绑定具体课程；知识槽保持 empty，等待知识绑定器填充。"
+      ]
+    },
+    "reconciliation": [],
+    "extensions": {
+      "template": {
+        "templateId": "tpl.nature",
+        "prefix": "nature",
+        "version": "1.0.0",
+        "subjectAreas": [
+          "natural-science",
+          "interdisciplinary",
+          "other",
+          "vocational-technical"
+        ],
+        "grammar": "grammar.nature-world",
+        "biome": "biome.open-field",
+        "playableLoop": [
+          "与引导员对话",
+          "查看地图碑",
+          "进入至少一座建筑",
+          "点亮三处教学知识槽",
+          "在终审终端完成模板校准"
+        ],
+        "baseWorld": true,
+        "courseContentBound": false
+      },
+      "knowledgeSlots": [
+        {
+          "key": "slot-a",
+          "slotId": "slot.nature.a",
+          "label": "观察记录槽",
+          "kind": "observation",
+          "accepts": [
+            "memory",
+            "structure",
+            "process"
+          ],
+          "purpose": "承载观察、记录、分类、样地与季节变化型知识点。",
+          "regionId": "region.nature.field-station",
+          "position": [
+            -30,
+            0,
+            26
+          ],
+          "capacity": 2,
+          "interactionKind": "inspect-activate",
+          "consoleInteractableId": "int.nature.slot.slot-a",
+          "status": "empty",
+          "probe": {
+            "prompt": "野外站最适合先训练什么？",
+            "options": [
+              "按样地记录并分类",
+              "排练戏剧",
+              "拆装发动机"
+            ],
+            "answer": 0,
+            "success": "观察记录槽已点亮：这里接受可复核的野外记录。",
+            "failure": "野外站的核心是观察、记录与分类。"
+          },
+          "extensions": {
+            "templateId": "tpl.nature",
+            "bindingSchema": "knowledge-binding/1.0",
+            "acceptsRepresentations": [
+              "text",
+              "diagram",
+              "formula",
+              "timeline",
+              "code",
+              "case"
+            ],
+            "patchPolicy": "expand-region-first"
+          }
+        },
+        {
+          "key": "slot-b",
+          "slotId": "slot.nature.b",
+          "label": "系统模型槽",
+          "kind": "model",
+          "accepts": [
+            "relation",
+            "parameter",
+            "process",
+            "structure"
+          ],
+          "purpose": "承载系统、因果、参数、模型与尺度型知识点。",
+          "regionId": "region.nature.eco-lab",
+          "position": [
+            30,
+            0,
+            26
+          ],
+          "capacity": 2,
+          "interactionKind": "inspect-activate",
+          "consoleInteractableId": "int.nature.slot.slot-b",
+          "status": "empty",
+          "probe": {
+            "prompt": "生态实验室最适合承载什么？",
+            "options": [
+              "建立系统模型并验证因果",
+              "背诵历法",
+              "进行金属焊接"
+            ],
+            "answer": 0,
+            "success": "系统模型槽已点亮：这里接受可建模、可验证的系统知识。",
+            "failure": "生态实验室关心系统、因果与模型。"
+          },
+          "extensions": {
+            "templateId": "tpl.nature",
+            "bindingSchema": "knowledge-binding/1.0",
+            "acceptsRepresentations": [
+              "text",
+              "diagram",
+              "formula",
+              "timeline",
+              "code",
+              "case"
+            ],
+            "patchPolicy": "expand-region-first"
+          }
+        },
+        {
+          "key": "slot-c",
+          "slotId": "slot.nature.c",
+          "label": "湿地演化槽",
+          "kind": "field",
+          "accepts": [
+            "process",
+            "relation",
+            "affect",
+            "argument"
+          ],
+          "purpose": "承载尺度、演化、适应、证据与野外判断型知识点。",
+          "regionId": "region.nature.wetland",
+          "position": [
+            0,
+            0,
+            -6
+          ],
+          "capacity": 2,
+          "interactionKind": "inspect-activate",
+          "consoleInteractableId": "int.nature.slot.slot-c",
+          "status": "empty",
+          "probe": {
+            "prompt": "湿地观察区最适合观察什么？",
+            "options": [
+              "尺度、演化与系统交汇",
+              "舞台灯光",
+              "法律条文"
+            ],
+            "answer": 0,
+            "success": "湿地演化槽已点亮：这里接受跨尺度的自然证据。",
+            "failure": "湿地观察的是尺度、演化与系统交汇。"
+          },
+          "extensions": {
+            "templateId": "tpl.nature",
+            "bindingSchema": "knowledge-binding/1.0",
+            "acceptsRepresentations": [
+              "text",
+              "diagram",
+              "formula",
+              "timeline",
+              "code",
+              "case"
+            ],
+            "patchPolicy": "expand-region-first"
+          }
+        },
+        {
+          "key": "slot-climax",
+          "slotId": "slot.nature.climax",
+          "label": "综合校准槽",
+          "kind": "synthesis",
+          "accepts": [
+            "any"
+          ],
+          "purpose": "章节终审；要求前三槽全部点亮后，综合调用观察、系统与野外证据知识。",
+          "regionId": "region.nature.ridge-tower",
+          "position": [
+            0,
+            0,
+            -28
+          ],
+          "capacity": 1,
+          "interactionKind": "inspect-activate",
+          "consoleInteractableId": "int.nature.slot.slot-climax",
+          "status": "empty",
+          "probe": {
+            "prompt": "山脊观测塔在什么条件下开放终审？",
+            "options": [
+              "三处自然槽全部点亮",
+              "与营地向导对话一次",
+              "进入野外站即可"
+            ],
+            "answer": 0,
+            "success": "模板校准完成：河谷观测站已准备好接入第一门自然课程。",
+            "failure": "山脊塔只认完整的观察链。"
+          },
+          "extensions": {
+            "templateId": "tpl.nature",
+            "bindingSchema": "knowledge-binding/1.0",
+            "acceptsRepresentations": [
+              "text",
+              "diagram",
+              "formula",
+              "timeline",
+              "code",
+              "case"
+            ],
+            "patchPolicy": "expand-region-first"
+          }
+        }
+      ],
+      "scenery": [
+        {
+          "asset": "nat-tree-oak",
+          "x": -16,
+          "z": 32,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-tree-broad",
+          "x": 16,
+          "z": 32,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-tree-pine",
+          "x": -24,
+          "z": 26,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-tree-pine-round",
+          "x": 24,
+          "z": 26,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-tree-small",
+          "x": -12,
+          "z": 22,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-tree-small",
+          "x": 12,
+          "z": 22,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-bush-large",
+          "x": -20,
+          "z": 8,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-bush",
+          "x": 20,
+          "z": 8,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-rock-a",
+          "x": -44,
+          "z": 30,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-rock-b",
+          "x": 44,
+          "z": 30,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-flower-red",
+          "x": -10,
+          "z": 30,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-flower-yellow",
+          "x": 10,
+          "z": 30,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-flower-purple",
+          "x": -8,
+          "z": 38,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-grass-tuft",
+          "x": 8,
+          "z": 38,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-tree-oak",
+          "x": -44,
+          "z": -6,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-tree-broad",
+          "x": 44,
+          "z": -6,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-bush",
+          "x": -40,
+          "z": 4,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-bush",
+          "x": 40,
+          "z": 4,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-stone-tall",
+          "x": -18,
+          "z": -12,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-stone-tall",
+          "x": 18,
+          "z": -12,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-log",
+          "x": -12,
+          "z": -18,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-log",
+          "x": 12,
+          "z": -18,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-fence",
+          "x": -12,
+          "z": 40,
+          "yaw": 90,
+          "scale": 1
+        },
+        {
+          "asset": "nat-fence",
+          "x": 12,
+          "z": 40,
+          "yaw": 90,
+          "scale": 1
+        }
+      ],
+      "decor": [
+        {
+          "kind": "plane",
+          "pos": [
+            0,
+            -0.2,
+            -6
+          ],
+          "size": [
+            14,
+            8
+          ],
+          "color": "#5A8E8A",
+          "rotY": 0,
+          "emissive": null
+        },
+        {
+          "kind": "cylinder",
+          "pos": [
+            0,
+            1.2,
+            -26
+          ],
+          "size": [
+            2.4,
+            2.4
+          ],
+          "color": "#D8E0B8",
+          "rotY": 0,
+          "emissive": null
+        },
+        {
+          "kind": "box",
+          "pos": [
+            0,
+            0.1,
+            -6
+          ],
+          "size": [
+            16,
+            0.06,
+            1.4
+          ],
+          "color": "#C9A04A",
+          "rotY": 0,
+          "emissive": null
+        },
+        {
+          "kind": "torus",
+          "pos": [
+            0,
+            2,
+            -30
+          ],
+          "size": [
+            2,
+            0.18
+          ],
+          "color": "#C9A04A",
+          "rotY": 0,
+          "emissive": "#C9A04A"
+        }
+      ],
+      "map": {
+        "regions": [
+          {
+            "id": "terrain.nature.river-camp",
+            "name": "河谷营地",
+            "type": "story"
+          },
+          {
+            "id": "terrain.nature.viewpoint",
+            "name": "观景台",
+            "type": "hub"
+          },
+          {
+            "id": "terrain.nature.field-station",
+            "name": "野外站",
+            "type": "teaching"
+          },
+          {
+            "id": "terrain.nature.eco-lab",
+            "name": "生态实验室",
+            "type": "teaching"
+          },
+          {
+            "id": "terrain.nature.wetland",
+            "name": "湿地观察区",
+            "type": "teaching"
+          },
+          {
+            "id": "terrain.nature.ridge-tower",
+            "name": "山脊观测塔",
+            "type": "climax"
+          },
+          {
+            "id": "terrain.nature.upper-sample",
+            "name": "上游样地",
+            "type": "extension"
+          }
+        ],
+        "palette": {
+          "skyTop": "#6E9CB4",
+          "skyHorizon": "#E8E2C8",
+          "ground": "#B7C48E",
+          "path": "#D8C9A2",
+          "structure": "#E8E0C8",
+          "accent": "#3E7A5E",
+          "gold": "#C9A04A",
+          "regionDefault": "#C9D2A4"
+        },
+        "hubRegionId": "region.nature.viewpoint",
+        "extensionRegionId": "region.nature.upper-sample"
+      },
+      "extensionPolicy": {
+        "padRegionId": "region.nature.upper-sample",
+        "allowedPatchOps": [
+          "add-region",
+          "add-building",
+          "expand-interior",
+          "add-knowledge-slot",
+          "add-npc"
+        ],
+        "maxNewRegions": 3,
+        "maxNewBuildings": 2,
+        "maxNewSlotsPerRegion": 2,
+        "requireAdjacency": true
+      }
+    },
+    "courseId": "course.nature",
+    "chapterId": "chap.nature.base",
+    "revision": 0
+  },
+  "assetManifest": {
+    "manifestVersion": "runtime-asset-manifest/1.0",
+    "generatedAt": "2026-12-06T03:32:22.959Z",
+    "sourceIndex": "architecture/world-generation/build/templates/nature/asset-manifest.json",
+    "styleProfile": {},
+    "counts": {
+      "assets": 43,
+      "referenced": 43,
+      "unreferencedInSource": 0
+    },
+    "assets": [
+      {
+        "id": "arch.house-01",
+        "slug": "arch-house-01",
+        "name": "民宅 House",
+        "category": "building",
+        "group": "",
+        "slot": "",
+        "purpose": "建筑外壳预制体（开放地图外部体量，室内为独立场景）",
+        "tags": [
+          "民宅",
+          "住宅",
+          "小屋",
+          "house",
+          "residence",
+          "cottage",
+          "prefab",
+          "shell",
+          "民宅 House"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/building-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/arch-house-01.glb",
+          "preview": "previews/arch-house-01.png",
+          "thumbnail": "thumbnails/arch-house-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            6.1,
+            3.66,
+            6.522
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "民宅",
+          "住宅",
+          "小屋",
+          "house",
+          "residence",
+          "cottage",
+          "prefab",
+          "shell",
+          "民宅 House"
+        ],
+        "compositionSlots": [
+          "site.building"
+        ],
+        "performance": {
+          "triangleTier": "high",
+          "triangleCount": 2902,
+          "drawCallEstimate": 8,
+          "materialCount": 4,
+          "textureMemoryKB": 1600,
+          "webCostClass": "heavy",
+          "recommendedLod": "recommended"
+        }
+      },
+      {
+        "id": "arch.research-center-01",
+        "slug": "arch-research-center-01",
+        "name": "研究中心 Research Center",
+        "category": "building",
+        "group": "",
+        "slot": "",
+        "purpose": "建筑外壳预制体（开放地图外部体量，室内为独立场景）",
+        "tags": [
+          "研究中心",
+          "研究院",
+          "research center",
+          "institute",
+          "prefab",
+          "shell",
+          "observatory",
+          "研究中心 Research Center",
+          "Research",
+          "Center",
+          "research-center"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/building-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/arch-research-center-01.glb",
+          "preview": "previews/arch-research-center-01.png",
+          "thumbnail": "thumbnails/arch-research-center-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            14.1,
+            8.4,
+            10.523
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "研究中心",
+          "研究院",
+          "research center",
+          "institute",
+          "prefab",
+          "shell",
+          "observatory",
+          "研究中心 Research Center",
+          "Research",
+          "Center",
+          "research-center"
+        ],
+        "compositionSlots": [
+          "site.building"
+        ],
+        "performance": {
+          "triangleTier": "very-high",
+          "triangleCount": 7314,
+          "drawCallEstimate": 11,
+          "materialCount": 4,
+          "textureMemoryKB": 1600,
+          "webCostClass": "very-heavy",
+          "recommendedLod": "required"
+        }
+      },
+      {
+        "id": "arch.tower-01",
+        "slug": "arch-tower-01",
+        "name": "钟塔 Tower",
+        "category": "building",
+        "group": "",
+        "slot": "",
+        "purpose": "建筑外壳预制体（开放地图外部体量，室内为独立场景）",
+        "tags": [
+          "钟塔",
+          "塔楼",
+          "地标",
+          "clock tower",
+          "tower",
+          "landmark",
+          "prefab",
+          "shell",
+          "钟塔 Tower"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/building-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/arch-tower-01.glb",
+          "preview": "previews/arch-tower-01.png",
+          "thumbnail": "thumbnails/arch-tower-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            6.1,
+            8.46,
+            6.522
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "钟塔",
+          "塔楼",
+          "地标",
+          "clock tower",
+          "tower",
+          "landmark",
+          "prefab",
+          "shell",
+          "钟塔 Tower"
+        ],
+        "compositionSlots": [
+          "site.landmark"
+        ],
+        "performance": {
+          "triangleTier": "very-high",
+          "triangleCount": 8094,
+          "drawCallEstimate": 8,
+          "materialCount": 4,
+          "textureMemoryKB": 1600,
+          "webCostClass": "very-heavy",
+          "recommendedLod": "required"
+        }
+      },
+      {
+        "id": "char.npc-01",
+        "slug": "char-npc-01",
+        "name": "通用NPC Generic NPC",
+        "category": "character",
+        "group": "",
+        "slot": "",
+        "purpose": "可对话 NPC 角色（骨骼 + 10 段动画）",
+        "tags": [
+          "通用NPC",
+          "路人",
+          "generic npc",
+          "npc",
+          "humanoid",
+          "crowd",
+          "通用NPC Generic NPC",
+          "Generic"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/animated-characters-protagonists-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/char-npc-01.glb",
+          "preview": "previews/char-npc-01.png",
+          "thumbnail": "thumbnails/char-npc-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.752,
+            1.76,
+            0.322
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "通用NPC",
+          "路人",
+          "generic npc",
+          "npc",
+          "humanoid",
+          "crowd",
+          "通用NPC Generic NPC",
+          "Generic"
+        ],
+        "compositionSlots": [
+          "npc.generic"
+        ],
+        "performance": {
+          "triangleTier": "high",
+          "triangleCount": 1772,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 4096,
+          "webCostClass": "heavy",
+          "recommendedLod": "recommended"
+        }
+      },
+      {
+        "id": "char.researcher-01",
+        "slug": "char-researcher-01",
+        "name": "研究员 Researcher",
+        "category": "character",
+        "group": "",
+        "slot": "",
+        "purpose": "可对话 NPC 角色（骨骼 + 10 段动画）",
+        "tags": [
+          "研究员",
+          "学者",
+          "researcher",
+          "scholar",
+          "npc",
+          "humanoid",
+          "研究员 Researcher"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/animated-characters-protagonists-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/char-researcher-01.glb",
+          "preview": "previews/char-researcher-01.png",
+          "thumbnail": "thumbnails/char-researcher-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.618,
+            1.68,
+            0.295
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "研究员",
+          "学者",
+          "researcher",
+          "scholar",
+          "npc",
+          "humanoid",
+          "研究员 Researcher"
+        ],
+        "compositionSlots": [
+          "npc.researcher"
+        ],
+        "performance": {
+          "triangleTier": "high",
+          "triangleCount": 1772,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 4096,
+          "webCostClass": "heavy",
+          "recommendedLod": "recommended"
+        }
+      },
+      {
+        "id": "char.scientist-01",
+        "slug": "char-scientist-01",
+        "name": "科学家 Scientist",
+        "category": "character",
+        "group": "",
+        "slot": "",
+        "purpose": "可对话 NPC 角色（骨骼 + 10 段动画）",
+        "tags": [
+          "科学家",
+          "研究员",
+          "scientist",
+          "lab researcher",
+          "npc",
+          "humanoid",
+          "科学家 Scientist"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/animated-characters-protagonists-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/char-scientist-01.glb",
+          "preview": "previews/char-scientist-01.png",
+          "thumbnail": "thumbnails/char-scientist-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.634,
+            1.7,
+            0.473
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "科学家",
+          "研究员",
+          "scientist",
+          "lab researcher",
+          "npc",
+          "humanoid",
+          "科学家 Scientist"
+        ],
+        "compositionSlots": [
+          "npc.scientist"
+        ],
+        "performance": {
+          "triangleTier": "high",
+          "triangleCount": 1604,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 4096,
+          "webCostClass": "heavy",
+          "recommendedLod": "recommended"
+        }
+      },
+      {
+        "id": "deco.books-01",
+        "slug": "deco-books-01",
+        "name": "书堆",
+        "category": "decoration",
+        "group": "D",
+        "slot": "Books",
+        "purpose": "一摞平放书籍，用于桌面与书架补细节。",
+        "tags": [
+          "书堆",
+          "书",
+          "档案",
+          "books",
+          "book stack",
+          "paper",
+          "archive"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/deco-books-01.glb",
+          "preview": "previews/deco-books-01.png",
+          "thumbnail": "thumbnails/deco-books-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.301,
+            0.208,
+            0.189
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "书堆",
+          "书",
+          "档案",
+          "books",
+          "book stack",
+          "paper",
+          "archive"
+        ],
+        "compositionSlots": [
+          "decor.books"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 62,
+          "drawCallEstimate": 4,
+          "materialCount": 4,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "deco.plant-01",
+        "slug": "deco-plant-01",
+        "name": "盆栽",
+        "category": "decoration",
+        "group": "D",
+        "slot": "Plants",
+        "purpose": "直立式盆栽，为室内增加绿意与尺度参照。",
+        "tags": [
+          "盆栽",
+          "植物",
+          "绿植",
+          "potted plant",
+          "plant",
+          "greenery"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/deco-plant-01.glb",
+          "preview": "previews/deco-plant-01.png",
+          "thumbnail": "thumbnails/deco-plant-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.382,
+            1.177,
+            0.435
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "盆栽",
+          "植物",
+          "绿植",
+          "potted plant",
+          "plant",
+          "greenery"
+        ],
+        "compositionSlots": [
+          "decor.plant"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 60,
+          "drawCallEstimate": 3,
+          "materialCount": 3,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "deco.prop-01",
+        "slug": "deco-prop-01",
+        "name": "方尖碑摆件",
+        "category": "decoration",
+        "group": "D",
+        "slot": "Decorative Props",
+        "purpose": "方尖碑式装饰摆件，适合门厅与纪念角。",
+        "tags": [
+          "方尖碑",
+          "摆件",
+          "纪念物",
+          "obelisk",
+          "ornament",
+          "monument",
+          "方尖碑摆件"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/deco-prop-01.glb",
+          "preview": "previews/deco-prop-01.png",
+          "thumbnail": "thumbnails/deco-prop-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.368,
+            1.05,
+            0.368
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "方尖碑",
+          "摆件",
+          "纪念物",
+          "obelisk",
+          "ornament",
+          "monument",
+          "方尖碑摆件"
+        ],
+        "compositionSlots": [
+          "decor.ornament"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 38,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "env.door-01",
+        "slug": "env-door-01",
+        "name": "圆拱门",
+        "category": "structure",
+        "group": "A",
+        "slot": "Doors",
+        "purpose": "带圆拱顶的门扇，适合工坊与实验室入口。",
+        "tags": [
+          "圆拱门",
+          "门扇",
+          "拱形门",
+          "arched door",
+          "door",
+          "entrance",
+          "static"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/env-door-01.glb",
+          "preview": "previews/env-door-01.png",
+          "thumbnail": "thumbnails/env-door-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.925,
+            2.1,
+            0.25
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": -90,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "圆拱门",
+          "门扇",
+          "拱形门",
+          "arched door",
+          "door",
+          "entrance",
+          "static"
+        ],
+        "compositionSlots": [
+          "shell.door"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 172,
+          "drawCallEstimate": 2,
+          "materialCount": 1,
+          "textureMemoryKB": 1024,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "env.door-02",
+        "slug": "env-door-02",
+        "name": "方角门",
+        "category": "structure",
+        "group": "A",
+        "slot": "Doors",
+        "purpose": "方角门扇，与标准门洞墙配合使用。",
+        "tags": [
+          "方角门",
+          "门扇",
+          "方门",
+          "square door",
+          "door",
+          "entrance",
+          "static"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/env-door-02.glb",
+          "preview": "previews/env-door-02.png",
+          "thumbnail": "thumbnails/env-door-02.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.925,
+            2.1,
+            0.25
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": -90,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "方角门",
+          "门扇",
+          "方门",
+          "square door",
+          "door",
+          "entrance",
+          "static"
+        ],
+        "compositionSlots": [
+          "shell.door"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 188,
+          "drawCallEstimate": 2,
+          "materialCount": 1,
+          "textureMemoryKB": 1024,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "env.pillar-01",
+        "slug": "env-pillar-01",
+        "name": "标准方柱",
+        "category": "structure",
+        "group": "A",
+        "slot": "Pillars",
+        "purpose": "0.5 米直径、2.4 米高圆柱，用于结构支撑。",
+        "tags": [
+          "方柱",
+          "柱",
+          "结构柱",
+          "pillar",
+          "column",
+          "structural",
+          "标准方柱"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/env-pillar-01.glb",
+          "preview": "previews/env-pillar-01.png",
+          "thumbnail": "thumbnails/env-pillar-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.5,
+            2.4,
+            0.5
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "方柱",
+          "柱",
+          "结构柱",
+          "pillar",
+          "column",
+          "structural",
+          "标准方柱"
+        ],
+        "compositionSlots": [
+          "shell.pillar"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 38,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 1024,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "env.wall-01",
+        "slug": "env-wall-01",
+        "name": "标准墙体 2×2.4 m",
+        "category": "structure",
+        "group": "A",
+        "slot": "Walls",
+        "purpose": "2 米宽、2.4 米高的模块化墙体，室内隔断基础件。",
+        "tags": [
+          "墙",
+          "墙体",
+          "2x2.4",
+          "wall",
+          "modular",
+          "partition",
+          "标准墙体 2x2.4 m",
+          "标准墙体",
+          "m"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/env-wall-01.glb",
+          "preview": "previews/env-wall-01.png",
+          "thumbnail": "thumbnails/env-wall-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            2,
+            2.4,
+            0.1
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": -90,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "墙",
+          "墙体",
+          "2x2.4",
+          "wall",
+          "modular",
+          "partition",
+          "标准墙体 2x2.4 m",
+          "标准墙体",
+          "m"
+        ],
+        "compositionSlots": [
+          "shell.wall"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 10,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 1024,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "env.wall-low-01",
+        "slug": "env-wall-low-01",
+        "name": "半高墙 1.2 m",
+        "category": "structure",
+        "group": "A",
+        "slot": "Walls",
+        "purpose": "1.2 米高矮墙，用于分区而不遮挡视线。",
+        "tags": [
+          "半高墙",
+          "矮墙",
+          "隔断",
+          "low wall",
+          "half wall",
+          "1.2m",
+          "半高墙 1.2 m",
+          "1.2",
+          "m",
+          "low-wall"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/env-wall-low-01.glb",
+          "preview": "previews/env-wall-low-01.png",
+          "thumbnail": "thumbnails/env-wall-low-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            2,
+            1.2,
+            0.1
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": -90,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "半高墙",
+          "矮墙",
+          "隔断",
+          "low wall",
+          "half wall",
+          "1.2m",
+          "半高墙 1.2 m",
+          "1.2",
+          "m",
+          "low-wall"
+        ],
+        "compositionSlots": [
+          "shell.wall.low"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 10,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 1024,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "eq-data-screen",
+        "slug": "eq-data-screen",
+        "name": "数据屏",
+        "category": "equipment",
+        "group": "",
+        "slot": "",
+        "purpose": "科研数据展示屏",
+        "tags": [
+          "数据屏",
+          "屏幕",
+          "数据墙",
+          "data screen",
+          "dashboard",
+          "display",
+          "screen"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/space-station-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/eq-data-screen.glb",
+          "preview": "previews/eq-data-screen.png",
+          "thumbnail": "thumbnails/eq-data-screen.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.694,
+            1.4,
+            0.928
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "数据屏",
+          "屏幕",
+          "数据墙",
+          "data screen",
+          "dashboard",
+          "display",
+          "screen"
+        ],
+        "compositionSlots": [
+          "display.data"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 198,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 1024,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "eq-lab-terminal",
+        "slug": "eq-lab-terminal",
+        "name": "实验终端机",
+        "category": "equipment",
+        "group": "",
+        "slot": "",
+        "purpose": "实验室主控终端",
+        "tags": [
+          "实验终端",
+          "终端机",
+          "lab terminal",
+          "terminal",
+          "workstation",
+          "data entry",
+          "实验终端机"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/space-station-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/eq-lab-terminal.glb",
+          "preview": "previews/eq-lab-terminal.png",
+          "thumbnail": "thumbnails/eq-lab-terminal.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            2.4,
+            1.6,
+            1.853
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "实验终端",
+          "终端机",
+          "lab terminal",
+          "terminal",
+          "workstation",
+          "data entry",
+          "实验终端机"
+        ],
+        "compositionSlots": [
+          "control.terminal.lab"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 176,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 1024,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "eq-sample-container",
+        "slug": "eq-sample-container",
+        "name": "样本容器",
+        "category": "equipment",
+        "group": "",
+        "slot": "",
+        "purpose": "实验样本容器",
+        "tags": [
+          "样本容器",
+          "样本罐",
+          "sample container",
+          "specimen jar",
+          "storage"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/space-station-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/eq-sample-container.glb",
+          "preview": "previews/eq-sample-container.png",
+          "thumbnail": "thumbnails/eq-sample-container.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.863,
+            0.9,
+            0.863
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "样本容器",
+          "样本罐",
+          "sample container",
+          "specimen jar",
+          "storage"
+        ],
+        "compositionSlots": [
+          "lab.sample.container"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 88,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 1024,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "eq-sample-tray",
+        "slug": "eq-sample-tray",
+        "name": "样本托盘",
+        "category": "equipment",
+        "group": "",
+        "slot": "",
+        "purpose": "样本收纳托盘",
+        "tags": [
+          "样本托盘",
+          "托盘",
+          "sample tray",
+          "tray",
+          "specimen",
+          "sample"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/space-station-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/eq-sample-tray.glb",
+          "preview": "previews/eq-sample-tray.png",
+          "thumbnail": "thumbnails/eq-sample-tray.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.801,
+            0.728,
+            1.324
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "样本托盘",
+          "托盘",
+          "sample tray",
+          "tray",
+          "specimen",
+          "sample"
+        ],
+        "compositionSlots": [
+          "lab.sample.tray"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 116,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 1024,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "eq.display-screen-01",
+        "slug": "eq-display-screen-01",
+        "name": "壁挂显示屏",
+        "category": "equipment",
+        "group": "C",
+        "slot": "Display Screen",
+        "purpose": "大尺寸壁挂显示屏，适合任务板与数据看板。",
+        "tags": [
+          "显示屏",
+          "屏幕",
+          "壁挂",
+          "display screen",
+          "screen",
+          "wall mounted",
+          "briefing",
+          "壁挂显示屏"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/eq-display-screen-01.glb",
+          "preview": "previews/eq-display-screen-01.png",
+          "thumbnail": "thumbnails/eq-display-screen-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.2,
+            0.991,
+            0.657
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 180,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "显示屏",
+          "屏幕",
+          "壁挂",
+          "display screen",
+          "screen",
+          "wall mounted",
+          "briefing",
+          "壁挂显示屏"
+        ],
+        "compositionSlots": [
+          "display.wall"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 162,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 1024,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "eq.lab-equipment-02",
+        "slug": "eq-lab-equipment-02",
+        "name": "实验分析台",
+        "category": "equipment",
+        "group": "C",
+        "slot": "Laboratory Equipment",
+        "purpose": "带凹槽工作面的实验分析台，可摆放仪器。",
+        "tags": [
+          "实验台",
+          "分析台",
+          "实验分析台",
+          "analysis table",
+          "lab bench",
+          "low table",
+          "sample",
+          "lab-bench"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/eq-lab-equipment-02.glb",
+          "preview": "previews/eq-lab-equipment-02.png",
+          "thumbnail": "thumbnails/eq-lab-equipment-02.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.366,
+            0.44,
+            0.816
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "实验台",
+          "分析台",
+          "实验分析台",
+          "analysis table",
+          "lab bench",
+          "low table",
+          "sample",
+          "lab-bench"
+        ],
+        "compositionSlots": [
+          "lab.analysis-bench"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 122,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 1024,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "furn-desk-corner",
+        "slug": "furn-desk-corner",
+        "name": "转角书桌",
+        "category": "furniture",
+        "group": "",
+        "slot": "",
+        "purpose": "转角工作位",
+        "tags": [
+          "转角书桌",
+          "书桌",
+          "转角桌",
+          "corner desk",
+          "desk",
+          "study"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/furniture-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/furn-desk-corner.glb",
+          "preview": "previews/furn-desk-corner.png",
+          "thumbnail": "thumbnails/furn-desk-corner.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            2.001,
+            0.789,
+            2.001
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "转角书桌",
+          "书桌",
+          "转角桌",
+          "corner desk",
+          "desk",
+          "study"
+        ],
+        "compositionSlots": [
+          "desk.corner"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 250,
+          "drawCallEstimate": 3,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "furn.cabinet-01",
+        "slug": "furn-cabinet-01",
+        "name": "低柜",
+        "category": "furniture",
+        "group": "B",
+        "slot": "Cabinet",
+        "purpose": "带台面的低矮储物柜，可作边柜或设备台。",
+        "tags": [
+          "低柜",
+          "柜",
+          "储物柜",
+          "cabinet",
+          "low cabinet",
+          "storage"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/furn-cabinet-01.glb",
+          "preview": "previews/furn-cabinet-01.png",
+          "thumbnail": "thumbnails/furn-cabinet-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.86,
+            0.9,
+            0.9
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "低柜",
+          "柜",
+          "储物柜",
+          "cabinet",
+          "low cabinet",
+          "storage"
+        ],
+        "compositionSlots": [
+          "storage.cabinet"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 114,
+          "drawCallEstimate": 5,
+          "materialCount": 3,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "furn.chair-02",
+        "slug": "furn-chair-02",
+        "name": "木椅",
+        "category": "furniture",
+        "group": "B",
+        "slot": "Chair",
+        "purpose": "简洁木椅，适合阅览与讨论区。",
+        "tags": [
+          "木椅",
+          "椅子",
+          "座椅",
+          "wooden chair",
+          "chair",
+          "seating"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/furn-chair-02.glb",
+          "preview": "previews/furn-chair-02.png",
+          "thumbnail": "thumbnails/furn-chair-02.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.38,
+            0.893,
+            0.38
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "木椅",
+          "椅子",
+          "座椅",
+          "wooden chair",
+          "chair",
+          "seating"
+        ],
+        "compositionSlots": [
+          "seating.wood"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 170,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "furn.desk-01",
+        "slug": "furn-desk-01",
+        "name": "办公桌",
+        "category": "furniture",
+        "group": "B",
+        "slot": "Desk",
+        "purpose": "带抽屉的办公桌，适合教师工位与记录区。",
+        "tags": [
+          "办公桌",
+          "书桌",
+          "桌子",
+          "desk",
+          "table",
+          "work surface"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/furn-desk-01.glb",
+          "preview": "previews/furn-desk-01.png",
+          "thumbnail": "thumbnails/furn-desk-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.506,
+            0.788,
+            0.804
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "办公桌",
+          "书桌",
+          "桌子",
+          "desk",
+          "table",
+          "work surface"
+        ],
+        "compositionSlots": [
+          "desk.work"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 198,
+          "drawCallEstimate": 3,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "furn.stool-01",
+        "slug": "furn-stool-01",
+        "name": "高脚凳",
+        "category": "furniture",
+        "group": "B",
+        "slot": "Stool",
+        "purpose": "方形高脚凳，适合工作台与吧台。",
+        "tags": [
+          "高脚凳",
+          "凳子",
+          "实验凳",
+          "stool",
+          "lab stool",
+          "high stool",
+          "seating"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/furn-stool-01.glb",
+          "preview": "previews/furn-stool-01.png",
+          "thumbnail": "thumbnails/furn-stool-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.292,
+            0.769,
+            0.281
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "高脚凳",
+          "凳子",
+          "实验凳",
+          "stool",
+          "lab stool",
+          "high stool",
+          "seating"
+        ],
+        "compositionSlots": [
+          "seating.lab"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 142,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "int.holographic-projector-01",
+        "slug": "int-holographic-projector-01",
+        "name": "全息投影台",
+        "category": "interactive",
+        "group": "E",
+        "slot": "Holographic Projector",
+        "purpose": "投射行星全息影像的投影台，用于讲解与提示。",
+        "tags": [
+          "全息投影",
+          "投影台",
+          "全息",
+          "holographic projector",
+          "hologram",
+          "display",
+          "全息投影台",
+          "projector"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/int-holographic-projector-01.glb",
+          "preview": "previews/int-holographic-projector-01.png",
+          "thumbnail": "thumbnails/int-holographic-projector-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.8,
+            0.64,
+            0.8
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "全息投影",
+          "投影台",
+          "全息",
+          "holographic projector",
+          "hologram",
+          "display",
+          "全息投影台",
+          "projector"
+        ],
+        "compositionSlots": [
+          "interaction.hologram"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 140,
+          "drawCallEstimate": 3,
+          "materialCount": 1,
+          "textureMemoryKB": 1024,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "int.interactive-pedestal-01",
+        "slug": "int-interactive-pedestal-01",
+        "name": "交互基座",
+        "category": "interactive",
+        "group": "E",
+        "slot": "Interactive Pedestal",
+        "purpose": "古典石质基座，用于承载可交互展品与核心道具。",
+        "tags": [
+          "交互基座",
+          "基座",
+          "操作台",
+          "interactive pedestal",
+          "pedestal",
+          "console base"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/int-interactive-pedestal-01.glb",
+          "preview": "previews/int-interactive-pedestal-01.png",
+          "thumbnail": "thumbnails/int-interactive-pedestal-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.697,
+            0.926,
+            0.697
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "交互基座",
+          "基座",
+          "操作台",
+          "interactive pedestal",
+          "pedestal",
+          "console base"
+        ],
+        "compositionSlots": [
+          "interaction.pedestal"
+        ],
+        "performance": {
+          "triangleTier": "medium",
+          "triangleCount": 1182,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 0,
+          "webCostClass": "medium",
+          "recommendedLod": "optional"
+        }
+      },
+      {
+        "id": "nat-bush",
+        "slug": "nat-bush",
+        "name": "灌木",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "中灌木",
+        "tags": [
+          "灌木",
+          "绿篱",
+          "bush",
+          "shrub",
+          "hedge",
+          "vegetation"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-bush.glb",
+          "preview": "previews/nat-bush.png",
+          "thumbnail": "thumbnails/nat-bush.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.199,
+            0.717,
+            1.199
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "灌木",
+          "绿篱",
+          "bush",
+          "shrub",
+          "hedge",
+          "vegetation"
+        ],
+        "compositionSlots": [
+          "terrain.bush"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 104,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "nat-bush-large",
+        "slug": "nat-bush-large",
+        "name": "大灌木",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "大灌木丛",
+        "tags": [
+          "灌木",
+          "绿篱",
+          "bush",
+          "shrub",
+          "hedge",
+          "vegetation",
+          "大灌木"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-bush-large.glb",
+          "preview": "previews/nat-bush-large.png",
+          "thumbnail": "thumbnails/nat-bush-large.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.601,
+            1.039,
+            1.436
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "灌木",
+          "绿篱",
+          "bush",
+          "shrub",
+          "hedge",
+          "vegetation",
+          "大灌木"
+        ],
+        "compositionSlots": [
+          "terrain.bush"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 60,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "nat-fence",
+        "slug": "nat-fence",
+        "name": "木栅栏 2 m",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "边界木栅栏",
+        "tags": [
+          "栅栏",
+          "围栏",
+          "栅栏门",
+          "fence",
+          "gate",
+          "boundary",
+          "木栅栏 2 m",
+          "木栅栏",
+          "2",
+          "m"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-fence.glb",
+          "preview": "previews/nat-fence.png",
+          "thumbnail": "thumbnails/nat-fence.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            2,
+            0.69,
+            0.14
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "栅栏",
+          "围栏",
+          "栅栏门",
+          "fence",
+          "gate",
+          "boundary",
+          "木栅栏 2 m",
+          "木栅栏",
+          "2",
+          "m"
+        ],
+        "compositionSlots": [
+          "terrain.fence"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 64,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "nat-flower-purple",
+        "slug": "nat-flower-purple",
+        "name": "紫花",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "紫色野花",
+        "tags": [
+          "花",
+          "野花",
+          "flower",
+          "wildflower",
+          "color accent",
+          "detail",
+          "紫花"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-flower-purple.glb",
+          "preview": "previews/nat-flower-purple.png",
+          "thumbnail": "thumbnails/nat-flower-purple.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.396,
+            0.603,
+            0.45
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "not-required",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "花",
+          "野花",
+          "flower",
+          "wildflower",
+          "color accent",
+          "detail",
+          "紫花"
+        ],
+        "compositionSlots": [
+          "terrain.flower"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 76,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "nat-flower-red",
+        "slug": "nat-flower-red",
+        "name": "红花",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "红色野花",
+        "tags": [
+          "花",
+          "野花",
+          "flower",
+          "wildflower",
+          "color accent",
+          "detail",
+          "红花"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-flower-red.glb",
+          "preview": "previews/nat-flower-red.png",
+          "thumbnail": "thumbnails/nat-flower-red.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.396,
+            0.727,
+            0.45
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "not-required",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "花",
+          "野花",
+          "flower",
+          "wildflower",
+          "color accent",
+          "detail",
+          "红花"
+        ],
+        "compositionSlots": [
+          "terrain.flower"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 76,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "nat-flower-yellow",
+        "slug": "nat-flower-yellow",
+        "name": "黄花",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "黄色野花",
+        "tags": [
+          "花",
+          "野花",
+          "flower",
+          "wildflower",
+          "color accent",
+          "detail",
+          "黄花"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-flower-yellow.glb",
+          "preview": "previews/nat-flower-yellow.png",
+          "thumbnail": "thumbnails/nat-flower-yellow.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.396,
+            0.479,
+            0.45
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "not-required",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "花",
+          "野花",
+          "flower",
+          "wildflower",
+          "color accent",
+          "detail",
+          "黄花"
+        ],
+        "compositionSlots": [
+          "terrain.flower"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 76,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "nat-grass-tuft",
+        "slug": "nat-grass-tuft",
+        "name": "草丛",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "高草丛",
+        "tags": [
+          "草丛",
+          "矮草",
+          "草簇",
+          "grass tuft",
+          "grass",
+          "detail"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-grass-tuft.glb",
+          "preview": "previews/nat-grass-tuft.png",
+          "thumbnail": "thumbnails/nat-grass-tuft.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.9,
+            0.559,
+            0.898
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "not-required",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "草丛",
+          "矮草",
+          "草簇",
+          "grass tuft",
+          "grass",
+          "detail"
+        ],
+        "compositionSlots": [
+          "terrain.grass.detail"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 224,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "nat-log",
+        "slug": "nat-log",
+        "name": "倒木",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "倒伏树干",
+        "tags": [
+          "倒木",
+          "树桩",
+          "枯木",
+          "fallen log",
+          "stump",
+          "deadwood",
+          "log"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-log.glb",
+          "preview": "previews/nat-log.png",
+          "thumbnail": "thumbnails/nat-log.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            2.2,
+            1.628,
+            6.675
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "倒木",
+          "树桩",
+          "枯木",
+          "fallen log",
+          "stump",
+          "deadwood",
+          "log"
+        ],
+        "compositionSlots": [
+          "terrain.deadwood"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 200,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "nat-rock-a",
+        "slug": "nat-rock-a",
+        "name": "大岩石 A",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "主景大岩石",
+        "tags": [
+          "岩石",
+          "大岩石",
+          "rock",
+          "boulder",
+          "nature",
+          "大岩石 A",
+          "A"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-rock-a.glb",
+          "preview": "previews/nat-rock-a.png",
+          "thumbnail": "thumbnails/nat-rock-a.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.392,
+            0.461,
+            1.801
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "岩石",
+          "大岩石",
+          "rock",
+          "boulder",
+          "nature",
+          "大岩石 A",
+          "A"
+        ],
+        "compositionSlots": [
+          "terrain.rock.large"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 80,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "nat-rock-b",
+        "slug": "nat-rock-b",
+        "name": "大岩石 B",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "次景大岩石",
+        "tags": [
+          "岩石",
+          "大岩石",
+          "rock",
+          "boulder",
+          "nature",
+          "大岩石 B",
+          "B"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-rock-b.glb",
+          "preview": "previews/nat-rock-b.png",
+          "thumbnail": "thumbnails/nat-rock-b.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.601,
+            0.483,
+            1.527
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "岩石",
+          "大岩石",
+          "rock",
+          "boulder",
+          "nature",
+          "大岩石 B",
+          "B"
+        ],
+        "compositionSlots": [
+          "terrain.rock.large"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 72,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "nat-stone-tall",
+        "slug": "nat-stone-tall",
+        "name": "立石",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "竖立景观石",
+        "tags": [
+          "立石",
+          "石柱",
+          "standing stone",
+          "monolith",
+          "landmark",
+          "rock"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-stone-tall.glb",
+          "preview": "previews/nat-stone-tall.png",
+          "thumbnail": "thumbnails/nat-stone-tall.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            6.753,
+            1.802,
+            5.67
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "立石",
+          "石柱",
+          "standing stone",
+          "monolith",
+          "landmark",
+          "rock"
+        ],
+        "compositionSlots": [
+          "terrain.stone.tall"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 64,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "nat-tree-broad",
+        "slug": "nat-tree-broad",
+        "name": "圆冠树",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "圆冠阔叶树",
+        "tags": [
+          "树",
+          "乔木",
+          "橡树",
+          "松树",
+          "tree",
+          "oak",
+          "pine",
+          "canopy",
+          "vegetation",
+          "圆冠树"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-tree-broad.glb",
+          "preview": "previews/nat-tree-broad.png",
+          "thumbnail": "thumbnails/nat-tree-broad.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.591,
+            3.6,
+            1.378
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "树",
+          "乔木",
+          "橡树",
+          "松树",
+          "tree",
+          "oak",
+          "pine",
+          "canopy",
+          "vegetation",
+          "圆冠树"
+        ],
+        "compositionSlots": [
+          "terrain.tree"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 114,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "recommended"
+        }
+      },
+      {
+        "id": "nat-tree-oak",
+        "slug": "nat-tree-oak",
+        "name": "橡树",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "阔叶主树",
+        "tags": [
+          "树",
+          "乔木",
+          "橡树",
+          "松树",
+          "tree",
+          "oak",
+          "pine",
+          "canopy",
+          "vegetation"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-tree-oak.glb",
+          "preview": "previews/nat-tree-oak.png",
+          "thumbnail": "thumbnails/nat-tree-oak.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            2.194,
+            4.201,
+            2.534
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "树",
+          "乔木",
+          "橡树",
+          "松树",
+          "tree",
+          "oak",
+          "pine",
+          "canopy",
+          "vegetation"
+        ],
+        "compositionSlots": [
+          "terrain.tree"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 196,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "recommended"
+        }
+      },
+      {
+        "id": "nat-tree-pine",
+        "slug": "nat-tree-pine",
+        "name": "高松",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "针叶高树",
+        "tags": [
+          "树",
+          "乔木",
+          "橡树",
+          "松树",
+          "tree",
+          "oak",
+          "pine",
+          "canopy",
+          "vegetation",
+          "高松"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-tree-pine.glb",
+          "preview": "previews/nat-tree-pine.png",
+          "thumbnail": "thumbnails/nat-tree-pine.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.313,
+            5.199,
+            1.332
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "树",
+          "乔木",
+          "橡树",
+          "松树",
+          "tree",
+          "oak",
+          "pine",
+          "canopy",
+          "vegetation",
+          "高松"
+        ],
+        "compositionSlots": [
+          "terrain.tree"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 78,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "recommended"
+        }
+      },
+      {
+        "id": "nat-tree-pine-round",
+        "slug": "nat-tree-pine-round",
+        "name": "圆冠松",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "针叶圆冠树",
+        "tags": [
+          "树",
+          "乔木",
+          "橡树",
+          "松树",
+          "tree",
+          "oak",
+          "pine",
+          "canopy",
+          "vegetation",
+          "圆冠松"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-tree-pine-round.glb",
+          "preview": "previews/nat-tree-pine-round.png",
+          "thumbnail": "thumbnails/nat-tree-pine-round.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.988,
+            4.401,
+            2.295
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "树",
+          "乔木",
+          "橡树",
+          "松树",
+          "tree",
+          "oak",
+          "pine",
+          "canopy",
+          "vegetation",
+          "圆冠松"
+        ],
+        "compositionSlots": [
+          "terrain.tree"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 204,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "recommended"
+        }
+      },
+      {
+        "id": "nat-tree-small",
+        "slug": "nat-tree-small",
+        "name": "小树",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "幼树/小乔木",
+        "tags": [
+          "树",
+          "乔木",
+          "橡树",
+          "松树",
+          "tree",
+          "oak",
+          "pine",
+          "canopy",
+          "vegetation",
+          "小树"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-tree-small.glb",
+          "preview": "previews/nat-tree-small.png",
+          "thumbnail": "thumbnails/nat-tree-small.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.703,
+            2.2,
+            0.812
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "树",
+          "乔木",
+          "橡树",
+          "松树",
+          "tree",
+          "oak",
+          "pine",
+          "canopy",
+          "vegetation",
+          "小树"
+        ],
+        "compositionSlots": [
+          "terrain.tree"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 62,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "recommended"
+        }
+      }
+    ]
+  },
+  "entryScene": {
+    "sceneKey": "region.nature.river-camp",
+    "spawnId": "spawn.player.start",
+    "position": [
+      0,
+      0,
+      46
+    ],
+    "facing": [
+      0,
+      0,
+      -1
+    ]
+  },
+  "interiorSceneMap": {
+    "interior.nature.field-station": "generic.interior",
+    "interior.nature.eco-lab": "generic.interior"
+  },
+  "sceneKeys": [
+    "generic.interior",
+    "region.nature.river-camp"
+  ],
+  "generatedAt": "2026-12-06T03:32:22.960Z",
+  "specHash": "08bc96335a035abf1bd114af61e1922b51ca3f675fe521ff1362b49ffef0cec6",
+  "appliedPatches": [],
+  "sourceRefs": {
+    "generatorVersion": "compile-bundle/0.1.0",
+    "assetIndexVersion": "",
+    "specFile": "world-spec.json"
+  },
+  "extensions": {
+    "runtime": {
+      "mode": "generic"
+    }
+  }
+}

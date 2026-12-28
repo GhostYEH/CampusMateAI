@@ -210,15 +210,6 @@ class Settings(BaseSettings):
     wallpaper_rate_window_seconds: int = 60
     wallpaper_rate_max: int = 30
 
-    # ===== Focus Realtime Voice（所有值仅后端环境变量） =====
-    # AppId 可以下发给客户端；AppKey、AK/SK 和 VoiceChat 配置绝不能离开后端。
-    volc_rtc_app_id: str = ""
-    volc_rtc_app_key: str = ""
-    volc_access_key_id: str = ""
-    volc_secret_access_key: str = ""
-    volc_rtc_voicechat_config_json: str = ""
-    volc_rtc_token_ttl_seconds: int = 1800
-    volc_rtc_agent_user_id: str = "campusmate_focus_ai"
     # ===== Focus Realtime Voice / Seeduplex 3.0 =====
     # Long-lived API key stays exclusively on the backend.
     volc_seeduplex_api_key: str = ""

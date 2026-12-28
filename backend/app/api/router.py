@@ -49,7 +49,6 @@ from .routes import (
     agent_runtime,
     final_review,
     course_research,
-    learning_rooms,
     study_rooms,
 )
 
@@ -121,7 +120,6 @@ api_router.include_router(course_research.router)
 # 否则会产生重复的 OpenAPI operationId。
 # CampusMate EduConnector — 高校教务系统统一连接层
 api_router.include_router(edu.router)
-api_router.include_router(learning_rooms.router)
 api_router.include_router(study_rooms.router)
 
 __all__ = ["api_router"]

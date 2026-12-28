@@ -1,0 +1,1932 @@
+{
+  "schemaVersion": "facility-registry/2.0",
+  "worldId": "world.shell.hewang",
+  "count": 36,
+  "categories": [
+    {
+      "categoryId": "world",
+      "label": "世界与导航",
+      "range": "01—07",
+      "color": "#C67F2D"
+    },
+    {
+      "categoryId": "science",
+      "label": "科学实验",
+      "range": "08—12",
+      "color": "#2F8F86"
+    },
+    {
+      "categoryId": "workshop",
+      "label": "工坊制造",
+      "range": "13—15",
+      "color": "#B8653A"
+    },
+    {
+      "categoryId": "nature",
+      "label": "自然探索",
+      "range": "16—19",
+      "color": "#5E8C4A"
+    },
+    {
+      "categoryId": "observation",
+      "label": "观测研究",
+      "range": "20—22",
+      "color": "#4C7FA8"
+    },
+    {
+      "categoryId": "history",
+      "label": "历史人文",
+      "range": "23—26",
+      "color": "#8A6A9E"
+    },
+    {
+      "categoryId": "life",
+      "label": "生活与成长",
+      "range": "27—30",
+      "color": "#B78B3E"
+    },
+    {
+      "categoryId": "challenge",
+      "label": "挑战与探索",
+      "range": "31—36",
+      "color": "#A8443A"
+    }
+  ],
+  "facilities": [
+    {
+      "facilityId": "facility.01.world-gate",
+      "index": 1,
+      "categoryId": "world",
+      "name": "世界入口与传送门",
+      "shortName": "世界入口与传送门",
+      "islandId": "island.central",
+      "biome": "temperate",
+      "position": [
+        12.97,
+        0,
+        84.6
+      ],
+      "mapPosition": [
+        12.97,
+        84.6
+      ],
+      "yawDeg": -90,
+      "approach": [
+        5.86,
+        84.6
+      ],
+      "approachDistance": 7.11,
+      "visual": {
+        "kind": "world-gate",
+        "assetId": null,
+        "scale": 1.2,
+        "blockRadius": 6.5,
+        "accent": "#C67F2D"
+      },
+      "interaction": {
+        "type": "portal-info",
+        "interactableId": "int.facility.01.world-gate",
+        "range": 4.875,
+        "prompt": "E 查看世界入口与传送门"
+      },
+      "unlock": {
+        "state": "unlocked"
+      },
+      "capabilities": [
+        "dialogue",
+        "quest"
+      ],
+      "courseTags": [
+        "all",
+        "orientation"
+      ],
+      "contentSlot": "content.facility.01.world-gate",
+      "description": "进入河湾学苑的第一座门，连接出生点与世界传送网络。",
+      "activityId": "act.shell.orient.gate",
+      "npcAnchorId": "npc.anchor.central.guide"
+    },
+    {
+      "facilityId": "facility.02.central-plaza",
+      "index": 2,
+      "categoryId": "world",
+      "name": "中央广场（世界枢纽）",
+      "shortName": "中央广场",
+      "islandId": "island.central",
+      "biome": "temperate",
+      "position": [
+        0,
+        0,
+        21.6
+      ],
+      "mapPosition": [
+        0,
+        21.6
+      ],
+      "yawDeg": 0,
+      "approach": [
+        0,
+        28.6
+      ],
+      "approachDistance": 7,
+      "visual": {
+        "kind": "plaza",
+        "assetId": null,
+        "scale": 1.2,
+        "blockRadius": 8.5,
+        "accent": "#C67F2D"
+      },
+      "interaction": {
+        "type": "panel",
+        "interactableId": "int.facility.02.central-plaza",
+        "range": 5,
+        "prompt": "E 查看中央广场"
+      },
+      "unlock": {
+        "state": "unlocked"
+      },
+      "capabilities": [
+        "quest",
+        "items"
+      ],
+      "courseTags": [
+        "all"
+      ],
+      "contentSlot": "content.facility.02.central-plaza",
+      "description": "中央喷泉与环形广场，所有主路的交汇点。",
+      "activityId": "",
+      "npcAnchorId": ""
+    },
+    {
+      "facilityId": "facility.03.npc-hub",
+      "index": 3,
+      "categoryId": "world",
+      "name": "露天剧场",
+      "shortName": "露天剧场",
+      "islandId": "island.central",
+      "biome": "temperate",
+      "position": [
+        -50.4,
+        0,
+        43.2
+      ],
+      "mapPosition": [
+        -50.4,
+        43.2
+      ],
+      "yawDeg": 90,
+      "approach": [
+        -43.95,
+        43.2
+      ],
+      "approachDistance": 6.450000000000001,
+      "visual": {
+        "kind": "amphitheater",
+        "assetId": null,
+        "scale": 1.2,
+        "blockRadius": 7,
+        "accent": "#C67F2D"
+      },
+      "interaction": {
+        "type": "panel",
+        "interactableId": "int.facility.03.npc-hub",
+        "range": 5,
+        "prompt": "E 查看露天剧场"
+      },
+      "unlock": {
+        "state": "unlocked"
+      },
+      "capabilities": [
+        "dialogue",
+        "quest"
+      ],
+      "courseTags": [
+        "all",
+        "orientation"
+      ],
+      "contentSlot": "content.facility.03.npc-hub",
+      "description": "沿阶梯入座，在灯下翻开讲台上的书。这里是师生集合与分享见闻的地方。",
+      "activityId": "act.shell.orient.gather",
+      "npcAnchorId": ""
+    },
+    {
+      "facilityId": "facility.04.quest-board",
+      "index": 4,
+      "categoryId": "world",
+      "name": "任务公告板 / 剧情任务",
+      "shortName": "任务公告板",
+      "islandId": "island.central",
+      "biome": "temperate",
+      "position": [
+        32.4,
+        0,
+        39.6
+      ],
+      "mapPosition": [
+        32.4,
+        39.6
+      ],
+      "yawDeg": 0,
+      "approach": [
+        32.4,
+        43.96
+      ],
+      "approachDistance": 4.36,
+      "visual": {
+        "kind": "quest-board",
+        "assetId": null,
+        "scale": 1.2,
+        "blockRadius": 3.2,
+        "accent": "#C67F2D"
+      },
+      "interaction": {
+        "type": "quest-board",
+        "interactableId": "int.facility.04.quest-board",
+        "range": 3,
+        "prompt": "E 查看任务公告板 / 剧情任务"
+      },
+      "unlock": {
+        "state": "unlocked"
+      },
+      "capabilities": [
+        "quest",
+        "achievement"
+      ],
+      "courseTags": [
+        "all"
+      ],
+      "contentSlot": "content.facility.04.quest-board",
+      "description": "主线、支线与当前课程任务的公告入口。",
+      "activityId": "",
+      "npcAnchorId": "npc.anchor.central.questmaster"
+    },
+    {
+      "facilityId": "facility.05.world-map",
+      "index": 5,
+      "categoryId": "world",
+      "name": "世界地图与快速传送",
+      "shortName": "世界地图与快速传送",
+      "islandId": "island.central",
+      "biome": "temperate",
+      "position": [
+        50.4,
+        0,
+        7.2
+      ],
+      "mapPosition": [
+        50.4,
+        7.2
+      ],
+      "yawDeg": 270,
+      "approach": [
+        45.49,
+        7.2
+      ],
+      "approachDistance": 4.91,
+      "visual": {
+        "kind": "world-map",
+        "assetId": null,
+        "scale": 1.2,
+        "blockRadius": 4.2,
+        "accent": "#C67F2D"
+      },
+      "interaction": {
+        "type": "open-map",
+        "interactableId": "int.facility.05.world-map",
+        "range": 3.1500000000000004,
+        "prompt": "E 查看世界地图与快速传送"
+      },
+      "unlock": {
+        "state": "unlocked"
+      },
+      "capabilities": [
+        "quest",
+        "observation"
+      ],
+      "courseTags": [
+        "all",
+        "geography"
+      ],
+      "contentSlot": "content.facility.05.world-map",
+      "description": "可展开的完整世界地图，36 个设施与传送点的导航中心。",
+      "activityId": "act.shell.orient.map",
+      "npcAnchorId": "npc.anchor.central.navigator"
+    },
+    {
+      "facilityId": "facility.06.achievements",
+      "index": 6,
+      "categoryId": "world",
+      "name": "成就与收藏展示",
+      "shortName": "成就与收藏展示",
+      "islandId": "island.central",
+      "biome": "temperate",
+      "position": [
+        -19.68,
+        0,
+        -34.88
+      ],
+      "mapPosition": [
+        -19.68,
+        -34.88
+      ],
+      "yawDeg": -56,
+      "approach": [
+        -25.6,
+        -30.94
+      ],
+      "approachDistance": 7.11,
+      "visual": {
+        "kind": "gallery",
+        "assetId": null,
+        "scale": 1.2,
+        "blockRadius": 6.5,
+        "accent": "#C67F2D"
+      },
+      "interaction": {
+        "type": "achievements",
+        "interactableId": "int.facility.06.achievements",
+        "range": 4.875,
+        "prompt": "E 查看成就与收藏展示"
+      },
+      "unlock": {
+        "state": "unlocked"
+      },
+      "capabilities": [
+        "achievement",
+        "items"
+      ],
+      "courseTags": [
+        "all"
+      ],
+      "contentSlot": "content.facility.06.achievements",
+      "description": "展示徽章、证据与收藏的荣誉廊。",
+      "activityId": "",
+      "npcAnchorId": ""
+    },
+    {
+      "facilityId": "facility.07.rest-camp",
+      "index": 7,
+      "categoryId": "world",
+      "name": "休息营地 / 存档点",
+      "shortName": "休息营地",
+      "islandId": "island.central",
+      "biome": "temperate",
+      "position": [
+        -82.8,
+        0,
+        61.2
+      ],
+      "mapPosition": [
+        -82.8,
+        61.2
+      ],
+      "yawDeg": 45,
+      "approach": [
+        -78.82,
+        65.18
+      ],
+      "approachDistance": 5.625,
+      "visual": {
+        "kind": "camp",
+        "assetId": null,
+        "scale": 1.2,
+        "blockRadius": 5.5,
+        "accent": "#C67F2D"
+      },
+      "interaction": {
+        "type": "save",
+        "interactableId": "int.facility.07.rest-camp",
+        "range": 4.125,
+        "prompt": "E 查看休息营地 / 存档点"
+      },
+      "unlock": {
+        "state": "unlocked"
+      },
+      "capabilities": [
+        "items"
+      ],
+      "courseTags": [
+        "all"
+      ],
+      "contentSlot": "content.facility.07.rest-camp",
+      "description": "篝火、帐篷与存档石碑；在这里休息会写入世界存档。",
+      "activityId": "",
+      "npcAnchorId": ""
+    },
+    {
+      "facilityId": "facility.08.comprehensive-lab",
+      "index": 8,
+      "categoryId": "science",
+      "name": "综合实验室（通用实验）",
+      "shortName": "综合实验室",
+      "islandId": "island.science",
+      "biome": "research",
+      "position": [
+        168.14,
+        7.08,
+        -45.53
+      ],
+      "mapPosition": [
+        168.14,
+        -45.53
+      ],
+      "yawDeg": -117,
+      "approach": [
+        161.26,
+        -48.97
+      ],
+      "approachDistance": 7.69,
+      "visual": {
+        "kind": "lab",
+        "assetId": "arch.laboratory-01",
+        "scale": 0.864,
+        "blockRadius": 7.2,
+        "accent": "#2F8F86"
+      },
+      "interaction": {
+        "type": "station",
+        "interactableId": "int.facility.08.comprehensive-lab",
+        "range": 5,
+        "prompt": "E 查看综合实验室"
+      },
+      "unlock": {
+        "state": "unlocked"
+      },
+      "capabilities": [
+        "experiment",
+        "data"
+      ],
+      "courseTags": [
+        "physics",
+        "chemistry",
+        "biology",
+        "science"
+      ],
+      "contentSlot": "content.facility.08.comprehensive-lab",
+      "description": "可替换实验内容的通用实验室，课程层绑定实验设备与活动。",
+      "activityId": "act.shell.orient.science",
+      "npcAnchorId": ""
+    },
+    {
+      "facilityId": "facility.09.knowledge-library",
+      "index": 9,
+      "categoryId": "science",
+      "name": "知识情报馆（阅读 / 检索）",
+      "shortName": "知识情报馆",
+      "islandId": "island.science",
+      "biome": "research",
+      "position": [
+        186.16,
+        7.08,
+        -5.18
+      ],
+      "mapPosition": [
+        186.16,
+        -5.18
+      ],
+      "yawDeg": 11,
+      "approach": [
+        187.88,
+        3.4
+      ],
+      "approachDistance": 8.75,
+      "visual": {
+        "kind": "library",
+        "assetId": "arch.library-01",
+        "scale": 0.864,
+        "blockRadius": 8.5,
+        "accent": "#2F8F86"
+      },
+      "interaction": {
+        "type": "panel",
+        "interactableId": "int.facility.09.knowledge-library",
+        "range": 5,
+        "prompt": "E 查看知识情报馆"
+      },
+      "unlock": {
+        "state": "unlocked"
+      },
+      "capabilities": [
+        "dialogue",
+        "data"
+      ],
+      "courseTags": [
+        "language",
+        "history",
+        "all"
+      ],
+      "contentSlot": "content.facility.09.knowledge-library",
+      "description": "开架阅览、情报检索与 NPC 讲解的室内外结合知识馆。",
+      "activityId": "",
+      "npcAnchorId": "npc.anchor.science.mentor"
+    },
+    {
+      "facilityId": "facility.10.physics-bench",
+      "index": 10,
+      "categoryId": "science",
+      "name": "物理实验台（力 / 运动 / 电学）",
+      "shortName": "物理实验台",
+      "islandId": "island.science",
+      "biome": "research",
+      "position": [
+        228.9,
+        7.08,
+        -77.7
+      ],
+      "mapPosition": [
+        228.9,
+        -77.7
+      ],
+      "yawDeg": 135,
+      "approach": [
+        233.06,
+        -81.86
+      ],
+      "approachDistance": 5.88,
+      "visual": {
+        "kind": "physics-bench",
+        "assetId": null,
+        "scale": 1.2,
+        "blockRadius": 5,
+        "accent": "#2F8F86"
+      },
+      "interaction": {
+        "type": "station",
+        "interactableId": "int.facility.10.physics-bench",
+        "range": 3.75,
+        "prompt": "E 查看物理实验台"
+      },
+      "unlock": {
+        "state": "unlocked"
+      },
+      "capabilities": [
+        "experiment",
+        "data"
+      ],
+      "courseTags": [
+        "physics",
+        "math"
+      ],
+      "contentSlot": "content.facility.10.physics-bench",
+      "description": "单摆、轨道与电磁实验的室外实验台。",
+      "activityId": "",
+      "npcAnchorId": "npc.anchor.physics.mentor"
+    },
+    {
+      "facilityId": "facility.11.chemistry-bench",
+      "index": 11,
+      "categoryId": "science",
+      "name": "化学实验台（反应 / 合成）",
+      "shortName": "化学实验台",
+      "islandId": "island.science",
+      "biome": "research",
+      "position": [
+        259.2,
+        7.08,
+        -28.8
+      ],
+      "mapPosition": [
+        259.2,
+        -28.8
+      ],
+      "yawDeg": 270,
+      "approach": [
+        251.51,
+        -31.88
+      ],
+      "approachDistance": 8.29,
+      "visual": {
+        "kind": "chemistry-bench",
+        "assetId": null,
+        "scale": 1.2,
+        "blockRadius": 5,
+        "accent": "#2F8F86"
+      },
+      "interaction": {
+        "type": "station",
+        "interactableId": "int.facility.11.chemistry-bench",
+        "range": 3.75,
+        "prompt": "E 查看化学实验台"
+      },
+      "unlock": {
+        "state": "unlocked"
+      },
+      "capabilities": [
+        "experiment"
+      ],
+      "courseTags": [
+        "chemistry"
+      ],
+      "contentSlot": "content.facility.11.chemistry-bench",
+      "description": "反应架、通风罩与样品台；V2 演示课程在这里完成分类实践。",
+      "activityId": "",
+      "npcAnchorId": "npc.anchor.chemistry.mentor"
+    },
+    {
+      "facilityId": "facility.12.biology-observatory",
+      "index": 12,
+      "categoryId": "science",
+      "name": "生物观察台（显微 / 生态）",
+      "shortName": "生物观察台",
+      "islandId": "island.science",
+      "biome": "research",
+      "position": [
+        136.8,
+        7.08,
+        -108
+      ],
+      "mapPosition": [
+        136.8,
+        -108
+      ],
+      "yawDeg": 0,
+      "approach": [
+        136.8,
+        -102.38
+      ],
+      "approachDistance": 5.625,
+      "visual": {
+        "kind": "biology-bench",
+        "assetId": null,
+        "scale": 1.2,
+        "blockRadius": 5.5,
+        "accent": "#2F8F86"
+      },
+      "interaction": {
+        "type": "station",
+        "interactableId": "int.facility.12.biology-observatory",
+        "range": 4.125,
+        "prompt": "E 查看生物观察台"
+      },
+      "unlock": {
+        "state": "unlocked"
+      },
+      "capabilities": [
+        "experiment",
+        "observe"
+      ],
+      "courseTags": [
+        "biology",
+        "environment"
+      ],
+      "contentSlot": "content.facility.12.biology-observatory",
+      "description": "显微镜、培养箱与生态缸组成的生物观察台。",
+      "activityId": "",
+      "npcAnchorId": "npc.anchor.biology.mentor"
+    },
+    {
+      "facilityId": "facility.13.engineering-workbench",
+      "index": 13,
+      "categoryId": "workshop",
+      "name": "工程工作台（构造 / 拆装）",
+      "shortName": "工程工作台",
+      "islandId": "island.workshop",
+      "biome": "industrial",
+      "position": [
+        147.34,
+        3.54,
+        71.36
+      ],
+      "mapPosition": [
+        147.34,
+        71.36
+      ],
+      "yawDeg": 81,
+      "approach": [
+        154.76,
+        72.6
+      ],
+      "approachDistance": 7.52,
+      "visual": {
+        "kind": "workshop",
+        "assetId": "arch.workshop-01",
+        "scale": 0.96,
+        "blockRadius": 7,
+        "accent": "#B8653A"
+      },
+      "interaction": {
+        "type": "station",
+        "interactableId": "int.facility.13.engineering-workbench",
+        "range": 5,
+        "prompt": "E 查看工程工作台"
+      },
+      "unlock": {
+        "state": "unlocked"
+      },
+      "capabilities": [
+        "craft",
+        "experiment"
+      ],
+      "courseTags": [
+        "engineering",
+        "technology"
+      ],
+      "contentSlot": "content.facility.13.engineering-workbench",
+      "description": "工具墙、工作台与零件架，工程课程的构造与拆装入口。",
+      "activityId": "act.shell.orient.workshop",
+      "npcAnchorId": "npc.anchor.engineering.mentor"
+    },
+    {
+      "facilityId": "facility.14.mechanical-assembly",
+      "index": 14,
+      "categoryId": "workshop",
+      "name": "机械组装台（装配 / 机械）",
+      "shortName": "机械组装台",
+      "islandId": "island.workshop",
+      "biome": "industrial",
+      "position": [
+        193.66,
+        3.54,
+        66.42
+      ],
+      "mapPosition": [
+        193.66,
+        66.42
+      ],
+      "yawDeg": 175,
+      "approach": [
+        194.22,
+        59.75
+      ],
+      "approachDistance": 6.7,
+      "visual": {
+        "kind": "assembly",
+        "assetId": null,
+        "scale": 1.2,
+        "blockRadius": 6,
+        "accent": "#B8653A"
+      },
+      "interaction": {
+        "type": "panel",
+        "interactableId": "int.facility.14.mechanical-assembly",
+        "range": 4.5,
+        "prompt": "E 查看机械组装台"
+      },
+      "unlock": {
+        "state": "unlocked"
+      },
+      "capabilities": [
+        "craft",
+        "data"
+      ],
+      "courseTags": [
+        "engineering",
+        "mechanics"
+      ],
+      "contentSlot": "content.facility.14.mechanical-assembly",
+      "description": "吊装架、齿轮与装配平台，可承载机械结构活动。",
+      "activityId": "",
+      "npcAnchorId": ""
+    },
+    {
+      "facilityId": "facility.15.robot-track",
+      "index": 15,
+      "categoryId": "workshop",
+      "name": "机器人测试跑道（编程 / 控制）",
+      "shortName": "机器人测试跑道",
+      "islandId": "island.workshop",
+      "biome": "industrial",
+      "position": [
+        352.8,
+        3.54,
+        194.4
+      ],
+      "mapPosition": [
+        352.8,
+        194.4
+      ],
+      "yawDeg": 270,
+      "approach": [
+        346.35,
+        194.4
+      ],
+      "approachDistance": 6.450000000000001,
+      "visual": {
+        "kind": "robot-track",
+        "assetId": null,
+        "scale": 1.2,
+        "blockRadius": 7,
+        "accent": "#B8653A"
+      },
+      "interaction": {
+        "type": "panel",
+        "interactableId": "int.facility.15.robot-track",
+        "range": 5,
+        "prompt": "E 查看机器人测试跑道"
+      },
+      "unlock": {
+        "state": "unlocked"
+      },
+      "capabilities": [
+        "craft",
+        "puzzle",
+        "data"
+      ],
+      "courseTags": [
+        "computer-science",
+        "engineering"
+      ],
+      "contentSlot": "content.facility.15.robot-track",
+      "description": "围栏跑道、传送带与测试门，用于编程控制挑战。",
+      "activityId": "",
+      "npcAnchorId": ""
+    },
+    {
+      "facilityId": "facility.16.hydrology-bench",
+      "index": 16,
+      "categoryId": "nature",
+      "name": "水文实验台（测量 / 水质）",
+      "shortName": "水文实验台",
+      "islandId": "island.nature",
+      "biome": "forest",
+      "position": [
+        -140.08,
+        -2.36,
+        102.95
+      ],
+      "mapPosition": [
+        -140.08,
+        102.95
+      ],
+      "yawDeg": -36,
+      "approach": [
+        -144.77,
+        109.51
+      ],
+      "approachDistance": 8.06,
+      "visual": {
+        "kind": "hydrology",
+        "assetId": null,
+        "scale": 1.2,
+        "blockRadius": 5,
+        "accent": "#5E8C4A"
+      },
+      "interaction": {
+        "type": "station",
+        "interactableId": "int.facility.16.hydrology-bench",
+        "range": 3.75,
+        "prompt": "E 查看水文实验台"
+      },
+      "unlock": {
+        "state": "unlocked"
+      },
+      "capabilities": [
+        "experiment",
+        "observe"
+      ],
+      "courseTags": [
+        "environment",
+        "geography"
+      ],
+      "contentSlot": "content.facility.16.hydrology-bench",
+      "description": "临水取样平台、量筒与水循环装置。",
+      "activityId": "",
+      "npcAnchorId": "npc.anchor.hydrology.researcher"
+    },
+    {
+      "facilityId": "facility.17.greenhouse",
+      "index": 17,
+      "categoryId": "nature",
+      "name": "生态温室（植物培育 / 生态）",
+      "shortName": "生态温室",
+      "islandId": "island.nature",
+      "biome": "forest",
+      "position": [
+        -198.04,
+        -2.36,
+        75.48
+      ],
+      "mapPosition": [
+        -198.04,
+        75.48
+      ],
+      "yawDeg": 18,
+      "approach": [
+        -195.53,
+        83
+      ],
+      "approachDistance": 7.93,
+      "visual": {
+        "kind": "greenhouse",
+        "assetId": null,
+        "scale": 1.2,
+        "blockRadius": 7.5,
+        "accent": "#5E8C4A"
+      },
+      "interaction": {
+        "type": "panel",
+        "interactableId": "int.facility.17.greenhouse",
+        "range": 5,
+        "prompt": "E 查看生态温室"
+      },
+      "unlock": {
+        "state": "unlocked"
+      },
+      "capabilities": [
+        "observe",
+        "craft"
+      ],
+      "courseTags": [
+        "biology",
+        "environment"
+      ],
+      "contentSlot": "content.facility.17.greenhouse",
+      "description": "玻璃穹顶温室与种植床，可承载植物与生态课程。",
+      "activityId": "",
+      "npcAnchorId": ""
+    },
+    {
+      "facilityId": "facility.18.nature-observation",
+      "index": 18,
+      "categoryId": "nature",
+      "name": "自然观察区（观察 / 采集）",
+      "shortName": "自然观察区",
+      "islandId": "island.nature",
+      "biome": "forest",
+      "position": [
+        -203.18,
+        -2.36,
+        149.04
+      ],
+      "mapPosition": [
+        -203.18,
+        149.04
+      ],
+      "yawDeg": -31,
+      "approach": [
+        -206.42,
+        154.44
+      ],
+      "approachDistance": 6.29,
+      "visual": {
+        "kind": "nature-deck",
+        "assetId": null,
+        "scale": 1.2,
+        "blockRadius": 5.5,
+        "accent": "#5E8C4A"
+      },
+      "interaction": {
+        "type": "panel",
+        "interactableId": "int.facility.18.nature-observation",
+        "range": 4.125,
+        "prompt": "E 查看自然观察区"
+      },
+      "unlock": {
+        "state": "unlocked"
+      },
+      "capabilities": [
+        "observe",
+        "collect"
+      ],
+      "courseTags": [
+        "biology",
+        "environment"
+      ],
+      "contentSlot": "content.facility.18.nature-observation",
+      "description": "森林观察台、望远镜与鸟类巢箱。",
+      "activityId": "act.shell.orient.nature",
+      "npcAnchorId": "npc.anchor.nature.guide"
+    },
+    {
+      "facilityId": "facility.19.resource-gathering",
+      "index": 19,
+      "categoryId": "nature",
+      "name": "资源采集点（矿石 / 植物 / 材料）",
+      "shortName": "资源采集点",
+      "islandId": "island.nature",
+      "biome": "forest",
+      "position": [
+        -158.4,
+        -2.36,
+        180
+      ],
+      "mapPosition": [
+        -158.4,
+        180
+      ],
+      "yawDeg": 0,
+      "approach": [
+        -159.74,
+        173.28
+      ],
+      "approachDistance": 6.85,
+      "visual": {
+        "kind": "resource-node",
+        "assetId": null,
+        "scale": 1.2,
+        "blockRadius": 6,
+        "accent": "#5E8C4A"
+      },
+      "interaction": {
+        "type": "resource",
+        "interactableId": "int.facility.19.resource-gathering",
+        "range": 4.5,
+        "prompt": "E 查看资源采集点"
+      },
+      "unlock": {
+        "state": "unlocked"
+      },
+      "capabilities": [
+        "collect"
+      ],
+      "courseTags": [
+        "environment",
+        "geography"
+      ],
+      "contentSlot": "content.facility.19.resource-gathering",
+      "description": "可采集的矿石、木材与植物节点，接物资系统。",
+      "activityId": "",
+      "npcAnchorId": ""
+    },
+    {
+      "facilityId": "facility.20.observatory",
+      "index": 20,
+      "categoryId": "observation",
+      "name": "天文观测台（星空 / 轨道）",
+      "shortName": "天文观测台",
+      "islandId": "island.snow",
+      "biome": "alpine",
+      "position": [
+        2.48,
+        18.88,
+        -212.03
+      ],
+      "mapPosition": [
+        2.48,
+        -212.03
+      ],
+      "yawDeg": 108,
+      "approach": [
+        8.84,
+        -214.15
+      ],
+      "approachDistance": 6.7,
+      "visual": {
+        "kind": "observatory",
+        "assetId": null,
+        "scale": 1.2,
+        "blockRadius": 6,
+        "accent": "#4C7FA8"
+      },
+      "interaction": {
+        "type": "panel",
+        "interactableId": "int.facility.20.observatory",
+        "range": 4.5,
+        "prompt": "E 查看天文观测台"
+      },
+      "unlock": {
+        "state": "unlocked"
+      },
+      "capabilities": [
+        "observe",
+        "data"
+      ],
+      "courseTags": [
+        "astronomy",
+        "physics"
+      ],
+      "contentSlot": "content.facility.20.observatory",
+      "description": "雪线之上的圆顶天文台与望远镜。",
+      "activityId": "",
+      "npcAnchorId": "npc.anchor.snow.astronomer"
+    },
+    {
+      "facilityId": "facility.21.weather-station",
+      "index": 21,
+      "categoryId": "observation",
+      "name": "气象观测站（气温 / 风 / 雨水）",
+      "shortName": "气象观测站",
+      "islandId": "island.snow",
+      "biome": "alpine",
+      "position": [
+        64.8,
+        18.88,
+        -201.6
+      ],
+      "mapPosition": [
+        64.8,
+        -201.6
+      ],
+      "yawDeg": 270,
+      "approach": [
+        60.22,
+        -201.6
+      ],
+      "approachDistance": 4.58,
+      "visual": {
+        "kind": "weather-station",
+        "assetId": null,
+        "scale": 1.2,
+        "blockRadius": 3.6,
+        "accent": "#4C7FA8"
+      },
+      "interaction": {
+        "type": "panel",
+        "interactableId": "int.facility.21.weather-station",
+        "range": 3,
+        "prompt": "E 查看气象观测站"
+      },
+      "unlock": {
+        "state": "unlocked"
+      },
+      "capabilities": [
+        "observe",
+        "data"
+      ],
+      "courseTags": [
+        "geography",
+        "environment"
+      ],
+      "contentSlot": "content.facility.21.weather-station",
+      "description": "风速仪、雨量计与气象数据屏。",
+      "activityId": "",
+      "npcAnchorId": "npc.anchor.snow.meteorologist"
+    },
+    {
+      "facilityId": "facility.22.model-sandbox",
+      "index": 22,
+      "categoryId": "observation",
+      "name": "模型搭建沙盘（仿真 / 设计）",
+      "shortName": "模型搭建沙盘",
+      "islandId": "island.snow",
+      "biome": "alpine",
+      "position": [
+        81.18,
+        18.88,
+        -251.73
+      ],
+      "mapPosition": [
+        81.18,
+        -251.73
+      ],
+      "yawDeg": -16,
+      "approach": [
+        79.45,
+        -245.68
+      ],
+      "approachDistance": 6.29,
+      "visual": {
+        "kind": "model-sandbox",
+        "assetId": null,
+        "scale": 1.2,
+        "blockRadius": 5.5,
+        "accent": "#4C7FA8"
+      },
+      "interaction": {
+        "type": "panel",
+        "interactableId": "int.facility.22.model-sandbox",
+        "range": 4.125,
+        "prompt": "E 查看模型搭建沙盘"
+      },
+      "unlock": {
+        "state": "unlocked"
+      },
+      "capabilities": [
+        "data",
+        "craft"
+      ],
+      "courseTags": [
+        "math",
+        "engineering",
+        "geography"
+      ],
+      "contentSlot": "content.facility.22.model-sandbox",
+      "description": "雪原上的玻璃沙盘，用于地形、轨道与系统仿真。",
+      "activityId": "",
+      "npcAnchorId": ""
+    },
+    {
+      "facilityId": "facility.23.ruins",
+      "index": 23,
+      "categoryId": "history",
+      "name": "历史遗迹（文明探索 / 解谜）",
+      "shortName": "历史遗迹",
+      "islandId": "island.history",
+      "biome": "historic",
+      "position": [
+        108.64,
+        1.18,
+        183.86
+      ],
+      "mapPosition": [
+        108.64,
+        183.86
+      ],
+      "yawDeg": -171,
+      "approach": [
+        107.4,
+        176.44
+      ],
+      "approachDistance": 7.52,
+      "visual": {
+        "kind": "ruins",
+        "assetId": null,
+        "scale": 1.2,
+        "blockRadius": 7,
+        "accent": "#8A6A9E"
+      },
+      "interaction": {
+        "type": "panel",
+        "interactableId": "int.facility.23.ruins",
+        "range": 5,
+        "prompt": "E 查看历史遗迹"
+      },
+      "unlock": {
+        "state": "unlocked"
+      },
+      "capabilities": [
+        "puzzle",
+        "observe",
+        "collect"
+      ],
+      "courseTags": [
+        "history",
+        "language"
+      ],
+      "contentSlot": "content.facility.23.ruins",
+      "description": "断柱、拱门与考古探方，埋着可解谜的文明碎片。",
+      "activityId": "",
+      "npcAnchorId": "npc.anchor.history.archaeologist"
+    },
+    {
+      "facilityId": "facility.24.museum",
+      "index": 24,
+      "categoryId": "history",
+      "name": "文化展馆（历史事件展示）",
+      "shortName": "文化展馆",
+      "islandId": "island.history",
+      "biome": "historic",
+      "position": [
+        172.8,
+        1.18,
+        236.99
+      ],
+      "mapPosition": [
+        172.8,
+        236.99
+      ],
+      "yawDeg": 180,
+      "approach": [
+        172.8,
+        229.06
+      ],
+      "approachDistance": 7.93,
+      "visual": {
+        "kind": "museum",
+        "assetId": "arch.research-center-01",
+        "scale": 0.96,
+        "blockRadius": 7.5,
+        "accent": "#8A6A9E"
+      },
+      "interaction": {
+        "type": "panel",
+        "interactableId": "int.facility.24.museum",
+        "range": 5,
+        "prompt": "E 查看文化展馆"
+      },
+      "unlock": {
+        "state": "unlocked"
+      },
+      "capabilities": [
+        "dialogue",
+        "items"
+      ],
+      "courseTags": [
+        "history",
+        "language"
+      ],
+      "contentSlot": "content.facility.24.museum",
+      "description": "展柜、壁画与讲解厅，历史课程的主要授课空间。",
+      "activityId": "",
+      "npcAnchorId": "npc.anchor.history.curator"
+    },
+    {
+      "facilityId": "facility.25.archive",
+      "index": 25,
+      "categoryId": "history",
+      "name": "研究档案馆（检索 / 整理）",
+      "shortName": "研究档案馆",
+      "islandId": "island.history",
+      "biome": "historic",
+      "position": [
+        199.17,
+        1.18,
+        177.14
+      ],
+      "mapPosition": [
+        199.17,
+        177.14
+      ],
+      "yawDeg": -59,
+      "approach": [
+        193.07,
+        180.8
+      ],
+      "approachDistance": 7.11,
+      "visual": {
+        "kind": "archive",
+        "assetId": "arch.house-01",
+        "scale": 1.02,
+        "blockRadius": 6.5,
+        "accent": "#8A6A9E"
+      },
+      "interaction": {
+        "type": "panel",
+        "interactableId": "int.facility.25.archive",
+        "range": 4.875,
+        "prompt": "E 查看研究档案馆"
+      },
+      "unlock": {
+        "state": "unlocked"
+      },
+      "capabilities": [
+        "data",
+        "dialogue"
+      ],
+      "courseTags": [
+        "history",
+        "language",
+        "data"
+      ],
+      "contentSlot": "content.facility.25.archive",
+      "description": "档案架、检索台与可整理的材料线索。",
+      "activityId": "",
+      "npcAnchorId": ""
+    },
+    {
+      "facilityId": "facility.26.lookout",
+      "index": 26,
+      "categoryId": "history",
+      "name": "瞭望塔（地形 / 环境观察）",
+      "shortName": "瞭望塔",
+      "islandId": "island.history",
+      "biome": "historic",
+      "position": [
+        150.89,
+        1.18,
+        166.54
+      ],
+      "mapPosition": [
+        150.89,
+        166.54
+      ],
+      "yawDeg": 171,
+      "approach": [
+        151.84,
+        160.85
+      ],
+      "approachDistance": 5.77,
+      "visual": {
+        "kind": "lookout",
+        "assetId": null,
+        "scale": 1.2,
+        "blockRadius": 4.5,
+        "accent": "#8A6A9E"
+      },
+      "interaction": {
+        "type": "panel",
+        "interactableId": "int.facility.26.lookout",
+        "range": 3.375,
+        "prompt": "E 查看瞭望塔"
+      },
+      "unlock": {
+        "state": "unlocked"
+      },
+      "capabilities": [
+        "observe",
+        "puzzle"
+      ],
+      "courseTags": [
+        "geography",
+        "history"
+      ],
+      "contentSlot": "content.facility.26.lookout",
+      "description": "可登顶的木质瞭望塔，能看到整片群岛的轮廓。",
+      "activityId": "",
+      "npcAnchorId": ""
+    },
+    {
+      "facilityId": "facility.27.trading-shop",
+      "index": 27,
+      "categoryId": "life",
+      "name": "交易商店（购买 / 兑换）",
+      "shortName": "交易商店",
+      "islandId": "island.central",
+      "biome": "temperate",
+      "position": [
+        64.61,
+        0,
+        59.88
+      ],
+      "mapPosition": [
+        64.61,
+        59.88
+      ],
+      "yawDeg": 158,
+      "approach": [
+        66.64,
+        54.81
+      ],
+      "approachDistance": 5.46,
+      "visual": {
+        "kind": "shop",
+        "assetId": null,
+        "scale": 1.2,
+        "blockRadius": 4.5,
+        "accent": "#B78B3E"
+      },
+      "interaction": {
+        "type": "shop",
+        "interactableId": "int.facility.27.trading-shop",
+        "range": 3.375,
+        "prompt": "E 查看交易商店"
+      },
+      "unlock": {
+        "state": "unlocked"
+      },
+      "capabilities": [
+        "items"
+      ],
+      "courseTags": [
+        "all",
+        "finance"
+      ],
+      "contentSlot": "content.facility.27.trading-shop",
+      "description": "有真实商品目录与库存状态的商店；物品写入现有 GameState。",
+      "activityId": "",
+      "npcAnchorId": "npc.anchor.central.shopkeeper"
+    },
+    {
+      "facilityId": "facility.28.harbor-station",
+      "index": 28,
+      "categoryId": "life",
+      "name": "港口驿站（航行 / 区域探索）",
+      "shortName": "港口驿站",
+      "islandId": "island.central",
+      "biome": "temperate",
+      "position": [
+        54.87,
+        0,
+        86.4
+      ],
+      "mapPosition": [
+        54.87,
+        86.4
+      ],
+      "yawDeg": -90,
+      "approach": [
+        48.17,
+        86.4
+      ],
+      "approachDistance": 6.7,
+      "visual": {
+        "kind": "harbor",
+        "assetId": null,
+        "scale": 1.2,
+        "blockRadius": 6,
+        "accent": "#B78B3E"
+      },
+      "interaction": {
+        "type": "fast-travel",
+        "interactableId": "int.facility.28.harbor-station",
+        "range": 4.5,
+        "prompt": "E 查看港口驿站"
+      },
+      "unlock": {
+        "state": "unlocked"
+      },
+      "capabilities": [
+        "items",
+        "quest"
+      ],
+      "courseTags": [
+        "geography",
+        "all"
+      ],
+      "contentSlot": "content.facility.28.harbor-station",
+      "description": "飞艇泊岛的陆地驿站，连接世界地图快速传送。",
+      "activityId": "",
+      "npcAnchorId": "npc.anchor.central.harbormaster"
+    },
+    {
+      "facilityId": "facility.29.supply-warehouse",
+      "index": 29,
+      "categoryId": "life",
+      "name": "物资仓库（存储 / 整理）",
+      "shortName": "物资仓库",
+      "islandId": "island.workshop",
+      "biome": "industrial",
+      "position": [
+        145.43,
+        3.54,
+        136.8
+      ],
+      "mapPosition": [
+        145.43,
+        136.8
+      ],
+      "yawDeg": 90,
+      "approach": [
+        152.54,
+        136.8
+      ],
+      "approachDistance": 7.11,
+      "visual": {
+        "kind": "warehouse",
+        "assetId": null,
+        "scale": 1.2,
+        "blockRadius": 6.5,
+        "accent": "#B78B3E"
+      },
+      "interaction": {
+        "type": "inventory",
+        "interactableId": "int.facility.29.supply-warehouse",
+        "range": 4.875,
+        "prompt": "E 查看物资仓库"
+      },
+      "unlock": {
+        "state": "unlocked"
+      },
+      "capabilities": [
+        "items",
+        "craft"
+      ],
+      "courseTags": [
+        "all",
+        "engineering"
+      ],
+      "contentSlot": "content.facility.29.supply-warehouse",
+      "description": "货架、箱子与出入库台；查看现有物品与素材。",
+      "activityId": "",
+      "npcAnchorId": ""
+    },
+    {
+      "facilityId": "facility.30.interactive-workshop",
+      "index": 30,
+      "categoryId": "life",
+      "name": "交互工坊（制作 / 装饰 / 生态）",
+      "shortName": "交互工坊",
+      "islandId": "island.workshop",
+      "biome": "industrial",
+      "position": [
+        208.8,
+        3.54,
+        151.2
+      ],
+      "mapPosition": [
+        208.8,
+        151.2
+      ],
+      "yawDeg": 0,
+      "approach": [
+        208.8,
+        157.38
+      ],
+      "approachDistance": 6.175000000000001,
+      "visual": {
+        "kind": "maker-space",
+        "assetId": null,
+        "scale": 1.2,
+        "blockRadius": 6.5,
+        "accent": "#B78B3E"
+      },
+      "interaction": {
+        "type": "panel",
+        "interactableId": "int.facility.30.interactive-workshop",
+        "range": 4.875,
+        "prompt": "E 查看交互工坊"
+      },
+      "unlock": {
+        "state": "unlocked"
+      },
+      "capabilities": [
+        "craft",
+        "collect"
+      ],
+      "courseTags": [
+        "engineering",
+        "art",
+        "biology"
+      ],
+      "contentSlot": "content.facility.30.interactive-workshop",
+      "description": "开放制作台、装饰样板与生态缸，连接制作系统。",
+      "activityId": "",
+      "npcAnchorId": "npc.anchor.maker.mentor"
+    },
+    {
+      "facilityId": "facility.31.mine",
+      "index": 31,
+      "categoryId": "challenge",
+      "name": "矿山探险区（采矿 / 地质）",
+      "shortName": "矿山探险区",
+      "islandId": "island.volcano",
+      "biome": "volcanic",
+      "position": [
+        -237.6,
+        5.9,
+        -57.6
+      ],
+      "mapPosition": [
+        -237.6,
+        -57.6
+      ],
+      "yawDeg": 90,
+      "approach": [
+        -231.15,
+        -57.6
+      ],
+      "approachDistance": 6.450000000000001,
+      "visual": {
+        "kind": "mine",
+        "assetId": null,
+        "scale": 1.2,
+        "blockRadius": 7,
+        "accent": "#A8443A"
+      },
+      "interaction": {
+        "type": "resource",
+        "interactableId": "int.facility.31.mine",
+        "range": 5,
+        "prompt": "E 查看矿山探险区"
+      },
+      "unlock": {
+        "state": "unlocked"
+      },
+      "capabilities": [
+        "collect",
+        "puzzle"
+      ],
+      "courseTags": [
+        "geography",
+        "geology"
+      ],
+      "contentSlot": "content.facility.31.mine",
+      "description": "矿洞入口、矿车轨道与可采集矿脉。",
+      "activityId": "",
+      "npcAnchorId": ""
+    },
+    {
+      "facilityId": "facility.32.volcano-research",
+      "index": 32,
+      "categoryId": "challenge",
+      "name": "火山研究区（地质 / 热量）",
+      "shortName": "火山研究区",
+      "islandId": "island.volcano",
+      "biome": "volcanic",
+      "position": [
+        -187.55,
+        5.9,
+        -135.93
+      ],
+      "mapPosition": [
+        -187.55,
+        -135.93
+      ],
+      "yawDeg": 158,
+      "approach": [
+        -184.91,
+        -142.53
+      ],
+      "approachDistance": 7.11,
+      "visual": {
+        "kind": "volcano-station",
+        "assetId": null,
+        "scale": 1.2,
+        "blockRadius": 6.5,
+        "accent": "#A8443A"
+      },
+      "interaction": {
+        "type": "station",
+        "interactableId": "int.facility.32.volcano-research",
+        "range": 4.875,
+        "prompt": "E 查看火山研究区"
+      },
+      "unlock": {
+        "state": "unlocked"
+      },
+      "capabilities": [
+        "experiment",
+        "observe"
+      ],
+      "courseTags": [
+        "geography",
+        "physics"
+      ],
+      "contentSlot": "content.facility.32.volcano-research",
+      "description": "熔岩观测站、取样机械与隔热平台。",
+      "activityId": "",
+      "npcAnchorId": "npc.anchor.volcano.geologist"
+    },
+    {
+      "facilityId": "facility.33.energy-crystal",
+      "index": 33,
+      "categoryId": "challenge",
+      "name": "能源晶矿（稀有资源 / 合成）",
+      "shortName": "能源晶矿",
+      "islandId": "island.crystal",
+      "biome": "crystal",
+      "position": [
+        -280.8,
+        -9.44,
+        248.4
+      ],
+      "mapPosition": [
+        -280.8,
+        248.4
+      ],
+      "yawDeg": 0,
+      "approach": [
+        -280.8,
+        254.3
+      ],
+      "approachDistance": 5.9,
+      "visual": {
+        "kind": "crystal-mine",
+        "assetId": null,
+        "scale": 1.2,
+        "blockRadius": 6,
+        "accent": "#A8443A"
+      },
+      "interaction": {
+        "type": "resource",
+        "interactableId": "int.facility.33.energy-crystal",
+        "range": 4.5,
+        "prompt": "E 查看能源晶矿"
+      },
+      "unlock": {
+        "state": "gated",
+        "flag": "world.shell.cave-found",
+        "condition": "先从火山岛进入地下洞穴"
+      },
+      "capabilities": [
+        "collect",
+        "growth"
+      ],
+      "courseTags": [
+        "geology",
+        "chemistry"
+      ],
+      "contentSlot": "content.facility.33.energy-crystal",
+      "description": "隐晶岛上的巨型晶簇与采集装置，稀有资源接口。",
+      "activityId": "",
+      "npcAnchorId": "npc.anchor.crystal.prospector"
+    },
+    {
+      "facilityId": "facility.34.underground-cave",
+      "index": 34,
+      "categoryId": "challenge",
+      "name": "地下洞穴（探索 / 解谜）",
+      "shortName": "地下洞穴",
+      "islandId": "island.volcano",
+      "biome": "volcanic",
+      "position": [
+        -170.3,
+        5.9,
+        -83.9
+      ],
+      "mapPosition": [
+        -170.3,
+        -83.9
+      ],
+      "yawDeg": 45,
+      "approach": [
+        -166.14,
+        -79.74
+      ],
+      "approachDistance": 5.88,
+      "visual": {
+        "kind": "cave-mouth",
+        "assetId": null,
+        "scale": 1.2,
+        "blockRadius": 5,
+        "accent": "#A8443A"
+      },
+      "interaction": {
+        "type": "cave",
+        "interactableId": "int.facility.34.underground-cave",
+        "range": 3.75,
+        "prompt": "E 查看地下洞穴"
+      },
+      "unlock": {
+        "state": "unlocked"
+      },
+      "capabilities": [
+        "puzzle",
+        "collect"
+      ],
+      "courseTags": [
+        "geography",
+        "geology"
+      ],
+      "contentSlot": "content.facility.34.underground-cave",
+      "description": "通往火山岛下方洞穴大厅的入口；洞内有晶簇与隐藏门。",
+      "activityId": "",
+      "npcAnchorId": "npc.anchor.volcano.cavern"
+    },
+    {
+      "facilityId": "facility.35.knowledge-tree",
+      "index": 35,
+      "categoryId": "challenge",
+      "name": "知识之树（技能 / 能力升级）",
+      "shortName": "知识之树",
+      "islandId": "island.knowledge",
+      "biome": "arcane",
+      "position": [
+        -21.6,
+        6.49,
+        -136.8
+      ],
+      "mapPosition": [
+        -21.6,
+        -136.8
+      ],
+      "yawDeg": 0,
+      "approach": [
+        -21.6,
+        -132.3
+      ],
+      "approachDistance": 4.5,
+      "visual": {
+        "kind": "knowledge-tree",
+        "assetId": null,
+        "scale": 1.2,
+        "blockRadius": 11,
+        "accent": "#A8443A"
+      },
+      "interaction": {
+        "type": "abilities",
+        "interactableId": "int.facility.35.knowledge-tree",
+        "range": 5,
+        "prompt": "E 查看知识之树"
+      },
+      "unlock": {
+        "state": "unlocked"
+      },
+      "capabilities": [
+        "growth",
+        "dialogue"
+      ],
+      "courseTags": [
+        "all",
+        "biology"
+      ],
+      "contentSlot": "content.facility.35.knowledge-tree",
+      "description": "贯穿知识之树岛的巨树，承载十项能力与长期成长入口。",
+      "activityId": "",
+      "npcAnchorId": "npc.anchor.knowledge.keeper"
+    },
+    {
+      "facilityId": "facility.36.airship",
+      "index": 36,
+      "categoryId": "challenge",
+      "name": "飞行艇（跨区域探索 / 特别任务）",
+      "shortName": "飞行艇",
+      "islandId": "island.airship",
+      "biome": "harbor",
+      "position": [
+        36,
+        2.36,
+        158.4
+      ],
+      "mapPosition": [
+        36,
+        158.4
+      ],
+      "yawDeg": 0,
+      "approach": [
+        36,
+        165.4
+      ],
+      "approachDistance": 7,
+      "visual": {
+        "kind": "airship",
+        "assetId": null,
+        "scale": 1.2,
+        "blockRadius": 9,
+        "accent": "#A8443A"
+      },
+      "interaction": {
+        "type": "fast-travel",
+        "interactableId": "int.facility.36.airship",
+        "range": 5,
+        "prompt": "E 查看飞行艇"
+      },
+      "unlock": {
+        "state": "gated",
+        "quest": "quest.shell.orientation",
+        "condition": "完成「初识河湾学苑」"
+      },
+      "capabilities": [
+        "quest",
+        "items"
+      ],
+      "courseTags": [
+        "geography",
+        "all"
+      ],
+      "contentSlot": "content.facility.36.airship",
+      "description": "真正可交互的飞艇停泊点；对话后可打开快速传送图。",
+      "activityId": "",
+      "npcAnchorId": "npc.anchor.airship.captain"
+    }
+  ]
+}

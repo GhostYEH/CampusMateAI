@@ -71,7 +71,7 @@ idempotencyKey = sha256(
 
 ### 1.3 学习设计摘要
 
-来源：`world-design-app/data/learning-design-tests/newton-laws/design.json`（sha256 `b8dbdffa168a64c6524d5d56dfd5195cc686fd52a87d61551444a8e7fb930894`）。
+来源：`architecture/world-generation/fixtures/newton-laws/learning-design.json`（sha256 `b8dbdffa168a64c6524d5d56dfd5195cc686fd52a87d61551444a8e7fb930894`）。
 
 | KP | 标题 | 类型 | 难度 |
 |---|---|---|---:|

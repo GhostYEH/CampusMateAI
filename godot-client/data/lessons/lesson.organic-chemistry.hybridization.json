@@ -1,0 +1,283 @@
+{
+  "schemaVersion": "teaching-lesson/1.0",
+  "lessonId": "lesson.organic-chemistry.hybridization",
+  "worldId": "world.organic-chemistry",
+  "title": "杂化轨道：碳为什么是四面体",
+  "subtitle": "第 1 章 有机化合物与化学键 · 1.1 杂化轨道",
+  "knowledgePoint": {
+    "id": "kp.course-organic-chemistry.t1",
+    "title": "杂化轨道",
+    "summary": "同一原子中能量相近的原子轨道重新组合，形成一组能量、形状相同、方向不同的新轨道。"
+  },
+  "npcId": "npc.gatekeeper",
+  "questId": "quest.lesson.hybridization",
+  "estimatedMinutes": 8,
+  "stationBinding": {
+    "interactableId": "int.lab.slot.slot-a",
+    "worldActivityId": "act.lab.slot-a",
+    "lessonActivityId": "act.chem.hybridization-build",
+    "stationName": "sp³ 构型实验台",
+    "promptReady": "E 进入实验台 · 构建 sp³ 四面体",
+    "promptLocked": "实验台待机 · 先完成课堂理解检查",
+    "promptDone": "实验已完成 · 回引导员处听总结",
+    "promptReview": "E 复习 · sp³ 构型实验台"
+  },
+  "steps": [
+    {
+      "stepId": "intro",
+      "kind": "introduction",
+      "title": "开场",
+      "speaker": "引导员·有机化学",
+      "pages": [
+        "欢迎来到有机化学导论。我是本节的引导员。",
+        "今天只解决一个问题：甲烷里的四个 C–H 键，为什么完全等价，而且指向正四面体？",
+        "先听我讲清概念，再看一个实例。之后我会出一道理解检查——答错没关系，我会给提示。"
+      ],
+      "objectives": [
+        "说出杂化轨道的定义",
+        "解释 sp³ 的四个等价方向",
+        "在实验台构建四面体构型"
+      ]
+    },
+    {
+      "stepId": "concept",
+      "kind": "concept",
+      "title": "核心概念：什么是杂化轨道",
+      "speaker": "引导员·有机化学",
+      "pages": [
+        "同一个原子中，能量相近的原子轨道可以重新组合，形成一组新的轨道——这一步叫杂化。",
+        "杂化后的轨道能量相同、形状相同，只是空间方向不同；它们叫杂化轨道。",
+        "碳的 2s 与三个 2p 能量接近。1 个 s 加 3 个 p 组合，得到 4 个等价的 sp³ 杂化轨道。"
+      ],
+      "keyTerms": [
+        { "term": "杂化", "def": "能量相近的原子轨道重新组合" },
+        { "term": "sp³ 杂化轨道", "def": "1 个 s 与 3 个 p 组合出的 4 个等价轨道" }
+      ]
+    },
+    {
+      "stepId": "explanation",
+      "kind": "explanation",
+      "title": "原理与公式：为什么是 109.47°",
+      "speaker": "引导员·有机化学",
+      "pages": [
+        "四个 sp³ 轨道要尽量远离，才能在空间里占据最大的夹角。",
+        "能量最低的排布是正四面体：四个方向两两夹角相同，约 109.47°。",
+        "所以甲烷的四个 C–H 键等价，H–C–H 键角是 109.5°，而不是 90°。"
+      ],
+      "formulas": [
+        {
+          "id": "f.sp3-composition",
+          "latex": "\\text{sp}^3 = \\frac{1}{4}s + \\frac{3}{4}p",
+          "caption": "每个 sp³ 轨道含 1/4 s 成分、3/4 p 成分"
+        },
+        {
+          "id": "f.tetra-angle",
+          "latex": "\\cos\\theta = -\\frac{1}{3}\\ \\Rightarrow\\ \\theta \\approx 109.47^\\circ",
+          "caption": "正四面体中心到任意两个顶点的夹角"
+        }
+      ],
+      "figure": {
+        "kind": "orbital.tetrahedron",
+        "caption": "四个 sp³ 轨道指向正四面体的四个顶点；90° 方向属于未杂化的 p 轨道"
+      }
+    },
+    {
+      "stepId": "example",
+      "kind": "worked_example",
+      "title": "实例：甲烷 CH₄ 的成键",
+      "speaker": "引导员·有机化学",
+      "prompt": "以甲烷为例，把「杂化 → 成键 → 构型」走一遍。",
+      "pages": [
+        "第 1 步：碳的 1 个 2s 与 3 个 2p 轨道杂化，得到 4 个 sp³ 轨道。",
+        "第 2 步：每个 sp³ 轨道用一头与氢的 1s 轨道「头碰头」重叠，形成 4 个 σ 键。",
+        "第 3 步：四个 σ 键的方向就是四个 sp³ 方向，因此 H–C–H = 109.5°，分子呈正四面体。"
+      ],
+      "takeaway": "等价来自「杂化后轨道等价」，不是氢原子互相排斥的结果。"
+    },
+    {
+      "stepId": "check",
+      "kind": "knowledge_check",
+      "title": "理解检查",
+      "speaker": "引导员·有机化学",
+      "activityId": "act.chem.hybridization-check",
+      "prompt": "下列哪一项最能解释：甲烷的四个 C–H 键完全等价，且键角约为 109.5°？",
+      "promptWhenWrong": "这次不对。先看诊断，再决定要不要提示。",
+      "hints": [
+        "先问：四个键等价，说明参与成键的四个轨道能量和形状是否相同？",
+        "2s 与 2p 能量不同，直接使用不可能等价。中间一定发生了「重新组合」——这一步叫什么？",
+        "数一数：1 个 s 与 3 个 p 组合成几个等价轨道？这四个方向构成什么几何？"
+      ],
+      "success": "正确。四个 sp³ 轨道等价，方向指向正四面体，所以四个 C–H 键等价、键角 109.5°。",
+      "retry": "再选一次。提示不会直接给答案，但会帮你缩小范围。"
+    },
+    {
+      "stepId": "apply",
+      "kind": "application",
+      "title": "场景实践：构建 sp³ 四面体",
+      "speaker": "引导员·有机化学",
+      "pages": [
+        "概念清楚了，接下来去场景里动手。",
+        "广场西侧有一台 sp³ 构型实验台。把四个氢原子放到 109.5° 的四个方向上，形成正四面体。",
+        "托盘里还有一个孤对电子和一个未杂化 p 轨道——它们不该出现在 sp³ 构型里。"
+      ],
+      "activityId": "act.chem.hybridization-build",
+      "guidance": "按 E 离开对话，沿金色指引前往实验台，再按 E 进入操作。"
+    },
+    {
+      "stepId": "summary",
+      "kind": "summary",
+      "title": "本节总结",
+      "speaker": "引导员·有机化学",
+      "points": [
+        "杂化：能量相近的原子轨道重新组合，得到一组等价新轨道。",
+        "sp³：1 个 s + 3 个 p → 4 个等价轨道，方向为正四面体，键角 109.47°。",
+        "应用：判断构型先看「参与成键的轨道是否等价」，再看方向。"
+      ],
+      "next": "下一节：σ 键与 π 键——为什么双键不能绕轴自由旋转。",
+      "completion": "你已完成本节：概念、实例、理解检查与场景构建。"
+    }
+  ],
+  "activities": [
+    {
+      "activityId": "act.chem.hybridization-check",
+      "title": "理解检查：sp³ 与四面体",
+      "type": "choice",
+      "knowledgePointId": "kp.course-organic-chemistry.t1",
+      "interaction": {
+        "type": "choice",
+        "validator": "choice",
+        "params": {
+          "options": [
+            {
+              "id": "a",
+              "text": "碳的 2s 与三个 2p 杂化成四个等价的 sp³ 轨道，指向正四面体",
+              "correct": true,
+              "diagnosis": "正确：等价轨道来自杂化，方向由正四面体决定。"
+            },
+            {
+              "id": "b",
+              "text": "碳上有一对孤对电子，把四个键均匀推开",
+              "correct": false,
+              "diagnosis": "甲烷的碳上没有孤对电子；四个 σ 键来自四个 sp³ 轨道，不是孤对电子的排斥。",
+              "remedy": "数一数甲烷碳的价电子：4 个价电子全部参与成键。"
+            },
+            {
+              "id": "c",
+              "text": "四个氢原子互相排斥，自然平均分布在球面上",
+              "correct": false,
+              "diagnosis": "你把结果当成了原因：氢原子之间距离很远、排斥很弱；决定方向的是碳的四个 sp³ 轨道。",
+              "remedy": "回到「杂化后轨道方向」这一步，而不是从氢原子之间的作用出发。"
+            },
+            {
+              "id": "d",
+              "text": "碳的三个 p 轨道没有杂化，四个键分别由 s 和 p 轨道形成",
+              "correct": false,
+              "diagnosis": "未杂化的 p 轨道互相垂直，键角会是 90°；实验测得 109.5°，说明发生了 sp³ 杂化。",
+              "remedy": "对比 90°（p 轨道）与 109.5°（sp³）两个构型。"
+            }
+          ],
+          "success": "正确。四个 sp³ 轨道等价，方向指向正四面体，所以四个 C–H 键等价、键角 109.5°。",
+          "failure": "这个选项不能解释 109.5° 的等价键。"
+        }
+      },
+      "evidence": {
+        "evidenceId": "ev.chem.hybridization-check",
+        "rubric": [
+          { "id": "accuracy", "label": "理解检查答对", "weight": 2 },
+          { "id": "independence", "label": "首次作答即正确", "weight": 1 },
+          { "id": "hintEconomy", "label": "未使用提示", "weight": 1 }
+        ]
+      }
+    },
+    {
+      "activityId": "act.chem.hybridization-build",
+      "title": "场景实践：构建 sp³ 四面体",
+      "type": "construction",
+      "knowledgePointId": "kp.course-organic-chemistry.t1",
+      "interactableId": "int.lab.slot.slot-a",
+      "interaction": {
+        "type": "construction",
+        "validator": "construct.placement",
+        "params": {
+          "prompt": "把 4 个 H 放到 sp³ 的四个方向（109.5°）；孤对电子与未杂化 p 轨道不要使用。",
+          "centerLabel": "C",
+          "slots": [
+            { "slotId": "s1", "kind": "sp3", "label": "轨道 1", "angle": "109.5°", "pos": [0.0, -0.86], "target": [0, 1, 0] },
+            { "slotId": "s2", "kind": "sp3", "label": "轨道 2", "angle": "109.5°", "pos": [-0.80, 0.24], "target": [-0.816, -0.333, 0.471] },
+            { "slotId": "s3", "kind": "sp3", "label": "轨道 3", "angle": "109.5°", "pos": [0.80, 0.24], "target": [0.816, -0.333, 0.471] },
+            { "slotId": "s4", "kind": "sp3", "label": "轨道 4", "angle": "109.5°", "pos": [0.0, 0.56], "target": [0, -0.333, -0.943] },
+            { "slotId": "p1", "kind": "p", "label": "p 轨道方向", "angle": "90°", "pos": [-0.92, -0.42], "target": [-1, 0, 0] },
+            { "slotId": "p2", "kind": "p", "label": "p 轨道方向", "angle": "90°", "pos": [0.92, -0.42], "target": [1, 0, 0] }
+          ],
+          "tokens": [
+            { "tokenId": "h1", "label": "H", "kind": "hydrogen" },
+            { "tokenId": "h2", "label": "H", "kind": "hydrogen" },
+            { "tokenId": "h3", "label": "H", "kind": "hydrogen" },
+            { "tokenId": "h4", "label": "H", "kind": "hydrogen" },
+            { "tokenId": "lp1", "label": "孤对电子", "kind": "lone-pair" },
+            { "tokenId": "pt1", "label": "未杂化 p", "kind": "p-orbital" }
+          ],
+          "requiredKind": "hydrogen",
+          "requiredCount": 4
+        }
+      },
+      "hints": [
+        "先看每个槽位旁标注的角度：四面体的方向是 109.5°，90° 不是。",
+        "四个 H 只能占用标注 109.5° 的四个槽位；孤对电子和未杂化 p 轨道留在托盘里。",
+        "按顺序把 H1–H4 放进四个 109.5° 槽位，然后提交；如果放错，点「撤回」再调整。"
+      ],
+      "failureModes": [
+        { "code": "incomplete", "diagnosis": "还有 sp³ 方向是空的：四个 σ 键需要四个 H。", "remedy": "看看哪个 109.5° 槽位还没有 H。" },
+        { "code": "wrong-slot", "diagnosis": "这个方向是 90°，属于未杂化 p 轨道；sp³ 的四个方向是 109.5°。", "remedy": "把 H 移到标注 109.5° 的槽位。" },
+        { "code": "illegal-token", "diagnosis": "孤对电子或未杂化 p 轨道不是 sp³ 构型的组成部分。", "remedy": "把它们放回托盘，只保留 4 个 H。" },
+        { "code": "duplicate-slot", "diagnosis": "一个方向只能放一个 H。", "remedy": "每个 109.5° 槽位各放一个。" }
+      ],
+      "evidence": {
+        "evidenceId": "ev.chem.hybridization-build",
+        "rubric": [
+          { "id": "accuracy", "label": "四个 H 全部在正确的 sp³ 方向", "weight": 2 },
+          { "id": "independence", "label": "首次提交即通过", "weight": 1 },
+          { "id": "hintEconomy", "label": "未使用提示", "weight": 1 }
+        ]
+      }
+    }
+  ],
+  "quests": [
+    {
+      "questId": "quest.lesson.hybridization",
+      "title": "杂化轨道：从理解到构建",
+      "summary": "跟随引导员完成一节完整的杂化轨道课，并在实验台构建 sp³ 四面体。",
+      "status": "available",
+      "prerequisites": [],
+      "activityIds": [
+        "act.chem.hybridization-check",
+        "act.chem.hybridization-build"
+      ],
+      "objectives": [
+        {
+          "objectiveId": "obj.check",
+          "title": "通过理解检查",
+          "activityIds": ["act.chem.hybridization-check"],
+          "required": true
+        },
+        {
+          "objectiveId": "obj.build",
+          "title": "在实验台构建 sp³ 四面体",
+          "activityIds": ["act.chem.hybridization-build"],
+          "required": true
+        }
+      ],
+      "evidence": [],
+      "rewards": { "items": [], "unlockQuests": [] }
+    }
+  ],
+  "provenance": {
+    "mode": "authored-projection",
+    "llmGenerated": false,
+    "sourceDesign": "architecture/ai-learning-loop/build/organic-chemistry/learning-design.json",
+    "sourceDesignId": "ld-8adf3b2460cd",
+    "sourceMode": "material",
+    "sourceModel": "plan-projection",
+    "notes": "概念定义与 sp³/键角公式取自 learning-design 的 sourceRefs 与教材常识；示例、选项诊断、提示阶梯与操作活动为本轮人工补全的确定性测试数据，不是 LLM 生成。"
+  }
+}

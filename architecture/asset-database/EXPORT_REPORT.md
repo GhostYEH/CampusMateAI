@@ -1,7 +1,7 @@
 # Asset Database Integration · 导出与运行时清单报告
 
 - 执行时间：2026-12-06（Asia/Shanghai）
-- 项目根：`G:\组件测试`
+- 项目根：`.`
 - 模块范围：`architecture/asset-database/**`；可写 `godot-client/assets/models/**`（仅新增/同名同内容覆盖 GLB）与 `godot-client/data/asset-manifest-<worldId>.json`（新文件）
 - 冻结依据：`architecture/schema/CONTRACT_FREEZE.md` §5；`runtime-world-bundle-schema.json` 的 `RuntimeAssetManifest` / `RuntimeAssetRecord`
 - 运行环境：Windows，Python 3.13.18，零第三方依赖；未改动 `godot-client/scripts/**`、`architecture/schema/**`、`world-design-app/**`
@@ -32,7 +32,7 @@ WorldSpec.assetReferences[].assetId
 - **源文件权威**：GLB 源路径一律取索引 `filePath`（相对项目根），`glbAbsPath` 由项目根拼接并校验存在；slug 仅作为运行时目标文件名。审计发现 75 条记录的磁盘文件名与“点号→连字符”结果不一致（例如 `eq.lab-terminal` 源文件为 `equip.lab-terminal.glb`，`pir.sand-patch` 源文件为 `nat-sand.glb`），因此不能用 slug 反推源路径。
 - **yawDeg**：优先读 GLB 同名 sidecar JSON（`<glb>.json`）的 `runtime.yawDeg`；无 sidecar 时默认 `0.0`。当前仅旧 54 件存在 sidecar，其余 84 件按默认值导出。
 - **碰撞**：`collisionType`（box/capsule/…）与 `collisionStatus`（embedded/proxy-valid/not-required/missing）分别登记；运行时记录 `runtime.collision` 取 `collisionStatus`。
-- **许可**：逐字保留索引 `license`（spdx/name/url/attributionRequired/file）。
+- **许可**：保留原始许可声明，`file` 使用索引校验后的 `licensePath`，基于 `assets/` 解析。
 
 ### 字段映射（index → RuntimeAssetRecord）
 
@@ -75,7 +75,7 @@ resolve FAIL: 0
   "assetId": "env.arch-01",
   "slug": "env-arch-01",
   "glbFile": "assets/approved/environment/env-arch-01.glb",
-  "glbAbsPath": "G:\\组件测试\\assets\\approved\\environment\\env-arch-01.glb",
+  "glbAbsPath": "<项目根>/assets/approved/environment/env-arch-01.glb",
   "dimensions": { "size": [2.0, 2.4, 0.2], "unit": "m" },
   "yawDeg": -90.0,
   "collision": { "type": "box", "status": "proxy-valid" },
@@ -84,7 +84,7 @@ resolve FAIL: 0
     "name": "Creative Commons Zero 1.0 Universal",
     "url": "https://creativecommons.org/publicdomain/zero/1.0/",
     "attributionRequired": false,
-    "file": "licenses/kenney/kenney-LICENSE.txt"
+    "file": "licenses/kenney/building-kit-LICENSE.txt"
   },
   "semanticTags": ["门洞", "拱门", "入口", "doorway", "arch", "opening", "entry", "2m", "圆拱门洞"],
   "compositionSlots": ["shell.doorway"]

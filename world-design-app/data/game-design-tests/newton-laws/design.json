@@ -1,0 +1,1284 @@
+{
+  "gameDesignVersion": "1.0",
+  "contract": "game-design",
+  "gameDesignId": "gd-399ad189ba0f",
+  "learningDesignRef": {
+    "designId": "ld-a559f468c950",
+    "designVersion": "1.0",
+    "contract": "learning-design",
+    "planVersion": 2,
+    "planProvided": false
+  },
+  "basicInformation": {
+    "subject": "物理学",
+    "subjectArea": "natural-science",
+    "topic": "牛顿运动定律",
+    "targetAudience": "高中学习者",
+    "audienceCode": "k12-senior",
+    "difficulty": 4,
+    "estimatedDuration": 60,
+    "language": "zh-CN"
+  },
+  "gameSetting": {
+    "gameTitle": "牛顿力学校准站：受力与系统诊断",
+    "narrative": "你是“牛顿力学校准站”的见习诊断员。站内的小车、电梯和体重秤因受力记录错乱而给出错误运动预测；你需先用证据判断运动状态是否改变，再装配受力图求合外力，随后划分系统边界、核对相互作用力对。每次修复都要提交可检验的图表、方程或预测，让站点恢复对牛顿三定律的可靠解释。",
+    "theme": "力学校准与系统诊断",
+    "worldContext": "校准站由若干力学情境舱组成：水平或斜向拉车舱用于受力图与第二定律，电梯和体重秤舱用于系统选择、内外力与相互作用力。舱内只提供对象、力矢量、系统边界和运行反馈，不直接给出结论。"
+  },
+  "missions": [
+    {
+      "missionId": "mission.1",
+      "title": "合外力与加速度校准",
+      "description": "玩家在运动情境舱辨别运动状态变化，并在装配台为受水平或斜向拉力的小车完成受力图、合外力与加速度预测，修复错误的运动标签。",
+      "relatedObjectives": [
+        "goal.1"
+      ],
+      "completionCondition": "完成运动状态分类任务，并提交与运行反馈一致的受力图、合外力式、加速度值和速度变化预测。",
+      "completionRule": {
+        "type": "all-tasks",
+        "taskIds": [
+          "task.1",
+          "task.2"
+        ],
+        "minTasks": 2
+      },
+      "levelIds": [
+        "level.1"
+      ],
+      "taskIds": [
+        "task.1",
+        "task.2"
+      ]
+    },
+    {
+      "missionId": "mission.2",
+      "title": "电梯与连接体系统诊断",
+      "description": "玩家进入电梯和体重秤情境舱，先辨认相互作用力对，再选择系统边界、区分内外力，诊断示数变化并用整体法或隔离法解释。",
+      "relatedObjectives": [
+        "goal.2"
+      ],
+      "completionCondition": "完成力对配对，并提交电梯诊断中的系统边界、内外力清单、相互作用力标注和示数预测。",
+      "completionRule": {
+        "type": "all-tasks",
+        "taskIds": [
+          "task.3"
+        ],
+        "minTasks": 1
+      },
+      "levelIds": [
+        "level.2"
+      ],
+      "taskIds": [
+        "task.3"
+      ]
+    }
+  ],
+  "levels": [
+    {
+      "levelId": "level.1",
+      "missionId": "mission.1",
+      "sequence": 1,
+      "title": "给定一个含水平面或斜向拉力的简单运动情境",
+      "relatedKnowledgePoints": [
+        "kp.force-motion-relation",
+        "kp.net-force-fbd",
+        "kp.newton-second-law"
+      ],
+      "objectiveIds": [
+        "goal.1"
+      ],
+      "difficulty": 4,
+      "unlockCondition": "进入任务空间即可开始",
+      "unlockRule": {
+        "type": "start",
+        "refs": []
+      },
+      "taskIds": [
+        "task.1",
+        "task.2"
+      ]
+    },
+    {
+      "levelId": "level.2",
+      "missionId": "mission.2",
+      "sequence": 2,
+      "title": "给定电梯、体重秤或相连小车等复合情境",
+      "relatedKnowledgePoints": [
+        "kp.interaction-pairs",
+        "kp.third-law"
+      ],
+      "objectiveIds": [
+        "goal.2"
+      ],
+      "difficulty": 4,
+      "unlockCondition": "完成 level.1 后解锁",
+      "unlockRule": {
+        "type": "level-complete",
+        "refs": [
+          "level.1"
+        ]
+      },
+      "taskIds": [
+        "task.3"
+      ]
+    }
+  ],
+  "gameTasks": [
+    {
+      "taskId": "task.1",
+      "levelId": "level.1",
+      "missionId": "mission.1",
+      "sequence": 1,
+      "taskType": "construction",
+      "mode": "simulation",
+      "description": "进入受力与加速度装配台，学生为水平面或斜向上受拉的小车圈定研究对象，从力库中装配只作用于该车的力矢量，设定正方向，拼出F_net=ΣF与a=F_net/m，再提交加速度方向、数值和速度变化预测；提交后依据轨迹反馈修正受力图。",
+      "relatedKnowledgePoints": [
+        "kp.force-motion-relation",
+        "kp.net-force-fbd",
+        "kp.newton-second-law"
+      ],
+      "objectiveId": "goal.1",
+      "misconceptionIds": [
+        "goal.1.m1"
+      ],
+      "assessmentId": "ab.goal.1",
+      "requiredActions": [
+        "construct",
+        "submit"
+      ],
+      "expectedResult": "提交一张不含“小车施于他物”的受力图、合外力式、统一单位后的加速度值及一句速度变化预测，并与运行结果一致。",
+      "validationRule": {
+        "validatorId": "submit.payload",
+        "rule": "parts/connections 满足全部约束；tests 至少覆盖两个功能情形；说明一处失败尝试及修正依据。",
+        "evidenceFields": [
+          "parts",
+          "connections",
+          "tests"
+        ]
+      },
+      "successFeedback": "装配有效：受力对象清楚，合外力和加速度方向一致，单位正确，预测能解释速度变化。",
+      "failureFeedback": "检查是否多画了小车施加的力、正方向是否统一、质量是否换算为kg；若预测与运行不符，先回到受力图逐力核对。",
+      "interaction": {
+        "interactionType": "construction",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "parts",
+            "connections",
+            "tests"
+          ],
+          "properties": {
+            "parts": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "minItems": 2,
+              "maxItems": 10
+            },
+            "connections": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "minItems": 1,
+              "maxItems": 12
+            },
+            "tests": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 8,
+                "maxLength": 300
+              },
+              "minItems": 2,
+              "maxItems": 5
+            }
+          }
+        },
+        "action": "construct",
+        "actions": [
+          "construct",
+          "submit"
+        ],
+        "submitAction": "submit",
+        "validationRef": "submit.payload",
+        "stateTransition": {
+          "initial": "ready",
+          "onSuccess": "completed",
+          "onFailure": "retry"
+        },
+        "feedbackRef": "feedback.task.1",
+        "evidenceFields": [
+          "parts",
+          "connections",
+          "tests"
+        ]
+      },
+      "execution": {
+        "status": "planned",
+        "validator": {
+          "id": "submit.payload",
+          "status": "planned",
+          "owner": "集成阶段（提交校验运行时）",
+          "entry": "game-vite/src/activities/submit-validate.ts"
+        },
+        "note": "合同已定义，运行时尚无执行器；不得标记为可玩。"
+      }
+    },
+    {
+      "taskId": "task.2",
+      "levelId": "level.1",
+      "missionId": "mission.1",
+      "sequence": 2,
+      "taskType": "classification",
+      "mode": "exploration",
+      "description": "在运动状态分拣台上，学生把冰壶无摩擦滑行、刹车减速、匀速直行、静止桌面上推而未动等情境卡按“速度大小或方向是否改变”和“合外力是否为零”两组标签归类，并解释有摩擦时为何看起来像“没有力就停”。",
+      "relatedKnowledgePoints": [
+        "kp.force-motion-relation",
+        "kp.net-force-fbd",
+        "kp.newton-second-law"
+      ],
+      "objectiveId": "goal.1",
+      "misconceptionIds": [
+        "goal.1.m2"
+      ],
+      "assessmentId": "ab.goal.1",
+      "requiredActions": [
+        "classify",
+        "multi-select"
+      ],
+      "expectedResult": "六张情境卡被正确归入运动状态改变/不改变与合外力为零/不为零，并至少指出一个“撤去阻力后速度不变”的证据。",
+      "validationRule": {
+        "validatorId": "classify.labels",
+        "rule": "每个 item 的 label 符合判定标准；reason 必须引用一个关键概念；边界样本要说明为何不按表面特征归类。",
+        "evidenceFields": [
+          "labels",
+          "summary"
+        ]
+      },
+      "successFeedback": "分类正确：你把“是否运动”与“速度是否改变”分开，并用合外力为零解释匀速或静止。",
+      "failureFeedback": "再看速度箭头是否改变；有摩擦时把阻力纳入受力，不能把“最终停下”直接归因于没有推力。",
+      "interaction": {
+        "interactionType": "classification",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "labels",
+            "summary"
+          ],
+          "properties": {
+            "labels": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "itemId",
+                  "label",
+                  "reason"
+                ],
+                "properties": {
+                  "itemId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 300
+                  }
+                }
+              }
+            },
+            "summary": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 400
+            }
+          }
+        },
+        "action": "classify",
+        "actions": [
+          "classify",
+          "multi-select"
+        ],
+        "submitAction": "submit",
+        "validationRef": "classify.labels",
+        "stateTransition": {
+          "initial": "ready",
+          "onSuccess": "completed",
+          "onFailure": "retry"
+        },
+        "feedbackRef": "feedback.task.2",
+        "evidenceFields": [
+          "labels",
+          "summary"
+        ]
+      },
+      "execution": {
+        "status": "planned",
+        "validator": {
+          "id": "classify.labels",
+          "status": "planned",
+          "owner": "集成阶段（分类运行时）",
+          "entry": "game-vite/src/activities/inspect-classify.ts"
+        },
+        "note": "合同已定义，运行时尚无执行器；不得标记为可玩。"
+      }
+    },
+    {
+      "taskId": "task.3",
+      "levelId": "level.2",
+      "missionId": "mission.2",
+      "sequence": 3,
+      "taskType": "matching",
+      "mode": "exploration",
+      "description": "在力对辨识台前，学生比较书与桌面、人与电梯、绳与小车等力的描述，把每个“A对B”的力与对应的“B对A”反作用力连线；同时把同一物体所受的一对平衡力放进另一栏，标出各自作用对象。",
+      "relatedKnowledgePoints": [
+        "kp.interaction-pairs",
+        "kp.third-law",
+        "kp.system-modeling"
+      ],
+      "objectiveId": "goal.2",
+      "misconceptionIds": [
+        "goal.2.m1"
+      ],
+      "assessmentId": "ab.goal.2",
+      "requiredActions": [
+        "compare",
+        "select"
+      ],
+      "expectedResult": "匹配结果中至少两对相互作用力对象互反且同时存在，平衡力被分到同体栏，未把异体力对当作可抵消的合力。",
+      "validationRule": {
+        "validatorId": "submit.payload",
+        "rule": "pairs 中每个 leftId/rightId 的对应关系成立；rationale 说明共同判定条件，不能只靠名称相似。",
+        "evidenceFields": [
+          "pairs",
+          "rationale"
+        ]
+      },
+      "successFeedback": "配对正确：你先看作用对象，异体成对力不能相互抵消，同体等大反向力才可能平衡。",
+      "failureFeedback": "如果两力作用在同一物体上，它们不是第三定律对子；若分属两个物体，也不能放入同一合力计算。重标“谁对谁”后再连。",
+      "interaction": {
+        "interactionType": "matching",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pairs",
+            "rationale"
+          ],
+          "properties": {
+            "pairs": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "leftId",
+                  "rightId"
+                ],
+                "properties": {
+                  "leftId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "rightId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  }
+                }
+              }
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 400
+            }
+          }
+        },
+        "action": "compare",
+        "actions": [
+          "compare",
+          "select"
+        ],
+        "submitAction": "submit",
+        "validationRef": "submit.payload",
+        "stateTransition": {
+          "initial": "ready",
+          "onSuccess": "completed",
+          "onFailure": "retry"
+        },
+        "feedbackRef": "feedback.task.3",
+        "evidenceFields": [
+          "pairs",
+          "rationale"
+        ]
+      },
+      "execution": {
+        "status": "planned",
+        "validator": {
+          "id": "submit.payload",
+          "status": "planned",
+          "owner": "集成阶段（提交校验运行时）",
+          "entry": "game-vite/src/activities/submit-validate.ts"
+        },
+        "note": "合同已定义，运行时尚无执行器；不得标记为可玩。"
+      }
+    }
+  ],
+  "gameObjects": [
+    {
+      "objectId": "obj.kp.force-motion-relation",
+      "label": "力与运动状态变化的关系",
+      "semanticRole": "representation",
+      "relatedConceptId": "kp.force-motion-relation",
+      "objectiveId": "goal.1",
+      "interactionId": "task.1",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect"
+      ],
+      "assetCategory": "board",
+      "requiredState": "visible",
+      "unlockCondition": "进入任务空间即可开始"
+    },
+    {
+      "objectId": "obj.kp.net-force-fbd",
+      "label": "受力图与合外力的求法",
+      "semanticRole": "representation",
+      "relatedConceptId": "kp.net-force-fbd",
+      "objectiveId": "goal.1",
+      "interactionId": "task.1",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect"
+      ],
+      "assetCategory": "device",
+      "requiredState": "visible",
+      "unlockCondition": "进入任务空间即可开始"
+    },
+    {
+      "objectId": "obj.kp.newton-second-law",
+      "label": "牛顿第二定律：合外力与加速度",
+      "semanticRole": "representation",
+      "relatedConceptId": "kp.newton-second-law",
+      "objectiveId": "goal.1",
+      "interactionId": "task.1",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect"
+      ],
+      "assetCategory": "board",
+      "requiredState": "visible",
+      "unlockCondition": "进入任务空间即可开始"
+    },
+    {
+      "objectId": "obj.kp.interaction-pairs",
+      "label": "相互作用力对与平衡力的区别",
+      "semanticRole": "representation",
+      "relatedConceptId": "kp.interaction-pairs",
+      "objectiveId": "goal.2",
+      "interactionId": "task.3",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect"
+      ],
+      "assetCategory": "board",
+      "requiredState": "visible",
+      "unlockCondition": "完成 level.1 后解锁"
+    },
+    {
+      "objectId": "obj.kp.third-law",
+      "label": "牛顿第三定律：等大反向、异体同时",
+      "semanticRole": "representation",
+      "relatedConceptId": "kp.third-law",
+      "objectiveId": "goal.2",
+      "interactionId": "task.3",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect"
+      ],
+      "assetCategory": "structure",
+      "requiredState": "visible",
+      "unlockCondition": "完成 level.1 后解锁"
+    },
+    {
+      "objectId": "obj.kp.system-modeling",
+      "label": "选择系统与内外力分析",
+      "semanticRole": "representation",
+      "relatedConceptId": "kp.system-modeling",
+      "objectiveId": "goal.2",
+      "interactionId": "task.3",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect"
+      ],
+      "assetCategory": "device",
+      "requiredState": "visible",
+      "unlockCondition": "进入任务空间即可开始"
+    },
+    {
+      "objectId": "obj.task-1.tool.1",
+      "label": "操作工具：力与运动状态变化的关系",
+      "semanticRole": "tool",
+      "relatedConceptId": "kp.force-motion-relation",
+      "objectiveId": "goal.1",
+      "interactionId": "task.1",
+      "initialState": "ready",
+      "availableActions": [
+        "construct",
+        "submit"
+      ],
+      "assetCategory": "instrument",
+      "requiredState": "unlocked",
+      "unlockCondition": "进入任务空间即可开始"
+    },
+    {
+      "objectId": "obj.task-1.target.2",
+      "label": "目标对象：受力图与合外力的求法",
+      "semanticRole": "target",
+      "relatedConceptId": "kp.net-force-fbd",
+      "objectiveId": "goal.1",
+      "interactionId": "task.1",
+      "initialState": "ready",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "specimen",
+      "requiredState": "visible",
+      "unlockCondition": "进入任务空间即可开始"
+    },
+    {
+      "objectId": "obj.task-1.obstacle.3",
+      "label": "干扰/障碍：牛顿第二定律：合外力与加速度",
+      "semanticRole": "obstacle",
+      "relatedConceptId": "kp.newton-second-law",
+      "objectiveId": "goal.1",
+      "interactionId": "task.1",
+      "initialState": "active",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "obstacle",
+      "requiredState": "active",
+      "unlockCondition": "进入任务空间即可开始"
+    },
+    {
+      "objectId": "obj.task-1.evidence.4",
+      "label": "证据材料：力与运动状态变化的关系",
+      "semanticRole": "evidence",
+      "relatedConceptId": "kp.force-motion-relation",
+      "objectiveId": "goal.1",
+      "interactionId": "task.1",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "document",
+      "requiredState": "visible",
+      "unlockCondition": "进入任务空间即可开始"
+    },
+    {
+      "objectId": "obj.task-2.target.1",
+      "label": "目标对象：力与运动状态变化的关系",
+      "semanticRole": "target",
+      "relatedConceptId": "kp.force-motion-relation",
+      "objectiveId": "goal.1",
+      "interactionId": "task.2",
+      "initialState": "ready",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "specimen",
+      "requiredState": "visible",
+      "unlockCondition": "进入任务空间即可开始"
+    },
+    {
+      "objectId": "obj.task-2.target.2",
+      "label": "目标对象：受力图与合外力的求法",
+      "semanticRole": "target",
+      "relatedConceptId": "kp.net-force-fbd",
+      "objectiveId": "goal.1",
+      "interactionId": "task.2",
+      "initialState": "ready",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "specimen",
+      "requiredState": "visible",
+      "unlockCondition": "进入任务空间即可开始"
+    },
+    {
+      "objectId": "obj.task-2.evidence.3",
+      "label": "证据材料：牛顿第二定律：合外力与加速度",
+      "semanticRole": "evidence",
+      "relatedConceptId": "kp.newton-second-law",
+      "objectiveId": "goal.1",
+      "interactionId": "task.2",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "document",
+      "requiredState": "visible",
+      "unlockCondition": "进入任务空间即可开始"
+    },
+    {
+      "objectId": "obj.task-3.target.1",
+      "label": "目标对象：相互作用力对与平衡力的区别",
+      "semanticRole": "target",
+      "relatedConceptId": "kp.interaction-pairs",
+      "objectiveId": "goal.2",
+      "interactionId": "task.3",
+      "initialState": "ready",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "specimen",
+      "requiredState": "visible",
+      "unlockCondition": "完成 level.1 后解锁"
+    },
+    {
+      "objectId": "obj.task-3.target.2",
+      "label": "目标对象：牛顿第三定律：等大反向、异体同时",
+      "semanticRole": "target",
+      "relatedConceptId": "kp.third-law",
+      "objectiveId": "goal.2",
+      "interactionId": "task.3",
+      "initialState": "ready",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "specimen",
+      "requiredState": "visible",
+      "unlockCondition": "完成 level.1 后解锁"
+    },
+    {
+      "objectId": "obj.task-3.evidence.3",
+      "label": "证据材料：选择系统与内外力分析",
+      "semanticRole": "evidence",
+      "relatedConceptId": "kp.system-modeling",
+      "objectiveId": "goal.2",
+      "interactionId": "task.3",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "document",
+      "requiredState": "visible",
+      "unlockCondition": "完成 level.1 后解锁"
+    }
+  ],
+  "rewards": [
+    {
+      "rewardId": "reward.1",
+      "rewardType": "evidence",
+      "rewardCondition": {
+        "type": "misconception-repaired",
+        "taskId": "task.1",
+        "evidenceFields": [
+          "parts",
+          "connections",
+          "tests"
+        ]
+      },
+      "rewardValue": "获得评估证据：提交一张不含“小车施于他物”的受力图、合外力式、统一单位后的加速度值及一句速度变化预测，并与运行结果一致。",
+      "relatedTaskId": "task.1",
+      "objectiveId": "goal.1"
+    },
+    {
+      "rewardId": "reward.2",
+      "rewardType": "insight",
+      "rewardCondition": {
+        "type": "misconception-repaired",
+        "taskId": "task.2",
+        "evidenceFields": [
+          "labels",
+          "summary"
+        ]
+      },
+      "rewardValue": "解锁提示：惯性",
+      "relatedTaskId": "task.2",
+      "objectiveId": "goal.1"
+    },
+    {
+      "rewardId": "reward.3",
+      "rewardType": "repair",
+      "rewardCondition": {
+        "type": "misconception-repaired",
+        "taskId": "task.3",
+        "evidenceFields": [
+          "pairs",
+          "rationale"
+        ]
+      },
+      "rewardValue": "获得误解对照：用书静止在桌面与电梯加速上升两个对照，先标作用对象，再把同体平衡力和异体相互作用力分栏。",
+      "relatedTaskId": "task.3",
+      "objectiveId": "goal.2"
+    }
+  ],
+  "mechanicPlan": [
+    {
+      "objectiveId": "goal.1",
+      "modes": [
+        "simulation",
+        "exploration"
+      ],
+      "mechanicIds": [
+        "construction",
+        "classification"
+      ],
+      "rationale": "先用装配式构造让学生实际执行受力图—合外力—加速度流程，满足apply与procedure的操作证据；分类任务同步纠正“不受力就停”，但不单独构成关卡。力对配对与电梯诊断要求先看作用对象、再定系统边界并区分内外力，契合analyze。各机制产出受力图与方程、分类记录、配对标注和诊断记录，证据类型不同，不是把知识点重复成同一道选择题。"
+    },
+    {
+      "objectiveId": "goal.2",
+      "modes": [
+        "exploration"
+      ],
+      "mechanicIds": [
+        "matching"
+      ],
+      "rationale": "先用装配式构造让学生实际执行受力图—合外力—加速度流程，满足apply与procedure的操作证据；分类任务同步纠正“不受力就停”，但不单独构成关卡。力对配对与电梯诊断要求先看作用对象、再定系统边界并区分内外力，契合analyze。各机制产出受力图与方程、分类记录、配对标注和诊断记录，证据类型不同，不是把知识点重复成同一道选择题。"
+    }
+  ],
+  "sceneInterface": {
+    "objects": [
+      {
+        "objectId": "obj.kp.force-motion-relation",
+        "conceptId": "kp.force-motion-relation",
+        "objectiveId": "goal.1",
+        "interactionId": "task.1",
+        "semanticRole": "representation",
+        "assetCategory": "board",
+        "requiredState": "visible",
+        "unlockCondition": "进入任务空间即可开始"
+      },
+      {
+        "objectId": "obj.kp.net-force-fbd",
+        "conceptId": "kp.net-force-fbd",
+        "objectiveId": "goal.1",
+        "interactionId": "task.1",
+        "semanticRole": "representation",
+        "assetCategory": "device",
+        "requiredState": "visible",
+        "unlockCondition": "进入任务空间即可开始"
+      },
+      {
+        "objectId": "obj.kp.newton-second-law",
+        "conceptId": "kp.newton-second-law",
+        "objectiveId": "goal.1",
+        "interactionId": "task.1",
+        "semanticRole": "representation",
+        "assetCategory": "board",
+        "requiredState": "visible",
+        "unlockCondition": "进入任务空间即可开始"
+      },
+      {
+        "objectId": "obj.kp.interaction-pairs",
+        "conceptId": "kp.interaction-pairs",
+        "objectiveId": "goal.2",
+        "interactionId": "task.3",
+        "semanticRole": "representation",
+        "assetCategory": "board",
+        "requiredState": "visible",
+        "unlockCondition": "完成 level.1 后解锁"
+      },
+      {
+        "objectId": "obj.kp.third-law",
+        "conceptId": "kp.third-law",
+        "objectiveId": "goal.2",
+        "interactionId": "task.3",
+        "semanticRole": "representation",
+        "assetCategory": "structure",
+        "requiredState": "visible",
+        "unlockCondition": "完成 level.1 后解锁"
+      },
+      {
+        "objectId": "obj.kp.system-modeling",
+        "conceptId": "kp.system-modeling",
+        "objectiveId": "goal.2",
+        "interactionId": "task.3",
+        "semanticRole": "representation",
+        "assetCategory": "device",
+        "requiredState": "visible",
+        "unlockCondition": "进入任务空间即可开始"
+      },
+      {
+        "objectId": "obj.task-1.tool.1",
+        "conceptId": "kp.force-motion-relation",
+        "objectiveId": "goal.1",
+        "interactionId": "task.1",
+        "semanticRole": "tool",
+        "assetCategory": "instrument",
+        "requiredState": "unlocked",
+        "unlockCondition": "进入任务空间即可开始"
+      },
+      {
+        "objectId": "obj.task-1.target.2",
+        "conceptId": "kp.net-force-fbd",
+        "objectiveId": "goal.1",
+        "interactionId": "task.1",
+        "semanticRole": "target",
+        "assetCategory": "specimen",
+        "requiredState": "visible",
+        "unlockCondition": "进入任务空间即可开始"
+      },
+      {
+        "objectId": "obj.task-1.obstacle.3",
+        "conceptId": "kp.newton-second-law",
+        "objectiveId": "goal.1",
+        "interactionId": "task.1",
+        "semanticRole": "obstacle",
+        "assetCategory": "obstacle",
+        "requiredState": "active",
+        "unlockCondition": "进入任务空间即可开始"
+      },
+      {
+        "objectId": "obj.task-1.evidence.4",
+        "conceptId": "kp.force-motion-relation",
+        "objectiveId": "goal.1",
+        "interactionId": "task.1",
+        "semanticRole": "evidence",
+        "assetCategory": "document",
+        "requiredState": "visible",
+        "unlockCondition": "进入任务空间即可开始"
+      },
+      {
+        "objectId": "obj.task-2.target.1",
+        "conceptId": "kp.force-motion-relation",
+        "objectiveId": "goal.1",
+        "interactionId": "task.2",
+        "semanticRole": "target",
+        "assetCategory": "specimen",
+        "requiredState": "visible",
+        "unlockCondition": "进入任务空间即可开始"
+      },
+      {
+        "objectId": "obj.task-2.target.2",
+        "conceptId": "kp.net-force-fbd",
+        "objectiveId": "goal.1",
+        "interactionId": "task.2",
+        "semanticRole": "target",
+        "assetCategory": "specimen",
+        "requiredState": "visible",
+        "unlockCondition": "进入任务空间即可开始"
+      },
+      {
+        "objectId": "obj.task-2.evidence.3",
+        "conceptId": "kp.newton-second-law",
+        "objectiveId": "goal.1",
+        "interactionId": "task.2",
+        "semanticRole": "evidence",
+        "assetCategory": "document",
+        "requiredState": "visible",
+        "unlockCondition": "进入任务空间即可开始"
+      },
+      {
+        "objectId": "obj.task-3.target.1",
+        "conceptId": "kp.interaction-pairs",
+        "objectiveId": "goal.2",
+        "interactionId": "task.3",
+        "semanticRole": "target",
+        "assetCategory": "specimen",
+        "requiredState": "visible",
+        "unlockCondition": "完成 level.1 后解锁"
+      },
+      {
+        "objectId": "obj.task-3.target.2",
+        "conceptId": "kp.third-law",
+        "objectiveId": "goal.2",
+        "interactionId": "task.3",
+        "semanticRole": "target",
+        "assetCategory": "specimen",
+        "requiredState": "visible",
+        "unlockCondition": "完成 level.1 后解锁"
+      },
+      {
+        "objectId": "obj.task-3.evidence.3",
+        "conceptId": "kp.system-modeling",
+        "objectiveId": "goal.2",
+        "interactionId": "task.3",
+        "semanticRole": "evidence",
+        "assetCategory": "document",
+        "requiredState": "visible",
+        "unlockCondition": "完成 level.1 后解锁"
+      }
+    ]
+  },
+  "interactionInterface": {
+    "tasks": [
+      {
+        "taskId": "task.1",
+        "interactionType": "construction",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "parts",
+            "connections",
+            "tests"
+          ],
+          "properties": {
+            "parts": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "minItems": 2,
+              "maxItems": 10
+            },
+            "connections": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "minItems": 1,
+              "maxItems": 12
+            },
+            "tests": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 8,
+                "maxLength": 300
+              },
+              "minItems": 2,
+              "maxItems": 5
+            }
+          }
+        },
+        "action": "construct",
+        "validationRef": "submit.payload",
+        "stateTransition": {
+          "initial": "ready",
+          "onSuccess": "completed",
+          "onFailure": "retry"
+        },
+        "feedbackRef": "feedback.task.1"
+      },
+      {
+        "taskId": "task.2",
+        "interactionType": "classification",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "labels",
+            "summary"
+          ],
+          "properties": {
+            "labels": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "itemId",
+                  "label",
+                  "reason"
+                ],
+                "properties": {
+                  "itemId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 300
+                  }
+                }
+              }
+            },
+            "summary": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 400
+            }
+          }
+        },
+        "action": "classify",
+        "validationRef": "classify.labels",
+        "stateTransition": {
+          "initial": "ready",
+          "onSuccess": "completed",
+          "onFailure": "retry"
+        },
+        "feedbackRef": "feedback.task.2"
+      },
+      {
+        "taskId": "task.3",
+        "interactionType": "matching",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pairs",
+            "rationale"
+          ],
+          "properties": {
+            "pairs": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "leftId",
+                  "rightId"
+                ],
+                "properties": {
+                  "leftId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "rightId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  }
+                }
+              }
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 400
+            }
+          }
+        },
+        "action": "compare",
+        "validationRef": "submit.payload",
+        "stateTransition": {
+          "initial": "ready",
+          "onSuccess": "completed",
+          "onFailure": "retry"
+        },
+        "feedbackRef": "feedback.task.3"
+      }
+    ]
+  },
+  "quality": {
+    "ok": true,
+    "status": "review",
+    "errors": [],
+    "warnings": [
+      {
+        "code": "misconceptions-unused",
+        "message": "4 条误解中只有 3 条进入任务",
+        "ref": ""
+      },
+      {
+        "code": "all-planned",
+        "message": "当前所有任务都没有可用执行器，全部标记为 planned/unsupported",
+        "ref": ""
+      }
+    ],
+    "checks": [
+      {
+        "id": "identity",
+        "status": "pass",
+        "detail": "gd-399ad189ba0f"
+      },
+      {
+        "id": "learningDesign.ref",
+        "status": "pass",
+        "detail": "引用了 ld-a559f468c950"
+      },
+      {
+        "id": "objectives.coverage",
+        "status": "pass",
+        "detail": "2 个目标均被覆盖"
+      },
+      {
+        "id": "knowledge.coverage",
+        "status": "pass",
+        "detail": "6/6 个知识点进入游戏层"
+      },
+      {
+        "id": "missions.integrity",
+        "status": "pass",
+        "detail": "2 条任务链引用完整"
+      },
+      {
+        "id": "levels.integrity",
+        "status": "pass",
+        "detail": "2 个关卡顺序与解锁链完整"
+      },
+      {
+        "id": "tasks.refs",
+        "status": "pass",
+        "detail": "3 个任务引用完整"
+      },
+      {
+        "id": "tasks.execution",
+        "status": "pass",
+        "detail": "3 个任务有机器可读 interaction"
+      },
+      {
+        "id": "mechanics.fit",
+        "status": "pass",
+        "detail": "3 个任务的机制、模式、动作匹配"
+      },
+      {
+        "id": "mechanics.cognitive-fit",
+        "status": "pass",
+        "detail": "任务机制与目标认知层级匹配"
+      },
+      {
+        "id": "mechanics.procedural-fit",
+        "status": "pass",
+        "detail": "程序性/过程性目标包含真实操作任务"
+      },
+      {
+        "id": "mechanics.diversity",
+        "status": "pass",
+        "detail": "机制：construction、classification、matching"
+      },
+      {
+        "id": "objects.scene",
+        "status": "pass",
+        "detail": "16 个语义对象引用完整"
+      },
+      {
+        "id": "rewards.tied",
+        "status": "pass",
+        "detail": "3 个奖励均绑定学习行为"
+      },
+      {
+        "id": "feedback.refs",
+        "status": "pass",
+        "detail": "反馈引用完整"
+      },
+      {
+        "id": "interaction.schema",
+        "status": "pass",
+        "detail": "交互合同字段齐全"
+      },
+      {
+        "id": "scene.interface",
+        "status": "pass",
+        "detail": "16 个场景语义引用一致"
+      },
+      {
+        "id": "interaction.interface",
+        "status": "pass",
+        "detail": "3 个交互任务投影一致"
+      },
+      {
+        "id": "tasks.nontrivial",
+        "status": "pass",
+        "detail": "任务描述、结果和反馈均非空"
+      },
+      {
+        "id": "modes.valid",
+        "status": "pass",
+        "detail": "模式：simulation、exploration"
+      },
+      {
+        "id": "misconceptions.coverage",
+        "status": "warn",
+        "detail": "3/4 条误解被任务使用"
+      },
+      {
+        "id": "execution.honesty",
+        "status": "warn",
+        "detail": "可玩 0 个，合同态 3 个"
+      }
+    ],
+    "stats": {
+      "objectives": 2,
+      "levels": 2,
+      "tasks": 3,
+      "objects": 16,
+      "rewards": 3,
+      "modes": [
+        "simulation",
+        "exploration"
+      ],
+      "taskTypes": [
+        "construction",
+        "classification",
+        "matching"
+      ],
+      "playableTasks": 0,
+      "plannedTasks": 3,
+      "unsupportedTasks": 0,
+      "misconceptionCoverage": 0.8
+    }
+  },
+  "provenance": {
+    "generatedAt": "2026-12-05T18:01:57.188Z",
+    "model": "deepseek-v4.1-flash",
+    "sourceDesignId": "ld-a559f468c950",
+    "planVersion": 2,
+    "generationMode": "llm",
+    "attempts": 2,
+    "usage": {
+      "cache_read_tokens": 4864,
+      "completion_tokens": 6734,
+      "prompt_cache_hit_tokens": 4864,
+      "prompt_tokens": 6638,
+      "prompt_tokens_details": {
+        "cached_tokens": 4864
+      },
+      "source": "upstream",
+      "total_tokens": 13372
+    }
+  },
+  "compatibility": {
+    "learningDesignVersion": "1.0",
+    "learningDesignContract": "learning-design",
+    "planVersion": 2,
+    "idSchemes": {
+      "mission": "mission.N",
+      "level": "level.N",
+      "task": "task.N",
+      "object": "obj.*",
+      "reward": "reward.N"
+    }
+  }
+}

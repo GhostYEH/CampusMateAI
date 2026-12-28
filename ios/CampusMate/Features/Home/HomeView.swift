@@ -2,7 +2,7 @@ import SwiftUI
 import CampusCore
 
 /// Port of `TwilightDashboardScreen`: one continuous illustration where the
-/// library, study room and classroom are the navigation, plus the five arch
+/// library, study room and Hewan are the navigation, plus the five arch
 /// destinations along the bottom of the scene.
 struct TwilightHomeView: View {
     @Environment(AppModel.self) private var app
@@ -85,9 +85,9 @@ struct TwilightHomeView: View {
             landmark(title: "一楼自习室", sign: "自习室", alignment: .bottomLeading,
                      x: width * 0.10, y: height * 0.39, width: width * 0.40, height: height * 0.15,
                      route: .focus)
-            landmark(title: "互动课堂", sign: "互动课堂", alignment: .topLeading,
+            landmark(title: "河湾学苑", sign: "河湾学苑", alignment: .topLeading,
                      x: width * 0.58, y: height * 0.38, width: width * 0.42, height: height * 0.28,
-                     route: .classroomHub)
+                     route: .hewan)
 
             ForEach(Array(archLabels.enumerated()), id: \.offset) { index, label in
                 let x = width * (0.065 + Double(index) * 0.19)

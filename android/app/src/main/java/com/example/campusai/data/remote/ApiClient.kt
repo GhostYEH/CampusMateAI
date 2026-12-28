@@ -1,7 +1,5 @@
 package com.example.campusai.data.remote
 
-import com.example.campusai.data.classroom.nativeplayer.ClassroomMediaPolicy
-import com.example.campusai.data.classroom.nativeplayer.NativeClassroomRef
 import android.util.Log
 import okhttp3.OkHttpClient
 import okhttp3.MediaType.Companion.toMediaType
@@ -21,7 +19,7 @@ import java.util.concurrent.TimeUnit
 
 private val HTTP_QUERY = Regex("\\?[^\\s]+")
 
-/** BASIC 日志里只保留方法和路径，查询参数整体移除，避免课堂/资源标识落盘。 */
+/** BASIC 日志里只保留方法和路径，查询参数整体移除，避免资源标识落盘。 */
 internal fun redactBasicHttpLog(message: String): String = message.replace(HTTP_QUERY, "")
 
 object ApiClient {
@@ -58,7 +56,7 @@ object ApiClient {
     }
 
     /**
-     * 401 续期只构造一次新请求；由 API 客户端与课堂媒体客户端共享。
+     * 401 续期只构造一次新请求。
      * 调用方负责先校验请求仍在可信服务域，避免把 token 发给外域。
      */
     private fun refreshedRequest(response: okhttp3.Response): Request? {
@@ -85,7 +83,7 @@ object ApiClient {
     }
 
     private val loggingInterceptor = HttpLoggingInterceptor { message ->
-        // BASIC 日志包含完整 URL；查询参数可能携带课堂/资源标识，统一移除后再输出。
+        // BASIC 日志包含完整 URL；查询参数可能携带资源标识，统一移除后再输出。
         Log.d("CampusHttp", redactBasicHttpLog(message))
     }.apply {
         level = if (BuildConfig.DEBUG) {
@@ -122,77 +120,6 @@ object ApiClient {
         .readTimeout(0, TimeUnit.MILLISECONDS)
         .build()
 
-    /**
-     * 课堂媒体（Coil / Media3）专用客户端。
-     *
-     * 只对当前课堂媒体接口下的 media|audio 资源添加 Bearer；课件里的外域绝对地址
-     * 不携带本站 token。network interceptor 在每次实际发请求前再校验服务域，
-     * 跨域重定向直接拒绝，避免凭证离开本站。
-     *
-     * 所有课堂共享同一个 Dispatcher 与连接池，并按课堂做 LRU 复用；
-     * 避免每次进入课堂或旋转都新建线程池和连接池。
-     */
-    private val mediaDispatcher = okhttp3.Dispatcher()
-    private val mediaConnectionPool = okhttp3.ConnectionPool(5, 5, TimeUnit.MINUTES)
-    private val mediaClientCache = object : LinkedHashMap<String, OkHttpClient>(8, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, OkHttpClient>?): Boolean =
-            size > 6
-    }
-
-    fun classroomMediaHttpClient(ref: NativeClassroomRef, followRedirects: Boolean = true): OkHttpClient =
-        synchronized(mediaClientCache) {
-            val key = "${ref.stableKey}|$followRedirects"
-            mediaClientCache.getOrPut(key) { buildClassroomMediaHttpClient(ref, followRedirects) }
-        }
-
-    private fun buildClassroomMediaHttpClient(ref: NativeClassroomRef, followRedirects: Boolean): OkHttpClient =
-        OkHttpClient.Builder()
-            .dispatcher(mediaDispatcher)
-            .connectionPool(mediaConnectionPool)
-            .connectTimeout(8, TimeUnit.SECONDS)
-            .readTimeout(30, TimeUnit.SECONDS)
-            .followRedirects(followRedirects)
-            .addInterceptor { chain ->
-                val request = chain.request()
-                val authorization = ClassroomMediaPolicy.authorizationHeader(
-                    url = request.url.toString(),
-                    apiBaseUrl = BASE_URL,
-                    ref = ref,
-                    token = accessToken,
-                )
-                val builder = request.newBuilder()
-                if (authorization != null) {
-                    builder.header("Authorization", authorization)
-                } else {
-                    builder.removeHeader("Authorization")
-                }
-                chain.proceed(builder.build())
-            }
-            .addNetworkInterceptor { chain ->
-                val request = chain.request()
-                if (request.header("Authorization") != null &&
-                    !ClassroomMediaPolicy.isSameApiOrigin(request.url.toString(), BASE_URL)
-                ) {
-                    throw java.io.IOException("课堂媒体请求离开可信服务域，已拒绝携带凭证")
-                }
-                if (request.header("Authorization") != null &&
-                    !ClassroomMediaPolicy.isTrusted(request.url.toString(), BASE_URL, ref)
-                ) {
-                    // 同源重定向落到非课堂媒体路径时也要摘掉凭证。
-                    chain.proceed(request.newBuilder().removeHeader("Authorization").build())
-                } else {
-                    chain.proceed(request)
-                }
-            }
-            .authenticator(okhttp3.Authenticator { _, response ->
-                if (!ClassroomMediaPolicy.isSameApiOrigin(response.request.url.toString(), BASE_URL)) {
-                    null
-                } else {
-                    refreshedRequest(response)
-                }
-            })
-            .build()
-
     val agentSse: com.example.campusai.data.remote.agent.AgentSseClient =
         com.example.campusai.data.remote.agent.AgentSseClient(
             baseUrl = BASE_URL,
@@ -225,7 +152,6 @@ object ApiClient {
         .build()
 
     val api: ApiService = retrofit.create(ApiService::class.java)
-    val learningRooms: LearningRoomApi = retrofit.create(LearningRoomApi::class.java)
     val studyRooms: StudyRoomApi = retrofit.create(StudyRoomApi::class.java)
 
     // Model loading and serial ASR inference can outlast the regular API's 8s timeout.
@@ -284,18 +210,6 @@ object ApiClient {
         .addConverterFactory(MoshiConverterFactory.create(moshi).asLenient())
         .build()
     val chaoxingApi: ApiService = chaoxingRetrofit.create(ApiService::class.java)
-
-    // 课堂提交会先整理课程上下文并等待上游受理，不能沿用普通接口的 8 秒读取限制。
-    private val classroomHttpClient = okHttpClient.newBuilder()
-        .readTimeout(60, TimeUnit.SECONDS)
-        .callTimeout(75, TimeUnit.SECONDS)
-        .build()
-    val classroomApi: ApiService = Retrofit.Builder()
-        .baseUrl(BASE_URL)
-        .client(classroomHttpClient)
-        .addConverterFactory(MoshiConverterFactory.create(moshi).asLenient())
-        .build()
-        .create(ApiService::class.java)
 
     private val staticOrigin: String = run {
         val idx = BASE_URL.indexOf("://")
@@ -379,7 +293,7 @@ object ApiClient {
                 }
             }
             // 连接在最后一条事件之后直接关闭（没有结尾空行）时，最后一条事件
-            // **必须照样 flush** —— 否则最终的 done 元数据（含互动课堂提案）会丢失。
+            // **必须照样 flush** —— 否则最终的 done 元数据会丢失。
             dispatch()
         }
     }

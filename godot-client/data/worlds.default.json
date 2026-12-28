@@ -1,0 +1,230 @@
+{
+  "schemaVersion": "runtime-world-index/1.0",
+  "worlds": [
+    {
+      "worldId": "world.shell.hewang",
+      "title": "河湾学苑 · 探索学习世界",
+      "courseId": "course.hewang",
+      "chapterId": "chap.orientation",
+      "worldRevision": 0,
+      "mode": "shell",
+      "entryScene": {
+        "sceneKey": "island.central",
+        "spawnId": "spawn.player.start",
+        "position": [
+          0,
+          0,
+          102.6
+        ],
+        "facing": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "manifestCount": 24,
+      "bundlePath": "data/bundle.world.shell.hewang.json",
+      "publishedAt": "2026-12-06T00:00:00.000Z"
+    },
+    {
+      "worldId": "world.rank-basin",
+      "title": "秩域 · 主元盆地",
+      "courseId": "course.rank-basin",
+      "chapterId": "chap.rank-basin.base",
+      "worldRevision": 0,
+      "mode": "legacy",
+      "entryScene": {
+        "sceneKey": "region.arrival-dock",
+        "spawnId": "spawn.player.start",
+        "position": [
+          0,
+          0,
+          34
+        ],
+        "facing": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "manifestCount": 54,
+      "bundlePath": "data/bundle.json",
+      "publishedAt": "2026-12-06T03:47:14.868Z"
+    },
+    {
+      "worldId": "world.physics.mechanics",
+      "title": "物理学 · 牛顿运动定律",
+      "courseId": "course.university-physics",
+      "chapterId": "chap.newton-laws",
+      "worldRevision": 1,
+      "mode": "generic",
+      "entryScene": {
+        "sceneKey": "region.mechanics-plaza",
+        "spawnId": "spawn.player.start",
+        "position": [
+          0,
+          0,
+          34
+        ],
+        "facing": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "manifestCount": 23,
+      "bundlePath": "data/bundle.world.physics.mechanics.json",
+      "publishedAt": "2026-12-06T03:57:49.297Z"
+    },
+    {
+      "worldId": "world.template.academy",
+      "title": "河湾学院",
+      "courseId": "course.academy",
+      "chapterId": "chap.academy.base",
+      "worldRevision": 0,
+      "mode": "generic",
+      "entryScene": {
+        "sceneKey": "region.academy.south-gate",
+        "spawnId": "spawn.player.start",
+        "position": [
+          0,
+          0,
+          44
+        ],
+        "facing": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "manifestCount": 44,
+      "bundlePath": "data/templates/bundles/tpl.academy.bundle.json",
+      "publishedAt": "2026-12-17T06:01:10.244Z"
+    },
+    {
+      "worldId": "world.template.laboratory",
+      "title": "力场实验场",
+      "courseId": "course.lab",
+      "chapterId": "chap.lab.base",
+      "worldRevision": 0,
+      "mode": "generic",
+      "entryScene": {
+        "sceneKey": "region.lab.meter-gate",
+        "spawnId": "spawn.player.start",
+        "position": [
+          0,
+          0,
+          46
+        ],
+        "facing": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "manifestCount": 31,
+      "bundlePath": "data/templates/bundles/tpl.laboratory.bundle.json",
+      "publishedAt": "2026-12-17T06:01:10.245Z"
+    },
+    {
+      "worldId": "world.template.workshop",
+      "title": "工序工坊镇",
+      "courseId": "course.workshop",
+      "chapterId": "chap.workshop.base",
+      "worldRevision": 0,
+      "mode": "generic",
+      "entryScene": {
+        "sceneKey": "region.workshop.clock-gate",
+        "spawnId": "spawn.player.start",
+        "position": [
+          0,
+          0,
+          46
+        ],
+        "facing": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "manifestCount": 35,
+      "bundlePath": "data/templates/bundles/tpl.workshop.bundle.json",
+      "publishedAt": "2026-12-17T06:01:10.247Z"
+    },
+    {
+      "worldId": "world.template.historic",
+      "title": "旧城档案区",
+      "courseId": "course.historic",
+      "chapterId": "chap.historic.base",
+      "worldRevision": 0,
+      "mode": "generic",
+      "entryScene": {
+        "sceneKey": "region.historic.south-gate",
+        "spawnId": "spawn.player.start",
+        "position": [
+          0,
+          0,
+          46
+        ],
+        "facing": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "manifestCount": 39,
+      "bundlePath": "data/templates/bundles/tpl.historic.bundle.json",
+      "publishedAt": "2026-12-17T06:01:10.248Z"
+    },
+    {
+      "worldId": "world.template.nature",
+      "title": "河谷观测站",
+      "courseId": "course.nature",
+      "chapterId": "chap.nature.base",
+      "worldRevision": 0,
+      "mode": "generic",
+      "entryScene": {
+        "sceneKey": "region.nature.river-camp",
+        "spawnId": "spawn.player.start",
+        "position": [
+          0,
+          0,
+          46
+        ],
+        "facing": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "manifestCount": 43,
+      "bundlePath": "data/templates/bundles/tpl.nature.bundle.json",
+      "publishedAt": "2026-12-17T06:01:10.249Z"
+    },
+    {
+      "worldId": "world.template.nexus",
+      "title": "数字抽象枢纽",
+      "courseId": "course.nexus",
+      "chapterId": "chap.nexus.base",
+      "worldRevision": 0,
+      "mode": "generic",
+      "entryScene": {
+        "sceneKey": "region.nexus.interface-gate",
+        "spawnId": "spawn.player.start",
+        "position": [
+          0,
+          0,
+          46
+        ],
+        "facing": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "manifestCount": 30,
+      "bundlePath": "data/templates/bundles/tpl.nexus.bundle.json",
+      "publishedAt": "2026-12-17T06:01:10.250Z"
+    }
+  ]
+}

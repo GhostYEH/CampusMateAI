@@ -16,6 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { worldGeometryHash } from '../world/geometry-key.mjs';
+import { readWorldIndex } from '../../../godot-client/tools/publish-world.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.resolve(__dirname, '..', '..', '..');
@@ -701,8 +702,8 @@ export function generate(input, opts = {}) {
     stages.push(p.stage);
     progress.write(stages, 'token-summary');
     published = p.stage.status === 'done';
-    publishRecord = exists(PATHS.worldsIndex)
-      ? (readJson(PATHS.worldsIndex).worlds || []).find((w) => w.worldId === worldId) || null
+    publishRecord = published
+      ? readWorldIndex(path.dirname(PATHS.worldsIndex)).worlds.find((w) => w.worldId === worldId) || null
       : null;
     if (!published) return finalizeGate(outDir, resultPath, {
       runId, startedAt, cacheKey, stages, stage: 'publish',
@@ -939,8 +940,7 @@ function finalizeFailure(outDir, resultPath, { runId, startedAt, cacheKey, stage
 /* ------------------------------------------------------------------- patch */
 
 export function resolveWorldBundle(worldId) {
-  if (!exists(PATHS.worldsIndex)) throw new Error(`世界索引不存在：${PATHS.worldsIndex}`);
-  const index = readJson(PATHS.worldsIndex);
+  const index = readWorldIndex(path.dirname(PATHS.worldsIndex));
   const rec = (index.worlds || []).find((w) => w.worldId === worldId);
   if (!rec) {
     const err = new Error(`worlds.json 中找不到 ${worldId}`);

@@ -7,24 +7,24 @@
 - `/classroom` 和 `/courses/:courseId/classroom` 进入同一河湾课堂页面。
 - `iot-lab` 默认监听 `http://127.0.0.1:18947`，提供 MQTT、固件仿真、USB/无线设备接入、课程活动和河羽助手。
 - `world-design-app` 默认监听 `http://127.0.0.1:18948`，负责任意课题的课程模板、活动包和世界资源生成。
-- `backend` 提供账号、课程、作业、AI 对话、实时课堂状态和多人讨论接口。
-- `godot-client/build/iot` 是河湾课堂使用的 Godot 群岛运行资源。
+- `backend` 提供账号、课程、作业、AI 对话、实时课堂状态和联机讨论接口。
+- `godot-client/runtime/iot` 是河湾课堂使用的 Godot 群岛运行资源。
 
 河羽使用 `iot-lab/public/assets/campus/heyu/Heyu.svg`，课堂右下角会根据切课、设备连接、通信和答题状态给出提示。
 
 ## 启动与自检
 
-在仓库根目录执行：
+在仓库根目录用 PowerShell 先检查端口，再启动主站和三个配套服务。
 
 ```powershell
-start_all.bat
 node scripts/start-local.mjs doctor
+.\start_all.bat
 ```
 
-也可以单独启动固件仿真：
+浏览器打开 [河湾学苑](http://127.0.0.1:5174/classroom)。登录后可以切课、展开河羽、生成自学课，也可以在「更多」里打开课程生成工作台。单独运行仿真时，先关闭已占用同一端口的启动器，再执行下列命令。
 
 ```powershell
-启动河湾固件仿真.cmd
+.\iot-lab\启动河湾固件仿真.cmd
 ```
 
 默认端口可以通过 `CAMPUSMATE_BACKEND_PORT`、`CAMPUSMATE_WEB_PORT`、`CAMPUSMATE_IOT_PORT` 和 `CAMPUSMATE_WORLD_PORT` 修改。`CAMPUSMATE_IOT_MODE` 支持 `simulate`、`usb` 和 `hardware`。
@@ -32,3 +32,24 @@ node scripts/start-local.mjs doctor
 ## 课程生成与导入
 
 课程生成工作台提供模板和活动包。导出的 `bundle.json` 或活动 JSON 可以在河湾课堂中导入。课堂对每类活动做能力校验，无法判分或无法连接设备时会明确显示跳过原因，不伪造实验结果。没有配置模型密钥时仍可使用内置模板和仿真活动。
+
+## 移动端和联机
+
+[Android](../android/README.md)、[HarmonyOS](../harmony/README.md) 和 [iOS](../ios/README.md) 在课程列表或详情中提供河湾学苑入口。将各端的 `HEWAN_WEB_ORIGIN` 设为手机可访问的 HTTPS 主站地址，省略路径。应用通过系统浏览器打开课堂，首次进入需单独登录。课程编号用于返回课程，加入同学的实时课堂还需输入对方 UID 并获同意。
+
+- 只运行校园主站和后端的设备可参与同步看题、举手、投票和讨论。没有可用实验台时，页面会说明跟随步骤。
+- 操作硬件的同学在电脑上运行实验台，与手机连接同一个校园后端进程。启动器会按 Web 端口配置实验台允许嵌入的来源。自定义部署请同时核对 `IOT_EMBED_ORIGIN` 和主站的 `VITE_HEWAN_CLASSROOM_URL`，详见[接入约定](api/integration.md#河湾学苑物联网课堂)。
+- 在安卓真机上调试本机实验台，可使用 [ADB 端口映射](../android/README.md) 后访问本机主站。启动器默认只监听电脑回环地址，手机在同一 Wi-Fi 下也不能直接访问电脑的回环地址。
+
+## 开发和复现
+
+IoT 课堂使用随项目提供的运行资源。课程工作台的独立 3D 播放器由本地构建生成。全新检出后，如需使用独立播放器，请安装 Godot 4.7.2 和对应的 Web 导出模板，设置 `GODOT_BIN` 指向可执行文件，或将 `godot` 加入 PATH。
+
+```powershell
+npm --prefix world-design-app run build:player
+npm --prefix world-design-app test
+npm --prefix iot-lab test
+node iot-lab/check.mjs --simulate
+```
+
+修改 Godot 场景后用 `npm --prefix iot-lab run build:game` 重新导出实验台。独立播放器输出到 `godot-client/build/web`。内置世界索引保存在 `godot-client/data/worlds.default.json`，本机的 `worlds.json` 保存发布记录。迁移电脑前请另行备份本机发布的课程包、存档、学习评价和私有配置，这些文件不随 Git 同步。

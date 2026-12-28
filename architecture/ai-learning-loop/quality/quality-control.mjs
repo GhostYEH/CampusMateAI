@@ -60,14 +60,14 @@ const THRESHOLDS = {
 
 /** 标定集：8 个已验收基线 bundle（只读复用，不重生成）。 */
 const BASELINE_REL = [
-  'architecture/world-generation/build/world.rank-basin/bundle.json',
-  'architecture/world-generation/build/world.physics.mechanics/bundle.rev1.json',
-  'architecture/world-generation/build/templates/academy/bundle.json',
-  'architecture/world-generation/build/templates/lab/bundle.json',
-  'architecture/world-generation/build/templates/workshop/bundle.json',
-  'architecture/world-generation/build/templates/historic/bundle.json',
-  'architecture/world-generation/build/templates/nature/bundle.json',
-  'architecture/world-generation/build/templates/nexus/bundle.json',
+  'godot-client/data/bundle.json',
+  'godot-client/data/bundle.world.physics.mechanics.json',
+  'godot-client/data/templates/bundles/tpl.academy.bundle.json',
+  'godot-client/data/templates/bundles/tpl.laboratory.bundle.json',
+  'godot-client/data/templates/bundles/tpl.workshop.bundle.json',
+  'godot-client/data/templates/bundles/tpl.historic.bundle.json',
+  'godot-client/data/templates/bundles/tpl.nature.bundle.json',
+  'godot-client/data/templates/bundles/tpl.nexus.bundle.json',
 ];
 
 let _indexCache = null;

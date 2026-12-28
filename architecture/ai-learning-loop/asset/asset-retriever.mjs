@@ -96,9 +96,10 @@ function usageFit(rec, usedBy, field) {
 }
 
 function resolveGlbPath(rec) {
-  if (rec.absolutePath && fs.existsSync(rec.absolutePath)) return rec.absolutePath;
-  if (rec.filePath) return path.join(PROJECT_ROOT, rec.filePath);
-  return null;
+  if (!rec.filePath || path.isAbsolute(rec.filePath)) return null;
+  const file = path.resolve(PROJECT_ROOT, rec.filePath);
+  const approved = path.join(PROJECT_ROOT, 'assets', 'approved') + path.sep;
+  return file.startsWith(approved) ? file : null;
 }
 
 export function auditBundleAssets(bundleOrPath, options = {}) {

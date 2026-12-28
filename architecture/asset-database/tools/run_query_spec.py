@@ -80,11 +80,13 @@ def main():
     aq.DB = aq.load_index()
     spec = json.loads(Path(args.spec).read_text(encoding="utf-8"))
 
+    index_path = aq.INDEX.resolve()
+    project_root = aq.DB_DIR.parent.parent
     result = {
         "specName": spec.get("name"),
         "course": spec.get("course"),
         "generatedAt": _dt.datetime.now(_dt.timezone.utc).isoformat(),
-        "index": str(aq.INDEX),
+        "index": index_path.relative_to(project_root).as_posix() if index_path.is_relative_to(project_root) else index_path.name,
         "composition": None,
         "searches": [],
     }

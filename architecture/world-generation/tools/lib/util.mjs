@@ -22,7 +22,7 @@ export function writeJson(p, obj) {
   fs.writeFileSync(p, body, { encoding: 'utf8', flag: 'w' });
 }
 
-/** 无 BOM UTF-8 文本写入（G: 盘写入统一走此函数）。 */
+/** 无 BOM UTF-8 文本写入。 */
 export function writeText(p, text) {
   fs.mkdirSync(path.dirname(p), { recursive: true });
   fs.writeFileSync(p, text, { encoding: 'utf8', flag: 'w' });

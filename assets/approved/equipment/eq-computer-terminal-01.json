@@ -1,0 +1,95 @@
+{
+ "id": "eq.computer-terminal-01",
+ "name": "计算机终端",
+ "category": "equipment",
+ "group": "C",
+ "slot": "Computer Terminal",
+ "source": {
+  "site": "Kenney",
+  "pack": "Space Station Kit",
+  "author": "Kenney",
+  "url": "https://kenney.nl/assets/space-station-kit",
+  "originalFile": "assets/incoming/kenney/kenney_space-station-kit/Models/GLB format/computer.glb",
+  "originalFormat": "GLB"
+ },
+ "license": {
+  "spdx": "CC0-1.0",
+  "name": "Creative Commons Zero 1.0 Universal",
+  "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "file": "licenses/kenney/space-station-kit-LICENSE.txt",
+  "attributionRequired": false
+ },
+ "files": {
+  "glb": "approved/equipment/eq-computer-terminal-01.glb",
+  "preview": "previews/eq-computer-terminal-01.png",
+  "thumbnail": "thumbnails/eq-computer-terminal-01.jpg",
+  "metadata": "approved/equipment/eq-computer-terminal-01.json"
+ },
+ "dimensions": {
+  "unit": "m",
+  "size": [
+   0.494,
+   0.661,
+   0.455
+  ],
+  "bounds": [
+   [
+    -0.247,
+    0.0,
+    -0.228
+   ],
+   [
+    0.247,
+    0.661,
+    0.228
+   ]
+  ],
+  "minY": 0.0,
+  "centerXZ": [
+   0.0,
+   0.0
+  ]
+ },
+ "geometry": {
+  "triangles": 140,
+  "vertices": 242,
+  "meshes": 1,
+  "primitives": 1,
+  "nodes": 1
+ },
+ "textures": [
+  {
+   "mimeType": "image/png",
+   "size": [
+    512,
+    512
+   ],
+   "bytes": 3444,
+   "embedded": true,
+   "name": null
+  }
+ ],
+ "runtime": {
+  "scale": 1.0,
+  "yawDeg": 5156.6,
+  "doubleSided": false,
+  "upAxis": "Y",
+  "forwardAxis": "+Z",
+  "origin": "center-bottom"
+ },
+ "lod": {
+  "generated": [
+   {
+    "level": 0,
+    "file": "approved/equipment/eq-computer-terminal-01.glb",
+    "ratio": 1.0
+   }
+  ],
+  "planned": [
+   "LOD1 50% triangles",
+   "LOD2 25% triangles"
+  ],
+  "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+ },
+ "styleProfile": "manifest/style-profile.json"
+}

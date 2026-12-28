@@ -1,0 +1,95 @@
+{
+ "id": "eq.industrial-machine-03",
+ "name": "方形料斗",
+ "category": "equipment",
+ "group": "C",
+ "slot": "Industrial Machine",
+ "source": {
+  "site": "Kenney",
+  "pack": "Factory Kit",
+  "author": "Kenney",
+  "url": "https://kenney.nl/assets/factory-kit",
+  "originalFile": "assets/incoming/kenney/kenney_factory-kit/Models/GLB format/hopper-square.glb",
+  "originalFormat": "GLB"
+ },
+ "license": {
+  "spdx": "CC0-1.0",
+  "name": "Creative Commons Zero 1.0 Universal",
+  "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "file": "licenses/kenney/factory-kit-LICENSE.txt",
+  "attributionRequired": false
+ },
+ "files": {
+  "glb": "approved/equipment/eq-industrial-machine-03.glb",
+  "preview": "previews/eq-industrial-machine-03.png",
+  "thumbnail": "thumbnails/eq-industrial-machine-03.jpg",
+  "metadata": "approved/equipment/eq-industrial-machine-03.json"
+ },
+ "dimensions": {
+  "unit": "m",
+  "size": [
+   1.117,
+   1.0,
+   1.117
+  ],
+  "bounds": [
+   [
+    -0.559,
+    0.0,
+    -0.559
+   ],
+   [
+    0.559,
+    1.0,
+    0.559
+   ]
+  ],
+  "minY": 0.0,
+  "centerXZ": [
+   0.0,
+   0.0
+  ]
+ },
+ "geometry": {
+  "triangles": 104,
+  "vertices": 168,
+  "meshes": 1,
+  "primitives": 1,
+  "nodes": 1
+ },
+ "textures": [
+  {
+   "mimeType": "image/png",
+   "size": [
+    512,
+    512
+   ],
+   "bytes": 2812,
+   "embedded": true,
+   "name": null
+  }
+ ],
+ "runtime": {
+  "scale": 1.0,
+  "yawDeg": -90.0,
+  "doubleSided": false,
+  "upAxis": "Y",
+  "forwardAxis": "+Z",
+  "origin": "center-bottom"
+ },
+ "lod": {
+  "generated": [
+   {
+    "level": 0,
+    "file": "approved/equipment/eq-industrial-machine-03.glb",
+    "ratio": 1.0
+   }
+  ],
+  "planned": [
+   "LOD1 50% triangles",
+   "LOD2 25% triangles"
+  ],
+  "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+ },
+ "styleProfile": "manifest/style-profile.json"
+}

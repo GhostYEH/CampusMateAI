@@ -9,8 +9,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.GenericShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.ChevronRight
@@ -39,12 +37,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import com.example.campusai.BuildConfig
 import com.example.campusai.data.model.FocusMode
 import com.example.campusai.data.model.FocusRecord
-import com.example.campusai.data.remote.ClassroomUrlPolicy
-import com.example.campusai.ui.screens.courses.formatClassroomStudyDuration
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -59,26 +53,14 @@ private data class TrailMoment(
     val id: String,
     val date: String,
     val time: String,
-    val classroom: ClassroomFootprint? = null,
     val focus: FocusRecord? = null,
     val briefFocus: List<FocusRecord> = emptyList(),
 )
 
-private fun classroomMoment(entry: ClassroomFootprint): TrailMoment {
-    val stamp = (entry.enteredAt ?: entry.item.createdAt).classroomTimeLabel()
-    return TrailMoment(
-        id = "classroom:${entry.item.sessionId ?: entry.item.url}",
-        date = stamp.take(10).takeIf { it.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) } ?: "0000-00-00",
-        time = stamp.drop(11).take(5),
-        classroom = entry,
-    )
-}
-
-/** Mix both record sources by local date and time. Adjacent sub-minute focus attempts stay expandable. */
-private fun trailMoments(records: List<FocusRecord>, classrooms: List<ClassroomFootprint>): List<TrailMoment> {
-    val sorted = (classrooms.map(::classroomMoment) + records.map {
+private fun trailMoments(records: List<FocusRecord>): List<TrailMoment> {
+    val sorted = records.map {
         TrailMoment("focus:${it.sourceId}", it.date, it.endedAt.take(5), focus = it)
-    }).sortedWith(compareByDescending<TrailMoment> { it.date }.thenByDescending { it.time })
+    }.sortedWith(compareByDescending<TrailMoment> { it.date }.thenByDescending { it.time })
     val result = mutableListOf<TrailMoment>()
     var cursor = 0
     while (cursor < sorted.size) {
@@ -103,22 +85,16 @@ private fun trailMoments(records: List<FocusRecord>, classrooms: List<ClassroomF
 @Composable
 internal fun LearningFootprintContent(
     records: List<FocusRecord>,
-    classrooms: List<ClassroomFootprint>,
     historyLoading: Boolean,
     selectedRecordId: String?,
-    trustedOrigin: String?,
     onSelect: (String?) -> Unit,
     onBack: () -> Unit,
-    onOpenClassroom: (String) -> Unit,
 ) {
-    val moments = remember(records, classrooms) { trailMoments(records, classrooms) }
+    val moments = remember(records) { trailMoments(records) }
     val days = remember(moments) { moments.groupBy { it.date }.toList() }
     val selectedFocus = records.firstOrNull { "focus:${it.sourceId}" == selectedRecordId }
-    val selectedClassroom = classrooms.firstOrNull { "classroom:${it.item.sessionId ?: it.item.url}" == selectedRecordId }
     val today = remember { LocalDate.now(ZoneId.systemDefault()).toString() }
     val todayFocusMinutes = records.filter { it.date == today }.sumOf { it.actualMinutes }
-    val todayClassrooms = classrooms.filter { classroomMoment(it).date == today }
-    val todayClassSeconds = todayClassrooms.sumOf { entry -> entry.visits.sumOf { it.activeSeconds } }
     val bottomPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 28.dp
     val listState = rememberLazyListState()
     LaunchedEffect(selectedRecordId) { listState.scrollToItem(0) }
@@ -147,7 +123,7 @@ internal fun LearningFootprintContent(
             }
             if (selectedRecordId != null) {
                 item {
-                    TrailDetail(selectedFocus, selectedClassroom, trustedOrigin, onOpenClassroom)
+                    TrailDetail(selectedFocus)
                 }
             } else {
                 item {
@@ -155,13 +131,13 @@ internal fun LearningFootprintContent(
                         Text("TODAY  /  ${today.drop(5).replace('-', '.')} ", color = Amber,
                             fontSize = 11.sp, letterSpacing = 1.6.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(9.dp))
-                        Text(if (todayFocusMinutes == 0 && todayClassrooms.isEmpty()) "下一段路，从这里开始"
-                            else "课堂 ${if (todayClassSeconds > 0) formatClassroomStudyDuration(todayClassSeconds) else "${todayClassrooms.size} 次"}  ·  专注 $todayFocusMinutes 分钟",
+                        Text(if (todayFocusMinutes == 0) "下一段路，从这里开始"
+                            else "专注 $todayFocusMinutes 分钟",
                             color = Cream, fontSize = 15.sp, fontWeight = FontWeight.Medium)
                     }
                 }
-                if (historyLoading) item { TrailMessage("正在汇总课堂与专注记录…") }
-                else if (days.isEmpty()) item { TrailMessage("专注或进入互动课堂后，走过的路会出现在这里。") }
+                if (historyLoading) item { TrailMessage("正在汇总专注记录…") }
+                else if (days.isEmpty()) item { TrailMessage("完成专注后，走过的路会出现在这里。") }
                 else items(days, key = { it.first }) { (date, entries) ->
                     TrailDay(date, entries, onSelect)
                 }
@@ -208,21 +184,19 @@ private fun TrailDay(date: String, moments: List<TrailMoment>, onSelect: (String
     val parsed = remember(date) { runCatching { LocalDate.parse(date) }.getOrNull() }
     val label = parsed?.let { "${it.monthValue} 月 ${it.dayOfMonth} 日" } ?: "日期未记录"
     val focusMinutes = moments.sumOf { it.focus?.actualMinutes ?: it.briefFocus.sumOf { record -> record.actualMinutes } }
-    val classrooms = moments.count { it.classroom != null }
     Column(Modifier.fillMaxWidth().padding(top = 25.dp)) {
         Row(Modifier.fillMaxWidth().padding(start = 9.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(7.dp).clip(CircleShape).background(Amber))
             Spacer(Modifier.width(13.dp))
             Text(label, color = Cream, fontSize = 19.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.weight(1f))
-            Text("课堂 $classrooms · 专注 $focusMinutes 分", color = Mist, fontSize = 11.sp)
+            Text("专注 $focusMinutes 分", color = Mist, fontSize = 11.sp)
         }
         moments.forEachIndexed { index, moment ->
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-                TrailMarker(moment.classroom != null, index, Modifier.width(45.dp).fillMaxHeight())
+                TrailMarker(index, Modifier.width(45.dp).fillMaxHeight())
                 Column(Modifier.weight(1f).padding(bottom = 10.dp)) {
                     when {
-                        moment.classroom != null -> ClassroomTicket(moment, onSelect)
                         moment.briefFocus.isNotEmpty() -> BriefTrailMoment(moment, onSelect)
                         moment.focus != null -> FocusTrailMoment(moment.focus, moment.id, onSelect)
                     }
@@ -236,7 +210,7 @@ private fun TrailDay(date: String, moments: List<TrailMoment>, onSelect: (String
 }
 
 @Composable
-private fun TrailMarker(classroom: Boolean, index: Int, modifier: Modifier = Modifier) {
+private fun TrailMarker(index: Int, modifier: Modifier = Modifier) {
     Canvas(modifier) {
         val x = size.width * .43f
         val center = Offset(x, 21.dp.toPx())
@@ -248,60 +222,10 @@ private fun TrailMarker(classroom: Boolean, index: Int, modifier: Modifier = Mod
         }
         drawPath(route, Amber.copy(alpha = .62f), style = Stroke(width = 2.dp.toPx(),
             pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 5.dp.toPx()))))
-        if (classroom) {
-            drawCircle(Coral.copy(alpha = .22f), 12.dp.toPx(), center)
-            drawCircle(Coral, 5.dp.toPx(), center)
-        } else {
-            drawOval(Lake, topLeft = Offset(center.x - 5.dp.toPx(), center.y - 6.dp.toPx()),
-                size = Size(4.dp.toPx(), 8.dp.toPx()))
-            drawOval(Lake, topLeft = Offset(center.x + 2.dp.toPx(), center.y - 1.dp.toPx()),
-                size = Size(4.dp.toPx(), 8.dp.toPx()))
-        }
-    }
-}
-
-private val TicketShape = GenericShape { size, _ ->
-    val corner = size.width * .035f
-    val notch = size.height * .38f
-    val radius = size.width * .03f
-    moveTo(corner, 0f)
-    lineTo(size.width - corner, 0f)
-    quadraticBezierTo(size.width, 0f, size.width, corner)
-    lineTo(size.width, notch - radius)
-    quadraticBezierTo(size.width - radius, notch, size.width, notch + radius)
-    lineTo(size.width, size.height - corner)
-    quadraticBezierTo(size.width, size.height, size.width - corner, size.height)
-    lineTo(corner, size.height)
-    quadraticBezierTo(0f, size.height, 0f, size.height - corner)
-    lineTo(0f, notch + radius)
-    quadraticBezierTo(radius, notch, 0f, notch - radius)
-    lineTo(0f, corner)
-    quadraticBezierTo(0f, 0f, corner, 0f)
-    close()
-}
-
-@Composable
-private fun ClassroomTicket(moment: TrailMoment, onSelect: (String) -> Unit) {
-    val entry = moment.classroom ?: return
-    Column(Modifier.fillMaxWidth().clip(TicketShape).background(Cream)
-        .border(1.dp, Coral.copy(alpha = .8f), TicketShape)
-        .drawBehind {
-            val y = size.height * .38f
-            drawLine(Coral.copy(alpha = .65f), Offset(7.dp.toPx(), y), Offset(size.width - 7.dp.toPx(), y),
-                1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx())))
-        }
-        .clickable { onSelect(moment.id) }.padding(horizontal = 18.dp, vertical = 13.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("${moment.time}  /  课堂", color = Color(0xFF99634B), fontSize = 11.sp,
-                letterSpacing = .6.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.weight(1f))
-            Text("CAMPUS", color = Color(0xFF99634B), fontSize = 10.sp, letterSpacing = 1.sp)
-        }
-        Spacer(Modifier.height(19.dp))
-        Text(entry.courseName, color = Night, fontSize = 17.sp, fontWeight = FontWeight.Bold,
-            maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Text(if (entry.visits.isEmpty()) "到访记录待补充" else "累计 ${formatClassroomStudyDuration(entry.visits.sumOf { it.activeSeconds })}",
-            color = Color(0xFF6E7580), fontSize = 12.sp)
+        drawOval(Lake, topLeft = Offset(center.x - 5.dp.toPx(), center.y - 6.dp.toPx()),
+            size = Size(4.dp.toPx(), 8.dp.toPx()))
+        drawOval(Lake, topLeft = Offset(center.x + 2.dp.toPx(), center.y - 1.dp.toPx()),
+            size = Size(4.dp.toPx(), 8.dp.toPx()))
     }
 }
 
@@ -339,7 +263,7 @@ private fun BriefTrailMoment(moment: TrailMoment, onSelect: (String) -> Unit) {
 
 @Composable
 private fun TrailDetail(
-    focus: FocusRecord?, classroom: ClassroomFootprint?, trustedOrigin: String?, onOpenClassroom: (String) -> Unit,
+    focus: FocusRecord?,
 ) {
     Column(Modifier.fillMaxWidth().drawBehind {
         val x = 10.dp.toPx()
@@ -356,32 +280,6 @@ private fun TrailDetail(
             letterSpacing = 1.5.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(16.dp))
         when {
-            classroom != null -> {
-                Text(classroom.courseName, color = Cream, fontSize = 26.sp, fontWeight = FontWeight.Bold,
-                    lineHeight = 33.sp)
-                Text("互动课堂 · ${(classroom.enteredAt ?: classroom.item.createdAt).classroomTimeLabel()}",
-                    Modifier.padding(top = 8.dp), color = Mist, fontSize = 13.sp)
-                val totalSeconds = classroom.visits.sumOf { it.activeSeconds }
-                if (classroom.visits.isNotEmpty()) {
-                    TrailDetailMetric("累计学习", formatClassroomStudyDuration(totalSeconds))
-                    Text("到访记录", Modifier.padding(top = 25.dp, bottom = 8.dp),
-                        color = Amber, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                    classroom.visits.sortedByDescending { it.enteredAt }.forEach { visit ->
-                        Text("${visit.enteredAt.classroomTimeLabel()}  ·  ${formatClassroomStudyDuration(visit.activeSeconds)}  ·  ${if (visit.completed) "已结束" else "暂时离开"}",
-                            Modifier.fillMaxWidth().padding(vertical = 9.dp), color = Cream, fontSize = 12.sp)
-                    }
-                }
-                val safe = ClassroomUrlPolicy.sanitize(classroom.item.url, listOf(trustedOrigin),
-                    allowEmulatorDebug = BuildConfig.DEBUG)
-                if (safe != null) {
-                    Spacer(Modifier.height(22.dp))
-                    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(5.dp)).background(Amber)
-                        .clickable { onOpenClassroom(safe) }.padding(vertical = 15.dp),
-                        contentAlignment = Alignment.Center) {
-                        Text("继续上课  →", color = Night, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
-            }
             focus != null -> {
                 Text(if (focus.actualMinutes > 0) "专注了 ${focus.actualMinutes} 分钟" else "一次短时专注",
                     color = Cream, fontSize = 26.sp, fontWeight = FontWeight.Bold)

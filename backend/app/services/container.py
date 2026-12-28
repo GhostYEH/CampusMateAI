@@ -38,7 +38,6 @@ from ..repositories.chaoxing_repository import ChaoxingRepository
 from ..repositories.notice_repository import NoticeRepository
 from ..repositories.university_repository import UniversityRepository
 from ..repositories.community_repository import CommunityRepository
-from ..repositories.learning_room_repository import LearningRoomRepository
 from ..repositories.study_room_repository import StudyRoomRepository
 from ..repositories.home_banner_repository import HomeBannerRepository
 from ..repositories.academic_repository import AcademicRepository
@@ -179,7 +178,6 @@ class ServiceContainer:
     notice_repository: NoticeRepository
     university_repository: UniversityRepository
     community_repository: CommunityRepository
-    learning_room_repository: LearningRoomRepository
     study_room_repository: StudyRoomRepository
     home_banner_repository: HomeBannerRepository
     academic_repository: AcademicRepository
@@ -605,7 +603,6 @@ def _build_container_inner(settings: Settings, db: Database) -> ServiceContainer
         notice_repository=notice_repository,
         university_repository=UniversityRepository(db),
         community_repository=CommunityRepository(db),
-        learning_room_repository=LearningRoomRepository(db),
         study_room_repository=StudyRoomRepository(db),
         student_exam_repository=StudentExamRepository(db),
         home_banner_repository=home_banner_repository,

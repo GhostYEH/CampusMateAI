@@ -27,15 +27,15 @@
 
 ```powershell
 # 1. 确认当前文件
-$src = 'G:\组件测试\WorldDesign-矩阵的秩\WorldSpec-矩阵的秩.json'
+$src = 'architecture\schema\tests\fixtures\WorldSpec-矩阵的秩.json'
 Get-Item -LiteralPath $src | Select-Object FullName, Length, LastWriteTime
 
 # 2. 先跑一次基线
-node 'G:\组件测试\architecture\schema\validate-world.mjs' $src `
-  --manifest 'G:\组件测试\assets\manifest\asset-manifest.json'
+node 'architecture\schema\validate-world.mjs' $src `
+  --manifest 'assets\manifest\asset-manifest.json'
 
 # 3. 备份
-Copy-Item -LiteralPath $src -Destination 'G:\组件测试\WorldDesign-矩阵的秩\WorldSpec-矩阵的秩.v1.backup.json' -Force
+Copy-Item -LiteralPath $src -Destination 'WorldDesign-矩阵的秩\WorldSpec-矩阵的秩.v1.backup.json' -Force
 ```
 
 基线应为：
@@ -113,9 +113,9 @@ RESULT: PASS
 ### 3.3 验证
 
 ```powershell
-node 'G:\组件测试\architecture\schema\validate-world.mjs' `
-  'G:\组件测试\WorldDesign-矩阵的秩\WorldSpec-矩阵的秩.v2.json' `
-  --manifest 'G:\组件测试\assets\manifest\asset-manifest.json'
+node 'architecture\schema\validate-world.mjs' `
+  'WorldDesign-矩阵的秩\WorldSpec-矩阵的秩.v2.json' `
+  --manifest 'assets\manifest\asset-manifest.json'
 ```
 
 期望 0 error / 0 warning。实体计数应与 v1 完全一致。
@@ -341,10 +341,10 @@ else if npc.interactionRules.dialogueTree exists:
 ### 8.3 验证补丁
 
 ```powershell
-node 'G:\组件测试\architecture\schema\validate-world.mjs' `
-  'G:\组件测试\WorldDesign-矩阵的秩\WorldSpec-矩阵的秩.v2.json' `
-  --manifest 'G:\组件测试\assets\manifest\asset-manifest.json' `
-  --patch 'G:\组件测试\WorldDesign-矩阵的秩\patches\patch.001.new-chapter.json'
+node 'architecture\schema\validate-world.mjs' `
+  'WorldDesign-矩阵的秩\WorldSpec-矩阵的秩.v2.json' `
+  --manifest 'assets\manifest\asset-manifest.json' `
+  --patch 'WorldDesign-矩阵的秩\patches\patch.001.new-chapter.json'
 ```
 
 期望 0 error。warning 逐条判断。
@@ -383,10 +383,10 @@ function migrateStateV1toV2(state, world) {
 ### 9.3 迁移后校验
 
 ```powershell
-node 'G:\组件测试\architecture\schema\validate-world.mjs' `
-  'G:\组件测试\WorldDesign-矩阵的秩\WorldSpec-矩阵的秩.v2.json' `
-  --manifest 'G:\组件测试\assets\manifest\asset-manifest.json' `
-  --state 'G:\组件测试\WorldDesign-矩阵的秩\saves\save.v2.json'
+node 'architecture\schema\validate-world.mjs' `
+  'WorldDesign-矩阵的秩\WorldSpec-矩阵的秩.v2.json' `
+  --manifest 'assets\manifest\asset-manifest.json' `
+  --state 'WorldDesign-矩阵的秩\saves\save.v2.json'
 ```
 
 `STATE-003` 如果出现，说明存档 revision 小于世界 revision，需要按补丁顺序迁移；不要直接忽略。

@@ -1,0 +1,84 @@
+{
+ "id": "furn.desk-01",
+ "name": "办公桌",
+ "category": "furniture",
+ "group": "B",
+ "slot": "Desk",
+ "source": {
+  "site": "Kenney",
+  "pack": "Furniture Kit",
+  "author": "Kenney",
+  "url": "https://kenney.nl/assets/furniture-kit",
+  "originalFile": "assets/incoming/kenney/kenney_furniture-kit/Models/GLTF format/desk.glb",
+  "originalFormat": "GLB"
+ },
+ "license": {
+  "spdx": "CC0-1.0",
+  "name": "Creative Commons Zero 1.0 Universal",
+  "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "file": "licenses/kenney/furniture-kit-LICENSE.txt",
+  "attributionRequired": false
+ },
+ "files": {
+  "glb": "approved/furniture/furn-desk-01.glb",
+  "preview": "previews/furn-desk-01.png",
+  "thumbnail": "thumbnails/furn-desk-01.jpg",
+  "metadata": "approved/furniture/furn-desk-01.json"
+ },
+ "dimensions": {
+  "unit": "m",
+  "size": [
+   1.506,
+   0.788,
+   0.804
+  ],
+  "bounds": [
+   [
+    -0.753,
+    0.0,
+    -0.402
+   ],
+   [
+    0.753,
+    0.788,
+    0.402
+   ]
+  ],
+  "minY": 0.0,
+  "centerXZ": [
+   0.0,
+   0.0
+  ]
+ },
+ "geometry": {
+  "triangles": 198,
+  "vertices": 380,
+  "meshes": 3,
+  "primitives": 3,
+  "nodes": 4
+ },
+ "textures": [],
+ "runtime": {
+  "scale": 2.05,
+  "yawDeg": 0.0,
+  "doubleSided": false,
+  "upAxis": "Y",
+  "forwardAxis": "+Z",
+  "origin": "center-bottom"
+ },
+ "lod": {
+  "generated": [
+   {
+    "level": 0,
+    "file": "approved/furniture/furn-desk-01.glb",
+    "ratio": 1.0
+   }
+  ],
+  "planned": [
+   "LOD1 50% triangles",
+   "LOD2 25% triangles"
+  ],
+  "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+ },
+ "styleProfile": "manifest/style-profile.json"
+}

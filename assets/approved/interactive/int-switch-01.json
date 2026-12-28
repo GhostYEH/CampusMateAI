@@ -1,0 +1,95 @@
+{
+ "id": "int.switch-01",
+ "name": "墙面开关",
+ "category": "interactive",
+ "group": "E",
+ "slot": "Switches",
+ "source": {
+  "site": "Kenney",
+  "pack": "Space Station Kit",
+  "author": "Kenney",
+  "url": "https://kenney.nl/assets/space-station-kit",
+  "originalFile": "assets/incoming/kenney/kenney_space-station-kit/Models/GLB format/wall-switch.glb",
+  "originalFormat": "GLB"
+ },
+ "license": {
+  "spdx": "CC0-1.0",
+  "name": "Creative Commons Zero 1.0 Universal",
+  "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "file": "licenses/kenney/space-station-kit-LICENSE.txt",
+  "attributionRequired": false
+ },
+ "files": {
+  "glb": "approved/interactive/int-switch-01.glb",
+  "preview": "previews/int-switch-01.png",
+  "thumbnail": "thumbnails/int-switch-01.jpg",
+  "metadata": "approved/interactive/int-switch-01.json"
+ },
+ "dimensions": {
+  "unit": "m",
+  "size": [
+   0.14,
+   0.28,
+   0.035
+  ],
+  "bounds": [
+   [
+    -0.07,
+    0.0,
+    -0.018
+   ],
+   [
+    0.07,
+    0.28,
+    0.018
+   ]
+  ],
+  "minY": 0.0,
+  "centerXZ": [
+   0.0,
+   0.0
+  ]
+ },
+ "geometry": {
+  "triangles": 18,
+  "vertices": 28,
+  "meshes": 1,
+  "primitives": 1,
+  "nodes": 1
+ },
+ "textures": [
+  {
+   "mimeType": "image/png",
+   "size": [
+    512,
+    512
+   ],
+   "bytes": 3444,
+   "embedded": true,
+   "name": null
+  }
+ ],
+ "runtime": {
+  "scale": 1.4,
+  "yawDeg": 0.0,
+  "doubleSided": false,
+  "upAxis": "Y",
+  "forwardAxis": "+Z",
+  "origin": "center-bottom"
+ },
+ "lod": {
+  "generated": [
+   {
+    "level": 0,
+    "file": "approved/interactive/int-switch-01.glb",
+    "ratio": 1.0
+   }
+  ],
+  "planned": [
+   "LOD1 50% triangles",
+   "LOD2 25% triangles"
+  ],
+  "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+ },
+ "styleProfile": "manifest/style-profile.json"
+}

@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -27,7 +26,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Close
@@ -84,7 +82,7 @@ fun LibraryScreen(
     onConnectChaoxing: () -> Unit,
     onStartFocus: (String) -> Unit,
     onOpenClassroom: (String) -> Unit,
-    onOpenLearningRooms: () -> Unit = {},
+    onOpenHewan: () -> Unit = {},
 ) {
     val courses by repository.courses.collectAsStateWithLifecycle()
     val realCourses = courses.filter { it.provider.equals("chaoxing", ignoreCase = true) }
@@ -181,28 +179,28 @@ fun LibraryScreen(
             item {
                 Row(
                     Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                        .clip(ClassroomActionShape).background(Color(0xEC1A3440))
-                        .border(1.dp, ClassroomChalk.copy(alpha = .35f), ClassroomActionShape)
-                        .clickable(role = Role.Button, onClick = onOpenLearningRooms)
+                        .clip(CampusActionShape).background(Color(0xEC1A3440))
+                        .border(1.dp, CampusChalk.copy(alpha = .35f), CampusActionShape)
+                        .clickable(role = Role.Button, onClick = onOpenHewan)
                         .padding(horizontal = 16.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        "同学一起学 · 共同课堂",
-                        color = ClassroomChalk,
+                        "河湾学苑 · 联机探究",
+                        color = CampusChalk,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.weight(1f),
                     )
-                    Icon(Icons.Default.ChevronRight, contentDescription = null, tint = ClassroomChalk)
+                    Icon(Icons.Default.ChevronRight, contentDescription = null, tint = CampusChalk)
                 }
             }
             if (showBookshelf) {
                 item {
                     Row(
-                        Modifier.fillMaxWidth().clip(ClassroomActionShape)
+                        Modifier.fillMaxWidth().clip(CampusActionShape)
                             .background(Color(0xEAF5F0E3))
-                            .border(1.dp, Color(0x99D6BA8C), ClassroomActionShape)
+                            .border(1.dp, Color(0x99D6BA8C), CampusActionShape)
                             .heightIn(min = 48.dp).padding(horizontal = 14.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {

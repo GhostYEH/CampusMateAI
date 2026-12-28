@@ -107,7 +107,7 @@
 ### 5.1 运行方式
 
 ```powershell
-# 在项目根 G:\组件测试 下
+# 在项目根 . 下
 node architecture/persistence/tools/test-save-api.mjs
 ```
 

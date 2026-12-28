@@ -1,0 +1,1423 @@
+{
+  "gameDesignVersion": "1.0",
+  "contract": "game-design",
+  "gameDesignId": "gd-d4e12c3b878d",
+  "learningDesignRef": {
+    "designId": "ld-e59123f63840",
+    "designVersion": "1.0",
+    "contract": "learning-design",
+    "planVersion": 2,
+    "planProvided": false
+  },
+  "basicInformation": {
+    "subject": "历史学",
+    "subjectArea": "humanities-history",
+    "topic": "工业革命为什么首先发生在英国",
+    "targetAudience": "初中学习者",
+    "audienceCode": "k12-junior",
+    "difficulty": 3,
+    "estimatedDuration": 60,
+    "language": "zh-CN"
+  },
+  "gameSetting": {
+    "gameTitle": "工业革命先发之谜调查",
+    "narrative": "玩家作为18世纪英国工业化调查员，进入史料档案室与解释工坊。任务不是背结论，而是从法令、账册、目击材料中核对记录者与覆盖范围，把行动者、制度和可观察行动连起来，再用条件—机制—结果—证据—边界链解释英国为何先发生工业革命，并在与法国或中国的比较中检验单因说。",
+    "theme": "历史证据调查",
+    "worldContext": "场景是一座保存18世纪英国法令、账册、报刊与目击记录的调查档案室，旁边连着解释工坊与比较桌。玩家可调取史料卡、行动者名册、制度线索和比较案例卡，但不能直接跳到结论，必须留下可核查的证据与机制链。"
+  },
+  "missions": [
+    {
+      "missionId": "mission.1",
+      "title": "证据档案室：条件能否被证明",
+      "description": "玩家检查三则18世纪英国史料卡，标出记录者、时间、覆盖范围，判断能支持与不能说明的条件；再把制度条件落到具体行动者和可观察行动上，形成初步证据表。",
+      "relatedObjectives": [
+        "goal.1"
+      ],
+      "completionCondition": "提交三则史料证据卡和行动者—制度—可观察行动对照表，且至少两则判断准确并写出一组互证或局限。",
+      "completionRule": {
+        "type": "all-tasks",
+        "taskIds": [
+          "task.1",
+          "task.2"
+        ],
+        "minTasks": 2
+      },
+      "levelIds": [
+        "level.1"
+      ],
+      "taskIds": [
+        "task.1",
+        "task.2"
+      ]
+    },
+    {
+      "missionId": "mission.2",
+      "title": "解释工坊：机制链与比较边界",
+      "description": "玩家诊断单因解释，补出蒸汽机采用、煤铁、农业、帝国市场、金融运输等条件之间的中间机制，构建至少三条解释链，并用英国与法国或中国的比较指出相似条件未导致同样结果。",
+      "relatedObjectives": [
+        "goal.2"
+      ],
+      "completionCondition": "提交直接/深层分层表、三条机制链图和英国与法国或中国比较表，且链条含中间机制、证据与边界。",
+      "completionRule": {
+        "type": "all-tasks",
+        "taskIds": [
+          "task.3",
+          "task.4"
+        ],
+        "minTasks": 2
+      },
+      "levelIds": [
+        "level.2"
+      ],
+      "taskIds": [
+        "task.3",
+        "task.4"
+      ]
+    }
+  ],
+  "levels": [
+    {
+      "levelId": "level.1",
+      "missionId": "mission.1",
+      "sequence": 1,
+      "title": "给定一组18世纪英国史料卡（法令、账册、目击材料等）",
+      "relatedKnowledgePoints": [
+        "kp.context-timeline",
+        "kp.actors-institutions",
+        "kp.evidence-types"
+      ],
+      "objectiveIds": [
+        "goal.1"
+      ],
+      "difficulty": 3,
+      "unlockCondition": "进入任务空间即可开始",
+      "unlockRule": {
+        "type": "start",
+        "refs": []
+      },
+      "taskIds": [
+        "task.1",
+        "task.2"
+      ]
+    },
+    {
+      "levelId": "level.2",
+      "missionId": "mission.2",
+      "sequence": 2,
+      "title": "面对“英国为何先发生工业革命”的解释任务",
+      "relatedKnowledgePoints": [
+        "kp.proximate-deep",
+        "kp.factor-mechanism",
+        "kp.comparison-boundary"
+      ],
+      "objectiveIds": [
+        "goal.2"
+      ],
+      "difficulty": 4,
+      "unlockCondition": "完成 level.1 后解锁",
+      "unlockRule": {
+        "type": "level-complete",
+        "refs": [
+          "level.1"
+        ]
+      },
+      "taskIds": [
+        "task.3",
+        "task.4"
+      ]
+    }
+  ],
+  "gameTasks": [
+    {
+      "taskId": "task.1",
+      "levelId": "level.1",
+      "missionId": "mission.1",
+      "sequence": 1,
+      "taskType": "classification",
+      "mode": "exploration",
+      "description": "学生从三则史料卡中按“记录者、时间、覆盖范围、能支持的条件、不能说明的结论”归类并多选标签，处理一则看似精确但覆盖有限的账册边界样本。",
+      "relatedKnowledgePoints": [
+        "kp.context-timeline",
+        "kp.actors-institutions",
+        "kp.evidence-types"
+      ],
+      "objectiveId": "goal.1",
+      "misconceptionIds": [
+        "goal.1.m1"
+      ],
+      "assessmentId": "ab.goal.1",
+      "requiredActions": [
+        "classify",
+        "multi-select"
+      ],
+      "expectedResult": "三则史料卡均被贴上记录者、时间和覆盖范围标签，并区分可支持条件与不可说明结论；至少一则标出需互证之处。",
+      "validationRule": {
+        "validatorId": "classify.labels",
+        "rule": "每个 item 的 label 符合判定标准；reason 必须引用一个关键概念；边界样本要说明为何不按表面特征归类。",
+        "evidenceFields": [
+          "labels",
+          "summary"
+        ]
+      },
+      "successFeedback": "你保住了证据边界：史料被按记录目的与覆盖范围分类，至少两则判断准确并留下互证线索。",
+      "failureFeedback": "有史料被当成完整中立记录；请重查谁记录、覆盖谁，并把结论收回到证据能支持的范围。",
+      "interaction": {
+        "interactionType": "classification",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "labels",
+            "summary"
+          ],
+          "properties": {
+            "labels": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "itemId",
+                  "label",
+                  "reason"
+                ],
+                "properties": {
+                  "itemId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 300
+                  }
+                }
+              }
+            },
+            "summary": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 400
+            }
+          }
+        },
+        "action": "classify",
+        "actions": [
+          "classify",
+          "multi-select"
+        ],
+        "submitAction": "submit",
+        "validationRef": "classify.labels",
+        "stateTransition": {
+          "initial": "ready",
+          "onSuccess": "completed",
+          "onFailure": "retry"
+        },
+        "feedbackRef": "feedback.task.1",
+        "evidenceFields": [
+          "labels",
+          "summary"
+        ]
+      },
+      "execution": {
+        "status": "planned",
+        "validator": {
+          "id": "classify.labels",
+          "status": "planned",
+          "owner": "集成阶段（分类运行时）",
+          "entry": "game-vite/src/activities/inspect-classify.ts"
+        },
+        "note": "合同已定义，运行时尚无执行器；不得标记为可玩。"
+      }
+    },
+    {
+      "taskId": "task.2",
+      "levelId": "level.1",
+      "missionId": "mission.1",
+      "sequence": 2,
+      "taskType": "matching",
+      "mode": "exploration",
+      "description": "学生把圈地法案、银行信贷、议会立法、商业网络等制度条件与地主、商人、工匠、议会等行动者及其可观察行动配对，删去没有行动证据的因果箭头。",
+      "relatedKnowledgePoints": [
+        "kp.context-timeline",
+        "kp.actors-institutions",
+        "kp.evidence-types"
+      ],
+      "objectiveId": "goal.1",
+      "misconceptionIds": [
+        "goal.1.m2"
+      ],
+      "assessmentId": "ab.goal.1",
+      "requiredActions": [
+        "compare",
+        "select"
+      ],
+      "expectedResult": "形成行动者—制度—可观察行动对照表，每条制度条件都连到具体行动者和史料线索，无行动证据的箭头被标出或删除。",
+      "validationRule": {
+        "validatorId": "submit.payload",
+        "rule": "pairs 中每个 leftId/rightId 的对应关系成立；rationale 说明共同判定条件，不能只靠名称相似。",
+        "evidenceFields": [
+          "pairs",
+          "rationale"
+        ]
+      },
+      "successFeedback": "制度不再只是名词：每条条件都落到行动者与可观察行动，行动者表可支撑后续因果判断。",
+      "failureFeedback": "有制度条件只写了名称，没有落到谁使用、谁执行；请补行动者与史料线索，或删去该因果箭头。",
+      "interaction": {
+        "interactionType": "matching",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pairs",
+            "rationale"
+          ],
+          "properties": {
+            "pairs": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "leftId",
+                  "rightId"
+                ],
+                "properties": {
+                  "leftId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "rightId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  }
+                }
+              }
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 400
+            }
+          }
+        },
+        "action": "compare",
+        "actions": [
+          "compare",
+          "select"
+        ],
+        "submitAction": "submit",
+        "validationRef": "submit.payload",
+        "stateTransition": {
+          "initial": "ready",
+          "onSuccess": "completed",
+          "onFailure": "retry"
+        },
+        "feedbackRef": "feedback.task.2",
+        "evidenceFields": [
+          "pairs",
+          "rationale"
+        ]
+      },
+      "execution": {
+        "status": "planned",
+        "validator": {
+          "id": "submit.payload",
+          "status": "planned",
+          "owner": "集成阶段（提交校验运行时）",
+          "entry": "game-vite/src/activities/submit-validate.ts"
+        },
+        "note": "合同已定义，运行时尚无执行器；不得标记为可玩。"
+      }
+    },
+    {
+      "taskId": "task.3",
+      "levelId": "level.2",
+      "missionId": "mission.2",
+      "sequence": 3,
+      "taskType": "diagnosis",
+      "mode": "challenge",
+      "description": "学生诊断一份“蒸汽机一发明工业革命就发生”的单因解释，找出缺失的采用者、成本变化、维修网络、运输与市场需求等中间节点，并选择需要补证的证据。",
+      "relatedKnowledgePoints": [
+        "kp.proximate-deep",
+        "kp.factor-mechanism",
+        "kp.comparison-boundary"
+      ],
+      "objectiveId": "goal.2",
+      "misconceptionIds": [
+        "goal.2.m1"
+      ],
+      "assessmentId": "ab.goal.2",
+      "requiredActions": [
+        "diagnose",
+        "select",
+        "submit"
+      ],
+      "expectedResult": "标出单因解释缺失的中间机制，给出一条含条件—机制—结果—证据—边界的修正链，并选出能补证的史料线索。",
+      "validationRule": {
+        "validatorId": "submit.payload",
+        "rule": "hypothesisId 与 checks 能区分至少两个候选原因；fix 后 retest 通过；说明排除依据，不能靠试错堆叠。",
+        "evidenceFields": [
+          "hypothesisId",
+          "checks",
+          "fix",
+          "retest"
+        ]
+      },
+      "successFeedback": "你定位了断掉的因果箭头：技术发明被放回采用条件与成本、维修、市场需求等机制中，链条可检验。",
+      "failureFeedback": "仍把发明当唯一原因，或只写“促进”而缺中间机制；请补采用者、成本与维修网络等节点，并给出证据。",
+      "interaction": {
+        "interactionType": "diagnosis",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "hypothesisId",
+            "checks",
+            "fix",
+            "retest"
+          ],
+          "properties": {
+            "hypothesisId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "checks": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 8,
+                "maxLength": 300
+              },
+              "minItems": 1,
+              "maxItems": 5
+            },
+            "fix": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 300
+            },
+            "retest": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 300
+            }
+          }
+        },
+        "action": "diagnose",
+        "actions": [
+          "diagnose",
+          "select",
+          "submit"
+        ],
+        "submitAction": "submit",
+        "validationRef": "submit.payload",
+        "stateTransition": {
+          "initial": "ready",
+          "onSuccess": "completed",
+          "onFailure": "retry"
+        },
+        "feedbackRef": "feedback.task.3",
+        "evidenceFields": [
+          "hypothesisId",
+          "checks",
+          "fix",
+          "retest"
+        ]
+      },
+      "execution": {
+        "status": "planned",
+        "validator": {
+          "id": "submit.payload",
+          "status": "planned",
+          "owner": "集成阶段（提交校验运行时）",
+          "entry": "game-vite/src/activities/submit-validate.ts"
+        },
+        "note": "合同已定义，运行时尚无执行器；不得标记为可玩。"
+      }
+    },
+    {
+      "taskId": "task.4",
+      "levelId": "level.2",
+      "missionId": "mission.2",
+      "sequence": 4,
+      "taskType": "challenge",
+      "mode": "challenge",
+      "description": "学生完成英国与法国或中国的比较表：先列相似条件，再找不同组织与采用机制，写出一条“相似条件未导致同样结果”的反例，并说明单因说的解释边界。",
+      "relatedKnowledgePoints": [
+        "kp.proximate-deep",
+        "kp.factor-mechanism",
+        "kp.comparison-boundary"
+      ],
+      "objectiveId": "goal.2",
+      "misconceptionIds": [
+        "goal.2.m2"
+      ],
+      "assessmentId": "ab.goal.2",
+      "requiredActions": [
+        "submit",
+        "explain"
+      ],
+      "expectedResult": "比较表列出相似条件与不同机制，指出至少一个相似条件未产生同样结果，并给出不超出史料覆盖范围的边界说明。",
+      "validationRule": {
+        "validatorId": "submit.payload",
+        "rule": "answer 正确或可辩护；work 展示关键中间步骤；explanation 说明适用条件和一处容易失效的边界。",
+        "evidenceFields": [
+          "answer",
+          "work",
+          "explanation"
+        ]
+      },
+      "successFeedback": "比较没有停在差异清单：你找到了相似条件下不同的组织与采用机制，并给单因说划出证据边界。",
+      "failureFeedback": "比较只列了英国有煤或有殖民地，没有检查相似条件为何未产生同样结果；请补不同机制与证据边界。",
+      "interaction": {
+        "interactionType": "challenge",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "answer",
+            "work",
+            "explanation"
+          ],
+          "properties": {
+            "answer": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "work": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 800
+            },
+            "explanation": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 500
+            }
+          }
+        },
+        "action": "submit",
+        "actions": [
+          "submit",
+          "explain"
+        ],
+        "submitAction": "submit",
+        "validationRef": "submit.payload",
+        "stateTransition": {
+          "initial": "ready",
+          "onSuccess": "completed",
+          "onFailure": "retry"
+        },
+        "feedbackRef": "feedback.task.4",
+        "evidenceFields": [
+          "answer",
+          "work",
+          "explanation"
+        ]
+      },
+      "execution": {
+        "status": "planned",
+        "validator": {
+          "id": "submit.payload",
+          "status": "planned",
+          "owner": "集成阶段（提交校验运行时）",
+          "entry": "game-vite/src/activities/submit-validate.ts"
+        },
+        "note": "合同已定义，运行时尚无执行器；不得标记为可玩。"
+      }
+    }
+  ],
+  "gameObjects": [
+    {
+      "objectId": "obj.kp.context-timeline",
+      "label": "18世纪英国工业化的时间与处境",
+      "semanticRole": "representation",
+      "relatedConceptId": "kp.context-timeline",
+      "objectiveId": "goal.1",
+      "interactionId": "task.1",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect"
+      ],
+      "assetCategory": "structure",
+      "requiredState": "visible",
+      "unlockCondition": "进入任务空间即可开始"
+    },
+    {
+      "objectId": "obj.kp.actors-institutions",
+      "label": "行动者、产权与金融制度",
+      "semanticRole": "representation",
+      "relatedConceptId": "kp.actors-institutions",
+      "objectiveId": "goal.1",
+      "interactionId": "task.1",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect"
+      ],
+      "assetCategory": "board",
+      "requiredState": "visible",
+      "unlockCondition": "进入任务空间即可开始"
+    },
+    {
+      "objectId": "obj.kp.evidence-types",
+      "label": "史料类型与证据强度",
+      "semanticRole": "representation",
+      "relatedConceptId": "kp.evidence-types",
+      "objectiveId": "goal.1",
+      "interactionId": "task.1",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect"
+      ],
+      "assetCategory": "document",
+      "requiredState": "visible",
+      "unlockCondition": "进入任务空间即可开始"
+    },
+    {
+      "objectId": "obj.kp.proximate-deep",
+      "label": "直接原因与深层原因",
+      "semanticRole": "representation",
+      "relatedConceptId": "kp.proximate-deep",
+      "objectiveId": "goal.2",
+      "interactionId": "task.3",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect"
+      ],
+      "assetCategory": "board",
+      "requiredState": "visible",
+      "unlockCondition": "完成 level.1 后解锁"
+    },
+    {
+      "objectId": "obj.kp.factor-mechanism",
+      "label": "多因素机制链",
+      "semanticRole": "representation",
+      "relatedConceptId": "kp.factor-mechanism",
+      "objectiveId": "goal.2",
+      "interactionId": "task.3",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect"
+      ],
+      "assetCategory": "device",
+      "requiredState": "visible",
+      "unlockCondition": "完成 level.1 后解锁"
+    },
+    {
+      "objectId": "obj.kp.comparison-boundary",
+      "label": "比较证据与解释边界",
+      "semanticRole": "representation",
+      "relatedConceptId": "kp.comparison-boundary",
+      "objectiveId": "goal.2",
+      "interactionId": "task.3",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect"
+      ],
+      "assetCategory": "document",
+      "requiredState": "visible",
+      "unlockCondition": "完成 level.1 后解锁"
+    },
+    {
+      "objectId": "obj.task-1.target.1",
+      "label": "目标对象：18世纪英国工业化的时间与处境",
+      "semanticRole": "target",
+      "relatedConceptId": "kp.context-timeline",
+      "objectiveId": "goal.1",
+      "interactionId": "task.1",
+      "initialState": "ready",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "specimen",
+      "requiredState": "visible",
+      "unlockCondition": "进入任务空间即可开始"
+    },
+    {
+      "objectId": "obj.task-1.evidence.2",
+      "label": "证据材料：行动者、产权与金融制度",
+      "semanticRole": "evidence",
+      "relatedConceptId": "kp.actors-institutions",
+      "objectiveId": "goal.1",
+      "interactionId": "task.1",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "document",
+      "requiredState": "visible",
+      "unlockCondition": "进入任务空间即可开始"
+    },
+    {
+      "objectId": "obj.task-2.target.1",
+      "label": "目标对象：18世纪英国工业化的时间与处境",
+      "semanticRole": "target",
+      "relatedConceptId": "kp.context-timeline",
+      "objectiveId": "goal.1",
+      "interactionId": "task.2",
+      "initialState": "ready",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "specimen",
+      "requiredState": "visible",
+      "unlockCondition": "进入任务空间即可开始"
+    },
+    {
+      "objectId": "obj.task-2.target.2",
+      "label": "目标对象：行动者、产权与金融制度",
+      "semanticRole": "target",
+      "relatedConceptId": "kp.actors-institutions",
+      "objectiveId": "goal.1",
+      "interactionId": "task.2",
+      "initialState": "ready",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "specimen",
+      "requiredState": "visible",
+      "unlockCondition": "进入任务空间即可开始"
+    },
+    {
+      "objectId": "obj.task-2.evidence.3",
+      "label": "证据材料：史料类型与证据强度",
+      "semanticRole": "evidence",
+      "relatedConceptId": "kp.evidence-types",
+      "objectiveId": "goal.1",
+      "interactionId": "task.2",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "document",
+      "requiredState": "visible",
+      "unlockCondition": "进入任务空间即可开始"
+    },
+    {
+      "objectId": "obj.task-3.target.1",
+      "label": "目标对象：直接原因与深层原因",
+      "semanticRole": "target",
+      "relatedConceptId": "kp.proximate-deep",
+      "objectiveId": "goal.2",
+      "interactionId": "task.3",
+      "initialState": "ready",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "specimen",
+      "requiredState": "visible",
+      "unlockCondition": "完成 level.1 后解锁"
+    },
+    {
+      "objectId": "obj.task-3.tool.2",
+      "label": "操作工具：多因素机制链",
+      "semanticRole": "tool",
+      "relatedConceptId": "kp.factor-mechanism",
+      "objectiveId": "goal.2",
+      "interactionId": "task.3",
+      "initialState": "ready",
+      "availableActions": [
+        "diagnose",
+        "select",
+        "submit"
+      ],
+      "assetCategory": "instrument",
+      "requiredState": "unlocked",
+      "unlockCondition": "完成 level.1 后解锁"
+    },
+    {
+      "objectId": "obj.task-3.evidence.3",
+      "label": "证据材料：比较证据与解释边界",
+      "semanticRole": "evidence",
+      "relatedConceptId": "kp.comparison-boundary",
+      "objectiveId": "goal.2",
+      "interactionId": "task.3",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "document",
+      "requiredState": "visible",
+      "unlockCondition": "完成 level.1 后解锁"
+    },
+    {
+      "objectId": "obj.task-4.target.1",
+      "label": "目标对象：直接原因与深层原因",
+      "semanticRole": "target",
+      "relatedConceptId": "kp.proximate-deep",
+      "objectiveId": "goal.2",
+      "interactionId": "task.4",
+      "initialState": "ready",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "specimen",
+      "requiredState": "visible",
+      "unlockCondition": "完成 level.1 后解锁"
+    },
+    {
+      "objectId": "obj.task-4.evidence.2",
+      "label": "证据材料：多因素机制链",
+      "semanticRole": "evidence",
+      "relatedConceptId": "kp.factor-mechanism",
+      "objectiveId": "goal.2",
+      "interactionId": "task.4",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "document",
+      "requiredState": "visible",
+      "unlockCondition": "完成 level.1 后解锁"
+    }
+  ],
+  "rewards": [
+    {
+      "rewardId": "reward.1",
+      "rewardType": "evidence",
+      "rewardCondition": {
+        "type": "misconception-repaired",
+        "taskId": "task.1",
+        "evidenceFields": [
+          "labels",
+          "summary"
+        ]
+      },
+      "rewardValue": "获得评估证据：三则史料卡均被贴上记录者、时间和覆盖范围标签，并区分可支持条件与不可说明结论；至少一则标出需互证之处。",
+      "relatedTaskId": "task.1",
+      "objectiveId": "goal.1"
+    },
+    {
+      "rewardId": "reward.2",
+      "rewardType": "insight",
+      "rewardCondition": {
+        "type": "misconception-repaired",
+        "taskId": "task.2",
+        "evidenceFields": [
+          "pairs",
+          "rationale"
+        ]
+      },
+      "rewardValue": "解锁提示：时间线",
+      "relatedTaskId": "task.2",
+      "objectiveId": "goal.1"
+    },
+    {
+      "rewardId": "reward.3",
+      "rewardType": "repair",
+      "rewardCondition": {
+        "type": "misconception-repaired",
+        "taskId": "task.3",
+        "evidenceFields": [
+          "hypothesisId",
+          "checks",
+          "fix",
+          "retest"
+        ]
+      },
+      "rewardValue": "获得误解对照：用矿井采用与工厂扩散作对照，要求学生补出采用者、成本变化、维修网络和市场需求等中间节点，再与单因说法比较。",
+      "relatedTaskId": "task.3",
+      "objectiveId": "goal.2"
+    },
+    {
+      "rewardId": "reward.4",
+      "rewardType": "mastery",
+      "rewardCondition": {
+        "type": "misconception-repaired",
+        "taskId": "task.4",
+        "evidenceFields": [
+          "answer",
+          "work",
+          "explanation"
+        ]
+      },
+      "rewardValue": "记录为可独立完成：比较表列出相似条件与不同机制，指出至少一个相似条件未产生同样结果，并给出不超出史料覆盖范围的边界说明。",
+      "relatedTaskId": "task.4",
+      "objectiveId": "goal.2"
+    }
+  ],
+  "mechanicPlan": [
+    {
+      "objectiveId": "goal.1",
+      "modes": [
+        "exploration"
+      ],
+      "mechanicIds": [
+        "classification",
+        "matching"
+      ],
+      "rationale": "先用分类与配对让学生处理史料和制度证据，匹配goal.1的分析要求；再用诊断与综合挑战让学生修正单因解释、构建机制链并比较边界，匹配goal.2的评价要求。机制不是套模板，而是分别产出证据卡、行动者表、修正链和比较表。"
+    },
+    {
+      "objectiveId": "goal.2",
+      "modes": [
+        "challenge"
+      ],
+      "mechanicIds": [
+        "diagnosis",
+        "challenge"
+      ],
+      "rationale": "先用分类与配对让学生处理史料和制度证据，匹配goal.1的分析要求；再用诊断与综合挑战让学生修正单因解释、构建机制链并比较边界，匹配goal.2的评价要求。机制不是套模板，而是分别产出证据卡、行动者表、修正链和比较表。"
+    }
+  ],
+  "sceneInterface": {
+    "objects": [
+      {
+        "objectId": "obj.kp.context-timeline",
+        "conceptId": "kp.context-timeline",
+        "objectiveId": "goal.1",
+        "interactionId": "task.1",
+        "semanticRole": "representation",
+        "assetCategory": "structure",
+        "requiredState": "visible",
+        "unlockCondition": "进入任务空间即可开始"
+      },
+      {
+        "objectId": "obj.kp.actors-institutions",
+        "conceptId": "kp.actors-institutions",
+        "objectiveId": "goal.1",
+        "interactionId": "task.1",
+        "semanticRole": "representation",
+        "assetCategory": "board",
+        "requiredState": "visible",
+        "unlockCondition": "进入任务空间即可开始"
+      },
+      {
+        "objectId": "obj.kp.evidence-types",
+        "conceptId": "kp.evidence-types",
+        "objectiveId": "goal.1",
+        "interactionId": "task.1",
+        "semanticRole": "representation",
+        "assetCategory": "document",
+        "requiredState": "visible",
+        "unlockCondition": "进入任务空间即可开始"
+      },
+      {
+        "objectId": "obj.kp.proximate-deep",
+        "conceptId": "kp.proximate-deep",
+        "objectiveId": "goal.2",
+        "interactionId": "task.3",
+        "semanticRole": "representation",
+        "assetCategory": "board",
+        "requiredState": "visible",
+        "unlockCondition": "完成 level.1 后解锁"
+      },
+      {
+        "objectId": "obj.kp.factor-mechanism",
+        "conceptId": "kp.factor-mechanism",
+        "objectiveId": "goal.2",
+        "interactionId": "task.3",
+        "semanticRole": "representation",
+        "assetCategory": "device",
+        "requiredState": "visible",
+        "unlockCondition": "完成 level.1 后解锁"
+      },
+      {
+        "objectId": "obj.kp.comparison-boundary",
+        "conceptId": "kp.comparison-boundary",
+        "objectiveId": "goal.2",
+        "interactionId": "task.3",
+        "semanticRole": "representation",
+        "assetCategory": "document",
+        "requiredState": "visible",
+        "unlockCondition": "完成 level.1 后解锁"
+      },
+      {
+        "objectId": "obj.task-1.target.1",
+        "conceptId": "kp.context-timeline",
+        "objectiveId": "goal.1",
+        "interactionId": "task.1",
+        "semanticRole": "target",
+        "assetCategory": "specimen",
+        "requiredState": "visible",
+        "unlockCondition": "进入任务空间即可开始"
+      },
+      {
+        "objectId": "obj.task-1.evidence.2",
+        "conceptId": "kp.actors-institutions",
+        "objectiveId": "goal.1",
+        "interactionId": "task.1",
+        "semanticRole": "evidence",
+        "assetCategory": "document",
+        "requiredState": "visible",
+        "unlockCondition": "进入任务空间即可开始"
+      },
+      {
+        "objectId": "obj.task-2.target.1",
+        "conceptId": "kp.context-timeline",
+        "objectiveId": "goal.1",
+        "interactionId": "task.2",
+        "semanticRole": "target",
+        "assetCategory": "specimen",
+        "requiredState": "visible",
+        "unlockCondition": "进入任务空间即可开始"
+      },
+      {
+        "objectId": "obj.task-2.target.2",
+        "conceptId": "kp.actors-institutions",
+        "objectiveId": "goal.1",
+        "interactionId": "task.2",
+        "semanticRole": "target",
+        "assetCategory": "specimen",
+        "requiredState": "visible",
+        "unlockCondition": "进入任务空间即可开始"
+      },
+      {
+        "objectId": "obj.task-2.evidence.3",
+        "conceptId": "kp.evidence-types",
+        "objectiveId": "goal.1",
+        "interactionId": "task.2",
+        "semanticRole": "evidence",
+        "assetCategory": "document",
+        "requiredState": "visible",
+        "unlockCondition": "进入任务空间即可开始"
+      },
+      {
+        "objectId": "obj.task-3.target.1",
+        "conceptId": "kp.proximate-deep",
+        "objectiveId": "goal.2",
+        "interactionId": "task.3",
+        "semanticRole": "target",
+        "assetCategory": "specimen",
+        "requiredState": "visible",
+        "unlockCondition": "完成 level.1 后解锁"
+      },
+      {
+        "objectId": "obj.task-3.tool.2",
+        "conceptId": "kp.factor-mechanism",
+        "objectiveId": "goal.2",
+        "interactionId": "task.3",
+        "semanticRole": "tool",
+        "assetCategory": "instrument",
+        "requiredState": "unlocked",
+        "unlockCondition": "完成 level.1 后解锁"
+      },
+      {
+        "objectId": "obj.task-3.evidence.3",
+        "conceptId": "kp.comparison-boundary",
+        "objectiveId": "goal.2",
+        "interactionId": "task.3",
+        "semanticRole": "evidence",
+        "assetCategory": "document",
+        "requiredState": "visible",
+        "unlockCondition": "完成 level.1 后解锁"
+      },
+      {
+        "objectId": "obj.task-4.target.1",
+        "conceptId": "kp.proximate-deep",
+        "objectiveId": "goal.2",
+        "interactionId": "task.4",
+        "semanticRole": "target",
+        "assetCategory": "specimen",
+        "requiredState": "visible",
+        "unlockCondition": "完成 level.1 后解锁"
+      },
+      {
+        "objectId": "obj.task-4.evidence.2",
+        "conceptId": "kp.factor-mechanism",
+        "objectiveId": "goal.2",
+        "interactionId": "task.4",
+        "semanticRole": "evidence",
+        "assetCategory": "document",
+        "requiredState": "visible",
+        "unlockCondition": "完成 level.1 后解锁"
+      }
+    ]
+  },
+  "interactionInterface": {
+    "tasks": [
+      {
+        "taskId": "task.1",
+        "interactionType": "classification",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "labels",
+            "summary"
+          ],
+          "properties": {
+            "labels": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "itemId",
+                  "label",
+                  "reason"
+                ],
+                "properties": {
+                  "itemId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 300
+                  }
+                }
+              }
+            },
+            "summary": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 400
+            }
+          }
+        },
+        "action": "classify",
+        "validationRef": "classify.labels",
+        "stateTransition": {
+          "initial": "ready",
+          "onSuccess": "completed",
+          "onFailure": "retry"
+        },
+        "feedbackRef": "feedback.task.1"
+      },
+      {
+        "taskId": "task.2",
+        "interactionType": "matching",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pairs",
+            "rationale"
+          ],
+          "properties": {
+            "pairs": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "leftId",
+                  "rightId"
+                ],
+                "properties": {
+                  "leftId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "rightId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  }
+                }
+              }
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 400
+            }
+          }
+        },
+        "action": "compare",
+        "validationRef": "submit.payload",
+        "stateTransition": {
+          "initial": "ready",
+          "onSuccess": "completed",
+          "onFailure": "retry"
+        },
+        "feedbackRef": "feedback.task.2"
+      },
+      {
+        "taskId": "task.3",
+        "interactionType": "diagnosis",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "hypothesisId",
+            "checks",
+            "fix",
+            "retest"
+          ],
+          "properties": {
+            "hypothesisId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "checks": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 8,
+                "maxLength": 300
+              },
+              "minItems": 1,
+              "maxItems": 5
+            },
+            "fix": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 300
+            },
+            "retest": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 300
+            }
+          }
+        },
+        "action": "diagnose",
+        "validationRef": "submit.payload",
+        "stateTransition": {
+          "initial": "ready",
+          "onSuccess": "completed",
+          "onFailure": "retry"
+        },
+        "feedbackRef": "feedback.task.3"
+      },
+      {
+        "taskId": "task.4",
+        "interactionType": "challenge",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "answer",
+            "work",
+            "explanation"
+          ],
+          "properties": {
+            "answer": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "work": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 800
+            },
+            "explanation": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 500
+            }
+          }
+        },
+        "action": "submit",
+        "validationRef": "submit.payload",
+        "stateTransition": {
+          "initial": "ready",
+          "onSuccess": "completed",
+          "onFailure": "retry"
+        },
+        "feedbackRef": "feedback.task.4"
+      }
+    ]
+  },
+  "quality": {
+    "ok": true,
+    "status": "review",
+    "errors": [],
+    "warnings": [
+      {
+        "code": "all-planned",
+        "message": "当前所有任务都没有可用执行器，全部标记为 planned/unsupported",
+        "ref": ""
+      }
+    ],
+    "checks": [
+      {
+        "id": "identity",
+        "status": "pass",
+        "detail": "gd-d4e12c3b878d"
+      },
+      {
+        "id": "learningDesign.ref",
+        "status": "pass",
+        "detail": "引用了 ld-e59123f63840"
+      },
+      {
+        "id": "objectives.coverage",
+        "status": "pass",
+        "detail": "2 个目标均被覆盖"
+      },
+      {
+        "id": "knowledge.coverage",
+        "status": "pass",
+        "detail": "6/6 个知识点进入游戏层"
+      },
+      {
+        "id": "missions.integrity",
+        "status": "pass",
+        "detail": "2 条任务链引用完整"
+      },
+      {
+        "id": "levels.integrity",
+        "status": "pass",
+        "detail": "2 个关卡顺序与解锁链完整"
+      },
+      {
+        "id": "tasks.refs",
+        "status": "pass",
+        "detail": "4 个任务引用完整"
+      },
+      {
+        "id": "tasks.execution",
+        "status": "pass",
+        "detail": "4 个任务有机器可读 interaction"
+      },
+      {
+        "id": "mechanics.fit",
+        "status": "pass",
+        "detail": "4 个任务的机制、模式、动作匹配"
+      },
+      {
+        "id": "mechanics.cognitive-fit",
+        "status": "pass",
+        "detail": "任务机制与目标认知层级匹配"
+      },
+      {
+        "id": "mechanics.procedural-fit",
+        "status": "pass",
+        "detail": "程序性/过程性目标包含真实操作任务"
+      },
+      {
+        "id": "mechanics.diversity",
+        "status": "pass",
+        "detail": "机制：classification、matching、diagnosis、challenge"
+      },
+      {
+        "id": "objects.scene",
+        "status": "pass",
+        "detail": "16 个语义对象引用完整"
+      },
+      {
+        "id": "rewards.tied",
+        "status": "pass",
+        "detail": "4 个奖励均绑定学习行为"
+      },
+      {
+        "id": "feedback.refs",
+        "status": "pass",
+        "detail": "反馈引用完整"
+      },
+      {
+        "id": "interaction.schema",
+        "status": "pass",
+        "detail": "交互合同字段齐全"
+      },
+      {
+        "id": "scene.interface",
+        "status": "pass",
+        "detail": "16 个场景语义引用一致"
+      },
+      {
+        "id": "interaction.interface",
+        "status": "pass",
+        "detail": "4 个交互任务投影一致"
+      },
+      {
+        "id": "tasks.nontrivial",
+        "status": "pass",
+        "detail": "任务描述、结果和反馈均非空"
+      },
+      {
+        "id": "modes.valid",
+        "status": "pass",
+        "detail": "模式：exploration、challenge"
+      },
+      {
+        "id": "misconceptions.coverage",
+        "status": "pass",
+        "detail": "4/4 条误解被任务使用"
+      },
+      {
+        "id": "execution.honesty",
+        "status": "warn",
+        "detail": "可玩 0 个，合同态 4 个"
+      }
+    ],
+    "stats": {
+      "objectives": 2,
+      "levels": 2,
+      "tasks": 4,
+      "objects": 16,
+      "rewards": 4,
+      "modes": [
+        "exploration",
+        "challenge"
+      ],
+      "taskTypes": [
+        "classification",
+        "matching",
+        "diagnosis",
+        "challenge"
+      ],
+      "playableTasks": 0,
+      "plannedTasks": 4,
+      "unsupportedTasks": 0,
+      "misconceptionCoverage": 1
+    }
+  },
+  "provenance": {
+    "generatedAt": "2026-12-05T18:03:34.518Z",
+    "model": "deepseek-v4.1-flash",
+    "sourceDesignId": "ld-e59123f63840",
+    "planVersion": 2,
+    "generationMode": "llm",
+    "attempts": 1,
+    "usage": {
+      "completion_tokens": 5817,
+      "prompt_tokens": 5090,
+      "source": "upstream",
+      "total_tokens": 10907
+    }
+  },
+  "compatibility": {
+    "learningDesignVersion": "1.0",
+    "learningDesignContract": "learning-design",
+    "planVersion": 2,
+    "idSchemes": {
+      "mission": "mission.N",
+      "level": "level.N",
+      "task": "task.N",
+      "object": "obj.*",
+      "reward": "reward.N"
+    }
+  }
+}

@@ -2,7 +2,7 @@
   "startedAt": "2026-12-06T04:31:33.938Z",
   "finishedAt": "2026-12-06T04:31:34.571Z",
   "port": 8792,
-  "appDir": "G:\\组件测试\\world-design-app",
+  "appDir": "world-design-app",
   "savesRoot": "data/saves",
   "summary": {
     "PASS": 10,

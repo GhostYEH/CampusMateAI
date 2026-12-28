@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, '..', '..', '..');
-const SRC_BUNDLE = path.join(REPO_ROOT, 'architecture/world-generation/build/world.photosynthesis-001/bundle.json');
+const SRC_BUNDLE = path.join(REPO_ROOT, 'architecture/schema/tests/fixtures/world.photosynthesis-001.bundle.json');
 const OUT_DIR = path.join(HERE, 'fixtures');
 
 function clone(v) {

@@ -2,9 +2,7 @@ import SwiftUI
 
 /// 与 Android `SpeechInputButton` 对齐的麦克风按钮。
 ///
-/// CPM 与共同课堂共用同一命中区域、录音/识别状态和无障碍语义，避免两处
-/// 平行实现各自漂移。按钮本身只负责外观与状态，录音和上传仍由
-/// `AssistantSpeech` 处理。
+/// 按钮只负责外观与状态，录音和上传由 AssistantSpeech 处理。
 struct SpeechInputButton: View {
     let speech: AssistantSpeech
     let identifier: String

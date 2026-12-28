@@ -7,7 +7,19 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "check": "node --check server.js"
+    "check": "node --check server.js",
+    "build:player": "node ../iot-lab/build.mjs --player",
+    "test": "node --test scripts/*-unit.mjs scripts/test-lesson.mjs scripts/test-cpu.mjs scripts/test-world-index.mjs",
+    "test:cpu": "node --test scripts/test-cpu.mjs",
+    "test:lesson": "node --test scripts/test-lesson.mjs",
+    "test:design": "node --test scripts/test-learning-design-unit.mjs",
+    "export:design-schema": "node scripts/export-learning-design-schema.mjs",
+    "test:game-design": "node --test scripts/test-game-design-unit.mjs",
+    "export:game-design-schema": "node scripts/export-game-design-schema.mjs",
+    "test:scene-design": "node --test scripts/test-scene-design-unit.mjs",
+    "export:scene-design-schema": "node scripts/export-scene-design-schema.mjs",
+    "test:classroom": "node --test scripts/test-classroom-unit.mjs",
+    "test:unit": "node --test scripts/test-classroom-unit.mjs scripts/test-learning-design-unit.mjs scripts/test-game-design-unit.mjs scripts/test-scene-design-unit.mjs scripts/test-cpu.mjs scripts/test-world-index.mjs"
   },
   "engines": {
     "node": ">=20.12"

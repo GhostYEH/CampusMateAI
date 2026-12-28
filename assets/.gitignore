@@ -1,0 +1,5 @@
+# Local outputs from rebuilding the model pack
+/tools/*-report.json
+/manifest/models-build.json
+/manifest/build-batch2.json
+/manifest/glb-report.json

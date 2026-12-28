@@ -1,0 +1,848 @@
+{
+  "designVersion": "1.0",
+  "contract": "learning-design",
+  "designId": "ld-e59123f63840",
+  "basicInformation": {
+    "subject": "历史学",
+    "subjectArea": "humanities-history",
+    "topic": "工业革命为什么首先发生在英国",
+    "targetAudience": "初中学习者",
+    "audienceCode": "k12-junior",
+    "difficulty": 3,
+    "estimatedDuration": 60,
+    "learningScope": {
+      "includes": [
+        "英国18世纪中后期工业化先发的时间线、行动者与制度条件",
+        "史料来源、覆盖范围、互证与证据强度",
+        "直接原因与深层原因的区分",
+        "煤铁、农业、帝国市场、金融运输等多因素机制链",
+        "英国与法国或中国的比较及解释边界"
+      ],
+      "excludes": [
+        "不展开具体技术发明原理和工厂内部工艺细节",
+        "不系统学习工业革命的全部社会后果与工人运动",
+        "不要求掌握史学史流派细节"
+      ]
+    },
+    "language": "zh-CN"
+  },
+  "prerequisiteGaps": [],
+  "learningObjectives": [
+    {
+      "objectiveId": "goal.1",
+      "description": "给定一组18世纪英国史料卡（法令、账册、目击材料等），学生能标出每则史料的记录者、时间、覆盖范围，并据此判断它支持哪些工业化条件、不能支持哪些结论，达到至少三则史料中两则判断准确且写出互证或局限的标准。",
+      "cognitiveLevel": "analyze",
+      "expectedEvidence": "学生提交事件时间线、三则史料证据卡和行动者—制度—可观察行动对照表；判定依据是每则史料是否写明记录者、覆盖范围、能支持与不能说明的内容，以及制度条件是否落到具体行动者和史料线索。",
+      "difficulty": 3,
+      "prerequisites": [],
+      "knowledgePointIds": [
+        "kp.context-timeline",
+        "kp.actors-institutions",
+        "kp.evidence-types"
+      ],
+      "transfer": "把同一套证据卡换成法国18世纪的材料，学生仍按记录者、覆盖范围、能支持与不能说明来判断，检验证据评估原则是否迁移。",
+      "misconceptionIds": [
+        "goal.1.m1",
+        "goal.1.m2"
+      ]
+    },
+    {
+      "objectiveId": "goal.2",
+      "description": "面对“英国为何先发生工业革命”的解释任务，学生能用至少三条“条件—机制—结果—证据—边界”链构建多因素解释，并在与法国或中国的比较中指出单因说的局限，达到链条含中间机制且至少一条有反例或边界的标准。",
+      "cognitiveLevel": "evaluate",
+      "expectedEvidence": "学生提交直接/深层分层表、三条机制链图和英国与法国或中国的比较表；判定依据是每条链是否有中间机制、可观察结果、证据与边界，比较表是否指出相似条件未导致同样结果。",
+      "difficulty": 4,
+      "prerequisites": [
+        "goal.1"
+      ],
+      "knowledgePointIds": [
+        "kp.proximate-deep",
+        "kp.factor-mechanism",
+        "kp.comparison-boundary"
+      ],
+      "transfer": "把解释对象从“工业革命为何先发生在英国”改为“蒸汽机为何在英国矿井先被采用”，学生仍用直接/深层分层与机制链标准，检验能否把市场、资本、维修工匠等深层条件与采用时点连接。",
+      "misconceptionIds": [
+        "goal.2.m1",
+        "goal.2.m2"
+      ]
+    }
+  ],
+  "knowledgeStructure": [
+    {
+      "knowledgePointId": "kp.context-timeline",
+      "title": "18世纪英国工业化的时间与处境",
+      "explanation": "这一知识点建立时间坐标：18世纪中后期英国已有农业商业化、煤铁开采、殖民地贸易和金融网络，蒸汽机改良与工厂扩张则逐步展开。它先于行动者与制度分析，因为只有知道谁在何时行动，才能判断条件是否真的被使用；也为证据标注提供可核对的时间参照。",
+      "keyConcepts": [
+        "时间线",
+        "18世纪中后期",
+        "农业商业化",
+        "煤铁使用",
+        "工厂扩张"
+      ],
+      "formulas": [],
+      "rules": [
+        "先标事件时段，再判断因果，不能用后出现的结果倒推原因。",
+        "时间相近不等于因果，需另找机制证据。"
+      ],
+      "prerequisites": [],
+      "relationships": [
+        {
+          "targetId": "kp.actors-institutions",
+          "type": "prerequisite",
+          "description": "时间线先确定谁在何时具备行动条件，行动者与制度分析才不脱离处境。"
+        },
+        {
+          "targetId": "kp.evidence-types",
+          "type": "application",
+          "description": "时间标注是史料断代与证据核对的第一道应用。"
+        }
+      ],
+      "examples": [
+        {
+          "kind": "worked",
+          "text": "示例：把“圈地推进—煤铁产量上升—蒸汽机用于矿井—工厂向城市集中—铁路出现”排成时间线。圈地和煤铁使用在18世纪中后期已有明显变化，蒸汽机改良后先用于排水，再逐步进入纺织等生产；铁路大规模建设更晚。排序后可见，工业革命不是某天由一项发明启动，而是多个变化在时间上叠加。每条事件旁写“材料来源：法令/器物/统计/目击”，没有来源的条目暂标待查。"
+        },
+        {
+          "kind": "boundary",
+          "text": "边界：若把19世纪铁路和工厂城市的规模直接当作18世纪英国已具备的条件，就会倒因为果。时间线只确定先后，不自动证明因果；两个事件先后出现，仍需史料说明它们通过什么机制相连。"
+        }
+      ],
+      "type": "structure",
+      "difficulty": 2,
+      "masteryEvidence": "提交一条按时间排序的英国18世纪中后期事件线，至少含农业变化、煤铁使用、蒸汽机改良、工厂扩张四类事件，并为每个事件标注大致时段和一条来源说明。",
+      "sourceRefs": []
+    },
+    {
+      "knowledgePointId": "kp.actors-institutions",
+      "title": "行动者、产权与金融制度",
+      "explanation": "在时间线之后，本知识点把“条件”落到行动者与制度：谁拥有土地、谁提供资本、谁承担风险、谁制定规则。英国的地主、商人、工匠、议会和金融组织通过产权、信贷、贸易与交通安排，把资源变成可用投入；这承接时间处境，又为证据分析提供可查对象，并提醒制度是条件之一而非唯一原因。",
+      "keyConcepts": [
+        "行动者",
+        "土地产权",
+        "议会立法",
+        "金融信贷",
+        "商业网络"
+      ],
+      "formulas": [],
+      "rules": [
+        "每条制度条件都要落到具体行动者及其可观察行动。",
+        "制度便利是条件，不等于充分原因或道德正当。"
+      ],
+      "prerequisites": [
+        "kp.context-timeline"
+      ],
+      "relationships": [
+        {
+          "targetId": "kp.context-timeline",
+          "type": "prerequisite",
+          "description": "行动者行动需放回18世纪时间处境中理解。"
+        },
+        {
+          "targetId": "kp.proximate-deep",
+          "type": "cause-effect",
+          "description": "制度通过改变投资、劳动力和市场组织，成为深层原因候选，但需与直接诱因区分。"
+        }
+      ],
+      "examples": [
+        {
+          "kind": "worked",
+          "text": "示例：地主推动圈地并出租土地，农业剩余和失地劳动力增加；商人通过殖民地贸易和信贷积累资本；工匠与工程师改良机器；议会通过圈地法案、收费道路和运河等安排改变产权与交通。把这些行动者放入表格，可见“煤在那里”并不等于“煤被大规模开采并使用”，还需要资本、运输、需求和产权安排。每条制度影响都要配一条当时法令、合同、账册或目击材料，不能只写抽象制度名称。"
+        },
+        {
+          "kind": "boundary",
+          "text": "边界：制度便利不等于人人受益或社会无冲突。圈地伴随失地与人道代价，金融和殖民贸易也包含剥削；不能把“制度好”写成无条件的道德评价，只能说明它在特定行动者处境中改变了投资与交易条件。"
+        }
+      ],
+      "type": "relation",
+      "difficulty": 3,
+      "masteryEvidence": "提交一张行动者—制度—可观察行动对照表，至少列出地主、商人、工匠、议会或金融组织中的四类行动者，并各配一条史料线索说明其如何影响投资、土地、劳动力或市场。",
+      "sourceRefs": []
+    },
+    {
+      "knowledgePointId": "kp.evidence-types",
+      "title": "史料类型与证据强度",
+      "explanation": "史料类型包括法令、统计、账册、器物、目击与报刊等，它们各自回答不同问题。本知识点教学生先问“谁记录、为何记录、覆盖谁”，再判断能支持哪条条件。它承接行动者与制度分析，使制度条件有可查证据；同时为区分直接原因与深层原因设下边界：证据不足时只能提出有限解释。",
+      "keyConcepts": [
+        "史料类型",
+        "记录者",
+        "覆盖范围",
+        "互证",
+        "证据局限"
+      ],
+      "formulas": [],
+      "rules": [
+        "先问史料由谁、为何、何时记录，再判断能支持什么。",
+        "单一史料通常只能支持有限结论，关键判断需互证。",
+        "精确数字不等于完整覆盖或中立记录。"
+      ],
+      "prerequisites": [
+        "kp.context-timeline",
+        "kp.actors-institutions"
+      ],
+      "relationships": [
+        {
+          "targetId": "kp.actors-institutions",
+          "type": "application",
+          "description": "用史料检验行动者与制度条件是否真的被记录和执行。"
+        },
+        {
+          "targetId": "kp.proximate-deep",
+          "type": "prerequisite",
+          "description": "区分直接与深层原因前，先判断证据能支持到哪一层。"
+        }
+      ],
+      "examples": [
+        {
+          "kind": "worked",
+          "text": "示例：工厂法令文本能证明议会试图规定工时，却不能单独证明工厂实际执行情况；工厂视察员报告能提供执行线索，但覆盖范围有限；工人证词能揭示体验与冲突，但可能受提问方式影响；机器或账册能说明技术与交易，却不直接说明工人感受。把四类材料并列，针对“工时是否被限制”分别写“能支持/不能说明/需互证”，再决定结论强度。证据越接近行动记录且能互证，支持力越强。"
+        },
+        {
+          "kind": "boundary",
+          "text": "边界：精确数字不一定更可信。统计表可能只覆盖部分工厂或由利益相关者填报；法令条文也不等于社会现实。反过来，目击材料虽不精确，却可能揭示执行与体验。不能按“数字/文字”简单排序，要看来源、目的和覆盖范围。"
+        }
+      ],
+      "type": "argument",
+      "difficulty": 3,
+      "masteryEvidence": "提交三则史料的证据卡，每则写明类型、作者或记录者、时间、能支持的条件、不能说明的内容和一条局限；至少一则是统计或法令，一则是目击或器物材料。",
+      "sourceRefs": []
+    },
+    {
+      "knowledgePointId": "kp.proximate-deep",
+      "title": "直接原因与深层原因",
+      "explanation": "本知识点在证据卡之后建立因果分层：直接原因接近触发、采用或扩散的时点，深层原因解释资源、制度、市场与劳动力为何长期具备。蒸汽机、帝国需求、煤铁、金融产权都不能单独完成解释；它们需要机制和证据连接。这个分层为下一知识点构建多因素链提供骨架，也防止把相关当因果。",
+      "keyConcepts": [
+        "直接原因",
+        "深层原因",
+        "触发",
+        "采用条件",
+        "因果分层"
+      ],
+      "formulas": [],
+      "rules": [
+        "先写清要解释的问题，再给因素贴直接或深层标签。",
+        "直接原因不能替代深层条件，深层条件也不能自动解释具体时点。",
+        "每个因果判断都要有证据和至少一个局限说明。"
+      ],
+      "prerequisites": [
+        "kp.actors-institutions",
+        "kp.evidence-types"
+      ],
+      "relationships": [
+        {
+          "targetId": "kp.evidence-types",
+          "type": "prerequisite",
+          "description": "因果分层必须建立在证据能支持的范围上。"
+        },
+        {
+          "targetId": "kp.factor-mechanism",
+          "type": "prerequisite",
+          "description": "分层后的因素需要通过机制链相互连接，不能并列堆叠。"
+        }
+      ],
+      "examples": [
+        {
+          "kind": "worked",
+          "text": "示例：蒸汽机改良可视为直接诱因之一，因为它提高了矿井排水和动力供给能力；但若没有煤铁、维修工匠、资本、运输和市场需求，它难以广泛采用。帝国贸易提供需求和资本线索，却也不能单独解释技术扩散；农业变化提供劳动力和食物，却需与城市和工厂需求相连。表格中每一行都要写“它直接改变了什么”“它依赖哪些深层条件”“哪条史料支持”，从而把单因说拆成多层解释。"
+        },
+        {
+          "kind": "boundary",
+          "text": "边界：直接原因与深层原因不是固定标签。同一因素在不同问题中层级会变：问“为何蒸汽机被采用”时市场是深层条件，问“为何18世纪末需求扩大”时帝国贸易可能更直接。必须先写清解释的问题，再分层。"
+        }
+      ],
+      "type": "relation",
+      "difficulty": 4,
+      "masteryEvidence": "提交一张“事件/条件—直接或深层—支持证据—反例或局限”表，至少列出蒸汽机采用、帝国需求、煤铁供应、金融与产权四类因素，并说明每类不能单独解释什么。",
+      "sourceRefs": []
+    },
+    {
+      "knowledgePointId": "kp.factor-mechanism",
+      "title": "多因素机制链",
+      "explanation": "在直接与深层分层之后，本知识点把因素变成过程：条件通过改变成本、需求、劳动力、运输或采用速度影响结果。煤铁与蒸汽、农业与劳动力、帝国市场与资本、金融运输与投资可以相互加强，但每条箭头都要有中间机制和证据。它承接因果分层，又为比较解释提供可检验的链条。",
+      "keyConcepts": [
+        "条件",
+        "机制",
+        "相互加强",
+        "可观察结果",
+        "反例"
+      ],
+      "formulas": [],
+      "rules": [
+        "每条因果链至少包含条件、机制、结果和证据。",
+        "箭头若只有“促进”而无中间变量，不能算机制解释。",
+        "相互加强关系要写出可观察结果和可能的中断条件。"
+      ],
+      "prerequisites": [
+        "kp.proximate-deep"
+      ],
+      "relationships": [
+        {
+          "targetId": "kp.proximate-deep",
+          "type": "prerequisite",
+          "description": "机制链需要建立在直接/深层因果分层之上。"
+        },
+        {
+          "targetId": "kp.comparison-boundary",
+          "type": "application",
+          "description": "机制链要放入比较案例中检验解释边界。"
+        }
+      ],
+      "examples": [
+        {
+          "kind": "worked",
+          "text": "示例链一：浅层煤与铁矿靠近，加上矿井排水需求，使蒸汽机先在矿井被采用；改良后提供更稳定动力，吸引工厂靠近煤田，但还需运输和资本。链二：农业商业化提高剩余并释放劳动力，城市与工厂获得食物和工人，但需市场需求吸收产品。链三：帝国贸易扩大需求并带来资本，但资本需金融网络和产权安排才能进入生产。每条链都写中间机制和证据；再用箭头标出“需求—资本—技术采用”的相互加强，而不是只列名词。"
+        },
+        {
+          "kind": "boundary",
+          "text": "边界：机制链不是越多越好。若箭头只有“促进”“推动”而无中间变量和证据，就仍是口号。相互加强也不等于永动：战争、资源限制、社会冲突和制度阻力可能中断链条。至少要给一条链写反例或限制条件。"
+        }
+      ],
+      "type": "process",
+      "difficulty": 4,
+      "masteryEvidence": "提交至少三条“条件—机制—可观察结果—证据—反例或边界”链，例如煤铁—蒸汽动力—工厂选址、农业—劳动力—城市、帝国需求—资本—生产扩张，并标明链与链之间如何相互加强。",
+      "sourceRefs": []
+    },
+    {
+      "knowledgePointId": "kp.comparison-boundary",
+      "title": "比较证据与解释边界",
+      "explanation": "本知识点把机制链放到比较情境中检验：找出英国与法国或中国的相似条件与不同结果，追问哪些中间机制、证据和边界被忽略。它承接多因素链，也回到证据强度，防止把必要条件当充分原因，或用单一资源禀赋解释先发。",
+      "keyConcepts": [
+        "比较案例",
+        "相似条件",
+        "不同机制",
+        "解释边界",
+        "单因说局限"
+      ],
+      "formulas": [],
+      "rules": [
+        "比较时先列相似条件，再找不同机制，不能只列差异。",
+        "相似条件未产生相同结果时，要检查组织、采用与证据边界。",
+        "比较结论不能超出可比项和史料覆盖范围。"
+      ],
+      "prerequisites": [
+        "kp.factor-mechanism",
+        "kp.evidence-types"
+      ],
+      "relationships": [
+        {
+          "targetId": "kp.factor-mechanism",
+          "type": "application",
+          "description": "把机制链放进比较案例中检验其解释边界。"
+        },
+        {
+          "targetId": "kp.evidence-types",
+          "type": "contrast",
+          "description": "比较结论仍受证据覆盖与记录目的限制，不能替代证据判断。"
+        }
+      ],
+      "examples": [
+        {
+          "kind": "worked",
+          "text": "示例：英国与法国都曾有煤、城市手工业和海外贸易，但英国在18世纪中后期形成更密集的收费道路、运河、信贷和煤田—工厂联系。比较表左列写“相似条件”，右列写“不同组织机制”，并给每条配史料线索。结论不能写成“英国有煤所以先发”，而应写成“煤与运输、资本、需求和采用条件结合时，才更可能支持持续扩张”。"
+        },
+        {
+          "kind": "boundary",
+          "text": "边界：比较不是为了证明英国模式唯一或别国必然落后。不同国家的资源、战争、制度与时间尺度差异很大；若比较项不可比或史料覆盖不均，只能提出有限解释，不能把差异简单归为文化优劣。"
+        }
+      ],
+      "type": "argument",
+      "difficulty": 4,
+      "masteryEvidence": "提交一张英国与法国或中国的比较表，至少比较煤铁、市场、农业、金融或产权中的三项，并写明相似条件、不同机制、证据和不能推出的结论。",
+      "sourceRefs": []
+    }
+  ],
+  "misconceptions": [
+    {
+      "misconceptionId": "goal.1.m1",
+      "objectiveId": "goal.1",
+      "relatedKnowledgePoint": "kp.evidence-types",
+      "description": "史料是当时留下的，所以一定可信，可以直接证明结论。",
+      "cause": "把“同时代材料”误当成“中立且完整记录”，忽略史料产生时的记录目的、覆盖范围和利益位置。",
+      "correction": "用工厂法令条文与视察员报告对照：一条说明规定，一条说明执行线索，要求学生分别写“能支持/不能说明/需互证”。",
+      "symptom": "证据卡只写年代和类型，不写记录目的与覆盖范围，直接把法令条文或统计数字当作社会事实。",
+      "probe": "这则材料是谁记录的？他希望解决什么问题？材料覆盖了哪些人、哪些地区，哪些人没有被记录？"
+    },
+    {
+      "misconceptionId": "goal.1.m2",
+      "objectiveId": "goal.1",
+      "relatedKnowledgePoint": "kp.actors-institutions",
+      "description": "只要英国有圈地法案、银行或议会制度，就说明这些条件已经推动工业化。",
+      "cause": "把制度文本等同于社会实践，忽略制度需要行动者使用、执行和资源配合才能影响经济行为。",
+      "correction": "补做行动者—制度—可观察行动表，对照法令文本与实际执行材料，删去没有行动证据的因果箭头。",
+      "symptom": "看到制度名称就断言结果，不追问哪些行动者实际使用、是否有执行记录或账册支持。",
+      "probe": "这项制度改变了谁的行动？有没有合同、账册或视察记录证明它被实际执行并影响投资、土地或劳动力？"
+    },
+    {
+      "misconceptionId": "goal.2.m1",
+      "objectiveId": "goal.2",
+      "relatedKnowledgePoint": "kp.proximate-deep",
+      "description": "蒸汽机一发明，工业革命就发生了，所以技术发明是唯一原因。",
+      "cause": "把技术发明等同于技术扩散，忽略采用条件、成本、维修、运输和市场需求等中间机制。",
+      "correction": "用矿井采用与工厂扩散作对照，要求学生补出采用者、成本变化、维修网络和市场需求等中间节点，再与单因说法比较。",
+      "symptom": "机制链只写“蒸汽机—工业革命”，不写谁采用、依赖哪些资本、煤铁、运输、维修和市场需求。",
+      "probe": "蒸汽机先被谁采用？采用它需要哪些配套条件？如果没有煤田排水需求、资本和维修工匠，它会不会广泛扩散？"
+    },
+    {
+      "misconceptionId": "goal.2.m2",
+      "objectiveId": "goal.2",
+      "relatedKnowledgePoint": "kp.comparison-boundary",
+      "description": "英国有煤、有殖民地，所以工业革命必然首先发生在英国。",
+      "cause": "把必要条件的拥有误当成充分原因，忽略条件必须通过运输、资本、产权、市场需求和采用机制才能产生持续影响。",
+      "correction": "用英国与法国或中国的比较表，先列相似条件，再找不同组织机制；要求写一条“相似条件未导致同样结果”的反例。",
+      "symptom": "列出资源或贸易条件后直接得结论，不比较同样有煤或贸易的国家为何没有出现同样结果，也不写组织与采用机制。",
+      "probe": "法国或中国有没有相似条件？如果有，为什么结果不同？哪些中间机制、制度组织和证据边界被忽略了？"
+    }
+  ],
+  "teachingContent": {
+    "conceptExplanations": [
+      {
+        "knowledgePointId": "kp.context-timeline",
+        "text": "这一知识点建立时间坐标：18世纪中后期英国已有农业商业化、煤铁开采、殖民地贸易和金融网络，蒸汽机改良与工厂扩张则逐步展开。它先于行动者与制度分析，因为只有知道谁在何时行动，才能判断条件是否真的被使用；也为证据标注提供可核对的时间参照。"
+      },
+      {
+        "knowledgePointId": "kp.actors-institutions",
+        "text": "在时间线之后，本知识点把“条件”落到行动者与制度：谁拥有土地、谁提供资本、谁承担风险、谁制定规则。英国的地主、商人、工匠、议会和金融组织通过产权、信贷、贸易与交通安排，把资源变成可用投入；这承接时间处境，又为证据分析提供可查对象，并提醒制度是条件之一而非唯一原因。"
+      },
+      {
+        "knowledgePointId": "kp.evidence-types",
+        "text": "史料类型包括法令、统计、账册、器物、目击与报刊等，它们各自回答不同问题。本知识点教学生先问“谁记录、为何记录、覆盖谁”，再判断能支持哪条条件。它承接行动者与制度分析，使制度条件有可查证据；同时为区分直接原因与深层原因设下边界：证据不足时只能提出有限解释。"
+      },
+      {
+        "knowledgePointId": "kp.proximate-deep",
+        "text": "本知识点在证据卡之后建立因果分层：直接原因接近触发、采用或扩散的时点，深层原因解释资源、制度、市场与劳动力为何长期具备。蒸汽机、帝国需求、煤铁、金融产权都不能单独完成解释；它们需要机制和证据连接。这个分层为下一知识点构建多因素链提供骨架，也防止把相关当因果。"
+      },
+      {
+        "knowledgePointId": "kp.factor-mechanism",
+        "text": "在直接与深层分层之后，本知识点把因素变成过程：条件通过改变成本、需求、劳动力、运输或采用速度影响结果。煤铁与蒸汽、农业与劳动力、帝国市场与资本、金融运输与投资可以相互加强，但每条箭头都要有中间机制和证据。它承接因果分层，又为比较解释提供可检验的链条。"
+      },
+      {
+        "knowledgePointId": "kp.comparison-boundary",
+        "text": "本知识点把机制链放到比较情境中检验：找出英国与法国或中国的相似条件与不同结果，追问哪些中间机制、证据和边界被忽略。它承接多因素链，也回到证据强度，防止把必要条件当充分原因，或用单一资源禀赋解释先发。"
+      }
+    ],
+    "formulasAndRules": [
+      {
+        "knowledgePointId": "kp.context-timeline",
+        "formulas": [],
+        "rules": [
+          "先标事件时段，再判断因果，不能用后出现的结果倒推原因。",
+          "时间相近不等于因果，需另找机制证据。"
+        ]
+      },
+      {
+        "knowledgePointId": "kp.actors-institutions",
+        "formulas": [],
+        "rules": [
+          "每条制度条件都要落到具体行动者及其可观察行动。",
+          "制度便利是条件，不等于充分原因或道德正当。"
+        ]
+      },
+      {
+        "knowledgePointId": "kp.evidence-types",
+        "formulas": [],
+        "rules": [
+          "先问史料由谁、为何、何时记录，再判断能支持什么。",
+          "单一史料通常只能支持有限结论，关键判断需互证。",
+          "精确数字不等于完整覆盖或中立记录。"
+        ]
+      },
+      {
+        "knowledgePointId": "kp.proximate-deep",
+        "formulas": [],
+        "rules": [
+          "先写清要解释的问题，再给因素贴直接或深层标签。",
+          "直接原因不能替代深层条件，深层条件也不能自动解释具体时点。",
+          "每个因果判断都要有证据和至少一个局限说明。"
+        ]
+      },
+      {
+        "knowledgePointId": "kp.factor-mechanism",
+        "formulas": [],
+        "rules": [
+          "每条因果链至少包含条件、机制、结果和证据。",
+          "箭头若只有“促进”而无中间变量，不能算机制解释。",
+          "相互加强关系要写出可观察结果和可能的中断条件。"
+        ]
+      },
+      {
+        "knowledgePointId": "kp.comparison-boundary",
+        "formulas": [],
+        "rules": [
+          "比较时先列相似条件，再找不同机制，不能只列差异。",
+          "相似条件未产生相同结果时，要检查组织、采用与证据边界。",
+          "比较结论不能超出可比项和史料覆盖范围。"
+        ]
+      }
+    ],
+    "workedExamples": [
+      {
+        "knowledgePointId": "kp.context-timeline",
+        "example": "示例：把“圈地推进—煤铁产量上升—蒸汽机用于矿井—工厂向城市集中—铁路出现”排成时间线。圈地和煤铁使用在18世纪中后期已有明显变化，蒸汽机改良后先用于排水，再逐步进入纺织等生产；铁路大规模建设更晚。排序后可见，工业革命不是某天由一项发明启动，而是多个变化在时间上叠加。每条事件旁写“材料来源：法令/器物/统计/目击”，没有来源的条目暂标待查。",
+        "boundaryCase": "边界：若把19世纪铁路和工厂城市的规模直接当作18世纪英国已具备的条件，就会倒因为果。时间线只确定先后，不自动证明因果；两个事件先后出现，仍需史料说明它们通过什么机制相连。"
+      },
+      {
+        "knowledgePointId": "kp.actors-institutions",
+        "example": "示例：地主推动圈地并出租土地，农业剩余和失地劳动力增加；商人通过殖民地贸易和信贷积累资本；工匠与工程师改良机器；议会通过圈地法案、收费道路和运河等安排改变产权与交通。把这些行动者放入表格，可见“煤在那里”并不等于“煤被大规模开采并使用”，还需要资本、运输、需求和产权安排。每条制度影响都要配一条当时法令、合同、账册或目击材料，不能只写抽象制度名称。",
+        "boundaryCase": "边界：制度便利不等于人人受益或社会无冲突。圈地伴随失地与人道代价，金融和殖民贸易也包含剥削；不能把“制度好”写成无条件的道德评价，只能说明它在特定行动者处境中改变了投资与交易条件。"
+      },
+      {
+        "knowledgePointId": "kp.evidence-types",
+        "example": "示例：工厂法令文本能证明议会试图规定工时，却不能单独证明工厂实际执行情况；工厂视察员报告能提供执行线索，但覆盖范围有限；工人证词能揭示体验与冲突，但可能受提问方式影响；机器或账册能说明技术与交易，却不直接说明工人感受。把四类材料并列，针对“工时是否被限制”分别写“能支持/不能说明/需互证”，再决定结论强度。证据越接近行动记录且能互证，支持力越强。",
+        "boundaryCase": "边界：精确数字不一定更可信。统计表可能只覆盖部分工厂或由利益相关者填报；法令条文也不等于社会现实。反过来，目击材料虽不精确，却可能揭示执行与体验。不能按“数字/文字”简单排序，要看来源、目的和覆盖范围。"
+      },
+      {
+        "knowledgePointId": "kp.proximate-deep",
+        "example": "示例：蒸汽机改良可视为直接诱因之一，因为它提高了矿井排水和动力供给能力；但若没有煤铁、维修工匠、资本、运输和市场需求，它难以广泛采用。帝国贸易提供需求和资本线索，却也不能单独解释技术扩散；农业变化提供劳动力和食物，却需与城市和工厂需求相连。表格中每一行都要写“它直接改变了什么”“它依赖哪些深层条件”“哪条史料支持”，从而把单因说拆成多层解释。",
+        "boundaryCase": "边界：直接原因与深层原因不是固定标签。同一因素在不同问题中层级会变：问“为何蒸汽机被采用”时市场是深层条件，问“为何18世纪末需求扩大”时帝国贸易可能更直接。必须先写清解释的问题，再分层。"
+      },
+      {
+        "knowledgePointId": "kp.factor-mechanism",
+        "example": "示例链一：浅层煤与铁矿靠近，加上矿井排水需求，使蒸汽机先在矿井被采用；改良后提供更稳定动力，吸引工厂靠近煤田，但还需运输和资本。链二：农业商业化提高剩余并释放劳动力，城市与工厂获得食物和工人，但需市场需求吸收产品。链三：帝国贸易扩大需求并带来资本，但资本需金融网络和产权安排才能进入生产。每条链都写中间机制和证据；再用箭头标出“需求—资本—技术采用”的相互加强，而不是只列名词。",
+        "boundaryCase": "边界：机制链不是越多越好。若箭头只有“促进”“推动”而无中间变量和证据，就仍是口号。相互加强也不等于永动：战争、资源限制、社会冲突和制度阻力可能中断链条。至少要给一条链写反例或限制条件。"
+      },
+      {
+        "knowledgePointId": "kp.comparison-boundary",
+        "example": "示例：英国与法国都曾有煤、城市手工业和海外贸易，但英国在18世纪中后期形成更密集的收费道路、运河、信贷和煤田—工厂联系。比较表左列写“相似条件”，右列写“不同组织机制”，并给每条配史料线索。结论不能写成“英国有煤所以先发”，而应写成“煤与运输、资本、需求和采用条件结合时，才更可能支持持续扩张”。",
+        "boundaryCase": "边界：比较不是为了证明英国模式唯一或别国必然落后。不同国家的资源、战争、制度与时间尺度差异很大；若比较项不可比或史料覆盖不均，只能提出有限解释，不能把差异简单归为文化优劣。"
+      }
+    ],
+    "connections": [
+      {
+        "fromKnowledgePointId": "kp.context-timeline",
+        "toKnowledgePointId": "kp.actors-institutions",
+        "type": "prerequisite",
+        "description": "时间线先确定谁在何时具备行动条件，行动者与制度分析才不脱离处境。"
+      },
+      {
+        "fromKnowledgePointId": "kp.context-timeline",
+        "toKnowledgePointId": "kp.evidence-types",
+        "type": "application",
+        "description": "时间标注是史料断代与证据核对的第一道应用。"
+      },
+      {
+        "fromKnowledgePointId": "kp.actors-institutions",
+        "toKnowledgePointId": "kp.context-timeline",
+        "type": "prerequisite",
+        "description": "行动者行动需放回18世纪时间处境中理解。"
+      },
+      {
+        "fromKnowledgePointId": "kp.actors-institutions",
+        "toKnowledgePointId": "kp.proximate-deep",
+        "type": "cause-effect",
+        "description": "制度通过改变投资、劳动力和市场组织，成为深层原因候选，但需与直接诱因区分。"
+      },
+      {
+        "fromKnowledgePointId": "kp.context-timeline",
+        "toKnowledgePointId": "kp.evidence-types",
+        "type": "prerequisite",
+        "description": "先修知识：18世纪英国工业化的时间与处境"
+      },
+      {
+        "fromKnowledgePointId": "kp.actors-institutions",
+        "toKnowledgePointId": "kp.evidence-types",
+        "type": "prerequisite",
+        "description": "先修知识：行动者、产权与金融制度"
+      },
+      {
+        "fromKnowledgePointId": "kp.evidence-types",
+        "toKnowledgePointId": "kp.actors-institutions",
+        "type": "application",
+        "description": "用史料检验行动者与制度条件是否真的被记录和执行。"
+      },
+      {
+        "fromKnowledgePointId": "kp.evidence-types",
+        "toKnowledgePointId": "kp.proximate-deep",
+        "type": "prerequisite",
+        "description": "区分直接与深层原因前，先判断证据能支持到哪一层。"
+      },
+      {
+        "fromKnowledgePointId": "kp.actors-institutions",
+        "toKnowledgePointId": "kp.proximate-deep",
+        "type": "prerequisite",
+        "description": "先修知识：行动者、产权与金融制度"
+      },
+      {
+        "fromKnowledgePointId": "kp.proximate-deep",
+        "toKnowledgePointId": "kp.evidence-types",
+        "type": "prerequisite",
+        "description": "因果分层必须建立在证据能支持的范围上。"
+      },
+      {
+        "fromKnowledgePointId": "kp.proximate-deep",
+        "toKnowledgePointId": "kp.factor-mechanism",
+        "type": "prerequisite",
+        "description": "分层后的因素需要通过机制链相互连接，不能并列堆叠。"
+      },
+      {
+        "fromKnowledgePointId": "kp.factor-mechanism",
+        "toKnowledgePointId": "kp.proximate-deep",
+        "type": "prerequisite",
+        "description": "机制链需要建立在直接/深层因果分层之上。"
+      },
+      {
+        "fromKnowledgePointId": "kp.factor-mechanism",
+        "toKnowledgePointId": "kp.comparison-boundary",
+        "type": "application",
+        "description": "机制链要放入比较案例中检验解释边界。"
+      },
+      {
+        "fromKnowledgePointId": "kp.factor-mechanism",
+        "toKnowledgePointId": "kp.comparison-boundary",
+        "type": "prerequisite",
+        "description": "先修知识：多因素机制链"
+      },
+      {
+        "fromKnowledgePointId": "kp.evidence-types",
+        "toKnowledgePointId": "kp.comparison-boundary",
+        "type": "prerequisite",
+        "description": "先修知识：史料类型与证据强度"
+      },
+      {
+        "fromKnowledgePointId": "kp.comparison-boundary",
+        "toKnowledgePointId": "kp.factor-mechanism",
+        "type": "application",
+        "description": "把机制链放进比较案例中检验其解释边界。"
+      },
+      {
+        "fromKnowledgePointId": "kp.comparison-boundary",
+        "toKnowledgePointId": "kp.evidence-types",
+        "type": "contrast",
+        "description": "比较结论仍受证据覆盖与记录目的限制，不能替代证据判断。"
+      }
+    ],
+    "keyTips": [
+      {
+        "objectiveId": "goal.1",
+        "text": "先问每则材料是谁在什么位置记录、想解决什么问题。"
+      },
+      {
+        "objectiveId": "goal.1",
+        "text": "把“能证明”改写成“在什么范围内能支持”，并主动找一个相反可能。"
+      },
+      {
+        "objectiveId": "goal.2",
+        "text": "先选一条链，问“这个条件通过改变成本、需求、劳动力还是采用速度起作用？”"
+      },
+      {
+        "objectiveId": "goal.2",
+        "text": "给每个箭头补一个可观察中间结果和一条史料；删去无证据箭头。"
+      }
+    ]
+  },
+  "assessmentDesign": [
+    {
+      "assessmentId": "ab.goal.1",
+      "objectiveId": "goal.1",
+      "assessmentType": "performance-task",
+      "expectedResult": "学生提交事件时间线、三则史料证据卡和行动者—制度—可观察行动对照表；判定依据是每则史料是否写明记录者、覆盖范围、能支持与不能说明的内容，以及制度条件是否落到具体行动者和史料线索。",
+      "evaluationCriteria": [
+        {
+          "level": "meets",
+          "criterion": "三则史料均标明记录者、时间与覆盖范围，能区分支持与不能说明，并至少指出一组互证或明确局限；行动者表每条制度条件落到具体行动。"
+        },
+        {
+          "level": "approaching",
+          "criterion": "能标出基本要素，但有一则把史料能支持的条件说过头或漏写局限，经提示后能修正；行动者表有一项只写制度名称。"
+        },
+        {
+          "level": "needs-support",
+          "criterion": "只按年代或类型贴标签，未说明记录目的和覆盖范围，结论与证据不匹配；行动者表未落到具体行动。"
+        }
+      ],
+      "knowledgePointIds": [
+        "kp.context-timeline",
+        "kp.actors-institutions",
+        "kp.evidence-types"
+      ],
+      "misconceptionIds": [
+        "goal.1.m1",
+        "goal.1.m2"
+      ],
+      "transfer": "把同一套证据卡换成法国18世纪的材料，学生仍按记录者、覆盖范围、能支持与不能说明来判断，检验证据评估原则是否迁移。"
+    },
+    {
+      "assessmentId": "ab.goal.2",
+      "objectiveId": "goal.2",
+      "assessmentType": "transfer-task",
+      "expectedResult": "学生提交直接/深层分层表、三条机制链图和英国与法国或中国的比较表；判定依据是每条链是否有中间机制、可观察结果、证据与边界，比较表是否指出相似条件未导致同样结果。",
+      "evaluationCriteria": [
+        {
+          "level": "meets",
+          "criterion": "三条链均含条件、中间机制、结果、证据与边界，能说明链间相互加强，并用比较指出至少一个相似条件未导致同样结果。"
+        },
+        {
+          "level": "approaching",
+          "criterion": "有三条链但有一条箭头缺中间机制或证据，比较能指出差异但未充分说明单因说局限；经提示后能补链。"
+        },
+        {
+          "level": "needs-support",
+          "criterion": "只列因素清单或单因结论，箭头用“促进”代替机制，无证据或比较，无法说明相似条件为何未产生同样结果。"
+        }
+      ],
+      "knowledgePointIds": [
+        "kp.proximate-deep",
+        "kp.factor-mechanism",
+        "kp.comparison-boundary"
+      ],
+      "misconceptionIds": [
+        "goal.2.m1",
+        "goal.2.m2"
+      ],
+      "transfer": "把解释对象从“工业革命为何先发生在英国”改为“蒸汽机为何在英国矿井先被采用”，学生仍用直接/深层分层与机制链标准，检验能否把市场、资本、维修工匠等深层条件与采用时点连接。"
+    }
+  ],
+  "quality": {
+    "status": "review",
+    "errors": [],
+    "warnings": [
+      {
+        "code": "subject-mixed-examples",
+        "message": "检测到 business-economics 主题词出现在 2 个知识点中；若只是情境或例子可忽略",
+        "ref": "knowledgeStructure"
+      }
+    ],
+    "checks": [
+      {
+        "id": "identity",
+        "status": "pass",
+        "detail": "designId=ld-e59123f63840"
+      },
+      {
+        "id": "ids.unique",
+        "status": "pass",
+        "detail": "6 个知识点、2 个目标"
+      },
+      {
+        "id": "refs.integrity",
+        "status": "pass",
+        "detail": "引用完整"
+      },
+      {
+        "id": "prerequisites.dag",
+        "status": "pass",
+        "detail": "先修关系无环且顺序合理"
+      },
+      {
+        "id": "objectives.prerequisites",
+        "status": "pass",
+        "detail": "目标先修顺序合理"
+      },
+      {
+        "id": "objectives.verifiable",
+        "status": "pass",
+        "detail": "2 个目标均含可观察动作与证据要求"
+      },
+      {
+        "id": "knowledge.fields",
+        "status": "pass",
+        "detail": "关键概念与掌握证据已检查"
+      },
+      {
+        "id": "knowledge.connected",
+        "status": "pass",
+        "detail": "6 个节点、25 条边、1 个连通分量"
+      },
+      {
+        "id": "knowledge.duplicates",
+        "status": "pass",
+        "detail": "重复对：0"
+      },
+      {
+        "id": "knowledge.count",
+        "status": "pass",
+        "detail": "6 个知识点，平均 10 分钟/个"
+      },
+      {
+        "id": "knowledge.depth-fit",
+        "status": "pass",
+        "detail": "平均 3.3 / 最高 4，上限 4"
+      },
+      {
+        "id": "misconceptions.quality",
+        "status": "pass",
+        "detail": "4 条误解"
+      },
+      {
+        "id": "assessment.aligned",
+        "status": "pass",
+        "detail": "2 个考核与 2 个目标一一对应"
+      },
+      {
+        "id": "teaching.complete",
+        "status": "pass",
+        "detail": "6 条概念解释、6 组示例、17 条联系"
+      },
+      {
+        "id": "subject.consistency",
+        "status": "warn",
+        "detail": "本学科方法命中 6 个知识点；最强外部学科 business-economics 主题词命中 2 个"
+      },
+      {
+        "id": "formulas.fit",
+        "status": "pass",
+        "detail": "0 条公式通过结构检查"
+      },
+      {
+        "id": "source.grounding",
+        "status": "pass",
+        "detail": "主题生成模式，未引用外部材料"
+      },
+      {
+        "id": "scope.present",
+        "status": "pass",
+        "detail": "包含 5 项，排除 3 项"
+      },
+      {
+        "id": "prerequisite.gaps",
+        "status": "pass",
+        "detail": "未发现外部先修缺口"
+      },
+      {
+        "id": "audience.fit",
+        "status": "pass",
+        "detail": "初中学习者 / 60 分钟"
+      },
+      {
+        "id": "compatibility.plan-v2",
+        "status": "pass",
+        "detail": "6 个知识点、2 个目标与 V2 完全一致"
+      }
+    ],
+    "stats": {
+      "subjectFamily": "history",
+      "knowledgePoints": 6,
+      "objectives": 2,
+      "misconceptions": 4,
+      "assessments": 2,
+      "formulas": 0,
+      "rules": 16,
+      "relationships": 12,
+      "prerequisiteEdges": 8,
+      "connections": 17,
+      "sourceRefs": 0,
+      "sourceCoverage": 0,
+      "graphComponents": 1,
+      "duplicatePairs": 0,
+      "difficultyMean": 3.3,
+      "difficultyMax": 4
+    }
+  },
+  "provenance": {
+    "sourceMode": "topic-only",
+    "sourceChars": 0,
+    "generatedAt": "2026-12-05T17:31:03.653Z",
+    "model": "deepseek-v4.1-flash",
+    "planVersion": 2,
+    "projection": "native",
+    "derivedFields": []
+  },
+  "compatibility": {
+    "planVersion": 2,
+    "planSchema": "learning-plan-v2",
+    "idSchemes": {
+      "knowledgePoint": "kp.*",
+      "objective": "goal.N",
+      "assessment": "ab.goal.N",
+      "misconception": "goal.N.mK"
+    }
+  }
+}

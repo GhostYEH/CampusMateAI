@@ -1,0 +1,84 @@
+{
+ "id": "deco.plant-01",
+ "name": "盆栽",
+ "category": "decoration",
+ "group": "D",
+ "slot": "Plants",
+ "source": {
+  "site": "Kenney",
+  "pack": "Furniture Kit",
+  "author": "Kenney",
+  "url": "https://kenney.nl/assets/furniture-kit",
+  "originalFile": "assets/incoming/kenney/kenney_furniture-kit/Models/GLTF format/pottedPlant.glb",
+  "originalFormat": "GLB"
+ },
+ "license": {
+  "spdx": "CC0-1.0",
+  "name": "Creative Commons Zero 1.0 Universal",
+  "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "file": "licenses/kenney/furniture-kit-LICENSE.txt",
+  "attributionRequired": false
+ },
+ "files": {
+  "glb": "approved/decoration/deco-plant-01.glb",
+  "preview": "previews/deco-plant-01.png",
+  "thumbnail": "thumbnails/deco-plant-01.jpg",
+  "metadata": "approved/decoration/deco-plant-01.json"
+ },
+ "dimensions": {
+  "unit": "m",
+  "size": [
+   0.382,
+   1.177,
+   0.435
+  ],
+  "bounds": [
+   [
+    -0.191,
+    0.0,
+    -0.217
+   ],
+   [
+    0.191,
+    1.177,
+    0.217
+   ]
+  ],
+  "minY": 0.0,
+  "centerXZ": [
+   -0.0,
+   0.0
+  ]
+ },
+ "geometry": {
+  "triangles": 60,
+  "vertices": 192,
+  "meshes": 3,
+  "primitives": 3,
+  "nodes": 4
+ },
+ "textures": [],
+ "runtime": {
+  "scale": 1.8,
+  "yawDeg": 0.0,
+  "doubleSided": false,
+  "upAxis": "Y",
+  "forwardAxis": "+Z",
+  "origin": "center-bottom"
+ },
+ "lod": {
+  "generated": [
+   {
+    "level": 0,
+    "file": "approved/decoration/deco-plant-01.glb",
+    "ratio": 1.0
+   }
+  ],
+  "planned": [
+   "LOD1 50% triangles",
+   "LOD2 25% triangles"
+  ],
+  "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+ },
+ "styleProfile": "manifest/style-profile.json"
+}

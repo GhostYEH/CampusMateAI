@@ -110,7 +110,7 @@
 - 复现：
 
 ```powershell
-cd G:\组件测试\architecture\asset-database
+cd architecture\asset-database
 python tools\run_query_spec.py queries\matrix-rank-equation-clinic.json `
   --out queries\results\matrix-rank-equation-clinic.result.json
 ```

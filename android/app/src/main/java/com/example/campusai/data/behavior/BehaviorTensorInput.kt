@@ -67,11 +67,6 @@ internal object BehaviorRustTensor {
     fun tryWriteRawFrames(frames: Array<IntArray>, output: ByteBuffer): Boolean =
         withNative { writeArgbFrameArraysToChw(frames, output) }
 
-    fun tryProjectSpatialFaces(
-        vertices: ByteBuffer, faces: ByteBuffer, output: ByteBuffer,
-        centerX: Float, centerY: Float, scale: Float,
-    ): Boolean = withNative { projectSpatialFaces(vertices, faces, output, centerX, centerY, scale) }
-
     fun tryWriteExpression(
         pixels: IntArray,
         output: ByteBuffer,
@@ -123,11 +118,6 @@ internal object BehaviorRustTensor {
     ): Boolean
 
     private external fun writeArgbFrameArraysToChw(frames: Array<IntArray>, output: ByteBuffer): Boolean
-
-    private external fun projectSpatialFaces(
-        vertices: ByteBuffer, faces: ByteBuffer, output: ByteBuffer,
-        centerX: Float, centerY: Float, scale: Float,
-    ): Boolean
 
     private external fun writeArgbToNhwc(
         pixels: IntArray,

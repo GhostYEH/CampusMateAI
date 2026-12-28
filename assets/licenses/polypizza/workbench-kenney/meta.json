@@ -1,0 +1,29 @@
+{
+ "title": "Workbench",
+ "creator": "Kenney",
+ "license_text": "Public Domain (CC0)",
+ "pack": "List Download Kenney Low Poly Furniture &amp; Decor",
+ "tags": [
+  "#Furniture",
+  "#Tabletop",
+  "#Table",
+  "#Crafting",
+  "#8203"
+ ],
+ "date": "Jun 21, 2022",
+ "format": "OBJ /GLTF format",
+ "glb_urls": [
+  "https://static.poly.pizza/bdac0bfa-2f3d-4884-b276-fdddf0d4719e.glb"
+ ],
+ "preview_urls": [
+  "https://static.poly.pizza/bdac0bfa-2f3d-4884-b276-fdddf0d4719e.jpg",
+  "https://static.poly.pizza/dp%2Fe78193b4-9369-467a-b106-0859d7c6cd9b.jpg"
+ ],
+ "polyId": "pX3YnfKa6Q",
+ "url": "https://poly.pizza/m/pX3YnfKa6Q",
+ "license_visible": "Public Domain (CC0)",
+ "glb_url": "https://static.poly.pizza/bdac0bfa-2f3d-4884-b276-fdddf0d4719e.glb",
+ "glb_bytes": 19228,
+ "glb_sha256": "a88889ea0d1c27567c845eabc9a0a49f96bea5db1f9f3b1f9a78f92e0e15f12d",
+ "glb_magic": "glTF"
+}

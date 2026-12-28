@@ -1,0 +1,95 @@
+{
+ "id": "env.window-01",
+ "name": "宽窗墙 4 m",
+ "category": "environment",
+ "group": "A",
+ "slot": "Windows",
+ "source": {
+  "site": "Kenney",
+  "pack": "Building Kit",
+  "author": "Kenney",
+  "url": "https://kenney.nl/assets/building-kit",
+  "originalFile": "assets/incoming/kenney/kenney_building-kit/Models/GLB format/wall-window-wide-square.glb",
+  "originalFormat": "GLB"
+ },
+ "license": {
+  "spdx": "CC0-1.0",
+  "name": "Creative Commons Zero 1.0 Universal",
+  "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "file": "licenses/kenney/building-kit-LICENSE.txt",
+  "attributionRequired": false
+ },
+ "files": {
+  "glb": "approved/environment/env-window-01.glb",
+  "preview": "previews/env-window-01.png",
+  "thumbnail": "thumbnails/env-window-01.jpg",
+  "metadata": "approved/environment/env-window-01.json"
+ },
+ "dimensions": {
+  "unit": "m",
+  "size": [
+   4.0,
+   2.4,
+   0.2
+  ],
+  "bounds": [
+   [
+    -2.0,
+    0.0,
+    -0.1
+   ],
+   [
+    2.0,
+    2.4,
+    0.1
+   ]
+  ],
+  "minY": 0.0,
+  "centerXZ": [
+   0.0,
+   0.0
+  ]
+ },
+ "geometry": {
+  "triangles": 98,
+  "vertices": 116,
+  "meshes": 2,
+  "primitives": 2,
+  "nodes": 2
+ },
+ "textures": [
+  {
+   "mimeType": "image/png",
+   "size": [
+    512,
+    512
+   ],
+   "bytes": 4012,
+   "embedded": true,
+   "name": null
+  }
+ ],
+ "runtime": {
+  "scale": 1.0,
+  "yawDeg": -90.0,
+  "doubleSided": false,
+  "upAxis": "Y",
+  "forwardAxis": "+Z",
+  "origin": "center-bottom"
+ },
+ "lod": {
+  "generated": [
+   {
+    "level": 0,
+    "file": "approved/environment/env-window-01.glb",
+    "ratio": 1.0
+   }
+  ],
+  "planned": [
+   "LOD1 50% triangles",
+   "LOD2 25% triangles"
+  ],
+  "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+ },
+ "styleProfile": "manifest/style-profile.json"
+}

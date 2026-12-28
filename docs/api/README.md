@@ -1,6 +1,6 @@
 # CampusMateAI 前端接口文档
 
-本目录供 Web、Android、HarmonyOS、微信小程序和桌面陪伴设备接入使用，依据当前工作区的后端路由、请求/响应模型和业务实现整理。覆盖 CampusMate 后端 **280 个 HTTP 操作、248 个路径、3 个 WebSocket**，包含当前 Web 使用和后端已注册但客户端尚未使用的接口。移动端原生编译和真机验收不属于此文档快照的验证结果。
+本目录供 Web、Android、HarmonyOS、微信小程序和桌面陪伴设备接入使用，依据当前工作区的后端路由、请求/响应模型和业务实现整理。覆盖 CampusMate 后端 **263 个 HTTP 操作、232 个路径、3 个 WebSocket**，包含当前 Web 使用和后端已注册但客户端尚未使用的接口。移动端原生编译和真机验收不属于此文档快照的验证结果。
 
 先阅读 [接入约定与功能流程](integration.md)，按下表查模块，再通过 [字段字典](schemas.md) 查嵌套对象。接口工具可导入 [OpenAPI JSON](openapi.json)。没有完整响应模型的接口、文件和流式传输以 [实际响应补充](response-contracts.md) 为准。
 
@@ -24,12 +24,9 @@
 | 学习状态、证据、预测、模拟、目标、计划、自适应干预与数据控制 | 38 | [学习状态与计划](11-learner.md) |
 | Agent 任务、运行、控制、事件、审批、产物、记忆 | 20 | [Agent](12-agents.md) |
 | 期末复习、每日议程、调整与课程研究 | 18 | [复习与研究](13-workflows.md) |
-| 协作讨论、消息、专注提醒和音视频 | 17 | [协作讨论](14-collaboration.md) |
-| **合计** | **280** | [全部 Web 调用对照](web-map.md) |
+| **合计** | **263** | [全部 Web 调用对照](web-map.md) |
 
 河湾学苑通过[联机课堂 WebSocket](hewan-live.md)同步题面、成员和课堂互动。课程编译、MQTT 与设备仿真由[本地课堂](integration.md#河湾学苑物联网课堂)提供。
-
-Android 多人通话可按[音视频协议](14-collaboration.md#classroom-rtc)和[双账号联调步骤](14-collaboration.md#classroom-rtc-handoff)接入。部署配置见[后端说明](../../backend/README.md#android-多人音视频共同课堂)。
 
 ## 按 Web 功能查找
 
@@ -50,14 +47,13 @@ Android 多人通话可按[音视频协议](14-collaboration.md#classroom-rtc)�
 | 个人中心、学校、文件、收藏、考试 | 个人中心及考试模块；本人资料通过认证模块的 `PATCH /auth/me` 修改 |
 | 学习通与教务绑定 | 外部连接模块；认证失败区分本站 JWT 和第三方登录态 |
 | 在线课堂 | [河湾学苑物联网课堂](integration.md#河湾学苑物联网课堂) |
-| 多人讨论与邀请 | [协作讨论](14-collaboration.md) |
 | 设置、主题、动效、背景、白噪声、布局、播放偏好 | 主要是 Web 本地状态或静态资源；详见 [接入约定](integration.md#local-features) |
 
 ## 文档阅读规则
 
 - 每个接口给出完整方法与路径、鉴权、参数、请求体、成功响应模型或实际返回构造、显式业务异常和现有 Web 封装。
 - 参数表中的“OpenAPI 必填”只表示框架声明；`If-Match`、`Idempotency-Key`、扫码凭据等还可能由业务代码强制校验，见流程说明。
-- 字段字典包含 346 个模型 / 枚举（338 个运行时 OpenAPI 定义及 8 个动态响应、通用分页条目、社区 extra、Agent Handler 输入的补充定义）；必填、可空、默认值和大小写不得互相替代。
+- 字段字典包含 334 个模型 / 枚举（326 个运行时 OpenAPI 定义及 8 个动态响应、通用分页条目、社区 extra、Agent Handler 输入的补充定义）；必填、可空、默认值和大小写不得互相替代。
 - 示例中的 ID、密码和 token 都是占位符，不是可用账号。字段组合和状态前置条件按对应流程校验，不能直接复制占位符做验收。
 - `openapi.json` 保留 FastAPI 的声明；统一错误处理器、动态字典、透传内容、文件、SSE、WebSocket、开放 DSL 对象需要结合文字文档。不能把工具导出的空 object 当成空响应。
 - 系统仅有 `student` 用户角色；管理员接口已移除。历史角色与旧 Token 不赋予额外权限，见 [认证](01-auth.md)。
@@ -68,7 +64,7 @@ Android 多人通话可按[音视频协议](14-collaboration.md#classroom-rtc)�
 
 文档更新时，应同步修改所属模块、字段字典、OpenAPI 和 Web 对照，并再次核对 HTTP 方法、路由、鉴权、业务必填头及动态响应。线上接口以部署版本为准，可通过后端 `/openapi.json`、`/docs`、`/redoc` 对照声明，但仍须检查本文记录的业务校验。
 
-使用后端 Python 环境在仓库根目录运行 `python scripts/sync_api_docs.py` 更新 OpenAPI，运行 `python scripts/sync_api_docs.py --check` 检查漂移。检查保留上述 8 个补充 schema 和文档元信息，其余声明与运行时一致；同一比对已纳入后端 pytest。根路径 `/` 的服务元信息包含在上表的 280 个 HTTP 操作中。Web 封装的名称和导出行号由 `node --test scripts/tests/web-api-docs.test.mjs` 递归校验，包括 `src/data/http/`。
+使用后端 Python 环境在仓库根目录运行 `python scripts/sync_api_docs.py` 更新 OpenAPI，运行 `python scripts/sync_api_docs.py --check` 检查漂移。检查保留上述 8 个补充 schema 和文档元信息，其余声明与运行时一致；同一比对已纳入后端 pytest。根路径 `/` 的服务元信息包含在上表的 263 个 HTTP 操作中。Web 封装的名称和导出行号由 `node --test scripts/tests/web-api-docs.test.mjs` 递归校验，包括 `src/data/http/`。
 
 检查覆盖全部 HTTP 索引和契约章节、模型字段表、WebSocket 路径和 Web 封装位置。外部提供方和移动端仍需在目标环境联调。
 

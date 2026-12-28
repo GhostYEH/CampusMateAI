@@ -19,7 +19,14 @@ const name = portable?'hewang-iot-demo-v2':'hewang-iot-lab-v2'
 const defaultPort = Number(process.env.IOT_PORT || (portable?18945:18947))
 // The CampusMate integration runs this local classroom on a separate origin.
 // The parent origin is opt-in and is only used to allow that iframe to render.
-const embedOrigin = String(process.env.IOT_EMBED_ORIGIN || '').trim()
+const parentOrigins = String(process.env.IOT_EMBED_ORIGIN || '').trim().split(/\s+/).filter(Boolean).map(value=>{
+  const url = new URL(value)
+  if (!['http:', 'https:'].includes(url.protocol) || url.origin !== value.replace(/\/$/, '')) {
+    throw Error('IOT_EMBED_ORIGIN 只接受以空格分隔的完整主站来源。')
+  }
+  return url.origin
+})
+const embedOrigin = parentOrigins.join(' ')
 
 // Only read the app's completed builds on explicit request. Never serve a path supplied by the browser.
 export async function localCourses() {
@@ -135,7 +142,7 @@ export async function serve(port=defaultPort,deviceOptions=null) {
     // Lab sessions do not read or update the main application's saves.
     if (p.startsWith('/api/saves/')) return json({ok:true,state:null})
     if (req.method !== 'GET' && req.method !== 'HEAD') return respond(405)
-    if (p === '/api/lab') return json({name,connected:broker.connectedClients,portable,wireless:!!device,simulation:!!simulator})
+    if (p === '/api/lab') return json({name,connected:broker.connectedClients,portable,wireless:!!device,simulation:!!simulator,parentOrigins})
     if (p === '/api/courses') return json(courses)
     if (p === '/api/local-courses' && req.headers['x-lab-action']==='read') {
       localCourses().then(json).catch(()=>respond(500))

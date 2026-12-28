@@ -2,6 +2,10 @@
 
 `harmony/` 是独立的 ArkTS / ArkUI 客户端，界面与主要功能入口参考 Android。AI 助手面向通用对话；当前真实后端聊天仍保留知识库检索，见[主 README](../README.md)。
 
+## 河湾学苑
+
+课程列表和详情支持从系统浏览器进入河湾学苑。在 api.local.properties 中填写 HEWAN_WEB_ORIGIN，例如 https://campus.example.edu。请使用可访问的主站地址，勿填写后端接口、路径或令牌。浏览器单独登录。未配置生产地址并使用本机开发主机时，默认访问本机 5174 端口。真机应使用 HTTPS 部署或显式的端口映射。
+
 ## 环境与构建
 
 - DevEco Studio：通过本机环境变量 `DEVECO_HOME` 指向安装目录

@@ -1,0 +1,1395 @@
+[
+ {
+  "id": "env.floor-tile-01",
+  "slug": "env-floor-tile-01",
+  "category": "environment",
+  "group": "A",
+  "slot": "Floor Tiles",
+  "label": "标准地砖 2×2 m",
+  "purpose": "2×2 米模块化地砖，作为室内地面基础网格。",
+  "tags": [
+   "modular",
+   "floor",
+   "2m"
+  ],
+  "src": "assets/incoming/kenney/kenney_building-kit/Models/GLB format/floor.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Building Kit",
+   "url": "https://kenney.nl/assets/building-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 1.0,
+  "yaw": 0.0,
+  "doubleSided": true,
+  "dst": "assets/approved/environment/env-floor-tile-01.glb"
+ },
+ {
+  "id": "env.floor-tile-02",
+  "slug": "env-floor-tile-02",
+  "category": "environment",
+  "group": "A",
+  "slot": "Floor Tiles",
+  "label": "半宽地砖 1×2 m",
+  "purpose": "1×2 米地砖，用于补齐靠墙或走廊边缘。",
+  "tags": [
+   "modular",
+   "floor",
+   "1m"
+  ],
+  "src": "assets/incoming/kenney/kenney_building-kit/Models/GLB format/floor-half.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Building Kit",
+   "url": "https://kenney.nl/assets/building-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 1.0,
+  "yaw": 0.0,
+  "doubleSided": true,
+  "dst": "assets/approved/environment/env-floor-tile-02.glb"
+ },
+ {
+  "id": "env.floor-tile-03",
+  "slug": "env-floor-tile-03",
+  "category": "environment",
+  "group": "A",
+  "slot": "Floor Tiles",
+  "label": "小地砖 1×1 m",
+  "purpose": "1×1 米地砖，用于转角、设备脚下和小平台。",
+  "tags": [
+   "modular",
+   "floor",
+   "1m"
+  ],
+  "src": "assets/incoming/kenney/kenney_building-kit/Models/GLB format/floor-quarter.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Building Kit",
+   "url": "https://kenney.nl/assets/building-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 1.0,
+  "yaw": 0.0,
+  "doubleSided": true,
+  "dst": "assets/approved/environment/env-floor-tile-03.glb"
+ },
+ {
+  "id": "env.platform-01",
+  "slug": "env-platform-01",
+  "category": "environment",
+  "group": "A",
+  "slot": "Platforms",
+  "label": "金属平台 1.2×1.2 m",
+  "purpose": "1.2 米见方的金属承重平台，带面板细节，适合抬高设备或展台。",
+  "tags": [
+   "modular",
+   "platform",
+   "metal"
+  ],
+  "src": "assets/incoming/kenney/kenney_space-station-kit/Models/GLB format/floor-panel.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Space Station Kit",
+   "url": "https://kenney.nl/assets/space-station-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 1.2,
+  "yaw": 0.0,
+  "doubleSided": false,
+  "dst": "assets/approved/environment/env-platform-01.glb"
+ },
+ {
+  "id": "env.platform-02",
+  "slug": "env-platform-02",
+  "category": "environment",
+  "group": "A",
+  "slot": "Platforms",
+  "label": "加高平台 1.2×1.2 m",
+  "purpose": "带 30 cm 厚度的加高平台，用于制造高低差。",
+  "tags": [
+   "modular",
+   "platform",
+   "raised"
+  ],
+  "src": "assets/incoming/kenney/kenney_space-station-kit/Models/GLB format/floor.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Space Station Kit",
+   "url": "https://kenney.nl/assets/space-station-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 1.2,
+  "yaw": 0.0,
+  "doubleSided": true,
+  "dst": "assets/approved/environment/env-platform-02.glb"
+ },
+ {
+  "id": "env.wall-01",
+  "slug": "env-wall-01",
+  "category": "environment",
+  "group": "A",
+  "slot": "Walls",
+  "label": "标准墙体 2×2.4 m",
+  "purpose": "2 米宽、2.4 米高的模块化墙体，室内隔断基础件。",
+  "tags": [
+   "modular",
+   "wall",
+   "2m"
+  ],
+  "src": "assets/incoming/kenney/kenney_building-kit/Models/GLB format/wall.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Building Kit",
+   "url": "https://kenney.nl/assets/building-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 1.0,
+  "yaw": -1.5707963267948966,
+  "doubleSided": false,
+  "dst": "assets/approved/environment/env-wall-01.glb"
+ },
+ {
+  "id": "env.wall-corner-01",
+  "slug": "env-wall-corner-01",
+  "category": "environment",
+  "group": "A",
+  "slot": "Corner Walls",
+  "label": "转角墙体",
+  "purpose": "L 形转角墙，与标准墙体拼接成房间。",
+  "tags": [
+   "modular",
+   "wall",
+   "corner"
+  ],
+  "src": "assets/incoming/kenney/kenney_building-kit/Models/GLB format/wall-corner.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Building Kit",
+   "url": "https://kenney.nl/assets/building-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 1.0,
+  "yaw": -1.5707963267948966,
+  "doubleSided": false,
+  "dst": "assets/approved/environment/env-wall-corner-01.glb"
+ },
+ {
+  "id": "env.wall-low-01",
+  "slug": "env-wall-low-01",
+  "category": "environment",
+  "group": "A",
+  "slot": "Walls",
+  "label": "半高墙 1.2 m",
+  "purpose": "1.2 米高矮墙，用于分区而不遮挡视线。",
+  "tags": [
+   "modular",
+   "wall",
+   "low"
+  ],
+  "src": "assets/incoming/kenney/kenney_building-kit/Models/GLB format/wall-low.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Building Kit",
+   "url": "https://kenney.nl/assets/building-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 1.0,
+  "yaw": -1.5707963267948966,
+  "doubleSided": false,
+  "dst": "assets/approved/environment/env-wall-low-01.glb"
+ },
+ {
+  "id": "env.door-01",
+  "slug": "env-door-01",
+  "category": "environment",
+  "group": "A",
+  "slot": "Doors",
+  "label": "圆拱门",
+  "purpose": "带圆拱顶的门扇，适合工坊与实验室入口。",
+  "tags": [
+   "modular",
+   "door",
+   "arch"
+  ],
+  "src": "assets/incoming/kenney/kenney_building-kit/Models/GLB format/door-rotate-round-a.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Building Kit",
+   "url": "https://kenney.nl/assets/building-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 1.0,
+  "yaw": -1.5707963267948966,
+  "doubleSided": false,
+  "dst": "assets/approved/environment/env-door-01.glb"
+ },
+ {
+  "id": "env.door-02",
+  "slug": "env-door-02",
+  "category": "environment",
+  "group": "A",
+  "slot": "Doors",
+  "label": "方角门",
+  "purpose": "方角门扇，与标准门洞墙配合使用。",
+  "tags": [
+   "modular",
+   "door",
+   "square"
+  ],
+  "src": "assets/incoming/kenney/kenney_building-kit/Models/GLB format/door-rotate-square-a.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Building Kit",
+   "url": "https://kenney.nl/assets/building-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 1.0,
+  "yaw": -1.5707963267948966,
+  "doubleSided": false,
+  "dst": "assets/approved/environment/env-door-02.glb"
+ },
+ {
+  "id": "env.window-01",
+  "slug": "env-window-01",
+  "category": "environment",
+  "group": "A",
+  "slot": "Windows",
+  "label": "宽窗墙 4 m",
+  "purpose": "4 米宽横向长窗墙，提供大面积采光。",
+  "tags": [
+   "modular",
+   "window",
+   "wide"
+  ],
+  "src": "assets/incoming/kenney/kenney_building-kit/Models/GLB format/wall-window-wide-square.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Building Kit",
+   "url": "https://kenney.nl/assets/building-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 1.0,
+  "yaw": -1.5707963267948966,
+  "doubleSided": false,
+  "dst": "assets/approved/environment/env-window-01.glb"
+ },
+ {
+  "id": "env.window-02",
+  "slug": "env-window-02",
+  "category": "environment",
+  "group": "A",
+  "slot": "Windows",
+  "label": "圆窗墙",
+  "purpose": "2 米宽圆窗墙，适合实验室与观测区。",
+  "tags": [
+   "modular",
+   "window",
+   "round"
+  ],
+  "src": "assets/incoming/kenney/kenney_building-kit/Models/GLB format/wall-window-round.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Building Kit",
+   "url": "https://kenney.nl/assets/building-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 1.0,
+  "yaw": -1.5707963267948966,
+  "doubleSided": false,
+  "dst": "assets/approved/environment/env-window-02.glb"
+ },
+ {
+  "id": "env.pillar-01",
+  "slug": "env-pillar-01",
+  "category": "environment",
+  "group": "A",
+  "slot": "Pillars",
+  "label": "标准方柱",
+  "purpose": "0.5 米直径、2.4 米高圆柱，用于结构支撑。",
+  "tags": [
+   "modular",
+   "pillar",
+   "column"
+  ],
+  "src": "assets/incoming/kenney/kenney_building-kit/Models/GLB format/column.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Building Kit",
+   "url": "https://kenney.nl/assets/building-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 1.0,
+  "yaw": 0.0,
+  "doubleSided": false,
+  "dst": "assets/approved/environment/env-pillar-01.glb"
+ },
+ {
+  "id": "env.pillar-02",
+  "slug": "env-pillar-02",
+  "category": "environment",
+  "group": "A",
+  "slot": "Pillars",
+  "label": "宽柱",
+  "purpose": "0.7 米宽柱，适合大厅与门廊。",
+  "tags": [
+   "modular",
+   "pillar",
+   "wide"
+  ],
+  "src": "assets/incoming/kenney/kenney_building-kit/Models/GLB format/column-wide.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Building Kit",
+   "url": "https://kenney.nl/assets/building-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 1.0,
+  "yaw": 0.0,
+  "doubleSided": false,
+  "dst": "assets/approved/environment/env-pillar-02.glb"
+ },
+ {
+  "id": "env.stairs-01",
+  "slug": "env-stairs-01",
+  "category": "environment",
+  "group": "A",
+  "slot": "Stairs",
+  "label": "封闭楼梯",
+  "purpose": "2.5 米高封闭式楼梯，用于楼层连接。",
+  "tags": [
+   "modular",
+   "stairs",
+   "2.5m"
+  ],
+  "src": "assets/incoming/kenney/kenney_building-kit/Models/GLB format/stairs-closed.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Building Kit",
+   "url": "https://kenney.nl/assets/building-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 1.0,
+  "yaw": 0.0,
+  "doubleSided": false,
+  "dst": "assets/approved/environment/env-stairs-01.glb"
+ },
+ {
+  "id": "env.railing-01",
+  "slug": "env-railing-01",
+  "category": "environment",
+  "group": "A",
+  "slot": "Railings",
+  "label": "平台护栏",
+  "purpose": "1.8 米长金属护栏，用于平台与夹层边缘。",
+  "tags": [
+   "modular",
+   "railing",
+   "metal"
+  ],
+  "src": "assets/incoming/kenney/kenney_space-station-kit/Models/GLB format/balcony-rail.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Space Station Kit",
+   "url": "https://kenney.nl/assets/space-station-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 1.8,
+  "yaw": 0.0,
+  "doubleSided": false,
+  "dst": "assets/approved/environment/env-railing-01.glb"
+ },
+ {
+  "id": "env.arch-01",
+  "slug": "env-arch-01",
+  "category": "environment",
+  "group": "A",
+  "slot": "Arches",
+  "label": "圆拱门洞",
+  "purpose": "2 米宽圆拱门洞墙，不含门扇。",
+  "tags": [
+   "modular",
+   "arch",
+   "doorway"
+  ],
+  "src": "assets/incoming/kenney/kenney_building-kit/Models/GLB format/wall-doorway-round.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Building Kit",
+   "url": "https://kenney.nl/assets/building-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 1.0,
+  "yaw": -1.5707963267948966,
+  "doubleSided": false,
+  "dst": "assets/approved/environment/env-arch-01.glb"
+ },
+ {
+  "id": "furn.workbench-01",
+  "slug": "furn-workbench-01",
+  "category": "furniture",
+  "group": "B",
+  "slot": "Workbench",
+  "label": "工坊工作台",
+  "purpose": "带背板和工具细节的木质工作台，工坊核心操作位。",
+  "tags": [
+   "workbench",
+   "wood",
+   "craft"
+  ],
+  "src": "assets/incoming/polypizza/workbench-kenney/model.glb",
+  "source": {
+   "site": "Poly Pizza",
+   "pack": "Kenney Low Poly Furniture & Decor",
+   "url": "https://poly.pizza/m/pX3YnfKa6Q",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 4.2,
+  "yaw": 0.0,
+  "doubleSided": false,
+  "dst": "assets/approved/furniture/furn-workbench-01.glb"
+ },
+ {
+  "id": "furn.desk-01",
+  "slug": "furn-desk-01",
+  "category": "furniture",
+  "group": "B",
+  "slot": "Desk",
+  "label": "办公桌",
+  "purpose": "带抽屉的办公桌，适合教师工位与记录区。",
+  "tags": [
+   "desk",
+   "office"
+  ],
+  "src": "assets/incoming/kenney/kenney_furniture-kit/Models/GLTF format/desk.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Furniture Kit",
+   "url": "https://kenney.nl/assets/furniture-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 2.05,
+  "yaw": 0.0,
+  "doubleSided": false,
+  "dst": "assets/approved/furniture/furn-desk-01.glb"
+ },
+ {
+  "id": "furn.chair-01",
+  "slug": "furn-chair-01",
+  "category": "furniture",
+  "group": "B",
+  "slot": "Chair",
+  "label": "办公椅",
+  "purpose": "带扶手的转椅，适合控制台与办公桌。",
+  "tags": [
+   "chair",
+   "office"
+  ],
+  "src": "assets/incoming/kenney/kenney_furniture-kit/Models/GLTF format/chairDesk.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Furniture Kit",
+   "url": "https://kenney.nl/assets/furniture-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 1.67,
+  "yaw": 0.0,
+  "doubleSided": false,
+  "dst": "assets/approved/furniture/furn-chair-01.glb"
+ },
+ {
+  "id": "furn.chair-02",
+  "slug": "furn-chair-02",
+  "category": "furniture",
+  "group": "B",
+  "slot": "Chair",
+  "label": "木椅",
+  "purpose": "简洁木椅，适合阅览与讨论区。",
+  "tags": [
+   "chair",
+   "wood"
+  ],
+  "src": "assets/incoming/kenney/kenney_furniture-kit/Models/GLTF format/chair.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Furniture Kit",
+   "url": "https://kenney.nl/assets/furniture-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 1.9,
+  "yaw": 0.0,
+  "doubleSided": false,
+  "dst": "assets/approved/furniture/furn-chair-02.glb"
+ },
+ {
+  "id": "furn.stool-01",
+  "slug": "furn-stool-01",
+  "category": "furniture",
+  "group": "B",
+  "slot": "Stool",
+  "label": "高脚凳",
+  "purpose": "方形高脚凳，适合工作台与吧台。",
+  "tags": [
+   "stool",
+   "wood"
+  ],
+  "src": "assets/incoming/kenney/kenney_furniture-kit/Models/GLTF format/stoolBarSquare.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Furniture Kit",
+   "url": "https://kenney.nl/assets/furniture-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 1.9,
+  "yaw": 0.0,
+  "doubleSided": false,
+  "dst": "assets/approved/furniture/furn-stool-01.glb"
+ },
+ {
+  "id": "furn.cabinet-01",
+  "slug": "furn-cabinet-01",
+  "category": "furniture",
+  "group": "B",
+  "slot": "Cabinet",
+  "label": "低柜",
+  "purpose": "带台面的低矮储物柜，可作边柜或设备台。",
+  "tags": [
+   "cabinet",
+   "storage"
+  ],
+  "src": "assets/incoming/kenney/kenney_furniture-kit/Models/GLTF format/kitchenCabinet.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Furniture Kit",
+   "url": "https://kenney.nl/assets/furniture-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 2.0,
+  "yaw": 0.0,
+  "doubleSided": false,
+  "dst": "assets/approved/furniture/furn-cabinet-01.glb"
+ },
+ {
+  "id": "furn.cabinet-02",
+  "slug": "furn-cabinet-02",
+  "category": "furniture",
+  "group": "B",
+  "slot": "Cabinet",
+  "label": "抽屉柜",
+  "purpose": "三抽屉矮柜，适合存放工具与资料。",
+  "tags": [
+   "cabinet",
+   "drawer"
+  ],
+  "src": "assets/incoming/kenney/kenney_furniture-kit/Models/GLTF format/cabinetBedDrawer.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Furniture Kit",
+   "url": "https://kenney.nl/assets/furniture-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 3.2,
+  "yaw": 0.0,
+  "doubleSided": false,
+  "dst": "assets/approved/furniture/furn-cabinet-02.glb"
+ },
+ {
+  "id": "furn.bookshelf-01",
+  "slug": "furn-bookshelf-01",
+  "category": "furniture",
+  "group": "B",
+  "slot": "Bookshelf",
+  "label": "开架书柜",
+  "purpose": "四层开放书柜，适合档案与教材陈列。",
+  "tags": [
+   "bookshelf",
+   "storage"
+  ],
+  "src": "assets/incoming/kenney/kenney_furniture-kit/Models/GLTF format/bookcaseOpen.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Furniture Kit",
+   "url": "https://kenney.nl/assets/furniture-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 2.05,
+  "yaw": 0.0,
+  "doubleSided": false,
+  "dst": "assets/approved/furniture/furn-bookshelf-01.glb"
+ },
+ {
+  "id": "furn.bookshelf-02",
+  "slug": "furn-bookshelf-02",
+  "category": "furniture",
+  "group": "B",
+  "slot": "Bookshelf",
+  "label": "闭架书柜",
+  "purpose": "带门书柜，适合贵重资料收纳。",
+  "tags": [
+   "bookshelf",
+   "storage"
+  ],
+  "src": "assets/incoming/kenney/kenney_furniture-kit/Models/GLTF format/bookcaseClosed.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Furniture Kit",
+   "url": "https://kenney.nl/assets/furniture-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 2.1,
+  "yaw": 0.0,
+  "doubleSided": false,
+  "dst": "assets/approved/furniture/furn-bookshelf-02.glb"
+ },
+ {
+  "id": "furn.display-case-01",
+  "slug": "furn-display-case-01",
+  "category": "furniture",
+  "group": "B",
+  "slot": "Display Case",
+  "label": "玻璃展示台",
+  "purpose": "玻璃罩展示台，用于陈列概念模型与学习成果。",
+  "tags": [
+   "display",
+   "glass",
+   "museum"
+  ],
+  "src": "assets/incoming/kenney/kenney_space-station-kit/Models/GLB format/table-display.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Space Station Kit",
+   "url": "https://kenney.nl/assets/space-station-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 1.35,
+  "yaw": 0.0,
+  "doubleSided": false,
+  "dst": "assets/approved/furniture/furn-display-case-01.glb"
+ },
+ {
+  "id": "furn.storage-cart-01",
+  "slug": "furn-storage-cart-01",
+  "category": "furniture",
+  "group": "B",
+  "slot": "Storage Cart",
+  "label": "储物手推车",
+  "purpose": "带货箱的手推车，用于物料周转与收纳。",
+  "tags": [
+   "cart",
+   "storage",
+   "mobile"
+  ],
+  "src": "assets/incoming/kenney/kenney_mini-shop/Models/GLB format/hand-truck.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Mini Shop",
+   "url": "https://kenney.nl/assets/mini-shop",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 2.1,
+  "yaw": 0.0,
+  "doubleSided": false,
+  "dst": "assets/approved/furniture/furn-storage-cart-01.glb"
+ },
+ {
+  "id": "eq.industrial-machine-01",
+  "slug": "eq-industrial-machine-01",
+  "category": "equipment",
+  "group": "C",
+  "slot": "Industrial Machine",
+  "label": "观察窗工业机",
+  "purpose": "带观察窗的工业设备，可作加工与检测主机。",
+  "tags": [
+   "machine",
+   "industrial",
+   "window"
+  ],
+  "src": "assets/incoming/kenney/kenney_factory-kit/Models/GLB format/machine-window.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Factory Kit",
+   "url": "https://kenney.nl/assets/factory-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 1.0,
+  "yaw": -1.5707963267948966,
+  "doubleSided": false,
+  "dst": "assets/approved/equipment/eq-industrial-machine-01.glb"
+ },
+ {
+  "id": "eq.industrial-machine-02",
+  "slug": "eq-industrial-machine-02",
+  "category": "equipment",
+  "group": "C",
+  "slot": "Industrial Machine",
+  "label": "管线接口机",
+  "purpose": "带管线接口的工业机，适合产线节点。",
+  "tags": [
+   "machine",
+   "industrial",
+   "pipe"
+  ],
+  "src": "assets/incoming/kenney/kenney_factory-kit/Models/GLB format/machine-connection-hole.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Factory Kit",
+   "url": "https://kenney.nl/assets/factory-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 1.0,
+  "yaw": -1.5707963267948966,
+  "doubleSided": false,
+  "dst": "assets/approved/equipment/eq-industrial-machine-02.glb"
+ },
+ {
+  "id": "eq.industrial-machine-03",
+  "slug": "eq-industrial-machine-03",
+  "category": "equipment",
+  "group": "C",
+  "slot": "Industrial Machine",
+  "label": "方形料斗",
+  "purpose": "大型方形料斗，用于上料与仓储环节。",
+  "tags": [
+   "machine",
+   "hopper",
+   "industrial"
+  ],
+  "src": "assets/incoming/kenney/kenney_factory-kit/Models/GLB format/hopper-square.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Factory Kit",
+   "url": "https://kenney.nl/assets/factory-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 1.0,
+  "yaw": -1.5707963267948966,
+  "doubleSided": false,
+  "dst": "assets/approved/equipment/eq-industrial-machine-03.glb"
+ },
+ {
+  "id": "eq.lab-equipment-01",
+  "slug": "eq-lab-equipment-01",
+  "category": "equipment",
+  "group": "C",
+  "slot": "Laboratory Equipment",
+  "label": "实验扫描门",
+  "purpose": "拱形扫描舱，用于样品检测与实验流程。",
+  "tags": [
+   "lab",
+   "scanner",
+   "arch"
+  ],
+  "src": "assets/incoming/kenney/kenney_factory-kit/Models/GLB format/scanner-high.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Factory Kit",
+   "url": "https://kenney.nl/assets/factory-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 1.0,
+  "yaw": -1.5707963267948966,
+  "doubleSided": false,
+  "dst": "assets/approved/equipment/eq-lab-equipment-01.glb"
+ },
+ {
+  "id": "eq.lab-equipment-02",
+  "slug": "eq-lab-equipment-02",
+  "category": "equipment",
+  "group": "C",
+  "slot": "Laboratory Equipment",
+  "label": "实验分析台",
+  "purpose": "带凹槽工作面的实验分析台，可摆放仪器。",
+  "tags": [
+   "lab",
+   "bench",
+   "analysis"
+  ],
+  "src": "assets/incoming/kenney/kenney_space-station-kit/Models/GLB format/table-inset.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Space Station Kit",
+   "url": "https://kenney.nl/assets/space-station-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 1.1,
+  "yaw": 0.0,
+  "doubleSided": false,
+  "dst": "assets/approved/equipment/eq-lab-equipment-02.glb"
+ },
+ {
+  "id": "eq.control-console-01",
+  "slug": "eq-control-console-01",
+  "category": "equipment",
+  "group": "C",
+  "slot": "Control Console",
+  "label": "控制台",
+  "purpose": "带大屏与按键的斜面控制台，用于总控与调度。",
+  "tags": [
+   "console",
+   "control",
+   "screen"
+  ],
+  "src": "assets/incoming/kenney/kenney_space-station-kit/Models/GLB format/computer-system.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Space Station Kit",
+   "url": "https://kenney.nl/assets/space-station-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 1.0,
+  "yaw": 90,
+  "doubleSided": false,
+  "dst": "assets/approved/equipment/eq-control-console-01.glb"
+ },
+ {
+  "id": "eq.computer-terminal-01",
+  "slug": "eq-computer-terminal-01",
+  "category": "equipment",
+  "group": "C",
+  "slot": "Computer Terminal",
+  "label": "计算机终端",
+  "purpose": "立式计算机终端，适合作为信息查询点。",
+  "tags": [
+   "terminal",
+   "computer",
+   "screen"
+  ],
+  "src": "assets/incoming/kenney/kenney_space-station-kit/Models/GLB format/computer.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Space Station Kit",
+   "url": "https://kenney.nl/assets/space-station-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 1.0,
+  "yaw": 90,
+  "doubleSided": false,
+  "dst": "assets/approved/equipment/eq-computer-terminal-01.glb"
+ },
+ {
+  "id": "eq.display-screen-01",
+  "slug": "eq-display-screen-01",
+  "category": "equipment",
+  "group": "C",
+  "slot": "Display Screen",
+  "label": "壁挂显示屏",
+  "purpose": "大尺寸壁挂显示屏，适合任务板与数据看板。",
+  "tags": [
+   "screen",
+   "display",
+   "wall"
+  ],
+  "src": "assets/incoming/kenney/kenney_factory-kit/Models/GLB format/screen-panel-wide.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Factory Kit",
+   "url": "https://kenney.nl/assets/factory-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 1.0,
+  "yaw": 3.141592653589793,
+  "doubleSided": false,
+  "dst": "assets/approved/equipment/eq-display-screen-01.glb"
+ },
+ {
+  "id": "eq.storage-equipment-01",
+  "slug": "eq-storage-equipment-01",
+  "category": "equipment",
+  "group": "C",
+  "slot": "Storage Equipment",
+  "label": "高储物罐",
+  "purpose": "带箍的高储物罐，适合原料与样品收纳。",
+  "tags": [
+   "storage",
+   "container",
+   "tank"
+  ],
+  "src": "assets/incoming/kenney/kenney_space-station-kit/Models/GLB format/container-tall.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Space Station Kit",
+   "url": "https://kenney.nl/assets/space-station-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 1.0,
+  "yaw": 0.0,
+  "doubleSided": false,
+  "dst": "assets/approved/equipment/eq-storage-equipment-01.glb"
+ },
+ {
+  "id": "eq.storage-equipment-02",
+  "slug": "eq-storage-equipment-02",
+  "category": "equipment",
+  "group": "C",
+  "slot": "Storage Equipment",
+  "label": "周转箱",
+  "purpose": "带束带的工业周转箱，适合物料暂存。",
+  "tags": [
+   "storage",
+   "crate"
+  ],
+  "src": "assets/incoming/kenney/kenney_factory-kit/Models/GLB format/box-wide.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Factory Kit",
+   "url": "https://kenney.nl/assets/factory-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 1.0,
+  "yaw": 0.0,
+  "doubleSided": false,
+  "dst": "assets/approved/equipment/eq-storage-equipment-02.glb"
+ },
+ {
+  "id": "deco.ceiling-lamp-01",
+  "slug": "deco-ceiling-lamp-01",
+  "category": "decoration",
+  "group": "D",
+  "slot": "Ceiling Lamp",
+  "label": "方形吊灯",
+  "purpose": "方形灯罩吊灯，提供室内主照明。",
+  "tags": [
+   "lamp",
+   "ceiling",
+   "light"
+  ],
+  "src": "assets/incoming/kenney/kenney_furniture-kit/Models/GLTF format/lampSquareCeiling.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Furniture Kit",
+   "url": "https://kenney.nl/assets/furniture-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 2.6,
+  "yaw": 0.0,
+  "doubleSided": false,
+  "dst": "assets/approved/decoration/deco-ceiling-lamp-01.glb"
+ },
+ {
+  "id": "deco.desk-lamp-01",
+  "slug": "deco-desk-lamp-01",
+  "category": "decoration",
+  "group": "D",
+  "slot": "Desk Lamp",
+  "label": "圆罩台灯",
+  "purpose": "圆罩台灯，适合工位与阅读区。",
+  "tags": [
+   "lamp",
+   "desk",
+   "light"
+  ],
+  "src": "assets/incoming/kenney/kenney_furniture-kit/Models/GLTF format/lampRoundTable.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Furniture Kit",
+   "url": "https://kenney.nl/assets/furniture-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 2.0,
+  "yaw": 0.0,
+  "doubleSided": false,
+  "dst": "assets/approved/decoration/deco-desk-lamp-01.glb"
+ },
+ {
+  "id": "deco.wall-lamp-01",
+  "slug": "deco-wall-lamp-01",
+  "category": "decoration",
+  "group": "D",
+  "slot": "Wall Lamp",
+  "label": "壁灯",
+  "purpose": "墙面壁灯，用于走廊与展墙补光。",
+  "tags": [
+   "lamp",
+   "wall",
+   "light"
+  ],
+  "src": "assets/incoming/kenney/kenney_furniture-kit/Models/GLTF format/lampWall.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Furniture Kit",
+   "url": "https://kenney.nl/assets/furniture-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 2.0,
+  "yaw": 0.0,
+  "doubleSided": false,
+  "dst": "assets/approved/decoration/deco-wall-lamp-01.glb"
+ },
+ {
+  "id": "deco.plant-01",
+  "slug": "deco-plant-01",
+  "category": "decoration",
+  "group": "D",
+  "slot": "Plants",
+  "label": "盆栽",
+  "purpose": "直立式盆栽，为室内增加绿意与尺度参照。",
+  "tags": [
+   "plant",
+   "green",
+   "indoor"
+  ],
+  "src": "assets/incoming/kenney/kenney_furniture-kit/Models/GLTF format/pottedPlant.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Furniture Kit",
+   "url": "https://kenney.nl/assets/furniture-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 1.8,
+  "yaw": 0.0,
+  "doubleSided": false,
+  "dst": "assets/approved/decoration/deco-plant-01.glb"
+ },
+ {
+  "id": "deco.books-01",
+  "slug": "deco-books-01",
+  "category": "decoration",
+  "group": "D",
+  "slot": "Books",
+  "label": "书堆",
+  "purpose": "一摞平放书籍，用于桌面与书架补细节。",
+  "tags": [
+   "books",
+   "paper",
+   "prop"
+  ],
+  "src": "assets/incoming/kenney/kenney_furniture-kit/Models/GLTF format/books.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Furniture Kit",
+   "url": "https://kenney.nl/assets/furniture-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 2.0,
+  "yaw": 0.0,
+  "doubleSided": false,
+  "dst": "assets/approved/decoration/deco-books-01.glb"
+ },
+ {
+  "id": "deco.container-01",
+  "slug": "deco-container-01",
+  "category": "decoration",
+  "group": "D",
+  "slot": "Containers",
+  "label": "圆桶容器",
+  "purpose": "带箍圆桶，可作储物或场景陈设。",
+  "tags": [
+   "container",
+   "barrel"
+  ],
+  "src": "assets/incoming/kenney/kenney_space-station-kit/Models/GLB format/container-wide.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Space Station Kit",
+   "url": "https://kenney.nl/assets/space-station-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 1.0,
+  "yaw": 0.0,
+  "doubleSided": false,
+  "dst": "assets/approved/decoration/deco-container-01.glb"
+ },
+ {
+  "id": "deco.container-02",
+  "slug": "deco-container-02",
+  "category": "decoration",
+  "group": "D",
+  "slot": "Containers",
+  "label": "垃圾桶",
+  "purpose": "简洁圆柱垃圾桶，适合工位与走廊。",
+  "tags": [
+   "trash",
+   "container"
+  ],
+  "src": "assets/incoming/kenney/kenney_furniture-kit/Models/GLTF format/trashcan.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Furniture Kit",
+   "url": "https://kenney.nl/assets/furniture-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 1.6,
+  "yaw": 0.0,
+  "doubleSided": false,
+  "dst": "assets/approved/decoration/deco-container-02.glb"
+ },
+ {
+  "id": "deco.prop-01",
+  "slug": "deco-prop-01",
+  "category": "decoration",
+  "group": "D",
+  "slot": "Decorative Props",
+  "label": "方尖碑摆件",
+  "purpose": "方尖碑式装饰摆件，适合门厅与纪念角。",
+  "tags": [
+   "obelisk",
+   "monument",
+   "prop"
+  ],
+  "src": "assets/incoming/kenney/kenney_nature-kit/Models/GLTF format/statue_obelisk.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Nature Kit",
+   "url": "https://kenney.nl/assets/nature-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 1.2,
+  "yaw": 0.0,
+  "doubleSided": false,
+  "dst": "assets/approved/decoration/deco-prop-01.glb"
+ },
+ {
+  "id": "deco.prop-02",
+  "slug": "deco-prop-02",
+  "category": "decoration",
+  "group": "D",
+  "slot": "Decorative Props",
+  "label": "齿轮摆件",
+  "purpose": "立式齿轮装饰，适合工坊主题墙面。",
+  "tags": [
+   "gear",
+   "industrial",
+   "prop"
+  ],
+  "src": "assets/incoming/kenney/kenney_factory-kit/Models/GLB format/cog-a.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Factory Kit",
+   "url": "https://kenney.nl/assets/factory-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 0.8,
+  "yaw": 0.0,
+  "doubleSided": false,
+  "dst": "assets/approved/decoration/deco-prop-02.glb"
+ },
+ {
+  "id": "int.button-01",
+  "slug": "int-button-01",
+  "category": "interactive",
+  "group": "E",
+  "slot": "Buttons",
+  "label": "圆形地钮",
+  "purpose": "圆形地面按钮，可用于踩踏触发交互。",
+  "tags": [
+   "button",
+   "floor",
+   "trigger"
+  ],
+  "src": "assets/incoming/kenney/kenney_factory-kit/Models/GLB format/button-floor-round.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Factory Kit",
+   "url": "https://kenney.nl/assets/factory-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 1.4,
+  "yaw": 0.0,
+  "doubleSided": false,
+  "dst": "assets/approved/interactive/int-button-01.glb"
+ },
+ {
+  "id": "int.button-02",
+  "slug": "int-button-02",
+  "category": "interactive",
+  "group": "E",
+  "slot": "Buttons",
+  "label": "方形地钮",
+  "purpose": "方形地面按钮，可用于区域触发。",
+  "tags": [
+   "button",
+   "floor",
+   "trigger"
+  ],
+  "src": "assets/incoming/kenney/kenney_factory-kit/Models/GLB format/button-floor-square.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Factory Kit",
+   "url": "https://kenney.nl/assets/factory-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 1.2,
+  "yaw": 0.0,
+  "doubleSided": false,
+  "dst": "assets/approved/interactive/int-button-02.glb"
+ },
+ {
+  "id": "int.switch-01",
+  "slug": "int-switch-01",
+  "category": "interactive",
+  "group": "E",
+  "slot": "Switches",
+  "label": "墙面开关",
+  "purpose": "墙面拨动开关，用于灯光与设备启停。",
+  "tags": [
+   "switch",
+   "wall",
+   "toggle"
+  ],
+  "src": "assets/incoming/kenney/kenney_space-station-kit/Models/GLB format/wall-switch.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Space Station Kit",
+   "url": "https://kenney.nl/assets/space-station-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 1.4,
+  "yaw": 0.0,
+  "doubleSided": false,
+  "dst": "assets/approved/interactive/int-switch-01.glb"
+ },
+ {
+  "id": "int.lever-01",
+  "slug": "int-lever-01",
+  "category": "interactive",
+  "group": "E",
+  "slot": "Levers",
+  "label": "单杆操纵杆",
+  "purpose": "单杆操纵杆，用于机械控制与机关操作。",
+  "tags": [
+   "lever",
+   "control",
+   "mechanism"
+  ],
+  "src": "assets/incoming/kenney/kenney_factory-kit/Models/GLB format/lever-single.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Factory Kit",
+   "url": "https://kenney.nl/assets/factory-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 1.2,
+  "yaw": 0.0,
+  "doubleSided": false,
+  "dst": "assets/approved/interactive/int-lever-01.glb"
+ },
+ {
+  "id": "int.holographic-projector-01",
+  "slug": "int-holographic-projector-01",
+  "category": "interactive",
+  "group": "E",
+  "slot": "Holographic Projector",
+  "label": "全息投影台",
+  "purpose": "投射行星全息影像的投影台，用于讲解与提示。",
+  "tags": [
+   "hologram",
+   "projector",
+   "display"
+  ],
+  "src": "assets/incoming/kenney/kenney_space-station-kit/Models/GLB format/table-display-planet.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Space Station Kit",
+   "url": "https://kenney.nl/assets/space-station-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 1.6,
+  "yaw": 0.0,
+  "doubleSided": false,
+  "dst": "assets/approved/interactive/int-holographic-projector-01.glb"
+ },
+ {
+  "id": "int.interactive-pedestal-01",
+  "slug": "int-interactive-pedestal-01",
+  "category": "interactive",
+  "group": "E",
+  "slot": "Interactive Pedestal",
+  "label": "交互基座",
+  "purpose": "古典石质基座，用于承载可交互展品与核心道具。",
+  "tags": [
+   "pedestal",
+   "interactive",
+   "stone"
+  ],
+  "src": "assets/incoming/polypizza/pedestal-quaternius/model.glb",
+  "source": {
+   "site": "Poly Pizza",
+   "pack": "Quaternius Low Poly Buildings",
+   "url": "https://poly.pizza/m/wUeoDKnFBF",
+   "author": "Quaternius",
+   "license": "CC0-1.0"
+  },
+  "scale": 0.4,
+  "yaw": 0.0,
+  "doubleSided": false,
+  "dst": "assets/approved/interactive/int-interactive-pedestal-01.glb"
+ },
+ {
+  "id": "int.task-marker-01",
+  "slug": "int-task-marker-01",
+  "category": "interactive",
+  "group": "E",
+  "slot": "Task Marker",
+  "label": "任务标记箭头",
+  "purpose": "地面箭头标记，用于指示任务方向与目标点。",
+  "tags": [
+   "marker",
+   "arrow",
+   "navigation"
+  ],
+  "src": "assets/incoming/kenney/kenney_factory-kit/Models/GLB format/indicator-special-arrow.glb",
+  "source": {
+   "site": "Kenney",
+   "pack": "Factory Kit",
+   "url": "https://kenney.nl/assets/factory-kit",
+   "author": "Kenney",
+   "license": "CC0-1.0"
+  },
+  "scale": 1.2,
+  "yaw": 0.0,
+  "doubleSided": true,
+  "dst": "assets/approved/interactive/int-task-marker-01.glb"
+ }
+]

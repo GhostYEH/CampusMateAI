@@ -1,0 +1,19 @@
+ASSET LICENSE RECORD
+=====================
+
+Asset:    Workbench
+Author:   Kenney
+Pack:     Kenney Low Poly Furniture & Decor
+Source:   Poly Pizza
+Page:     https://poly.pizza/m/pX3YnfKa6Q
+Model:    https://static.poly.pizza/bdac0bfa-2f3d-4884-b276-fdddf0d4719e.glb
+License:  Creative Commons Zero 1.0 Universal (Public Domain Dedication)
+License:  https://creativecommons.org/publicdomain/zero/1.0/
+Captured: 2026-12-06
+
+The Poly Pizza model page was captured as page.html; the parsed metadata is in
+meta.json. Both are retained in this folder as license/provenance evidence.
+
+This model was imported into Blender-free tooling (trimesh), re-scaled,
+re-oriented, re-materialed and re-exported as a self-contained GLB for the
+project. The original license continues to apply to the derivative.

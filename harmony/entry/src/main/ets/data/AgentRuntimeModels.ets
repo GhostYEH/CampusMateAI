@@ -931,7 +931,7 @@ export class AgentDtoParser {
   static modelTransparency(raw: Record<string, Object>): ModelTransparency {
     const capabilitiesRaw: Object = raw.capabilities ?? [];
     const capabilities: ModelCapabilityTransparency[] = Array.isArray(capabilitiesRaw)
-      ? (capabilitiesRaw as Record<string, Object>[]).map((item: Record<string, Object>) => {
+      ? (capabilitiesRaw as Record<string, Object>[]).map((item: Record<string, Object>): ModelCapabilityTransparency => {
         return {
           capability_name: (item.capability_name ?? '') as string,
           campusmate_lm_status: (item.campusmate_lm_status ?? 'SHADOW_ONLY') as string,

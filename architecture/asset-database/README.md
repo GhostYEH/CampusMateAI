@@ -20,14 +20,14 @@
 | 动画 | static 132 / animated 6 |
 | 许可 | CC0-1.0 138/138 |
 | 原始清单 | `assets/manifest/asset-manifest-v2.json`（只读，138 条 × 23 字段） |
-| 索引 | `asset-index.json`（1,039,348 bytes，schema 1.0.0） |
+| 索引 | `asset-index.json`（约 1 MB，schema 1.0.0） |
 
 ## 目录
 
 ```
 architecture/asset-database/
 ├─ asset-database-schema.json       # JSON Schema 2020-12；资产记录全部必填字段
-├─ asset-index.json                 # 138 条真实索引（约 1.01 MB）
+├─ asset-index.json                 # 138 条真实索引（约 1 MB）
 ├─ README.md                        # 本文件
 ├─ retrieval-rules.md               # 10 个检索面、组合条件、排序、空结果、token 纪律
 ├─ asset-compatibility.md           # 尺寸/风格/biome/grammar/碰撞/性能兼容
@@ -78,17 +78,30 @@ architecture/asset-database/asset-index.json
 
 原始 23 字段逐字保留；派生字段只追加。原始 `notes` 保留，人工整理的用途/摆放说明放在 `curatedNotes`。索引不覆盖 manifest，不修改 `assets/approved`，不修改 `godot-client`。
 
+## 路径与重建
+
+项目根目录下的 `assets/approved/` 保存 138 个模型，`assets/incoming/` 只保留这些模型使用的源文件和角色动作、贴图。`assets/tools/` 提供模型制作脚本，运行课堂时无需执行。缩略图、预览和许可分别由索引中的 `thumbnailPath`、`previewPath`、`licensePath` 指定。所有这些路径和 `filePath` 都相对于仓库根目录，移动项目无需重新建立索引。
+
+在仓库根目录运行以下命令，检查资源和课程引用。Python 校验器只使用标准库。重建索引需要安装 NumPy。仅在修改源模型时才需要额外安装 trimesh、Pillow、pygltflib。
+
+```powershell
+python -B architecture/asset-database/build/validate_asset_database.py
+node --test architecture/ai-learning-loop/asset/tests/*.test.mjs
+```
+
+如果 Godot 模型目录缺少文件，在项目根运行 `node architecture/world-templates/tools/export-runtime-manifest.mjs`。该操作会同步运行时清单，补齐缺失模型，遇到内容不一致的已有模型时会停止。
+
 ## 构建
 
 ```powershell
-cd G:\组件测试\architecture\asset-database
+cd architecture\asset-database
 python build\build_asset_index.py
 ```
 
 输出 `asset-index.json`，并打印：
 
 ```
-wrote ...\asset-index.json (1039348 bytes)
+wrote ...\asset-index.json (约 1 MB)
 {
  "manifestCount": 138,
  "uniqueAssetIds": 138,
@@ -189,5 +202,5 @@ python tools\asset_query.py get arch.laboratory-01
 - Asset DB schema：1.0.0
 - Godot：4.7.2 stable，Compatibility，Web
 - 构建时间：2026-12-06
-- 索引大小：1,039,348 bytes
+- 索引大小：约 1 MB
 - 自检：PASS（见 `reports/01-index-verification.md`）

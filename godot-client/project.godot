@@ -1,0 +1,85 @@
+; Engine configuration file.
+; 秩域 · 主元盆地 — Godot 4 Web 垂直切片
+; 设计数据源: res://data/world-spec.json (WorldSpec-矩阵的秩.json, 未修改)
+
+config_version=5
+
+[application]
+
+config/name="秩域 · 主元盆地 | Godot Web 竖切"
+config/description="Fixed Isometric 2.5D Open World Learning RPG — 南岸渡口 → 主元广场 → 主元展厅"
+run/main_scene="res://scenes/Main.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+boot_splash/bg_color=Color(0.968627, 0.94902, 0.905882, 1)
+boot_splash/show_image=false
+config/icon="res://icon.svg"
+
+[autoload]
+
+WorldAdapter="*res://scripts/autoload/WorldAdapter.gd"
+GameState="*res://scripts/autoload/GameState.gd"
+SaveClient="*res://scripts/autoload/SaveClient.gd"
+QuestManager="*res://scripts/quest/QuestManager.gd"
+SceneRouter="*res://scripts/autoload/SceneRouter.gd"
+
+[display]
+
+window/size/viewport_width=1440
+window/size/viewport_height=900
+window/size/window_width_override=1440
+window/size/window_height_override=900
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=1
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=false
+
+[physics]
+
+common/physics_ticks_per_second=60
+common/max_physics_steps_per_frame=8
+3d/default_gravity=24.0
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+driver/depth_prepass/enable.web=false
+textures/default_filters/use_nearest_mipmap_filter=false
+textures/default_filters/anisotropic_filtering_level=3
+anti_aliasing/quality/msaa_3d=2
+anti_aliasing/quality/screen_space_aa=0
+environment/defaults/default_clear_color=Color(0.968627, 0.94902, 0.905882, 1)
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=4
+lights_and_shadows/directional_shadow/16_bits=false
+lights_and_shadows/directional_shadow/size=2048
+
+[shader_globals]
+
+garden_player={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+
+river_light={
+"type": "vec4",
+"value": Vector4(0, 1, 0, 0)
+}
+river_lamp_0={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+river_lamp_1={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+river_lamp_2={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+river_lamp_3={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}

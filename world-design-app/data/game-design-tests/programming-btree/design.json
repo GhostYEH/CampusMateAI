@@ -1,0 +1,1371 @@
+{
+  "gameDesignVersion": "1.0",
+  "contract": "game-design",
+  "gameDesignId": "gd-4dab5f1c7c33",
+  "learningDesignRef": {
+    "designId": "ld-078c0a170959",
+    "designVersion": "1.0",
+    "contract": "learning-design",
+    "planVersion": 2,
+    "planProvided": false
+  },
+  "basicInformation": {
+    "subject": "计算机科学",
+    "subjectArea": "computer-science",
+    "topic": "B+ 树的索引结构与查找",
+    "targetAudience": "本科学习者",
+    "audienceCode": "undergraduate",
+    "difficulty": 3,
+    "estimatedDuration": 60,
+    "language": "zh-CN"
+  },
+  "gameSetting": {
+    "gameTitle": "B+树索引档案馆",
+    "narrative": "玩家作为索引修复师进入B+树档案馆。档案馆的节点剖面和查找日志出现混乱：内部节点与叶节点标签混放，点查日志缺少分支依据，范围查询记录停在起始叶。玩家要用结构标注、路径排序和故障诊断恢复档案，使查找路径和范围扫描结果可复核。",
+    "theme": "索引结构修复",
+    "worldContext": "档案馆由根页、内部索引页和有序叶页组成，每页只呈现语义角色：索引键、子指针、记录指针与next。玩家面对可检查的节点剖面、查找轨迹和损坏日志，任务结果以标注图、轨迹顺序和修复证据呈现。"
+  },
+  "missions": [
+    {
+      "missionId": "mission.1",
+      "title": "索引结构标注台",
+      "description": "玩家检查B+树档案节点，区分内部索引与叶记录，并纠正关于阶、区间和叶链表的误解。",
+      "relatedObjectives": [
+        "goal.1"
+      ],
+      "completionCondition": "完成节点标注与结构规则分类，且能纠正至少一个关于内部节点或叶链表的误解。",
+      "completionRule": {
+        "type": "all-tasks",
+        "taskIds": [
+          "task.1",
+          "task.2"
+        ],
+        "minTasks": 2
+      },
+      "levelIds": [
+        "level.1"
+      ],
+      "taskIds": [
+        "task.1",
+        "task.2"
+      ]
+    },
+    {
+      "missionId": "mission.2",
+      "title": "查找路径控制室",
+      "description": "玩家在给定阶与节点布局中模拟点查和范围查询，记录每步分支依据、叶链扫描与访问页数。",
+      "relatedObjectives": [
+        "goal.2"
+      ],
+      "completionCondition": "完成等于分隔键的点查排序、多目标路径选择、范围扫描排序与范围故障修复，并提交可复核轨迹证据。",
+      "completionRule": {
+        "type": "all-tasks",
+        "taskIds": [
+          "task.3",
+          "task.4"
+        ],
+        "minTasks": 2
+      },
+      "levelIds": [
+        "level.2"
+      ],
+      "taskIds": [
+        "task.3",
+        "task.4"
+      ]
+    }
+  ],
+  "levels": [
+    {
+      "levelId": "level.1",
+      "missionId": "mission.1",
+      "sequence": 1,
+      "title": "给定一棵 B+ 树的阶 m、内部节点索引键与叶节点链表布局",
+      "relatedKnowledgePoints": [
+        "kp.bplus-balance",
+        "kp.internal-index",
+        "kp.leaf-records"
+      ],
+      "objectiveIds": [
+        "goal.1"
+      ],
+      "difficulty": 3,
+      "unlockCondition": "进入任务空间即可开始",
+      "unlockRule": {
+        "type": "start",
+        "refs": []
+      },
+      "taskIds": [
+        "task.1",
+        "task.2"
+      ]
+    },
+    {
+      "levelId": "level.2",
+      "missionId": "mission.2",
+      "sequence": 2,
+      "title": "给定一棵阶为 m 的 B+ 树和若干目标键（含等于分隔键、范围查询端点）",
+      "relatedKnowledgePoints": [
+        "kp.search-path",
+        "kp.cost-boundary"
+      ],
+      "objectiveIds": [
+        "goal.2"
+      ],
+      "difficulty": 3,
+      "unlockCondition": "完成 level.1 后解锁",
+      "unlockRule": {
+        "type": "level-complete",
+        "refs": [
+          "level.1"
+        ]
+      },
+      "taskIds": [
+        "task.3",
+        "task.4"
+      ]
+    }
+  ],
+  "gameTasks": [
+    {
+      "taskId": "task.1",
+      "levelId": "level.1",
+      "missionId": "mission.1",
+      "sequence": 1,
+      "taskType": "inspection",
+      "mode": "exploration",
+      "description": "检查一棵阶为4的B+树节点剖面，逐一辨认内部节点应显示的索引键与子指针、叶节点应显示的记录指针与next，并为节点选择正确角色标签，形成可复核标注图。",
+      "relatedKnowledgePoints": [
+        "kp.bplus-balance",
+        "kp.internal-index",
+        "kp.leaf-records"
+      ],
+      "objectiveId": "goal.1",
+      "misconceptionIds": [
+        "goal.1.m1"
+      ],
+      "assessmentId": "ab.goal.1",
+      "requiredActions": [
+        "inspect",
+        "select"
+      ],
+      "expectedResult": "内部节点只标索引键和子指针；叶节点标记录指针和next；阶限制容量与树高的说明被选中。",
+      "validationRule": {
+        "validatorId": "submit.payload",
+        "rule": "inspectedObjectIds 包含关键对象；findings 必须指出决定判断的特征，不能只复述对象名称。",
+        "evidenceFields": [
+          "inspectedObjectIds",
+          "findings"
+        ]
+      },
+      "successFeedback": "标注图与节点角色一致，已获得结构证据；可进入误解辨析。",
+      "failureFeedback": "若把记录指针标到内部节点或漏掉next，请重新检查节点内容再选标签。",
+      "interaction": {
+        "interactionType": "inspection",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "inspectedObjectIds",
+            "findings"
+          ],
+          "properties": {
+            "inspectedObjectIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "minItems": 1,
+              "maxItems": 6
+            },
+            "findings": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 500
+            }
+          }
+        },
+        "action": "inspect",
+        "actions": [
+          "inspect",
+          "select"
+        ],
+        "submitAction": "submit",
+        "validationRef": "submit.payload",
+        "stateTransition": {
+          "initial": "ready",
+          "onSuccess": "completed",
+          "onFailure": "retry"
+        },
+        "feedbackRef": "feedback.task.1",
+        "evidenceFields": [
+          "inspectedObjectIds",
+          "findings"
+        ]
+      },
+      "execution": {
+        "status": "planned",
+        "validator": {
+          "id": "submit.payload",
+          "status": "planned",
+          "owner": "集成阶段（提交校验运行时）",
+          "entry": "game-vite/src/activities/submit-validate.ts"
+        },
+        "note": "合同已定义，运行时尚无执行器；不得标记为可玩。"
+      }
+    },
+    {
+      "taskId": "task.2",
+      "levelId": "level.1",
+      "missionId": "mission.1",
+      "sequence": 2,
+      "taskType": "classification",
+      "mode": "exploration",
+      "description": "把关于阶、内部索引区间、叶节点记录指针与叶链表的八条陈述归入“正确结构规则”或“常见误解”，并多选需要纠正的误解；边界陈述包括等于分隔键和叶链表与查找无关。",
+      "relatedKnowledgePoints": [
+        "kp.bplus-balance",
+        "kp.internal-index",
+        "kp.leaf-records"
+      ],
+      "objectiveId": "goal.1",
+      "misconceptionIds": [
+        "goal.1.m1",
+        "goal.1.m2"
+      ],
+      "assessmentId": "ab.goal.1",
+      "requiredActions": [
+        "classify",
+        "multi-select"
+      ],
+      "expectedResult": "正确规则与误解被分开；指出“内部节点存记录指针”“叶链表与查找无关”等陈述错误并给出纠正方向。",
+      "validationRule": {
+        "validatorId": "classify.labels",
+        "rule": "每个 item 的 label 符合判定标准；reason 必须引用一个关键概念；边界样本要说明为何不按表面特征归类。",
+        "evidenceFields": [
+          "labels",
+          "summary"
+        ]
+      },
+      "successFeedback": "分类结果与结构规则一致，误解被定位，获得解释证据。",
+      "failureFeedback": "若把叶链表判为与查找无关，请回到叶页连接和范围扫描入口重新判断。",
+      "interaction": {
+        "interactionType": "classification",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "labels",
+            "summary"
+          ],
+          "properties": {
+            "labels": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "itemId",
+                  "label",
+                  "reason"
+                ],
+                "properties": {
+                  "itemId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 300
+                  }
+                }
+              }
+            },
+            "summary": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 400
+            }
+          }
+        },
+        "action": "classify",
+        "actions": [
+          "classify",
+          "multi-select"
+        ],
+        "submitAction": "submit",
+        "validationRef": "classify.labels",
+        "stateTransition": {
+          "initial": "ready",
+          "onSuccess": "completed",
+          "onFailure": "retry"
+        },
+        "feedbackRef": "feedback.task.2",
+        "evidenceFields": [
+          "labels",
+          "summary"
+        ]
+      },
+      "execution": {
+        "status": "planned",
+        "validator": {
+          "id": "classify.labels",
+          "status": "planned",
+          "owner": "集成阶段（分类运行时）",
+          "entry": "game-vite/src/activities/inspect-classify.ts"
+        },
+        "note": "合同已定义，运行时尚无执行器；不得标记为可玩。"
+      }
+    },
+    {
+      "taskId": "task.3",
+      "levelId": "level.2",
+      "missionId": "mission.2",
+      "sequence": 3,
+      "taskType": "sequencing",
+      "mode": "challenge",
+      "description": "针对目标键40恰好等于内部节点分隔键的情况，把从根页比较、按“小于走左、等于走右”选择子指针、进入下一层、到叶内查找记录、统计访问页数的步骤排成正确顺序。",
+      "relatedKnowledgePoints": [
+        "kp.search-path",
+        "kp.range-scan",
+        "kp.cost-boundary"
+      ],
+      "objectiveId": "goal.2",
+      "misconceptionIds": [
+        "goal.2.m1"
+      ],
+      "assessmentId": "ab.goal.2",
+      "requiredActions": [
+        "order",
+        "compare"
+      ],
+      "expectedResult": "步骤顺序体现等于分隔键归右子；每层只访问一个节点；叶内命中后点查页数为树高加一。",
+      "validationRule": {
+        "validatorId": "route.order",
+        "rule": "orderedIds 满足依赖/时间顺序；rationale 指出首个关键依赖，并说明互换后会在哪里失败。",
+        "evidenceFields": [
+          "orderedIds",
+          "rationale"
+        ]
+      },
+      "successFeedback": "顺序与分支约定一致，已生成可复核点查轨迹。",
+      "failureFeedback": "若把等于分隔键排到左子路径，请重看区间表并重新排序。",
+      "interaction": {
+        "interactionType": "sequencing",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "orderedIds",
+            "rationale"
+          ],
+          "properties": {
+            "orderedIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "minItems": 2,
+              "maxItems": 8
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 400
+            }
+          }
+        },
+        "action": "order",
+        "actions": [
+          "order",
+          "compare"
+        ],
+        "submitAction": "submit",
+        "validationRef": "route.order",
+        "stateTransition": {
+          "initial": "ready",
+          "onSuccess": "completed",
+          "onFailure": "retry"
+        },
+        "feedbackRef": "feedback.task.3",
+        "evidenceFields": [
+          "orderedIds",
+          "rationale"
+        ]
+      },
+      "execution": {
+        "status": "playable",
+        "validator": {
+          "id": "route.order",
+          "status": "available",
+          "owner": "runtime/route",
+          "entry": "game-vite/src/game/KnowledgeGame.ts"
+        },
+        "note": "运行时有已登记的校验器，可进入试玩。"
+      }
+    },
+    {
+      "taskId": "task.4",
+      "levelId": "level.2",
+      "missionId": "mission.2",
+      "sequence": 4,
+      "taskType": "puzzle-solving",
+      "mode": "challenge",
+      "description": "在一棵固定B+树上为三个目标键（含等于分隔键与不存在键）逐层选择子指针并提交完整路径；每个选择需附带区间依据，最终给出叶内命中或未命中结论。",
+      "relatedKnowledgePoints": [
+        "kp.search-path",
+        "kp.range-scan",
+        "kp.cost-boundary"
+      ],
+      "objectiveId": "goal.2",
+      "misconceptionIds": [
+        "goal.2.m1"
+      ],
+      "assessmentId": "ab.goal.2",
+      "requiredActions": [
+        "select",
+        "submit"
+      ],
+      "expectedResult": "三个目标键的每层子指针与区间依据正确，等于分隔键稳定走右子，不存在键落到应插入叶并判定未命中。",
+      "validationRule": {
+        "validatorId": "branch.lookup",
+        "rule": "solution 满足全部显式约束；rationale 说明排除其他候选的依据，不能只报答案。",
+        "evidenceFields": [
+          "solution",
+          "rationale"
+        ]
+      },
+      "successFeedback": "路径选择与区间依据一致，点查轨迹通过；获得独立应用证据。",
+      "failureFeedback": "若任一层只凭记忆选边或忽略区间依据，请用比较式重走该层再提交。",
+      "interaction": {
+        "interactionType": "puzzle-solving",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "solution",
+            "rationale"
+          ],
+          "properties": {
+            "solution": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 500
+            }
+          }
+        },
+        "action": "select",
+        "actions": [
+          "select",
+          "submit"
+        ],
+        "submitAction": "submit",
+        "validationRef": "branch.lookup",
+        "stateTransition": {
+          "initial": "ready",
+          "onSuccess": "completed",
+          "onFailure": "retry"
+        },
+        "feedbackRef": "feedback.task.4",
+        "evidenceFields": [
+          "solution",
+          "rationale"
+        ]
+      },
+      "execution": {
+        "status": "playable",
+        "validator": {
+          "id": "branch.lookup",
+          "status": "available",
+          "owner": "runtime/branch",
+          "entry": "public/game/branch-rules.js"
+        },
+        "note": "运行时有已登记的校验器，可进入试玩。"
+      }
+    }
+  ],
+  "gameObjects": [
+    {
+      "objectId": "obj.kp.bplus-balance",
+      "label": "B+ 树的平衡与阶",
+      "semanticRole": "representation",
+      "relatedConceptId": "kp.bplus-balance",
+      "objectiveId": "goal.1",
+      "interactionId": "task.1",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect"
+      ],
+      "assetCategory": "structure",
+      "requiredState": "visible",
+      "unlockCondition": "进入任务空间即可开始"
+    },
+    {
+      "objectId": "obj.kp.internal-index",
+      "label": "内部节点索引键与分隔区间",
+      "semanticRole": "representation",
+      "relatedConceptId": "kp.internal-index",
+      "objectiveId": "goal.1",
+      "interactionId": "task.1",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect"
+      ],
+      "assetCategory": "board",
+      "requiredState": "visible",
+      "unlockCondition": "进入任务空间即可开始"
+    },
+    {
+      "objectId": "obj.kp.leaf-records",
+      "label": "叶节点记录指针与叶链表",
+      "semanticRole": "representation",
+      "relatedConceptId": "kp.leaf-records",
+      "objectiveId": "goal.1",
+      "interactionId": "task.1",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect"
+      ],
+      "assetCategory": "structure",
+      "requiredState": "visible",
+      "unlockCondition": "进入任务空间即可开始"
+    },
+    {
+      "objectId": "obj.kp.search-path",
+      "label": "从根到叶的查找路径",
+      "semanticRole": "representation",
+      "relatedConceptId": "kp.search-path",
+      "objectiveId": "goal.2",
+      "interactionId": "task.3",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect"
+      ],
+      "assetCategory": "device",
+      "requiredState": "visible",
+      "unlockCondition": "完成 level.1 后解锁"
+    },
+    {
+      "objectId": "obj.kp.range-scan",
+      "label": "范围查询与叶链表扫描",
+      "semanticRole": "representation",
+      "relatedConceptId": "kp.range-scan",
+      "objectiveId": "goal.2",
+      "interactionId": "task.3",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect"
+      ],
+      "assetCategory": "device",
+      "requiredState": "visible",
+      "unlockCondition": "进入任务空间即可开始"
+    },
+    {
+      "objectId": "obj.kp.cost-boundary",
+      "label": "查找代价与边界失效",
+      "semanticRole": "representation",
+      "relatedConceptId": "kp.cost-boundary",
+      "objectiveId": "goal.2",
+      "interactionId": "task.3",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect"
+      ],
+      "assetCategory": "document",
+      "requiredState": "visible",
+      "unlockCondition": "完成 level.1 后解锁"
+    },
+    {
+      "objectId": "obj.task-1.target.1",
+      "label": "目标对象：B+ 树的平衡与阶",
+      "semanticRole": "target",
+      "relatedConceptId": "kp.bplus-balance",
+      "objectiveId": "goal.1",
+      "interactionId": "task.1",
+      "initialState": "ready",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "specimen",
+      "requiredState": "visible",
+      "unlockCondition": "进入任务空间即可开始"
+    },
+    {
+      "objectId": "obj.task-1.evidence.2",
+      "label": "证据材料：内部节点索引键与分隔区间",
+      "semanticRole": "evidence",
+      "relatedConceptId": "kp.internal-index",
+      "objectiveId": "goal.1",
+      "interactionId": "task.1",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "document",
+      "requiredState": "visible",
+      "unlockCondition": "进入任务空间即可开始"
+    },
+    {
+      "objectId": "obj.task-2.target.1",
+      "label": "目标对象：B+ 树的平衡与阶",
+      "semanticRole": "target",
+      "relatedConceptId": "kp.bplus-balance",
+      "objectiveId": "goal.1",
+      "interactionId": "task.2",
+      "initialState": "ready",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "specimen",
+      "requiredState": "visible",
+      "unlockCondition": "进入任务空间即可开始"
+    },
+    {
+      "objectId": "obj.task-2.target.2",
+      "label": "目标对象：内部节点索引键与分隔区间",
+      "semanticRole": "target",
+      "relatedConceptId": "kp.internal-index",
+      "objectiveId": "goal.1",
+      "interactionId": "task.2",
+      "initialState": "ready",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "specimen",
+      "requiredState": "visible",
+      "unlockCondition": "进入任务空间即可开始"
+    },
+    {
+      "objectId": "obj.task-2.evidence.3",
+      "label": "证据材料：叶节点记录指针与叶链表",
+      "semanticRole": "evidence",
+      "relatedConceptId": "kp.leaf-records",
+      "objectiveId": "goal.1",
+      "interactionId": "task.2",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "document",
+      "requiredState": "visible",
+      "unlockCondition": "进入任务空间即可开始"
+    },
+    {
+      "objectId": "obj.task-3.target.1",
+      "label": "目标对象：从根到叶的查找路径",
+      "semanticRole": "target",
+      "relatedConceptId": "kp.search-path",
+      "objectiveId": "goal.2",
+      "interactionId": "task.3",
+      "initialState": "ready",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "specimen",
+      "requiredState": "visible",
+      "unlockCondition": "完成 level.1 后解锁"
+    },
+    {
+      "objectId": "obj.task-3.target.2",
+      "label": "目标对象：范围查询与叶链表扫描",
+      "semanticRole": "target",
+      "relatedConceptId": "kp.range-scan",
+      "objectiveId": "goal.2",
+      "interactionId": "task.3",
+      "initialState": "ready",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "specimen",
+      "requiredState": "visible",
+      "unlockCondition": "完成 level.1 后解锁"
+    },
+    {
+      "objectId": "obj.task-3.evidence.3",
+      "label": "证据材料：查找代价与边界失效",
+      "semanticRole": "evidence",
+      "relatedConceptId": "kp.cost-boundary",
+      "objectiveId": "goal.2",
+      "interactionId": "task.3",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "document",
+      "requiredState": "visible",
+      "unlockCondition": "完成 level.1 后解锁"
+    },
+    {
+      "objectId": "obj.task-4.target.1",
+      "label": "目标对象：从根到叶的查找路径",
+      "semanticRole": "target",
+      "relatedConceptId": "kp.search-path",
+      "objectiveId": "goal.2",
+      "interactionId": "task.4",
+      "initialState": "ready",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "specimen",
+      "requiredState": "visible",
+      "unlockCondition": "完成 level.1 后解锁"
+    },
+    {
+      "objectId": "obj.task-4.tool.2",
+      "label": "操作工具：范围查询与叶链表扫描",
+      "semanticRole": "tool",
+      "relatedConceptId": "kp.range-scan",
+      "objectiveId": "goal.2",
+      "interactionId": "task.4",
+      "initialState": "ready",
+      "availableActions": [
+        "select",
+        "submit"
+      ],
+      "assetCategory": "instrument",
+      "requiredState": "unlocked",
+      "unlockCondition": "完成 level.1 后解锁"
+    },
+    {
+      "objectId": "obj.task-4.evidence.3",
+      "label": "证据材料：查找代价与边界失效",
+      "semanticRole": "evidence",
+      "relatedConceptId": "kp.cost-boundary",
+      "objectiveId": "goal.2",
+      "interactionId": "task.4",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "document",
+      "requiredState": "visible",
+      "unlockCondition": "完成 level.1 后解锁"
+    }
+  ],
+  "rewards": [
+    {
+      "rewardId": "reward.1",
+      "rewardType": "evidence",
+      "rewardCondition": {
+        "type": "misconception-repaired",
+        "taskId": "task.1",
+        "evidenceFields": [
+          "inspectedObjectIds",
+          "findings"
+        ]
+      },
+      "rewardValue": "获得评估证据：内部节点只标索引键和子指针；叶节点标记录指针和next；阶限制容量与树高的说明被选中。",
+      "relatedTaskId": "task.1",
+      "objectiveId": "goal.1"
+    },
+    {
+      "rewardId": "reward.2",
+      "rewardType": "insight",
+      "rewardCondition": {
+        "type": "misconception-repaired",
+        "taskId": "task.2",
+        "evidenceFields": [
+          "labels",
+          "summary"
+        ]
+      },
+      "rewardValue": "解锁提示：阶",
+      "relatedTaskId": "task.2",
+      "objectiveId": "goal.1"
+    },
+    {
+      "rewardId": "reward.3",
+      "rewardType": "mastery",
+      "rewardCondition": {
+        "type": "misconception-repaired",
+        "taskId": "task.3",
+        "evidenceFields": [
+          "orderedIds",
+          "rationale"
+        ]
+      },
+      "rewardValue": "记录为可独立完成：步骤顺序体现等于分隔键归右子；每层只访问一个节点；叶内命中后点查页数为树高加一。",
+      "relatedTaskId": "task.3",
+      "objectiveId": "goal.2"
+    },
+    {
+      "rewardId": "reward.4",
+      "rewardType": "evidence",
+      "rewardCondition": {
+        "type": "misconception-repaired",
+        "taskId": "task.4",
+        "evidenceFields": [
+          "solution",
+          "rationale"
+        ]
+      },
+      "rewardValue": "获得评估证据：三个目标键的每层子指针与区间依据正确，等于分隔键稳定走右子，不存在键落到应插入叶并判定未命中。",
+      "relatedTaskId": "task.4",
+      "objectiveId": "goal.2"
+    }
+  ],
+  "mechanicPlan": [
+    {
+      "objectiveId": "goal.1",
+      "modes": [
+        "exploration"
+      ],
+      "mechanicIds": [
+        "inspection",
+        "classification"
+      ],
+      "rationale": "本设计先用观察与分类建立内部节点、叶节点和阶的关系，再用排序与路径选择让学生执行点查，最后用范围扫描排序和故障诊断检验叶链表与停止条件。机制分别对应分析结构、应用过程和修复边界误解，避免把结构课变成单一选择题。"
+    },
+    {
+      "objectiveId": "goal.2",
+      "modes": [
+        "challenge"
+      ],
+      "mechanicIds": [
+        "sequencing",
+        "puzzle-solving"
+      ],
+      "rationale": "本设计先用观察与分类建立内部节点、叶节点和阶的关系，再用排序与路径选择让学生执行点查，最后用范围扫描排序和故障诊断检验叶链表与停止条件。机制分别对应分析结构、应用过程和修复边界误解，避免把结构课变成单一选择题。"
+    }
+  ],
+  "sceneInterface": {
+    "objects": [
+      {
+        "objectId": "obj.kp.bplus-balance",
+        "conceptId": "kp.bplus-balance",
+        "objectiveId": "goal.1",
+        "interactionId": "task.1",
+        "semanticRole": "representation",
+        "assetCategory": "structure",
+        "requiredState": "visible",
+        "unlockCondition": "进入任务空间即可开始"
+      },
+      {
+        "objectId": "obj.kp.internal-index",
+        "conceptId": "kp.internal-index",
+        "objectiveId": "goal.1",
+        "interactionId": "task.1",
+        "semanticRole": "representation",
+        "assetCategory": "board",
+        "requiredState": "visible",
+        "unlockCondition": "进入任务空间即可开始"
+      },
+      {
+        "objectId": "obj.kp.leaf-records",
+        "conceptId": "kp.leaf-records",
+        "objectiveId": "goal.1",
+        "interactionId": "task.1",
+        "semanticRole": "representation",
+        "assetCategory": "structure",
+        "requiredState": "visible",
+        "unlockCondition": "进入任务空间即可开始"
+      },
+      {
+        "objectId": "obj.kp.search-path",
+        "conceptId": "kp.search-path",
+        "objectiveId": "goal.2",
+        "interactionId": "task.3",
+        "semanticRole": "representation",
+        "assetCategory": "device",
+        "requiredState": "visible",
+        "unlockCondition": "完成 level.1 后解锁"
+      },
+      {
+        "objectId": "obj.kp.range-scan",
+        "conceptId": "kp.range-scan",
+        "objectiveId": "goal.2",
+        "interactionId": "task.3",
+        "semanticRole": "representation",
+        "assetCategory": "device",
+        "requiredState": "visible",
+        "unlockCondition": "进入任务空间即可开始"
+      },
+      {
+        "objectId": "obj.kp.cost-boundary",
+        "conceptId": "kp.cost-boundary",
+        "objectiveId": "goal.2",
+        "interactionId": "task.3",
+        "semanticRole": "representation",
+        "assetCategory": "document",
+        "requiredState": "visible",
+        "unlockCondition": "完成 level.1 后解锁"
+      },
+      {
+        "objectId": "obj.task-1.target.1",
+        "conceptId": "kp.bplus-balance",
+        "objectiveId": "goal.1",
+        "interactionId": "task.1",
+        "semanticRole": "target",
+        "assetCategory": "specimen",
+        "requiredState": "visible",
+        "unlockCondition": "进入任务空间即可开始"
+      },
+      {
+        "objectId": "obj.task-1.evidence.2",
+        "conceptId": "kp.internal-index",
+        "objectiveId": "goal.1",
+        "interactionId": "task.1",
+        "semanticRole": "evidence",
+        "assetCategory": "document",
+        "requiredState": "visible",
+        "unlockCondition": "进入任务空间即可开始"
+      },
+      {
+        "objectId": "obj.task-2.target.1",
+        "conceptId": "kp.bplus-balance",
+        "objectiveId": "goal.1",
+        "interactionId": "task.2",
+        "semanticRole": "target",
+        "assetCategory": "specimen",
+        "requiredState": "visible",
+        "unlockCondition": "进入任务空间即可开始"
+      },
+      {
+        "objectId": "obj.task-2.target.2",
+        "conceptId": "kp.internal-index",
+        "objectiveId": "goal.1",
+        "interactionId": "task.2",
+        "semanticRole": "target",
+        "assetCategory": "specimen",
+        "requiredState": "visible",
+        "unlockCondition": "进入任务空间即可开始"
+      },
+      {
+        "objectId": "obj.task-2.evidence.3",
+        "conceptId": "kp.leaf-records",
+        "objectiveId": "goal.1",
+        "interactionId": "task.2",
+        "semanticRole": "evidence",
+        "assetCategory": "document",
+        "requiredState": "visible",
+        "unlockCondition": "进入任务空间即可开始"
+      },
+      {
+        "objectId": "obj.task-3.target.1",
+        "conceptId": "kp.search-path",
+        "objectiveId": "goal.2",
+        "interactionId": "task.3",
+        "semanticRole": "target",
+        "assetCategory": "specimen",
+        "requiredState": "visible",
+        "unlockCondition": "完成 level.1 后解锁"
+      },
+      {
+        "objectId": "obj.task-3.target.2",
+        "conceptId": "kp.range-scan",
+        "objectiveId": "goal.2",
+        "interactionId": "task.3",
+        "semanticRole": "target",
+        "assetCategory": "specimen",
+        "requiredState": "visible",
+        "unlockCondition": "完成 level.1 后解锁"
+      },
+      {
+        "objectId": "obj.task-3.evidence.3",
+        "conceptId": "kp.cost-boundary",
+        "objectiveId": "goal.2",
+        "interactionId": "task.3",
+        "semanticRole": "evidence",
+        "assetCategory": "document",
+        "requiredState": "visible",
+        "unlockCondition": "完成 level.1 后解锁"
+      },
+      {
+        "objectId": "obj.task-4.target.1",
+        "conceptId": "kp.search-path",
+        "objectiveId": "goal.2",
+        "interactionId": "task.4",
+        "semanticRole": "target",
+        "assetCategory": "specimen",
+        "requiredState": "visible",
+        "unlockCondition": "完成 level.1 后解锁"
+      },
+      {
+        "objectId": "obj.task-4.tool.2",
+        "conceptId": "kp.range-scan",
+        "objectiveId": "goal.2",
+        "interactionId": "task.4",
+        "semanticRole": "tool",
+        "assetCategory": "instrument",
+        "requiredState": "unlocked",
+        "unlockCondition": "完成 level.1 后解锁"
+      },
+      {
+        "objectId": "obj.task-4.evidence.3",
+        "conceptId": "kp.cost-boundary",
+        "objectiveId": "goal.2",
+        "interactionId": "task.4",
+        "semanticRole": "evidence",
+        "assetCategory": "document",
+        "requiredState": "visible",
+        "unlockCondition": "完成 level.1 后解锁"
+      }
+    ]
+  },
+  "interactionInterface": {
+    "tasks": [
+      {
+        "taskId": "task.1",
+        "interactionType": "inspection",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "inspectedObjectIds",
+            "findings"
+          ],
+          "properties": {
+            "inspectedObjectIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "minItems": 1,
+              "maxItems": 6
+            },
+            "findings": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 500
+            }
+          }
+        },
+        "action": "inspect",
+        "validationRef": "submit.payload",
+        "stateTransition": {
+          "initial": "ready",
+          "onSuccess": "completed",
+          "onFailure": "retry"
+        },
+        "feedbackRef": "feedback.task.1"
+      },
+      {
+        "taskId": "task.2",
+        "interactionType": "classification",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "labels",
+            "summary"
+          ],
+          "properties": {
+            "labels": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "itemId",
+                  "label",
+                  "reason"
+                ],
+                "properties": {
+                  "itemId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 300
+                  }
+                }
+              }
+            },
+            "summary": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 400
+            }
+          }
+        },
+        "action": "classify",
+        "validationRef": "classify.labels",
+        "stateTransition": {
+          "initial": "ready",
+          "onSuccess": "completed",
+          "onFailure": "retry"
+        },
+        "feedbackRef": "feedback.task.2"
+      },
+      {
+        "taskId": "task.3",
+        "interactionType": "sequencing",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "orderedIds",
+            "rationale"
+          ],
+          "properties": {
+            "orderedIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "minItems": 2,
+              "maxItems": 8
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 400
+            }
+          }
+        },
+        "action": "order",
+        "validationRef": "route.order",
+        "stateTransition": {
+          "initial": "ready",
+          "onSuccess": "completed",
+          "onFailure": "retry"
+        },
+        "feedbackRef": "feedback.task.3"
+      },
+      {
+        "taskId": "task.4",
+        "interactionType": "puzzle-solving",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "solution",
+            "rationale"
+          ],
+          "properties": {
+            "solution": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 500
+            }
+          }
+        },
+        "action": "select",
+        "validationRef": "branch.lookup",
+        "stateTransition": {
+          "initial": "ready",
+          "onSuccess": "completed",
+          "onFailure": "retry"
+        },
+        "feedbackRef": "feedback.task.4"
+      }
+    ]
+  },
+  "quality": {
+    "ok": true,
+    "status": "review",
+    "errors": [],
+    "warnings": [
+      {
+        "code": "misconceptions-unused",
+        "message": "4 条误解中只有 3 条进入任务",
+        "ref": ""
+      }
+    ],
+    "checks": [
+      {
+        "id": "identity",
+        "status": "pass",
+        "detail": "gd-4dab5f1c7c33"
+      },
+      {
+        "id": "learningDesign.ref",
+        "status": "pass",
+        "detail": "引用了 ld-078c0a170959"
+      },
+      {
+        "id": "objectives.coverage",
+        "status": "pass",
+        "detail": "2 个目标均被覆盖"
+      },
+      {
+        "id": "knowledge.coverage",
+        "status": "pass",
+        "detail": "6/6 个知识点进入游戏层"
+      },
+      {
+        "id": "missions.integrity",
+        "status": "pass",
+        "detail": "2 条任务链引用完整"
+      },
+      {
+        "id": "levels.integrity",
+        "status": "pass",
+        "detail": "2 个关卡顺序与解锁链完整"
+      },
+      {
+        "id": "tasks.refs",
+        "status": "pass",
+        "detail": "4 个任务引用完整"
+      },
+      {
+        "id": "tasks.execution",
+        "status": "pass",
+        "detail": "4 个任务有机器可读 interaction"
+      },
+      {
+        "id": "mechanics.fit",
+        "status": "pass",
+        "detail": "4 个任务的机制、模式、动作匹配"
+      },
+      {
+        "id": "mechanics.cognitive-fit",
+        "status": "pass",
+        "detail": "任务机制与目标认知层级匹配"
+      },
+      {
+        "id": "mechanics.procedural-fit",
+        "status": "pass",
+        "detail": "程序性/过程性目标包含真实操作任务"
+      },
+      {
+        "id": "mechanics.diversity",
+        "status": "pass",
+        "detail": "机制：inspection、classification、sequencing、puzzle-solving"
+      },
+      {
+        "id": "objects.scene",
+        "status": "pass",
+        "detail": "17 个语义对象引用完整"
+      },
+      {
+        "id": "rewards.tied",
+        "status": "pass",
+        "detail": "4 个奖励均绑定学习行为"
+      },
+      {
+        "id": "feedback.refs",
+        "status": "pass",
+        "detail": "反馈引用完整"
+      },
+      {
+        "id": "interaction.schema",
+        "status": "pass",
+        "detail": "交互合同字段齐全"
+      },
+      {
+        "id": "scene.interface",
+        "status": "pass",
+        "detail": "17 个场景语义引用一致"
+      },
+      {
+        "id": "interaction.interface",
+        "status": "pass",
+        "detail": "4 个交互任务投影一致"
+      },
+      {
+        "id": "tasks.nontrivial",
+        "status": "pass",
+        "detail": "任务描述、结果和反馈均非空"
+      },
+      {
+        "id": "modes.valid",
+        "status": "pass",
+        "detail": "模式：exploration、challenge"
+      },
+      {
+        "id": "misconceptions.coverage",
+        "status": "warn",
+        "detail": "3/4 条误解被任务使用"
+      },
+      {
+        "id": "execution.honesty",
+        "status": "pass",
+        "detail": "可玩 2 个，合同态 2 个"
+      }
+    ],
+    "stats": {
+      "objectives": 2,
+      "levels": 2,
+      "tasks": 4,
+      "objects": 17,
+      "rewards": 4,
+      "modes": [
+        "exploration",
+        "challenge"
+      ],
+      "taskTypes": [
+        "inspection",
+        "classification",
+        "sequencing",
+        "puzzle-solving"
+      ],
+      "playableTasks": 2,
+      "plannedTasks": 2,
+      "unsupportedTasks": 0,
+      "misconceptionCoverage": 0.8
+    }
+  },
+  "provenance": {
+    "generatedAt": "2026-12-05T18:04:20.028Z",
+    "model": "deepseek-v4.1-flash",
+    "sourceDesignId": "ld-078c0a170959",
+    "planVersion": 2,
+    "generationMode": "llm",
+    "attempts": 1,
+    "usage": {
+      "completion_tokens": 7162,
+      "prompt_tokens": 5440,
+      "source": "upstream",
+      "total_tokens": 12602
+    }
+  },
+  "compatibility": {
+    "learningDesignVersion": "1.0",
+    "learningDesignContract": "learning-design",
+    "planVersion": 2,
+    "idSchemes": {
+      "mission": "mission.N",
+      "level": "level.N",
+      "task": "task.N",
+      "object": "obj.*",
+      "reward": "reward.N"
+    }
+  }
+}

@@ -1,0 +1,891 @@
+{
+  "designVersion": "1.0",
+  "contract": "learning-design",
+  "designId": "ld-a559f468c950",
+  "basicInformation": {
+    "subject": "物理学",
+    "subjectArea": "natural-science",
+    "topic": "牛顿运动定律",
+    "targetAudience": "高中学习者",
+    "audienceCode": "k12-senior",
+    "difficulty": 4,
+    "estimatedDuration": 60,
+    "learningScope": {
+      "includes": [
+        "通过受力图和合外力判断力与运动状态变化的关系",
+        "牛顿第二定律的矢量式、单位、方向及简单定量计算",
+        "牛顿第三定律与相互作用力对，区分平衡力与相互作用力",
+        "选择系统区分内力外力，并解释简单连接体或电梯情境"
+      ],
+      "excludes": [
+        "不在本课处理变力积分、非惯性系与离心力等扩展内容",
+        "不要求复杂斜面摩擦综合题的多步计算"
+      ]
+    },
+    "language": "zh-CN"
+  },
+  "prerequisiteGaps": [
+    {
+      "description": "学生需能把共线力与简单正交分解后的力合成，并知道摩擦力方向与相对运动或相对运动趋势相反；本课不从头教授矢量分解和摩擦定律。",
+      "neededFor": "kp.net-force-fbd",
+      "suggestion": "课前用1道共线力合成题和1道水平面滑动摩擦方向判断题诊断，未达标者提供箭头图模板。"
+    }
+  ],
+  "learningObjectives": [
+    {
+      "objectiveId": "goal.1",
+      "description": "给定一个含水平面或斜向拉力的简单运动情境，学生能画出研究对象受力图、求出合外力并应用F_net=ma预测加速度大小和方向，达到受力对象不混、方向与单位正确、预测与计算一致的标准。",
+      "cognitiveLevel": "apply",
+      "expectedEvidence": "提交一张受力图、合外力计算式、加速度计算式及一句速度变化预测；判定依据是受力图无“施于他物”的力、合外力方向正确、a=F_net/m数值和单位正确、预测方向与加速度一致。",
+      "difficulty": 4,
+      "prerequisites": [],
+      "knowledgePointIds": [
+        "kp.force-motion-relation",
+        "kp.net-force-fbd",
+        "kp.newton-second-law"
+      ],
+      "transfer": "将水平拉力情境改为斜向上拉力且物体仍在地面上，保持“先画受力图再求合外力和加速度”的判定原则不变。",
+      "misconceptionIds": [
+        "goal.1.m1",
+        "goal.1.m2"
+      ]
+    },
+    {
+      "objectiveId": "goal.2",
+      "description": "给定电梯、体重秤或相连小车等复合情境，学生能选择系统边界、区分内力与外力、标出相互作用力对，并用牛顿第二、第三定律预测或解释加速度/示数变化，达到系统选择与力的作用对象一致、解释可被受力分析支持的标准。",
+      "cognitiveLevel": "analyze",
+      "expectedEvidence": "提交系统边界图、内外力清单、至少两对相互作用力标注，以及用整体法/隔离法得到的加速度或示数预测；判定依据是作用对象正确、第三定律配对不混入平衡力、内外力划分与所选系统一致、预测有计算或受力分析支持。",
+      "difficulty": 4,
+      "prerequisites": [
+        "goal.1"
+      ],
+      "knowledgePointIds": [
+        "kp.interaction-pairs",
+        "kp.third-law",
+        "kp.system-modeling"
+      ],
+      "transfer": "将电梯中人和体重秤情境改为加速下降或减速上升，保持先选系统边界再区分内外力、用第二/第三定律预测示数的判定原则不变。",
+      "misconceptionIds": [
+        "goal.2.m1",
+        "goal.2.m2"
+      ]
+    }
+  ],
+  "knowledgeStructure": [
+    {
+      "knowledgePointId": "kp.force-motion-relation",
+      "title": "力与运动状态变化的关系",
+      "explanation": "从日常推车经验容易得出“没有力就停下”，但这是摩擦和空气阻力造成的。把阻力也纳入受力分析后，物体合力为零时速度不变，合力不为零时速度改变；这为后续求合力和应用牛顿第二定律建立运动与力的因果联系。",
+      "keyConcepts": [
+        "惯性",
+        "运动状态",
+        "合外力",
+        "惯性参考系"
+      ],
+      "formulas": [],
+      "rules": [
+        "判断运动是否改变看速度的大小或方向是否变化，而不是看物体是否在运动。",
+        "合外力为零时，静止物体保持静止，运动物体保持匀速直线运动。"
+      ],
+      "prerequisites": [],
+      "relationships": [
+        {
+          "targetId": "kp.net-force-fbd",
+          "type": "prerequisite",
+          "description": "先建立力改变运动状态的观念，才能理解用受力图求合外力为何有意义。"
+        },
+        {
+          "targetId": "kp.newton-second-law",
+          "type": "cause-effect",
+          "description": "合力是否为零的判断，是第二定律预测加速度是否为零的因果前提。"
+        }
+      ],
+      "examples": [
+        {
+          "kind": "worked",
+          "text": "水平冰面上冰壶以2 m/s匀速滑行，忽略阻力。水平方向无外力，竖直方向重力与支持力平衡，所以合力为零。按牛顿第一定律，冰壶保持2 m/s匀速直线运动；若突然受到与运动方向相同的恒力，速度开始增大，说明力改变的是运动状态而非维持运动本身。"
+        },
+        {
+          "kind": "boundary",
+          "text": "若观察者选择加速运动的车厢作参考系，不受水平力的小球会看似向后加速；这不是力消失了，而是该参考系不是惯性系，不能直接把牛顿第一定律照搬到车厢参考系中。"
+        }
+      ],
+      "type": "relation",
+      "difficulty": 2,
+      "masteryEvidence": "学生提交三情境判断表：静止书、匀速冰壶、刹车小车，分别写出合力是否为零、运动状态是否改变及理由。",
+      "sourceRefs": []
+    },
+    {
+      "knowledgePointId": "kp.net-force-fbd",
+      "title": "受力图与合外力的求法",
+      "explanation": "受力图是连接情境与方程的表示工具。先明确研究对象，只画外界对它的力，再建立坐标轴分解，才能避免把“施加的力”和“受到的力”混在一起；合外力结果直接服务于第二定律。",
+      "keyConcepts": [
+        "研究对象",
+        "受力图",
+        "合外力",
+        "正交分解",
+        "支持力"
+      ],
+      "formulas": [
+        {
+          "expression": "F_net = ΣF_i",
+          "meaning": "合外力等于各外力的矢量和",
+          "conditions": "对同一研究对象、同一惯性参考系求和外力"
+        }
+      ],
+      "rules": [
+        "只画研究对象受到的力，不画它施加给别人的力。",
+        "先定正方向，再把力分解到坐标轴求代数和。"
+      ],
+      "prerequisites": [
+        "kp.force-motion-relation"
+      ],
+      "relationships": [
+        {
+          "targetId": "kp.force-motion-relation",
+          "type": "prerequisite",
+          "description": "力改变运动状态的判断，必须落实到研究对象所受合外力上。"
+        },
+        {
+          "targetId": "kp.newton-second-law",
+          "type": "application",
+          "description": "合外力是第二定律公式中的输入量，受力图正确与否决定加速度预测是否正确。"
+        }
+      ],
+      "examples": [
+        {
+          "kind": "worked",
+          "text": "质量2 kg木箱在水平面上受水平向右10 N拉力，摩擦力2 N，重力19.6 N，支持力19.6 N。以向右为正，竖直方向19.6 N-19.6 N=0；水平方向10 N-2 N=8 N。故合外力8 N向右。图中不能把“木箱对地面的压力”画到木箱上，因为那是木箱施于地面的力，不是木箱所受的力。"
+        },
+        {
+          "kind": "boundary",
+          "text": "若拉力斜向上，支持力不再等于重力；不能直接写N=mg。需把拉力分解，竖直方向满足N+F_y-mg=0（未离地时），水平方向再求合外力。"
+        }
+      ],
+      "type": "procedure",
+      "difficulty": 3,
+      "masteryEvidence": "学生为一个水平面上受拉力的木箱绘制受力图，标出重力、支持力、拉力、摩擦力，并用箭头或分量求出水平与竖直方向的合外力。",
+      "sourceRefs": []
+    },
+    {
+      "knowledgePointId": "kp.newton-second-law",
+      "title": "牛顿第二定律：合外力与加速度",
+      "explanation": "牛顿第二定律把合外力、质量和加速度定量联系起来。使用时先由受力图求合外力，再除以质量得加速度；加速度方向始终跟随合外力，而不一定跟随速度。该定律只适用于惯性参考系和宏观低速情形。",
+      "keyConcepts": [
+        "加速度",
+        "合外力",
+        "质量",
+        "矢量性",
+        "单位"
+      ],
+      "formulas": [
+        {
+          "expression": "F_net = ma",
+          "meaning": "合外力等于质量与加速度的乘积，方向与加速度方向相同",
+          "conditions": "惯性参考系；宏观低速；质量不变"
+        },
+        {
+          "expression": "a = F_net / m",
+          "meaning": "加速度大小由合外力除以质量得到，方向沿合外力",
+          "conditions": "F_net为同一研究对象所受合外力"
+        }
+      ],
+      "rules": [
+        "加速度方向由合外力方向决定，不由速度方向决定。",
+        "计算前统一单位，力用N、质量用kg、加速度用m/s²。"
+      ],
+      "prerequisites": [
+        "kp.net-force-fbd"
+      ],
+      "relationships": [
+        {
+          "targetId": "kp.net-force-fbd",
+          "type": "prerequisite",
+          "description": "没有正确的合外力，就无法正确使用F_net=ma。"
+        },
+        {
+          "targetId": "kp.interaction-pairs",
+          "type": "contrast",
+          "description": "第二定律处理同一物体合外力与加速度，后续要区分它和第三定律的成对相互作用力。"
+        }
+      ],
+      "examples": [
+        {
+          "kind": "worked",
+          "text": "质量2 kg小车在光滑水平面受向右6 N恒力，初速度向左1 m/s。竖直方向合力为零；水平方向F_net=6 N向右。a=F_net/m=6/2=3 m/s²向右。虽然小车当前向左运动，加速度向右，因此速度先减小到零再向右增大。不能因为速度向左就把加速度也判为向左。"
+        },
+        {
+          "kind": "boundary",
+          "text": "当物体速度很大但合外力为零时，加速度为零，速度保持不变；当合外力与速度方向相反时，物体做减速运动。F_net=ma是矢量关系，不能只代大小而丢掉方向。"
+        }
+      ],
+      "type": "relation",
+      "difficulty": 4,
+      "masteryEvidence": "给定质量、受力和运动方向，学生提交计算过程：求合外力、判断加速度方向、计算a=F_net/m，并用单位说明结果，附一句对速度变化的预测。",
+      "sourceRefs": []
+    },
+    {
+      "knowledgePointId": "kp.interaction-pairs",
+      "title": "相互作用力对与平衡力的区别",
+      "explanation": "学生常把所有等大反向的力都叫平衡力。区分时要看作用对象：同体、同一直线、等大反向且合力为零才是平衡；相互作用力虽然也等大反向，但分别作用于施力物和受力物，不能抵消同一物体的运动效果。",
+      "keyConcepts": [
+        "平衡力",
+        "相互作用力",
+        "作用对象",
+        "同体性"
+      ],
+      "formulas": [],
+      "rules": [
+        "先确定两个力分别作用在哪个物体上，再判断能否相互抵消。",
+        "平衡力要求同一物体所受合力为零；相互作用力不要求任一物体平衡。"
+      ],
+      "prerequisites": [
+        "kp.newton-second-law"
+      ],
+      "relationships": [
+        {
+          "targetId": "kp.newton-second-law",
+          "type": "contrast",
+          "description": "第二定律要求对同一物体求合外力，因此必须把异体相互作用力排除在该物体合力之外。"
+        },
+        {
+          "targetId": "kp.third-law",
+          "type": "prerequisite",
+          "description": "先区分作用对象，才能正确陈述第三定律。"
+        }
+      ],
+      "examples": [
+        {
+          "kind": "worked",
+          "text": "书静止在桌面：书受到重力（地球对书）和桌面支持力（桌面对书），二者都作用在书上，大小相等方向相反，是平衡力；书对桌面的压力和桌面对书的支持力分别作用在桌面和书上，是相互作用力。判断关键是先问“这两个力分别作用在谁身上”。"
+        },
+        {
+          "kind": "boundary",
+          "text": "在加速上升的电梯中，人对地板的压力可以大于人的重力；此时压力与重力不是平衡力，也不能用“相等”作为所有情境的固定结论。相互作用力仍等大反向，但平衡条件要看该物体是否静止或匀速。"
+        }
+      ],
+      "type": "relation",
+      "difficulty": 4,
+      "masteryEvidence": "学生提交两栏对比表：一边列“书静止在桌面”的支持力与重力，另一边列书对桌面的压力与桌面对书的支持力，标明各自作用对象、是否同体、是否平衡。",
+      "sourceRefs": []
+    },
+    {
+      "knowledgePointId": "kp.third-law",
+      "title": "牛顿第三定律：等大反向、异体同时",
+      "explanation": "第三定律说明力是物体间的相互作用，不能孤立存在。它不涉及运动状态是否平衡，也不要求两个物体质量相同；应用时先明确“谁对谁”的力，再把这对力分别放入各自物体的受力分析。",
+      "keyConcepts": [
+        "作用力",
+        "反作用力",
+        "异体性",
+        "同时性"
+      ],
+      "formulas": [
+        {
+          "expression": "F_{AB} = -F_{BA}",
+          "meaning": "A对B的力与B对A的力大小相等、方向相反",
+          "conditions": "两个物体直接相互作用；力沿同一直线"
+        }
+      ],
+      "rules": [
+        "作用力与反作用力不能求合力，因为它们不作用在同一物体上。",
+        "第三定律不要求两个物体平衡或质量相等。"
+      ],
+      "prerequisites": [
+        "kp.interaction-pairs"
+      ],
+      "relationships": [
+        {
+          "targetId": "kp.interaction-pairs",
+          "type": "prerequisite",
+          "description": "只有先分清作用对象，才能把第三定律的力对与平衡力区分开。"
+        },
+        {
+          "targetId": "kp.system-modeling",
+          "type": "application",
+          "description": "系统建模时需把第三定律对子视为内力，判断是否抵消。"
+        }
+      ],
+      "examples": [
+        {
+          "kind": "worked",
+          "text": "人用力推墙，人对墙的力向右，墙对人的力向左，大小相等；两个力分别作用在墙和人上，不能因为墙不动就认为墙对人的力更小。人之所以能被墙推动或保持平衡，要看人受到的合外力，而不是把这对相互作用力相减。"
+        },
+        {
+          "kind": "boundary",
+          "text": "两物体质量相差很大时（如汽车撞蚂蚁），相互作用力仍等大；但两物体因质量不同而加速度不同。不能把“作用效果相同”误当作第三定律的要求。"
+        }
+      ],
+      "type": "structure",
+      "difficulty": 4,
+      "masteryEvidence": "学生提交三个情境的相互作用力对标注：人推墙、地面对鞋的摩擦、两小车相碰；每对写出来源物体、受力物体、方向，并说明是否同时产生。",
+      "sourceRefs": []
+    },
+    {
+      "knowledgePointId": "kp.system-modeling",
+      "title": "选择系统与内外力分析",
+      "explanation": "系统边界决定哪些力是内力、哪些是外力。内力成对出现，对系统整体合力无贡献；外力改变系统整体运动状态。掌握系统选择后，才能把第二、第三定律用于电梯、连接体等复合情境，并解释同一现象在不同系统下的等价分析。",
+      "keyConcepts": [
+        "系统边界",
+        "内力",
+        "外力",
+        "整体法",
+        "隔离法"
+      ],
+      "formulas": [
+        {
+          "expression": "F_{ext,net} = M a",
+          "meaning": "系统合外力等于系统总质量乘共同加速度",
+          "conditions": "系统内各物体加速度相同或只求系统质心加速度；惯性参考系"
+        }
+      ],
+      "rules": [
+        "先画系统边界，再区分内力和外力。",
+        "内力在整体法中成对抵消，但隔离单个物体时该力必须画出。"
+      ],
+      "prerequisites": [
+        "kp.third-law",
+        "kp.newton-second-law"
+      ],
+      "relationships": [
+        {
+          "targetId": "kp.third-law",
+          "type": "application",
+          "description": "内力成对抵消的依据正是第三定律。"
+        },
+        {
+          "targetId": "kp.newton-second-law",
+          "type": "application",
+          "description": "系统建模把第二、第三定律组合使用：外力决定整体加速度，内力成对抵消。"
+        }
+      ],
+      "examples": [
+        {
+          "kind": "worked",
+          "text": "水平面上两辆小车用轻绳相连，用水平向右F拉右车，摩擦忽略。以两车整体为系统，绳拉力是内力，水平合外力F，整体加速度a=F/(m1+m2)。若只以左车为系统，绳拉力T是外力，T=m1a。两种选法结果一致。分析时不能把绳对左车的拉力同时算作整体外力。"
+        },
+        {
+          "kind": "boundary",
+          "text": "若把“人和电梯”整体作为系统，人与地板间支持力是内力，不能用来解释整体加速度；要解释人对地板压力或体重秤示数，必须回到人这个子系统，支持力成为外力。"
+        }
+      ],
+      "type": "procedure",
+      "difficulty": 5,
+      "masteryEvidence": "学生为“电梯中人和体重秤”或“水平面上两个相连小车”提交系统边界图：标出所选系统、内力、外力，并用第二定律预测加速度或示数变化。",
+      "sourceRefs": []
+    }
+  ],
+  "misconceptions": [
+    {
+      "misconceptionId": "goal.1.m1",
+      "objectiveId": "goal.1",
+      "relatedKnowledgePoint": "kp.newton-second-law",
+      "description": "物体运动方向一定与合外力方向相同。",
+      "cause": "把亚里士多德式“运动需要同向力维持”与第二定律的加速度方向混淆，未区分速度和加速度。",
+      "correction": "给出“速度向左、加速度向右”的刹车反例，让学生比较速度箭头与合力箭头。",
+      "symptom": "在减速情境中把加速度画成与速度同向，或认为向左运动必须受向左合力。",
+      "probe": "如果小车向左运动但速度在减小，合外力应指向哪边？"
+    },
+    {
+      "misconceptionId": "goal.1.m2",
+      "objectiveId": "goal.1",
+      "relatedKnowledgePoint": "kp.force-motion-relation",
+      "description": "物体不受力就会停下来，或静止物体没有惯性。",
+      "cause": "日常摩擦经验被误当成普遍规律，且未把研究对象所受的力与它施加给别的力区分。",
+      "correction": "用无摩擦冰壶对照有摩擦桌面，逐步撤销阻力，强调合力为零时速度不变。",
+      "symptom": "判断冰壶在无摩擦水平面会逐渐停下；受力图漏掉重力或把支持力写成施于地面的力。",
+      "probe": "无摩擦冰面上匀速滑行的冰壶水平方向受什么力？"
+    },
+    {
+      "misconceptionId": "goal.2.m1",
+      "objectiveId": "goal.2",
+      "relatedKnowledgePoint": "kp.interaction-pairs",
+      "description": "作用力与反作用力可以相互抵消，所以物体一定平衡。",
+      "cause": "只记住等大反向，未把作用对象作为判断平衡力的必要条件；也把第三定律的成对性与第一/第二定律的同体合力条件混在一起。",
+      "correction": "用书静止在桌面与电梯加速上升两个对照，先标作用对象，再把同体平衡力和异体相互作用力分栏。",
+      "symptom": "在系统边界图中把书对桌面的压力和桌面对书的支持力求和为零，或认为电梯加速时人与地板的作用力与重力平衡。",
+      "probe": "这两个力分别作用在哪个物体上？它们能否放进同一个物体的合力？"
+    },
+    {
+      "misconceptionId": "goal.2.m2",
+      "objectiveId": "goal.2",
+      "relatedKnowledgePoint": "kp.system-modeling",
+      "description": "选系统只是换一种写法，内力和外力不会影响分析结果。",
+      "cause": "未把系统边界当作分析前提，误以为力本身固定是内力或外力；缺乏对第三定律导致内力成对抵消的程序性理解。",
+      "correction": "让学生对同一连接体分别用整体法和隔离法列式，对照F_ext,net=Ma与T=m1a，标出同一条绳力在不同系统中的身份。",
+      "symptom": "整体法中把绳的拉力同时算作外力，或隔离法中漏画内力，导致加速度或示数预测错误。",
+      "probe": "以两车整体为系统时，绳对左车的拉力属于系统内还是系统外？它为什么不出现在整体合外力中？"
+    }
+  ],
+  "teachingContent": {
+    "conceptExplanations": [
+      {
+        "knowledgePointId": "kp.force-motion-relation",
+        "text": "从日常推车经验容易得出“没有力就停下”，但这是摩擦和空气阻力造成的。把阻力也纳入受力分析后，物体合力为零时速度不变，合力不为零时速度改变；这为后续求合力和应用牛顿第二定律建立运动与力的因果联系。"
+      },
+      {
+        "knowledgePointId": "kp.net-force-fbd",
+        "text": "受力图是连接情境与方程的表示工具。先明确研究对象，只画外界对它的力，再建立坐标轴分解，才能避免把“施加的力”和“受到的力”混在一起；合外力结果直接服务于第二定律。"
+      },
+      {
+        "knowledgePointId": "kp.newton-second-law",
+        "text": "牛顿第二定律把合外力、质量和加速度定量联系起来。使用时先由受力图求合外力，再除以质量得加速度；加速度方向始终跟随合外力，而不一定跟随速度。该定律只适用于惯性参考系和宏观低速情形。"
+      },
+      {
+        "knowledgePointId": "kp.interaction-pairs",
+        "text": "学生常把所有等大反向的力都叫平衡力。区分时要看作用对象：同体、同一直线、等大反向且合力为零才是平衡；相互作用力虽然也等大反向，但分别作用于施力物和受力物，不能抵消同一物体的运动效果。"
+      },
+      {
+        "knowledgePointId": "kp.third-law",
+        "text": "第三定律说明力是物体间的相互作用，不能孤立存在。它不涉及运动状态是否平衡，也不要求两个物体质量相同；应用时先明确“谁对谁”的力，再把这对力分别放入各自物体的受力分析。"
+      },
+      {
+        "knowledgePointId": "kp.system-modeling",
+        "text": "系统边界决定哪些力是内力、哪些是外力。内力成对出现，对系统整体合力无贡献；外力改变系统整体运动状态。掌握系统选择后，才能把第二、第三定律用于电梯、连接体等复合情境，并解释同一现象在不同系统下的等价分析。"
+      }
+    ],
+    "formulasAndRules": [
+      {
+        "knowledgePointId": "kp.force-motion-relation",
+        "formulas": [],
+        "rules": [
+          "判断运动是否改变看速度的大小或方向是否变化，而不是看物体是否在运动。",
+          "合外力为零时，静止物体保持静止，运动物体保持匀速直线运动。"
+        ]
+      },
+      {
+        "knowledgePointId": "kp.net-force-fbd",
+        "formulas": [
+          {
+            "expression": "F_net = ΣF_i",
+            "meaning": "合外力等于各外力的矢量和",
+            "conditions": "对同一研究对象、同一惯性参考系求和外力"
+          }
+        ],
+        "rules": [
+          "只画研究对象受到的力，不画它施加给别人的力。",
+          "先定正方向，再把力分解到坐标轴求代数和。"
+        ]
+      },
+      {
+        "knowledgePointId": "kp.newton-second-law",
+        "formulas": [
+          {
+            "expression": "F_net = ma",
+            "meaning": "合外力等于质量与加速度的乘积，方向与加速度方向相同",
+            "conditions": "惯性参考系；宏观低速；质量不变"
+          },
+          {
+            "expression": "a = F_net / m",
+            "meaning": "加速度大小由合外力除以质量得到，方向沿合外力",
+            "conditions": "F_net为同一研究对象所受合外力"
+          }
+        ],
+        "rules": [
+          "加速度方向由合外力方向决定，不由速度方向决定。",
+          "计算前统一单位，力用N、质量用kg、加速度用m/s²。"
+        ]
+      },
+      {
+        "knowledgePointId": "kp.interaction-pairs",
+        "formulas": [],
+        "rules": [
+          "先确定两个力分别作用在哪个物体上，再判断能否相互抵消。",
+          "平衡力要求同一物体所受合力为零；相互作用力不要求任一物体平衡。"
+        ]
+      },
+      {
+        "knowledgePointId": "kp.third-law",
+        "formulas": [
+          {
+            "expression": "F_{AB} = -F_{BA}",
+            "meaning": "A对B的力与B对A的力大小相等、方向相反",
+            "conditions": "两个物体直接相互作用；力沿同一直线"
+          }
+        ],
+        "rules": [
+          "作用力与反作用力不能求合力，因为它们不作用在同一物体上。",
+          "第三定律不要求两个物体平衡或质量相等。"
+        ]
+      },
+      {
+        "knowledgePointId": "kp.system-modeling",
+        "formulas": [
+          {
+            "expression": "F_{ext,net} = M a",
+            "meaning": "系统合外力等于系统总质量乘共同加速度",
+            "conditions": "系统内各物体加速度相同或只求系统质心加速度；惯性参考系"
+          }
+        ],
+        "rules": [
+          "先画系统边界，再区分内力和外力。",
+          "内力在整体法中成对抵消，但隔离单个物体时该力必须画出。"
+        ]
+      }
+    ],
+    "workedExamples": [
+      {
+        "knowledgePointId": "kp.force-motion-relation",
+        "example": "水平冰面上冰壶以2 m/s匀速滑行，忽略阻力。水平方向无外力，竖直方向重力与支持力平衡，所以合力为零。按牛顿第一定律，冰壶保持2 m/s匀速直线运动；若突然受到与运动方向相同的恒力，速度开始增大，说明力改变的是运动状态而非维持运动本身。",
+        "boundaryCase": "若观察者选择加速运动的车厢作参考系，不受水平力的小球会看似向后加速；这不是力消失了，而是该参考系不是惯性系，不能直接把牛顿第一定律照搬到车厢参考系中。"
+      },
+      {
+        "knowledgePointId": "kp.net-force-fbd",
+        "example": "质量2 kg木箱在水平面上受水平向右10 N拉力，摩擦力2 N，重力19.6 N，支持力19.6 N。以向右为正，竖直方向19.6 N-19.6 N=0；水平方向10 N-2 N=8 N。故合外力8 N向右。图中不能把“木箱对地面的压力”画到木箱上，因为那是木箱施于地面的力，不是木箱所受的力。",
+        "boundaryCase": "若拉力斜向上，支持力不再等于重力；不能直接写N=mg。需把拉力分解，竖直方向满足N+F_y-mg=0（未离地时），水平方向再求合外力。"
+      },
+      {
+        "knowledgePointId": "kp.newton-second-law",
+        "example": "质量2 kg小车在光滑水平面受向右6 N恒力，初速度向左1 m/s。竖直方向合力为零；水平方向F_net=6 N向右。a=F_net/m=6/2=3 m/s²向右。虽然小车当前向左运动，加速度向右，因此速度先减小到零再向右增大。不能因为速度向左就把加速度也判为向左。",
+        "boundaryCase": "当物体速度很大但合外力为零时，加速度为零，速度保持不变；当合外力与速度方向相反时，物体做减速运动。F_net=ma是矢量关系，不能只代大小而丢掉方向。"
+      },
+      {
+        "knowledgePointId": "kp.interaction-pairs",
+        "example": "书静止在桌面：书受到重力（地球对书）和桌面支持力（桌面对书），二者都作用在书上，大小相等方向相反，是平衡力；书对桌面的压力和桌面对书的支持力分别作用在桌面和书上，是相互作用力。判断关键是先问“这两个力分别作用在谁身上”。",
+        "boundaryCase": "在加速上升的电梯中，人对地板的压力可以大于人的重力；此时压力与重力不是平衡力，也不能用“相等”作为所有情境的固定结论。相互作用力仍等大反向，但平衡条件要看该物体是否静止或匀速。"
+      },
+      {
+        "knowledgePointId": "kp.third-law",
+        "example": "人用力推墙，人对墙的力向右，墙对人的力向左，大小相等；两个力分别作用在墙和人上，不能因为墙不动就认为墙对人的力更小。人之所以能被墙推动或保持平衡，要看人受到的合外力，而不是把这对相互作用力相减。",
+        "boundaryCase": "两物体质量相差很大时（如汽车撞蚂蚁），相互作用力仍等大；但两物体因质量不同而加速度不同。不能把“作用效果相同”误当作第三定律的要求。"
+      },
+      {
+        "knowledgePointId": "kp.system-modeling",
+        "example": "水平面上两辆小车用轻绳相连，用水平向右F拉右车，摩擦忽略。以两车整体为系统，绳拉力是内力，水平合外力F，整体加速度a=F/(m1+m2)。若只以左车为系统，绳拉力T是外力，T=m1a。两种选法结果一致。分析时不能把绳对左车的拉力同时算作整体外力。",
+        "boundaryCase": "若把“人和电梯”整体作为系统，人与地板间支持力是内力，不能用来解释整体加速度；要解释人对地板压力或体重秤示数，必须回到人这个子系统，支持力成为外力。"
+      }
+    ],
+    "connections": [
+      {
+        "fromKnowledgePointId": "kp.force-motion-relation",
+        "toKnowledgePointId": "kp.net-force-fbd",
+        "type": "prerequisite",
+        "description": "先建立力改变运动状态的观念，才能理解用受力图求合外力为何有意义。"
+      },
+      {
+        "fromKnowledgePointId": "kp.force-motion-relation",
+        "toKnowledgePointId": "kp.newton-second-law",
+        "type": "cause-effect",
+        "description": "合力是否为零的判断，是第二定律预测加速度是否为零的因果前提。"
+      },
+      {
+        "fromKnowledgePointId": "kp.net-force-fbd",
+        "toKnowledgePointId": "kp.force-motion-relation",
+        "type": "prerequisite",
+        "description": "力改变运动状态的判断，必须落实到研究对象所受合外力上。"
+      },
+      {
+        "fromKnowledgePointId": "kp.net-force-fbd",
+        "toKnowledgePointId": "kp.newton-second-law",
+        "type": "application",
+        "description": "合外力是第二定律公式中的输入量，受力图正确与否决定加速度预测是否正确。"
+      },
+      {
+        "fromKnowledgePointId": "kp.net-force-fbd",
+        "toKnowledgePointId": "kp.newton-second-law",
+        "type": "prerequisite",
+        "description": "先修知识：受力图与合外力的求法"
+      },
+      {
+        "fromKnowledgePointId": "kp.newton-second-law",
+        "toKnowledgePointId": "kp.net-force-fbd",
+        "type": "prerequisite",
+        "description": "没有正确的合外力，就无法正确使用F_net=ma。"
+      },
+      {
+        "fromKnowledgePointId": "kp.newton-second-law",
+        "toKnowledgePointId": "kp.interaction-pairs",
+        "type": "contrast",
+        "description": "第二定律处理同一物体合外力与加速度，后续要区分它和第三定律的成对相互作用力。"
+      },
+      {
+        "fromKnowledgePointId": "kp.newton-second-law",
+        "toKnowledgePointId": "kp.interaction-pairs",
+        "type": "prerequisite",
+        "description": "先修知识：牛顿第二定律：合外力与加速度"
+      },
+      {
+        "fromKnowledgePointId": "kp.interaction-pairs",
+        "toKnowledgePointId": "kp.newton-second-law",
+        "type": "contrast",
+        "description": "第二定律要求对同一物体求合外力，因此必须把异体相互作用力排除在该物体合力之外。"
+      },
+      {
+        "fromKnowledgePointId": "kp.interaction-pairs",
+        "toKnowledgePointId": "kp.third-law",
+        "type": "prerequisite",
+        "description": "先区分作用对象，才能正确陈述第三定律。"
+      },
+      {
+        "fromKnowledgePointId": "kp.third-law",
+        "toKnowledgePointId": "kp.interaction-pairs",
+        "type": "prerequisite",
+        "description": "只有先分清作用对象，才能把第三定律的力对与平衡力区分开。"
+      },
+      {
+        "fromKnowledgePointId": "kp.third-law",
+        "toKnowledgePointId": "kp.system-modeling",
+        "type": "application",
+        "description": "系统建模时需把第三定律对子视为内力，判断是否抵消。"
+      },
+      {
+        "fromKnowledgePointId": "kp.third-law",
+        "toKnowledgePointId": "kp.system-modeling",
+        "type": "prerequisite",
+        "description": "先修知识：牛顿第三定律：等大反向、异体同时"
+      },
+      {
+        "fromKnowledgePointId": "kp.newton-second-law",
+        "toKnowledgePointId": "kp.system-modeling",
+        "type": "prerequisite",
+        "description": "先修知识：牛顿第二定律：合外力与加速度"
+      },
+      {
+        "fromKnowledgePointId": "kp.system-modeling",
+        "toKnowledgePointId": "kp.third-law",
+        "type": "application",
+        "description": "内力成对抵消的依据正是第三定律。"
+      },
+      {
+        "fromKnowledgePointId": "kp.system-modeling",
+        "toKnowledgePointId": "kp.newton-second-law",
+        "type": "application",
+        "description": "系统建模把第二、第三定律组合使用：外力决定整体加速度，内力成对抵消。"
+      }
+    ],
+    "keyTips": [
+      {
+        "objectiveId": "goal.1",
+        "text": "先圈出“谁”是研究对象，再问每个力是谁施加给它的。"
+      },
+      {
+        "objectiveId": "goal.1",
+        "text": "把力分解到运动方向和垂直方向，分别求代数和；合外力方向决定加速度方向。"
+      },
+      {
+        "objectiveId": "goal.2",
+        "text": "先画一个圈表示你选的系统，圈内的物体之间作用力是内力，圈外对圈内的力才是外力。"
+      },
+      {
+        "objectiveId": "goal.2",
+        "text": "对每个力问三件事：谁施加、作用在谁、它和谁是第三定律的一对；不要把异体作用力求进同一物体的合力。"
+      }
+    ]
+  },
+  "assessmentDesign": [
+    {
+      "assessmentId": "ab.goal.1",
+      "objectiveId": "goal.1",
+      "assessmentType": "performance-task",
+      "expectedResult": "提交一张受力图、合外力计算式、加速度计算式及一句速度变化预测；判定依据是受力图无“施于他物”的力、合外力方向正确、a=F_net/m数值和单位正确、预测方向与加速度一致。",
+      "evaluationCriteria": [
+        {
+          "level": "meets",
+          "criterion": "独立圈定研究对象，受力图只画外界对它的力；合外力和加速度方向正确，数值与单位正确，并能用加速度方向解释速度增减。"
+        },
+        {
+          "level": "approaching",
+          "criterion": "受力图基本正确但漏画一个力或多画一个施于他物的力；合外力计算正确，加速度方向或速度变化解释有一处不一致。"
+        },
+        {
+          "level": "needs-support",
+          "criterion": "研究对象不清，受力图混入它施加给别的力，不能正确求合外力，或把速度方向当作加速度方向；需教师用箭头模板逐力核对。"
+        }
+      ],
+      "knowledgePointIds": [
+        "kp.force-motion-relation",
+        "kp.net-force-fbd",
+        "kp.newton-second-law"
+      ],
+      "misconceptionIds": [
+        "goal.1.m1",
+        "goal.1.m2"
+      ],
+      "transfer": "将水平拉力情境改为斜向上拉力且物体仍在地面上，保持“先画受力图再求合外力和加速度”的判定原则不变。"
+    },
+    {
+      "assessmentId": "ab.goal.2",
+      "objectiveId": "goal.2",
+      "assessmentType": "performance-task",
+      "expectedResult": "提交系统边界图、内外力清单、至少两对相互作用力标注，以及用整体法/隔离法得到的加速度或示数预测；判定依据是作用对象正确、第三定律配对不混入平衡力、内外力划分与所选系统一致、预测有计算或受力分析支持。",
+      "evaluationCriteria": [
+        {
+          "level": "meets",
+          "criterion": "独立画出系统边界，内外力清单与所选系统一致；至少两对相互作用力作用对象标注正确且不混入平衡力；用整体法或隔离法得到的加速度/示数预测有受力分析支持。"
+        },
+        {
+          "level": "approaching",
+          "criterion": "系统边界基本清楚，但有一处内外力归属错误或一对相互作用力作用对象标注不全；预测方向或示数变化基本正确但解释缺少一条计算依据。"
+        },
+        {
+          "level": "needs-support",
+          "criterion": "未先定系统边界，把内力当外力或把相互作用力当平衡力；不能说明预测依据，需教师用同体/异体分栏和整体—隔离对照重新示范。"
+        }
+      ],
+      "knowledgePointIds": [
+        "kp.interaction-pairs",
+        "kp.third-law",
+        "kp.system-modeling"
+      ],
+      "misconceptionIds": [
+        "goal.2.m1",
+        "goal.2.m2"
+      ],
+      "transfer": "将电梯中人和体重秤情境改为加速下降或减速上升，保持先选系统边界再区分内外力、用第二/第三定律预测示数的判定原则不变。"
+    }
+  ],
+  "quality": {
+    "status": "review",
+    "errors": [],
+    "warnings": [
+      {
+        "code": "difficulty-peak",
+        "message": "最高难度 5 超过目标学习者常规上限 4",
+        "ref": ""
+      }
+    ],
+    "checks": [
+      {
+        "id": "identity",
+        "status": "pass",
+        "detail": "designId=ld-a559f468c950"
+      },
+      {
+        "id": "ids.unique",
+        "status": "pass",
+        "detail": "6 个知识点、2 个目标"
+      },
+      {
+        "id": "refs.integrity",
+        "status": "pass",
+        "detail": "引用完整"
+      },
+      {
+        "id": "prerequisites.dag",
+        "status": "pass",
+        "detail": "先修关系无环且顺序合理"
+      },
+      {
+        "id": "objectives.prerequisites",
+        "status": "pass",
+        "detail": "目标先修顺序合理"
+      },
+      {
+        "id": "objectives.verifiable",
+        "status": "pass",
+        "detail": "2 个目标均含可观察动作与证据要求"
+      },
+      {
+        "id": "knowledge.fields",
+        "status": "pass",
+        "detail": "关键概念与掌握证据已检查"
+      },
+      {
+        "id": "knowledge.connected",
+        "status": "pass",
+        "detail": "6 个节点、22 条边、1 个连通分量"
+      },
+      {
+        "id": "knowledge.duplicates",
+        "status": "pass",
+        "detail": "重复对：0"
+      },
+      {
+        "id": "knowledge.count",
+        "status": "pass",
+        "detail": "6 个知识点，平均 10 分钟/个"
+      },
+      {
+        "id": "knowledge.depth-fit",
+        "status": "warn",
+        "detail": "平均 3.7 / 最高 5，上限 4"
+      },
+      {
+        "id": "misconceptions.quality",
+        "status": "pass",
+        "detail": "4 条误解"
+      },
+      {
+        "id": "assessment.aligned",
+        "status": "pass",
+        "detail": "2 个考核与 2 个目标一一对应"
+      },
+      {
+        "id": "teaching.complete",
+        "status": "pass",
+        "detail": "6 条概念解释、6 组示例、16 条联系"
+      },
+      {
+        "id": "subject.consistency",
+        "status": "pass",
+        "detail": "本学科方法命中 4 个知识点；最强外部学科 mathematics 主题词命中 1 个"
+      },
+      {
+        "id": "formulas.fit",
+        "status": "pass",
+        "detail": "5 条公式通过结构检查"
+      },
+      {
+        "id": "source.grounding",
+        "status": "pass",
+        "detail": "主题生成模式，未引用外部材料"
+      },
+      {
+        "id": "scope.present",
+        "status": "pass",
+        "detail": "包含 4 项，排除 2 项"
+      },
+      {
+        "id": "prerequisite.gaps",
+        "status": "pass",
+        "detail": "1 项先修缺口"
+      },
+      {
+        "id": "audience.fit",
+        "status": "pass",
+        "detail": "高中学习者 / 60 分钟"
+      },
+      {
+        "id": "compatibility.plan-v2",
+        "status": "pass",
+        "detail": "6 个知识点、2 个目标与 V2 完全一致"
+      }
+    ],
+    "stats": {
+      "subjectFamily": "physics",
+      "knowledgePoints": 6,
+      "objectives": 2,
+      "misconceptions": 4,
+      "assessments": 2,
+      "formulas": 5,
+      "rules": 12,
+      "relationships": 12,
+      "prerequisiteEdges": 6,
+      "connections": 16,
+      "sourceRefs": 0,
+      "sourceCoverage": 0,
+      "graphComponents": 1,
+      "duplicatePairs": 0,
+      "difficultyMean": 3.7,
+      "difficultyMax": 5
+    }
+  },
+  "provenance": {
+    "sourceMode": "topic-only",
+    "sourceChars": 0,
+    "generatedAt": "2026-12-05T17:13:30.945Z",
+    "model": "deepseek-v4.1-flash",
+    "planVersion": 2,
+    "projection": "native",
+    "derivedFields": []
+  },
+  "compatibility": {
+    "planVersion": 2,
+    "planSchema": "learning-plan-v2",
+    "idSchemes": {
+      "knowledgePoint": "kp.*",
+      "objective": "goal.N",
+      "assessment": "ab.goal.N",
+      "misconception": "goal.N.mK"
+    }
+  }
+}

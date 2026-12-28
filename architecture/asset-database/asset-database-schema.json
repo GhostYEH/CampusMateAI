@@ -873,8 +873,6 @@
     "licenseFileStatus",
     "licenseStatus",
     "scaleFactorApplied",
-    "absolutePath",
-    "previewAbsolutePath",
     "curatedNotes"
    ],
    "properties": {
@@ -905,9 +903,6 @@
     "filePath": {
      "type": "string",
      "pattern": "^assets/approved/[a-z]+/[^/]+\\.glb$"
-    },
-    "absolutePath": {
-     "type": "string"
     },
     "compatibleBiome": {
      "type": "array",
@@ -1302,10 +1297,6 @@
      ],
      "additionalProperties": true
     },
-    "previewAbsolutePath": {
-     "type": "string",
-     "description": "预览图绝对路径，供本地校验与工具读取。"
-    },
     "curatedNotes": {
      "type": "string",
      "description": "人工整理的用途/摆放说明；与原始 manifest notes 分开保存。"
@@ -1428,9 +1419,7 @@
     "thumbnailPath",
     "licensePath",
     "licenseFileStatus",
-    "licenseStatus",
-    "absolutePath",
-    "previewAbsolutePath"
+    "licenseStatus"
    ],
    "measurement": [
     "textureSize",

@@ -1,10 +1,6 @@
 """Multi-user study rooms: member presence, a shared pomodoro and room chat.
 
-This is deliberately separate from the collaborative *classroom* repository
-(``learning_room_repository``): a study room carries no courseware or media and
-no audio/video. It only keeps member presence, one host-controlled shared timer
-and lightweight encouragement messages, so every client can mirror it over
-plain HTTP polling.
+Clients mirror study room state through HTTP polling.
 """
 
 from __future__ import annotations

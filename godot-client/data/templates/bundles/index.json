@@ -1,0 +1,138 @@
+{
+  "version": "1.0.0",
+  "publishedAt": "2026-12-06T03:32:23.381Z",
+  "bundles": [
+    {
+      "templateId": "tpl.academy",
+      "worldId": "world.template.academy",
+      "title": "河湾学院",
+      "mode": "generic",
+      "entryScene": {
+        "sceneKey": "region.academy.south-gate",
+        "spawnId": "spawn.player.start",
+        "position": [
+          0,
+          0,
+          44
+        ],
+        "facing": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "assets": 44,
+      "bundleFile": "tpl.academy.bundle.json"
+    },
+    {
+      "templateId": "tpl.laboratory",
+      "worldId": "world.template.laboratory",
+      "title": "力场实验场",
+      "mode": "generic",
+      "entryScene": {
+        "sceneKey": "region.lab.meter-gate",
+        "spawnId": "spawn.player.start",
+        "position": [
+          0,
+          0,
+          46
+        ],
+        "facing": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "assets": 31,
+      "bundleFile": "tpl.laboratory.bundle.json"
+    },
+    {
+      "templateId": "tpl.workshop",
+      "worldId": "world.template.workshop",
+      "title": "工序工坊镇",
+      "mode": "generic",
+      "entryScene": {
+        "sceneKey": "region.workshop.clock-gate",
+        "spawnId": "spawn.player.start",
+        "position": [
+          0,
+          0,
+          46
+        ],
+        "facing": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "assets": 35,
+      "bundleFile": "tpl.workshop.bundle.json"
+    },
+    {
+      "templateId": "tpl.historic",
+      "worldId": "world.template.historic",
+      "title": "旧城档案区",
+      "mode": "generic",
+      "entryScene": {
+        "sceneKey": "region.historic.south-gate",
+        "spawnId": "spawn.player.start",
+        "position": [
+          0,
+          0,
+          46
+        ],
+        "facing": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "assets": 39,
+      "bundleFile": "tpl.historic.bundle.json"
+    },
+    {
+      "templateId": "tpl.nature",
+      "worldId": "world.template.nature",
+      "title": "河谷观测站",
+      "mode": "generic",
+      "entryScene": {
+        "sceneKey": "region.nature.river-camp",
+        "spawnId": "spawn.player.start",
+        "position": [
+          0,
+          0,
+          46
+        ],
+        "facing": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "assets": 43,
+      "bundleFile": "tpl.nature.bundle.json"
+    },
+    {
+      "templateId": "tpl.nexus",
+      "worldId": "world.template.nexus",
+      "title": "数字抽象枢纽",
+      "mode": "generic",
+      "entryScene": {
+        "sceneKey": "region.nexus.interface-gate",
+        "spawnId": "spawn.player.start",
+        "position": [
+          0,
+          0,
+          46
+        ],
+        "facing": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "assets": 30,
+      "bundleFile": "tpl.nexus.bundle.json"
+    }
+  ]
+}

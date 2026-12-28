@@ -1,0 +1,1963 @@
+{
+  "gameDesignVersion": "1.0",
+  "contract": "game-design",
+  "gameDesignId": "gd-73e695283c1f",
+  "learningDesignRef": {
+    "designId": "ld-a9a6332975cb",
+    "designVersion": "1.0",
+    "contract": "learning-design",
+    "planVersion": 2,
+    "planProvided": false
+  },
+  "basicInformation": {
+    "subject": "数学",
+    "subjectArea": "mathematics",
+    "topic": "矩阵的初等行变换",
+    "targetAudience": "本科学习者",
+    "audienceCode": "undergraduate",
+    "difficulty": 3,
+    "estimatedDuration": 60,
+    "language": "zh-CN"
+  },
+  "gameSetting": {
+    "gameTitle": "矩阵行变换工坊",
+    "narrative": "玩家进入矩阵行变换工坊，担任消元工程师。工坊里堆放着三类待处理矩阵：一张需要判断合法行操作并写出初等矩阵的操作记录表，一个要化为行阶梯形与简化行阶梯形的3×4矩阵，以及一个含参数k的增广矩阵。玩家必须用整行操作、左乘验证、主元顺序检查、秩比较和自由变量标记，修复错误记录并提交可复核证据。每次修正都对应一个学习目标：先保证操作合法可逆，再控制消元程序达到标准形状，最后依据不变量判定解结构并参数化通解。",
+    "theme": "矩阵消元与解结构",
+    "worldContext": "工坊由操作记录表、初等矩阵卡、消元稿、REF/RREF判定表和秩比较面板组成。玩家面对的是整行操作与矩阵形状的语义关系，而不是单纯计算：每张卡代表一类行变换，每条记录必须能还原，每份消元稿要接受主元列与零行检查，每个解类型都要由矛盾行和秩证据支持。"
+  },
+  "missions": [
+    {
+      "missionId": "mission.1",
+      "title": "行变换操作台与消元整备",
+      "description": "玩家先辨认三类初等行变换并完成左乘验证，再把一个3×4矩阵按列指针化为行阶梯形与简化行阶梯形，修复不合法的操作记录和漏清的主元列。",
+      "relatedObjectives": [
+        "goal.1",
+        "goal.2"
+      ],
+      "completionCondition": "完成合法操作记录表、初等矩阵左乘验证与3×4矩阵的REF/RREF消元稿，且判定表全部通过。",
+      "completionRule": {
+        "type": "all-tasks",
+        "taskIds": [
+          "task.1",
+          "task.2",
+          "task.3",
+          "task.4"
+        ],
+        "minTasks": 4
+      },
+      "levelIds": [
+        "level.1",
+        "level.2"
+      ],
+      "taskIds": [
+        "task.1",
+        "task.2",
+        "task.3",
+        "task.4"
+      ]
+    },
+    {
+      "missionId": "mission.2",
+      "title": "解结构诊断台",
+      "description": "玩家面对含参数k的增广矩阵和若干阶梯形结果，利用矛盾行、秩比较与自由变量个数判定无解、唯一解或无穷多解，并写出参数化通解。",
+      "relatedObjectives": [
+        "goal.3"
+      ],
+      "completionCondition": "完成含参数增广矩阵的秩记录、解类型分类和参数化通解，且矛盾行检查与自由变量计数一致。",
+      "completionRule": {
+        "type": "all-tasks",
+        "taskIds": [
+          "task.5",
+          "task.6"
+        ],
+        "minTasks": 2
+      },
+      "levelIds": [
+        "level.3"
+      ],
+      "taskIds": [
+        "task.5",
+        "task.6"
+      ]
+    }
+  ],
+  "levels": [
+    {
+      "levelId": "level.1",
+      "missionId": "mission.1",
+      "sequence": 1,
+      "title": "给定一个3×3矩阵和一条目标行操作",
+      "relatedKnowledgePoints": [
+        "kp.row-operation-types",
+        "kp.elementary-matrices"
+      ],
+      "objectiveIds": [
+        "goal.1"
+      ],
+      "difficulty": 3,
+      "unlockCondition": "进入任务空间即可开始",
+      "unlockRule": {
+        "type": "start",
+        "refs": []
+      },
+      "taskIds": [
+        "task.1",
+        "task.2"
+      ]
+    },
+    {
+      "levelId": "level.2",
+      "missionId": "mission.1",
+      "sequence": 2,
+      "title": "给定一个3×4矩阵",
+      "relatedKnowledgePoints": [
+        "kp.row-echelon",
+        "kp.gaussian-elimination",
+        "kp.gauss-jordan"
+      ],
+      "objectiveIds": [
+        "goal.2"
+      ],
+      "difficulty": 4,
+      "unlockCondition": "完成 level.1 后解锁",
+      "unlockRule": {
+        "type": "level-complete",
+        "refs": [
+          "level.1"
+        ]
+      },
+      "taskIds": [
+        "task.3",
+        "task.4"
+      ]
+    },
+    {
+      "levelId": "level.3",
+      "missionId": "mission.2",
+      "sequence": 3,
+      "title": "给定一个含参数的线性方程组增广矩阵",
+      "relatedKnowledgePoints": [
+        "kp.rank-invariance",
+        "kp.solve-linear-system"
+      ],
+      "objectiveIds": [
+        "goal.3"
+      ],
+      "difficulty": 4,
+      "unlockCondition": "完成 level.2 后解锁",
+      "unlockRule": {
+        "type": "level-complete",
+        "refs": [
+          "level.2"
+        ]
+      },
+      "taskIds": [
+        "task.5",
+        "task.6"
+      ]
+    }
+  ],
+  "gameTasks": [
+    {
+      "taskId": "task.1",
+      "levelId": "level.1",
+      "missionId": "mission.1",
+      "sequence": 1,
+      "taskType": "inspection",
+      "mode": "exploration",
+      "description": "学生检查一个3×3矩阵和若干候选行操作，辨认哪些操作属于三类初等行变换，并把合法操作与由单位阵一次行变换得到的初等矩阵配对，排除倍乘0、只改单个元素和左乘改列等边界样本。",
+      "relatedKnowledgePoints": [
+        "kp.row-operation-types",
+        "kp.elementary-matrices"
+      ],
+      "objectiveId": "goal.1",
+      "misconceptionIds": [
+        "goal.1.m1",
+        "goal.1.m2",
+        "goal.1.m3"
+      ],
+      "assessmentId": "ab.goal.1",
+      "requiredActions": [
+        "inspect",
+        "select",
+        "compare"
+      ],
+      "expectedResult": "合法操作与初等矩阵一一匹配，边界样本被标为不合法，并留下判断依据。",
+      "validationRule": {
+        "validatorId": "submit.payload",
+        "rule": "inspectedObjectIds 包含关键对象；findings 必须指出决定判断的特征，不能只复述对象名称。",
+        "evidenceFields": [
+          "inspectedObjectIds",
+          "findings"
+        ]
+      },
+      "successFeedback": "合法操作与初等矩阵完全匹配，边界错误被排除，判断依据指向整行与可逆条件。",
+      "failureFeedback": "若把倍乘0或只改单个元素当作合法操作，回到整行操作与非零倍数条件重查。",
+      "interaction": {
+        "interactionType": "inspection",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "inspectedObjectIds",
+            "findings"
+          ],
+          "properties": {
+            "inspectedObjectIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "minItems": 1,
+              "maxItems": 6
+            },
+            "findings": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 500
+            }
+          }
+        },
+        "action": "inspect",
+        "actions": [
+          "inspect",
+          "select",
+          "compare"
+        ],
+        "submitAction": "submit",
+        "validationRef": "submit.payload",
+        "stateTransition": {
+          "initial": "ready",
+          "onSuccess": "completed",
+          "onFailure": "retry"
+        },
+        "feedbackRef": "feedback.task.1",
+        "evidenceFields": [
+          "inspectedObjectIds",
+          "findings"
+        ]
+      },
+      "execution": {
+        "status": "planned",
+        "validator": {
+          "id": "submit.payload",
+          "status": "planned",
+          "owner": "集成阶段（提交校验运行时）",
+          "entry": "game-vite/src/activities/submit-validate.ts"
+        },
+        "note": "合同已定义，运行时尚无执行器；不得标记为可玩。"
+      }
+    },
+    {
+      "taskId": "task.2",
+      "levelId": "level.1",
+      "missionId": "mission.1",
+      "sequence": 2,
+      "taskType": "simulation",
+      "mode": "simulation",
+      "description": "学生针对给定3×3矩阵和一条目标行操作，在操作台设置行号、交换对象或倍数，预测并运行左乘初等矩阵的结果，调整到与手算一致，再为每步写一句可逆还原说明。",
+      "relatedKnowledgePoints": [
+        "kp.row-operation-types",
+        "kp.elementary-matrices"
+      ],
+      "objectiveId": "goal.1",
+      "misconceptionIds": [
+        "goal.1.m1",
+        "goal.1.m3"
+      ],
+      "assessmentId": "ab.goal.1",
+      "requiredActions": [
+        "set-parameter",
+        "run",
+        "adjust",
+        "predict"
+      ],
+      "expectedResult": "操作记录表写出原矩阵、操作记号、初等矩阵、左乘结果和可逆性说明，左乘结果逐元素与手算一致。",
+      "validationRule": {
+        "validatorId": "matrix.row-echelon",
+        "rule": "parameterValues 在允许范围内；prediction 与 observation 的差异被记录；结论必须解释哪个变量导致了变化。",
+        "evidenceFields": [
+          "parameterValues",
+          "prediction",
+          "observation"
+        ]
+      },
+      "successFeedback": "左乘结果与手算逐元素一致，并能指出同类还原操作，记录表可作为goal.1证据。",
+      "failureFeedback": "若左乘结果改列或倍乘0不可还原，锁定左乘改行规则并重做整行操作。",
+      "interaction": {
+        "interactionType": "simulation",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "parameterValues",
+            "prediction",
+            "observation"
+          ],
+          "properties": {
+            "parameterValues": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "prediction": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 300
+            },
+            "observation": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 400
+            }
+          }
+        },
+        "action": "set-parameter",
+        "actions": [
+          "set-parameter",
+          "run",
+          "adjust",
+          "predict"
+        ],
+        "submitAction": "submit",
+        "validationRef": "matrix.row-echelon",
+        "stateTransition": {
+          "initial": "ready",
+          "onSuccess": "completed",
+          "onFailure": "retry"
+        },
+        "feedbackRef": "feedback.task.2",
+        "evidenceFields": [
+          "parameterValues",
+          "prediction",
+          "observation"
+        ]
+      },
+      "execution": {
+        "status": "playable",
+        "validator": {
+          "id": "matrix.row-echelon",
+          "status": "planned",
+          "owner": "Agent B（矩阵运行时）",
+          "entry": "game-vite/src/activities/matrix-board.ts"
+        },
+        "note": "合同已定义，运行时尚无执行器；不得标记为可玩。"
+      }
+    },
+    {
+      "taskId": "task.3",
+      "levelId": "level.2",
+      "missionId": "mission.1",
+      "sequence": 3,
+      "taskType": "sequencing",
+      "mode": "challenge",
+      "description": "学生把一组高斯消元与高斯-约当步骤卡排序，形成从3×4矩阵到简化行阶梯形的合法路径；每步比较当前矩阵，检查主元列是否严格右移、零行是否在下方、主元是否为1且主元列其余为0。",
+      "relatedKnowledgePoints": [
+        "kp.row-echelon",
+        "kp.gaussian-elimination",
+        "kp.gauss-jordan"
+      ],
+      "objectiveId": "goal.2",
+      "misconceptionIds": [
+        "goal.2.m1",
+        "goal.2.m2",
+        "goal.2.m3"
+      ],
+      "assessmentId": "ab.goal.2",
+      "requiredActions": [
+        "order",
+        "compare"
+      ],
+      "expectedResult": "排序后的步骤链得到简化行阶梯形，REF与RREF判定表逐项勾选，并标出哪些步骤只属于高斯-约当。",
+      "validationRule": {
+        "validatorId": "route.order",
+        "rule": "orderedIds 满足依赖/时间顺序；rationale 指出首个关键依赖，并说明互换后会在哪里失败。",
+        "evidenceFields": [
+          "orderedIds",
+          "rationale"
+        ]
+      },
+      "successFeedback": "步骤链使主元列严格右移，RREF条件全部满足，且能区分向下消元与向上清零。",
+      "failureFeedback": "若把行阶梯形误加主元为1或漏掉向上清零，按判定表回退并重排相关步骤。",
+      "interaction": {
+        "interactionType": "sequencing",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "orderedIds",
+            "rationale"
+          ],
+          "properties": {
+            "orderedIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "minItems": 2,
+              "maxItems": 8
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 400
+            }
+          }
+        },
+        "action": "order",
+        "actions": [
+          "order",
+          "compare"
+        ],
+        "submitAction": "submit",
+        "validationRef": "route.order",
+        "stateTransition": {
+          "initial": "ready",
+          "onSuccess": "completed",
+          "onFailure": "retry"
+        },
+        "feedbackRef": "feedback.task.3",
+        "evidenceFields": [
+          "orderedIds",
+          "rationale"
+        ]
+      },
+      "execution": {
+        "status": "playable",
+        "validator": {
+          "id": "route.order",
+          "status": "available",
+          "owner": "runtime/route",
+          "entry": "game-vite/src/game/KnowledgeGame.ts"
+        },
+        "note": "运行时有已登记的校验器，可进入试玩。"
+      }
+    },
+    {
+      "taskId": "task.4",
+      "levelId": "level.2",
+      "missionId": "mission.1",
+      "sequence": 4,
+      "taskType": "diagnosis",
+      "mode": "challenge",
+      "description": "学生诊断一份含错误的消元稿，例如从右往左选主元、零行位置错误或RREF漏清主元上方元素；定位错误步骤，选择最小修正操作并复测判定表。",
+      "relatedKnowledgePoints": [
+        "kp.row-echelon",
+        "kp.gaussian-elimination",
+        "kp.gauss-jordan"
+      ],
+      "objectiveId": "goal.2",
+      "misconceptionIds": [
+        "goal.2.m2",
+        "goal.2.m3"
+      ],
+      "assessmentId": "ab.goal.2",
+      "requiredActions": [
+        "diagnose",
+        "select",
+        "submit"
+      ],
+      "expectedResult": "指出错误步骤及程序约束，提交最小修正后的操作与矩阵，复测通过REF/RREF判定表。",
+      "validationRule": {
+        "validatorId": "submit.payload",
+        "rule": "hypothesisId 与 checks 能区分至少两个候选原因；fix 后 retest 通过；说明排除依据，不能靠试错堆叠。",
+        "evidenceFields": [
+          "hypothesisId",
+          "checks",
+          "fix",
+          "retest"
+        ]
+      },
+      "successFeedback": "错误步骤被最小修正，主元顺序与清零条件恢复，诊断证据可复核。",
+      "failureFeedback": "若只改最终矩阵而未解释程序约束，回到列指针与RREF判定表逐列重查。",
+      "interaction": {
+        "interactionType": "diagnosis",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "hypothesisId",
+            "checks",
+            "fix",
+            "retest"
+          ],
+          "properties": {
+            "hypothesisId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "checks": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 8,
+                "maxLength": 300
+              },
+              "minItems": 1,
+              "maxItems": 5
+            },
+            "fix": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 300
+            },
+            "retest": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 300
+            }
+          }
+        },
+        "action": "diagnose",
+        "actions": [
+          "diagnose",
+          "select",
+          "submit"
+        ],
+        "submitAction": "submit",
+        "validationRef": "submit.payload",
+        "stateTransition": {
+          "initial": "ready",
+          "onSuccess": "completed",
+          "onFailure": "retry"
+        },
+        "feedbackRef": "feedback.task.4",
+        "evidenceFields": [
+          "hypothesisId",
+          "checks",
+          "fix",
+          "retest"
+        ]
+      },
+      "execution": {
+        "status": "planned",
+        "validator": {
+          "id": "submit.payload",
+          "status": "planned",
+          "owner": "集成阶段（提交校验运行时）",
+          "entry": "game-vite/src/activities/submit-validate.ts"
+        },
+        "note": "合同已定义，运行时尚无执行器；不得标记为可玩。"
+      }
+    },
+    {
+      "taskId": "task.5",
+      "levelId": "level.3",
+      "missionId": "mission.2",
+      "sequence": 5,
+      "taskType": "decision-making",
+      "mode": "challenge",
+      "description": "学生面对若干含参数增广矩阵的阶梯形结果，包括矛盾行和冗余行，选择无解、唯一解或无穷多解，并用rank(A)与rank([A|b])比较、把矛盾行翻译成方程来解释取舍。",
+      "relatedKnowledgePoints": [
+        "kp.rank-invariance",
+        "kp.solve-linear-system"
+      ],
+      "objectiveId": "goal.3",
+      "misconceptionIds": [
+        "goal.3.m1",
+        "goal.3.m2"
+      ],
+      "assessmentId": "ab.goal.3",
+      "requiredActions": [
+        "select",
+        "explain",
+        "submit"
+      ],
+      "expectedResult": "为每个结果选择解类型，附上秩比较与矛盾行翻译证据，能区分矛盾行和全零冗余行。",
+      "validationRule": {
+        "validatorId": "submit.payload",
+        "rule": "choiceId 与证据一致；rationale 说明取舍和被放弃方案的代价；不能只写“我觉得”。",
+        "evidenceFields": [
+          "choiceId",
+          "evidenceIds",
+          "rationale"
+        ]
+      },
+      "successFeedback": "解类型与秩比较、矛盾行证据一致，矛盾行和冗余行未被混淆。",
+      "failureFeedback": "若把矛盾行当有解，先把该行翻译成0=非零并重新比较秩。",
+      "interaction": {
+        "interactionType": "decision-making",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "choiceId",
+            "evidenceIds",
+            "rationale"
+          ],
+          "properties": {
+            "choiceId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "evidenceIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "minItems": 1,
+              "maxItems": 6
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 500
+            }
+          }
+        },
+        "action": "select",
+        "actions": [
+          "select",
+          "explain",
+          "submit"
+        ],
+        "submitAction": "submit",
+        "validationRef": "submit.payload",
+        "stateTransition": {
+          "initial": "ready",
+          "onSuccess": "completed",
+          "onFailure": "retry"
+        },
+        "feedbackRef": "feedback.task.5",
+        "evidenceFields": [
+          "choiceId",
+          "evidenceIds",
+          "rationale"
+        ]
+      },
+      "execution": {
+        "status": "planned",
+        "validator": {
+          "id": "submit.payload",
+          "status": "planned",
+          "owner": "集成阶段（提交校验运行时）",
+          "entry": "game-vite/src/activities/submit-validate.ts"
+        },
+        "note": "合同已定义，运行时尚无执行器；不得标记为可玩。"
+      }
+    },
+    {
+      "taskId": "task.6",
+      "levelId": "level.3",
+      "missionId": "mission.2",
+      "sequence": 6,
+      "taskType": "challenge",
+      "mode": "challenge",
+      "description": "学生独立处理一个含参数k的增广矩阵，完成消元并记录rank(A)与rank([A|b])，按k取值分类解类型，再用自由变量个数n-rank(A)写出通解或说明无解。",
+      "relatedKnowledgePoints": [
+        "kp.rank-invariance",
+        "kp.solve-linear-system"
+      ],
+      "objectiveId": "goal.3",
+      "misconceptionIds": [
+        "goal.3.m1",
+        "goal.3.m2",
+        "goal.3.m3"
+      ],
+      "assessmentId": "ab.goal.3",
+      "requiredActions": [
+        "submit",
+        "explain"
+      ],
+      "expectedResult": "提交消元稿、秩记录、k分类表与参数化通解；自由变量个数、主元变量表达和k边界一致。",
+      "validationRule": {
+        "validatorId": "submit.payload",
+        "rule": "answer 正确或可辩护；work 展示关键中间步骤；explanation 说明适用条件和一处容易失效的边界。",
+        "evidenceFields": [
+          "answer",
+          "work",
+          "explanation"
+        ]
+      },
+      "successFeedback": "分类与通解随k取值一致，自由变量个数和主元变量表达均正确，形成goal.3证据。",
+      "failureFeedback": "若把所有变量当自由变量或漏掉k边界，按主元列/非主元列重新标记并补全通解。",
+      "interaction": {
+        "interactionType": "challenge",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "answer",
+            "work",
+            "explanation"
+          ],
+          "properties": {
+            "answer": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "work": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 800
+            },
+            "explanation": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 500
+            }
+          }
+        },
+        "action": "submit",
+        "actions": [
+          "submit",
+          "explain"
+        ],
+        "submitAction": "submit",
+        "validationRef": "submit.payload",
+        "stateTransition": {
+          "initial": "ready",
+          "onSuccess": "completed",
+          "onFailure": "retry"
+        },
+        "feedbackRef": "feedback.task.6",
+        "evidenceFields": [
+          "answer",
+          "work",
+          "explanation"
+        ]
+      },
+      "execution": {
+        "status": "planned",
+        "validator": {
+          "id": "submit.payload",
+          "status": "planned",
+          "owner": "集成阶段（提交校验运行时）",
+          "entry": "game-vite/src/activities/submit-validate.ts"
+        },
+        "note": "合同已定义，运行时尚无执行器；不得标记为可玩。"
+      }
+    }
+  ],
+  "gameObjects": [
+    {
+      "objectId": "obj.kp.row-operation-types",
+      "label": "三类初等行变换及其可逆性",
+      "semanticRole": "representation",
+      "relatedConceptId": "kp.row-operation-types",
+      "objectiveId": "goal.1",
+      "interactionId": "task.1",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect"
+      ],
+      "assetCategory": "device",
+      "requiredState": "visible",
+      "unlockCondition": "进入任务空间即可开始"
+    },
+    {
+      "objectId": "obj.kp.elementary-matrices",
+      "label": "初等矩阵与左乘表示",
+      "semanticRole": "representation",
+      "relatedConceptId": "kp.elementary-matrices",
+      "objectiveId": "goal.1",
+      "interactionId": "task.1",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect"
+      ],
+      "assetCategory": "board",
+      "requiredState": "visible",
+      "unlockCondition": "进入任务空间即可开始"
+    },
+    {
+      "objectId": "obj.kp.row-echelon",
+      "label": "行阶梯形与简化行阶梯形",
+      "semanticRole": "representation",
+      "relatedConceptId": "kp.row-echelon",
+      "objectiveId": "goal.2",
+      "interactionId": "task.3",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect"
+      ],
+      "assetCategory": "structure",
+      "requiredState": "visible",
+      "unlockCondition": "完成 level.1 后解锁"
+    },
+    {
+      "objectId": "obj.kp.gaussian-elimination",
+      "label": "高斯消元：向下化阶梯形",
+      "semanticRole": "representation",
+      "relatedConceptId": "kp.gaussian-elimination",
+      "objectiveId": "goal.2",
+      "interactionId": "task.3",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect"
+      ],
+      "assetCategory": "device",
+      "requiredState": "visible",
+      "unlockCondition": "完成 level.1 后解锁"
+    },
+    {
+      "objectId": "obj.kp.gauss-jordan",
+      "label": "高斯-约当消元与简化行阶梯形",
+      "semanticRole": "representation",
+      "relatedConceptId": "kp.gauss-jordan",
+      "objectiveId": "goal.2",
+      "interactionId": "task.3",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect"
+      ],
+      "assetCategory": "device",
+      "requiredState": "visible",
+      "unlockCondition": "完成 level.1 后解锁"
+    },
+    {
+      "objectId": "obj.kp.rank-invariance",
+      "label": "初等行变换的不变量：秩与解集",
+      "semanticRole": "representation",
+      "relatedConceptId": "kp.rank-invariance",
+      "objectiveId": "goal.3",
+      "interactionId": "task.5",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect"
+      ],
+      "assetCategory": "board",
+      "requiredState": "visible",
+      "unlockCondition": "完成 level.2 后解锁"
+    },
+    {
+      "objectId": "obj.kp.solve-linear-system",
+      "label": "用行变换解线性方程组并判定解结构",
+      "semanticRole": "representation",
+      "relatedConceptId": "kp.solve-linear-system",
+      "objectiveId": "goal.3",
+      "interactionId": "task.5",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect"
+      ],
+      "assetCategory": "device",
+      "requiredState": "visible",
+      "unlockCondition": "完成 level.2 后解锁"
+    },
+    {
+      "objectId": "obj.task-1.target.1",
+      "label": "目标对象：三类初等行变换及其可逆性",
+      "semanticRole": "target",
+      "relatedConceptId": "kp.row-operation-types",
+      "objectiveId": "goal.1",
+      "interactionId": "task.1",
+      "initialState": "ready",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "specimen",
+      "requiredState": "visible",
+      "unlockCondition": "进入任务空间即可开始"
+    },
+    {
+      "objectId": "obj.task-1.evidence.2",
+      "label": "证据材料：初等矩阵与左乘表示",
+      "semanticRole": "evidence",
+      "relatedConceptId": "kp.elementary-matrices",
+      "objectiveId": "goal.1",
+      "interactionId": "task.1",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "document",
+      "requiredState": "visible",
+      "unlockCondition": "进入任务空间即可开始"
+    },
+    {
+      "objectId": "obj.task-2.tool.1",
+      "label": "操作工具：三类初等行变换及其可逆性",
+      "semanticRole": "tool",
+      "relatedConceptId": "kp.row-operation-types",
+      "objectiveId": "goal.1",
+      "interactionId": "task.2",
+      "initialState": "ready",
+      "availableActions": [
+        "set-parameter",
+        "run",
+        "adjust",
+        "predict"
+      ],
+      "assetCategory": "instrument",
+      "requiredState": "unlocked",
+      "unlockCondition": "进入任务空间即可开始"
+    },
+    {
+      "objectId": "obj.task-2.target.2",
+      "label": "目标对象：初等矩阵与左乘表示",
+      "semanticRole": "target",
+      "relatedConceptId": "kp.elementary-matrices",
+      "objectiveId": "goal.1",
+      "interactionId": "task.2",
+      "initialState": "ready",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "specimen",
+      "requiredState": "visible",
+      "unlockCondition": "进入任务空间即可开始"
+    },
+    {
+      "objectId": "obj.task-2.feedback.3",
+      "label": "反馈装置：三类初等行变换及其可逆性",
+      "semanticRole": "feedback",
+      "relatedConceptId": "kp.row-operation-types",
+      "objectiveId": "goal.1",
+      "interactionId": "task.2",
+      "initialState": "hidden",
+      "availableActions": [
+        "inspect"
+      ],
+      "assetCategory": "marker",
+      "requiredState": "hidden",
+      "unlockCondition": "进入任务空间即可开始"
+    },
+    {
+      "objectId": "obj.task-2.evidence.4",
+      "label": "证据材料：初等矩阵与左乘表示",
+      "semanticRole": "evidence",
+      "relatedConceptId": "kp.elementary-matrices",
+      "objectiveId": "goal.1",
+      "interactionId": "task.2",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "document",
+      "requiredState": "visible",
+      "unlockCondition": "进入任务空间即可开始"
+    },
+    {
+      "objectId": "obj.task-3.target.1",
+      "label": "目标对象：行阶梯形与简化行阶梯形",
+      "semanticRole": "target",
+      "relatedConceptId": "kp.row-echelon",
+      "objectiveId": "goal.2",
+      "interactionId": "task.3",
+      "initialState": "ready",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "specimen",
+      "requiredState": "visible",
+      "unlockCondition": "完成 level.1 后解锁"
+    },
+    {
+      "objectId": "obj.task-3.target.2",
+      "label": "目标对象：高斯消元：向下化阶梯形",
+      "semanticRole": "target",
+      "relatedConceptId": "kp.gaussian-elimination",
+      "objectiveId": "goal.2",
+      "interactionId": "task.3",
+      "initialState": "ready",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "specimen",
+      "requiredState": "visible",
+      "unlockCondition": "完成 level.1 后解锁"
+    },
+    {
+      "objectId": "obj.task-3.target.3",
+      "label": "目标对象：高斯-约当消元与简化行阶梯形",
+      "semanticRole": "target",
+      "relatedConceptId": "kp.gauss-jordan",
+      "objectiveId": "goal.2",
+      "interactionId": "task.3",
+      "initialState": "ready",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "specimen",
+      "requiredState": "visible",
+      "unlockCondition": "完成 level.1 后解锁"
+    },
+    {
+      "objectId": "obj.task-3.evidence.4",
+      "label": "证据材料：行阶梯形与简化行阶梯形",
+      "semanticRole": "evidence",
+      "relatedConceptId": "kp.row-echelon",
+      "objectiveId": "goal.2",
+      "interactionId": "task.3",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "document",
+      "requiredState": "visible",
+      "unlockCondition": "完成 level.1 后解锁"
+    },
+    {
+      "objectId": "obj.task-4.target.1",
+      "label": "目标对象：行阶梯形与简化行阶梯形",
+      "semanticRole": "target",
+      "relatedConceptId": "kp.row-echelon",
+      "objectiveId": "goal.2",
+      "interactionId": "task.4",
+      "initialState": "ready",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "specimen",
+      "requiredState": "visible",
+      "unlockCondition": "完成 level.1 后解锁"
+    },
+    {
+      "objectId": "obj.task-4.tool.2",
+      "label": "操作工具：高斯消元：向下化阶梯形",
+      "semanticRole": "tool",
+      "relatedConceptId": "kp.gaussian-elimination",
+      "objectiveId": "goal.2",
+      "interactionId": "task.4",
+      "initialState": "ready",
+      "availableActions": [
+        "diagnose",
+        "select",
+        "submit"
+      ],
+      "assetCategory": "instrument",
+      "requiredState": "unlocked",
+      "unlockCondition": "完成 level.1 后解锁"
+    },
+    {
+      "objectId": "obj.task-4.evidence.3",
+      "label": "证据材料：高斯-约当消元与简化行阶梯形",
+      "semanticRole": "evidence",
+      "relatedConceptId": "kp.gauss-jordan",
+      "objectiveId": "goal.2",
+      "interactionId": "task.4",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "document",
+      "requiredState": "visible",
+      "unlockCondition": "完成 level.1 后解锁"
+    },
+    {
+      "objectId": "obj.task-5.character.1",
+      "label": "角色：初等行变换的不变量：秩与解集",
+      "semanticRole": "character",
+      "relatedConceptId": "kp.rank-invariance",
+      "objectiveId": "goal.3",
+      "interactionId": "task.5",
+      "initialState": "visible",
+      "availableActions": [
+        "select",
+        "explain"
+      ],
+      "assetCategory": "character",
+      "requiredState": "visible",
+      "unlockCondition": "完成 level.2 后解锁"
+    },
+    {
+      "objectId": "obj.task-5.evidence.2",
+      "label": "证据材料：用行变换解线性方程组并判定解结构",
+      "semanticRole": "evidence",
+      "relatedConceptId": "kp.solve-linear-system",
+      "objectiveId": "goal.3",
+      "interactionId": "task.5",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "document",
+      "requiredState": "visible",
+      "unlockCondition": "完成 level.2 后解锁"
+    },
+    {
+      "objectId": "obj.task-5.target.3",
+      "label": "目标对象：初等行变换的不变量：秩与解集",
+      "semanticRole": "target",
+      "relatedConceptId": "kp.rank-invariance",
+      "objectiveId": "goal.3",
+      "interactionId": "task.5",
+      "initialState": "ready",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "specimen",
+      "requiredState": "visible",
+      "unlockCondition": "完成 level.2 后解锁"
+    },
+    {
+      "objectId": "obj.task-6.target.1",
+      "label": "目标对象：初等行变换的不变量：秩与解集",
+      "semanticRole": "target",
+      "relatedConceptId": "kp.rank-invariance",
+      "objectiveId": "goal.3",
+      "interactionId": "task.6",
+      "initialState": "ready",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "specimen",
+      "requiredState": "visible",
+      "unlockCondition": "完成 level.2 后解锁"
+    },
+    {
+      "objectId": "obj.task-6.tool.2",
+      "label": "操作工具：用行变换解线性方程组并判定解结构",
+      "semanticRole": "tool",
+      "relatedConceptId": "kp.solve-linear-system",
+      "objectiveId": "goal.3",
+      "interactionId": "task.6",
+      "initialState": "ready",
+      "availableActions": [
+        "submit",
+        "explain"
+      ],
+      "assetCategory": "instrument",
+      "requiredState": "unlocked",
+      "unlockCondition": "完成 level.2 后解锁"
+    },
+    {
+      "objectId": "obj.task-6.evidence.3",
+      "label": "证据材料：初等行变换的不变量：秩与解集",
+      "semanticRole": "evidence",
+      "relatedConceptId": "kp.rank-invariance",
+      "objectiveId": "goal.3",
+      "interactionId": "task.6",
+      "initialState": "visible",
+      "availableActions": [
+        "inspect",
+        "select"
+      ],
+      "assetCategory": "document",
+      "requiredState": "visible",
+      "unlockCondition": "完成 level.2 后解锁"
+    }
+  ],
+  "rewards": [
+    {
+      "rewardId": "reward.1",
+      "rewardType": "insight",
+      "rewardCondition": {
+        "type": "misconception-repaired",
+        "taskId": "task.1",
+        "evidenceFields": [
+          "inspectedObjectIds",
+          "findings"
+        ]
+      },
+      "rewardValue": "解锁提示：交换两行",
+      "relatedTaskId": "task.1",
+      "objectiveId": "goal.1"
+    },
+    {
+      "rewardId": "reward.2",
+      "rewardType": "evidence",
+      "rewardCondition": {
+        "type": "misconception-repaired",
+        "taskId": "task.2",
+        "evidenceFields": [
+          "parameterValues",
+          "prediction",
+          "observation"
+        ]
+      },
+      "rewardValue": "获得评估证据：操作记录表写出原矩阵、操作记号、初等矩阵、左乘结果和可逆性说明，左乘结果逐元素与手算一致。",
+      "relatedTaskId": "task.2",
+      "objectiveId": "goal.1"
+    },
+    {
+      "rewardId": "reward.3",
+      "rewardType": "evidence",
+      "rewardCondition": {
+        "type": "misconception-repaired",
+        "taskId": "task.3",
+        "evidenceFields": [
+          "orderedIds",
+          "rationale"
+        ]
+      },
+      "rewardValue": "获得评估证据：排序后的步骤链得到简化行阶梯形，REF与RREF判定表逐项勾选，并标出哪些步骤只属于高斯-约当。",
+      "relatedTaskId": "task.3",
+      "objectiveId": "goal.2"
+    },
+    {
+      "rewardId": "reward.4",
+      "rewardType": "repair",
+      "rewardCondition": {
+        "type": "misconception-repaired",
+        "taskId": "task.4",
+        "evidenceFields": [
+          "hypothesisId",
+          "checks",
+          "fix",
+          "retest"
+        ]
+      },
+      "rewardValue": "获得误解对照：用列指针支架：每步只在当前列选主元，消完下方后把列指针右移一格。",
+      "relatedTaskId": "task.4",
+      "objectiveId": "goal.2"
+    },
+    {
+      "rewardId": "reward.5",
+      "rewardType": "insight",
+      "rewardCondition": {
+        "type": "misconception-repaired",
+        "taskId": "task.5",
+        "evidenceFields": [
+          "choiceId",
+          "evidenceIds",
+          "rationale"
+        ]
+      },
+      "rewardValue": "解锁提示：行空间",
+      "relatedTaskId": "task.5",
+      "objectiveId": "goal.3"
+    },
+    {
+      "rewardId": "reward.6",
+      "rewardType": "mastery",
+      "rewardCondition": {
+        "type": "misconception-repaired",
+        "taskId": "task.6",
+        "evidenceFields": [
+          "answer",
+          "work",
+          "explanation"
+        ]
+      },
+      "rewardValue": "记录为可独立完成：提交消元稿、秩记录、k分类表与参数化通解；自由变量个数、主元变量表达和k边界一致。",
+      "relatedTaskId": "task.6",
+      "objectiveId": "goal.3"
+    }
+  ],
+  "mechanicPlan": [
+    {
+      "objectiveId": "goal.1",
+      "modes": [
+        "exploration",
+        "simulation"
+      ],
+      "mechanicIds": [
+        "inspection",
+        "simulation"
+      ],
+      "rationale": "目标1是apply且知识点为procedure，所以用inspection先排除非法边界，再用simulation真正设置行参数、运行左乘并写可逆说明；目标2是analyze，用sequencing暴露列指针与REF/RREF依赖，用diagnosis修正程序错误；目标3是evaluate，用decision-making比较秩与矛盾行，再用challenge完成含参数通解。机制分别产生匹配证据，而不是把内容套成同一道选择题。"
+    },
+    {
+      "objectiveId": "goal.2",
+      "modes": [
+        "challenge"
+      ],
+      "mechanicIds": [
+        "sequencing",
+        "diagnosis"
+      ],
+      "rationale": "目标1是apply且知识点为procedure，所以用inspection先排除非法边界，再用simulation真正设置行参数、运行左乘并写可逆说明；目标2是analyze，用sequencing暴露列指针与REF/RREF依赖，用diagnosis修正程序错误；目标3是evaluate，用decision-making比较秩与矛盾行，再用challenge完成含参数通解。机制分别产生匹配证据，而不是把内容套成同一道选择题。"
+    },
+    {
+      "objectiveId": "goal.3",
+      "modes": [
+        "challenge"
+      ],
+      "mechanicIds": [
+        "decision-making",
+        "challenge"
+      ],
+      "rationale": "目标1是apply且知识点为procedure，所以用inspection先排除非法边界，再用simulation真正设置行参数、运行左乘并写可逆说明；目标2是analyze，用sequencing暴露列指针与REF/RREF依赖，用diagnosis修正程序错误；目标3是evaluate，用decision-making比较秩与矛盾行，再用challenge完成含参数通解。机制分别产生匹配证据，而不是把内容套成同一道选择题。"
+    }
+  ],
+  "sceneInterface": {
+    "objects": [
+      {
+        "objectId": "obj.kp.row-operation-types",
+        "conceptId": "kp.row-operation-types",
+        "objectiveId": "goal.1",
+        "interactionId": "task.1",
+        "semanticRole": "representation",
+        "assetCategory": "device",
+        "requiredState": "visible",
+        "unlockCondition": "进入任务空间即可开始"
+      },
+      {
+        "objectId": "obj.kp.elementary-matrices",
+        "conceptId": "kp.elementary-matrices",
+        "objectiveId": "goal.1",
+        "interactionId": "task.1",
+        "semanticRole": "representation",
+        "assetCategory": "board",
+        "requiredState": "visible",
+        "unlockCondition": "进入任务空间即可开始"
+      },
+      {
+        "objectId": "obj.kp.row-echelon",
+        "conceptId": "kp.row-echelon",
+        "objectiveId": "goal.2",
+        "interactionId": "task.3",
+        "semanticRole": "representation",
+        "assetCategory": "structure",
+        "requiredState": "visible",
+        "unlockCondition": "完成 level.1 后解锁"
+      },
+      {
+        "objectId": "obj.kp.gaussian-elimination",
+        "conceptId": "kp.gaussian-elimination",
+        "objectiveId": "goal.2",
+        "interactionId": "task.3",
+        "semanticRole": "representation",
+        "assetCategory": "device",
+        "requiredState": "visible",
+        "unlockCondition": "完成 level.1 后解锁"
+      },
+      {
+        "objectId": "obj.kp.gauss-jordan",
+        "conceptId": "kp.gauss-jordan",
+        "objectiveId": "goal.2",
+        "interactionId": "task.3",
+        "semanticRole": "representation",
+        "assetCategory": "device",
+        "requiredState": "visible",
+        "unlockCondition": "完成 level.1 后解锁"
+      },
+      {
+        "objectId": "obj.kp.rank-invariance",
+        "conceptId": "kp.rank-invariance",
+        "objectiveId": "goal.3",
+        "interactionId": "task.5",
+        "semanticRole": "representation",
+        "assetCategory": "board",
+        "requiredState": "visible",
+        "unlockCondition": "完成 level.2 后解锁"
+      },
+      {
+        "objectId": "obj.kp.solve-linear-system",
+        "conceptId": "kp.solve-linear-system",
+        "objectiveId": "goal.3",
+        "interactionId": "task.5",
+        "semanticRole": "representation",
+        "assetCategory": "device",
+        "requiredState": "visible",
+        "unlockCondition": "完成 level.2 后解锁"
+      },
+      {
+        "objectId": "obj.task-1.target.1",
+        "conceptId": "kp.row-operation-types",
+        "objectiveId": "goal.1",
+        "interactionId": "task.1",
+        "semanticRole": "target",
+        "assetCategory": "specimen",
+        "requiredState": "visible",
+        "unlockCondition": "进入任务空间即可开始"
+      },
+      {
+        "objectId": "obj.task-1.evidence.2",
+        "conceptId": "kp.elementary-matrices",
+        "objectiveId": "goal.1",
+        "interactionId": "task.1",
+        "semanticRole": "evidence",
+        "assetCategory": "document",
+        "requiredState": "visible",
+        "unlockCondition": "进入任务空间即可开始"
+      },
+      {
+        "objectId": "obj.task-2.tool.1",
+        "conceptId": "kp.row-operation-types",
+        "objectiveId": "goal.1",
+        "interactionId": "task.2",
+        "semanticRole": "tool",
+        "assetCategory": "instrument",
+        "requiredState": "unlocked",
+        "unlockCondition": "进入任务空间即可开始"
+      },
+      {
+        "objectId": "obj.task-2.target.2",
+        "conceptId": "kp.elementary-matrices",
+        "objectiveId": "goal.1",
+        "interactionId": "task.2",
+        "semanticRole": "target",
+        "assetCategory": "specimen",
+        "requiredState": "visible",
+        "unlockCondition": "进入任务空间即可开始"
+      },
+      {
+        "objectId": "obj.task-2.feedback.3",
+        "conceptId": "kp.row-operation-types",
+        "objectiveId": "goal.1",
+        "interactionId": "task.2",
+        "semanticRole": "feedback",
+        "assetCategory": "marker",
+        "requiredState": "hidden",
+        "unlockCondition": "进入任务空间即可开始"
+      },
+      {
+        "objectId": "obj.task-2.evidence.4",
+        "conceptId": "kp.elementary-matrices",
+        "objectiveId": "goal.1",
+        "interactionId": "task.2",
+        "semanticRole": "evidence",
+        "assetCategory": "document",
+        "requiredState": "visible",
+        "unlockCondition": "进入任务空间即可开始"
+      },
+      {
+        "objectId": "obj.task-3.target.1",
+        "conceptId": "kp.row-echelon",
+        "objectiveId": "goal.2",
+        "interactionId": "task.3",
+        "semanticRole": "target",
+        "assetCategory": "specimen",
+        "requiredState": "visible",
+        "unlockCondition": "完成 level.1 后解锁"
+      },
+      {
+        "objectId": "obj.task-3.target.2",
+        "conceptId": "kp.gaussian-elimination",
+        "objectiveId": "goal.2",
+        "interactionId": "task.3",
+        "semanticRole": "target",
+        "assetCategory": "specimen",
+        "requiredState": "visible",
+        "unlockCondition": "完成 level.1 后解锁"
+      },
+      {
+        "objectId": "obj.task-3.target.3",
+        "conceptId": "kp.gauss-jordan",
+        "objectiveId": "goal.2",
+        "interactionId": "task.3",
+        "semanticRole": "target",
+        "assetCategory": "specimen",
+        "requiredState": "visible",
+        "unlockCondition": "完成 level.1 后解锁"
+      },
+      {
+        "objectId": "obj.task-3.evidence.4",
+        "conceptId": "kp.row-echelon",
+        "objectiveId": "goal.2",
+        "interactionId": "task.3",
+        "semanticRole": "evidence",
+        "assetCategory": "document",
+        "requiredState": "visible",
+        "unlockCondition": "完成 level.1 后解锁"
+      },
+      {
+        "objectId": "obj.task-4.target.1",
+        "conceptId": "kp.row-echelon",
+        "objectiveId": "goal.2",
+        "interactionId": "task.4",
+        "semanticRole": "target",
+        "assetCategory": "specimen",
+        "requiredState": "visible",
+        "unlockCondition": "完成 level.1 后解锁"
+      },
+      {
+        "objectId": "obj.task-4.tool.2",
+        "conceptId": "kp.gaussian-elimination",
+        "objectiveId": "goal.2",
+        "interactionId": "task.4",
+        "semanticRole": "tool",
+        "assetCategory": "instrument",
+        "requiredState": "unlocked",
+        "unlockCondition": "完成 level.1 后解锁"
+      },
+      {
+        "objectId": "obj.task-4.evidence.3",
+        "conceptId": "kp.gauss-jordan",
+        "objectiveId": "goal.2",
+        "interactionId": "task.4",
+        "semanticRole": "evidence",
+        "assetCategory": "document",
+        "requiredState": "visible",
+        "unlockCondition": "完成 level.1 后解锁"
+      },
+      {
+        "objectId": "obj.task-5.character.1",
+        "conceptId": "kp.rank-invariance",
+        "objectiveId": "goal.3",
+        "interactionId": "task.5",
+        "semanticRole": "character",
+        "assetCategory": "character",
+        "requiredState": "visible",
+        "unlockCondition": "完成 level.2 后解锁"
+      },
+      {
+        "objectId": "obj.task-5.evidence.2",
+        "conceptId": "kp.solve-linear-system",
+        "objectiveId": "goal.3",
+        "interactionId": "task.5",
+        "semanticRole": "evidence",
+        "assetCategory": "document",
+        "requiredState": "visible",
+        "unlockCondition": "完成 level.2 后解锁"
+      },
+      {
+        "objectId": "obj.task-5.target.3",
+        "conceptId": "kp.rank-invariance",
+        "objectiveId": "goal.3",
+        "interactionId": "task.5",
+        "semanticRole": "target",
+        "assetCategory": "specimen",
+        "requiredState": "visible",
+        "unlockCondition": "完成 level.2 后解锁"
+      },
+      {
+        "objectId": "obj.task-6.target.1",
+        "conceptId": "kp.rank-invariance",
+        "objectiveId": "goal.3",
+        "interactionId": "task.6",
+        "semanticRole": "target",
+        "assetCategory": "specimen",
+        "requiredState": "visible",
+        "unlockCondition": "完成 level.2 后解锁"
+      },
+      {
+        "objectId": "obj.task-6.tool.2",
+        "conceptId": "kp.solve-linear-system",
+        "objectiveId": "goal.3",
+        "interactionId": "task.6",
+        "semanticRole": "tool",
+        "assetCategory": "instrument",
+        "requiredState": "unlocked",
+        "unlockCondition": "完成 level.2 后解锁"
+      },
+      {
+        "objectId": "obj.task-6.evidence.3",
+        "conceptId": "kp.rank-invariance",
+        "objectiveId": "goal.3",
+        "interactionId": "task.6",
+        "semanticRole": "evidence",
+        "assetCategory": "document",
+        "requiredState": "visible",
+        "unlockCondition": "完成 level.2 后解锁"
+      }
+    ]
+  },
+  "interactionInterface": {
+    "tasks": [
+      {
+        "taskId": "task.1",
+        "interactionType": "inspection",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "inspectedObjectIds",
+            "findings"
+          ],
+          "properties": {
+            "inspectedObjectIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "minItems": 1,
+              "maxItems": 6
+            },
+            "findings": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 500
+            }
+          }
+        },
+        "action": "inspect",
+        "validationRef": "submit.payload",
+        "stateTransition": {
+          "initial": "ready",
+          "onSuccess": "completed",
+          "onFailure": "retry"
+        },
+        "feedbackRef": "feedback.task.1"
+      },
+      {
+        "taskId": "task.2",
+        "interactionType": "simulation",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "parameterValues",
+            "prediction",
+            "observation"
+          ],
+          "properties": {
+            "parameterValues": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "prediction": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 300
+            },
+            "observation": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 400
+            }
+          }
+        },
+        "action": "set-parameter",
+        "validationRef": "matrix.row-echelon",
+        "stateTransition": {
+          "initial": "ready",
+          "onSuccess": "completed",
+          "onFailure": "retry"
+        },
+        "feedbackRef": "feedback.task.2"
+      },
+      {
+        "taskId": "task.3",
+        "interactionType": "sequencing",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "orderedIds",
+            "rationale"
+          ],
+          "properties": {
+            "orderedIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "minItems": 2,
+              "maxItems": 8
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 400
+            }
+          }
+        },
+        "action": "order",
+        "validationRef": "route.order",
+        "stateTransition": {
+          "initial": "ready",
+          "onSuccess": "completed",
+          "onFailure": "retry"
+        },
+        "feedbackRef": "feedback.task.3"
+      },
+      {
+        "taskId": "task.4",
+        "interactionType": "diagnosis",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "hypothesisId",
+            "checks",
+            "fix",
+            "retest"
+          ],
+          "properties": {
+            "hypothesisId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "checks": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 8,
+                "maxLength": 300
+              },
+              "minItems": 1,
+              "maxItems": 5
+            },
+            "fix": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 300
+            },
+            "retest": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 300
+            }
+          }
+        },
+        "action": "diagnose",
+        "validationRef": "submit.payload",
+        "stateTransition": {
+          "initial": "ready",
+          "onSuccess": "completed",
+          "onFailure": "retry"
+        },
+        "feedbackRef": "feedback.task.4"
+      },
+      {
+        "taskId": "task.5",
+        "interactionType": "decision-making",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "choiceId",
+            "evidenceIds",
+            "rationale"
+          ],
+          "properties": {
+            "choiceId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "evidenceIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "minItems": 1,
+              "maxItems": 6
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 500
+            }
+          }
+        },
+        "action": "select",
+        "validationRef": "submit.payload",
+        "stateTransition": {
+          "initial": "ready",
+          "onSuccess": "completed",
+          "onFailure": "retry"
+        },
+        "feedbackRef": "feedback.task.5"
+      },
+      {
+        "taskId": "task.6",
+        "interactionType": "challenge",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "answer",
+            "work",
+            "explanation"
+          ],
+          "properties": {
+            "answer": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "work": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 800
+            },
+            "explanation": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 500
+            }
+          }
+        },
+        "action": "submit",
+        "validationRef": "submit.payload",
+        "stateTransition": {
+          "initial": "ready",
+          "onSuccess": "completed",
+          "onFailure": "retry"
+        },
+        "feedbackRef": "feedback.task.6"
+      }
+    ]
+  },
+  "quality": {
+    "ok": true,
+    "status": "pass",
+    "errors": [],
+    "warnings": [],
+    "checks": [
+      {
+        "id": "identity",
+        "status": "pass",
+        "detail": "gd-73e695283c1f"
+      },
+      {
+        "id": "learningDesign.ref",
+        "status": "pass",
+        "detail": "引用了 ld-a9a6332975cb"
+      },
+      {
+        "id": "objectives.coverage",
+        "status": "pass",
+        "detail": "3 个目标均被覆盖"
+      },
+      {
+        "id": "knowledge.coverage",
+        "status": "pass",
+        "detail": "7/7 个知识点进入游戏层"
+      },
+      {
+        "id": "missions.integrity",
+        "status": "pass",
+        "detail": "2 条任务链引用完整"
+      },
+      {
+        "id": "levels.integrity",
+        "status": "pass",
+        "detail": "3 个关卡顺序与解锁链完整"
+      },
+      {
+        "id": "tasks.refs",
+        "status": "pass",
+        "detail": "6 个任务引用完整"
+      },
+      {
+        "id": "tasks.execution",
+        "status": "pass",
+        "detail": "6 个任务有机器可读 interaction"
+      },
+      {
+        "id": "mechanics.fit",
+        "status": "pass",
+        "detail": "6 个任务的机制、模式、动作匹配"
+      },
+      {
+        "id": "mechanics.cognitive-fit",
+        "status": "pass",
+        "detail": "任务机制与目标认知层级匹配"
+      },
+      {
+        "id": "mechanics.procedural-fit",
+        "status": "pass",
+        "detail": "程序性/过程性目标包含真实操作任务"
+      },
+      {
+        "id": "mechanics.diversity",
+        "status": "pass",
+        "detail": "机制：inspection、simulation、sequencing、diagnosis、decision-making、challenge"
+      },
+      {
+        "id": "objects.scene",
+        "status": "pass",
+        "detail": "26 个语义对象引用完整"
+      },
+      {
+        "id": "rewards.tied",
+        "status": "pass",
+        "detail": "6 个奖励均绑定学习行为"
+      },
+      {
+        "id": "feedback.refs",
+        "status": "pass",
+        "detail": "反馈引用完整"
+      },
+      {
+        "id": "interaction.schema",
+        "status": "pass",
+        "detail": "交互合同字段齐全"
+      },
+      {
+        "id": "scene.interface",
+        "status": "pass",
+        "detail": "26 个场景语义引用一致"
+      },
+      {
+        "id": "interaction.interface",
+        "status": "pass",
+        "detail": "6 个交互任务投影一致"
+      },
+      {
+        "id": "tasks.nontrivial",
+        "status": "pass",
+        "detail": "任务描述、结果和反馈均非空"
+      },
+      {
+        "id": "modes.valid",
+        "status": "pass",
+        "detail": "模式：exploration、simulation、challenge"
+      },
+      {
+        "id": "misconceptions.coverage",
+        "status": "pass",
+        "detail": "9/9 条误解被任务使用"
+      },
+      {
+        "id": "execution.honesty",
+        "status": "pass",
+        "detail": "可玩 1 个，合同态 5 个"
+      }
+    ],
+    "stats": {
+      "objectives": 3,
+      "levels": 3,
+      "tasks": 6,
+      "objects": 26,
+      "rewards": 6,
+      "modes": [
+        "exploration",
+        "simulation",
+        "challenge"
+      ],
+      "taskTypes": [
+        "inspection",
+        "simulation",
+        "sequencing",
+        "diagnosis",
+        "decision-making",
+        "challenge"
+      ],
+      "playableTasks": 1,
+      "plannedTasks": 5,
+      "unsupportedTasks": 0,
+      "misconceptionCoverage": 1
+    }
+  },
+  "provenance": {
+    "generatedAt": "2026-12-05T18:00:32.768Z",
+    "model": "deepseek-v4.1-flash",
+    "sourceDesignId": "ld-a9a6332975cb",
+    "planVersion": 2,
+    "generationMode": "llm",
+    "attempts": 1,
+    "usage": {
+      "completion_tokens": 10023,
+      "prompt_tokens": 6907,
+      "source": "upstream",
+      "total_tokens": 16930
+    }
+  },
+  "compatibility": {
+    "learningDesignVersion": "1.0",
+    "learningDesignContract": "learning-design",
+    "planVersion": 2,
+    "idSchemes": {
+      "mission": "mission.N",
+      "level": "level.N",
+      "task": "task.N",
+      "object": "obj.*",
+      "reward": "reward.N"
+    }
+  }
+}

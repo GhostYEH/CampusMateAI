@@ -1,0 +1,95 @@
+{
+ "id": "env.floor-tile-03",
+ "name": "小地砖 1×1 m",
+ "category": "environment",
+ "group": "A",
+ "slot": "Floor Tiles",
+ "source": {
+  "site": "Kenney",
+  "pack": "Building Kit",
+  "author": "Kenney",
+  "url": "https://kenney.nl/assets/building-kit",
+  "originalFile": "assets/incoming/kenney/kenney_building-kit/Models/GLB format/floor-quarter.glb",
+  "originalFormat": "GLB"
+ },
+ "license": {
+  "spdx": "CC0-1.0",
+  "name": "Creative Commons Zero 1.0 Universal",
+  "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "file": "licenses/kenney/building-kit-LICENSE.txt",
+  "attributionRequired": false
+ },
+ "files": {
+  "glb": "approved/environment/env-floor-tile-03.glb",
+  "preview": "previews/env-floor-tile-03.png",
+  "thumbnail": "thumbnails/env-floor-tile-03.jpg",
+  "metadata": "approved/environment/env-floor-tile-03.json"
+ },
+ "dimensions": {
+  "unit": "m",
+  "size": [
+   1.0,
+   0.1,
+   1.0
+  ],
+  "bounds": [
+   [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   [
+    0.5,
+    0.1,
+    0.5
+   ]
+  ],
+  "minY": 0.0,
+  "centerXZ": [
+   0.0,
+   0.0
+  ]
+ },
+ "geometry": {
+  "triangles": 12,
+  "vertices": 24,
+  "meshes": 1,
+  "primitives": 1,
+  "nodes": 1
+ },
+ "textures": [
+  {
+   "mimeType": "image/png",
+   "size": [
+    512,
+    512
+   ],
+   "bytes": 4012,
+   "embedded": true,
+   "name": null
+  }
+ ],
+ "runtime": {
+  "scale": 1.0,
+  "yawDeg": 0.0,
+  "doubleSided": true,
+  "upAxis": "Y",
+  "forwardAxis": "+Z",
+  "origin": "center-bottom"
+ },
+ "lod": {
+  "generated": [
+   {
+    "level": 0,
+    "file": "approved/environment/env-floor-tile-03.glb",
+    "ratio": 1.0
+   }
+  ],
+  "planned": [
+   "LOD1 50% triangles",
+   "LOD2 25% triangles"
+  ],
+  "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+ },
+ "styleProfile": "manifest/style-profile.json"
+}

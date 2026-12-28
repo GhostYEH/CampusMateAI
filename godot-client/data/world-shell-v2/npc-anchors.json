@@ -1,0 +1,825 @@
+{
+  "schemaVersion": "npc-anchor-registry/2.0",
+  "worldId": "world.shell.hewang",
+  "count": 22,
+  "anchors": [
+    {
+      "anchorId": "npc.anchor.central.guide",
+      "name": "引导员·阿禾",
+      "title": "世界引导员",
+      "role": "guide",
+      "islandId": "island.central",
+      "position": [
+        23.77,
+        0,
+        104.4
+      ],
+      "facing": [
+        0,
+        0,
+        -1
+      ],
+      "characterAssetId": "char.student-01",
+      "linkedFacilityId": "facility.01.world-gate",
+      "allowedSubjectTypes": [
+        "orientation",
+        "all"
+      ],
+      "lessonSlots": [
+        "lesson.slot.central.guide"
+      ],
+      "contentSlot": "npc.content.central.guide",
+      "interactionRadius": 3,
+      "intro": "欢迎来到河湾学苑。先去中央广场看看，再打开世界地图认一认八座岛。",
+      "barks": [
+        "欢迎来到河湾学苑。先去中央广场看看，再打开世界地图认一认八座岛。"
+      ],
+      "placeholder": {
+        "color": "#288278",
+        "accent": "#C67F2D",
+        "height": 1.72
+      }
+    },
+    {
+      "anchorId": "npc.anchor.central.questmaster",
+      "name": "任务管理员·岑",
+      "title": "任务与剧情管理员",
+      "role": "quest-giver",
+      "islandId": "island.central",
+      "position": [
+        29.66,
+        0,
+        53.69
+      ],
+      "facing": [
+        0,
+        0,
+        -1
+      ],
+      "characterAssetId": "char.shopkeeper-01",
+      "linkedFacilityId": "facility.04.quest-board",
+      "allowedSubjectTypes": [
+        "all",
+        "history"
+      ],
+      "lessonSlots": [
+        "lesson.slot.central.questmaster"
+      ],
+      "contentSlot": "npc.content.central.questmaster",
+      "interactionRadius": 3,
+      "intro": "公告板上贴着「初识河湾学苑」。走到每座岛，任务会自动记进度。",
+      "barks": [
+        "公告板上贴着「初识河湾学苑」。走到每座岛，任务会自动记进度。"
+      ],
+      "placeholder": {
+        "color": "#288278",
+        "accent": "#C67F2D",
+        "height": 1.72
+      }
+    },
+    {
+      "anchorId": "npc.anchor.central.navigator",
+      "name": "导航员·岚",
+      "title": "世界地图管理员",
+      "role": "guide",
+      "islandId": "island.central",
+      "position": [
+        37.23,
+        0,
+        2.59
+      ],
+      "facing": [
+        1,
+        0,
+        0
+      ],
+      "characterAssetId": "char.researcher-01",
+      "linkedFacilityId": "facility.05.world-map",
+      "allowedSubjectTypes": [
+        "geography",
+        "all"
+      ],
+      "lessonSlots": [
+        "lesson.slot.central.navigator"
+      ],
+      "contentSlot": "npc.content.central.navigator",
+      "interactionRadius": 3,
+      "intro": "按 M 可以展开完整世界地图；36 个设施都在图上，点图标能看设施详情。",
+      "barks": [
+        "按 M 可以展开完整世界地图；36 个设施都在图上，点图标能看设施详情。"
+      ],
+      "placeholder": {
+        "color": "#288278",
+        "accent": "#C67F2D",
+        "height": 1.72
+      }
+    },
+    {
+      "anchorId": "npc.anchor.central.shopkeeper",
+      "name": "店主·禾",
+      "title": "交易商店管理员",
+      "role": "merchant",
+      "islandId": "island.central",
+      "position": [
+        46.07,
+        0,
+        52.61
+      ],
+      "facing": [
+        -1,
+        0,
+        0
+      ],
+      "characterAssetId": "char.shopkeeper-01",
+      "linkedFacilityId": "facility.27.trading-shop",
+      "allowedSubjectTypes": [
+        "finance",
+        "all"
+      ],
+      "lessonSlots": [
+        "lesson.slot.central.shopkeeper"
+      ],
+      "contentSlot": "npc.content.central.shopkeeper",
+      "interactionRadius": 3,
+      "intro": "店里有探索用品与课程纪念品。买东西会直接写入你的物品栏。",
+      "barks": [
+        "店里有探索用品与课程纪念品。买东西会直接写入你的物品栏。"
+      ],
+      "placeholder": {
+        "color": "#288278",
+        "accent": "#C67F2D",
+        "height": 1.72
+      }
+    },
+    {
+      "anchorId": "npc.anchor.central.harbormaster",
+      "name": "港口管理员·渡",
+      "title": "港口驿站",
+      "role": "guardian",
+      "islandId": "island.central",
+      "position": [
+        69.27,
+        0,
+        97.2
+      ],
+      "facing": [
+        0,
+        0,
+        -1
+      ],
+      "characterAssetId": "char.npc-01",
+      "linkedFacilityId": "facility.28.harbor-station",
+      "allowedSubjectTypes": [
+        "geography"
+      ],
+      "lessonSlots": [
+        "lesson.slot.central.harbormaster"
+      ],
+      "contentSlot": "npc.content.central.harbormaster",
+      "interactionRadius": 3,
+      "intro": "往南过桥就是飞艇泊岛。飞艇通了以后，可以跨区域直达。",
+      "barks": [
+        "往南过桥就是飞艇泊岛。飞艇通了以后，可以跨区域直达。"
+      ],
+      "placeholder": {
+        "color": "#288278",
+        "accent": "#C67F2D",
+        "height": 1.72
+      }
+    },
+    {
+      "anchorId": "npc.anchor.science.mentor",
+      "name": "科研导师·澜",
+      "title": "科学实验区导师",
+      "role": "mentor",
+      "islandId": "island.science",
+      "position": [
+        171.08,
+        7.08,
+        5.82
+      ],
+      "facing": [
+        1,
+        0,
+        0
+      ],
+      "characterAssetId": "char.researcher-01",
+      "linkedFacilityId": "facility.09.knowledge-library",
+      "allowedSubjectTypes": [
+        "science",
+        "physics",
+        "chemistry",
+        "biology"
+      ],
+      "lessonSlots": [
+        "lesson.slot.science.mentor"
+      ],
+      "contentSlot": "npc.content.science.mentor",
+      "interactionRadius": 3,
+      "intro": "科学岛有五处实验入口。先到情报馆查资料，再去对应的实验台动手。",
+      "barks": [
+        "科学岛有五处实验入口。先到情报馆查资料，再去对应的实验台动手。"
+      ],
+      "placeholder": {
+        "color": "#288278",
+        "accent": "#C67F2D",
+        "height": 1.72
+      }
+    },
+    {
+      "anchorId": "npc.anchor.physics.mentor",
+      "name": "物理导师·砺",
+      "title": "物理实验台导师",
+      "role": "mentor",
+      "islandId": "island.science",
+      "position": [
+        214.5,
+        7.08,
+        -70.5
+      ],
+      "facing": [
+        0,
+        0,
+        1
+      ],
+      "characterAssetId": "char.teacher-01",
+      "linkedFacilityId": "facility.10.physics-bench",
+      "allowedSubjectTypes": [
+        "physics",
+        "math"
+      ],
+      "lessonSlots": [
+        "lesson.slot.physics.mentor"
+      ],
+      "contentSlot": "npc.content.physics.mentor",
+      "interactionRadius": 3,
+      "intro": "物理实验台可以换不同的实验装置；先和我对话，再开始测量。",
+      "barks": [
+        "物理实验台可以换不同的实验装置；先和我对话，再开始测量。"
+      ],
+      "placeholder": {
+        "color": "#288278",
+        "accent": "#C67F2D",
+        "height": 1.72
+      }
+    },
+    {
+      "anchorId": "npc.anchor.chemistry.mentor",
+      "name": "化学导师·溶",
+      "title": "化学实验台导师",
+      "role": "mentor",
+      "islandId": "island.science",
+      "position": [
+        247.89,
+        7.08,
+        -20.36
+      ],
+      "facing": [
+        1,
+        0,
+        0
+      ],
+      "characterAssetId": "char.scientist-01",
+      "linkedFacilityId": "facility.11.chemistry-bench",
+      "allowedSubjectTypes": [
+        "chemistry"
+      ],
+      "lessonSlots": [
+        "lesson.slot.chemistry.mentor"
+      ],
+      "contentSlot": "npc.content.chemistry.mentor",
+      "interactionRadius": 3,
+      "intro": "这节化学课从分子结构开始。听完讲解，去化学实验台完成键型分类。",
+      "barks": [
+        "这节化学课从分子结构开始。听完讲解，去化学实验台完成键型分类。"
+      ],
+      "placeholder": {
+        "color": "#288278",
+        "accent": "#C67F2D",
+        "height": 1.72
+      }
+    },
+    {
+      "anchorId": "npc.anchor.biology.mentor",
+      "name": "生物导师·芽",
+      "title": "生物观察台导师",
+      "role": "mentor",
+      "islandId": "island.science",
+      "position": [
+        122.4,
+        7.08,
+        -100.8
+      ],
+      "facing": [
+        0,
+        0,
+        1
+      ],
+      "characterAssetId": "char.researcher-01",
+      "linkedFacilityId": "facility.12.biology-observatory",
+      "allowedSubjectTypes": [
+        "biology",
+        "environment"
+      ],
+      "lessonSlots": [
+        "lesson.slot.biology.mentor"
+      ],
+      "contentSlot": "npc.content.biology.mentor",
+      "interactionRadius": 3,
+      "intro": "显微镜已经校准。自然岛的温室还有一整片活体样本。",
+      "barks": [
+        "显微镜已经校准。自然岛的温室还有一整片活体样本。"
+      ],
+      "placeholder": {
+        "color": "#288278",
+        "accent": "#C67F2D",
+        "height": 1.72
+      }
+    },
+    {
+      "anchorId": "npc.anchor.engineering.mentor",
+      "name": "工程导师·械",
+      "title": "工程工作台导师",
+      "role": "mentor",
+      "islandId": "island.workshop",
+      "position": [
+        165.87,
+        3.54,
+        82.85
+      ],
+      "facing": [
+        -1,
+        0,
+        0
+      ],
+      "characterAssetId": "char.scientist-01",
+      "linkedFacilityId": "facility.13.engineering-workbench",
+      "allowedSubjectTypes": [
+        "engineering",
+        "technology"
+      ],
+      "lessonSlots": [
+        "lesson.slot.engineering.mentor"
+      ],
+      "contentSlot": "npc.content.engineering.mentor",
+      "interactionRadius": 3,
+      "intro": "工坊岛从工作台开始。拆装、装配、跑道测试，各有一处入口。",
+      "barks": [
+        "工坊岛从工作台开始。拆装、装配、跑道测试，各有一处入口。"
+      ],
+      "placeholder": {
+        "color": "#288278",
+        "accent": "#C67F2D",
+        "height": 1.72
+      }
+    },
+    {
+      "anchorId": "npc.anchor.maker.mentor",
+      "name": "创客·巧",
+      "title": "交互工坊管理员",
+      "role": "mentor",
+      "islandId": "island.workshop",
+      "position": [
+        198,
+        3.54,
+        162
+      ],
+      "facing": [
+        1,
+        0,
+        0
+      ],
+      "characterAssetId": "char.npc-01",
+      "linkedFacilityId": "facility.30.interactive-workshop",
+      "allowedSubjectTypes": [
+        "art",
+        "engineering",
+        "biology"
+      ],
+      "lessonSlots": [
+        "lesson.slot.maker.mentor"
+      ],
+      "contentSlot": "npc.content.maker.mentor",
+      "interactionRadius": 3,
+      "intro": "这里可以把采集到的材料做成装饰、模型或生态装置。",
+      "barks": [
+        "这里可以把采集到的材料做成装饰、模型或生态装置。"
+      ],
+      "placeholder": {
+        "color": "#288278",
+        "accent": "#C67F2D",
+        "height": 1.72
+      }
+    },
+    {
+      "anchorId": "npc.anchor.nature.guide",
+      "name": "自然向导·苔",
+      "title": "自然观察区向导",
+      "role": "guide",
+      "islandId": "island.nature",
+      "position": [
+        -188.78,
+        -2.36,
+        156.24
+      ],
+      "facing": [
+        1,
+        0,
+        0
+      ],
+      "characterAssetId": "char.researcher-01",
+      "linkedFacilityId": "facility.18.nature-observation",
+      "allowedSubjectTypes": [
+        "biology",
+        "environment"
+      ],
+      "lessonSlots": [
+        "lesson.slot.nature.guide"
+      ],
+      "contentSlot": "npc.content.nature.guide",
+      "interactionRadius": 3,
+      "intro": "自然岛有湖、有瀑布，也有可采集的资源。先观察，再取样。",
+      "barks": [
+        "自然岛有湖、有瀑布，也有可采集的资源。先观察，再取样。"
+      ],
+      "placeholder": {
+        "color": "#288278",
+        "accent": "#C67F2D",
+        "height": 1.72
+      }
+    },
+    {
+      "anchorId": "npc.anchor.hydrology.researcher",
+      "name": "水文研究员·溪",
+      "title": "水文实验台研究员",
+      "role": "mentor",
+      "islandId": "island.nature",
+      "position": [
+        -147.98,
+        -2.36,
+        106.08
+      ],
+      "facing": [
+        -1,
+        0,
+        0
+      ],
+      "characterAssetId": "char.scientist-01",
+      "linkedFacilityId": "facility.16.hydrology-bench",
+      "allowedSubjectTypes": [
+        "environment",
+        "geography",
+        "chemistry"
+      ],
+      "lessonSlots": [
+        "lesson.slot.hydrology.researcher"
+      ],
+      "contentSlot": "npc.content.hydrology.researcher",
+      "interactionRadius": 3,
+      "intro": "水质、流速和降雨都在这里测。取水前先看安全提示。",
+      "barks": [
+        "水质、流速和降雨都在这里测。取水前先看安全提示。"
+      ],
+      "placeholder": {
+        "color": "#288278",
+        "accent": "#C67F2D",
+        "height": 1.72
+      }
+    },
+    {
+      "anchorId": "npc.anchor.history.curator",
+      "name": "馆长·简",
+      "title": "文化展馆馆长",
+      "role": "curator",
+      "islandId": "island.history",
+      "position": [
+        179.81,
+        1.18,
+        225.15
+      ],
+      "facing": [
+        0,
+        0,
+        -1
+      ],
+      "characterAssetId": "char.teacher-01",
+      "linkedFacilityId": "facility.24.museum",
+      "allowedSubjectTypes": [
+        "history",
+        "language"
+      ],
+      "lessonSlots": [
+        "lesson.slot.history.curator"
+      ],
+      "contentSlot": "npc.content.history.curator",
+      "interactionRadius": 3,
+      "intro": "展馆里的每一件文物都能和档案馆的材料对上。先听我讲，再去遗迹。",
+      "barks": [
+        "展馆里的每一件文物都能和档案馆的材料对上。先听我讲，再去遗迹。"
+      ],
+      "placeholder": {
+        "color": "#288278",
+        "accent": "#C67F2D",
+        "height": 1.72
+      }
+    },
+    {
+      "anchorId": "npc.anchor.history.archaeologist",
+      "name": "考古学家·砾",
+      "title": "历史遗迹研究员",
+      "role": "mentor",
+      "islandId": "island.history",
+      "position": [
+        119.44,
+        1.18,
+        176.66
+      ],
+      "facing": [
+        0,
+        0,
+        1
+      ],
+      "characterAssetId": "char.researcher-01",
+      "linkedFacilityId": "facility.23.ruins",
+      "allowedSubjectTypes": [
+        "history",
+        "geography"
+      ],
+      "lessonSlots": [
+        "lesson.slot.history.archaeologist"
+      ],
+      "contentSlot": "npc.content.history.archaeologist",
+      "interactionRadius": 3,
+      "intro": "探方里还有没清理完的柱础。注意脚下，不要踩到标记线。",
+      "barks": [
+        "探方里还有没清理完的柱础。注意脚下，不要踩到标记线。"
+      ],
+      "placeholder": {
+        "color": "#288278",
+        "accent": "#C67F2D",
+        "height": 1.72
+      }
+    },
+    {
+      "anchorId": "npc.anchor.snow.astronomer",
+      "name": "天文研究员·星",
+      "title": "天文观测台研究员",
+      "role": "mentor",
+      "islandId": "island.snow",
+      "position": [
+        9.68,
+        18.88,
+        -197.63
+      ],
+      "facing": [
+        0,
+        0,
+        1
+      ],
+      "characterAssetId": "char.scientist-01",
+      "linkedFacilityId": "facility.20.observatory",
+      "allowedSubjectTypes": [
+        "astronomy",
+        "physics"
+      ],
+      "lessonSlots": [
+        "lesson.slot.snow.astronomer"
+      ],
+      "contentSlot": "npc.content.snow.astronomer",
+      "interactionRadius": 3,
+      "intro": "雪线以上空气最干净。等天黑，圆顶会打开。",
+      "barks": [
+        "雪线以上空气最干净。等天黑，圆顶会打开。"
+      ],
+      "placeholder": {
+        "color": "#288278",
+        "accent": "#C67F2D",
+        "height": 1.72
+      }
+    },
+    {
+      "anchorId": "npc.anchor.snow.meteorologist",
+      "name": "气象员·云",
+      "title": "气象观测站研究员",
+      "role": "mentor",
+      "islandId": "island.snow",
+      "position": [
+        54,
+        18.88,
+        -194.4
+      ],
+      "facing": [
+        -1,
+        0,
+        0
+      ],
+      "characterAssetId": "char.researcher-01",
+      "linkedFacilityId": "facility.21.weather-station",
+      "allowedSubjectTypes": [
+        "geography",
+        "environment",
+        "math"
+      ],
+      "lessonSlots": [
+        "lesson.slot.snow.meteorologist"
+      ],
+      "contentSlot": "npc.content.snow.meteorologist",
+      "interactionRadius": 3,
+      "intro": "风速、气温和降水每分钟都在记录；这些数据可以带去做模型。",
+      "barks": [
+        "风速、气温和降水每分钟都在记录；这些数据可以带去做模型。"
+      ],
+      "placeholder": {
+        "color": "#288278",
+        "accent": "#C67F2D",
+        "height": 1.72
+      }
+    },
+    {
+      "anchorId": "npc.anchor.volcano.geologist",
+      "name": "地质学家·岩",
+      "title": "火山研究区研究员",
+      "role": "mentor",
+      "islandId": "island.volcano",
+      "position": [
+        -187.55,
+        5.9,
+        -121.53
+      ],
+      "facing": [
+        0,
+        0,
+        1
+      ],
+      "characterAssetId": "char.scientist-01",
+      "linkedFacilityId": "facility.32.volcano-research",
+      "allowedSubjectTypes": [
+        "geology",
+        "geography",
+        "physics"
+      ],
+      "lessonSlots": [
+        "lesson.slot.volcano.geologist"
+      ],
+      "contentSlot": "npc.content.volcano.geologist",
+      "interactionRadius": 3,
+      "intro": "熔岩温度还在安全范围内。穿戴好隔热装备再靠近取样台。",
+      "barks": [
+        "熔岩温度还在安全范围内。穿戴好隔热装备再靠近取样台。"
+      ],
+      "placeholder": {
+        "color": "#288278",
+        "accent": "#C67F2D",
+        "height": 1.72
+      }
+    },
+    {
+      "anchorId": "npc.anchor.volcano.cavern",
+      "name": "洞穴探险家·灯",
+      "title": "地下洞穴向导",
+      "role": "guide",
+      "islandId": "island.volcano",
+      "position": [
+        -161.39,
+        5.9,
+        -85.79
+      ],
+      "facing": [
+        -1,
+        0,
+        0
+      ],
+      "characterAssetId": "char.npc-01",
+      "linkedFacilityId": "facility.34.underground-cave",
+      "allowedSubjectTypes": [
+        "geology",
+        "geography"
+      ],
+      "lessonSlots": [
+        "lesson.slot.volcano.cavern"
+      ],
+      "contentSlot": "npc.content.volcano.cavern",
+      "interactionRadius": 3,
+      "intro": "洞口下面有一整座晶洞。跟着灯走，别离开栈道。",
+      "barks": [
+        "洞口下面有一整座晶洞。跟着灯走，别离开栈道。"
+      ],
+      "placeholder": {
+        "color": "#288278",
+        "accent": "#C67F2D",
+        "height": 1.72
+      }
+    },
+    {
+      "anchorId": "npc.anchor.knowledge.keeper",
+      "name": "守树人·卷",
+      "title": "知识之树守护者",
+      "role": "curator",
+      "islandId": "island.knowledge",
+      "position": [
+        -7.2,
+        6.49,
+        -129.6
+      ],
+      "facing": [
+        0,
+        0,
+        1
+      ],
+      "characterAssetId": "char.teacher-01",
+      "linkedFacilityId": "facility.35.knowledge-tree",
+      "allowedSubjectTypes": [
+        "all",
+        "growth"
+      ],
+      "lessonSlots": [
+        "lesson.slot.knowledge.keeper"
+      ],
+      "contentSlot": "npc.content.knowledge.keeper",
+      "interactionRadius": 3,
+      "intro": "知识之树记录你解锁的每一项能力。先看看树冠上还缺什么。",
+      "barks": [
+        "知识之树记录你解锁的每一项能力。先看看树冠上还缺什么。"
+      ],
+      "placeholder": {
+        "color": "#288278",
+        "accent": "#C67F2D",
+        "height": 1.72
+      }
+    },
+    {
+      "anchorId": "npc.anchor.airship.captain",
+      "name": "飞艇长·风",
+      "title": "飞行艇船长",
+      "role": "captain",
+      "islandId": "island.airship",
+      "position": [
+        50.4,
+        2.36,
+        165.6
+      ],
+      "facing": [
+        -1,
+        0,
+        0
+      ],
+      "characterAssetId": "char.shopkeeper-01",
+      "linkedFacilityId": "facility.36.airship",
+      "allowedSubjectTypes": [
+        "geography",
+        "all"
+      ],
+      "lessonSlots": [
+        "lesson.slot.airship.captain"
+      ],
+      "contentSlot": "npc.content.airship.captain",
+      "interactionRadius": 3,
+      "intro": "飞艇已经系好。完成入门任务后，我带你从空中看整片群岛。",
+      "barks": [
+        "飞艇已经系好。完成入门任务后，我带你从空中看整片群岛。"
+      ],
+      "placeholder": {
+        "color": "#288278",
+        "accent": "#C67F2D",
+        "height": 1.72
+      }
+    },
+    {
+      "anchorId": "npc.anchor.crystal.prospector",
+      "name": "晶矿勘探员·珀",
+      "title": "能源晶矿勘探员",
+      "role": "mentor",
+      "islandId": "island.crystal",
+      "position": [
+        -266.4,
+        -9.44,
+        259.2
+      ],
+      "facing": [
+        1,
+        0,
+        0
+      ],
+      "characterAssetId": "char.npc-01",
+      "linkedFacilityId": "facility.33.energy-crystal",
+      "allowedSubjectTypes": [
+        "geology",
+        "chemistry"
+      ],
+      "lessonSlots": [
+        "lesson.slot.crystal.prospector"
+      ],
+      "contentSlot": "npc.content.crystal.prospector",
+      "interactionRadius": 3,
+      "intro": "这些晶簇会响应课程里的能量模型。小心，别徒手碰。",
+      "barks": [
+        "这些晶簇会响应课程里的能量模型。小心，别徒手碰。"
+      ],
+      "placeholder": {
+        "color": "#288278",
+        "accent": "#C67F2D",
+        "height": 1.72
+      }
+    }
+  ]
+}

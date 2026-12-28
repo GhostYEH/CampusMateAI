@@ -34,8 +34,7 @@ import com.example.campusai.data.repository.ModuleRepositories
 import com.example.campusai.data.repository.NotificationInboxRepository
 import com.example.campusai.ui.screens.counselor.CounselorScreen
 import com.example.campusai.ui.screens.courses.LibraryScreen
-import com.example.campusai.ui.screens.courses.InteractiveClassroomScreen
-import com.example.campusai.ui.screens.courses.ClassroomHubScreen
+import com.example.campusai.ui.screens.courses.HewanClassroomScreen
 import com.example.campusai.ui.screens.dashboard.DashboardScreen
 import com.example.campusai.ui.screens.exams.ExamDetailScreen
 import com.example.campusai.ui.screens.exams.ExamEditScreen
@@ -333,11 +332,6 @@ fun AppNavHost(
                 initialPrompt = backStackEntry.arguments?.getString("prompt"),
                 courseId = backStackEntry.arguments?.getString("courseId"),
                 courseName = backStackEntry.arguments?.getString("courseName"),
-                agentRuntimeRepository = modules.agentRuntime,
-                onOpenCourseDeepLink = { deepLink ->
-                    val route = deepLink.removePrefix("/")
-                    if (route.startsWith("courses/")) go(route)
-                },
             )
         }
         // Historical study links now enter the one official Focus timer; no second timer exists.
@@ -353,7 +347,7 @@ fun AppNavHost(
             LibraryScreen(
                 repository = repository,
                 focusRepository = modules.focus,
-                onOpenLearningRooms = { go("learning_rooms") },
+                onOpenHewan = { go("classroom-hub") },
                 onBack = { navController.popBackStack() },
                 onConnectChaoxing = { go("chaoxing") },
                 onStartFocus = { goal -> go("focus?goal=${Uri.encode(goal)}") },
@@ -361,60 +355,40 @@ fun AppNavHost(
             )
         }
         composable("classroom-hub") {
-            ClassroomHubScreen(repository, onBack = { navController.popBackStack() },
-                onOpenCourses = { go("courses") }, onOpenHistory = { go("focus_history") })
+            HewanClassroomScreen(onBack = { navController.popBackStack() })
         }
         composable(
-            route = "courses/{courseId}?tab={tab}&session={session}",
+            route = "courses/{courseId}?tab={tab}",
             arguments = listOf(
                 navArgument("courseId") { type = NavType.StringType },
                 navArgument("tab") { type = NavType.StringType; defaultValue = "mentoring" },
-                navArgument("session") { type = NavType.StringType; nullable = true; defaultValue = null },
             ),
         ) { backStackEntry ->
             val courseId = backStackEntry.arguments?.getString("courseId").orEmpty()
-            val sessionId = backStackEntry.arguments?.getString("session")
-            if (!sessionId.isNullOrBlank()) {
-                InteractiveClassroomScreen(
-                    courseId = courseId,
-                    repository = repository,
-                    onBack = { navController.popBackStack() },
-                    initialSessionId = sessionId,
-                )
-            } else {
-                LibraryScreen(
-                    repository = repository,
-                    focusRepository = modules.focus,
-                    initialCourseId = courseId,
-                    onBack = { navController.popBackStack() },
-                    onConnectChaoxing = { go("chaoxing") },
-                    onOpenLearningRooms = { go("learning_rooms") },
-                    onStartFocus = { goal -> go("focus?goal=${Uri.encode(goal)}") },
-                    onOpenClassroom = { id -> go("course-classroom/${Uri.encode(id)}") },
-                )
-            }
-        }
-        composable(
-            route = "course-classroom/{courseId}?session={session}",
-            arguments = listOf(
-                navArgument("courseId") { type = NavType.StringType },
-                navArgument("session") { type = NavType.StringType; nullable = true; defaultValue = null },
-            ),
-        ) { backStackEntry ->
-            InteractiveClassroomScreen(
-                courseId = backStackEntry.arguments?.getString("courseId").orEmpty(),
+            LibraryScreen(
                 repository = repository,
+                focusRepository = modules.focus,
+                initialCourseId = courseId,
                 onBack = { navController.popBackStack() },
-                initialSessionId = backStackEntry.arguments?.getString("session"),
+                onConnectChaoxing = { go("chaoxing") },
+                onOpenHewan = { go("classroom-hub") },
+                onStartFocus = { goal -> go("focus?goal=${Uri.encode(goal)}") },
+                onOpenClassroom = { id -> go("course-classroom/${Uri.encode(id)}") },
             )
         }
-        composable("learning_rooms") {
-            com.example.campusai.ui.screens.classroom.LearningRoomScreen(
+        composable(
+            route = "course-classroom/{courseId}",
+            arguments = listOf(
+                navArgument("courseId") { type = NavType.StringType },
+            ),
+        ) { backStackEntry ->
+            HewanClassroomScreen(
+                courseId = backStackEntry.arguments?.getString("courseId").orEmpty(),
                 onBack = { navController.popBackStack() },
             )
         }
         composable("study_rooms") {
-            com.example.campusai.ui.screens.classroom.StudyRoomScreen(
+            com.example.campusai.ui.screens.studyroom.StudyRoomScreen(
                 onBack = { navController.popBackStack() },
             )
         }
@@ -689,13 +663,13 @@ fun AppNavHost(
                     go("focus_session?durationSeconds=$durationSeconds&taskName=$encodedTaskName&sessionMode=${sessionMode.name}&taskId=${Uri.encode(taskId.orEmpty())}")
                 },
                 onOpenHistory = { go("focus_history") },
-                onOpenLearningRooms = { go("learning_rooms") },
+                onOpenHewan = { go("classroom-hub") },
                 onOpenStudyRooms = { go("study_rooms") },
                 planRepository = modules.focusPlans,
             )
         }
         composable("focus_history") {
-            FocusHistoryScreen(repository = modules.focus, appRepository = repository,
+            FocusHistoryScreen(repository = modules.focus,
                 onBack = { navController.popBackStack() })
         }
         composable(

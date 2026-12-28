@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { config, publicConfig, publicDir, dataDir } from './lib/config.js';
+import { readWorldIndex } from '../godot-client/tools/publish-world.mjs';
 import { chatJSON, LLMError } from './lib/llm.js';
 import { gameSpecPrompt, learningPlanPrompt, lessonFlowRepairPrompt, outlinePrompt, worldCandidatesPrompt, worldPrompt } from './lib/prompts.js';
 import { normalizeOutline, normalizeWorld } from './lib/normalize.js';
@@ -184,6 +185,7 @@ function registryFingerprint() {
     } catch { /* 缺失文件不计入指纹 */ }
   };
   const godotData = godotDataRoot();
+  pushStat(path.join(godotData, "worlds.default.json"));
   pushStat(path.join(godotData, "worlds.json"));
   try {
     for (const f of fs.readdirSync(godotData, { withFileTypes: true })) {
@@ -242,24 +244,18 @@ function loadWorldRegistry() {
     } catch { /* 跳过损坏基线 bundle */ }
   }
 
-  // 2) 已发布世界索引 godot-client/data/worlds.json（轻量记录）
-  const indexFile = path.join(godotDataRoot(), "worlds.json");
-  if (fs.existsSync(indexFile)) {
-    try {
-      const index = JSON.parse(fs.readFileSync(indexFile, "utf8"));
-      for (const rec of index.worlds || []) {
-        apply(rec.worldId, {
-          title: rec.title,
-          courseId: rec.courseId,
-          chapterId: rec.chapterId,
-          worldRevision: Number.isInteger(rec.worldRevision) ? rec.worldRevision : undefined,
-          manifestCount: Number.isInteger(rec.manifestCount) ? rec.manifestCount : undefined,
-          mode: rec.mode,
-          publishedAt: rec.publishedAt,
-          bundlePath: rec.bundlePath,
-        }, "index");
-      }
-    } catch { /* 索引损坏时回退基线 */ }
+  // 2) 内置世界与本机发布记录，按 worldId 合并。
+  for (const rec of readWorldIndex().worlds) {
+    apply(rec.worldId, {
+      title: rec.title,
+      courseId: rec.courseId,
+      chapterId: rec.chapterId,
+      worldRevision: Number.isInteger(rec.worldRevision) ? rec.worldRevision : undefined,
+      manifestCount: Number.isInteger(rec.manifestCount) ? rec.manifestCount : undefined,
+      mode: rec.mode,
+      publishedAt: rec.publishedAt,
+      bundlePath: rec.bundlePath,
+    }, "index");
   }
 
   // 3) 已发布按世界 bundle（权威当前修订号/标题/版本），覆盖基线与索引

@@ -147,7 +147,7 @@ function main() {
   const root = repoRoot();
   const specPath = path.resolve(args.spec);
   const spec = readJson(specPath);
-  const ldPath = args.ld || path.join(root, 'world-design-app', 'data', 'learning-design-tests', 'newton-laws', 'design.json');
+  const ldPath = args.ld || path.join(root, 'architecture', 'world-generation', 'fixtures', 'newton-laws', 'learning-design.json');
   const kps = loadLearningKnowledge(ldPath);
   const chapterId = args['chapter-id'] || spec.chapterId || 'chap.template.base';
   const result = bindKnowledge(spec, { kps, chapterId });

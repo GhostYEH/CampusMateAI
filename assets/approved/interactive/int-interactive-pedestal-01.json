@@ -1,0 +1,84 @@
+{
+ "id": "int.interactive-pedestal-01",
+ "name": "交互基座",
+ "category": "interactive",
+ "group": "E",
+ "slot": "Interactive Pedestal",
+ "source": {
+  "site": "Poly Pizza",
+  "pack": "Quaternius Low Poly Buildings",
+  "author": "Quaternius",
+  "url": "https://poly.pizza/m/wUeoDKnFBF",
+  "originalFile": "assets/incoming/polypizza/pedestal-quaternius/model.glb",
+  "originalFormat": "GLB"
+ },
+ "license": {
+  "spdx": "CC0-1.0",
+  "name": "Creative Commons Zero 1.0 Universal",
+  "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "file": "licenses/polypizza/pedestal-quaternius/LICENSE.txt",
+  "attributionRequired": false
+ },
+ "files": {
+  "glb": "approved/interactive/int-interactive-pedestal-01.glb",
+  "preview": "previews/int-interactive-pedestal-01.png",
+  "thumbnail": "thumbnails/int-interactive-pedestal-01.jpg",
+  "metadata": "approved/interactive/int-interactive-pedestal-01.json"
+ },
+ "dimensions": {
+  "unit": "m",
+  "size": [
+   0.697,
+   0.926,
+   0.697
+  ],
+  "bounds": [
+   [
+    -0.349,
+    0.0,
+    -0.349
+   ],
+   [
+    0.349,
+    0.926,
+    0.349
+   ]
+  ],
+  "minY": 0.0,
+  "centerXZ": [
+   0.0,
+   0.0
+  ]
+ },
+ "geometry": {
+  "triangles": 1182,
+  "vertices": 2066,
+  "meshes": 1,
+  "primitives": 1,
+  "nodes": 2
+ },
+ "textures": [],
+ "runtime": {
+  "scale": 0.4,
+  "yawDeg": 0.0,
+  "doubleSided": false,
+  "upAxis": "Y",
+  "forwardAxis": "+Z",
+  "origin": "center-bottom"
+ },
+ "lod": {
+  "generated": [
+   {
+    "level": 0,
+    "file": "approved/interactive/int-interactive-pedestal-01.glb",
+    "ratio": 1.0
+   }
+  ],
+  "planned": [
+   "LOD1 50% triangles",
+   "LOD2 25% triangles"
+  ],
+  "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+ },
+ "styleProfile": "manifest/style-profile.json"
+}

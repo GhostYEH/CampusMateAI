@@ -1,13 +1,13 @@
 import {liveView} from './live-view.mjs'
 
-const hosts = new Set(['http://127.0.0.1:5174', 'http://localhost:5174'])
 const amber = Array(16).fill('mid')
 const brief = value => String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, 120)
 
 // The parent may request a temporary display or open the existing review.
 // It never supplies a frame, an input event, a ticket or an answer.
-export function connectFocusCue(session, devices, win = window) {
+export function connectFocusCue(session, devices, win = window, parentOrigins = []) {
   if (win === win.parent) return {sync() {}, input() {}, clear() {}}
+  const hosts = new Set(parentOrigins)
   const el = id => win.document.getElementById(id)
   const occupied = () => el('diagnostic').open || el('measurement').open
   let origin, last, lessonLast, timeout, litFrame, activity = 0, liveRequested = false

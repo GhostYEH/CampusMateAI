@@ -50,7 +50,7 @@ test('lesson sharing requires the trusted parent to opt in and survives ordinary
     rev: 3, record: {total: 0}, activity: {title: '练习', interaction: {params: {}}},
     screen: {rev: 3, head: '当前题目', buttons: []}
   }
-  const cue = connectFocusCue(session, () => ({}), win)
+  const cue = connectFocusCue(session, () => ({}), win, [origin])
   const connect = (live, from = origin, source = win.parent) => win.message({
     source, origin: from, data: {type: 'hewan:connect', live}
   })

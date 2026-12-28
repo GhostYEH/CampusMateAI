@@ -1,0 +1,95 @@
+{
+ "id": "env.door-01",
+ "name": "圆拱门",
+ "category": "environment",
+ "group": "A",
+ "slot": "Doors",
+ "source": {
+  "site": "Kenney",
+  "pack": "Building Kit",
+  "author": "Kenney",
+  "url": "https://kenney.nl/assets/building-kit",
+  "originalFile": "assets/incoming/kenney/kenney_building-kit/Models/GLB format/door-rotate-round-a.glb",
+  "originalFormat": "GLB"
+ },
+ "license": {
+  "spdx": "CC0-1.0",
+  "name": "Creative Commons Zero 1.0 Universal",
+  "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "file": "licenses/kenney/building-kit-LICENSE.txt",
+  "attributionRequired": false
+ },
+ "files": {
+  "glb": "approved/environment/env-door-01.glb",
+  "preview": "previews/env-door-01.png",
+  "thumbnail": "thumbnails/env-door-01.jpg",
+  "metadata": "approved/environment/env-door-01.json"
+ },
+ "dimensions": {
+  "unit": "m",
+  "size": [
+   0.925,
+   2.1,
+   0.25
+  ],
+  "bounds": [
+   [
+    -0.462,
+    0.0,
+    -0.125
+   ],
+   [
+    0.462,
+    2.1,
+    0.125
+   ]
+  ],
+  "minY": 0.0,
+  "centerXZ": [
+   0.0,
+   0.0
+  ]
+ },
+ "geometry": {
+  "triangles": 172,
+  "vertices": 282,
+  "meshes": 2,
+  "primitives": 2,
+  "nodes": 3
+ },
+ "textures": [
+  {
+   "mimeType": "image/png",
+   "size": [
+    512,
+    512
+   ],
+   "bytes": 4012,
+   "embedded": true,
+   "name": null
+  }
+ ],
+ "runtime": {
+  "scale": 1.0,
+  "yawDeg": -90.0,
+  "doubleSided": false,
+  "upAxis": "Y",
+  "forwardAxis": "+Z",
+  "origin": "center-bottom"
+ },
+ "lod": {
+  "generated": [
+   {
+    "level": 0,
+    "file": "approved/environment/env-door-01.glb",
+    "ratio": 1.0
+   }
+  ],
+  "planned": [
+   "LOD1 50% triangles",
+   "LOD2 25% triangles"
+  ],
+  "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+ },
+ "styleProfile": "manifest/style-profile.json"
+}

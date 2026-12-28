@@ -1,0 +1,1182 @@
+{
+  "designVersion": "1.0",
+  "contract": "learning-design",
+  "designId": "ld-a9a6332975cb",
+  "basicInformation": {
+    "subject": "数学",
+    "subjectArea": "mathematics",
+    "topic": "矩阵的初等行变换",
+    "targetAudience": "本科学习者",
+    "audienceCode": "undergraduate",
+    "difficulty": 3,
+    "estimatedDuration": 60,
+    "learningScope": {
+      "includes": [
+        "三类初等行变换的定义、合法性与可逆性",
+        "初等矩阵与左乘表示",
+        "行阶梯形、简化行阶梯形的判定条件",
+        "高斯消元与高斯-约当消元的步骤",
+        "初等行变换保持秩与解集的不变量",
+        "用增广矩阵判定唯一解、无穷多解与无解"
+      ],
+      "excludes": [
+        "不讨论列变换与列空间",
+        "不展开行列式与逆矩阵的完整计算",
+        "不涉及数值稳定性与大型稀疏矩阵算法"
+      ]
+    },
+    "language": "zh-CN"
+  },
+  "prerequisiteGaps": [
+    {
+      "description": "学生需能进行矩阵乘法并识别单位矩阵，才能把行变换翻译为左乘初等矩阵。",
+      "neededFor": "kp.elementary-matrices",
+      "suggestion": "课前用2×2单位阵与一般矩阵做一次左乘演示，并提供矩阵乘法检查清单。"
+    },
+    {
+      "description": "学生需能把线性方程组写成增广矩阵，并区分系数矩阵与增广矩阵。",
+      "neededFor": "kp.solve-linear-system",
+      "suggestion": "课始用一道二元一次方程组口头转写增广矩阵，确认列与变量的对应关系。"
+    }
+  ],
+  "learningObjectives": [
+    {
+      "objectiveId": "goal.1",
+      "description": "给定一个3×3矩阵和一条目标行操作，学生能判断该操作是否属于三类初等行变换、写出对应初等矩阵并执行，达到操作合法、左乘结果与手算一致且能说明可逆性。",
+      "cognitiveLevel": "apply",
+      "expectedEvidence": "提交一张操作记录表：每行写原矩阵、操作记号、初等矩阵、左乘结果和一句可逆性说明；判定依据是三类操作条件全部满足且左乘结果与手算逐元素一致。",
+      "difficulty": 2,
+      "prerequisites": [],
+      "knowledgePointIds": [
+        "kp.row-operation-types",
+        "kp.elementary-matrices"
+      ],
+      "transfer": "把矩阵从3×3换成4×2，并仍执行同一条倍加操作，判定原则不变。",
+      "misconceptionIds": [
+        "goal.1.m1",
+        "goal.1.m2",
+        "goal.1.m3"
+      ]
+    },
+    {
+      "objectiveId": "goal.2",
+      "description": "给定一个3×4矩阵，学生能按从左到右的主元顺序选择行变换，将其化为行阶梯形并继续化为简化行阶梯形，达到主元列严格右移、主元为1且主元列其余元素为0。",
+      "cognitiveLevel": "analyze",
+      "expectedEvidence": "提交一张分步消元稿，每步写操作记号和当前矩阵；最终矩阵需同时满足行阶梯形与简化行阶梯形判定表。判定依据是主元列从左到右严格右移、主元为1、主元列其余为0。",
+      "difficulty": 3,
+      "prerequisites": [
+        "goal.1"
+      ],
+      "knowledgePointIds": [
+        "kp.row-echelon",
+        "kp.gaussian-elimination",
+        "kp.gauss-jordan"
+      ],
+      "transfer": "把目标从“化到简化行阶梯形”改为“只化到行阶梯形并保留主元上方非零元素”，行阶梯形判定标准不变。",
+      "misconceptionIds": [
+        "goal.2.m1",
+        "goal.2.m2",
+        "goal.2.m3"
+      ]
+    },
+    {
+      "objectiveId": "goal.3",
+      "description": "给定一个含参数的线性方程组增广矩阵，学生能通过行变换化为阶梯形，利用秩与矛盾行判定无解、唯一解或无穷多解，并用自由变量写出通解，达到解集判定与参数化一致。",
+      "cognitiveLevel": "evaluate",
+      "expectedEvidence": "提交增广矩阵消元稿、秩与未知数个数记录、解类型判定和参数化通解；判定依据是矛盾行检查、rank(A)与rank([A|b])比较、自由变量个数n-rank(A)均一致。",
+      "difficulty": 4,
+      "prerequisites": [
+        "goal.2"
+      ],
+      "knowledgePointIds": [
+        "kp.rank-invariance",
+        "kp.solve-linear-system"
+      ],
+      "transfer": "把方程组右端常数改为含参数k，要求判断k取何值时无解、唯一解或无穷多解，消元与判定原则不变。",
+      "misconceptionIds": [
+        "goal.3.m1",
+        "goal.3.m2",
+        "goal.3.m3"
+      ]
+    }
+  ],
+  "knowledgeStructure": [
+    {
+      "knowledgePointId": "kp.row-operation-types",
+      "title": "三类初等行变换及其可逆性",
+      "explanation": "初等行变换是对矩阵的整行施加的三类可逆操作。交换两行改变行顺序；非零倍乘改变该行的尺度但不丢失信息；行倍加把一行的倍数加到另一行，用于消去目标元素。三者都可逆，因此不会改变线性方程组的解集。后续的高斯消元和高斯-约当消元只是把这三类操作按固定顺序组合起来，所以必须先能判断一步操作是否合法。",
+      "keyConcepts": [
+        "交换两行",
+        "非零倍乘",
+        "行倍加",
+        "整行操作",
+        "可逆性"
+      ],
+      "formulas": [
+        {
+          "expression": "R_i↔R_j",
+          "meaning": "交换第i行与第j行",
+          "conditions": "i≠j"
+        },
+        {
+          "expression": "R_i←cR_i",
+          "meaning": "用非零数c乘第i行",
+          "conditions": "c≠0"
+        },
+        {
+          "expression": "R_i←R_i+cR_j",
+          "meaning": "把第j行的c倍加到第i行",
+          "conditions": "i≠j"
+        }
+      ],
+      "rules": [
+        "每次操作必须作用于整行，不能只改单个元素。",
+        "倍乘变换的倍数必须非零。",
+        "行倍加不要求倍数非零，但被加行与目标行必须不同。",
+        "每类初等行变换都存在同类的还原操作。"
+      ],
+      "prerequisites": [],
+      "relationships": [
+        {
+          "targetId": "kp.elementary-matrices",
+          "type": "representation",
+          "description": "三类行操作可翻译为左乘对应初等矩阵，操作语言与矩阵乘法语言在此衔接。"
+        },
+        {
+          "targetId": "kp.row-echelon",
+          "type": "application",
+          "description": "三类操作是达到行阶梯形和简化行阶梯形的合法步骤库。"
+        }
+      ],
+      "examples": [
+        {
+          "kind": "worked",
+          "text": "设 A=[[1,2,3],[4,5,6],[7,8,9]]。交换 R1 与 R3 得 [[7,8,9],[4,5,6],[1,2,3]]；把 R2 乘以 2 得 [[1,2,3],[8,10,12],[7,8,9]]；把 R1 的 -2 倍加到 R3，即 R3←R3-2R1，得 [[1,2,3],[4,5,6],[5,4,3]]。三步都只改整行，且分别可用交换 R1 与 R3、R2 乘以 1/2、R3←R3+2R1 还原。"
+        },
+        {
+          "kind": "boundary",
+          "text": "把某行乘以0不是初等行变换，因为该行信息丢失后无法还原；只改某行中的一个元素也不是行变换。行倍加的倍数可以为0，但此时相当于没有操作，仍不违背定义。"
+        }
+      ],
+      "type": "procedure",
+      "difficulty": 2,
+      "masteryEvidence": "学生提交一张操作记录表，能对给定矩阵正确执行交换、非零倍乘和行倍加，并标出每步的还原操作。",
+      "sourceRefs": []
+    },
+    {
+      "knowledgePointId": "kp.elementary-matrices",
+      "title": "初等矩阵与左乘表示",
+      "explanation": "初等矩阵是单位矩阵经过一次初等行变换得到的矩阵。由于矩阵乘法按行组合，左乘初等矩阵会按该初等矩阵的行规则改造被乘矩阵的行。于是交换、倍乘和倍加都能写成左乘相应初等矩阵。初等矩阵可逆，其逆仍是同类初等矩阵，这解释了为什么初等行变换可逆，也为后续“行变换保持秩与解集”提供代数依据。",
+      "keyConcepts": [
+        "单位矩阵",
+        "初等矩阵",
+        "左乘改行",
+        "右乘改列",
+        "逆矩阵"
+      ],
+      "formulas": [
+        {
+          "expression": "E_ij A",
+          "meaning": "左乘交换第i行与第j行得到的初等矩阵，等价于交换A的第i、j行",
+          "conditions": "i≠j"
+        },
+        {
+          "expression": "E_i(c)A",
+          "meaning": "左乘将第i行乘以c得到的初等矩阵，等价于将A的第i行乘以c",
+          "conditions": "c≠0"
+        },
+        {
+          "expression": "E_ij(c)A",
+          "meaning": "左乘将第j行的c倍加到第i行得到的初等矩阵，等价于对A做同一行倍加",
+          "conditions": "i≠j"
+        }
+      ],
+      "rules": [
+        "左乘初等矩阵改行，右乘初等矩阵改列。",
+        "初等矩阵由单位矩阵施一次初等行变换得到。",
+        "初等矩阵可逆，其逆仍是同类初等矩阵。",
+        "同一次初等行变换对应唯一的初等矩阵。"
+      ],
+      "prerequisites": [
+        "kp.row-operation-types"
+      ],
+      "relationships": [
+        {
+          "targetId": "kp.row-operation-types",
+          "type": "representation",
+          "description": "把三类行操作逐条翻译为左乘初等矩阵，是操作表征到代数表征的转换。"
+        },
+        {
+          "targetId": "kp.rank-invariance",
+          "type": "cause-effect",
+          "description": "初等矩阵可逆，因此左乘初等矩阵不改变秩，也不改变方程组的解集。"
+        }
+      ],
+      "examples": [
+        {
+          "kind": "worked",
+          "text": "设 A=[[1,2],[3,4]]。交换两行对应 E=[[0,1],[1,0]]，计算 EA=[[3,4],[1,2]]，与手算交换行一致。把第1行的3倍加到第2行对应 E=[[1,0],[3,1]]，计算 EA=[[1,2],[6,10]]，即 R2←R2+3R1。若误算 A E，则改变的是列而不是行，结果一般不同。"
+        },
+        {
+          "kind": "boundary",
+          "text": "右乘初等矩阵作用于列，不等价于行变换；任意可逆矩阵不一定是一次初等行变换对应的初等矩阵。初等矩阵必须由单位矩阵施一次初等行变换得到。"
+        }
+      ],
+      "type": "relation",
+      "difficulty": 3,
+      "masteryEvidence": "学生提交给定矩阵、操作记号、对应初等矩阵和左乘结果，能说明左乘结果与手算行变换逐元素一致。",
+      "sourceRefs": []
+    },
+    {
+      "knowledgePointId": "kp.row-echelon",
+      "title": "行阶梯形与简化行阶梯形",
+      "explanation": "行阶梯形描述消元后矩阵的非零行排列：每个非零行的第一个非零元称为主元，主元所在列随行号增加严格右移，零行全部位于非零行下方。简化行阶梯形在此基础上要求主元为1，并且主元所在列的其他元素全为0。两个标准容易混淆：行阶梯形不要求主元为1，也不要求主元上方清零；简化行阶梯形才要求。主元列的位置决定主元变量，非主元列对应自由变量。",
+      "keyConcepts": [
+        "主元",
+        "主元列",
+        "行阶梯形",
+        "简化行阶梯形",
+        "零行"
+      ],
+      "formulas": [],
+      "rules": [
+        "所有非零行必须位于零行上方。",
+        "主元列必须严格从左到右右移。",
+        "简化行阶梯形要求主元为1且主元列其余元素为0。",
+        "同一矩阵的简化行阶梯形唯一。"
+      ],
+      "prerequisites": [
+        "kp.row-operation-types"
+      ],
+      "relationships": [
+        {
+          "targetId": "kp.gaussian-elimination",
+          "type": "application",
+          "description": "行阶梯形是高斯消元的验收目标，消元步骤围绕主元列展开。"
+        },
+        {
+          "targetId": "kp.gauss-jordan",
+          "type": "contrast",
+          "description": "简化行阶梯形比行阶梯形多出主元归一和主元列清零两个条件，容易混用。"
+        }
+      ],
+      "examples": [
+        {
+          "kind": "worked",
+          "text": "矩阵 B=[[1,2,0],[0,0,1],[0,0,0]] 是行阶梯形：两个非零行在上方，主元分别在第1列和第3列，列位置严格右移。它也是简化行阶梯形：主元都是1，且第1列和第3列的其他元素都是0。矩阵 C=[[2,4,1],[0,3,5],[0,0,0]] 只是行阶梯形：主元为2和3，不是1，且第2列在主元上方还有4，因此不是简化行阶梯形。"
+        },
+        {
+          "kind": "boundary",
+          "text": "全零矩阵没有主元，但仍满足行阶梯形和简化行阶梯形的形状要求；讨论主元位置时只针对非零行。若某列没有主元，它对应自由变量，不能强行当作主元列。"
+        }
+      ],
+      "type": "structure",
+      "difficulty": 3,
+      "masteryEvidence": "学生提交一个矩阵并填写判定表，能逐条判断它是否为行阶梯形、是否为简化行阶梯形，并标出主元列与零行。",
+      "sourceRefs": []
+    },
+    {
+      "knowledgePointId": "kp.gaussian-elimination",
+      "title": "高斯消元：向下化阶梯形",
+      "explanation": "高斯消元把行变换组织成固定程序：从最左列开始，在当前列找非零元作为主元，必要时与当前行交换；用行倍加把主元下方元素全部化为0；然后移动到下一列和下一行。当前列全为0时跳过该列。程序结束时矩阵满足行阶梯形。由于只使用可逆的初等行变换，方程组的解集没有改变；得到阶梯形后可以继续回代或进入高斯-约当消元。",
+      "keyConcepts": [
+        "主元选择",
+        "向下消元",
+        "行交换",
+        "跳列",
+        "行阶梯形"
+      ],
+      "formulas": [],
+      "rules": [
+        "从最左列开始，逐列向右处理。",
+        "在当前列选非零元作为主元并换到当前行。",
+        "只把主元下方元素化为0。",
+        "当前列全为0时跳到下一列。"
+      ],
+      "prerequisites": [
+        "kp.row-echelon",
+        "kp.row-operation-types"
+      ],
+      "relationships": [
+        {
+          "targetId": "kp.row-echelon",
+          "type": "application",
+          "description": "高斯消元以行阶梯形作为程序结束时的验收形状。"
+        },
+        {
+          "targetId": "kp.gauss-jordan",
+          "type": "prerequisite",
+          "description": "高斯消元完成向下消元，是继续向上清零得到简化行阶梯形的前半程序。"
+        }
+      ],
+      "examples": [
+        {
+          "kind": "worked",
+          "text": "设 A=[[1,2,1],[2,4,3],[3,6,4]]。第1列选主元1。R2←R2-2R1 得 [0,0,1]；R3←R3-3R1 得 [0,0,1]。矩阵变为 [[1,2,1],[0,0,1],[0,0,1]]。第2列全为0，跳到第3列；当前第2行第3列已有主元1，用 R3←R3-R2 得零行。最终 [[1,2,1],[0,0,1],[0,0,0]] 是行阶梯形。"
+        },
+        {
+          "kind": "boundary",
+          "text": "若当前列全为0，不能选主元，必须跳到下一列；交换行只能把当前列的非零元换到当前行，不能把已经固定的上方主元换乱。若当前列主元下方本来全为0，则直接进入下一列。"
+        }
+      ],
+      "type": "procedure",
+      "difficulty": 3,
+      "masteryEvidence": "学生提交分步消元稿，能从左到右选主元、必要时交换行、用倍加消去主元下方元素，并得到行阶梯形。",
+      "sourceRefs": []
+    },
+    {
+      "knowledgePointId": "kp.gauss-jordan",
+      "title": "高斯-约当消元与简化行阶梯形",
+      "explanation": "高斯-约当消元是在高斯消元得到行阶梯形之后继续加工：先把每个主元用非零倍乘化为1，再从最右主元向左，用行倍加把主元列上方元素化为0。这样每个主元列只有一个1，其余全为0，矩阵成为简化行阶梯形。简化行阶梯形唯一，因此不同消元路径最终会得到同一形状；它也让方程组的解可以直接读出，或只需简单回代。",
+      "keyConcepts": [
+        "简化行阶梯形",
+        "向上消元",
+        "主元归一",
+        "回代",
+        "唯一性"
+      ],
+      "formulas": [],
+      "rules": [
+        "先完成向下消元得到行阶梯形。",
+        "用非零倍乘把每个主元化为1。",
+        "用行倍加把主元列上方和下方元素都化为0。",
+        "非主元列的元素不强行清零。"
+      ],
+      "prerequisites": [
+        "kp.gaussian-elimination",
+        "kp.row-echelon"
+      ],
+      "relationships": [
+        {
+          "targetId": "kp.gaussian-elimination",
+          "type": "prerequisite",
+          "description": "高斯-约当消元以高斯消元得到的行阶梯形为起点，继续向上清零。"
+        },
+        {
+          "targetId": "kp.solve-linear-system",
+          "type": "application",
+          "description": "简化行阶梯形可直接读出主元变量与自由变量的关系，用于写通解。"
+        }
+      ],
+      "examples": [
+        {
+          "kind": "worked",
+          "text": "从行阶梯形 [[1,2,1],[0,0,1],[0,0,0]] 出发，主元已是1。用 R1←R1-R2 把第1行第3列清为0，得 [[1,2,0],[0,0,1],[0,0,0]]。第1列主元为1且该列其他元素为0；第3列主元为1且该列其他元素为0，因此得到简化行阶梯形。若主元不是1，例如 [[2,4,2],[0,3,6]]，先 R1←1/2R1、R2←1/3R2，再用 R1←R1-2R2 清上方。"
+        },
+        {
+          "kind": "boundary",
+          "text": "若只需求解线性方程组，得到行阶梯形后回代也可以，不必一定化为简化行阶梯形；但题目要求简化行阶梯形时，必须清主元上方。主元列全零的列不是主元列，不能把它当作需要清零的主元列。"
+        }
+      ],
+      "type": "procedure",
+      "difficulty": 4,
+      "masteryEvidence": "学生提交从行阶梯形继续化为简化行阶梯形的分步稿，能标出主元归一、向上清零和最终主元列全零状态。",
+      "sourceRefs": []
+    },
+    {
+      "knowledgePointId": "kp.rank-invariance",
+      "title": "初等行变换的不变量：秩与解集",
+      "explanation": "初等行变换对应左乘可逆的初等矩阵，因此不会把非零行空间压掉，也不会增秩；矩阵的行空间和秩保持不变。对线性方程组，行变换只是把方程替换为等价方程，所以解集不变。消元后行阶梯形的非零行数等于主元数，也就是秩。比较系数矩阵与增广矩阵的秩，再检查矛盾行，就能判定无解、唯一解或无穷多解。",
+      "keyConcepts": [
+        "行空间",
+        "秩",
+        "解集不变",
+        "可逆左乘",
+        "主元个数"
+      ],
+      "formulas": [
+        {
+          "expression": "rank(A)=rank(EA)",
+          "meaning": "左乘初等矩阵不改变矩阵的秩",
+          "conditions": "E为初等矩阵，即可逆矩阵"
+        },
+        {
+          "expression": "rank(A)=rref(A)的非零行数",
+          "meaning": "矩阵的秩等于其简化行阶梯形的非零行数，也等于主元个数",
+          "conditions": "rref(A)为A的简化行阶梯形"
+        }
+      ],
+      "rules": [
+        "初等行变换不改变行空间。",
+        "矩阵的秩等于主元个数或行阶梯形的非零行数。",
+        "对增广矩阵做初等行变换保持方程组的解集。",
+        "列变换不用于直接保持线性方程组的解集。"
+      ],
+      "prerequisites": [
+        "kp.row-operation-types",
+        "kp.gaussian-elimination"
+      ],
+      "relationships": [
+        {
+          "targetId": "kp.elementary-matrices",
+          "type": "cause-effect",
+          "description": "初等矩阵可逆是行变换保持秩和解集的代数原因。"
+        },
+        {
+          "targetId": "kp.solve-linear-system",
+          "type": "application",
+          "description": "用秩比较和主元数判定线性方程组解的类型与自由度。"
+        }
+      ],
+      "examples": [
+        {
+          "kind": "worked",
+          "text": "设 A=[[1,2],[2,4]]，方程 x+2y=3，2x+4y=6。用 R2←R2-2R1 得 [[1,2],[0,0]]，秩仍为1。原方程组第二个方程是第一个方程的2倍，解集都是 x+2y=3。若增广矩阵消元后出现 [0,0|2]，则对应方程 0=2，矛盾，说明原方程组无解；这并不违反解集不变，而是原方程组本来就无解。"
+        },
+        {
+          "kind": "boundary",
+          "text": "并非任意行操作都保持秩：若把一行替换成另一行的倍数而丢失信息，可能改变秩。只有初等行变换或左乘可逆矩阵才保持秩。列变换也保持秩，但会改变变量的含义，因此不能直接用来保持线性方程组的解集。"
+        }
+      ],
+      "type": "relation",
+      "difficulty": 4,
+      "masteryEvidence": "学生提交两条不同消元路径的矩阵与秩、主元数记录，能说明行变换前后秩相同、解集相同或给出矛盾行判无解。",
+      "sourceRefs": []
+    },
+    {
+      "knowledgePointId": "kp.solve-linear-system",
+      "title": "用行变换解线性方程组并判定解结构",
+      "explanation": "用行变换解线性方程组时，先把方程组写成增广矩阵，再用高斯消元或高斯-约当消元化为行阶梯形或简化行阶梯形。检查是否有左边全0而右边非0的矛盾行：有则无解。无矛盾时，主元列对应主元变量，非主元列对应自由变量；自由变量个数为未知数个数减秩。把自由变量设为参数，回代或直接从简化行阶梯形读出主元变量，就得到通解。",
+      "keyConcepts": [
+        "增广矩阵",
+        "矛盾行",
+        "主元变量",
+        "自由变量",
+        "通解参数化"
+      ],
+      "formulas": [
+        {
+          "expression": "自由变量个数=n-rank(A)",
+          "meaning": "相容线性方程组中自由变量的个数等于未知数个数减去系数矩阵的秩",
+          "conditions": "方程组相容，n为未知数个数"
+        }
+      ],
+      "rules": [
+        "先检查增广矩阵是否出现矛盾行。",
+        "主元列对应主元变量，非主元列对应自由变量。",
+        "无矛盾时，自由变量取参数并回代主元变量。",
+        "比较 rank(A) 与 rank([A|b]) 可辅助判定解的类型。"
+      ],
+      "prerequisites": [
+        "kp.gauss-jordan",
+        "kp.rank-invariance"
+      ],
+      "relationships": [
+        {
+          "targetId": "kp.rank-invariance",
+          "type": "application",
+          "description": "利用行变换保持秩与解集的性质，比较秩并判定解的类型。"
+        },
+        {
+          "targetId": "kp.gauss-jordan",
+          "type": "application",
+          "description": "简化行阶梯形可直接读出主元变量与自由变量的关系，用于写通解。"
+        }
+      ],
+      "examples": [
+        {
+          "kind": "worked",
+          "text": "解方程组 x+2y+z=1，2x+4y+3z=3。增广矩阵为 [[1,2,1|1],[2,4,3|3]]。R2←R2-2R1 得 [[1,2,1|1],[0,0,1|1]]。没有矛盾行；主元列为第1列和第3列，x、z为主元变量，y为自由变量。由第二行 z=1，第一行 x+2y+z=1 得 x=-2y。令 y=t，通解为 (x,y,z)=(-2t,t,1)。"
+        },
+        {
+          "kind": "boundary",
+          "text": "增广矩阵最后一行 [0 0 0|0] 不矛盾，只表示一个冗余方程；若同时存在自由变量，则解不唯一。若未知数个数等于秩且无矛盾行，则解唯一。若出现 [0 0 0|b] 且 b≠0，则无论未知数多少都无解。"
+        }
+      ],
+      "type": "procedure",
+      "difficulty": 4,
+      "masteryEvidence": "学生提交增广矩阵消元稿、秩比较、矛盾行检查、解类型判定和参数化通解，能保证解集与消元结果一致。",
+      "sourceRefs": []
+    }
+  ],
+  "misconceptions": [
+    {
+      "misconceptionId": "goal.1.m1",
+      "objectiveId": "goal.1",
+      "relatedKnowledgePoint": "kp.row-operation-types",
+      "description": "倍乘变换的倍数可以取0，只要最后还有非零行就可以。",
+      "cause": "把倍乘变换与行倍加的倍数条件混淆，忽略了倍乘必须非零才能保证可逆。",
+      "correction": "用可逆性反例说明乘0不可还原，要求改为非零倍数重做，并对比乘0后的矩阵与还原操作。",
+      "symptom": "把某一行乘以0，导致该行信息丢失，却仍称其为初等行变换。",
+      "probe": "问学生：乘0以后还能用同类操作把原行恢复吗？"
+    },
+    {
+      "misconceptionId": "goal.1.m2",
+      "objectiveId": "goal.1",
+      "relatedKnowledgePoint": "kp.row-operation-types",
+      "description": "初等行变换就是任意对行做加减乘除，不必限制在整行或非零倍数。",
+      "cause": "把矩阵的行变换当成普通的元素运算，没有建立“行是整体对象”的表征。",
+      "correction": "用同一矩阵并排展示“只改一个元素”和“整行倍加”的结果，强调只有后者属于初等行变换。",
+      "symptom": "只改某行中的一个元素，或对某行做除法时允许除以0。",
+      "probe": "让学生指出一步操作中哪些元素被改变，并问被改的是整行还是单个元素。"
+    },
+    {
+      "misconceptionId": "goal.1.m3",
+      "objectiveId": "goal.1",
+      "relatedKnowledgePoint": "kp.elementary-matrices",
+      "description": "左乘初等矩阵会同时改变列，所以左乘和右乘没有区别。",
+      "cause": "混淆矩阵乘法中左乘与右乘的作用方向，未把初等矩阵的行规则与被乘矩阵的行对应起来。",
+      "correction": "并排计算EA与AE，用颜色标出被改的是行还是列，建立左乘改行、右乘改列的对照。",
+      "symptom": "写出E A后却按列变化解释结果，或把应左乘的初等矩阵放到右边。",
+      "probe": "用2×2单位阵交换两行得到E，分别计算EA与AE，问哪一个改行。"
+    },
+    {
+      "misconceptionId": "goal.2.m1",
+      "objectiveId": "goal.2",
+      "relatedKnowledgePoint": "kp.row-echelon",
+      "description": "行阶梯形要求每个主元都是1，所以化到阶梯形时必须先把所有主元归一。",
+      "cause": "把简化行阶梯形的主元归一条件提前加进行阶梯形定义，混淆了两个目标形状。",
+      "correction": "给出行阶梯形与简化行阶梯形的两列判定表，让学生只勾选当前目标要求。",
+      "symptom": "在只需行阶梯形时仍坚持把主元化为1，或把主元不为1的矩阵判为不是行阶梯形。",
+      "probe": "问学生：行阶梯形和简化行阶梯形的判定条件有哪两条差别？"
+    },
+    {
+      "misconceptionId": "goal.2.m2",
+      "objectiveId": "goal.2",
+      "relatedKnowledgePoint": "kp.gaussian-elimination",
+      "description": "消元时可以从右往左选主元，只要最后零行在下面。",
+      "cause": "没有把高斯消元理解为“列指针从左到右移动”的程序约束，只关注最终零行位置。",
+      "correction": "用列指针支架：每步只在当前列选主元，消完下方后把列指针右移一格。",
+      "symptom": "主元列位置倒退，或先处理右侧列再回头处理左侧列，导致步骤无法复核。",
+      "probe": "让学生指出当前主元列与上一主元列的位置关系，并问下一步应处理哪一列。"
+    },
+    {
+      "misconceptionId": "goal.2.m3",
+      "objectiveId": "goal.2",
+      "relatedKnowledgePoint": "kp.gauss-jordan",
+      "description": "高斯-约当消元只需向下消元，主元上方不用管。",
+      "cause": "把高斯消元的向下消元程序与高斯-约当消元的向上清零程序混为一谈。",
+      "correction": "要求从最后一个主元向上逐列清上方，并对照RREF判定表逐列打勾。",
+      "symptom": "得到行阶梯形后停止，未把主元列上方元素清零，却声称已得到简化行阶梯形。",
+      "probe": "问学生：简化行阶梯形对主元列的非主元位置还有什么要求？"
+    },
+    {
+      "misconceptionId": "goal.3.m1",
+      "objectiveId": "goal.3",
+      "relatedKnowledgePoint": "kp.rank-invariance",
+      "description": "初等行变换会改变矩阵的秩，所以消元后秩不同是正常的。",
+      "cause": "把行变换看成任意线性组合，忽略了初等行变换必须可逆这一关键条件。",
+      "correction": "用初等矩阵可逆解释秩不变，并让学生对同一矩阵走两条消元路径比较非零行数。",
+      "symptom": "用原矩阵和新矩阵分别数非零行后得到不同秩，却认为这是行变换造成的。",
+      "probe": "问学生：初等行变换对应的初等矩阵是否可逆？可逆左乘会不会改变秩？"
+    },
+    {
+      "misconceptionId": "goal.3.m2",
+      "objectiveId": "goal.3",
+      "relatedKnowledgePoint": "kp.solve-linear-system",
+      "description": "增广矩阵最后一行出现[0 0 0|2]时仍可能有解，只要未知数比方程多。",
+      "cause": "没有把增广矩阵的行翻译回方程，未区分矛盾行与全零冗余行。",
+      "correction": "把该行翻译成0=2，指出矛盾，要求先判无解；再与[0 0 0|0]的冗余行对比。",
+      "symptom": "把矛盾行跳过，继续设自由变量并写无穷多解。",
+      "probe": "让学生把[0 0 0|2]翻译回方程，问这个方程是否可能成立。"
+    },
+    {
+      "misconceptionId": "goal.3.m3",
+      "objectiveId": "goal.3",
+      "relatedKnowledgePoint": "kp.solve-linear-system",
+      "description": "有无穷多解时自由变量可以任意取，所以所有变量都是自由变量。",
+      "cause": "未把主元列与非主元列对应到主元变量和自由变量，混淆了自由变量与全部变量。",
+      "correction": "用主元列/非主元列着色表重新标记变量，要求每个主元变量写成自由变量的表达式。",
+      "symptom": "通解中把主元变量也设成独立参数，缺少主元变量与自由变量的依赖关系。",
+      "probe": "问学生：哪些列是主元列？主元变量应由谁表示？"
+    }
+  ],
+  "teachingContent": {
+    "conceptExplanations": [
+      {
+        "knowledgePointId": "kp.row-operation-types",
+        "text": "初等行变换是对矩阵的整行施加的三类可逆操作。交换两行改变行顺序；非零倍乘改变该行的尺度但不丢失信息；行倍加把一行的倍数加到另一行，用于消去目标元素。三者都可逆，因此不会改变线性方程组的解集。后续的高斯消元和高斯-约当消元只是把这三类操作按固定顺序组合起来，所以必须先能判断一步操作是否合法。"
+      },
+      {
+        "knowledgePointId": "kp.elementary-matrices",
+        "text": "初等矩阵是单位矩阵经过一次初等行变换得到的矩阵。由于矩阵乘法按行组合，左乘初等矩阵会按该初等矩阵的行规则改造被乘矩阵的行。于是交换、倍乘和倍加都能写成左乘相应初等矩阵。初等矩阵可逆，其逆仍是同类初等矩阵，这解释了为什么初等行变换可逆，也为后续“行变换保持秩与解集”提供代数依据。"
+      },
+      {
+        "knowledgePointId": "kp.row-echelon",
+        "text": "行阶梯形描述消元后矩阵的非零行排列：每个非零行的第一个非零元称为主元，主元所在列随行号增加严格右移，零行全部位于非零行下方。简化行阶梯形在此基础上要求主元为1，并且主元所在列的其他元素全为0。两个标准容易混淆：行阶梯形不要求主元为1，也不要求主元上方清零；简化行阶梯形才要求。主元列的位置决定主元变量，非主元列对应自由变量。"
+      },
+      {
+        "knowledgePointId": "kp.gaussian-elimination",
+        "text": "高斯消元把行变换组织成固定程序：从最左列开始，在当前列找非零元作为主元，必要时与当前行交换；用行倍加把主元下方元素全部化为0；然后移动到下一列和下一行。当前列全为0时跳过该列。程序结束时矩阵满足行阶梯形。由于只使用可逆的初等行变换，方程组的解集没有改变；得到阶梯形后可以继续回代或进入高斯-约当消元。"
+      },
+      {
+        "knowledgePointId": "kp.gauss-jordan",
+        "text": "高斯-约当消元是在高斯消元得到行阶梯形之后继续加工：先把每个主元用非零倍乘化为1，再从最右主元向左，用行倍加把主元列上方元素化为0。这样每个主元列只有一个1，其余全为0，矩阵成为简化行阶梯形。简化行阶梯形唯一，因此不同消元路径最终会得到同一形状；它也让方程组的解可以直接读出，或只需简单回代。"
+      },
+      {
+        "knowledgePointId": "kp.rank-invariance",
+        "text": "初等行变换对应左乘可逆的初等矩阵，因此不会把非零行空间压掉，也不会增秩；矩阵的行空间和秩保持不变。对线性方程组，行变换只是把方程替换为等价方程，所以解集不变。消元后行阶梯形的非零行数等于主元数，也就是秩。比较系数矩阵与增广矩阵的秩，再检查矛盾行，就能判定无解、唯一解或无穷多解。"
+      },
+      {
+        "knowledgePointId": "kp.solve-linear-system",
+        "text": "用行变换解线性方程组时，先把方程组写成增广矩阵，再用高斯消元或高斯-约当消元化为行阶梯形或简化行阶梯形。检查是否有左边全0而右边非0的矛盾行：有则无解。无矛盾时，主元列对应主元变量，非主元列对应自由变量；自由变量个数为未知数个数减秩。把自由变量设为参数，回代或直接从简化行阶梯形读出主元变量，就得到通解。"
+      }
+    ],
+    "formulasAndRules": [
+      {
+        "knowledgePointId": "kp.row-operation-types",
+        "formulas": [
+          {
+            "expression": "R_i↔R_j",
+            "meaning": "交换第i行与第j行",
+            "conditions": "i≠j"
+          },
+          {
+            "expression": "R_i←cR_i",
+            "meaning": "用非零数c乘第i行",
+            "conditions": "c≠0"
+          },
+          {
+            "expression": "R_i←R_i+cR_j",
+            "meaning": "把第j行的c倍加到第i行",
+            "conditions": "i≠j"
+          }
+        ],
+        "rules": [
+          "每次操作必须作用于整行，不能只改单个元素。",
+          "倍乘变换的倍数必须非零。",
+          "行倍加不要求倍数非零，但被加行与目标行必须不同。",
+          "每类初等行变换都存在同类的还原操作。"
+        ]
+      },
+      {
+        "knowledgePointId": "kp.elementary-matrices",
+        "formulas": [
+          {
+            "expression": "E_ij A",
+            "meaning": "左乘交换第i行与第j行得到的初等矩阵，等价于交换A的第i、j行",
+            "conditions": "i≠j"
+          },
+          {
+            "expression": "E_i(c)A",
+            "meaning": "左乘将第i行乘以c得到的初等矩阵，等价于将A的第i行乘以c",
+            "conditions": "c≠0"
+          },
+          {
+            "expression": "E_ij(c)A",
+            "meaning": "左乘将第j行的c倍加到第i行得到的初等矩阵，等价于对A做同一行倍加",
+            "conditions": "i≠j"
+          }
+        ],
+        "rules": [
+          "左乘初等矩阵改行，右乘初等矩阵改列。",
+          "初等矩阵由单位矩阵施一次初等行变换得到。",
+          "初等矩阵可逆，其逆仍是同类初等矩阵。",
+          "同一次初等行变换对应唯一的初等矩阵。"
+        ]
+      },
+      {
+        "knowledgePointId": "kp.row-echelon",
+        "formulas": [],
+        "rules": [
+          "所有非零行必须位于零行上方。",
+          "主元列必须严格从左到右右移。",
+          "简化行阶梯形要求主元为1且主元列其余元素为0。",
+          "同一矩阵的简化行阶梯形唯一。"
+        ]
+      },
+      {
+        "knowledgePointId": "kp.gaussian-elimination",
+        "formulas": [],
+        "rules": [
+          "从最左列开始，逐列向右处理。",
+          "在当前列选非零元作为主元并换到当前行。",
+          "只把主元下方元素化为0。",
+          "当前列全为0时跳到下一列。"
+        ]
+      },
+      {
+        "knowledgePointId": "kp.gauss-jordan",
+        "formulas": [],
+        "rules": [
+          "先完成向下消元得到行阶梯形。",
+          "用非零倍乘把每个主元化为1。",
+          "用行倍加把主元列上方和下方元素都化为0。",
+          "非主元列的元素不强行清零。"
+        ]
+      },
+      {
+        "knowledgePointId": "kp.rank-invariance",
+        "formulas": [
+          {
+            "expression": "rank(A)=rank(EA)",
+            "meaning": "左乘初等矩阵不改变矩阵的秩",
+            "conditions": "E为初等矩阵，即可逆矩阵"
+          },
+          {
+            "expression": "rank(A)=rref(A)的非零行数",
+            "meaning": "矩阵的秩等于其简化行阶梯形的非零行数，也等于主元个数",
+            "conditions": "rref(A)为A的简化行阶梯形"
+          }
+        ],
+        "rules": [
+          "初等行变换不改变行空间。",
+          "矩阵的秩等于主元个数或行阶梯形的非零行数。",
+          "对增广矩阵做初等行变换保持方程组的解集。",
+          "列变换不用于直接保持线性方程组的解集。"
+        ]
+      },
+      {
+        "knowledgePointId": "kp.solve-linear-system",
+        "formulas": [
+          {
+            "expression": "自由变量个数=n-rank(A)",
+            "meaning": "相容线性方程组中自由变量的个数等于未知数个数减去系数矩阵的秩",
+            "conditions": "方程组相容，n为未知数个数"
+          }
+        ],
+        "rules": [
+          "先检查增广矩阵是否出现矛盾行。",
+          "主元列对应主元变量，非主元列对应自由变量。",
+          "无矛盾时，自由变量取参数并回代主元变量。",
+          "比较 rank(A) 与 rank([A|b]) 可辅助判定解的类型。"
+        ]
+      }
+    ],
+    "workedExamples": [
+      {
+        "knowledgePointId": "kp.row-operation-types",
+        "example": "设 A=[[1,2,3],[4,5,6],[7,8,9]]。交换 R1 与 R3 得 [[7,8,9],[4,5,6],[1,2,3]]；把 R2 乘以 2 得 [[1,2,3],[8,10,12],[7,8,9]]；把 R1 的 -2 倍加到 R3，即 R3←R3-2R1，得 [[1,2,3],[4,5,6],[5,4,3]]。三步都只改整行，且分别可用交换 R1 与 R3、R2 乘以 1/2、R3←R3+2R1 还原。",
+        "boundaryCase": "把某行乘以0不是初等行变换，因为该行信息丢失后无法还原；只改某行中的一个元素也不是行变换。行倍加的倍数可以为0，但此时相当于没有操作，仍不违背定义。"
+      },
+      {
+        "knowledgePointId": "kp.elementary-matrices",
+        "example": "设 A=[[1,2],[3,4]]。交换两行对应 E=[[0,1],[1,0]]，计算 EA=[[3,4],[1,2]]，与手算交换行一致。把第1行的3倍加到第2行对应 E=[[1,0],[3,1]]，计算 EA=[[1,2],[6,10]]，即 R2←R2+3R1。若误算 A E，则改变的是列而不是行，结果一般不同。",
+        "boundaryCase": "右乘初等矩阵作用于列，不等价于行变换；任意可逆矩阵不一定是一次初等行变换对应的初等矩阵。初等矩阵必须由单位矩阵施一次初等行变换得到。"
+      },
+      {
+        "knowledgePointId": "kp.row-echelon",
+        "example": "矩阵 B=[[1,2,0],[0,0,1],[0,0,0]] 是行阶梯形：两个非零行在上方，主元分别在第1列和第3列，列位置严格右移。它也是简化行阶梯形：主元都是1，且第1列和第3列的其他元素都是0。矩阵 C=[[2,4,1],[0,3,5],[0,0,0]] 只是行阶梯形：主元为2和3，不是1，且第2列在主元上方还有4，因此不是简化行阶梯形。",
+        "boundaryCase": "全零矩阵没有主元，但仍满足行阶梯形和简化行阶梯形的形状要求；讨论主元位置时只针对非零行。若某列没有主元，它对应自由变量，不能强行当作主元列。"
+      },
+      {
+        "knowledgePointId": "kp.gaussian-elimination",
+        "example": "设 A=[[1,2,1],[2,4,3],[3,6,4]]。第1列选主元1。R2←R2-2R1 得 [0,0,1]；R3←R3-3R1 得 [0,0,1]。矩阵变为 [[1,2,1],[0,0,1],[0,0,1]]。第2列全为0，跳到第3列；当前第2行第3列已有主元1，用 R3←R3-R2 得零行。最终 [[1,2,1],[0,0,1],[0,0,0]] 是行阶梯形。",
+        "boundaryCase": "若当前列全为0，不能选主元，必须跳到下一列；交换行只能把当前列的非零元换到当前行，不能把已经固定的上方主元换乱。若当前列主元下方本来全为0，则直接进入下一列。"
+      },
+      {
+        "knowledgePointId": "kp.gauss-jordan",
+        "example": "从行阶梯形 [[1,2,1],[0,0,1],[0,0,0]] 出发，主元已是1。用 R1←R1-R2 把第1行第3列清为0，得 [[1,2,0],[0,0,1],[0,0,0]]。第1列主元为1且该列其他元素为0；第3列主元为1且该列其他元素为0，因此得到简化行阶梯形。若主元不是1，例如 [[2,4,2],[0,3,6]]，先 R1←1/2R1、R2←1/3R2，再用 R1←R1-2R2 清上方。",
+        "boundaryCase": "若只需求解线性方程组，得到行阶梯形后回代也可以，不必一定化为简化行阶梯形；但题目要求简化行阶梯形时，必须清主元上方。主元列全零的列不是主元列，不能把它当作需要清零的主元列。"
+      },
+      {
+        "knowledgePointId": "kp.rank-invariance",
+        "example": "设 A=[[1,2],[2,4]]，方程 x+2y=3，2x+4y=6。用 R2←R2-2R1 得 [[1,2],[0,0]]，秩仍为1。原方程组第二个方程是第一个方程的2倍，解集都是 x+2y=3。若增广矩阵消元后出现 [0,0|2]，则对应方程 0=2，矛盾，说明原方程组无解；这并不违反解集不变，而是原方程组本来就无解。",
+        "boundaryCase": "并非任意行操作都保持秩：若把一行替换成另一行的倍数而丢失信息，可能改变秩。只有初等行变换或左乘可逆矩阵才保持秩。列变换也保持秩，但会改变变量的含义，因此不能直接用来保持线性方程组的解集。"
+      },
+      {
+        "knowledgePointId": "kp.solve-linear-system",
+        "example": "解方程组 x+2y+z=1，2x+4y+3z=3。增广矩阵为 [[1,2,1|1],[2,4,3|3]]。R2←R2-2R1 得 [[1,2,1|1],[0,0,1|1]]。没有矛盾行；主元列为第1列和第3列，x、z为主元变量，y为自由变量。由第二行 z=1，第一行 x+2y+z=1 得 x=-2y。令 y=t，通解为 (x,y,z)=(-2t,t,1)。",
+        "boundaryCase": "增广矩阵最后一行 [0 0 0|0] 不矛盾，只表示一个冗余方程；若同时存在自由变量，则解不唯一。若未知数个数等于秩且无矛盾行，则解唯一。若出现 [0 0 0|b] 且 b≠0，则无论未知数多少都无解。"
+      }
+    ],
+    "connections": [
+      {
+        "fromKnowledgePointId": "kp.row-operation-types",
+        "toKnowledgePointId": "kp.elementary-matrices",
+        "type": "representation",
+        "description": "三类行操作可翻译为左乘对应初等矩阵，操作语言与矩阵乘法语言在此衔接。"
+      },
+      {
+        "fromKnowledgePointId": "kp.row-operation-types",
+        "toKnowledgePointId": "kp.row-echelon",
+        "type": "application",
+        "description": "三类操作是达到行阶梯形和简化行阶梯形的合法步骤库。"
+      },
+      {
+        "fromKnowledgePointId": "kp.row-operation-types",
+        "toKnowledgePointId": "kp.elementary-matrices",
+        "type": "prerequisite",
+        "description": "先修知识：三类初等行变换及其可逆性"
+      },
+      {
+        "fromKnowledgePointId": "kp.elementary-matrices",
+        "toKnowledgePointId": "kp.row-operation-types",
+        "type": "representation",
+        "description": "把三类行操作逐条翻译为左乘初等矩阵，是操作表征到代数表征的转换。"
+      },
+      {
+        "fromKnowledgePointId": "kp.elementary-matrices",
+        "toKnowledgePointId": "kp.rank-invariance",
+        "type": "cause-effect",
+        "description": "初等矩阵可逆，因此左乘初等矩阵不改变秩，也不改变方程组的解集。"
+      },
+      {
+        "fromKnowledgePointId": "kp.row-operation-types",
+        "toKnowledgePointId": "kp.row-echelon",
+        "type": "prerequisite",
+        "description": "先修知识：三类初等行变换及其可逆性"
+      },
+      {
+        "fromKnowledgePointId": "kp.row-echelon",
+        "toKnowledgePointId": "kp.gaussian-elimination",
+        "type": "application",
+        "description": "行阶梯形是高斯消元的验收目标，消元步骤围绕主元列展开。"
+      },
+      {
+        "fromKnowledgePointId": "kp.row-echelon",
+        "toKnowledgePointId": "kp.gauss-jordan",
+        "type": "contrast",
+        "description": "简化行阶梯形比行阶梯形多出主元归一和主元列清零两个条件，容易混用。"
+      },
+      {
+        "fromKnowledgePointId": "kp.row-echelon",
+        "toKnowledgePointId": "kp.gaussian-elimination",
+        "type": "prerequisite",
+        "description": "先修知识：行阶梯形与简化行阶梯形"
+      },
+      {
+        "fromKnowledgePointId": "kp.row-operation-types",
+        "toKnowledgePointId": "kp.gaussian-elimination",
+        "type": "prerequisite",
+        "description": "先修知识：三类初等行变换及其可逆性"
+      },
+      {
+        "fromKnowledgePointId": "kp.gaussian-elimination",
+        "toKnowledgePointId": "kp.row-echelon",
+        "type": "application",
+        "description": "高斯消元以行阶梯形作为程序结束时的验收形状。"
+      },
+      {
+        "fromKnowledgePointId": "kp.gaussian-elimination",
+        "toKnowledgePointId": "kp.gauss-jordan",
+        "type": "prerequisite",
+        "description": "高斯消元完成向下消元，是继续向上清零得到简化行阶梯形的前半程序。"
+      },
+      {
+        "fromKnowledgePointId": "kp.row-echelon",
+        "toKnowledgePointId": "kp.gauss-jordan",
+        "type": "prerequisite",
+        "description": "先修知识：行阶梯形与简化行阶梯形"
+      },
+      {
+        "fromKnowledgePointId": "kp.gauss-jordan",
+        "toKnowledgePointId": "kp.gaussian-elimination",
+        "type": "prerequisite",
+        "description": "高斯-约当消元以高斯消元得到的行阶梯形为起点，继续向上清零。"
+      },
+      {
+        "fromKnowledgePointId": "kp.gauss-jordan",
+        "toKnowledgePointId": "kp.solve-linear-system",
+        "type": "application",
+        "description": "简化行阶梯形可直接读出主元变量与自由变量的关系，用于写通解。"
+      },
+      {
+        "fromKnowledgePointId": "kp.row-operation-types",
+        "toKnowledgePointId": "kp.rank-invariance",
+        "type": "prerequisite",
+        "description": "先修知识：三类初等行变换及其可逆性"
+      },
+      {
+        "fromKnowledgePointId": "kp.gaussian-elimination",
+        "toKnowledgePointId": "kp.rank-invariance",
+        "type": "prerequisite",
+        "description": "先修知识：高斯消元：向下化阶梯形"
+      },
+      {
+        "fromKnowledgePointId": "kp.rank-invariance",
+        "toKnowledgePointId": "kp.elementary-matrices",
+        "type": "cause-effect",
+        "description": "初等矩阵可逆是行变换保持秩和解集的代数原因。"
+      },
+      {
+        "fromKnowledgePointId": "kp.rank-invariance",
+        "toKnowledgePointId": "kp.solve-linear-system",
+        "type": "application",
+        "description": "用秩比较和主元数判定线性方程组解的类型与自由度。"
+      },
+      {
+        "fromKnowledgePointId": "kp.gauss-jordan",
+        "toKnowledgePointId": "kp.solve-linear-system",
+        "type": "prerequisite",
+        "description": "先修知识：高斯-约当消元与简化行阶梯形"
+      },
+      {
+        "fromKnowledgePointId": "kp.rank-invariance",
+        "toKnowledgePointId": "kp.solve-linear-system",
+        "type": "prerequisite",
+        "description": "先修知识：初等行变换的不变量：秩与解集"
+      },
+      {
+        "fromKnowledgePointId": "kp.solve-linear-system",
+        "toKnowledgePointId": "kp.rank-invariance",
+        "type": "application",
+        "description": "利用行变换保持秩与解集的性质，比较秩并判定解的类型。"
+      },
+      {
+        "fromKnowledgePointId": "kp.solve-linear-system",
+        "toKnowledgePointId": "kp.gauss-jordan",
+        "type": "application",
+        "description": "简化行阶梯形可直接读出主元变量与自由变量的关系，用于写通解。"
+      }
+    ],
+    "keyTips": [
+      {
+        "objectiveId": "goal.1",
+        "text": "先问：这次操作是否只动整行？倍乘因子是否非零？"
+      },
+      {
+        "objectiveId": "goal.1",
+        "text": "把单位矩阵按同一次操作改一遍，得到的矩阵放在A左边。"
+      },
+      {
+        "objectiveId": "goal.2",
+        "text": "从最左列开始，当前列有没有非零元可当主元？没有就整列跳过。"
+      },
+      {
+        "objectiveId": "goal.2",
+        "text": "先只负责把主元下方变成0；得到阶梯形后再回头处理主元上方。"
+      },
+      {
+        "objectiveId": "goal.3",
+        "text": "先只看最后一行：左边全0而右边非0会出现什么方程？"
+      },
+      {
+        "objectiveId": "goal.3",
+        "text": "主元列对应主元变量，非主元列对应自由变量；自由变量个数等于未知数个数减秩。"
+      }
+    ]
+  },
+  "assessmentDesign": [
+    {
+      "assessmentId": "ab.goal.1",
+      "objectiveId": "goal.1",
+      "assessmentType": "formative-inline",
+      "expectedResult": "提交一张操作记录表：每行写原矩阵、操作记号、初等矩阵、左乘结果和一句可逆性说明；判定依据是三类操作条件全部满足且左乘结果与手算逐元素一致。",
+      "evaluationCriteria": [
+        {
+          "level": "meets",
+          "criterion": "三类操作条件全部判断正确，初等矩阵写对，左乘结果与手算逐元素一致，并能说明每步的可逆还原。"
+        },
+        {
+          "level": "approaching",
+          "criterion": "操作结果正确，但初等矩阵有一处行/列混淆，或可逆性说明不完整，经提示能自行修正。"
+        },
+        {
+          "level": "needs-support",
+          "criterion": "出现只改单个元素、倍乘0或左乘/右乘混淆，需回到单位阵示范并重做整行操作。"
+        }
+      ],
+      "knowledgePointIds": [
+        "kp.row-operation-types",
+        "kp.elementary-matrices"
+      ],
+      "misconceptionIds": [
+        "goal.1.m1",
+        "goal.1.m2",
+        "goal.1.m3"
+      ],
+      "transfer": "把矩阵从3×3换成4×2，并仍执行同一条倍加操作，判定原则不变。"
+    },
+    {
+      "assessmentId": "ab.goal.2",
+      "objectiveId": "goal.2",
+      "assessmentType": "performance-task",
+      "expectedResult": "提交一张分步消元稿，每步写操作记号和当前矩阵；最终矩阵需同时满足行阶梯形与简化行阶梯形判定表。判定依据是主元列从左到右严格右移、主元为1、主元列其余为0。",
+      "evaluationCriteria": [
+        {
+          "level": "meets",
+          "criterion": "主元列严格右移，行阶梯形判定正确；RREF主元为1且主元列其余全0，步骤可复核。"
+        },
+        {
+          "level": "approaching",
+          "criterion": "得到行阶梯形但RREF漏清一个主元上方元素，或把行阶梯形误加主元为1的条件，经提示能修正。"
+        },
+        {
+          "level": "needs-support",
+          "criterion": "主元列倒退、零行位置错误或得到阶梯形就停止，需要按列检查表重做。"
+        }
+      ],
+      "knowledgePointIds": [
+        "kp.row-echelon",
+        "kp.gaussian-elimination",
+        "kp.gauss-jordan"
+      ],
+      "misconceptionIds": [
+        "goal.2.m1",
+        "goal.2.m2",
+        "goal.2.m3"
+      ],
+      "transfer": "把目标从“化到简化行阶梯形”改为“只化到行阶梯形并保留主元上方非零元素”，行阶梯形判定标准不变。"
+    },
+    {
+      "assessmentId": "ab.goal.3",
+      "objectiveId": "goal.3",
+      "assessmentType": "transfer-task",
+      "expectedResult": "提交增广矩阵消元稿、秩与未知数个数记录、解类型判定和参数化通解；判定依据是矛盾行检查、rank(A)与rank([A|b])比较、自由变量个数n-rank(A)均一致。",
+      "evaluationCriteria": [
+        {
+          "level": "meets",
+          "criterion": "正确识别矛盾行，比较秩，解类型与通解一致，自由变量个数和参数化表达均正确。"
+        },
+        {
+          "level": "approaching",
+          "criterion": "解类型正确但通解漏写一个自由变量，或主元变量表达不完整，经提示能补全。"
+        },
+        {
+          "level": "needs-support",
+          "criterion": "把矛盾行当有解，或把自由变量与主元变量混淆，需要回到阶梯形逐行翻译。"
+        }
+      ],
+      "knowledgePointIds": [
+        "kp.rank-invariance",
+        "kp.solve-linear-system"
+      ],
+      "misconceptionIds": [
+        "goal.3.m1",
+        "goal.3.m2",
+        "goal.3.m3"
+      ],
+      "transfer": "把方程组右端常数改为含参数k，要求判断k取何值时无解、唯一解或无穷多解，消元与判定原则不变。"
+    }
+  ],
+  "quality": {
+    "status": "pass",
+    "errors": [],
+    "warnings": [],
+    "checks": [
+      {
+        "id": "identity",
+        "status": "pass",
+        "detail": "designId=ld-a9a6332975cb"
+      },
+      {
+        "id": "ids.unique",
+        "status": "pass",
+        "detail": "7 个知识点、3 个目标"
+      },
+      {
+        "id": "refs.integrity",
+        "status": "pass",
+        "detail": "引用完整"
+      },
+      {
+        "id": "prerequisites.dag",
+        "status": "pass",
+        "detail": "先修关系无环且顺序合理"
+      },
+      {
+        "id": "objectives.prerequisites",
+        "status": "pass",
+        "detail": "目标先修顺序合理"
+      },
+      {
+        "id": "objectives.verifiable",
+        "status": "pass",
+        "detail": "3 个目标均含可观察动作与证据要求"
+      },
+      {
+        "id": "knowledge.fields",
+        "status": "pass",
+        "detail": "关键概念与掌握证据已检查"
+      },
+      {
+        "id": "knowledge.connected",
+        "status": "pass",
+        "detail": "7 个节点、33 条边、1 个连通分量"
+      },
+      {
+        "id": "knowledge.duplicates",
+        "status": "pass",
+        "detail": "重复对：0"
+      },
+      {
+        "id": "knowledge.count",
+        "status": "pass",
+        "detail": "7 个知识点，平均 8.6 分钟/个"
+      },
+      {
+        "id": "knowledge.depth-fit",
+        "status": "pass",
+        "detail": "平均 3.3 / 最高 4，上限 5"
+      },
+      {
+        "id": "misconceptions.quality",
+        "status": "pass",
+        "detail": "9 条误解"
+      },
+      {
+        "id": "assessment.aligned",
+        "status": "pass",
+        "detail": "3 个考核与 3 个目标一一对应"
+      },
+      {
+        "id": "teaching.complete",
+        "status": "pass",
+        "detail": "7 条概念解释、7 组示例、23 条联系"
+      },
+      {
+        "id": "subject.consistency",
+        "status": "pass",
+        "detail": "本学科方法命中 0 个知识点；最强外部学科 chemistry 主题词命中 1 个"
+      },
+      {
+        "id": "formulas.fit",
+        "status": "pass",
+        "detail": "9 条公式通过结构检查"
+      },
+      {
+        "id": "source.grounding",
+        "status": "pass",
+        "detail": "主题生成模式，未引用外部材料"
+      },
+      {
+        "id": "scope.present",
+        "status": "pass",
+        "detail": "包含 6 项，排除 3 项"
+      },
+      {
+        "id": "prerequisite.gaps",
+        "status": "pass",
+        "detail": "2 项先修缺口"
+      },
+      {
+        "id": "audience.fit",
+        "status": "pass",
+        "detail": "本科学习者 / 60 分钟"
+      },
+      {
+        "id": "compatibility.plan-v2",
+        "status": "pass",
+        "detail": "7 个知识点、3 个目标与 V2 完全一致"
+      }
+    ],
+    "stats": {
+      "subjectFamily": "mathematics",
+      "knowledgePoints": 7,
+      "objectives": 3,
+      "misconceptions": 9,
+      "assessments": 3,
+      "formulas": 9,
+      "rules": 28,
+      "relationships": 14,
+      "prerequisiteEdges": 10,
+      "connections": 23,
+      "sourceRefs": 0,
+      "sourceCoverage": 0,
+      "graphComponents": 1,
+      "duplicatePairs": 0,
+      "difficultyMean": 3.3,
+      "difficultyMax": 4
+    }
+  },
+  "provenance": {
+    "sourceMode": "topic-only",
+    "sourceChars": 0,
+    "generatedAt": "2026-12-05T17:00:41.768Z",
+    "model": "deepseek-v4.1-flash",
+    "planVersion": 2,
+    "projection": "native",
+    "derivedFields": []
+  },
+  "compatibility": {
+    "planVersion": 2,
+    "planSchema": "learning-plan-v2",
+    "idSchemes": {
+      "knowledgePoint": "kp.*",
+      "objective": "goal.N",
+      "assessment": "ab.goal.N",
+      "misconception": "goal.N.mK"
+    }
+  }
+}

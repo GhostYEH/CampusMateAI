@@ -16,6 +16,11 @@ import {
 } from '../data/AgentRuntimeModels';
 import { IdempotencyKey } from '../service/AgentEventReducer';
 
+interface DataSourceStatusBody {
+  status: string;
+  idempotency_key: string;
+}
+
 interface JobCreateBody {
   job_kind: string;
   input_ref: Record<string, Object>;
@@ -251,7 +256,7 @@ export class AgentRuntimeRepository {
   }
 
   async setDataSourceStatus(sourceKey: string, status: string): Promise<DataSourceControl[]> {
-    const body: Record<string, string> = {
+    const body: DataSourceStatusBody = {
       status: status,
       idempotency_key: `data-source:harmony:${sourceKey}:${status}`
     };

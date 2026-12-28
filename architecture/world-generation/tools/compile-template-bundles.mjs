@@ -131,7 +131,7 @@ async function main() {
   const root = repoRoot();
   const indexPath = path.join(root, 'godot-client', 'data', 'templates', 'index.json');
   const buildRoot = path.join(root, 'architecture', 'world-generation', 'build', 'templates');
-  const ldPath = args.ld || path.join(root, 'world-design-app', 'data', 'learning-design-tests', 'newton-laws', 'design.json');
+  const ldPath = args.ld || path.join(root, 'architecture', 'world-generation', 'fixtures', 'newton-laws', 'learning-design.json');
   const kps = loadLearningKnowledge(ldPath);
   const indexDoc = readJson(indexPath);
   const index = loadIndex();

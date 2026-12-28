@@ -7,33 +7,20 @@ import com.example.campusai.ui.components.GlassTextButton as TextButton
 import androidx.compose.material3.Button as SolidButton
 import androidx.compose.material3.TextButton as PlainTextButton
 
-import android.Manifest
-import android.content.pm.PackageManager
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.camera.view.PreviewView
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.keyframes
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -48,9 +35,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -59,19 +44,12 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.annotation.DrawableRes
-import androidx.core.content.ContextCompat
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.campusai.R
 import com.example.campusai.data.behavior.BehaviorDatasetCaptureState
 import com.example.campusai.data.behavior.BehaviorDatasetLabel
 import com.example.campusai.data.behavior.BehaviorDisplayState
-import com.example.campusai.data.behavior.BehaviorInputDebugExporter
 import com.example.campusai.data.behavior.BehaviorObservationSummary
 import com.example.campusai.data.behavior.LearningContinuityState
 import com.example.campusai.data.behavior.PresenceSnapshot
@@ -80,14 +58,8 @@ import com.example.campusai.data.behavior.PersonDetectionSnapshot
 import com.example.campusai.data.behavior.StudyBehavior
 import com.example.campusai.data.behavior.isRunning
 import com.example.campusai.data.expression.ExpressionServiceStatus
-import com.example.campusai.data.focus.voice.AndroidSpeechRecognizerTranscriber
-import com.example.campusai.data.focus.voice.AndroidTextToSpeechSynthesizer
-import com.example.campusai.data.focus.voice.FocusVoiceController
 import com.example.campusai.data.focus.voice.FocusVoicePhase
 import com.example.campusai.data.focus.voice.FocusVoiceState
-import com.example.campusai.data.focus.voice.RemoteFocusAiRepository
-import com.example.campusai.data.focus.voice.RemoteRealtimeVoiceRepository
-import com.example.campusai.data.focus.voice.SeeduplexRealtimeVoiceSession
 import com.example.campusai.data.model.ExpressionLabel
 import com.example.campusai.data.model.LearningStateLabel
 import com.example.campusai.data.model.ExpressionResult
@@ -97,27 +69,13 @@ import com.example.campusai.data.model.FocusSessionMode
 import com.example.campusai.data.model.FocusSessionSummary
 import com.example.campusai.data.repository.ApiFocusRepository
 import com.example.campusai.data.repository.AppRepository
-import com.example.campusai.data.repository.ClassroomStudyVisit
-import com.example.campusai.data.remote.InteractiveClassroomItemDto
-import com.example.campusai.ui.screens.courses.ClassroomViewer
 import com.example.campusai.data.repository.FocusPlanRepository
-import com.example.campusai.data.repository.remainingSeconds
 import com.example.campusai.ui.glass.CampusGlassRole
 import com.example.campusai.ui.glass.CampusGlassScene
 import com.example.campusai.ui.glass.campusGlass
 import com.example.campusai.ui.theme.*
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
-import java.time.Instant
-import java.time.OffsetDateTime
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 
 private val FocusBlue: Color @Composable get() = Primary
 private val FocusViolet: Color @Composable get() = PrimaryHover
@@ -140,7 +98,7 @@ fun FocusScreen(
     onOpenCounselorPlan: (String) -> Unit,
     onOpenAssistant: (durationSeconds: Int, taskName: String, sessionMode: FocusSessionMode, relatedTaskId: String?) -> Unit,
     onOpenHistory: () -> Unit,
-    onOpenLearningRooms: () -> Unit,
+    onOpenHewan: () -> Unit,
     onOpenStudyRooms: () -> Unit,
     planRepository: FocusPlanRepository,
 ) {
@@ -320,10 +278,10 @@ fun FocusScreen(
                 ) {
                     Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text("和同学一起学", color = FocusStudyPalette.Ink, fontWeight = FontWeight.Bold)
-                        Text("· 多人自习室：互相看见谁在专注、共用番茄钟、发鼓励（不含音视频）。\n· 共同课堂：邀请同学共享课件，用文字或音视频讨论。", color = FocusStudyPalette.Muted)
+                        Text("· 多人自习室：互相看见谁在专注、共用番茄钟、发鼓励（不含音视频）。\n· 河湾学苑：进入物联网课堂，与同学分享题目和讨论。", color = FocusStudyPalette.Muted)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Button(onClick = onOpenStudyRooms) { Text("多人自习室") }
-                            OutlinedButton(onClick = onOpenLearningRooms) { Text("共同课堂") }
+                            OutlinedButton(onClick = onOpenHewan) { Text("河湾学苑") }
                         }
                     }
                 }
@@ -927,58 +885,25 @@ private fun HallDialogueChoice(
     }
 }
 
-internal data class ClassroomFootprint(
-    val courseName: String,
-    val item: InteractiveClassroomItemDto,
-    val enteredAt: String?,
-    val visits: List<ClassroomStudyVisit>,
-)
-
-internal fun String?.classroomTimeLabel(): String {
-    val source = this?.trim().orEmpty()
-    val instant = runCatching { Instant.parse(source) }.getOrNull()
-        ?: runCatching { OffsetDateTime.parse(source).toInstant() }.getOrNull()
-    return instant?.atZone(ZoneId.of("Asia/Shanghai"))
-        ?.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
-        ?: source.replace('T', ' ').take(16).ifBlank { "时间未知" }
-}
-
 @Composable
-fun FocusHistoryScreen(repository: ApiFocusRepository, appRepository: AppRepository, onBack: () -> Unit) {
+fun FocusHistoryScreen(repository: ApiFocusRepository, onBack: () -> Unit) {
     val records by repository.records.collectAsStateWithLifecycle()
     var selectedRecordId by rememberSaveable { mutableStateOf<String?>(null) }
-    var classrooms by remember { mutableStateOf<List<ClassroomFootprint>>(emptyList()) }
     var historyLoading by remember { mutableStateOf(true) }
-    var trustedOrigin by remember { mutableStateOf<String?>(null) }
-    var viewerUrl by remember { mutableStateOf<String?>(null) }
-    var historyRefresh by remember { mutableIntStateOf(0) }
     BackHandler(enabled = selectedRecordId != null) { selectedRecordId = null }
-    LaunchedEffect(historyRefresh) {
+    LaunchedEffect(Unit) {
         historyLoading = true
         repository.refresh()
-        trustedOrigin = appRepository.selfClassroomStatus()?.embedOrigin
-        appRepository.refreshCourses()
-        val entryTimes = appRepository.classroomEntryTimes()
-        val studyVisits = appRepository.classroomStudyVisits().groupBy { it.classroomFingerprint }
-        fun footprint(courseName: String, item: InteractiveClassroomItemDto) = ClassroomFootprint(
-            courseName, item,
-            item.url?.let { entryTimes[appRepository.classroomVisitFingerprint(it)] },
-            item.url?.let { studyVisits[appRepository.classroomVisitFingerprint(it)].orEmpty() }.orEmpty())
-        classrooms = appRepository.allClassroomHistory().map { footprint(it.courseName, it.classroom) }
         historyLoading = false
     }
     Box(Modifier.fillMaxSize()) {
         LearningFootprintContent(
             records = records,
-            classrooms = classrooms,
             historyLoading = historyLoading,
             selectedRecordId = selectedRecordId,
-            trustedOrigin = trustedOrigin,
             onSelect = { selectedRecordId = it },
             onBack = onBack,
-            onOpenClassroom = { viewerUrl = it },
         )
-        viewerUrl?.let { ClassroomViewer(it, listOf(trustedOrigin), { viewerUrl = null; historyRefresh++ }, appRepository) }
     }
 }
 

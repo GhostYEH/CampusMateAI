@@ -9,9 +9,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Stop
+import com.example.campusai.ui.components.GlassIconButton as IconButton
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -48,8 +48,7 @@ import java.io.File
  * 麦克风按钮：点一下开始录音，再点一下结束并上传到后端本地 SenseVoice 识别，
  * 把文本通过 [onText] 回填。识别为空（没听清）或失败时通过 [onMessage] 提示。
  *
- * 自包含权限申请与录音器生命周期；离开界面时自动取消录音。供 cpm 与课堂/自习室
- * 的文字输入框复用，避免各处重复实现。
+ * 自包含权限申请与录音器生命周期，离开界面时自动取消录音。
  */
 @Composable
 fun SpeechInputButton(

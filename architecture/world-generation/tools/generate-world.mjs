@@ -745,8 +745,8 @@ function runValidator(specPath, manifestPath, bundlePath) {
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const root = repoRoot();
-  const ldPath = path.resolve(args['learning-design'] || path.join(root, 'world-design-app', 'data', 'learning-design-tests', 'newton-laws', 'design.json'));
-  const gdPath = path.resolve(args['game-design'] || path.join(root, 'world-design-app', 'data', 'game-design-tests', 'newton-laws', 'design.json'));
+  const ldPath = path.resolve(args['learning-design'] || path.join(root, 'architecture', 'world-generation', 'fixtures', 'newton-laws', 'learning-design.json'));
+  const gdPath = path.resolve(args['game-design'] || path.join(root, 'architecture', 'world-generation', 'fixtures', 'newton-laws', 'game-design.json'));
   const worldId = args['world-id'] || 'world.physics.mechanics';
   const courseId = args['course-id'] || 'course.university-physics';
   const baseChapter = args['chapter-id'] || 'chap.newton-laws';

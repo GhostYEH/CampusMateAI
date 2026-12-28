@@ -29,9 +29,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowForward
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Class
@@ -42,13 +40,12 @@ import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.MoreHoriz
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.TaskAlt
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Notifications
 import com.example.campusai.ui.components.GlassButton as Button
-import androidx.compose.material3.ButtonDefaults
+import com.example.campusai.ui.components.GlassOutlinedButton as OutlinedButton
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -111,7 +108,7 @@ fun CoursesScreen(
     initialCourseId: String? = null,
     initialTab: String? = null,
     initialSessionId: String? = null,
-    onOpenLearningRooms: () -> Unit = {},
+    onOpenHewan: () -> Unit = {},
 ) {
     val courses by repository.courses.collectAsStateWithLifecycle()
     val mockMode by repository.mockMode.collectAsStateWithLifecycle()
@@ -156,8 +153,8 @@ fun CoursesScreen(
     ) {
         item { CoursesHeader(mockMode, reduceMotion) }
         item {
-            androidx.compose.material3.OutlinedButton(onClick = onOpenLearningRooms, modifier = Modifier.fillMaxWidth()) {
-                Text("同学一起学 · 多人音视频课堂")
+            OutlinedButton(onClick = onOpenHewan, modifier = Modifier.fillMaxWidth()) {
+                Text("河湾学苑 · 联机探究")
             }
         }
         item {
@@ -607,7 +604,7 @@ internal fun CourseDetailSheet(
                     verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.Class, contentDescription = null, tint = Color.White)
                     Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                        Text("进入互动课堂", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                        Text("进入河湾学苑", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                         Text("从这门课生成讲解与练习", color = Color.White.copy(alpha = .74f), fontSize = 10.sp)
                     }
                     Icon(Icons.Default.ArrowForward, contentDescription = null, tint = Color.White)

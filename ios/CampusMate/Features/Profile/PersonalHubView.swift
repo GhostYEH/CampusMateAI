@@ -40,7 +40,7 @@ struct PersonalHubView: View {
                         }
                     }
                     if !favorites {
-                        Text("文件信息可跨设备同步；原文件保留在本机。用于生成课堂的文件，请在互动课堂页面另行上传。")
+                        Text("文件信息可跨设备同步；原文件保留在本机。需要用文件生成课程时，请在河湾学苑的课程生成工作台另行上传。")
                             .campusFont(.caption).foregroundStyle(.secondary)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }

@@ -1300,29 +1300,6 @@ Run 详情(§5.6)。
 | `size_bytes` | integer / null | 否 | — | — |
 | `created_at` | string | 是 | — | 创建时间 |
 
-<a id="schema-attentionin"></a>
-## AttentionIn
-
-模型定义：[backend/app/api/routes/learning_rooms.py](../../backend/app/api/routes/learning_rooms.py)。
-
-共同课堂专注状态上报；只接受粗粒度枚举，不接收画面、人脸或逐帧结果。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `state` | enum ["FOCUSED", "POSSIBLY_DISTRACTED", "DISTRACTED", "AWAY", "UNKNOWN"] | 是 | — | 当前粗粒度状态 |
-| `source` | enum ["ON_DEVICE", "PAGE_VISIBILITY", "HEARTBEAT"] | 否 | default="ON_DEVICE" | 状态来源；浏览器端用 PAGE_VISIBILITY，退到后台可用 HEARTBEAT |
-
-<a id="schema-attentionreportout"></a>
-## AttentionReportOut
-
-模型定义：[backend/app/api/routes/learning_rooms.py](../../backend/app/api/routes/learning_rooms.py)。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `state` | enum ["FOCUSED", "POSSIBLY_DISTRACTED", "DISTRACTED", "AWAY", "UNKNOWN"] | 是 | — | 服务端已保存的状态 |
-| `updated_at` | string | 是 | — | 本次上报时间 |
-| `teacher_reminder` | [NudgeOut](schemas.md#schema-nudgeout) / null | 否 | default=null | 持续异常时服务端生成的老师提醒，可直接展示 |
-
 <a id="schema-authmeresponse"></a>
 ## AuthMeResponse
 
@@ -4469,32 +4446,6 @@ POST /notices/manual — 粘贴文本持久化为服务端 notice_id。
 }
 ```
 
-<a id="schema-nudgein"></a>
-## NudgeIn
-
-模型定义：[backend/app/api/routes/learning_rooms.py](../../backend/app/api/routes/learning_rooms.py)。
-
-发起人发送课堂老师提醒；`target_uid` 为空表示全班广播，`content` 为空时按目标状态生成默认话术。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `target_uid` | string / null | 否 | maxLength=128 | 被提醒同学的 UID；null 表示全班 |
-| `content` | string / null | 否 | maxLength=200 | 自定义提醒；空字符串 trim 后按未提供处理 |
-
-<a id="schema-nudgeout"></a>
-## NudgeOut
-
-模型定义：[backend/app/api/routes/learning_rooms.py](../../backend/app/api/routes/learning_rooms.py)。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `id` | integer | 是 | — | 提醒 ID，用于 `after` 增量读取 |
-| `from_uid` | string / null | 否 | — | 发起人 UID；自动老师提醒为 null |
-| `target_uid` | string / null | 否 | — | 目标同学；null 表示全班 |
-| `kind` | enum ["TEACHER", "HOST"] | 是 | — | TEACHER 为服务端自动规则，HOST 为发起人发送 |
-| `content` | string | 是 | — | 提醒正文 |
-| `created_at` | string | 是 | — | 创建时间 |
-
 <a id="schema-observedlearningactivityvalue"></a>
 ## ObservedLearningActivityValue
 
@@ -5831,48 +5782,6 @@ self_report/self_report_tags/expression_signal 任意状态可改。
 | `payload` | string / null | 否 | default=null | — |
 | `data` | object / null | 否 | default=null | — |
 
-<a id="schema-supervisionmemberout"></a>
-## SupervisionMemberOut
-
-模型定义：[backend/app/api/routes/learning_rooms.py](../../backend/app/api/routes/learning_rooms.py)。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `uid` | string | 是 | — | 成员 UID |
-| `name` | string | 否 | default="" | 显示名 |
-| `is_host` | boolean | 否 | default=false | 是否发起人 |
-| `state` | enum ["FOCUSED", "POSSIBLY_DISTRACTED", "DISTRACTED", "AWAY", "UNKNOWN"] | 是 | — | 最近上报的粗粒度状态 |
-| `source` | enum ["ON_DEVICE", "PAGE_VISIBILITY", "HEARTBEAT"] | 是 | — | 状态来源 |
-| `updated_at` | string / null | 否 | — | 最近上报时间；从未上报为 null |
-| `online` | boolean | 是 | — | 上报时间在 45 秒内 |
-| `attention_age_seconds` | integer / null | 否 | — | 距最近上报的秒数 |
-
-<a id="schema-supervisionout"></a>
-## SupervisionOut
-
-模型定义：[backend/app/api/routes/learning_rooms.py](../../backend/app/api/routes/learning_rooms.py)。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `me` | [SupervisionMemberOut](schemas.md#schema-supervisionmemberout) | 是 | — | 本人状态 |
-| `members` | array<[SupervisionMemberOut](schemas.md#schema-supervisionmemberout)> | 是 | — | 发起人可见全部成员；普通成员恒为空 |
-| `stats` | [SupervisionStatsOut](schemas.md#schema-supervisionstatsout) / null | 否 | — | 仅发起人有值 |
-| `teacher_summary` | string / null | 否 | — | 仅发起人有的中文摘要 |
-| `teacher_name` | string | 否 | default="小伴老师" | 老师展示名 |
-| `nudges` | array<[NudgeOut](schemas.md#schema-nudgeout)> | 是 | — | `after` 之后的新提醒；普通成员只含发给自己的或全班的 |
-
-<a id="schema-supervisionstatsout"></a>
-## SupervisionStatsOut
-
-模型定义：[backend/app/api/routes/learning_rooms.py](../../backend/app/api/routes/learning_rooms.py)。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `total` | integer | 是 | — | 除发起人外的 accepted 成员数 |
-| `online` | integer | 是 | — | 45 秒内有上报的成员数 |
-| `focused` | integer | 是 | — | 在线且状态 FOCUSED |
-| `needs_attention` | integer | 是 | — | 在线且状态为三类异常 |
-
 <a id="schema-taskbreakdownrequest"></a>
 ## TaskBreakdownRequest
 
@@ -6235,7 +6144,7 @@ self_report/self_report_tags/expression_signal 任意状态可改。
 | 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
 | --- | --- | --- | --- | --- |
 | `id` | string | 是 | — | 当前资源标识 |
-| `uid` | string | 否 | default="" | 与账号 `id` 相同的唯一标识，用于共同课堂邀请 |
+| `uid` | string | 否 | default="" | 与账号 `id` 相同的唯一标识，用于河湾学苑联机申请 |
 | `username` | string | 是 | — | 登录用户名 |
 | `role` | string | 是 | const="student" | 唯一公开角色 |
 | `name` | string | 否 | default="" | 名称 |
@@ -6401,25 +6310,6 @@ POST /notices/{notice_id}/workflow 请求体。
   "additionalProperties": false
 }
 ```
-
-<a id="schema-invitationin"></a>
-## InvitationIn
-
-模型定义：[learning_rooms.py](../../backend/app/api/routes/learning_rooms.py)。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `uid` | string | 是 | minLength=1; maxLength=128 | 受邀同学的账号唯一标识 |
-
-<a id="schema-messagein"></a>
-## MessageIn
-
-模型定义：[learning_rooms.py](../../backend/app/api/routes/learning_rooms.py)。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `content` | string | 是 | minLength=1; maxLength=2000 | 文字消息 |
-| `client_id` | string | 是 | minLength=1; maxLength=128 | 同一成员、同一课堂内去重标识 |
 
 <a id="schema-userprofileupdate"></a>
 ## UserProfileUpdate
@@ -6740,44 +6630,6 @@ POST /notices/{notice_id}/workflow 请求体。
 | `state` | enum ["PRESENT", "OBSERVING", "ABSENT"] | 是 | — | — |
 | `confidence` | number | 是 | minimum=0.0; maximum=1.0 | — |
 
-
-<a id="schema-nativeroomin"></a>
-## NativeRoomIn
-
-原生讨论课堂创建请求，见[课堂 RTC](14-collaboration.md#classroom-rtc)。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `title` | string | 是 | minLength=1; maxLength=200 | 去除首尾空白后不能为空 |
-
-
-<a id="schema-classroomrtcstatusout"></a>
-## ClassroomRtcStatusOut
-
-RTC 配置状态，不代表云服务和设备网络已验收。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `available` | boolean | 是 | — | AppId/AppKey 是否配置且格式满足要求 |
-| `provider` | string | 否 | default="volcengine" | RTC 提供方 |
-| `max_members` | integer | 否 | default=8 | 包含发起人与待接受邀请 |
-| `reason` | string / null | 否 | default=null | 不可用原因 |
-
-
-<a id="schema-classroomrtctokenout"></a>
-## ClassroomRtcTokenOut
-
-本课堂/本人专属凭证，响应禁止缓存，不持久化或记录 Token。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `provider` | string | 是 | — | volcengine |
-| `app_id` | string | 是 | — | 可公开的 RTC AppId，不是 AppKey |
-| `room_id` | string | 是 | — | 服务端生成的 RTC 房间，与本站 room_id 不同 |
-| `user_id` | string | 是 | — | 当前账号 UID |
-| `token` | string | 是 | — | 120 秒有效的 RTC Token |
-| `expires_at` | integer | 是 | — | UTC Unix 秒 |
-| `refresh_after_seconds` | integer | 是 | — | 当前为 60；再次请求相同接口并更新 SDK Token |
 
 <a id="schema-studyroomcreatein"></a>
 ## StudyRoomCreateIn

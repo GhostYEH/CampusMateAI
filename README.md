@@ -42,7 +42,7 @@ CampusMate AI 面向学生的学习与日常事务管理，围绕“通知整理
 | [`wx/`](wx/README.md) | TypeScript 微信小程序；部分功能为 Mock 演示 |
 | [`ml/`](ml/) | 行为模型训练、评估和导出，以及学习状态评估；表情识别训练、评估与科研资料仅在本地保留 |
 | `iot-lab/` | 河湾学苑物联网课堂、MQTT broker、Godot 课堂桥、ESP32-S3 固件仿真、USB / 无线设备适配和课堂记录 |
-| `godot-client/runtime/iot/` | 河湾物联网课堂使用的独立 Godot Web 导出 |
+| `godot-client/` | 河湾群岛 Godot 工程、场景、课程模板和资源。实验台读取 `runtime/iot/`，课程工作台的独立播放器可通过 `npm --prefix world-design-app run build:player` 导出 |
 | `architecture/` 与 `world-design-app/` | 河湾课堂的课程编译、探究活动、世界生成、资源库、持久化合同和课程模型依赖 |
 | `scripts/` | 环境配置、本地启动、接口文档同步与自动化检查 |
 | `docs/` | 项目文档与设计记录 |
@@ -80,7 +80,7 @@ $env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
 
 ## 用 Docker 部署校园主站
 
-`deploy/docker/` 编排 `backend` 和 `webreact`。课堂需要访问本地设备，使用时请在浏览器所在电脑另行启动[课堂与课程工作台](docs/hewan-classroom.md)。
+`deploy/docker/` 编排 `backend` 和 `webreact`。远程学生可以跟随已开启实验台的同学参与联机课堂。操作本机设备或生成课程请按[课堂与课程工作台](docs/hewan-classroom.md)配置。
 
 ```bash
 cp deploy/docker/.env.example deploy/docker/.env   # 根据部署环境配置

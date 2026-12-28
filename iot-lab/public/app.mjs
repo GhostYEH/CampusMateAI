@@ -109,7 +109,8 @@ function showOnBoard(view){
     if(usb)usb.render(view,0)
     if(radio?.connected)radio.render(view,0)
 }
-const focusCue=connectFocusCue(session,()=>({usb,radio,board,cursor}))
+const labInfo=await fetch('/api/lab').then(r=>r.ok?r.json():null).catch(()=>null)
+const focusCue=connectFocusCue(session,()=>({usb,radio,board,cursor}),window,labInfo?.parentOrigins)
 const inspection=diagnostics({
   device:activeDevice,display:showOnBoard,restore:reflect,notify:notice,
   save:data=>saveEvidence(data,'河湾设备检查')
@@ -477,10 +478,10 @@ $('serial').onclick=async()=>{
   }catch(err){if(err.name!=='NotFoundError')notice('设备未连接。'+err.message)}
   finally{$('serial').disabled=false;$('radio').disabled=!!usb;enable()}
 }
-fetch('/api/lab').then(r=>r.json()).then(info=>{
-  $('radio').hidden=!info.wireless
-  if(info.simulation)board=mountBoard({notice,attach:()=>$('radio').click(),detach:()=>closeRadio(),ticket:()=>radio?.ticket})
-}).catch(()=>notice('设备模式读取失败。请确认本机服务正常后刷新。'))
+if(labInfo){
+  $('radio').hidden=!labInfo.wireless
+  if(labInfo.simulation)board=mountBoard({notice,attach:()=>$('radio').click(),detach:()=>closeRadio(),ticket:()=>radio?.ticket})
+}else notice('设备模式读取失败。请确认本机服务正常后刷新。')
 function closeRadio(message=''){
   inspection.abort()
   clock.abort('节点已断开。请重新采一组。')

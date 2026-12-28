@@ -59,7 +59,7 @@ private val archDestinations = listOf(
 private val campusDestinations = listOf(
     "图书馆" to "courses",
     "自习室" to "focus",
-    "互动课堂" to "classroom-hub",
+    "河湾学苑" to "classroom-hub",
 ) + archDestinations
 
 /** Keep the illustration intact; motion only introduces the scene and acknowledges taps. */
@@ -119,9 +119,9 @@ fun TwilightDashboardScreen(repository: AppRepository, onNavigate: (String) -> U
                     width = width * .40f, height = sceneHeight * .15f,
                     signText = "自习室", signAlignment = Alignment.BottomStart,
                     active = pendingRoute == "focus", reduceMotion = reduceMotion) { enter("focus") }
-                LandmarkArea("互动课堂", x = width * .58f, y = sceneHeight * .38f,
+                LandmarkArea("河湾学苑", x = width * .58f, y = sceneHeight * .38f,
                     width = width * .42f, height = sceneHeight * .28f,
-                    signText = "互动课堂", signAlignment = Alignment.TopStart,
+                    signText = "河湾学苑", signAlignment = Alignment.TopStart,
                     active = pendingRoute == "classroom-hub", reduceMotion = reduceMotion) { enter("classroom-hub") }
                 archDestinations.forEachIndexed { index, (label, route) ->
                     val x = width * (.065f + index * .19f)

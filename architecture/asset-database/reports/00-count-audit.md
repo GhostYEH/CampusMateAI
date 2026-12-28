@@ -61,14 +61,14 @@
 
 ```powershell
 # 实际 GLB 数
-(Get-ChildItem -LiteralPath "G:\组件测试\assets\approved" -Recurse -File -Filter *.glb).Count
+(Get-ChildItem -LiteralPath "assets\approved" -Recurse -File -Filter *.glb).Count
 
 # manifest 条数
-python -c "import json;print(len(json.load(open(r'G:\组件测试\assets\manifest\asset-manifest-v2.json',encoding='utf-8'))))"
+python -c "import json;print(len(json.load(open(r'assets\manifest\asset-manifest-v2.json',encoding='utf-8'))['assets']))"
 
 # 预览/缩略图
-(Get-ChildItem -LiteralPath "G:\组件测试\assets\previews" -Recurse -File -Filter *.png).Count
-(Get-ChildItem -LiteralPath "G:\组件测试\assets\thumbnails" -Recurse -File -Filter *.jpg).Count
+(Get-ChildItem -LiteralPath "assets\previews" -Recurse -File -Filter *.png).Count
+(Get-ChildItem -LiteralPath "assets\thumbnails" -Recurse -File -Filter *.jpg).Count
 ```
 
 ## 结论边界

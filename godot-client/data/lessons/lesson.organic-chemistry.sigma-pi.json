@@ -1,0 +1,139 @@
+{
+  "schemaVersion": "teaching-lesson/1.0",
+  "lessonId": "lesson.organic-chemistry.sigma-pi",
+  "worldId": "world.organic-chemistry",
+  "title": "σ 键与 π 键：双键为什么不能转",
+  "subtitle": "第 1 章 有机化合物与化学键 · 1.2 σ 键与 π 键",
+  "knowledgePoint": {
+    "id": "kp.course-organic-chemistry.t2",
+    "title": "σ 键与 π 键",
+    "summary": "σ 键沿键轴头碰头重叠，可绕轴旋转；π 键由 p 轨道肩并肩重叠，旋转会破坏重叠。"
+  },
+  "npcId": "npc.chief",
+  "questId": "quest.lesson.sigma-pi",
+  "estimatedMinutes": 5,
+  "steps": [
+    {
+      "stepId": "intro",
+      "kind": "introduction",
+      "title": "开场",
+      "speaker": "学科顾问·有机化学",
+      "pages": [
+        "上一节你学了 sp³。这一节只看一件事：双键为什么不能像单键那样自由旋转。",
+        "这节课不讲新实验，听完概念、看完示例，直接做一道理解检查。"
+      ],
+      "objectives": ["区分 σ 键与 π 键的重叠方式", "解释双键的旋转限制"]
+    },
+    {
+      "stepId": "concept",
+      "kind": "concept",
+      "title": "核心概念：两种重叠方式",
+      "speaker": "学科顾问·有机化学",
+      "pages": [
+        "σ 键：两个轨道沿键轴「头碰头」重叠，电子云绕键轴呈圆柱对称。",
+        "π 键：两个平行的 p 轨道「肩并肩」侧面重叠，电子云分布在键轴的上下两侧。",
+        "σ 键可以绕键轴旋转而不断裂；π 键一旦旋转，侧面重叠就被破坏。"
+      ],
+      "keyTerms": [
+        { "term": "σ 键", "def": "沿键轴头碰头重叠，可绕轴旋转" },
+        { "term": "π 键", "def": "p 轨道肩并肩重叠，旋转会破坏重叠" }
+      ]
+    },
+    {
+      "stepId": "explanation",
+      "kind": "explanation",
+      "title": "原理与公式：旋转势垒",
+      "speaker": "学科顾问·有机化学",
+      "pages": [
+        "乙烯的 C=C 由一个 σ 键和一个 π 键组成。",
+        "要让 C=C 绕键轴旋转，必须先让 π 重叠断开，这需要克服约 270 kJ/mol 的势垒。",
+        "所以常温下乙烯的 C=C 是刚性的；这也是顺反异构能够稳定存在的原因。"
+      ],
+      "formulas": [
+        { "id": "f.cc", "latex": "\\text{C=C} = \\sigma + \\pi", "caption": "双键由一个 σ 键与一个 π 键组成" },
+        { "id": "f.barrier", "latex": "E_{\\text{rot}} \\approx 270\\ \\text{kJ/mol}", "caption": "乙烯绕 C=C 旋转的势垒量级" }
+      ]
+    },
+    {
+      "stepId": "check",
+      "kind": "knowledge_check",
+      "title": "理解检查",
+      "speaker": "学科顾问·有机化学",
+      "activityId": "act.chem.sigma-pi-check",
+      "prompt": "为什么乙烯的 C=C 不能绕键轴自由旋转？",
+      "hints": [
+        "先分清：σ 键和 π 键分别是怎么重叠的？",
+        "旋转时，哪一种重叠会先被破坏？",
+        "如果 π 重叠被破坏，能量会升高还是降低？"
+      ],
+      "success": "正确。π 键靠 p 轨道侧面重叠，旋转会破坏重叠、显著升高能量。",
+      "retry": "再选一次。想想旋转时哪一种重叠最脆弱。"
+    },
+    {
+      "stepId": "summary",
+      "kind": "summary",
+      "title": "本节总结",
+      "speaker": "学科顾问·有机化学",
+      "points": [
+        "σ 键：头碰头，圆柱对称，可旋转。",
+        "π 键：肩并肩，上下分布，旋转即破坏重叠。",
+        "双键 = σ + π，旋转势垒高，因此存在顺反异构。"
+      ],
+      "next": "下一节：键极性与官能团——从电子云偏向看反应活性。",
+      "completion": "你已完成本节：σ/π 键的重叠方式与旋转限制。"
+    }
+  ],
+  "activities": [
+    {
+      "activityId": "act.chem.sigma-pi-check",
+      "title": "理解检查：双键的旋转限制",
+      "type": "choice",
+      "knowledgePointId": "kp.course-organic-chemistry.t2",
+      "interaction": {
+        "type": "choice",
+        "validator": "choice",
+        "params": {
+          "options": [
+            { "id": "a", "text": "π 键由 p 轨道肩并肩重叠，旋转会破坏侧面重叠", "correct": true, "diagnosis": "正确：旋转直接破坏 π 重叠。" },
+            { "id": "b", "text": "σ 键太强，旋转会先断 σ 键", "correct": false, "diagnosis": "σ 键恰恰是可以绕轴旋转而不破裂的；断 σ 键的代价远高于破坏 π 重叠。", "remedy": "回看 σ 键的圆柱对称性。" },
+            { "id": "c", "text": "两个氢原子互相挡住，转不过去", "correct": false, "diagnosis": "空间位阻不是主因：乙烯只有两个氢，旋转的真实障碍来自 π 键电子云。", "remedy": "比较「空间阻挡」与「电子重叠破坏」两种解释的能垒量级。" },
+            { "id": "d", "text": "双键比单键短，所以转不动", "correct": false, "diagnosis": "键长变短是结果，不是原因；旋转限制来自 π 键的重叠方式。", "remedy": "回到重叠方式，而不是键长。" }
+          ],
+          "success": "正确。π 键靠 p 轨道侧面重叠，旋转会破坏重叠、显著升高能量。",
+          "failure": "这个选项没有触及 π 键的重叠方式。"
+        }
+      },
+      "evidence": {
+        "evidenceId": "ev.chem.sigma-pi-check",
+        "rubric": [
+          { "id": "accuracy", "label": "理解检查答对", "weight": 2 },
+          { "id": "independence", "label": "首次作答即正确", "weight": 1 },
+          { "id": "hintEconomy", "label": "未使用提示", "weight": 1 }
+        ]
+      }
+    }
+  ],
+  "quests": [
+    {
+      "questId": "quest.lesson.sigma-pi",
+      "title": "σ 键与 π 键：理解检查",
+      "summary": "听学科顾问讲完 σ/π 键的重叠方式，并完成理解检查。",
+      "status": "available",
+      "prerequisites": [],
+      "activityIds": ["act.chem.sigma-pi-check"],
+      "objectives": [
+        { "objectiveId": "obj.check", "title": "通过理解检查", "activityIds": ["act.chem.sigma-pi-check"], "required": true }
+      ],
+      "evidence": [],
+      "rewards": { "items": [], "unlockQuests": [] }
+    }
+  ],
+  "provenance": {
+    "mode": "authored-projection",
+    "llmGenerated": false,
+    "sourceDesign": "architecture/ai-learning-loop/build/organic-chemistry/learning-design.json",
+    "sourceDesignId": "ld-8adf3b2460cd",
+    "sourceMode": "material",
+    "notes": "用于验证 Lesson Flow 可配置（无 application 步骤）与多 NPC 复用；内容为人工补全的确定性测试数据。"
+  }
+}

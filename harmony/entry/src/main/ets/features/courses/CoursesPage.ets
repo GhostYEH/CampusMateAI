@@ -1,3 +1,4 @@
+import { HewanEntry } from './HewanEntry';
 import { CourseItem } from '../../data/Models';
 import { CampusPalette, darkPalette, lightPalette } from '../../ui/Theme';
 import { MotionDuration, MotionSpec } from '../../ui/MotionSpec';
@@ -155,7 +156,9 @@ export struct CoursesPage {
     Column() {
       Scroll() {
         Column({ space: 8 }) {
-          this.Header(); this.Hero(); this.WeekStrip(); this.Metrics(); this.Filters()
+          this.Header(); this.Hero()
+          HewanEntry({ darkMode: this.darkMode })
+          this.WeekStrip(); this.Metrics(); this.Filters()
           Row() {
             Column({ space: 1 }) {
               Text('本学期课程').fontColor(this.palette().text).fontSize(16).fontWeight(FontWeight.Bold)

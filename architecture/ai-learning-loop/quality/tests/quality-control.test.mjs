@@ -34,14 +34,14 @@ const EXPECTED_GATE_IDS = [
 ];
 
 const BASELINE_BUNDLES = [
-  path.join(ROOT, 'architecture/world-generation/build/world.rank-basin/bundle.json'),
-  path.join(ROOT, 'architecture/world-generation/build/world.physics.mechanics/bundle.rev1.json'),
-  path.join(ROOT, 'architecture/world-generation/build/templates/academy/bundle.json'),
-  path.join(ROOT, 'architecture/world-generation/build/templates/lab/bundle.json'),
-  path.join(ROOT, 'architecture/world-generation/build/templates/workshop/bundle.json'),
-  path.join(ROOT, 'architecture/world-generation/build/templates/historic/bundle.json'),
-  path.join(ROOT, 'architecture/world-generation/build/templates/nature/bundle.json'),
-  path.join(ROOT, 'architecture/world-generation/build/templates/nexus/bundle.json'),
+  path.join(ROOT, 'godot-client/data/bundle.json'),
+  path.join(ROOT, 'godot-client/data/bundle.world.physics.mechanics.json'),
+  path.join(ROOT, 'godot-client/data/templates/bundles/tpl.academy.bundle.json'),
+  path.join(ROOT, 'godot-client/data/templates/bundles/tpl.laboratory.bundle.json'),
+  path.join(ROOT, 'godot-client/data/templates/bundles/tpl.workshop.bundle.json'),
+  path.join(ROOT, 'godot-client/data/templates/bundles/tpl.historic.bundle.json'),
+  path.join(ROOT, 'godot-client/data/templates/bundles/tpl.nature.bundle.json'),
+  path.join(ROOT, 'godot-client/data/templates/bundles/tpl.nexus.bundle.json'),
 ];
 
 for (const bundlePath of BASELINE_BUNDLES) {

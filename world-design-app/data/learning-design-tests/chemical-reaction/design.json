@@ -1,0 +1,786 @@
+{
+  "designVersion": "1.0",
+  "contract": "learning-design",
+  "designId": "ld-2e905a762e03",
+  "basicInformation": {
+    "subject": "化学",
+    "subjectArea": "natural-science",
+    "topic": "化学反应原理：反应速率与化学平衡",
+    "targetAudience": "高中学习者",
+    "audienceCode": "k12-senior",
+    "difficulty": 3,
+    "estimatedDuration": 60,
+    "learningScope": {
+      "includes": [
+        "反应速率的定义、单位与平均速率表示",
+        "浓度、气体压强和固体接触面积对速率的影响",
+        "温度与催化剂影响速率的微观机制",
+        "可逆反应动态平衡的判据",
+        "平衡常数表达式及温度依赖性"
+      ],
+      "excludes": [
+        "复杂反应机理与速率方程推导",
+        "勒夏特列原理的定量计算",
+        "工业流程中速率与平衡的综合优化"
+      ]
+    },
+    "language": "zh-CN"
+  },
+  "prerequisiteGaps": [
+    {
+      "description": "学生需能区分物质的量与物质的量浓度，并会识别可逆反应符号。",
+      "neededFor": "kp.rate-definition",
+      "suggestion": "课前用 5 分钟复习 c=n/V 和 ⇌ 的含义，避免把浓度变化与物质的量变化混淆。"
+    }
+  ],
+  "learningObjectives": [
+    {
+      "objectiveId": "goal.1",
+      "description": "给定一组改变浓度、温度、压强、接触面积或加入催化剂的实验条件，学生能预测反应速率的变化方向，并用碰撞频率或活化分子比例说明理由，达到能区分“碰撞机会”与“能量条件”两类机制的标准。",
+      "cognitiveLevel": "apply",
+      "expectedEvidence": "提交一张三行预测表：每行含条件变化、速率方向、机制解释；教师依据方向是否正确、机制是否匹配（浓度/面积→碰撞频率，温度/催化剂→活化分子或活化能）判定。",
+      "difficulty": 3,
+      "prerequisites": [],
+      "knowledgePointIds": [
+        "kp.rate-definition",
+        "kp.collision-factors",
+        "kp.activation-energy"
+      ],
+      "transfer": "把同一反应从气体体系改为粉末状固体与溶液反应，只改变反应物接触形态，要求学生重新判断速率方向并说明表面积的作用。",
+      "misconceptionIds": [
+        "goal.1.m1",
+        "goal.1.m2"
+      ]
+    },
+    {
+      "objectiveId": "goal.2",
+      "description": "给定可逆反应的浓度-时间数据或条件变化表，学生能判断体系是否达到化学平衡、写出并计算平衡常数，并说明改变浓度、压强或温度时 K 是否改变，达到能区分“平衡移动”与“平衡常数改变”的标准。",
+      "cognitiveLevel": "analyze",
+      "expectedEvidence": "提交一份平衡判断与 K 计算单：包含平衡时刻判断、K 表达式与数值，以及浓度、压强、温度三行“K 是否改变”的判断和理由；依据判据正确性、表达式幂次与温度边界判定。",
+      "difficulty": 4,
+      "prerequisites": [
+        "goal.1"
+      ],
+      "knowledgePointIds": [
+        "kp.equilibrium-state",
+        "kp.equilibrium-constant",
+        "kp.temperature-k"
+      ],
+      "transfer": "把反应从 H2+I2⇌2HI 改为有固体参与的可逆反应，只改变物质状态，要求学生调整 K 表达式并判断固体浓度是否写入。",
+      "misconceptionIds": [
+        "goal.2.m1",
+        "goal.2.m2"
+      ]
+    }
+  ],
+  "knowledgeStructure": [
+    {
+      "knowledgePointId": "kp.rate-definition",
+      "title": "反应速率的定义与表示",
+      "explanation": "定义把“快慢”转化为可测量的浓度变化与时间之比，因此必须同时说明物质、时间间隔和浓度单位。不同物质表示同一反应时数值可能不同，比较时要用同一物质或换算。该定义是后续判断正逆速率和平衡的基础。",
+      "keyConcepts": [
+        "平均速率",
+        "浓度变化",
+        "时间间隔",
+        "化学计量数"
+      ],
+      "formulas": [
+        {
+          "expression": "v = Δc / Δt",
+          "meaning": "用单位时间内某物质浓度的变化表示平均反应速率",
+          "conditions": "Δc 取正值；需注明物质和时间间隔；通常用 mol/(L·s)"
+        }
+      ],
+      "rules": [
+        "比较不同反应的速率时，应使用同一物质或按化学计量数换算到同一基准。",
+        "用反应物表示时浓度减少，用生成物表示时浓度增加，速率取正值。"
+      ],
+      "prerequisites": [],
+      "relationships": [
+        {
+          "targetId": "kp.collision-factors",
+          "type": "prerequisite",
+          "description": "速率定义提供可测量的因变量，碰撞因素解释为什么条件改变会改变这个因变量。"
+        }
+      ],
+      "examples": [
+        {
+          "kind": "worked",
+          "text": "某反应 2A→B，2 L 容器中 A 的物质的量在 10 s 内由 4 mol 降到 2 mol。Δc(A)=(4-2)/2=1 mol/L，v(A)=1/10=0.1 mol/(L·s)。若用 B 表示，Δc(B)=0.5 mol/L，v(B)=0.05 mol/(L·s)。可见不同物质表示速率数值不同，但都描述同一反应快慢。"
+        },
+        {
+          "kind": "boundary",
+          "text": "若时间间隔内浓度不是线性变化，按上式算出的是平均速率而非瞬时速率；若用生成物表示，浓度增加，公式中取绝对值或末减初，避免负速率。"
+        }
+      ],
+      "type": "relation",
+      "difficulty": 2,
+      "masteryEvidence": "学生能对给定反应和数据，写出用某反应物或生成物表示的平均速率，并说明不同物质表示时需除以化学计量数。",
+      "sourceRefs": [
+        "单位时间内反应物浓度的减少或生成物浓度的增加"
+      ]
+    },
+    {
+      "knowledgePointId": "kp.collision-factors",
+      "title": "浓度、压强与接触面积对速率的影响",
+      "explanation": "浓度、压强和接触面积属于“增加接触机会”的一类因素。浓度增大使单位体积微粒数增多；气体加压使体积缩小、浓度增大；固体粉碎使表面积增大。它们不改变活化能，因此与温度、催化剂的作用机制不同。",
+      "keyConcepts": [
+        "碰撞频率",
+        "浓度",
+        "压强",
+        "接触面积"
+      ],
+      "formulas": [],
+      "rules": [
+        "气体压强对速率的影响要通过浓度变化来判断。",
+        "固体反应速率与表面积有关，而不只与质量有关。"
+      ],
+      "prerequisites": [
+        "kp.rate-definition"
+      ],
+      "relationships": [
+        {
+          "targetId": "kp.activation-energy",
+          "type": "contrast",
+          "description": "浓度和接触面积改变碰撞频率，温度与催化剂改变能量条件，二者机制不同但都影响速率。"
+        }
+      ],
+      "examples": [
+        {
+          "kind": "worked",
+          "text": "取等量锌粒与锌粉分别加入同浓度盐酸。锌粉表面积大，与 H+ 接触机会多，气泡产生更快；若把盐酸浓度加倍，单位体积 H+ 数目增多，碰撞频率增大，速率也加快。但若在恒容容器中充入不参与反应的气体，反应物浓度不变，速率不变。"
+        },
+        {
+          "kind": "boundary",
+          "text": "对于固体或纯液体，改变“用量”而不改变表面积或浓度，通常不显著改变速率；压强只对气体反应物有效，若压缩时反应物浓度不变则不能套用“加压一定加快”。"
+        }
+      ],
+      "type": "relation",
+      "difficulty": 2,
+      "masteryEvidence": "学生能对三组条件变化（增大浓度、压缩气体、粉碎固体）分别判断速率增大或不变，并用碰撞频率解释。",
+      "sourceRefs": [
+        "浓度、温度、压强、催化剂和反应物的接触面积都会影响反应速率"
+      ]
+    },
+    {
+      "knowledgePointId": "kp.activation-energy",
+      "title": "温度与催化剂：活化分子与活化能",
+      "explanation": "温度影响的是分子能量分布，升温让能量超过活化能的分子比例增大；催化剂提供另一条活化能更低的反应路径。两者都提高有效碰撞比例，但催化剂不改变始态和终态能量差，因此不改变焓变和平衡常数。",
+      "keyConcepts": [
+        "活化能",
+        "活化分子",
+        "有效碰撞",
+        "能量分布"
+      ],
+      "formulas": [],
+      "rules": [
+        "升温通过提高活化分子比例加快反应，不是只增加总碰撞次数。",
+        "催化剂改变反应路径和活化能，不改变焓变与平衡常数。"
+      ],
+      "prerequisites": [
+        "kp.collision-factors"
+      ],
+      "relationships": [
+        {
+          "targetId": "kp.equilibrium-state",
+          "type": "prerequisite",
+          "description": "正逆反应速率相等的平衡判据需要先理解速率如何受温度与催化剂影响。"
+        }
+      ],
+      "examples": [
+        {
+          "kind": "worked",
+          "text": "某反应活化能为 100 kJ/mol。升温使更多分子越过 100 kJ/mol 的能垒，活化分子比例提高，有效碰撞增多，速率加快。加入合适催化剂后能垒降至 80 kJ/mol，更多碰撞有效，速率加快；但反应物与生成物的能量差不变，平衡常数也不变。"
+        },
+        {
+          "kind": "boundary",
+          "text": "催化剂不能使原本热力学不利的反应自发进行，也不能改变平衡组成；若催化剂在高温下失活，则升温不一定持续加快反应。"
+        }
+      ],
+      "type": "process",
+      "difficulty": 3,
+      "masteryEvidence": "学生能画或说出能量分布示意，解释升温提高活化分子比例，催化剂降低活化能但不改变平衡常数。",
+      "sourceRefs": [
+        "升高温度使分子平均动能增大，活化分子比例提高",
+        "催化剂降低反应的活化能"
+      ]
+    },
+    {
+      "knowledgePointId": "kp.equilibrium-state",
+      "title": "可逆反应的动态平衡与判据",
+      "explanation": "可逆反应中正逆反应同时进行。平衡不是反应停止，而是两个方向的速率相等，使各物质浓度净变化为零。判断平衡要看正逆速率是否相等或浓度是否保持不变，而不能只看浓度是否相等。该状态是平衡常数表达式的适用前提。",
+      "keyConcepts": [
+        "可逆反应",
+        "正反应速率",
+        "逆反应速率",
+        "动态平衡"
+      ],
+      "formulas": [],
+      "rules": [
+        "平衡判据是正逆反应速率相等，而不是各物质浓度相等。",
+        "平衡时各物质浓度保持不变，但正逆反应仍在进行。"
+      ],
+      "prerequisites": [
+        "kp.activation-energy"
+      ],
+      "relationships": [
+        {
+          "targetId": "kp.equilibrium-constant",
+          "type": "prerequisite",
+          "description": "平衡状态提供浓度不再变化的时刻，平衡常数才能用该时刻浓度写出。"
+        }
+      ],
+      "examples": [
+        {
+          "kind": "worked",
+          "text": "在一定温度下，H2+I2⇌2HI 从正反应开始。初期 v正大、v逆小；随时间 v正减小、v逆增大；当两者相等时，HI 浓度不再升高，H2、I2 浓度不再降低，体系达到平衡。此时各物质浓度保持不变，但正逆反应仍在发生。"
+        },
+        {
+          "kind": "boundary",
+          "text": "各物质浓度保持不变不一定等于浓度相等；平衡时反应物和生成物浓度通常不相等。若条件改变使正逆速率不再相等，原平衡被破坏，但平衡常数不一定改变。"
+        }
+      ],
+      "type": "relation",
+      "difficulty": 3,
+      "masteryEvidence": "学生能根据正逆速率-时间曲线判断何时达到平衡，并解释平衡时反应仍在进行、各物质浓度保持不变。",
+      "sourceRefs": [
+        "正反应速率与逆反应速率相等时，体系达到化学平衡",
+        "各物质浓度保持不变"
+      ]
+    },
+    {
+      "knowledgePointId": "kp.equilibrium-constant",
+      "title": "平衡常数的表达式与意义",
+      "explanation": "平衡常数是平衡时生成物浓度幂之积与反应物浓度幂之积的比值，幂次为化学计量数。它把平衡状态的数量特征固定下来。由于 K 只随温度变化，改变初始浓度或压强会使平衡组成移动，但同温下重新达到平衡时 K 不变。",
+      "keyConcepts": [
+        "平衡常数",
+        "浓度商",
+        "化学计量数",
+        "平衡组成"
+      ],
+      "formulas": [
+        {
+          "expression": "K = c(C)^c·c(D)^d / [c(A)^a·c(B)^b]",
+          "meaning": "一般可逆反应 aA+bB⇌cC+dD 的平衡常数表达式",
+          "conditions": "各浓度均为平衡浓度；纯固体和纯液体不列入；K 随温度变化"
+        }
+      ],
+      "rules": [
+        "写 K 表达式时，生成物浓度在分子、反应物浓度在分母，幂次等于化学计量数。",
+        "纯固体和纯液体的浓度不写入平衡常数表达式。"
+      ],
+      "prerequisites": [
+        "kp.equilibrium-state"
+      ],
+      "relationships": [
+        {
+          "targetId": "kp.temperature-k",
+          "type": "prerequisite",
+          "description": "只有先写出 K，才能比较不同温度下 K 的变化并判断温度依赖性。"
+        }
+      ],
+      "examples": [
+        {
+          "kind": "worked",
+          "text": "反应 H2(g)+I2(g)⇌2HI(g)，某温度平衡时 c(H2)=0.10 mol/L、c(I2)=0.10 mol/L、c(HI)=0.80 mol/L。K=(0.80)^2/(0.10×0.10)=64。若从不同初始浓度出发，只要同温达到平衡，代入平衡浓度算出的 K 仍为 64（在理想近似下）。"
+        },
+        {
+          "kind": "boundary",
+          "text": "K 表达式中不写纯固体和纯液体的浓度；若反应中有固体参与，其“浓度”视为常数。K 只适用于指定温度下的平衡体系，不能把任意时刻浓度代入当作 K。"
+        }
+      ],
+      "type": "parameter",
+      "difficulty": 3,
+      "masteryEvidence": "学生能对给定可逆反应写出 K 表达式，代入平衡浓度计算 K，并说明纯固体或纯液体不写入表达式。",
+      "sourceRefs": [
+        "平衡常数只随温度变化，与浓度和压强无关"
+      ]
+    },
+    {
+      "knowledgePointId": "kp.temperature-k",
+      "title": "平衡常数只随温度变化的边界",
+      "explanation": "K 是温度的函数，不是浓度或压强的函数。浓度和压强改变会改变反应商 Q，使 Q 与 K 不再相等，体系重新平衡；但重新平衡后同温下 K 回到原值。只有温度改变才会改变 K 本身。这个边界能区分“平衡移动”和“平衡常数改变”。",
+      "keyConcepts": [
+        "温度依赖性",
+        "反应商",
+        "平衡移动",
+        "平衡常数不变"
+      ],
+      "formulas": [],
+      "rules": [
+        "同温下改变浓度或压强，K 不变；改变温度，K 才可能改变。",
+        "平衡移动不等于平衡常数改变，需先看温度是否变化。"
+      ],
+      "prerequisites": [
+        "kp.equilibrium-constant",
+        "kp.activation-energy"
+      ],
+      "relationships": [
+        {
+          "targetId": "kp.equilibrium-constant",
+          "type": "contrast",
+          "description": "K 的表达式给出数量关系，温度-K 知识点则限定该关系只在同温下保持不变，二者容易混淆。"
+        }
+      ],
+      "examples": [
+        {
+          "kind": "worked",
+          "text": "某反应在 T1 时 K=4。若在相同 T1 下把反应物初始浓度加倍，平衡时各物质浓度会变化，但代入平衡浓度算出的 K 仍为 4；若把体系压缩使压强增大，K 仍为 4。只有把温度升到 T2，K 才变为另一数值。"
+        },
+        {
+          "kind": "boundary",
+          "text": "压强改变若通过体积变化引起浓度变化，会使平衡组成移动，但 K 是否改变取决于温度是否改变；不能因为平衡移动就断言 K 变了。温度改变时 K 改变，但方向取决于反应吸放热，本课不展开定量判断。"
+        }
+      ],
+      "type": "relation",
+      "difficulty": 4,
+      "masteryEvidence": "学生能对“改变浓度、压强、温度”分别判断 K 是否改变，并用同温不同初始浓度的数据说明 K 不变。",
+      "sourceRefs": [
+        "平衡常数只随温度变化，与浓度和压强无关"
+      ]
+    }
+  ],
+  "misconceptions": [
+    {
+      "misconceptionId": "goal.1.m1",
+      "objectiveId": "goal.1",
+      "relatedKnowledgePoint": "kp.activation-energy",
+      "description": "升高温度只是让分子运动更快、碰撞总数增多，和活化分子比例无关。",
+      "cause": "把温度效应等同于浓度效应，只关注碰撞频率，忽略温度改变分子能量分布这一机制。",
+      "correction": "呈现能量分布曲线与活化能阈值，对比升温前后曲线右侧面积；再与只增大浓度时总碰撞数增加但分布不变对照。",
+      "symptom": "预测速率加快时只写“碰撞增多”，不提及能量超过活化能的分子比例。",
+      "probe": "温度升高时，能发生有效碰撞的分子比例怎样变化？为什么？"
+    },
+    {
+      "misconceptionId": "goal.1.m2",
+      "objectiveId": "goal.1",
+      "relatedKnowledgePoint": "kp.activation-energy",
+      "description": "加入催化剂会提高生成物产率，因为它使平衡常数变大。",
+      "cause": "把“反应更快”误推为“平衡位置改变”，没有区分动力学活化能与热力学平衡常数。",
+      "correction": "对比无催化剂与有催化剂的能量-反应进程图：活化能降低但始态、终态能量差不变；再给出同温同平衡浓度数据说明 K 不变。",
+      "symptom": "在预测表中把催化剂写成“使平衡右移/K 增大”。",
+      "probe": "催化剂改变反应的焓变或平衡常数吗？它改变的是什么？"
+    },
+    {
+      "misconceptionId": "goal.2.m1",
+      "objectiveId": "goal.2",
+      "relatedKnowledgePoint": "kp.equilibrium-state",
+      "description": "各物质浓度相等时，体系就达到化学平衡。",
+      "cause": "把“浓度保持不变”误读为“浓度相等”，混淆状态特征与数值相等。",
+      "correction": "给出平衡时浓度不相等的真实数据（如 H2、I2、HI 浓度不同但不变），对比浓度相等但正逆速率不等的未平衡时刻。",
+      "symptom": "在浓度-时间表中看到两条浓度曲线相交就判平衡，而不看正逆速率是否相等或浓度是否保持。",
+      "probe": "平衡时反应物和生成物浓度一定相等吗？判断平衡看什么？"
+    },
+    {
+      "misconceptionId": "goal.2.m2",
+      "objectiveId": "goal.2",
+      "relatedKnowledgePoint": "kp.temperature-k",
+      "description": "改变反应物浓度或增大压强会改变平衡常数。",
+      "cause": "把平衡移动（Q 与 K 不相等导致组成变化）误认为 K 本身改变。",
+      "correction": "用同温两组不同初始浓度达到平衡的数据计算 K，发现数值相同；再对比升温后 K 改变，建立“K 只随温度变”的对照。",
+      "symptom": "在条件变化表中把浓度或压强行标为“K 变”。",
+      "probe": "同温下改变初始浓度，重新平衡后 K 为什么不变？改变什么才改变 K？"
+    }
+  ],
+  "teachingContent": {
+    "conceptExplanations": [
+      {
+        "knowledgePointId": "kp.rate-definition",
+        "text": "定义把“快慢”转化为可测量的浓度变化与时间之比，因此必须同时说明物质、时间间隔和浓度单位。不同物质表示同一反应时数值可能不同，比较时要用同一物质或换算。该定义是后续判断正逆速率和平衡的基础。"
+      },
+      {
+        "knowledgePointId": "kp.collision-factors",
+        "text": "浓度、压强和接触面积属于“增加接触机会”的一类因素。浓度增大使单位体积微粒数增多；气体加压使体积缩小、浓度增大；固体粉碎使表面积增大。它们不改变活化能，因此与温度、催化剂的作用机制不同。"
+      },
+      {
+        "knowledgePointId": "kp.activation-energy",
+        "text": "温度影响的是分子能量分布，升温让能量超过活化能的分子比例增大；催化剂提供另一条活化能更低的反应路径。两者都提高有效碰撞比例，但催化剂不改变始态和终态能量差，因此不改变焓变和平衡常数。"
+      },
+      {
+        "knowledgePointId": "kp.equilibrium-state",
+        "text": "可逆反应中正逆反应同时进行。平衡不是反应停止，而是两个方向的速率相等，使各物质浓度净变化为零。判断平衡要看正逆速率是否相等或浓度是否保持不变，而不能只看浓度是否相等。该状态是平衡常数表达式的适用前提。"
+      },
+      {
+        "knowledgePointId": "kp.equilibrium-constant",
+        "text": "平衡常数是平衡时生成物浓度幂之积与反应物浓度幂之积的比值，幂次为化学计量数。它把平衡状态的数量特征固定下来。由于 K 只随温度变化，改变初始浓度或压强会使平衡组成移动，但同温下重新达到平衡时 K 不变。"
+      },
+      {
+        "knowledgePointId": "kp.temperature-k",
+        "text": "K 是温度的函数，不是浓度或压强的函数。浓度和压强改变会改变反应商 Q，使 Q 与 K 不再相等，体系重新平衡；但重新平衡后同温下 K 回到原值。只有温度改变才会改变 K 本身。这个边界能区分“平衡移动”和“平衡常数改变”。"
+      }
+    ],
+    "formulasAndRules": [
+      {
+        "knowledgePointId": "kp.rate-definition",
+        "formulas": [
+          {
+            "expression": "v = Δc / Δt",
+            "meaning": "用单位时间内某物质浓度的变化表示平均反应速率",
+            "conditions": "Δc 取正值；需注明物质和时间间隔；通常用 mol/(L·s)"
+          }
+        ],
+        "rules": [
+          "比较不同反应的速率时，应使用同一物质或按化学计量数换算到同一基准。",
+          "用反应物表示时浓度减少，用生成物表示时浓度增加，速率取正值。"
+        ]
+      },
+      {
+        "knowledgePointId": "kp.collision-factors",
+        "formulas": [],
+        "rules": [
+          "气体压强对速率的影响要通过浓度变化来判断。",
+          "固体反应速率与表面积有关，而不只与质量有关。"
+        ]
+      },
+      {
+        "knowledgePointId": "kp.activation-energy",
+        "formulas": [],
+        "rules": [
+          "升温通过提高活化分子比例加快反应，不是只增加总碰撞次数。",
+          "催化剂改变反应路径和活化能，不改变焓变与平衡常数。"
+        ]
+      },
+      {
+        "knowledgePointId": "kp.equilibrium-state",
+        "formulas": [],
+        "rules": [
+          "平衡判据是正逆反应速率相等，而不是各物质浓度相等。",
+          "平衡时各物质浓度保持不变，但正逆反应仍在进行。"
+        ]
+      },
+      {
+        "knowledgePointId": "kp.equilibrium-constant",
+        "formulas": [
+          {
+            "expression": "K = c(C)^c·c(D)^d / [c(A)^a·c(B)^b]",
+            "meaning": "一般可逆反应 aA+bB⇌cC+dD 的平衡常数表达式",
+            "conditions": "各浓度均为平衡浓度；纯固体和纯液体不列入；K 随温度变化"
+          }
+        ],
+        "rules": [
+          "写 K 表达式时，生成物浓度在分子、反应物浓度在分母，幂次等于化学计量数。",
+          "纯固体和纯液体的浓度不写入平衡常数表达式。"
+        ]
+      },
+      {
+        "knowledgePointId": "kp.temperature-k",
+        "formulas": [],
+        "rules": [
+          "同温下改变浓度或压强，K 不变；改变温度，K 才可能改变。",
+          "平衡移动不等于平衡常数改变，需先看温度是否变化。"
+        ]
+      }
+    ],
+    "workedExamples": [
+      {
+        "knowledgePointId": "kp.rate-definition",
+        "example": "某反应 2A→B，2 L 容器中 A 的物质的量在 10 s 内由 4 mol 降到 2 mol。Δc(A)=(4-2)/2=1 mol/L，v(A)=1/10=0.1 mol/(L·s)。若用 B 表示，Δc(B)=0.5 mol/L，v(B)=0.05 mol/(L·s)。可见不同物质表示速率数值不同，但都描述同一反应快慢。",
+        "boundaryCase": "若时间间隔内浓度不是线性变化，按上式算出的是平均速率而非瞬时速率；若用生成物表示，浓度增加，公式中取绝对值或末减初，避免负速率。"
+      },
+      {
+        "knowledgePointId": "kp.collision-factors",
+        "example": "取等量锌粒与锌粉分别加入同浓度盐酸。锌粉表面积大，与 H+ 接触机会多，气泡产生更快；若把盐酸浓度加倍，单位体积 H+ 数目增多，碰撞频率增大，速率也加快。但若在恒容容器中充入不参与反应的气体，反应物浓度不变，速率不变。",
+        "boundaryCase": "对于固体或纯液体，改变“用量”而不改变表面积或浓度，通常不显著改变速率；压强只对气体反应物有效，若压缩时反应物浓度不变则不能套用“加压一定加快”。"
+      },
+      {
+        "knowledgePointId": "kp.activation-energy",
+        "example": "某反应活化能为 100 kJ/mol。升温使更多分子越过 100 kJ/mol 的能垒，活化分子比例提高，有效碰撞增多，速率加快。加入合适催化剂后能垒降至 80 kJ/mol，更多碰撞有效，速率加快；但反应物与生成物的能量差不变，平衡常数也不变。",
+        "boundaryCase": "催化剂不能使原本热力学不利的反应自发进行，也不能改变平衡组成；若催化剂在高温下失活，则升温不一定持续加快反应。"
+      },
+      {
+        "knowledgePointId": "kp.equilibrium-state",
+        "example": "在一定温度下，H2+I2⇌2HI 从正反应开始。初期 v正大、v逆小；随时间 v正减小、v逆增大；当两者相等时，HI 浓度不再升高，H2、I2 浓度不再降低，体系达到平衡。此时各物质浓度保持不变，但正逆反应仍在发生。",
+        "boundaryCase": "各物质浓度保持不变不一定等于浓度相等；平衡时反应物和生成物浓度通常不相等。若条件改变使正逆速率不再相等，原平衡被破坏，但平衡常数不一定改变。"
+      },
+      {
+        "knowledgePointId": "kp.equilibrium-constant",
+        "example": "反应 H2(g)+I2(g)⇌2HI(g)，某温度平衡时 c(H2)=0.10 mol/L、c(I2)=0.10 mol/L、c(HI)=0.80 mol/L。K=(0.80)^2/(0.10×0.10)=64。若从不同初始浓度出发，只要同温达到平衡，代入平衡浓度算出的 K 仍为 64（在理想近似下）。",
+        "boundaryCase": "K 表达式中不写纯固体和纯液体的浓度；若反应中有固体参与，其“浓度”视为常数。K 只适用于指定温度下的平衡体系，不能把任意时刻浓度代入当作 K。"
+      },
+      {
+        "knowledgePointId": "kp.temperature-k",
+        "example": "某反应在 T1 时 K=4。若在相同 T1 下把反应物初始浓度加倍，平衡时各物质浓度会变化，但代入平衡浓度算出的 K 仍为 4；若把体系压缩使压强增大，K 仍为 4。只有把温度升到 T2，K 才变为另一数值。",
+        "boundaryCase": "压强改变若通过体积变化引起浓度变化，会使平衡组成移动，但 K 是否改变取决于温度是否改变；不能因为平衡移动就断言 K 变了。温度改变时 K 改变，但方向取决于反应吸放热，本课不展开定量判断。"
+      }
+    ],
+    "connections": [
+      {
+        "fromKnowledgePointId": "kp.rate-definition",
+        "toKnowledgePointId": "kp.collision-factors",
+        "type": "prerequisite",
+        "description": "速率定义提供可测量的因变量，碰撞因素解释为什么条件改变会改变这个因变量。"
+      },
+      {
+        "fromKnowledgePointId": "kp.collision-factors",
+        "toKnowledgePointId": "kp.activation-energy",
+        "type": "contrast",
+        "description": "浓度和接触面积改变碰撞频率，温度与催化剂改变能量条件，二者机制不同但都影响速率。"
+      },
+      {
+        "fromKnowledgePointId": "kp.collision-factors",
+        "toKnowledgePointId": "kp.activation-energy",
+        "type": "prerequisite",
+        "description": "先修知识：浓度、压强与接触面积对速率的影响"
+      },
+      {
+        "fromKnowledgePointId": "kp.activation-energy",
+        "toKnowledgePointId": "kp.equilibrium-state",
+        "type": "prerequisite",
+        "description": "正逆反应速率相等的平衡判据需要先理解速率如何受温度与催化剂影响。"
+      },
+      {
+        "fromKnowledgePointId": "kp.equilibrium-state",
+        "toKnowledgePointId": "kp.equilibrium-constant",
+        "type": "prerequisite",
+        "description": "平衡状态提供浓度不再变化的时刻，平衡常数才能用该时刻浓度写出。"
+      },
+      {
+        "fromKnowledgePointId": "kp.equilibrium-constant",
+        "toKnowledgePointId": "kp.temperature-k",
+        "type": "prerequisite",
+        "description": "只有先写出 K，才能比较不同温度下 K 的变化并判断温度依赖性。"
+      },
+      {
+        "fromKnowledgePointId": "kp.activation-energy",
+        "toKnowledgePointId": "kp.temperature-k",
+        "type": "prerequisite",
+        "description": "先修知识：温度与催化剂：活化分子与活化能"
+      },
+      {
+        "fromKnowledgePointId": "kp.temperature-k",
+        "toKnowledgePointId": "kp.equilibrium-constant",
+        "type": "contrast",
+        "description": "K 的表达式给出数量关系，温度-K 知识点则限定该关系只在同温下保持不变，二者容易混淆。"
+      }
+    ],
+    "keyTips": [
+      {
+        "objectiveId": "goal.1",
+        "text": "先问：这个条件改变的是单位体积或表面的碰撞机会，还是分子越过能垒的能力？"
+      },
+      {
+        "objectiveId": "goal.1",
+        "text": "把条件分成两类：浓度、压强、接触面积→碰撞频率；温度、催化剂→活化分子比例或活化能。"
+      },
+      {
+        "objectiveId": "goal.2",
+        "text": "先找正逆速率曲线何时重合，或浓度曲线何时不再变化；不要用“浓度相等”作判据。"
+      },
+      {
+        "objectiveId": "goal.2",
+        "text": "写 K 前先配平方程式，生成物在分子、反应物在分母，幂次看计量数；纯固体、纯液体不写。"
+      }
+    ]
+  },
+  "assessmentDesign": [
+    {
+      "assessmentId": "ab.goal.1",
+      "objectiveId": "goal.1",
+      "assessmentType": "formative-inline",
+      "expectedResult": "提交一张三行预测表：每行含条件变化、速率方向、机制解释；教师依据方向是否正确、机制是否匹配（浓度/面积→碰撞频率，温度/催化剂→活化分子或活化能）判定。",
+      "evaluationCriteria": [
+        {
+          "level": "meets",
+          "criterion": "独立对至少三组条件正确判断速率方向，且机制解释能区分碰撞频率与活化分子/活化能；催化剂题能明确不改变 K。"
+        },
+        {
+          "level": "approaching",
+          "criterion": "方向判断基本正确，但有一组把温度或催化剂只解释为“碰撞增多”，需要提示后才补上活化分子或活化能机制。"
+        },
+        {
+          "level": "needs-support",
+          "criterion": "依赖逐条提示才能判断方向，常把催化剂说成改变平衡常数，或不能把条件变化与机制对应。"
+        }
+      ],
+      "knowledgePointIds": [
+        "kp.rate-definition",
+        "kp.collision-factors",
+        "kp.activation-energy"
+      ],
+      "misconceptionIds": [
+        "goal.1.m1",
+        "goal.1.m2"
+      ],
+      "transfer": "把同一反应从气体体系改为粉末状固体与溶液反应，只改变反应物接触形态，要求学生重新判断速率方向并说明表面积的作用。"
+    },
+    {
+      "assessmentId": "ab.goal.2",
+      "objectiveId": "goal.2",
+      "assessmentType": "performance-task",
+      "expectedResult": "提交一份平衡判断与 K 计算单：包含平衡时刻判断、K 表达式与数值，以及浓度、压强、温度三行“K 是否改变”的判断和理由；依据判据正确性、表达式幂次与温度边界判定。",
+      "evaluationCriteria": [
+        {
+          "level": "meets",
+          "criterion": "独立正确判断平衡时刻，K 表达式幂次与固体处理正确，计算无误，并能对浓度、压强、温度分别判断 K 是否改变且理由指向温度。"
+        },
+        {
+          "level": "approaching",
+          "criterion": "平衡判断和 K 计算基本正确，但把浓度或压强改变误判为 K 改变，或漏掉纯固体不写入表达式。"
+        },
+        {
+          "level": "needs-support",
+          "criterion": "用浓度相等判断平衡，K 表达式颠倒或幂次错误，不能区分平衡移动与 K 改变。"
+        }
+      ],
+      "knowledgePointIds": [
+        "kp.equilibrium-state",
+        "kp.equilibrium-constant",
+        "kp.temperature-k"
+      ],
+      "misconceptionIds": [
+        "goal.2.m1",
+        "goal.2.m2"
+      ],
+      "transfer": "把反应从 H2+I2⇌2HI 改为有固体参与的可逆反应，只改变物质状态，要求学生调整 K 表达式并判断固体浓度是否写入。"
+    }
+  ],
+  "quality": {
+    "status": "pass",
+    "errors": [],
+    "warnings": [],
+    "checks": [
+      {
+        "id": "identity",
+        "status": "pass",
+        "detail": "designId=ld-2e905a762e03"
+      },
+      {
+        "id": "ids.unique",
+        "status": "pass",
+        "detail": "6 个知识点、2 个目标"
+      },
+      {
+        "id": "refs.integrity",
+        "status": "pass",
+        "detail": "引用完整"
+      },
+      {
+        "id": "prerequisites.dag",
+        "status": "pass",
+        "detail": "先修关系无环且顺序合理"
+      },
+      {
+        "id": "objectives.prerequisites",
+        "status": "pass",
+        "detail": "目标先修顺序合理"
+      },
+      {
+        "id": "objectives.verifiable",
+        "status": "pass",
+        "detail": "2 个目标均含可观察动作与证据要求"
+      },
+      {
+        "id": "knowledge.fields",
+        "status": "pass",
+        "detail": "关键概念与掌握证据已检查"
+      },
+      {
+        "id": "knowledge.connected",
+        "status": "pass",
+        "detail": "6 个节点、14 条边、1 个连通分量"
+      },
+      {
+        "id": "knowledge.duplicates",
+        "status": "pass",
+        "detail": "重复对：0"
+      },
+      {
+        "id": "knowledge.count",
+        "status": "pass",
+        "detail": "6 个知识点，平均 10 分钟/个"
+      },
+      {
+        "id": "knowledge.depth-fit",
+        "status": "pass",
+        "detail": "平均 2.8 / 最高 4，上限 4"
+      },
+      {
+        "id": "misconceptions.quality",
+        "status": "pass",
+        "detail": "4 条误解"
+      },
+      {
+        "id": "assessment.aligned",
+        "status": "pass",
+        "detail": "2 个考核与 2 个目标一一对应"
+      },
+      {
+        "id": "teaching.complete",
+        "status": "pass",
+        "detail": "6 条概念解释、6 组示例、8 条联系"
+      },
+      {
+        "id": "subject.consistency",
+        "status": "pass",
+        "detail": "本学科方法命中 6 个知识点；最强外部学科 mathematics 主题词命中 1 个"
+      },
+      {
+        "id": "formulas.fit",
+        "status": "pass",
+        "detail": "2 条公式通过结构检查"
+      },
+      {
+        "id": "source.grounding",
+        "status": "pass",
+        "detail": "6/6 个知识点可追溯到原文"
+      },
+      {
+        "id": "scope.present",
+        "status": "pass",
+        "detail": "包含 5 项，排除 3 项"
+      },
+      {
+        "id": "prerequisite.gaps",
+        "status": "pass",
+        "detail": "1 项先修缺口"
+      },
+      {
+        "id": "audience.fit",
+        "status": "pass",
+        "detail": "高中学习者 / 60 分钟"
+      },
+      {
+        "id": "compatibility.plan-v2",
+        "status": "pass",
+        "detail": "6 个知识点、2 个目标与 V2 完全一致"
+      }
+    ],
+    "stats": {
+      "subjectFamily": "chemistry",
+      "knowledgePoints": 6,
+      "objectives": 2,
+      "misconceptions": 4,
+      "assessments": 2,
+      "formulas": 2,
+      "rules": 12,
+      "relationships": 6,
+      "prerequisiteEdges": 6,
+      "connections": 8,
+      "sourceRefs": 8,
+      "sourceCoverage": 1,
+      "graphComponents": 1,
+      "duplicatePairs": 0,
+      "difficultyMean": 2.8,
+      "difficultyMax": 4
+    }
+  },
+  "provenance": {
+    "sourceMode": "material",
+    "sourceChars": 186,
+    "generatedAt": "2026-12-05T17:16:49.004Z",
+    "model": "deepseek-v4.1-flash",
+    "planVersion": 2,
+    "projection": "native",
+    "derivedFields": []
+  },
+  "compatibility": {
+    "planVersion": 2,
+    "planSchema": "learning-plan-v2",
+    "idSchemes": {
+      "knowledgePoint": "kp.*",
+      "objective": "goal.N",
+      "assessment": "ab.goal.N",
+      "misconception": "goal.N.mK"
+    }
+  }
+}

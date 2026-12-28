@@ -278,7 +278,7 @@ Game Design 不写地图，只写“玩家做什么、怎么判”。
 {
   "path": "res://assets/models/env-wall-01.glb",
   "url": "https://...",
-  "file": "G:\\...",
+  "file": "architecture/schema/example-world.json",
   "src": "..."
 }
 ```
@@ -488,7 +488,7 @@ node architecture/schema/validate-world.mjs \
 
 ## 11. 禁止清单
 
-- ❌ 在 WorldSpec 写 `res://`、`http://`、`G:\`、绝对路径。
+- ❌ 在 WorldSpec 写 `res://`、`http://`、绝对路径。
 - ❌ 用 `scenePath` 代替 `sceneKey` 作为新内容主字段。
 - ❌ 复制整份 WorldSpec 来新增章节。
 - ❌ 删除实体或复用已弃用 ID。

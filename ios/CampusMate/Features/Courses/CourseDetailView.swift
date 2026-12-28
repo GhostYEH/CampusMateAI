@@ -19,7 +19,7 @@ struct CourseBookSheet: View {
     }
 }
 
-/// Full page variant used by deep links (task → course, classroom → course).
+/// Full page variant used by deep links (task → course).
 struct CourseDetailView: View {
     let courseID: String
     var body: some View {
@@ -275,12 +275,8 @@ private struct CourseBookBody: View {
                 row(icon: "point.3.connected.trianglepath.dotted", title: "课程知识点", subtitle: "查看同步的知识结构与标签")
             }
             Rectangle().fill(line.opacity(0.55)).frame(height: 1).padding(.leading, 46)
-            NavigationLink { ClassicClassroomView(scope: .course(courseID)) } label: {
-                row(icon: "play.rectangle", title: "互动课堂", subtitle: "围绕这门课生成课堂")
-            }
-            Rectangle().fill(line.opacity(0.55)).frame(height: 1).padding(.leading, 46)
-            NavigationLink { ClassroomWorkspacesView(courseID: courseID, courseName: displayName) } label: {
-                row(icon: "rectangle.on.rectangle.badge.play", title: "原生课堂", subtitle: "课件、讲解、练习都在 App 内播放")
+            NavigationLink { HewanView(courseID: courseID, courseName: displayName) } label: {
+                row(icon: "network", title: "河湾学苑", subtitle: "从这门课程进入在线探究")
             }
             if let classes = detail.value["classes"].array, !classes.isEmpty {
                 Rectangle().fill(line.opacity(0.55)).frame(height: 1).padding(.leading, 46)

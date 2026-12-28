@@ -1,6 +1,6 @@
 # 兼容性分析
 
-分析对象：`G:\组件测试\WorldDesign-矩阵的秩\WorldSpec-矩阵的秩.json`  
+分析对象：`architecture\schema\tests\fixtures\WorldSpec-矩阵的秩.json`
 合同版本：`world-spec/1.0`  
 新 Schema：`architecture/schema/*.schema.json`（同时接受 `world-spec/1.0` 与 `2.0`）  
 分析方式：只读解析 + 新验证器 + Asset Manifest 对照 + 字段逐项核对  

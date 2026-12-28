@@ -97,7 +97,7 @@ function makeRecord(asset) {
       url: asset.source?.url || "",
       originalFile: asset.source?.originalFile || asset.filePath
     },
-    license: asset.license || { spdx: "CC0-1.0", attributionRequired: false },
+    license: { ...asset.license, file: asset.licensePath.replace(/^assets\//, "") },
     files: {
       glb: `models/${slug}.glb`,
       preview: asset.previewPath || "",
@@ -169,6 +169,8 @@ fs.mkdirSync(MODEL_DIR, { recursive: true });
 const records = [];
 for (const asset of index.assets) {
   if (existingById[asset.assetId]) {
+    // An indexed record may outlive the local Godot model directory.
+    ensureGlbCopied(asset);
     records.push(normalizeLegacy(existingById[asset.assetId]));
   } else {
     records.push(makeRecord(asset));

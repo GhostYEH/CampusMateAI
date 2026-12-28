@@ -1,8 +1,7 @@
 import { promptAction } from '@kit.ArkUI';
 import { CampusPalette, darkPalette, lightPalette } from '../../ui/Theme';
 import { SecondaryHeader } from '../../ui/SecondaryHeader';
-import { ChaoxingAccountStatus, ChaoxingStatusMapper } from '../../data/chaoxing/ChaoxingAccount';
-import { ApiError } from '../../data/ApiClient';
+import { ChaoxingAccountStatus, ChaoxingFailure, ChaoxingStatusMapper } from '../../data/chaoxing/ChaoxingAccount';
 import { ChaoxingRepository } from '../../data/chaoxing/ChaoxingRepository';
 
 @Component
@@ -34,7 +33,7 @@ export struct ChaoxingPage {
       this.message = this.account.warnings.join('；');
       this.onStatusChanged(this.account);
     } catch (e) {
-      this.account = ChaoxingStatusMapper.fromFailure(e as ApiError, this.account);
+      this.account = ChaoxingStatusMapper.fromFailure(e as ChaoxingFailure, this.account);
       this.onStatusChanged(this.account);
       this.message = (e as Error).message;
     } finally {
@@ -68,7 +67,7 @@ export struct ChaoxingPage {
       await this.refreshStatus();
       this.onSynced();
     } catch (e) {
-      this.account = ChaoxingStatusMapper.fromFailure(e as ApiError, this.account);
+      this.account = ChaoxingStatusMapper.fromFailure(e as ChaoxingFailure, this.account);
       this.onStatusChanged(this.account);
       this.message = (e as Error).message;
     } finally {

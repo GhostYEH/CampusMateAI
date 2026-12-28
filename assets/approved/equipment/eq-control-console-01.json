@@ -1,0 +1,95 @@
+{
+ "id": "eq.control-console-01",
+ "name": "控制台",
+ "category": "equipment",
+ "group": "C",
+ "slot": "Control Console",
+ "source": {
+  "site": "Kenney",
+  "pack": "Space Station Kit",
+  "author": "Kenney",
+  "url": "https://kenney.nl/assets/space-station-kit",
+  "originalFile": "assets/incoming/kenney/kenney_space-station-kit/Models/GLB format/computer-system.glb",
+  "originalFormat": "GLB"
+ },
+ "license": {
+  "spdx": "CC0-1.0",
+  "name": "Creative Commons Zero 1.0 Universal",
+  "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "file": "licenses/kenney/space-station-kit-LICENSE.txt",
+  "attributionRequired": false
+ },
+ "files": {
+  "glb": "approved/equipment/eq-control-console-01.glb",
+  "preview": "previews/eq-control-console-01.png",
+  "thumbnail": "thumbnails/eq-control-console-01.jpg",
+  "metadata": "approved/equipment/eq-control-console-01.json"
+ },
+ "dimensions": {
+  "unit": "m",
+  "size": [
+   0.895,
+   0.6,
+   1.006
+  ],
+  "bounds": [
+   [
+    -0.447,
+    0.0,
+    -0.503
+   ],
+   [
+    0.447,
+    0.6,
+    0.503
+   ]
+  ],
+  "minY": 0.0,
+  "centerXZ": [
+   0.0,
+   0.0
+  ]
+ },
+ "geometry": {
+  "triangles": 176,
+  "vertices": 306,
+  "meshes": 1,
+  "primitives": 1,
+  "nodes": 1
+ },
+ "textures": [
+  {
+   "mimeType": "image/png",
+   "size": [
+    512,
+    512
+   ],
+   "bytes": 3444,
+   "embedded": true,
+   "name": null
+  }
+ ],
+ "runtime": {
+  "scale": 1.0,
+  "yawDeg": 5156.6,
+  "doubleSided": false,
+  "upAxis": "Y",
+  "forwardAxis": "+Z",
+  "origin": "center-bottom"
+ },
+ "lod": {
+  "generated": [
+   {
+    "level": 0,
+    "file": "approved/equipment/eq-control-console-01.glb",
+    "ratio": 1.0
+   }
+  ],
+  "planned": [
+   "LOD1 50% triangles",
+   "LOD2 25% triangles"
+  ],
+  "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+ },
+ "styleProfile": "manifest/style-profile.json"
+}

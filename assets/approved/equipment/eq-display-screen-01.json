@@ -1,0 +1,95 @@
+{
+ "id": "eq.display-screen-01",
+ "name": "壁挂显示屏",
+ "category": "equipment",
+ "group": "C",
+ "slot": "Display Screen",
+ "source": {
+  "site": "Kenney",
+  "pack": "Factory Kit",
+  "author": "Kenney",
+  "url": "https://kenney.nl/assets/factory-kit",
+  "originalFile": "assets/incoming/kenney/kenney_factory-kit/Models/GLB format/screen-panel-wide.glb",
+  "originalFormat": "GLB"
+ },
+ "license": {
+  "spdx": "CC0-1.0",
+  "name": "Creative Commons Zero 1.0 Universal",
+  "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "file": "licenses/kenney/factory-kit-LICENSE.txt",
+  "attributionRequired": false
+ },
+ "files": {
+  "glb": "approved/equipment/eq-display-screen-01.glb",
+  "preview": "previews/eq-display-screen-01.png",
+  "thumbnail": "thumbnails/eq-display-screen-01.jpg",
+  "metadata": "approved/equipment/eq-display-screen-01.json"
+ },
+ "dimensions": {
+  "unit": "m",
+  "size": [
+   1.2,
+   0.991,
+   0.657
+  ],
+  "bounds": [
+   [
+    -0.6,
+    0.0,
+    -0.329
+   ],
+   [
+    0.6,
+    0.991,
+    0.329
+   ]
+  ],
+  "minY": 0.0,
+  "centerXZ": [
+   0.0,
+   0.0
+  ]
+ },
+ "geometry": {
+  "triangles": 162,
+  "vertices": 276,
+  "meshes": 1,
+  "primitives": 1,
+  "nodes": 1
+ },
+ "textures": [
+  {
+   "mimeType": "image/png",
+   "size": [
+    512,
+    512
+   ],
+   "bytes": 2812,
+   "embedded": true,
+   "name": null
+  }
+ ],
+ "runtime": {
+  "scale": 1.0,
+  "yawDeg": 180.0,
+  "doubleSided": false,
+  "upAxis": "Y",
+  "forwardAxis": "+Z",
+  "origin": "center-bottom"
+ },
+ "lod": {
+  "generated": [
+   {
+    "level": 0,
+    "file": "approved/equipment/eq-display-screen-01.glb",
+    "ratio": 1.0
+   }
+  ],
+  "planned": [
+   "LOD1 50% triangles",
+   "LOD2 25% triangles"
+  ],
+  "note": "All assets are under 1.3k triangles; LOD0 is already lightweight. Naming/extension point reserved."
+ },
+ "styleProfile": "manifest/style-profile.json"
+}
