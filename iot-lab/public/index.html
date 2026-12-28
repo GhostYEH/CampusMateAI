@@ -17,7 +17,7 @@
 <main>
  <div class="bar">
    <div class="courses"><label for="course">课程</label><select id="course" aria-label="选择课程"></select>
-    <button id="local">读取本机课程</button><button id="import">导入课程包</button><input type="file" id="file" accept=".json" hidden></div>
+    <button id="newStudy">生成一堂课</button><button id="local">读取本机课程</button><button id="import">导入课程包</button><input type="file" id="file" accept=".json" hidden></div>
    <button id="timing" disabled>按键测时出题</button>
    <button id="diagnostics" hidden>设备检查</button>
    <button id="radio" hidden>连接无线台</button>
@@ -96,6 +96,13 @@
    </section>
  </section>
  <section class="device">
+   <section id="studyGuide" class="study-guide" hidden aria-live="polite">
+    <div class="study-head"><div><small id="studyKicker">自学路线</small><h2 id="studyTitle"></h2></div><span id="studyStep"></span></div>
+    <p id="studyGoal"></p>
+    <div id="studyCards" class="study-cards"></div>
+    <p id="studyPitfall" class="study-pitfall"></p>
+    <div class="study-actions"><button id="studyNext" disabled>完成本步，进入下一步</button><button id="studySave" disabled>导出学习报告</button></div>
+   </section>
    <div class="top"><div><small>NODE 01 &nbsp; / &nbsp; <span id="deviceMode">虚拟设备</span></small><h1>通用交互台</h1></div>
      <button id="reset">重置本题</button></div>
    <div class="panel">
@@ -139,6 +146,20 @@
     <button id="diagRepeat">重新检查</button>
     <button id="diagExport" disabled>导出检查记录</button>
   </div>
+</dialog>
+<dialog id="studyCreate" aria-labelledby="studyCreateTitle">
+ <form method="dialog" id="studyForm">
+  <div class="reviewTop"><h2 id="studyCreateTitle">生成一堂可独立完成的课</h2><button type="button" id="studyCreateClose">关闭</button></div>
+  <p class="study-form-intro">输入一个想学的课题。系统会生成讲解、动手任务、迁移题和复盘，三个环节都能用旋钮、灯环或网页模拟器完成。</p>
+  <label for="studyTopic">我想学习</label>
+  <input id="studyTopic" maxlength="80" required placeholder="例如：机会成本、光的折射、唐诗中的意象、二分查找">
+  <label for="studyLevel">学习程度</label>
+  <select id="studyLevel"><option value="start">第一次学</option><option value="practice">已经学过，想巩固</option><option value="challenge">想练习边界和反例</option></select>
+  <label for="studyNotes">可选学习材料 <small>把课本要点或自己的笔记贴在这里，最多 1500 字</small></label>
+  <textarea id="studyNotes" maxlength="1500" rows="5" placeholder="有材料时，生成内容会优先围绕这些要点。没有也可以直接生成。"></textarea>
+  <p id="studyCreateStatus" role="status"></p>
+  <div class="timeActions"><button type="button" id="studyCancel">先不生成</button><button type="submit" id="studyGenerate">开始生成</button></div>
+ </form>
 </dialog>
 <dialog id="review" aria-labelledby="reviewTitle">
   <div class="reviewTop"><h2 id="reviewTitle"></h2><button id="reviewClose">关闭</button></div>

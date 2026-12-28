@@ -8,6 +8,7 @@ import { connectUSB } from './serial.mjs'
 import { timingDialog } from './timing.mjs'
 import { reviewLesson } from './review.mjs'
 import { modelLab } from './model-lab.mjs'
+import { StudyRun, steps as studySteps, advice as studyAdvice } from './study-plan.mjs'
 const $=id=>document.getElementById(id)
 const show=(id,value)=>$(id).textContent=value
 let heyuTimer
@@ -74,6 +75,12 @@ function counts() {
   $('showReview').disabled=$('save').disabled=!(r.total||r.samples||r.timing)||session.waiting||!!session.frame?.busy
 }
 const session=new LabSession({send,display,sky:night=>{show('day',night?'夜晚':'白天');counts()},log,notice,change:enable})
+let studyRun=null
+let studyCourses=[]
+let studyAbort=null
+const studyDialog=$('studyCreate')
+const studyForm=$('studyForm')
+const studyGuide=$('studyGuide')
 let openAfterLoad=false
 function addModelCourse(lesson) {
   let index=courses.findIndex(c=>c.title===lesson.title&&JSON.stringify(c.interaction)===JSON.stringify(lesson.interaction))
@@ -206,8 +213,89 @@ function loadCourse(openModel=false){
   focusCue.clear()
   openAfterLoad=openModel
   const course=courses[Number($('course').value)]
+  if(studyRun && course!==studyCourses[studyRun.index]) { studyRun=null; studyCourses=[] }
   session.load(course)
+  syncStudyGuide()
   if(course?.title)guideMessage('已切换到“'+course.title+'”。先读一遍任务，再让设备帮你验证。','info')
+}
+function syncStudyGuide(){
+  if(!studyRun){ studyGuide.hidden=true; return }
+  studyGuide.hidden=false
+  const plan=studyRun.plan
+  const index=studyRun.index
+  $('studyTitle').textContent=plan.topic
+  $('studyStep').textContent=studySteps[index] || '学习完成'
+  $('studyKicker').textContent=plan.level==='start'?'独立自学 · 从例子开始':plan.level==='challenge'?'独立自学 · 挑战边界':'独立自学 · 巩固应用'
+  $('studyGoal').textContent=index===0?'学习目标 · '+plan.goal:index===1?'动手任务 · '+plan.activities[1].interaction.params.prompt:'迁移任务 · 换一个情境检验是否真的理解。'
+  $('studyCards').replaceChildren(...plan.cards.map(card=>{
+    const article=document.createElement('article'); article.className='study-card'
+    const title=document.createElement('b'); title.textContent=card.title
+    const body=document.createElement('p'); body.textContent=card.body
+    const example=document.createElement('small'); example.textContent='例子 · '+card.example
+    article.append(title,body,example); return article
+  }))
+  $('studyPitfall').textContent='易错点 · '+plan.pitfall
+  const passed=session.screen?.ok===true && courses[Number($('course').value)]===studyCourses[index]
+  $('studyNext').disabled=!passed
+  $('studyNext').textContent=index===studySteps.length-1?'完成学习':'完成本步，进入下一步'
+  $('studySave').disabled=!studyRun.history.length&&!session.record.total
+}
+function startGeneratedStudy(plan){
+  studyAbort?.abort(); studyAbort=null
+  studyRun=new StudyRun(plan)
+  studyCourses=plan.activities
+  const start=courses.length
+  manual.push(...studyCourses)
+  courses.push(...studyCourses)
+  listCourses()
+  $('course').value=String(start)
+  syncStudyGuide()
+  loadCourse()
+  notice('已生成“'+plan.topic+'”。先看上方讲解，再用交互台完成第一步。')
+}
+function downloadStudyReport(){
+  if(!studyRun)return
+  const report=studyRun.report(session.record)
+  const file=new Blob([JSON.stringify(report,null,2)],{type:'application/json;charset=utf-8'})
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(file)
+  link.download='河湾自学报告-'+report.topic.replace(/[\\/:*?"<>|]/g,'_').slice(0,36)+'.json'
+  link.click(); setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+}
+async function generateStudy(){
+  const topic=$('studyTopic').value.trim()
+  const level=$('studyLevel').value
+  const notes=$('studyNotes').value
+  if(!topic){$('studyCreateStatus').textContent='请先输入想学习的课题。';$('studyTopic').focus();return}
+  $('studyGenerate').disabled=true
+  $('studyCreateStatus').textContent='正在整理讲解、动手任务和迁移题。第一次启动本机模型可能需要几十秒。'
+  studyAbort=new AbortController()
+  try {
+    const response=await fetch('/api/study-plan',{method:'POST',headers:{'Content-Type':'application/json','X-Lab-Action':'generate'},body:JSON.stringify({topic,level,notes}),signal:studyAbort.signal})
+    const data=await response.json().catch(()=>({}))
+    if(!response.ok)throw Error(data.error||'生成失败，请稍后重试。')
+    studyDialog.close(); startGeneratedStudy(data.plan)
+  } catch(err) {
+    if(err.name!=='AbortError') $('studyCreateStatus').textContent=err.message
+  } finally {studyAbort=null;$('studyGenerate').disabled=false}
+}
+$('newStudy').onclick=()=>{studyDialog.showModal();$('studyCreateStatus').textContent='';setTimeout(()=>$('studyTopic').focus(),0)}
+studyForm.addEventListener('submit',event=>{event.preventDefault();generateStudy()})
+$('studyCreateClose').onclick=()=>{studyAbort?.abort();studyDialog.close()}
+$('studyCancel').onclick=()=>{studyAbort?.abort();studyDialog.close()}
+$('studySave').onclick=downloadStudyReport
+$('studyNext').onclick=()=>{
+  if(!studyRun||$('studyNext').disabled)return
+  studyRun.archive(session.record)
+  if(studyRun.index>=studyCourses.length-1){
+    syncStudyGuide(); $('studyNext').disabled=true
+    notice('这堂课完成了。可以导出学习报告，或在上方输入新的课题。')
+    guideMessage(studyAdvice(studyRun.confidence?.index,session.record.outcome),'success')
+    return
+  }
+  studyRun.index++
+  $('course').value=String(courses.indexOf(studyCourses[studyRun.index]))
+  loadCourse()
 }
 loadCourse()
 window.hewangLab=session.bridge
@@ -256,6 +344,7 @@ function display(packet,observation) {
   guideMessage(screen.ok===true?'完成得很好。把这次结果和灯环状态一起记下来吧。':screen.ok===false?'再观察一次中点和区间，河羽陪你重新试。':'先看灯环颜色，再用旋钮选中答案。',screen.ok===true?'success':screen.ok===false?'alert':'info')
   log('↓ binding/dial · v'+packet.rev+' #'+packet.seq+' · '+screen.mode+' · '+screen.progress+(screen.ok===true?' · 通过':''))
   models.show(packet,observation,session.activity)
+  syncStudyGuide()
   if(openAfterLoad) {
     openAfterLoad=false
     if(!$('openModel').hidden)$('openModel').click()

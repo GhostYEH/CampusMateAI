@@ -142,7 +142,7 @@ def contents(node, notices):
     items += [BASE + 'public/' + f for f in ['index.html', 'lab.css', 'app.mjs', 'binding.mjs',
               'exploration.mjs', 'import.mjs', 'record.mjs', 'serial.mjs', 'radio.mjs',
               'board.mjs', 'diagnostics.mjs', 'session.mjs', 'timing.mjs', 'samples.mjs', 'review.mjs',
-              'focus-cue.mjs', 'live-view.mjs', 'assets/campus/heyu/Heyu.svg',
+              'focus-cue.mjs', 'live-view.mjs', 'study-plan.mjs', 'assets/campus/heyu/Heyu.svg',
               'model-lab.mjs', 'model-lab.css', 'model-spec.mjs', 'model-scene.mjs',
               'visualize/expr.mjs', 'visualize/rail.mjs', 'visualize/spatial.mjs', 'visualize/LICENSE']]
     items += ['world-design-app/public/classroom-models.js']

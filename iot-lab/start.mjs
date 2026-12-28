@@ -64,14 +64,33 @@ export async function serve(port=defaultPort,deviceOptions=null) {
   }
   const broker = new Aedes()
   await broker.listen()
+  let studyGenerator=null, studyModel=null
+  if (!portable) {
+    studyGenerator=await import('./study-generator.mjs')
+    const {localModel}=await import('./study-model.mjs')
+    studyModel=localModel()
+  }
+  let studyBusy = false
   const sockets = new WebSocketServer({noServer:true, maxPayload:65536,perMessageDeflate:false})
   let address
-  const server = http.createServer((req,res)=>{
+  const server = http.createServer(async (req,res)=>{
     const respond = (code,data='',type='text/plain; charset=utf-8')=>{
       res.writeHead(code,{'Content-Type':type})
       res.end(data)
     }
     const json = o=>respond(200,JSON.stringify(o),'application/json')
+    const jsonError = (code,message)=>respond(code,JSON.stringify({error:message}),'application/json')
+    const readJson = async limit => {
+      let size=0
+      const chunks=[]
+      for await (const chunk of req) {
+        size+=chunk.length
+        if(size>limit) throw Object.assign(Error('请求内容过大。'),{statusCode:413})
+        chunks.push(chunk)
+      }
+      try { return JSON.parse(Buffer.concat(chunks).toString('utf8').replace(/^\uFEFF/,'')) }
+      catch { throw Object.assign(Error('请求不是有效的 JSON。'),{statusCode:400}) }
+    }
     const file = (dir,f)=>{
       const source = path.join(dir,f)
       if(!existsSync(source)) return respond(404,'file unavailable')
@@ -89,6 +108,29 @@ export async function serve(port=defaultPort,deviceOptions=null) {
     if (p === '/api/lab/stop' && req.method==='POST' && req.headers['x-lab-action']==='stop' && !req.headers.origin) {
       res.once('finish',()=>setImmediate(close))
       return json({ok:true})
+    }
+    if (p === '/api/study-plan' && req.method==='POST' && req.headers['x-lab-action']==='generate') {
+      if (portable) return jsonError(503,'演示包只包含离线示例，不能在包内启动模型。')
+      if (req.headers['content-type']?.split(';')[0].trim()!=='application/json') return jsonError(415,'请使用 application/json。')
+      if (studyBusy) return jsonError(429,'已有一堂课正在生成，请稍候。')
+      studyBusy=true
+      const controller=new AbortController()
+      const cancel=()=>controller.abort()
+      req.once('aborted',cancel)
+      try {
+        let input
+        try { input=studyGenerator.requestFor(await readJson(24*1024)) }
+        catch (err) { if (!err.statusCode) err.statusCode=400; throw err }
+        const plan=await studyGenerator.generateStudy(input,studyModel.complete,AbortSignal.any([controller.signal,AbortSignal.timeout(150000)]))
+        return json({plan})
+      } catch (err) {
+        const message=err?.name==='TimeoutError'?'本机模型生成超时，请换一个更具体的课题。':
+          err?.name==='AbortError'?'生成已取消。':String(err?.message||'本机模型暂时不可用。').slice(0,180)
+        return jsonError(err?.statusCode||503,message)
+      } finally {
+        req.removeListener('aborted',cancel)
+        studyBusy=false
+      }
     }
     // Lab sessions do not read or update the main application's saves.
     if (p.startsWith('/api/saves/')) return json({ok:true,state:null})
@@ -136,6 +178,7 @@ export async function serve(port=defaultPort,deviceOptions=null) {
     sockets.close()
     server.closeAllConnections()
     await simulator?.close()
+    studyModel?.close()
     await Promise.all([closed,device?.close(),new Promise(resolve=>broker.close(resolve))])
   })()
   return {url:'http://'+address,close,broker,resources,device,simulator}
