@@ -1,13 +1,14 @@
-// Only the two classroom routes may resume after the web login. Never replay query credentials.
+// Only the classroom routes may resume after the web login. Never replay query credentials.
 export function classroomDestination(path) {
   if (typeof path !== "string") return "/home";
-  const match = /^\/(?:courses\/([^/?#\\]+)\/)?classroom\/?$/.exec(path);
+  const match = /^\/(?:courses\/([^/?#\\]+)\/)?classroom(\/live)?\/?$/.exec(path);
   if (!match) return "/home";
-  if (!match[1]) return "/classroom";
+  const suffix = match[2] ? "/live" : "";
+  if (!match[1]) return "/classroom" + suffix;
   try {
     const course = decodeURIComponent(match[1]);
     if (course !== "." && course !== ".." && course.trim()) {
-      return "/courses/" + encodeURIComponent(course) + "/classroom";
+      return "/courses/" + encodeURIComponent(course) + "/classroom" + suffix;
     }
   } catch { /* malformed deep link */ }
   return "/home";

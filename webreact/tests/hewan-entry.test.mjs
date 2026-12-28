@@ -4,8 +4,11 @@ import { classroomDestination, classroomService } from "../src/features/hewan/en
 
 test("only resume classroom paths after sign-in", () => {
   assert.equal(classroomDestination("/classroom"), "/classroom");
+  assert.equal(classroomDestination("/classroom/live"), "/classroom/live");
   const target = "/courses/" + encodeURIComponent("历史/2") + "/classroom";
   assert.equal(classroomDestination(target), target);
+  const liveTarget = "/courses/" + encodeURIComponent("历史/2") + "/classroom/live";
+  assert.equal(classroomDestination(liveTarget), liveTarget);
   for (const path of ["//evil.test", "/courses/../classroom", "/courses/%2e%2e/classroom",
     "/courses/%/classroom", "/classroom?token=no", "/classroom#x", null]) {
     assert.equal(classroomDestination(path), "/home");

@@ -23,7 +23,7 @@ function studyHint({ task, passed }) {
   return "试着用自己的话说一遍题目。找出一个已知条件，看看它能帮你排除哪个选项。";
 }
 
-export function ClassroomBar({ frameRef, src, children, selfStudy = false }) {
+export function ClassroomBar({ frameRef, src, children, selfStudy = false, activity = null, onLesson }) {
   const origin = new URL(src, location.href).origin;
   const [lesson, setLesson] = useState(null);
   const [offline, setOffline] = useState(false);
@@ -73,6 +73,7 @@ export function ClassroomBar({ frameRef, src, children, selfStudy = false }) {
       policy.current.resetView();
       dismiss();
       send("connect");
+      if (activity) frame.contentWindow?.postMessage({ type: "hewan:load-activity", activity }, origin);
     }
     function receive(event) {
       const next = event.data;
@@ -89,6 +90,7 @@ export function ClassroomBar({ frameRef, src, children, selfStudy = false }) {
       }
       live.current = next;
       setOffline(false);
+      onLesson?.(next);
       if (!old || Object.keys(next).some(k => next[k] !== old[k])) setLesson(next);
     }
     window.addEventListener("message", receive);
@@ -107,7 +109,7 @@ export function ClassroomBar({ frameRef, src, children, selfStudy = false }) {
       window.removeEventListener("message", receive);
       if (alerting.current) send("clear");
     };
-  }, [dismiss, frameRef, origin, send, stop]);
+  }, [activity, dismiss, frameRef, onLesson, origin, send, stop]);
 
   const remind = useCallback((reason) => {
     const current = live.current;

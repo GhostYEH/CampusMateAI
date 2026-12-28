@@ -1,7 +1,7 @@
 import {connectFocusCue} from './focus-cue.mjs'
 import {diagnostics} from './diagnostics.mjs'
 import { LabSession } from './session.mjs'
-import { importActivities } from './import.mjs'
+import { importActivities, normalize } from './import.mjs'
 import { mountBoard } from './board.mjs'
 import { connectWiFi } from './radio.mjs'
 import { connectUSB } from './serial.mjs'
@@ -219,6 +219,18 @@ function loadCourse(openModel=false){
   syncStudyGuide()
   if(course?.title)guideMessage('已切换到“'+course.title+'”。先读一遍任务，再让设备帮你验证。','info')
 }
+function receiveOnlineActivity(event){
+  if(!labInfo?.parentOrigins?.includes(event.origin) || event.source!==window.parent) return
+  if(event.data?.type!=='hewan:load-activity'||!event.data.activity)return
+  try {
+    const activity=normalize({title:event.data.activity.title,interaction:event.data.activity.interaction})
+    addModelCourse(activity)
+    event.source.postMessage({type:'hewan:activity-loaded',title:activity.title},event.origin)
+  } catch(error) {
+    event.source.postMessage({type:'hewan:activity-error',message:'设备不支持这项动手任务。'},event.origin)
+  }
+}
+window.addEventListener('message',receiveOnlineActivity)
 function syncStudyGuide(){
   if(!studyRun){ studyGuide.hidden=true; return }
   studyGuide.hidden=false

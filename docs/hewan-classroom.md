@@ -4,7 +4,8 @@
 
 ## 入口与服务
 
-- `/classroom` 和 `/courses/:courseId/classroom` 进入同一河湾课堂页面。
+- `/classroom` 和 `/courses/:courseId/classroom` 进入通用在线自学课堂，输入任意课题即可生成课程。
+- `/classroom/live` 和 `/courses/:courseId/classroom/live` 保留河湾同步课堂，用于 UID 入席、看题同步、举手、投票和讨论。
 - `iot-lab` 默认监听 `http://127.0.0.1:18947`，提供 MQTT、固件仿真、USB/无线设备接入、课程活动和河羽助手。
 - `world-design-app` 默认监听 `http://127.0.0.1:18948`，负责任意课题的课程模板、活动包和世界资源生成。
 - `backend` 提供账号、课程、作业、AI 对话、实时课堂状态和联机讨论接口。
@@ -21,7 +22,7 @@ node scripts/start-local.mjs doctor
 .\start_all.bat
 ```
 
-浏览器打开 [河湾学苑](http://127.0.0.1:5174/classroom)。登录后可以切课、展开河羽、生成自学课，也可以在「更多」里打开课程生成工作台。单独运行仿真时，先关闭已占用同一端口的启动器，再执行下列命令。
+浏览器打开 [河湾学苑](http://127.0.0.1:5174/classroom)。登录后可输入任意课题生成自学课，按需打开物联网验证台，也可以进入同步课堂与同学协作。单独运行仿真时，先关闭已占用同一端口的启动器，再执行下列命令。
 
 ```powershell
 .\iot-lab\启动河湾固件仿真.cmd

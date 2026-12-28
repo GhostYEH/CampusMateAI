@@ -19,7 +19,7 @@ CampusMate AI 面向学生的学习与日常事务管理，围绕“通知整理
 
 ### 河湾学苑在线课堂
 
-- 从主导航 `/classroom` 或课程详情 `/courses/:courseId/classroom` 进入同一课堂。默认仿真可体验二分查找、史料配对、地理排序、按键测时和两组对照等活动。
+- 从主导航 `/classroom` 或课程详情 `/courses/:courseId/classroom` 进入通用在线自学课堂，可输入任意课题生成课程并按需打开物联网验证台。需要 UID 入席、看题同步、举手、投票和讨论时进入对应的 `/classroom/live` 路径。
 - 打开课程生成工作台，导出后在课堂中导入兼容的 `bundle.json` 或活动 JSON。模型生成需要单独配置，活动的适配结果以导入提示为准。详见[河湾课堂启动与验收](docs/hewan-classroom.md)。
 
 ### 通知来源的端侧差异
