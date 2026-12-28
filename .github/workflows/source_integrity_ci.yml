@@ -16,39 +16,30 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Verify replayable magic class patches
-        run: |
-          node scripts/magicclass-brand.mjs check
-          node scripts/magicclass-brand.mjs verify
-          node --test scripts/tests/magicclass-*.test.mjs
+      - name: Check local launcher
+        run: node --test scripts/tests/start-local.test.mjs
       - name: Verify documented Web adapters
         run: node --test scripts/tests/web-api-docs.test.mjs
       - name: Verify Harmony behavior fallback on the host
         run: node --test harmony/test-host/*.test.mjs
 
-  classmate-contract:
+  hewan-classroom:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with:
-          version: '10.28.0'
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-          cache: pnpm
-          cache-dependency-path: magicclass-app/pnpm-lock.yaml
-      - name: Install learning space dependencies
-        working-directory: magicclass-app
-        run: pnpm install --frozen-lockfile
-      - name: Verify classmate API, context and panes
-        working-directory: magicclass-app
-        run: >-
-          pnpm exec vitest run
-          tests/server/classmate-participation.test.ts
-          tests/lib/hooks/classmate-participation.test.ts
-          tests/components/roundtable/classmate-panes.test.ts
+          cache: npm
+          cache-dependency-path: iot-lab/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci --prefix iot-lab
+      - run: npm --prefix iot-lab test
+      - run: python -B iot-lab/test/firmware_test.py
+      - run: node iot-lab/check.mjs --simulate
 
   ml-cpu-contract:
     runs-on: ubuntu-latest

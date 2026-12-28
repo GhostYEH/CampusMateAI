@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="World Design Studio 游戏化课堂工作台。从学习目标出发，生成可玩的课堂关卡。"
+    />
+    <title>World Design Studio</title>
+    <link rel="stylesheet" href="./styles.css?v=20261205-4" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </span>
+          <div>
+            <h1>World Design Studio</h1>
+            <p>游戏化课堂工作台</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <a class="demo-link" href="./ai-course.html">AI 课程生成</a>
+          <a class="demo-link" id="open-asset-library" href="#asset-library">素材库</a>
+          <a class="demo-link" href="./play/index.html?world=world.rank-basin">试玩秩域 <span aria-hidden="true">↗</span></a>
+          <div class="status" id="api-status" data-state="checking">
+            <span class="status-dot" id="status-dot"></span>
+            <span id="status-text">检查 API…</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="layout">
+        <aside class="panel control-panel">
+          <div class="panel-heading">
+            <h2>创建游戏化课堂</h2>
+            <p class="muted">先确定学习目标，再比较世界方案和生成单岛。</p>
+          </div>
+
+          <form id="outline-form" novalidate>
+            <label class="field">
+              <span>课程主题</span>
+              <textarea
+                id="course"
+                name="course"
+                rows="4"
+                maxlength="500"
+                placeholder="例如：我想了解 CPU 的内部构成，这涉及计算机组成原理"
+                required
+              ></textarea>
+              <small>写“想弄懂什么”，比写教材目录更有用。</small>
+            </label>
+
+            <div class="example-chips" aria-label="示例课程">
+              <button type="button" class="example-chip" data-course="我想操作 CPU 指令调试台，练习用寄存器和 ALU 执行 ADD 和 SUB，再验证结果是否正确写回。">
+                CPU 指令调试
+              </button>
+              <button type="button" class="example-chip" data-course="我想理解矩阵与线性变换，特别是行列式、逆矩阵和特征值到底在几何上意味着什么。">
+                矩阵与线性变换
+              </button>
+              <button type="button" class="example-chip" data-course="我想学习光合作用，理解光反应、暗反应以及能量和物质是如何转换的。">
+                光合作用
+              </button>
+            </div>
+
+            <label class="field">
+              <span>学习目标 <small>选填，每行一条</small></span>
+              <textarea id="learning-goals" rows="3" maxlength="1805" placeholder="例如：按依赖顺序编排加载指令的五个阶段"></textarea>
+            </label>
+
+            <details class="catalog-drawer">
+              <summary>学情与参考材料</summary>
+              <div class="catalog-content">
+                <label class="field">
+                  <span>先备知识</span>
+                  <textarea id="background" rows="2" maxlength="500" placeholder="学生已经会什么？"></textarea>
+                </label>
+                <label class="field">
+                  <span>教材或已有资源摘录</span>
+                  <textarea id="source-text" rows="4" maxlength="6000" placeholder="可粘贴必用资料，并注明出处"></textarea>
+                </label>
+              </div>
+            </details>
+
+            <div class="field-row">
+              <label class="field">
+                <span>学习者</span>
+                <select id="audience">
+                  <option value="k12-senior">高中</option>
+                  <option value="undergraduate" selected>本科</option>
+                  <option value="graduate">研究生</option>
+                  <option value="professional">职场/专业</option>
+                  <option value="lifelong">终身学习</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>预计时长</span>
+                <select id="duration">
+                  <option value="15">15 分钟</option>
+                  <option value="45">45 分钟</option>
+                  <option value="90" selected>90 分钟</option>
+                  <option value="180">3 小时</option>
+                  <option value="360">6 小时</option>
+                </select>
+              </label>
+            </div>
+
+            <label class="field">
+              <span>输出语言</span>
+              <select id="language">
+                <option value="zh-CN" selected>简体中文</option>
+                <option value="en-US">English</option>
+              </select>
+            </label>
+
+            <div class="course-actions">
+              <button class="primary-btn" id="generate-first-game" type="submit">
+                <span>生成可玩世界</span>
+                <span class="btn-arrow" aria-hidden="true">→</span>
+              </button>
+              <button class="ghost-btn" id="generate-outline" type="submit">仅生成教学规划</button>
+            </div>
+            <p id="pipeline-status" class="pipeline-status" role="status" hidden></p>
+          </form>
+
+          <details class="catalog-drawer" id="asset-library">
+            <summary>素材库 <span id="catalog-count"></span></summary>
+            <label class="catalog-filter">
+              <span>素材类型</span>
+              <select id="catalog-kind">
+                <option value="">全部</option>
+                <option value="model">3D 模型</option>
+                <option value="image">图像</option>
+                <option value="audio">音效</option>
+              </select>
+            </label>
+            <div class="catalog-content" id="catalog-content" aria-live="polite"></div>
+          </details>
+        </aside>
+
+        <section class="workspace">
+          <div class="error-banner hidden" id="error-banner" role="alert">
+            <div>
+              <strong>请求失败</strong>
+              <p id="error-text"></p>
+            </div>
+            <button type="button" id="error-close" aria-label="关闭错误提示">×</button>
+          </div>
+
+          <div class="empty-state" id="empty-state">
+            <div class="empty-orbit" aria-hidden="true">
+              <span class="orbit-ring ring-one"></span>
+              <span class="orbit-ring ring-two"></span>
+              <span class="orbit-core"></span>
+              <span class="orbit-node node-one"></span>
+              <span class="orbit-node node-two"></span>
+              <span class="orbit-node node-three"></span>
+            </div>
+            <h2>从知识点到可玩的任务</h2>
+            <p>
+              章节地图生成后，选择一座岛，查看学习目标、场景草案和可用素材。
+            </p>
+          </div>
+
+          <div class="loading hidden" id="loading" aria-live="polite">
+            <div class="loading-card">
+              <div class="spinner" aria-hidden="true"></div>
+              <span class="eyebrow" id="loading-eyebrow">GENERATING</span>
+              <h3 id="loading-title">正在生成课程大纲…</h3>
+              <p id="loading-sub">模型正在拆知识点、选世界语法、排岛屿拓扑。</p>
+              <div class="progress-track"><span></span></div>
+            </div>
+          </div>
+
+          <section class="panel teaching-planner hidden" id="teaching-planner" aria-labelledby="teaching-plan-title"></section>
+
+          <div class="result hidden" id="result">
+            <div class="result-header">
+              <div>
+                <span class="eyebrow">CHAPTER SPEC / 章节骨架</span>
+                <h2 id="result-title">—</h2>
+                <p id="result-subtitle">—</p>
+              </div>
+              <div class="result-actions">
+                <button type="button" class="ghost-btn" id="download-json">导出 JSON</button>
+              </div>
+            </div>
+
+            <div class="meta-row" id="result-meta"></div>
+            <details class="panel teaching-planner hidden" id="selected-teaching-plan">
+              <summary>教学目标与评估</summary>
+              <div id="selected-teaching-plan-content"></div>
+            </details>
+
+            <div class="big-idea panel">
+              <span class="eyebrow">BIG IDEA</span>
+              <p id="big-idea">—</p>
+              <div class="question-list" id="essential-questions"></div>
+            </div>
+
+            <div class="result-grid">
+              <div class="panel map-panel">
+                <div class="panel-heading compact">
+                  <div>
+                    <span class="eyebrow">WORLD MAP</span>
+                    <h3>岛屿与路径</h3>
+                  </div>
+                  <span class="map-hint">点击岛屿查看</span>
+                </div>
+                <div class="world-map" id="world-map">
+                  <svg id="map-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+                  <div id="map-nodes"></div>
+                </div>
+                <div class="map-legend" id="map-legend"></div>
+              </div>
+
+              <div class="panel detail-panel" id="detail-panel">
+                <div class="detail-placeholder">
+                  <span class="eyebrow">ISLAND</span>
+                  <h3>选择一座岛</h3>
+                  <p>点击左侧地图上的岛屿节点，查看它负责的知识点、故事节拍，并生成单岛世界草案。</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel world-panel hidden" id="world-panel"></div>
+
+            <div class="lower-grid">
+              <div class="panel">
+                <div class="panel-heading compact">
+                  <div>
+                    <span class="eyebrow">KNOWLEDGE GRAPH</span>
+                    <h3>知识点</h3>
+                  </div>
+                </div>
+                <div class="knowledge-list" id="knowledge-list"></div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-heading compact">
+                  <div>
+                    <span class="eyebrow">STORY ARC</span>
+                    <h3>故事线</h3>
+                  </div>
+                </div>
+                <div class="acts-list" id="acts-list"></div>
+              </div>
+            </div>
+
+            <div class="panel warnings-panel hidden" id="warnings-panel">
+              <div class="panel-heading compact">
+                <div>
+                  <span class="eyebrow">REVIEW NOTES</span>
+                  <h3>需要人工确认</h3>
+                </div>
+              </div>
+              <ul id="warnings-list"></ul>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="./app.js?v=20261205-6"></script>
+  </body>
+</html>
+

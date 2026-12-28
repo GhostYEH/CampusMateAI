@@ -817,12 +817,12 @@ Web 封装：当前 Web 未找到直接封装；仍属于已注册后端接口�
 
 一组同学进入同一「自习室」，通过 HTTP 轮询互相看到各自在专注/休息/离开、共用一个由发起人控制的番茄钟、并可发送房内文字鼓励。**不含音视频与摄像头互看**：监督以“状态可见 + 同步计时 + 文字鼓励”的形式进行，隐私友好且各端都能稳定接入。
 
-- 与 [共同课堂(learning-space)](14-magicclass.md#classroom-rtc) 是两套独立能力：自习室没有课件、归档与 RTC。
+- [协作讨论](14-collaboration.md#classroom-rtc)与自习室独立。自习室通过心跳维护在场状态，按房间共享计时器和消息。
 - 轮询模型：客户端每约 15 秒调用 `heartbeat` 保活，并定期读取 `GET /rooms/{room_id}` 获取全量成员与计时器；每次读取返回 `timer.server_time`，客户端据此外推本地倒计时，避免依赖设备本地时钟。超过 45 秒无心跳的成员对他人显示为离开（`online=false`、`study_state=away`）。
 - 成员上限 8，每位发起人最多 20 个活动自习室；发起人离开即结束整个自习室。
 - 无 SSE / WebSocket；消息用 `after` 游标增量读取，每页 ≤100 条。
 
-客户端适配：Web（webreact 专注页「和同学一起自习」）、Android（专注页「多人自习室」，路由 `study_rooms`）、iOS（专注自习页「多人自习室」）已实现本协议；HarmonyOS、微信小程序尚未适配。均为纯 HTTP 轮询实现，不依赖 RTC 或独立学习空间。
+客户端适配：Web（webreact 专注页「和同学一起自习」）、Android（专注页「多人自习室」，路由 `study_rooms`）、iOS（专注自习页「多人自习室」）已实现本协议；HarmonyOS、微信小程序尚未适配。均为纯 HTTP 轮询实现，不依赖 RTC 。
 
 ### `GET /api/v1/study/rooms/identity`
 

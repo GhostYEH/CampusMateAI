@@ -12,7 +12,7 @@ from app.database.sqlite_db import Database
 from app.main import create_app
 from app.services.container import reset_container_for_tests
 
-BASE = "/api/v1/magicclass/learning-space"
+BASE = "/api/v1/collaboration"
 
 
 @pytest.fixture

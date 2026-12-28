@@ -16,7 +16,7 @@ const FloatingNav = memo(function FloatingNav({ pendingCount = 0, unreadCount = 
   const isActive = (key) => {
     const prefixes = key === "study"
       ? STUDY_ROUTE_PREFIXES
-      : key === "learning-state" ? WORLD_MODEL_ROUTE_PREFIXES : key === "classroom" ? [key, "learning-space"] : [key];
+      : key === "learning-state" ? WORLD_MODEL_ROUTE_PREFIXES : [key];
     return prefixes.some((prefix) => location.pathname === `/${prefix}` || location.pathname.startsWith(`/${prefix}/`));
   };
   const countFor = (key) => key === "tasks" ? pendingCount : key === "notifications" ? unreadCount : 0;

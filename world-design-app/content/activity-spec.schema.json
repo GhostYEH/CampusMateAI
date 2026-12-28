@@ -1,0 +1,211 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://world-design-app.local/content/activity-spec.schema.json",
+  "title": "ActivitySpec",
+  "description": "Agent A 统一活动合同：一个 ActivitySpec 只描述一个学习目标下的一个教学模式与活动格式，教学正文仍归 Learning Plan V2 所有。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "activitySpecVersion",
+    "activityId",
+    "planRef",
+    "teaching",
+    "mechanic",
+    "sceneBinding",
+    "interaction",
+    "task",
+    "feedback",
+    "assessmentRef",
+    "progression",
+    "copy",
+    "telemetry"
+  ],
+  "properties": {
+    "activitySpecVersion": { "const": "1.0" },
+    "activityId": { "$ref": "#/$defs/activityId" },
+    "planRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["planId", "planVersion"],
+      "properties": {
+        "planId": { "$ref": "#/$defs/planId" },
+        "planVersion": { "type": "integer", "minimum": 2, "maximum": 2 }
+      }
+    },
+    "teaching": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["goalId", "knowledgePointIds", "misconceptionIds", "mode", "format", "rationale"],
+      "properties": {
+        "goalId": { "$ref": "#/$defs/id" },
+        "knowledgePointIds": { "type": "array", "items": { "$ref": "#/$defs/id" }, "minItems": 1, "maxItems": 3 },
+        "misconceptionIds": { "type": "array", "items": { "$ref": "#/$defs/id" }, "minItems": 0, "maxItems": 3 },
+        "mode": { "$ref": "#/$defs/teachingMode" },
+        "format": { "$ref": "#/$defs/activityFormat" },
+        "rationale": { "type": "string", "minLength": 12, "maxLength": 600 }
+      }
+    },
+    "mechanic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version", "config"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,39}$" },
+        "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        "config": { "type": "object", "additionalProperties": true }
+      }
+    },
+    "sceneBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sceneId", "focalRef", "entityRefs", "propRefs", "anchor"],
+      "properties": {
+        "sceneId": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "focalRef": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "entityRefs": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 120 }, "minItems": 0, "maxItems": 8 },
+        "propRefs": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 120 }, "minItems": 0, "maxItems": 4 },
+        "anchor": { "$ref": "#/$defs/sceneAnchor" }
+      }
+    },
+    "interaction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["actions", "inputSchema", "validatorId", "submitAction"],
+      "properties": {
+        "actions": { "type": "array", "items": { "$ref": "#/$defs/activityAction" }, "minItems": 1, "maxItems": 8 },
+        "inputSchema": { "type": "object", "additionalProperties": true },
+        "validatorId": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9]*(\\.[a-zA-Z0-9-]+)+$" },
+        "submitAction": { "$ref": "#/$defs/activityAction" }
+      }
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["initialState", "goalState", "constraints", "steps"],
+      "properties": {
+        "initialState": { "type": "object", "additionalProperties": true },
+        "goalState": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["validatorId", "assessmentId", "evidenceFields"],
+          "properties": {
+            "validatorId": { "type": "string", "minLength": 3, "maxLength": 80 },
+            "assessmentId": { "$ref": "#/$defs/id" },
+            "evidenceFields": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 60 }, "minItems": 1, "maxItems": 8 }
+          }
+        },
+        "constraints": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 200 }, "minItems": 1, "maxItems": 6 },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "action", "prompt"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,39}$" },
+              "action": { "$ref": "#/$defs/activityAction" },
+              "prompt": { "type": "string", "minLength": 1, "maxLength": 200 }
+            }
+          }
+        }
+      }
+    },
+    "feedback": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["success", "failure", "misconceptionRefs"],
+      "properties": {
+        "success": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "failure": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "misconceptionRefs": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["misconceptionId"],
+            "properties": {
+              "misconceptionId": { "$ref": "#/$defs/id" }
+            }
+          }
+        }
+      }
+    },
+    "assessmentRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["assessmentId", "evidenceFields"],
+      "properties": {
+        "assessmentId": { "$ref": "#/$defs/id" },
+        "evidenceFields": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 60 }, "minItems": 1, "maxItems": 8 }
+      }
+    },
+    "progression": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["order", "requires", "unlocks", "gate"],
+      "properties": {
+        "order": { "type": "integer", "minimum": 1, "maximum": 99 },
+        "requires": { "type": "array", "items": { "$ref": "#/$defs/activityId" }, "minItems": 0, "maxItems": 8 },
+        "unlocks": { "type": "array", "items": { "$ref": "#/$defs/activityId" }, "minItems": 0, "maxItems": 8 },
+        "gate": { "type": "string", "enum": ["none", "assessment"] }
+      }
+    },
+    "copy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "instruction", "hint", "success", "failure"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "instruction": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "hint": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "success": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "failure": { "type": "string", "minLength": 1, "maxLength": 300 }
+      }
+    },
+    "telemetry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["events", "metrics"],
+      "properties": {
+        "events": { "type": "array", "items": { "type": "string", "pattern": "^[a-z][a-z0-9.-]{2,59}$" }, "minItems": 1, "maxItems": 8 },
+        "metrics": { "type": "array", "items": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9.]{2,59}$" }, "minItems": 1, "maxItems": 8 }
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9-]+)+$",
+      "maxLength": 120
+    },
+    "activityId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9-]+){1,5}$",
+      "maxLength": 120
+    },
+    "planId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{3,127}$"
+    },
+    "teachingMode": {
+      "type": "string",
+      "enum": ["exploration", "simulation", "challenge"]
+    },
+    "activityFormat": {
+      "type": "string",
+      "enum": ["inspect", "classify", "compare", "sequence", "experiment", "diagnose", "construct", "solve", "explain", "quiz"]
+    },
+    "activityAction": {
+      "type": "string",
+      "enum": ["observe", "inspect", "select", "multi-select", "classify", "compare", "order", "predict", "set-parameter", "run", "step", "apply-row-op", "adjust", "construct", "diagnose", "explain", "submit", "retry"]
+    },
+    "sceneAnchor": {
+      "type": "string",
+      "enum": ["back", "left", "right", "front"]
+    }
+  }
+}

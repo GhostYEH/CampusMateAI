@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-learning-loop.local/schemas/course-spec-1.0.json",
+  "title": "CourseSpec 1.0",
+  "description": "CourseSpec 1.0 课程解析契约；topics[].kind 规范枚举：parameter | relation | process | procedure | structure | metacognition | concept（与下游世界模板 accepts 槽位词汇对齐）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "courseId",
+    "courseName",
+    "subject",
+    "subjectArea",
+    "educationLevel",
+    "description",
+    "language",
+    "chapters",
+    "topics",
+    "learningObjectives",
+    "prerequisites",
+    "difficulty",
+    "assessmentRequirements",
+    "sourceReferences",
+    "missingInformation",
+    "parseMetadata"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "string", "const": "course-spec/1.0" },
+    "courseId": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "courseName": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "subject": { "type": "string", "maxLength": 60 },
+    "subjectArea": {
+      "type": "string",
+      "enum": ["mathematics", "physics", "chemistry", "biology", "history", "literature", "computer-science", "engineering", "language", "general"]
+    },
+    "educationLevel": {
+      "type": "string",
+      "enum": ["primary", "junior", "senior", "undergraduate", "graduate", "vocational", "general"]
+    },
+    "description": { "type": "string", "maxLength": 1000 },
+    "language": { "type": "string", "enum": ["zh-CN", "en-US"] },
+    "chapters": { "type": "array", "items": { "$ref": "#/$defs/chapter" } },
+    "topics": { "type": "array", "items": { "$ref": "#/$defs/topic" } },
+    "learningObjectives": { "type": "array", "items": { "$ref": "#/$defs/objective" } },
+    "prerequisites": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 200 } },
+    "difficulty": { "type": ["integer", "null"], "minimum": 1, "maximum": 5 },
+    "assessmentRequirements": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 300 } },
+    "sourceReferences": { "type": "array", "items": { "$ref": "#/$defs/sourceReference" } },
+    "missingInformation": { "type": "array", "items": { "$ref": "#/$defs/missingInformation" } },
+    "parseMetadata": { "$ref": "#/$defs/parseMetadata" }
+  },
+  "$defs": {
+    "chapter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["chapterId", "index", "title", "summary", "topics", "learningObjectives", "prerequisites", "difficulty", "assessmentRequirements", "sourceReferences"],
+      "properties": {
+        "chapterId": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "index": { "type": "integer", "minimum": 1 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "summary": { "type": "string", "maxLength": 600 },
+        "topics": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 200 } },
+        "learningObjectives": { "type": "array", "items": { "$ref": "#/$defs/objective" } },
+        "prerequisites": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 200 } },
+        "difficulty": { "type": ["integer", "null"], "minimum": 1, "maximum": 5 },
+        "assessmentRequirements": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 300 } },
+        "sourceReferences": { "type": "array", "items": { "$ref": "#/$defs/sourceReference" } }
+      }
+    },
+    "topic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["knowledgePointId", "title", "chapterId", "cognitiveLevel", "kind", "sourceReferences"],
+      "properties": {
+        "knowledgePointId": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "chapterId": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "cognitiveLevel": { "type": "string", "enum": ["remember", "understand", "apply", "analyze", "evaluate", "create"] },
+        "kind": { "type": "string", "enum": ["parameter", "relation", "process", "procedure", "structure", "metacognition", "concept"], "description": "知识槽类型，与下游世界模板 accepts 枚举对齐；concept 为兜底值。" },
+        "sourceReferences": { "type": "array", "items": { "$ref": "#/$defs/sourceReference" } }
+      }
+    },
+    "objective": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["objectiveId", "statement", "cognitiveLevel"],
+      "properties": {
+        "objectiveId": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "statement": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "cognitiveLevel": { "type": "string", "enum": ["remember", "understand", "apply", "analyze", "evaluate", "create"] },
+        "sourceReferences": { "type": "array", "items": { "$ref": "#/$defs/sourceReference" } }
+      }
+    },
+    "sourceReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["documentId", "locator", "quote"],
+      "properties": {
+        "documentId": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "locator": { "type": "string", "maxLength": 200 },
+        "quote": { "type": "string", "minLength": 1, "maxLength": 500 }
+      }
+    },
+    "missingInformation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["field", "reason"],
+      "properties": {
+        "field": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "chapterId": { "type": "string", "maxLength": 120 },
+        "documentId": { "type": "string", "maxLength": 60 }
+      }
+    },
+    "parseMetadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["inputMode", "documents", "deterministic", "llmUsed", "warnings"],
+      "properties": {
+        "inputMode": { "type": "string", "enum": ["file", "directory"] },
+        "documentTypeLabel": { "type": "string", "maxLength": 200 },
+        "documents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["documentId", "path", "format", "chars", "extraction", "qualityWarning"],
+            "properties": {
+              "documentId": { "type": "string", "minLength": 1, "maxLength": 60 },
+              "path": { "type": "string", "maxLength": 400 },
+              "format": { "type": "string", "enum": ["md", "txt", "json", "csv", "pdf", "docx", "pptx"] },
+              "chars": { "type": "integer", "minimum": 0 },
+              "extraction": { "type": "string", "enum": ["native", "pdftotext", "pypdf", "python-docx", "pptx-xml-basic"] },
+              "qualityWarning": { "type": ["string", "null"], "maxLength": 500 }
+            }
+          }
+        },
+        "deterministic": { "type": "boolean" },
+        "llmUsed": { "type": "boolean" },
+        "llmStatus": { "type": "string", "enum": ["deterministic", "unavailable", "blocked", "done"] },
+        "llm": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "model": { "type": ["string", "null"] },
+            "provider": { "type": "string" },
+            "latencyMs": { "type": ["number", "null"] },
+            "httpStatus": { "type": ["integer", "null"] },
+            "usage": { "type": ["object", "null"] },
+            "errorCode": { "type": ["string", "null"] }
+          }
+        },
+        "warnings": { "type": "array", "items": { "type": "string", "maxLength": 400 } }
+      }
+    }
+  }
+}

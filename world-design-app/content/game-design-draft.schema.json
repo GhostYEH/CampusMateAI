@@ -1,0 +1,270 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "gameSetting",
+    "missions",
+    "levels",
+    "rationale"
+  ],
+  "properties": {
+    "gameSetting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gameTitle",
+        "narrative",
+        "theme",
+        "worldContext"
+      ],
+      "properties": {
+        "gameTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "narrative": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 1200
+        },
+        "theme": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "worldContext": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 600
+        }
+      }
+    },
+    "missions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "description",
+          "objectiveIds",
+          "completionCondition"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80
+          },
+          "description": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500
+          },
+          "objectiveIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^goal\\.[0-9]+$",
+              "maxLength": 120
+            },
+            "minItems": 1,
+            "maxItems": 4
+          },
+          "completionCondition": {
+            "type": "string",
+            "minLength": 6,
+            "maxLength": 300
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 3
+    },
+    "levels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "objectiveIds",
+          "knowledgePointIds",
+          "difficulty",
+          "tasks"
+        ],
+        "properties": {
+          "objectiveIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^goal\\.[0-9]+$",
+              "maxLength": 120
+            },
+            "minItems": 1,
+            "maxItems": 2
+          },
+          "knowledgePointIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^kp\\.[a-z0-9][a-z0-9.-]*$",
+              "maxLength": 120
+            },
+            "minItems": 1,
+            "maxItems": 4
+          },
+          "difficulty": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "mechanicId",
+                "mode",
+                "description",
+                "requiredActions",
+                "expectedResult",
+                "successFeedback",
+                "failureFeedback",
+                "objectRoles",
+                "rewardType",
+                "misconceptionIds"
+              ],
+              "properties": {
+                "mechanicId": {
+                  "type": "string",
+                  "enum": [
+                    "exploration",
+                    "inspection",
+                    "classification",
+                    "matching",
+                    "sequencing",
+                    "puzzle-solving",
+                    "experiment",
+                    "simulation",
+                    "decision-making",
+                    "construction",
+                    "diagnosis",
+                    "challenge"
+                  ]
+                },
+                "mode": {
+                  "type": "string",
+                  "enum": [
+                    "exploration",
+                    "simulation",
+                    "challenge"
+                  ]
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 10,
+                  "maxLength": 500
+                },
+                "requiredActions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "observe",
+                      "inspect",
+                      "select",
+                      "multi-select",
+                      "classify",
+                      "compare",
+                      "order",
+                      "predict",
+                      "set-parameter",
+                      "run",
+                      "step",
+                      "apply-row-op",
+                      "adjust",
+                      "construct",
+                      "diagnose",
+                      "explain",
+                      "submit",
+                      "retry"
+                    ]
+                  },
+                  "minItems": 2,
+                  "maxItems": 8
+                },
+                "expectedResult": {
+                  "type": "string",
+                  "minLength": 8,
+                  "maxLength": 500
+                },
+                "successFeedback": {
+                  "type": "string",
+                  "minLength": 6,
+                  "maxLength": 300
+                },
+                "failureFeedback": {
+                  "type": "string",
+                  "minLength": 6,
+                  "maxLength": 300
+                },
+                "objectRoles": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "target",
+                      "tool",
+                      "evidence",
+                      "obstacle",
+                      "representation",
+                      "character",
+                      "environment",
+                      "reward",
+                      "feedback",
+                      "measurement"
+                    ]
+                  },
+                  "minItems": 1,
+                  "maxItems": 5
+                },
+                "rewardType": {
+                  "type": "string",
+                  "enum": [
+                    "unlock",
+                    "evidence",
+                    "insight",
+                    "repair",
+                    "mastery",
+                    "access"
+                  ]
+                },
+                "misconceptionIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^goal\\.[0-9]+\\.m[0-9]+$",
+                    "maxLength": 120
+                  },
+                  "minItems": 0,
+                  "maxItems": 3
+                }
+              }
+            },
+            "minItems": 1,
+            "maxItems": 2
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 6
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 500
+    }
+  }
+}

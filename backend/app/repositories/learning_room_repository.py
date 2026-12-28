@@ -1,4 +1,4 @@
-"""Persistent UID invitations, shared classroom archives and member-only chat."""
+"""Persistent UID invitations, discussion rooms and member-only chat."""
 
 from __future__ import annotations
 
@@ -57,7 +57,7 @@ class LearningRoomRepository:
     @staticmethod
     def _member(conn, room_id: str, user_id: str, *, host_only=False):
         room = conn.execute(
-            "SELECT id, host_id, title, stage_id, scene_index, scene_count, active, created_at FROM learning_rooms WHERE id=?",
+            "SELECT id, host_id, title, active, created_at FROM learning_rooms WHERE id=?",
             (room_id,),
         ).fetchone()
         member = conn.execute(
@@ -73,7 +73,7 @@ class LearningRoomRepository:
         return room
 
     def create(
-        self, host_id: str, title: str, stage_id: str, archive: bytes, scene_count: int
+        self, host_id: str, title: str
     ) -> dict:
         room_id, now = f"room_{uuid4().hex}", _now()
         with self.db.transaction(immediate=True) as conn:
@@ -83,10 +83,19 @@ class LearningRoomRepository:
             ).fetchone()[0]
             if count >= 20:
                 raise _error("请先结束不再使用的共同课堂")
-            conn.execute(
-                "INSERT INTO learning_rooms (id,host_id,title,stage_id,archive,scene_count,created_at) VALUES (?,?,?,?,?,?,?)",
-                (room_id, host_id, title, stage_id, archive, scene_count, now),
-            )
+            # 旧版 SQLite 表含额外的非空列。只写占位值，保留已有讨论和成员数据。
+            columns = {row[1] for row in conn.execute("PRAGMA table_info(learning_rooms)")}
+            if "stage_id" in columns:
+                conn.execute(
+                    "INSERT INTO learning_rooms (id,host_id,title,stage_id,archive,scene_count,created_at)"
+                    " VALUES (?,?,?,'',X'',0,?)",
+                    (room_id, host_id, title, now),
+                )
+            else:
+                conn.execute(
+                    "INSERT INTO learning_rooms (id,host_id,title,created_at) VALUES (?,?,?,?)",
+                    (room_id, host_id, title, now),
+                )
             conn.execute(
                 "INSERT INTO learning_room_members VALUES (?,?,'accepted',?)",
                 (room_id, host_id, now),
@@ -177,22 +186,6 @@ class LearningRoomRepository:
             conn.execute(
                 "UPDATE learning_room_members SET status=?,updated_at=? WHERE room_id=? AND user_id=?",
                 ("accepted" if accept else "declined", _now(), room_id, user_id),
-            )
-
-    def archive(self, room_id: str, user_id: str) -> bytes:
-        with self._snapshot() as conn:
-            self._member(conn, room_id, user_id)
-            return conn.execute(
-                "SELECT archive FROM learning_rooms WHERE id=?", (room_id,)
-            ).fetchone()[0]
-
-    def cursor(self, room_id: str, user_id: str, index: int):
-        with self.db.transaction(immediate=True) as conn:
-            room = self._member(conn, room_id, user_id, host_only=True)
-            if index >= room["scene_count"]:
-                raise _error("课堂页码超出范围", 422)
-            conn.execute(
-                "UPDATE learning_rooms SET scene_index=? WHERE id=?", (index, room_id)
             )
 
     def messages(self, room_id: str, user_id: str, after: int) -> list[dict]:
@@ -441,7 +434,7 @@ class LearningRoomRepository:
             room = self._member(conn, room_id, user_id)
             if room["host_id"] == user_id:
                 conn.execute(
-                    "UPDATE learning_rooms SET active=0,archive=X'' WHERE id=?",
+                    "UPDATE learning_rooms SET active=0 WHERE id=?",
                     (room_id,),
                 )
                 conn.execute(

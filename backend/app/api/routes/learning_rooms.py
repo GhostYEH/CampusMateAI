@@ -1,31 +1,24 @@
-"""Authenticated collaboration for the independently embedded learning space."""
+"""Authenticated group discussion, invitations, supervision and voice."""
 
 from __future__ import annotations
 
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Body, Depends, File, Form, Query, Response, UploadFile
-from fastapi.concurrency import run_in_threadpool
+from fastapi import APIRouter, Body, Depends, Query, Response
 from pydantic import BaseModel, Field, field_validator
 
 from ...core.exceptions import AppException
 from ...models.multi_role import UserRow
 from ...repositories.learning_room_repository import LearningRoomRepository
 from ...services.container import get_container
-from ...services.learning_room_creation import (
-    archive_scene_count as archive_scene_count,
-    create_room_from_archive,
-)
 from ...services.learning_room_rtc import (
-    create_native_room,
     issue_room_token,
     rtc_available,
 )
 from ...services.learning_room_supervision import TEACHER_NAME
 from ..deps import current_user
 
-router = APIRouter(prefix="/magicclass/learning-space", tags=["学习空间"])
-MAX_ARCHIVE_BYTES = 64 * 1024 * 1024
+router = APIRouter(prefix="/collaboration", tags=["协作讨论"])
 
 
 def _repository() -> LearningRoomRepository:
@@ -41,10 +34,6 @@ class InvitationIn(BaseModel):
         if not value.strip():
             raise ValueError("请输入同学 UID")
         return value.strip()
-
-
-class CursorIn(BaseModel):
-    scene_index: int = Field(ge=0)
 
 
 class NativeRoomIn(BaseModel):
@@ -163,7 +152,7 @@ class SupervisionOut(BaseModel):
 
 @router.get(
     "/identity",
-    summary="读取学习空间身份",
+    summary="读取协作讨论身份",
     responses={
         200: {
             "description": "当前账号的 UID 与显示名",
@@ -203,8 +192,8 @@ def rtc_status(_user: UserRow = Depends(current_user)):
 def native_room(
     body: NativeRoomIn, user: UserRow = Depends(current_user), repo=Depends(_repository)
 ):
-    """创建无需上传课件的讨论课堂；复用邀请、成员、文字消息及 8 人/20 堂上限。"""
-    return create_native_room(repo, user.id, body.title)
+    """创建讨论室；复用邀请、成员、文字消息及 8 人/20 堂上限。"""
+    return repo.create(user.id, body.title)
 
 
 @router.post(
@@ -294,69 +283,6 @@ def student(uid: str, user: UserRow = Depends(current_user)):
     if target.id == user.id:
         raise AppException("不能邀请自己", code="INVALID_INVITATION", http_status=422)
     return {"uid": target.id, "name": target.display_name or target.username}
-
-
-@router.post(
-    "/rooms",
-    status_code=201,
-    summary="创建共同课堂",
-    responses={
-        201: {
-            "description": "共同课堂创建成功，返回课堂记录（不含课件二进制正文）",
-            "content": {
-                "application/json": {
-                    "examples": {
-                        "成功": {
-                            "summary": "上传课件创建共同课堂",
-                            "value": {
-                                "id": "room_example",
-                                "title": "共同复习",
-                                "stage_id": "stage_example",
-                                "host_uid": "usr_host_example",
-                                "scene_index": 0,
-                                "scene_count": 2,
-                                "active": 1,
-                                "created_at": "2026-10-05T00:00:00+00:00",
-                                "members": [
-                                    {
-                                        "uid": "usr_host_example",
-                                        "name": "同学甲",
-                                        "status": "accepted",
-                                    }
-                                ],
-                            },
-                        }
-                    }
-                }
-            },
-        }
-    },
-)
-async def create_room(
-    title: str = Form(min_length=1, max_length=200),
-    stage_id: str = Form(min_length=1, max_length=128),
-    file: UploadFile = File(),
-    user: UserRow = Depends(current_user),
-    repo=Depends(_repository),
-):
-    """上传完整 .maic.zip 课件并创建共同课堂，发起人自动成为 accepted 成员。
-
-    - title 1–200、stage_id 1–128，file 最大 64 MB。
-    - 无效归档返回 422，超限返回 413，活动课堂达 20 个上限返回 409。
-    """
-    try:
-        data = await file.read(MAX_ARCHIVE_BYTES + 1)
-    finally:
-        await file.close()
-    return await run_in_threadpool(
-        create_room_from_archive,
-        repo,
-        user_id=user.id,
-        title=title,
-        stage_id=stage_id,
-        archive=data,
-        max_archive_bytes=MAX_ARCHIVE_BYTES,
-    )
 
 
 @router.get(
@@ -450,10 +376,7 @@ def invite(
                             "value": {
                                 "id": "room_example",
                                 "title": "共同复习",
-                                "stage_id": "stage_example",
                                 "host_uid": "usr_host_example",
-                                "scene_index": 0,
-                                "scene_count": 2,
                                 "active": 1,
                                 "created_at": "2026-10-05T00:00:00+00:00",
                                 "members": [
@@ -505,7 +428,7 @@ def decline(
     summary="读取课堂详情",
     responses={
         200: {
-            "description": "活动共同课堂的成员、共享页码与课堂信息",
+            "description": "讨论室的成员与基本信息",
             "content": {
                 "application/json": {
                     "examples": {
@@ -514,10 +437,7 @@ def decline(
                             "value": {
                                 "id": "room_example",
                                 "title": "共同复习",
-                                "stage_id": "stage_example",
                                 "host_uid": "usr_host_example",
-                                "scene_index": 1,
-                                "scene_count": 2,
                                 "active": 1,
                                 "created_at": "2026-10-05T00:00:00+00:00",
                                 "members": [
@@ -543,56 +463,11 @@ def decline(
 def room(
     room_id: str, user: UserRow = Depends(current_user), repo=Depends(_repository)
 ):
-    """accepted 成员读取活动课堂、共享页码与成员；pending 邀请不可读取。
+    """accepted 成员读取活动讨论室与成员；pending 邀请不可读取。
 
     权限校验与结果使用同一读取快照，避免结束课堂时返回不完整的成员详情。
     """
     return repo.get(room_id, user.id)
-
-
-@router.get(
-    "/rooms/{room_id}/archive",
-    summary="下载课堂课件",
-)
-def archive(
-    room_id: str, user: UserRow = Depends(current_user), repo=Depends(_repository)
-):
-    """accepted 成员下载创建时的完整课件归档（application/zip 二进制）。
-
-    权限校验与内容读取使用同一快照；已获授权的在途读取返回完整归档，
-    不因并发结束课堂返回 200 空文件。结束后的新请求返回 404/410。
-    """
-    return Response(
-        repo.archive(room_id, user.id),
-        media_type="application/zip",
-        headers={"Cache-Control": "no-store"},
-    )
-
-
-@router.patch(
-    "/rooms/{room_id}/cursor",
-    status_code=204,
-    summary="更新共享页码",
-)
-def cursor(
-    room_id: str,
-    body: Annotated[
-        CursorIn,
-        Body(
-            openapi_examples={
-                "成功": {"summary": "翻到第二页", "value": {"scene_index": 1}}
-            }
-        ),
-    ],
-    user: UserRow = Depends(current_user),
-    repo=Depends(_repository),
-):
-    """发起人更新共享场景索引；成功返回 204，无响应体。
-
-    scene_index 须为 0 起非负整数且小于 scene_count；普通成员操作返回 403。
-    """
-    repo.cursor(room_id, user.id, body.scene_index)
-    return Response(status_code=204)
 
 
 @router.get(
@@ -807,7 +682,7 @@ def supervision(
                                 "from_uid": "usr_host_example",
                                 "target_uid": "usr_guest_example",
                                 "kind": "HOST",
-                                "content": "同学乙，老师提醒你：把注意力回到课件上，跟着这一页继续听。",
+                                "content": "同学乙，老师提醒你：请回到讨论中来。",
                                 "created_at": "2026-10-05T00:00:00+00:00",
                             }
                         }
@@ -857,7 +732,7 @@ def leave(
 ):
     """accepted 成员主动离开课堂；成功返回 204，无响应体。
 
-    发起人离开会结束整个课堂并清空归档。
+    发起人离开会结束整个讨论并将成员标记为已离开。
     """
     repo.leave(room_id, user.id)
     return Response(status_code=204)

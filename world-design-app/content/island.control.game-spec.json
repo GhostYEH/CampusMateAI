@@ -1,0 +1,168 @@
+{
+  "specVersion": "0.1",
+  "islandId": "island.control",
+  "title": "控制剧场",
+  "durationMinutes": 6,
+  "audience": "undergraduate",
+  "language": "zh-CN",
+  "learningObjectives": [
+    "能根据当前指令和节拍选择控制信号，并解释为什么只打开这些通路门",
+    "能区分硬布线与微程序控制的基本差异",
+    "能说明数据通路、控制信号和状态反馈如何形成闭环"
+  ],
+  "knowledgePointIds": [
+    "kp.cpu.control",
+    "kp.cpu.datapath"
+  ],
+  "coreLoop": {
+    "verb": "route",
+    "goal": "在四拍内把一条简化指令送过正确的通路门，并完成写回",
+    "success": "四拍的门序列、写回信号和状态反馈解释全部正确",
+    "failure": "打开冲突门或遗漏写回时，当前拍回退，保留已经通过的节拍",
+    "retry": "即时重试，不重置整岛"
+  },
+  "scene": {
+    "grammar": "studio",
+    "biome": "abstract",
+    "camera": "fixed isometric with optional orbit",
+    "palette": [
+      "#0a0a1a",
+      "#18e0ff",
+      "#ffb020"
+    ],
+    "beats": 4,
+    "props": [
+      "控制总台",
+      "时序谱",
+      "取指门",
+      "译码门",
+      "运算门",
+      "写回门",
+      "状态旗灯"
+    ]
+  },
+  "entities": [
+    {
+      "id": "ent.control-desk",
+      "label": "控制总台",
+      "role": "interactable",
+      "interaction": "compare"
+    },
+    {
+      "id": "ent.timing-score",
+      "label": "时序谱",
+      "role": "signage",
+      "interaction": "observe"
+    },
+    {
+      "id": "ent.gate-fetch",
+      "label": "取指门",
+      "role": "gate",
+      "interaction": "toggle"
+    },
+    {
+      "id": "ent.gate-decode",
+      "label": "译码门",
+      "role": "gate",
+      "interaction": "toggle"
+    },
+    {
+      "id": "ent.gate-alu",
+      "label": "运算门",
+      "role": "gate",
+      "interaction": "toggle"
+    },
+    {
+      "id": "ent.gate-writeback",
+      "label": "写回门",
+      "role": "gate",
+      "interaction": "toggle"
+    },
+    {
+      "id": "ent.flag-lanterns",
+      "label": "状态旗灯",
+      "role": "light",
+      "interaction": "observe"
+    }
+  ],
+  "assessment": {
+    "id": "as.path-loop",
+    "type": "performance-task",
+    "prompt": "单步完成一条指令的完整闭环，逐拍记录被打开的通路门、数据去向和状态反馈。",
+    "successCriteria": [
+      "能从取指到写回完整走通一条路径",
+      "每拍控制信号与通路门开合状态一致",
+      "能指出状态反馈如何影响后续控制选择"
+    ],
+    "feedback": {
+      "success": "四拍闭环连成发光圆环，闭环徽记出现",
+      "failure": "冲突门保持闭合，橙色警示标出出错拍，允许只重试当前拍"
+    },
+    "gate": true
+  },
+  "telemetry": [
+    "attempt_count",
+    "beat_reached",
+    "wrong_gate_count",
+    "time_to_solve"
+  ],
+  "rustCore": {
+    "module": "world-core",
+    "tickHz": 30,
+    "entry": "world_core.wasm"
+  },
+  "accessibility": {
+    "keyboard": true,
+    "colorContrast": true,
+    "reducedMotion": true,
+    "textAlternatives": true
+  },
+  "mechanic": {
+    "type": "route",
+    "instruction": "按正确顺序点击四道通路门：先取指，再译码，再运算，最后写回。",
+    "nodes": [
+      {
+        "entityId": "ent.gate-fetch",
+        "position": [
+          -4,
+          1.1,
+          -2.2
+        ],
+        "color": "#18e0ff"
+      },
+      {
+        "entityId": "ent.gate-decode",
+        "position": [
+          -1.4,
+          1.1,
+          -3.8
+        ],
+        "color": "#4da3ff"
+      },
+      {
+        "entityId": "ent.gate-alu",
+        "position": [
+          1.4,
+          1.1,
+          -3.8
+        ],
+        "color": "#ffb020"
+      },
+      {
+        "entityId": "ent.gate-writeback",
+        "position": [
+          4,
+          1.1,
+          -2.2
+        ],
+        "color": "#62ffb0"
+      }
+    ],
+    "correctOrder": [
+      "ent.gate-fetch",
+      "ent.gate-decode",
+      "ent.gate-alu",
+      "ent.gate-writeback"
+    ]
+  }
+}

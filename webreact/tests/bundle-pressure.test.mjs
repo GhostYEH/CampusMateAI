@@ -27,7 +27,7 @@ function dependencies(root) {
 test("startup excludes login effects, route engines and classroom styles", () => {
   const startup = dependencies(entry);
   const modules = startup.flatMap((chunk) => Object.keys(chunk.modules));
-  for (const fragment of ["node_modules/three/", "node_modules/@react-three/", "node_modules/ogl/", "node_modules/qrcode/", "node_modules/prosemirror-", "/pages/LoginPage.jsx", "/components/AppShell.jsx", "/styles/magicclass.css"]) {
+  for (const fragment of ["node_modules/three/", "node_modules/@react-three/", "node_modules/ogl/", "node_modules/qrcode/", "/pages/LoginPage.jsx", "/components/AppShell.jsx", "/styles/hewan-classroom.css"]) {
     assert.ok(!modules.some((id) => id.includes(fragment)), `startup unexpectedly loads ${fragment}`);
   }
 });
@@ -80,10 +80,9 @@ test("the profile route no longer pulls the settings-only Three UI engine", () =
 });
 
 test("a direct classroom entry includes its progress and error styles", () => {
-  const classroom = output.find((item) => item.type === "chunk" && item.facadeModuleId?.endsWith("/pages/magicclassClassroomEntryPage.jsx"));
+  const classroom = output.find((item) => item.type === "chunk" && item.facadeModuleId?.endsWith("/pages/HewanClassroomPage.jsx"));
   assert.ok(classroom, "classroom entry chunk exists");
   const cssFiles = new Set(dependencies(classroom).flatMap((chunk) => [...chunk.viteMetadata.importedCss]));
   const css = [...cssFiles].map((file) => output.find((item) => item.fileName === file).source).join("\n");
-  assert.ok(css.includes(".magicclass-entry__progress"), "cold entry includes its progress layout");
-  assert.ok(css.includes(".magicclass-entry__step"), "cold entry includes its generation steps");
+  assert.ok(css.includes(".hewan-classroom-status"), "cold entry includes its loading and error states");
 });

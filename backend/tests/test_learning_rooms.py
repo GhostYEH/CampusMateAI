@@ -1,13 +1,8 @@
 from __future__ import annotations
 
-import io
-import json
-import asyncio
 import threading
-import zipfile
 from concurrent.futures import ThreadPoolExecutor
 
-import httpx
 import pytest
 from fastapi.testclient import TestClient
 
@@ -17,7 +12,7 @@ from app.main import create_app
 from app.repositories.learning_room_repository import LearningRoomRepository
 from app.services.container import reset_container_for_tests
 
-BASE = "/api/v1/magicclass/learning-space"
+BASE = "/api/v1/collaboration"
 
 
 def test_requests_use_shared_repository(setup):
@@ -43,15 +38,7 @@ def test_historical_accounts_can_be_looked_up_invited_and_join(setup, legacy_rol
     assert invited.status_code == 200, invited.text
     accepted = client.post(f"{BASE}/invitations/{room_id}/accept", headers=guest_headers)
     assert accepted.status_code == 200, accepted.text
-    assert client.get(f"{BASE}/rooms/{room_id}/archive", headers=guest_headers).status_code == 200
-
-
-def classroom_zip():
-    output = io.BytesIO()
-    with zipfile.ZipFile(output, "w") as archive:
-        archive.writestr(zipfile.ZipInfo("manifest.json"), json.dumps({"formatVersion": 1, "stage": {"name": "共同学习"}, "scenes": [{"title": "第一页", "content": {"type": "slide"}}, {"title": "第二页", "content": {"type": "quiz"}}]}))
-        archive.writestr(zipfile.ZipInfo("media/example.png"), b"shared-media")
-    return output.getvalue()
+    assert client.get(f"{BASE}/rooms/{room_id}", headers=guest_headers).status_code == 200
 
 
 @pytest.fixture
@@ -72,55 +59,9 @@ def setup(tmp_path, monkeypatch):
 
 
 def create(client, headers):
-    response = client.post(f"{BASE}/rooms", headers=headers, data={"title": "共同学习", "stage_id": "stage-test"}, files={"file": ("classroom.maic.zip", classroom_zip(), "application/zip")})
+    response = client.post(f"{BASE}/rooms/native", headers=headers, json={"title": "共同学习"})
     assert response.status_code == 201, response.text
     return response.json()["id"]
-
-
-def test_archive_validation_and_database_write_do_not_block_event_loop(setup, monkeypatch):
-    container, client, ((_, headers), *_) = setup
-    lock_acquired = threading.Event()
-    create_started = threading.Event()
-    release = threading.Event()
-    original_create = container.learning_room_repository.create
-
-    def observe_create(*args, **kwargs):
-        create_started.set()
-        return original_create(*args, **kwargs)
-
-    def hold_write_lock():
-        with container.db.transaction(immediate=True):
-            lock_acquired.set()
-            assert release.wait(timeout=5)
-
-    monkeypatch.setattr(container.learning_room_repository, "create", observe_create)
-
-    async def exercise():
-        transport = httpx.ASGITransport(app=client.app)
-        async with httpx.AsyncClient(transport=transport, base_url="http://test") as async_client:
-            lock = asyncio.create_task(asyncio.to_thread(hold_write_lock))
-            assert await asyncio.to_thread(lock_acquired.wait, 2)
-            upload = asyncio.create_task(
-                async_client.post(
-                    f"{BASE}/rooms",
-                    headers=headers,
-                    data={"title": "共同学习", "stage_id": "stage-test"},
-                    files={"file": ("classroom.maic.zip", classroom_zip(), "application/zip")},
-                )
-            )
-            assert await asyncio.to_thread(create_started.wait, 2)
-            # The upload is blocked on SQLite's write lock, while the ASGI event
-            # loop still schedules its other coroutines.
-            await asyncio.wait_for(asyncio.sleep(0.1), timeout=0.5)
-            release.set()
-            created = await upload
-            assert created.status_code == 201, created.text
-            await lock
-
-    try:
-        asyncio.run(exercise())
-    finally:
-        release.set()
 
 
 def joined(setup):
@@ -140,20 +81,17 @@ def test_existing_account_uid_is_stable_and_matches_auth(setup):
     assert login.json()["user"]["uid"] == uid
 
 
-def test_invitation_requires_consent_and_never_exposes_archive_before_accept(setup):
+def test_invitation_requires_consent_and_never_exposes_room_before_accept(setup):
     _, client, ((_, h), (guest, g), (_, o)) = setup
     room = create(client, h)
     for headers in ({}, o, g):
-        assert client.get(f"{BASE}/rooms/{room}/archive", headers=headers).status_code in (401, 404)
+        assert client.get(f"{BASE}/rooms/{room}", headers=headers).status_code in (401, 404)
     client.post(f"{BASE}/rooms/{room}/invitations", headers=h, json={"uid": f"  {guest}  "})
     invitations = client.get(f"{BASE}/invitations", headers=g).json()["items"]
     assert invitations[0]["room_id"] == room
-    assert "archive" not in invitations[0]
     assert client.get(f"{BASE}/rooms/{room}", headers=g).status_code == 404
     assert client.post(f"{BASE}/invitations/{room}/accept", headers=o).status_code == 404
     assert client.post(f"{BASE}/invitations/{room}/accept", headers=g).status_code == 200
-    assert client.get(f"{BASE}/rooms/{room}/archive", headers=g).content == classroom_zip()
-    assert client.get(f"{BASE}/rooms/{room}/archive", headers=h).content == client.get(f"{BASE}/rooms/{room}/archive", headers=g).content
 
 
 def test_invalid_duplicate_declined_and_disabled_invites(setup):
@@ -247,27 +185,23 @@ def test_concurrent_message_retry_is_idempotent_across_connections(setup):
     assert [message["id"] for message in messages] == [results[0]["id"]]
 
 
-def test_host_cursor_and_leave_revoke_access(setup):
+def test_leave_revoke_access(setup):
     _, client, room, (_, h), (guest, g), _ = joined(setup)
     url = f"{BASE}/rooms/{room}"
-    assert client.patch(f"{url}/cursor", headers=g, json={"scene_index": 1}).status_code == 403
-    assert client.patch(f"{url}/cursor", headers=h, json={"scene_index": 2}).status_code == 422
-    assert client.patch(f"{url}/cursor", headers=h, json={"scene_index": 1}).status_code == 204
-    assert client.get(url, headers=g).json()["scene_index"] == 1
     assert client.post(f"{url}/leave", headers=g).status_code == 204
-    assert client.get(f"{url}/archive", headers=g).status_code == 404
+    assert client.get(f"{url}", headers=g).status_code == 404
     assert client.post(f"{url}/invitations", headers=h, json={"uid": guest}).status_code == 200
     assert client.post(f"{url}/leave", headers=h).status_code == 204
     assert client.get(f"{BASE}/invitations", headers=g).json()["items"] == []
     assert client.post(f"{BASE}/invitations/{room}/accept", headers=g).status_code == 404
 
 
-def test_archive_validation_and_data_survive_new_repository(setup, tmp_path):
+def test_messages_survive_new_repository(setup, tmp_path):
     container, client, room, (host, h), (guest, g), _ = joined(setup)
     client.post(f"{BASE}/rooms/{room}/messages", headers=g, json={"content": "下次继续", "client_id": "saved"})
     repo = LearningRoomRepository(Database(tmp_path / "rooms.db"))
     assert repo.get(room, guest)["host_uid"] == host
     assert repo.messages(room, host, 0)[0]["content"] == "下次继续"
-    assert repo.archive(room, guest) == classroom_zip()
-    response = client.post(f"{BASE}/rooms", headers=h, data={"title": "invalid", "stage_id": "test"}, files={"file": ("bad.zip", b"invalid")})
+
+    response = client.post(f"{BASE}/rooms/native", headers=h, json={"title": "  "})
     assert response.status_code == 422

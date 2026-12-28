@@ -139,7 +139,7 @@ Web 封装：`createAgentJob`（[webreact/src/data/agentRuntimeApi.js](../../web
 
 | 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
 | --- | --- | --- | --- | --- |
-| `job_kind` | string | 是 | pattern="^(learning_goal\|final_review\|course_research\|notice_workflow\|interactive_classroom)$" | — |
+| `job_kind` | string | 是 | pattern="^(learning_goal\|final_review\|course_research\|notice_workflow)$" | — |
 | `input_ref` | object | 否 | — | — |
 | `idempotency_key` | string / null | 否 | string约束: minLength=1; maxLength=128 | — |
 

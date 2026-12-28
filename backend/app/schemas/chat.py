@@ -26,9 +26,9 @@ class ChatSource(BaseModel):
 class SuggestedAction(BaseModel):
     id: str
     label: str
-    type: str = "none"  # navigate|prefillQuestion|createTask|interactiveClassroomProposal|none
+    type: str = "none"  # navigate|prefillQuestion|createTask|none
     payload: Optional[str] = None
-    # 结构化建议内容（例如互动课堂提案）。只在需要客户端渲染确认卡时使用，
+    # 结构化建议内容。只在需要客户端渲染确认卡时使用，
     # 绝不承载凭据、Prompt 或完整模型响应。
     data: Optional[Dict[str, Any]] = None
 
@@ -94,12 +94,6 @@ class ChatRequest(BaseModel):
     """
     message: str = Field(..., min_length=1, max_length=20000, description="用户问题")
     conversation_id: Optional[str] = Field(None, max_length=128, description="会话 ID(仅作会话标识)")
-    workspace_id: Optional[str] = Field(
-        None,
-        min_length=1,
-        max_length=120,
-        description="原生 magic class workspace 会话归属；必须与 course_id 一起提供并通过服务端归属校验",
-    )
     recent_tasks: List[CounselorRecentTask] = Field(
         default_factory=list,
         max_length=100,

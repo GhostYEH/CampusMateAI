@@ -1,0 +1,19 @@
+{
+  "name": "physics-lab-mechanics",
+  "course": "大学物理 · 力学实验",
+  "description": "为一个 10×10 m 的大学物理力学实验室选型：实验楼外壳、模块化室内、实验台、控制终端、家具、照明、装饰，并显式检查力学设备、教师讲台、黑板/白板。",
+  "compact": true,
+  "compose": {
+    "program": "laboratory",
+    "room": "10x10",
+    "require": ["力学实验设备", "教师讲台", "黑板或白板"],
+    "maxTris": 60000,
+    "optionalQty": 4
+  },
+  "searches": [
+    {"label": "实验台候选", "q": "实验台", "top": 5},
+    {"label": "控制终端候选", "q": "控制终端", "top": 5},
+    {"label": "照明与装饰候选", "q": "吊灯", "category": ["decoration"], "top": 5},
+    {"label": "力学设备语义近邻", "q": "力学 实验设备 滑轮 弹簧 测力计", "top": 8}
+  ]
+}

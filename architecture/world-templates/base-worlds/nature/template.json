@@ -1,0 +1,45 @@
+{
+  "templateId": "tpl.nature",
+  "version": "1.0.0",
+  "title": "河谷观测站",
+  "englishTitle": "River Valley Field Station",
+  "subtitle": "一座有机步道世界：河谷营地、观景台、野外站、生态实验室、湿地观察区、山脊观测塔。",
+  "theme": "草绿、土黄与远山蓝；河谷、湿地、林地与观测塔组成的自然研究场。",
+  "grammar": "grammar.nature-world",
+  "biome": "biome.open-field",
+  "subjectAreas": [
+    "natural-science",
+    "interdisciplinary",
+    "other",
+    "vocational-technical"
+  ],
+  "colors": {
+    "skyTop": "#6E9CB4",
+    "skyHorizon": "#E8E2C8",
+    "ground": "#B7C48E",
+    "path": "#D8C9A2",
+    "structure": "#E8E0C8",
+    "accent": "#3E7A5E",
+    "gold": "#C9A04A",
+    "regionDefault": "#C9D2A4"
+  },
+  "counts": {
+    "regions": 7,
+    "buildings": 4,
+    "interiors": 2,
+    "npcs": 5,
+    "knowledgeSlots": 4,
+    "paths": 6,
+    "interactables": 7
+  },
+  "playableLoop": [
+    "与引导员对话",
+    "查看地图碑",
+    "进入至少一座建筑",
+    "点亮三处教学知识槽",
+    "在终审终端完成模板校准"
+  ],
+  "specPath": "res://data/templates/tpl.nature.json",
+  "entryScene": "res://scenes/template/TemplateWorld.tscn",
+  "baseWorld": true
+}

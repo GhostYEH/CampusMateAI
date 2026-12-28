@@ -1,0 +1,396 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://world-contract.local/schema/world-spec-schema.json",
+  "title": "WorldSpec",
+  "description": "世界总体合同。一个 worldId 对应一门课程的持久世界；章节通过 chapters + expansion 增量扩展，不重新生成整张地图。核心字段引擎无关，运行时差异只能放入 extensions。",
+  "type": "object",
+  "required": [
+    "schemaVersion", "worldId", "worldVersion", "title", "language",
+    "coordinateSystem", "worldScale", "regions", "terrain", "paths",
+    "buildings", "interiors", "landmarks", "npcs", "quests", "activities",
+    "interactables", "spawnPoints", "portals", "navigation", "assetReferences",
+    "missingAssets", "learningMappings", "assessmentPlan", "telemetry",
+    "performanceBudget", "artDirection", "provenance"
+  ],
+  "properties": {
+    "$schema": { "type": "string", "format": "uri-reference" },
+    "schemaVersion": { "$ref": "schema-common.json#/$defs/schemaVersion" },
+    "worldId": { "$ref": "schema-common.json#/$defs/worldId" },
+    "courseId": { "$ref": "schema-common.json#/$defs/id", "description": "课程 ID，例如 course.linear-algebra。同一课程可有多个章节共享本世界。" },
+    "chapterId": { "$ref": "schema-common.json#/$defs/id", "description": "当前主章节 ID。多章节世界用 chapters 声明全部章节。" },
+    "worldVersion": { "$ref": "schema-common.json#/$defs/version" },
+    "revision": { "type": "integer", "minimum": 0, "default": 0, "description": "单调递增的世界修订号。每次增量扩展 +1；存档按它做迁移。" },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "englishTitle": { "type": "string", "maxLength": 200 },
+    "language": { "$ref": "schema-common.json#/$defs/language" },
+    "worldTheme": { "type": "string" },
+    "worldPremise": { "type": "string" },
+    "worldIdentity": { "type": "string" },
+    "mainStory": { "type": "string" },
+    "playerRole": { "type": "string" },
+    "mainConflict": { "type": "string" },
+    "learningMotivation": { "type": "string" },
+    "tone": { "type": "string" },
+    "targetAudience": { "type": "string" },
+    "coordinateSystem": { "$ref": "#/$defs/CoordinateSystem" },
+    "worldScale": { "$ref": "#/$defs/WorldScale" },
+    "mapTopology": { "$ref": "#/$defs/MapTopology" },
+    "chapters": { "type": "array", "items": { "$ref": "#/$defs/ChapterManifest" }, "description": "世界包含的章节清单。首个章节必须有 isBase=true。" },
+    "expansion": { "$ref": "#/$defs/ExpansionPolicy" },
+    "compatibility": { "$ref": "#/$defs/Compatibility" },
+    "regions": { "type": "array", "items": { "$ref": "region-spec-schema.json" } },
+    "terrain": { "$ref": "region-spec-schema.json#/$defs/TerrainSpec" },
+    "paths": { "type": "array", "items": { "$ref": "region-spec-schema.json#/$defs/PathSpec" } },
+    "buildings": { "type": "array", "items": { "$ref": "building-spec-schema.json" } },
+    "interiors": { "type": "array", "items": { "$ref": "building-spec-schema.json#/$defs/InteriorSpec" } },
+    "landmarks": { "type": "array", "items": { "$ref": "#/$defs/LandmarkSpec" } },
+    "npcs": { "type": "array", "items": { "$ref": "npc-spec-schema.json" } },
+    "dialogues": { "type": "array", "items": { "$ref": "npc-spec-schema.json#/$defs/DialogueSpec" }, "description": "可复用的脚本化对话树。NPC 通过 interactionRules.dialogueId 引用。" },
+    "quests": { "type": "array", "items": { "$ref": "quest-spec-schema.json" } },
+    "activities": { "type": "array", "items": { "$ref": "activity-spec-schema.json" } },
+    "interactables": { "type": "array", "items": { "$ref": "activity-spec-schema.json#/$defs/InteractableSpec" } },
+    "spawnPoints": {
+      "type": "object",
+      "description": "出生点映射。键是 spawn ID（如 spawn.player.start），值是 SpawnPoint。用对象而非数组以兼容 v1。",
+      "patternProperties": {
+        "^[a-z][a-z0-9]*(?:[.-][a-z0-9][a-z0-9-]*)+$": { "$ref": "#/$defs/SpawnPoint" }
+      },
+      "additionalProperties": false
+    },
+    "portals": { "type": "array", "items": { "$ref": "building-spec-schema.json#/$defs/PortalSpec" } },
+    "navigation": { "$ref": "#/$defs/NavigationSpec" },
+    "assetReferences": { "type": "array", "items": { "$ref": "#/$defs/AssetReference" } },
+    "missingAssets": { "type": "array", "items": { "$ref": "#/$defs/MissingAsset" } },
+    "learningMappings": { "type": "array", "items": { "$ref": "assessment-spec-schema.json#/$defs/LearningMapping" } },
+    "knowledgePointCoverage": { "type": "array", "items": { "$ref": "assessment-spec-schema.json#/$defs/KnowledgePointCoverage" } },
+    "assessmentPlan": { "type": "array", "items": { "$ref": "assessment-spec-schema.json" } },
+    "telemetry": { "type": "array", "items": { "$ref": "#/$defs/TelemetryEvent" } },
+    "performanceBudget": { "$ref": "#/$defs/PerformanceBudget" },
+    "artDirection": { "$ref": "#/$defs/ArtDirection" },
+    "buildNotes": { "type": "object", "additionalProperties": true, "description": "v1 兼容的工程交接说明。新内容应把引擎实现细节放进 extensions.<runtime>。" },
+    "provenance": { "$ref": "schema-common.json#/$defs/provenance" },
+    "quality": { "$ref": "schema-common.json#/$defs/quality" },
+    "reconciliation": { "type": "array", "items": { "$ref": "#/$defs/ReconciliationEntry" } },
+    "extensions": { "$ref": "schema-common.json#/$defs/extensions" }
+  },
+  "additionalProperties": true,
+  "allOf": [
+    {
+      "description": "v2 条件必填：新生成世界必须带完整身份、版本与章节扩展字段（冻结于 world-contract/1.0.0）。",
+      "if": { "properties": { "schemaVersion": { "const": "world-spec/2.0" } }, "required": ["schemaVersion"] },
+      "then": { "required": ["worldTheme", "worldPremise", "courseId", "chapterId", "chapters", "expansion", "revision"] }
+    }
+  ],
+  "$defs": {
+    "CoordinateSystem": {
+      "type": "object",
+      "description": "坐标合同。世界单位统一为米；Y 向上；+X 东、-Z 北、+Z 南；右手系。资产朝 +Z、原点在底部中心、minY=0。",
+      "required": ["units", "upAxis", "forwardAxis", "handedness", "origin", "axes", "assetConvention"],
+      "properties": {
+        "engine": { "type": "string", "description": "兼容字段：引擎名。新内容不得依赖该字段，运行时映射放 extensions。" },
+        "renderer": { "type": "string", "description": "兼容字段：渲染器名。" },
+        "units": { "type": "string", "enum": ["meter"], "description": "世界单位，固定为米。" },
+        "upAxis": { "type": "string", "const": "Y" },
+        "forwardAxis": { "type": "string", "const": "+Z", "description": "资产默认朝向 +Z；角色朝向另行声明。" },
+        "handedness": { "type": "string", "enum": ["right-handed", "right-handed (Godot)"] },
+        "origin": { "type": "string", "description": "世界原点说明。推荐写明地面高度与地标，例如“主元广场中心地面，Y=0”。" },
+        "axes": {
+          "type": "object",
+          "required": ["x", "y", "z"],
+          "properties": {
+            "x": { "type": "string" },
+            "y": { "type": "string" },
+            "z": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        "assetConvention": { "type": "string", "description": "模型资产约定：朝 +Z、原点在底部中心、缩放 1 单位 = 1 米。" },
+        "rotationUnit": { "type": "string", "enum": ["degree"], "default": "degree" },
+        "yawPositive": { "type": "string", "enum": ["counter-clockwise-top-view", "clockwise-top-view"], "default": "counter-clockwise-top-view", "description": "绕 +Y 正角度的俯视方向。Godot 4 兼容默认：从 +Y 俯视，正角度为逆时针；yaw 0 = +Z，90° = +X，180° = -Z，270° = -X。" }
+      },
+      "additionalProperties": false
+    },
+    "WorldScale": {
+      "type": "object",
+      "description": "世界尺度与预算。bounds 是所有室外坐标的硬边界。",
+      "required": ["bounds"],
+      "properties": {
+        "bounds": { "$ref": "schema-common.json#/$defs/bounds" },
+        "size": {
+          "description": "世界尺寸。推荐 [x,y,z] 数组；为兼容 world-spec/1.0 也接受 {x,y,z} 对象。",
+          "oneOf": [
+            { "$ref": "schema-common.json#/$defs/vec3" },
+            {
+              "type": "object",
+              "required": ["x", "y", "z"],
+              "properties": {
+                "x": { "type": "number" },
+                "y": { "type": "number" },
+                "z": { "type": "number" }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "playableAreaSqM": { "type": "number", "minimum": 0 },
+        "outdoorRegionCount": { "type": "integer", "minimum": 1 },
+        "interiorCount": { "type": "integer", "minimum": 0 },
+        "buildingCount": { "type": "integer", "minimum": 0 },
+        "targetPlaytimeMinutes": { "type": "number", "minimum": 1 },
+        "walkSpeed": { "type": "number", "exclusiveMinimum": 0 },
+        "runSpeed": { "type": "number", "exclusiveMinimum": 0 },
+        "fastTravel": { "type": "boolean", "default": false },
+        "rationale": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "MapTopology": {
+      "type": "object",
+      "description": "地图拓扑摘要。只做可读说明与验证辅助；真实连通性以 region.connections / paths / portals 为准。",
+      "properties": {
+        "type": { "type": "string", "description": "例如 hybrid-open-world、hub-and-spoke、linear。" },
+        "description": { "type": "string" },
+        "mainAxis": { "type": "string" },
+        "branches": { "type": "array", "items": { "type": "string" } },
+        "loops": { "type": "array", "items": { "type": "string" } },
+        "gates": { "type": "array", "items": { "type": "string" } },
+        "whyNotBigger": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "ChapterManifest": {
+      "type": "object",
+      "description": "章节清单。同课程新增章节时追加一条，并只新增/解锁相关实体，不重生成整个世界。",
+      "required": ["chapterId", "title", "status"],
+      "properties": {
+        "chapterId": { "$ref": "schema-common.json#/$defs/id" },
+        "title": { "type": "string" },
+        "status": { "type": "string", "enum": ["planned", "draft", "frozen", "released", "deprecated"] },
+        "isBase": { "type": "boolean", "default": false, "description": "是否为基础章节；首个章节必须为 true。" },
+        "order": { "type": "integer", "minimum": 0 },
+        "addedInRevision": { "type": "integer", "minimum": 0 },
+        "summary": { "type": "string" },
+        "learningDesignRef": { "type": "string", "description": "上游 Learning Design ID。" },
+        "gameDesignRef": { "type": "string", "description": "上游 Game Design ID。" },
+        "unlocks": { "type": "array", "items": { "$ref": "schema-common.json#/$defs/id" }, "description": "本章节解锁的区域/任务 ID。" }
+      },
+      "additionalProperties": false
+    },
+    "ExpansionPolicy": {
+      "type": "object",
+      "description": "世界扩展策略。single-file 为编译后的完整快照；base-plus-patches 为源文件形态，构建时编译为快照。",
+      "required": ["mode"],
+      "properties": {
+        "mode": { "type": "string", "enum": ["single-file", "base-plus-patches"] },
+        "baseRevision": { "type": "integer", "minimum": 0 },
+        "patchIds": { "type": "array", "items": { "$ref": "schema-common.json#/$defs/id" } },
+        "policy": { "type": "string", "enum": ["append-only", "replace-by-version"], "default": "append-only" },
+        "notes": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "Compatibility": {
+      "type": "object",
+      "description": "兼容性声明。minRuntimeSchema 是运行时必须支持的最低 Schema；backwardCompatibleTo 是可读旧存档的最低世界版本。",
+      "properties": {
+        "minRuntimeSchema": { "type": "string" },
+        "backwardCompatibleTo": { "type": "string" },
+        "migrationNotes": { "type": "string" },
+        "deprecatedFields": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    },
+    "LandmarkSpec": {
+      "type": "object",
+      "description": "地标。用于方向识别、天际线与地图图标；不承载任务逻辑。",
+      "required": ["landmarkId", "name", "kind", "position", "footprint"],
+      "properties": {
+        "landmarkId": { "$ref": "schema-common.json#/$defs/id" },
+        "name": { "type": "string" },
+        "kind": { "type": "string" },
+        "position": { "$ref": "schema-common.json#/$defs/vec3" },
+        "footprint": { "$ref": "schema-common.json#/$defs/bounds3" },
+        "mapIcon": { "type": "string" },
+        "assetRefs": { "type": "array", "items": { "$ref": "schema-common.json#/$defs/assetRef" } },
+        "chapterId": { "$ref": "schema-common.json#/$defs/id" },
+        "revision": { "$ref": "schema-common.json#/$defs/revision" },
+        "extensions": { "$ref": "schema-common.json#/$defs/extensions" }
+      },
+      "additionalProperties": false
+    },
+    "SpawnPoint": {
+      "type": "object",
+      "description": "出生点。position 必须在 scene 的 bounds 内；facing 为朝向。",
+      "required": ["scene", "position"],
+      "properties": {
+        "scene": { "$ref": "schema-common.json#/$defs/id" },
+        "position": { "$ref": "schema-common.json#/$defs/vec3" },
+        "facing": { "$ref": "schema-common.json#/$defs/facing" },
+        "spawnType": { "type": "string", "enum": ["player-start", "respawn", "portal-target", "checkpoint", "npc", "custom"], "default": "portal-target" },
+        "description": { "type": "string" },
+        "chapterId": { "$ref": "schema-common.json#/$defs/id" }
+      },
+      "additionalProperties": false
+    },
+    "NavigationSpec": {
+      "type": "object",
+      "description": "导航合同。只声明可烘焙区域、代理尺寸与阻挡，不依赖引擎 NavigationMesh 节点。",
+      "required": ["outdoor"],
+      "properties": {
+        "outdoor": { "$ref": "#/$defs/NavMeshSpec" },
+        "interiors": { "type": "array", "items": { "$ref": "#/$defs/InteriorNavSpec" } },
+        "pathfinding": {
+          "type": "object",
+          "properties": {
+            "npcStatic": { "type": "boolean", "default": true },
+            "companionAgent": { "type": "string" },
+            "player": { "type": "string" },
+            "avoidDynamic": { "type": "boolean", "default": false }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "NavMeshSpec": {
+      "type": "object",
+      "description": "室外导航面。walkable/blocked 引用地形层或实体 ID。",
+      "required": ["navId", "bounds"],
+      "properties": {
+        "navId": { "$ref": "schema-common.json#/$defs/id" },
+        "scene": { "type": "string", "description": "兼容字段：引擎场景路径。新内容改用 sceneKey。" },
+        "sceneKey": { "type": "string" },
+        "bounds": { "$ref": "schema-common.json#/$defs/bounds" },
+        "cellSize": { "type": "number", "exclusiveMinimum": 0 },
+        "cellHeight": { "type": "number", "exclusiveMinimum": 0 },
+        "agentRadius": { "type": "number", "exclusiveMinimum": 0 },
+        "agentHeight": { "type": "number", "exclusiveMinimum": 0 },
+        "stepHeight": { "type": "number", "minimum": 0 },
+        "maxSlopeDeg": { "type": "number", "minimum": 0, "maximum": 90 },
+        "walkable": { "type": "array", "items": { "$ref": "schema-common.json#/$defs/id" } },
+        "blocked": { "type": "array", "items": { "$ref": "schema-common.json#/$defs/id" } },
+        "bridges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["pathId", "width"],
+            "properties": {
+              "pathId": { "$ref": "schema-common.json#/$defs/id" },
+              "width": { "type": "number", "exclusiveMinimum": 0 },
+              "railings": { "type": "boolean", "default": true }
+            },
+            "additionalProperties": false
+          }
+        },
+        "bakeMode": { "type": "string", "enum": ["editor-offline", "runtime", "precomputed", "none"], "default": "editor-offline" }
+      },
+      "additionalProperties": false
+    },
+    "InteriorNavSpec": {
+      "type": "object",
+      "required": ["navId", "bounds"],
+      "properties": {
+        "navId": { "$ref": "schema-common.json#/$defs/id" },
+        "scene": { "type": "string" },
+        "sceneKey": { "type": "string" },
+        "bounds": { "$ref": "schema-common.json#/$defs/bounds" },
+        "agentRadius": { "type": "number", "exclusiveMinimum": 0 },
+        "stepHeight": { "type": "number", "minimum": 0 },
+        "maxSlopeDeg": { "type": "number", "minimum": 0, "maximum": 90 }
+      },
+      "additionalProperties": false
+    },
+    "AssetReference": {
+      "type": "object",
+      "description": "资产引用登记。只登记 assetId、用途与摆放规则；文件路径由 Asset Manifest 拥有。",
+      "required": ["assetId", "name", "category", "usedIn"],
+      "properties": {
+        "assetId": { "$ref": "schema-common.json#/$defs/assetId" },
+        "name": { "type": "string" },
+        "category": { "type": "string", "description": "资产类别，例如 environment、furniture、equipment、interactive、decoration、character、audio、ui。" },
+        "usedIn": { "type": "array", "minItems": 1, "items": { "$ref": "schema-common.json#/$defs/id" } },
+        "role": { "type": "string" },
+        "estimatedCount": { "type": "integer", "minimum": 1 },
+        "placementRule": { "type": "string" },
+        "required": { "type": "boolean", "default": true },
+        "variants": { "type": "array", "items": { "type": "string" } },
+        "revision": { "$ref": "schema-common.json#/$defs/revision" },
+        "extensions": { "$ref": "schema-common.json#/$defs/extensions" }
+      },
+      "additionalProperties": false
+    },
+    "MissingAsset": {
+      "type": "object",
+      "description": "缺失资产请求。不得用不存在的 assetId 假装满足；必须登记并给出 fallback。",
+      "required": ["requestId", "type", "priority", "reason", "fallback"],
+      "properties": {
+        "requestId": { "$ref": "schema-common.json#/$defs/id" },
+        "type": { "type": "string" },
+        "priority": { "type": "string", "enum": ["P0", "P1", "P2"] },
+        "reason": { "type": "string" },
+        "fallback": { "type": "string" },
+        "spec": { "type": "object", "additionalProperties": true },
+        "status": { "type": "string", "enum": ["requested", "in-progress", "delivered", "rejected"], "default": "requested" }
+      },
+      "additionalProperties": false
+    },
+    "TelemetryEvent": {
+      "type": "object",
+      "description": "遥测事件声明。只声明事件名与载荷字段，不写上报端点。",
+      "required": ["event", "payload"],
+      "properties": {
+        "event": { "type": "string" },
+        "payload": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    },
+    "PerformanceBudget": {
+      "type": "object",
+      "description": "性能预算。字段按运行时解释；核心合同只要求可读的预算值。",
+      "properties": {
+        "renderer": { "type": "string" },
+        "platform": { "type": "string" },
+        "targetFps": { "type": "integer", "minimum": 1 },
+        "minFps": { "type": "integer", "minimum": 1 },
+        "resolution": { "type": "object", "additionalProperties": true },
+        "drawCalls": { "type": "object", "additionalProperties": true },
+        "triangles": { "type": "object", "additionalProperties": true },
+        "textures": { "type": "object", "additionalProperties": true },
+        "memory": { "type": "object", "additionalProperties": true },
+        "shadows": { "type": "object", "additionalProperties": true },
+        "antiAliasing": { "type": "object", "additionalProperties": true },
+        "postProcessing": { "type": "object", "additionalProperties": true },
+        "loading": { "type": "object", "additionalProperties": true },
+        "instancing": { "type": "object", "additionalProperties": true },
+        "ui": { "type": "object", "additionalProperties": true }
+      },
+      "additionalProperties": true
+    },
+    "ArtDirection": {
+      "type": "object",
+      "description": "美术方向。相机、调色板、灯光和材质只做视觉基准，不绑定引擎节点。",
+      "properties": {
+        "styleName": { "type": "string" },
+        "qualityTier": { "type": "string" },
+        "camera": { "type": "object", "additionalProperties": true },
+        "palette": { "type": "object", "additionalProperties": { "$ref": "schema-common.json#/$defs/color" } },
+        "lighting": { "type": "object", "additionalProperties": true },
+        "materials": { "type": "object", "additionalProperties": true },
+        "iconography": { "type": "object", "additionalProperties": { "type": "string" } }
+      },
+      "additionalProperties": true
+    },
+    "ReconciliationEntry": {
+      "type": "object",
+      "description": "上游教学设计与本世界的对账记录。",
+      "properties": {
+        "action": { "type": "string" },
+        "gameDesignKnowledgePoint": { "type": ["string", "null"] },
+        "learningDesignKnowledgePoint": { "type": ["string", "null"] },
+        "note": { "type": "string" }
+      },
+      "additionalProperties": true
+    }
+  }
+}

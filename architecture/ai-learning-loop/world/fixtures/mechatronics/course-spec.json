@@ -1,0 +1,120 @@
+{
+  "schemaVersion": "course-spec/1.0",
+  "courseId": "course.engineering.mechatronics",
+  "courseName": "机电装配工序实践",
+  "subject": "工程技术",
+  "subjectArea": "engineering",
+  "educationLevel": "undergraduate",
+  "description": "按工序完成传感器接线与机械装配，在调试流程中排查故障并进行工艺选型。",
+  "language": "zh-CN",
+  "chapters": [
+    {
+      "chapterId": "chap.eng.mech.assembly",
+      "index": 1,
+      "title": "装配接线与调试工序",
+      "summary": "按工序完成传感器接线与机械装配，在调试流程中排查故障并进行工艺选型。",
+      "topics": [
+        "机械装配工序",
+        "传感器接线规范",
+        "调试与故障排查流程",
+        "元器件工艺选型"
+      ],
+      "learningObjectives": [
+        {
+          "objectiveId": "goal.eng.1",
+          "statement": "能按工序卡完成机械装配并自检间隙",
+          "cognitiveLevel": "apply"
+        },
+        {
+          "objectiveId": "goal.eng.2",
+          "statement": "能按规范完成传感器接线并通断检查",
+          "cognitiveLevel": "apply"
+        },
+        {
+          "objectiveId": "goal.eng.3",
+          "statement": "能按调试流程定位故障并给出选型理由",
+          "cognitiveLevel": "analyze"
+        }
+      ],
+      "prerequisites": [],
+      "difficulty": 2,
+      "assessmentRequirements": [
+        "章节目标对应的探针判定"
+      ],
+      "sourceReferences": []
+    }
+  ],
+  "topics": [
+    {
+      "knowledgePointId": "kp.eng.assembly",
+      "title": "机械装配工序",
+      "chapterId": "chap.eng.mech.assembly",
+      "cognitiveLevel": "understand",
+      "kind": "procedure",
+      "sourceReferences": []
+    },
+    {
+      "knowledgePointId": "kp.eng.wiring",
+      "title": "传感器接线规范",
+      "chapterId": "chap.eng.mech.assembly",
+      "cognitiveLevel": "understand",
+      "kind": "procedure",
+      "sourceReferences": []
+    },
+    {
+      "knowledgePointId": "kp.eng.debug",
+      "title": "调试与故障排查流程",
+      "chapterId": "chap.eng.mech.assembly",
+      "cognitiveLevel": "understand",
+      "kind": "procedure",
+      "sourceReferences": []
+    },
+    {
+      "knowledgePointId": "kp.eng.selection",
+      "title": "元器件工艺选型",
+      "chapterId": "chap.eng.mech.assembly",
+      "cognitiveLevel": "understand",
+      "kind": "concept",
+      "sourceReferences": []
+    }
+  ],
+  "learningObjectives": [
+    {
+      "objectiveId": "goal.eng.1",
+      "statement": "能按工序卡完成机械装配并自检间隙",
+      "cognitiveLevel": "apply",
+      "knowledgePointIds": [
+        "kp.eng.assembly"
+      ]
+    },
+    {
+      "objectiveId": "goal.eng.2",
+      "statement": "能按规范完成传感器接线并通断检查",
+      "cognitiveLevel": "apply",
+      "knowledgePointIds": [
+        "kp.eng.wiring"
+      ]
+    },
+    {
+      "objectiveId": "goal.eng.3",
+      "statement": "能按调试流程定位故障并给出选型理由",
+      "cognitiveLevel": "analyze",
+      "knowledgePointIds": [
+        "kp.eng.debug",
+        "kp.eng.selection"
+      ]
+    }
+  ],
+  "prerequisites": [],
+  "difficulty": 2,
+  "assessmentRequirements": [],
+  "sourceReferences": [],
+  "missingInformation": [],
+  "parseMetadata": {
+    "inputMode": "fixture",
+    "documents": [],
+    "deterministic": true,
+    "llmUsed": false,
+    "warnings": []
+  }
+}

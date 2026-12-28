@@ -21,6 +21,7 @@ from .routes import (
     focus_realtime_voice,
     edu,
     health,
+    hewan_live,
     home_banners,
     knowledge,
     notices,
@@ -48,30 +49,13 @@ from .routes import (
     agent_runtime,
     final_review,
     course_research,
-    magicclass_classroom,
-    magicclass_playback,
-    magicclass_archive,
-    magicclass_discovery,
-    magicclass_editor,
-    magicclass_fusion,
-    magicclass_materials,
-    magicclass_workspaces,
-    magicclass_generation,
-    magicclass_discussion,
-    magicclass_provider,
-    magicclass_tts,
-    magicclass_narration,
-    magicclass_whiteboard,
-    magicclass_quiz,
-    magicclass_course_context,
-    magicclass_learning_space,
-    magicclass_classmates,
     learning_rooms,
     study_rooms,
 )
 
 api_router = APIRouter(prefix="/api/v1")
 api_router.include_router(health.router)
+api_router.include_router(hewan_live.router)
 api_router.include_router(home_banners.router)
 api_router.include_router(notices.router)
 api_router.include_router(knowledge.router)
@@ -137,40 +121,6 @@ api_router.include_router(course_research.router)
 # 否则会产生重复的 OpenAPI operationId。
 # CampusMate EduConnector — 高校教务系统统一连接层
 api_router.include_router(edu.router)
-# magic class 互动课堂适配层(学生侧课程智能辅导空间)
-api_router.include_router(magicclass_classroom.router)
-api_router.include_router(magicclass_classroom.self_router)
-# 经典课堂原生播放与媒体(Android/iOS 共用;服务端会话 + 上游课堂正文)
-api_router.include_router(magicclass_playback.router)
-api_router.include_router(magicclass_playback.self_router)
-# 课堂 AI 同学:固定人设 + 服务端凭据代理,浏览器不接触模型密钥
-api_router.include_router(magicclass_classmates.router)
-api_router.include_router(magicclass_fusion.router)
-# magic class 学习工作台(受管服务的 workspace/stage 持久化)
-api_router.include_router(magicclass_workspaces.router)
-# magic class 内容发现(文件夹与站内搜索,同样只经 CampusMate 网关)
-api_router.include_router(magicclass_discovery.router)
-# magic class 编辑器(Stage/Scene 命令,If-Match + Idempotency-Key)
-api_router.include_router(magicclass_editor.router)
-# magic class 课程资料(上传即解析,正文只在单份读取时返回)
-api_router.include_router(magicclass_materials.router)
-# magic class 档案(单份 stage 的 .maic.zip 导出 / 导入)
-api_router.include_router(magicclass_archive.router)
-# magic class 生成任务与产物下载(排队 + 轮询)
-api_router.include_router(magicclass_generation.router)
-# magic class 语音合成与多智能体圆桌(入队即返回 202,音频/记录经产物下载)
-api_router.include_router(magicclass_tts.router)
-# magic class 按场景的讲解音频(按需生成;讲稿由服务端从场景正文派生,浏览器只给 scene id)
-api_router.include_router(magicclass_narration.router)
-# magic class 舞台白板(完整快照 + If-Match + Idempotency-Key)
-api_router.include_router(magicclass_whiteboard.router)
-api_router.include_router(magicclass_quiz.router)
-api_router.include_router(magicclass_discussion.router)
-api_router.include_router(magicclass_provider.router)
-# magic class 生成前的只读课程上下文(知识点/章节/资料的真实同步状态)
-api_router.include_router(magicclass_course_context.router)
-# 导航栏「学习空间」的服务可见性与可信公开 Origin(不绑定课程)
-api_router.include_router(magicclass_learning_space.router)
 api_router.include_router(learning_rooms.router)
 api_router.include_router(study_rooms.router)
 

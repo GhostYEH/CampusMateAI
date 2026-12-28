@@ -28,10 +28,6 @@ CREATE TABLE IF NOT EXISTS learning_rooms (
     id TEXT PRIMARY KEY,
     host_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     title TEXT NOT NULL,
-    stage_id TEXT NOT NULL,
-    archive BLOB NOT NULL,
-    scene_index INTEGER NOT NULL DEFAULT 0,
-    scene_count INTEGER NOT NULL,
     active INTEGER NOT NULL DEFAULT 1,
     created_at TEXT NOT NULL
 );

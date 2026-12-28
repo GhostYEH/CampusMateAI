@@ -5,7 +5,6 @@ from unittest.mock import AsyncMock
 import httpx
 import pytest
 
-from app.api.routes import chaoxing_assignments
 from app.database.sqlite_db import Database
 from app.models.multi_role import UserRow
 from app.repositories.chaoxing_repository import ChaoxingRepository
@@ -16,8 +15,6 @@ from app.services.chaoxing.assignment_content import (
 from app.services.chaoxing.assignment_sync import sync_assignment_contents
 from app.services.chaoxing.ChaoxingClient import ChaoxingClient, ChaoxingFetchError
 from app.services.chaoxing.daily_sync import ChaoxingDailySyncWorker
-from app.services.magicclass.fusion_client import MagicClassFusionClient
-from test_magicclass_workspaces import _setup
 
 QUESTIONS = [
     {"number": 1, "stem": "当x=2时，x+1是多少？", "options": ["A. 2", "B. 3", "C. 4"]}
@@ -414,101 +411,38 @@ def test_finishing_old_sync_cannot_reconnect_or_overwrite_an_account(repository)
     assert repository.get_credentials("u") == {"cookie": "new"}
 
 
-def review_setup(script=None):
-    container, transport, http, headers, course_id = _setup(script)
-    client = MagicClassFusionClient(
-        base_url=container.settings.magicclass_service_url,
-        secret=container.settings.magicclass_internal_secret,
-        transport=transport,
-    )
-    http.app.dependency_overrides[chaoxing_assignments._client] = lambda: client
-    user = container.user_repository.get_user_by_username("student_demo")
+def test_content_reports_graded_wrong_count_without_exposing_raw_answers(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+    from app.core.config import Settings
+    from app.main import create_app
+    from app.services.container import reset_container_for_tests
+
+    database = Database(tmp_path / "assignments.db")
+    monkeypatch.setattr("app.database.sqlite_db.reset_db_for_tests", lambda: database)
+    container = reset_container_for_tests(Settings(
+        app_env="test", auto_seed_demo_users=False, llm_provider="none",
+        agent_allow_mock_providers=True,
+    ))
+    http = TestClient(create_app())
+    def register(name):
+        login = {"username": name, "password": "TestAssignment123"}
+        assert http.post("/api/v1/auth/register", json={**login, "role": "student"}).is_success
+        token = http.post("/api/v1/auth/login", json=login).json()["access_token"]
+        return {"Authorization": f"Bearer {token}"}
+
+    headers = register("snapshot_owner")
+    other = register("snapshot_other")
+    user = container.user_repository.get_user_by_username("snapshot_owner")
     task = container.personal_task_repository.create_task(
         user_id=user.id,
         title="函数练习",
         source="chaoxing",
         external_id="work",
-        course_id=course_id,
         deadline=(datetime.now(timezone.utc) - timedelta(days=1)).isoformat(),
     )
-    return container, transport, http, headers, user, task
-
-
-def test_review_gates_current_content_and_ownership_before_using_provider():
-    container, transport, http, headers, user, task = review_setup()
-    path = f"/api/v1/chaoxing/assignments/{task.id}"
-    response = http.get(path + "/content", headers=headers)
-    assert response.status_code == 200
-    assert response.json()["available"] is False
-    assert http.post(path + "/classroom", headers=headers).status_code == 409
-    container.personal_task_repository.complete(task.id, user_id=user.id)
-    assert (
-        http.post(path + "/classroom", headers=headers).json()["message"]
-        == "assignment_content_not_current"
-    )
-    assert http.get(path + "/content").status_code == 401
-    assert (
-        http.get(
-            "/api/v1/chaoxing/assignments/missing/content", headers=headers
-        ).status_code
-        == 404
-    )
-    with container.db.transaction() as conn:
-        conn.execute(
-            "INSERT INTO users (id, username, password_hash, created_at, updated_at) VALUES ('other', 'other', 'hash', 'now', 'now')"
-        )
-        conn.execute("UPDATE personal_tasks SET user_id='other' WHERE id=?", (task.id,))
-    assert http.get(path + "/content", headers=headers).status_code == 404
-    assert transport.calls == []
-
-
-def test_review_passes_real_questions_options_and_practice_requirements_with_stable_identity():
-    script = [
-        (200, {"llm": True}),
-        (201, {"id": "ws_review"}),
-        (201, {"source": "provider", "job": {"id": "job_review", "status": "queued"}}),
-    ] * 2
-    container, transport, http, headers, user, task = review_setup(script)
-    container.personal_task_repository.complete(task.id, user_id=user.id)
-    container.chaoxing_repository.save_assignment_content(
-        user_id=user.id,
-        external_id=task.external_id,
-        questions=QUESTIONS,
-        remote_status="completed",
-        fetched_at=datetime.now(timezone.utc).isoformat(),
-    )
-    path = f"/api/v1/chaoxing/assignments/{task.id}/classroom"
-    first = http.post(path, headers=headers)
-    second = http.post(path, headers=headers)
-    assert first.status_code == second.status_code == 201
-    assert first.json()["job"]["id"] == second.json()["job"]["id"] == "job_review"
-    generations = [
-        call for call in transport.calls if call["url"].endswith("/generate")
-    ]
-    assert generations[0]["json"]["mode"] == "quiz"
-    assert generations[0]["json"]["assignment_review"] == {"question_count": 1}
-    prompt = generations[0]["json"]["prompt"]
-    assert QUESTIONS[0]["stem"] in prompt and "B. 3" in prompt
-    assert "至少3道" in prompt and "可以复用部分原题选项" in prompt
-    assert "不得只替换数字" in prompt and "高度雷同" in prompt
-    assert "官方答案" in prompt and "quiz" in prompt
-    assert "学生主导" in prompt and "三分之二" in prompt and "hints" in prompt
-    assert (
-        generations[0]["headers"]["Idempotency-Key"]
-        == generations[1]["headers"]["Idempotency-Key"]
-    )
-    container.chaoxing_repository.save_assignment_content(
-        user_id=user.id,
-        external_id=task.external_id,
-        questions=[{**QUESTIONS[0], "stem": "新版题目"}],
-        remote_status="pending",
-        fetched_at=datetime.now(timezone.utc).isoformat(),
-    )
-    assert http.post(path, headers=headers).status_code == 409
-
-
-def test_content_reports_graded_wrong_count_without_exposing_raw_answers():
-    container, _transport, http, headers, user, task = review_setup()
+    url = f"/api/v1/chaoxing/assignments/{task.id}/content"
+    assert http.get(url, headers=other).status_code == 404
+    assert http.get(url, headers=headers).json()["available"] is False
     container.personal_task_repository.complete(task.id, user_id=user.id)
     container.chaoxing_repository.save_assignment_content(
         user_id=user.id,
@@ -538,146 +472,4 @@ def test_content_reports_graded_wrong_count_without_exposing_raw_answers():
     assert result["graded_count"] == 2
     assert result["results_available"] is True
     assert result["results_complete"] is False
-    assert result["can_generate_wrong"] is True
     assert result["questions"][0]["is_correct"] is False
-
-
-def test_wrong_scope_only_passes_incorrect_questions_and_requests_transfer_only():
-    script = [
-        (200, {"llm": True}),
-        (201, {"id": "ws_wrong"}),
-        (201, {"source": "provider", "job": {"id": "job_wrong", "status": "queued"}}),
-    ]
-    container, transport, http, headers, user, task = review_setup(script)
-    container.personal_task_repository.complete(task.id, user_id=user.id)
-    container.chaoxing_repository.save_assignment_content(
-        user_id=user.id,
-        external_id=task.external_id,
-        questions=[
-            {**QUESTIONS[0], "is_correct": False},
-            {
-                "number": 2,
-                "stem": "这道题做对了",
-                "options": ["A. 1", "B. 2"],
-                "is_correct": True,
-            },
-            {
-                "number": 3,
-                "stem": "这道也做错了",
-                "options": ["A. 1", "B. 2"],
-                "is_correct": False,
-            },
-        ],
-        remote_status="completed",
-        fetched_at=datetime.now(timezone.utc).isoformat(),
-    )
-    response = http.post(
-        f"/api/v1/chaoxing/assignments/{task.id}/classroom",
-        headers=headers,
-        json={"scope": "wrong"},
-    )
-    assert response.status_code == 201
-    assert response.json()["scope"] == "wrong"
-    assert response.json()["question_count"] == 2
-    generation = next(
-        call for call in transport.calls if call["url"].endswith("/generate")
-    )
-    assert generation["json"]["assignment_review"] == {
-        "question_count": 2,
-        "source_numbers": [1, 3],
-        "source_stems": [
-            QUESTIONS[0]["stem"],
-            "这道题做对了",
-            "这道也做错了",
-        ],
-        "retry_required": False,
-    }
-    prompt = generation["json"]["prompt"]
-    assert "只针对本次作业中已判定错误的题目" in prompt
-    assert "不得出现exerciseRole=retry" in prompt
-    assert QUESTIONS[0]["stem"] in prompt
-    assert "这道题做对了" not in prompt
-    workspace = next(
-        call for call in transport.calls if call["url"].endswith("/workspaces")
-    )
-    assert workspace["json"]["name"] == "作业错题变式讲解"
-
-
-def test_wrong_scope_rejects_ungraded_or_all_correct_work():
-    container, transport, http, headers, user, task = review_setup()
-    container.personal_task_repository.complete(task.id, user_id=user.id)
-    path = f"/api/v1/chaoxing/assignments/{task.id}"
-    container.chaoxing_repository.save_assignment_content(
-        user_id=user.id,
-        external_id=task.external_id,
-        questions=QUESTIONS,
-        remote_status="completed",
-        fetched_at=datetime.now(timezone.utc).isoformat(),
-    )
-    response = http.post(path + "/classroom", headers=headers, json={"scope": "wrong"})
-    assert response.status_code == 409
-    assert response.json()["message"] == "assignment_results_unavailable"
-    assert transport.calls == []
-
-    container.chaoxing_repository.save_assignment_content(
-        user_id=user.id,
-        external_id=task.external_id,
-        questions=[{**QUESTIONS[0], "is_correct": True}],
-        remote_status="completed",
-        fetched_at=datetime.now(timezone.utc).isoformat(),
-    )
-    response = http.post(path + "/classroom", headers=headers, json={"scope": "wrong"})
-    assert response.status_code == 409
-    assert response.json()["message"] == "assignment_no_wrong_questions"
-
-
-def test_review_does_not_generate_a_fake_lesson_when_provider_is_unconfigured():
-    container, transport, http, headers, user, task = review_setup(
-        [(200, {"llm": False})]
-    )
-    container.personal_task_repository.complete(task.id, user_id=user.id)
-    container.chaoxing_repository.save_assignment_content(
-        user_id=user.id,
-        external_id=task.external_id,
-        questions=QUESTIONS,
-        remote_status="completed",
-        fetched_at=datetime.now(timezone.utc).isoformat(),
-    )
-    result = http.post(
-        f"/api/v1/chaoxing/assignments/{task.id}/classroom", headers=headers
-    )
-    assert result.status_code == 503
-    assert len(transport.calls) == 1
-
-
-@pytest.mark.parametrize("status", ["pending", "completed"])
-def test_review_requires_deadline_and_allows_ended_unsubmitted_work(status):
-    script = [(200, {"llm": True}), (201, {"id": "ws"}),
-              (201, {"source": "provider", "job": {"id": "job", "status": "queued"}})]
-    container, transport, http, headers, user, task = review_setup(script)
-    if status == "completed":
-        container.personal_task_repository.complete(task.id, user_id=user.id)
-    container.chaoxing_repository.save_assignment_content(
-        user_id=user.id, external_id=task.external_id, questions=QUESTIONS,
-        remote_status=status, fetched_at=datetime.now(timezone.utc).isoformat(),
-    )
-    path = f"/api/v1/chaoxing/assignments/{task.id}"
-    for deadline, error in [(None, "assignment_deadline_unknown"), ("unknown", "assignment_deadline_unknown"),
-                            ((datetime.now(timezone.utc) + timedelta(days=1)).isoformat(), "assignment_not_ended")]:
-        container.personal_task_repository.update_task(task.id, user_id=user.id, fields={"deadline": deadline})
-        assert http.get(path + "/content", headers=headers).json()["can_generate"] is False
-        response = http.post(path + "/classroom", headers=headers)
-        assert response.status_code == 409 and response.json()["message"] == error
-        assert transport.calls == []
-    container.personal_task_repository.update_task(task.id, user_id=user.id, fields={"deadline": "2000-01-01"})
-    assert http.get(path + "/content", headers=headers).json()["can_generate"] is True
-    assert http.post(path + "/classroom", headers=headers).status_code == 201
-
-
-def test_review_deadline_uses_china_end_of_day_and_opens_at_exact_cutoff():
-    gate = chaoxing_assignments._review_gate
-    task = SimpleNamespace(deadline="2026-10-18")
-    assert gate(task, datetime(2026, 10, 18, 15, 59, 58, tzinfo=timezone.utc)) == "assignment_not_ended"
-    assert gate(task, datetime(2026, 10, 18, 15, 59, 59, tzinfo=timezone.utc)) is None
-    task.deadline = "2026-10-18T20:00:00"
-    assert gate(task, datetime(2026, 10, 18, 12, tzinfo=timezone.utc)) is None

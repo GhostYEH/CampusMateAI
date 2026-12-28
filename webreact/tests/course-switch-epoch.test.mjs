@@ -8,15 +8,10 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import { dirname, resolve } from "node:path";
 
 import "./helpers/setup-globals.mjs";
 import { createEpochGuard } from "../src/data/epochGuard.js";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const read = (rel) => readFileSync(resolve(here, "..", rel), "utf8");
 
 /** 用 guard 模拟"一个异步任务出发 → 写回"的完整生命周期。 */
 function makeTask(guard, label, log) {
@@ -110,41 +105,4 @@ test("runIfCurrent 返回是否真的执行", () => {
   assert.equal(guard.runIfCurrent(myEpoch, () => {}), true);
   guard.next();
   assert.equal(guard.runIfCurrent(myEpoch, () => {}), false);
-});
-
-// ===== 接线：面板必须真的用 epoch，而不是共享布尔量 =====
-
-test("课程面板使用 epoch 守卫而不是共享 alive 布尔量", () => {
-  const src = read("src/components/interactive/InteractiveClassroomPanel.jsx");
-  assert.match(src, /createEpochGuard/);
-  assert.match(src, /guard\.next\(\)/);
-  assert.match(src, /guard\.invalidate\(\)/);
-  assert.match(src, /isCurrent\(myEpoch\)/);
-  assert.doesNotMatch(src, /alive\.current/, "不得再用共享 alive 布尔量");
-});
-
-test("切换课程时清空上一门课的全部状态", () => {
-  const src = read("src/components/interactive/InteractiveClassroomPanel.jsx");
-  const effect = src.slice(src.indexOf("const myEpoch = guard.next()"));
-  const body = effect.slice(0, effect.indexOf("}, [courseId"));
-  for (const cleared of [
-    "setSession(null)",
-    "setComposition(null)",
-    "setPlan(null)",
-    "setItems([])",
-    "setBrief(EMPTY_BRIEF)",
-    "setError(\"\")",
-    "setNotice(\"\")",
-    "setPolling(false)",
-    "stopPoll()",
-  ]) {
-    assert.ok(body.includes(cleared), `切换课程时必须清理: ${cleared}`);
-  }
-});
-
-test("每个异步写回都经过 epoch 校验", () => {
-  const src = read("src/components/interactive/InteractiveClassroomPanel.jsx");
-  // status / history / plan / composition / poll / generate 六条路径
-  const checks = src.match(/isCurrent\(myEpoch\)/g) || [];
-  assert.ok(checks.length >= 10, `epoch 校验点过少（${checks.length}），可能有路径漏检`);
 });

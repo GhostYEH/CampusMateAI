@@ -146,16 +146,8 @@ backend/data/*.db-wal
 backend/data/*.db-shm
 backend/data/uploads/
 backend/data/discovery_batches/
-backend/data/magicclass_quiz_attempts/
 # 本地 ASR 模型、词表与评测录音/报告，可由 scripts/download_asr_model.py 重建
 backend/data/asr_models/
-
-# magic class 受管服务自有数据库(断言重放记录 / workspace / stage)
-magicclass-service/data/
-magicclass-service/*.db
-magicclass-service/*.db-journal
-magicclass-service/*.db-wal
-magicclass-service/*.db-shm
 
 # Local expression-recognition research, including code and training outputs
 /ml/expression_recognition/
@@ -238,7 +230,7 @@ harmony/entry/src/main/ets/core/GeneratedApiEnv.ets
 
 # 本地测试凭据 / 临时产物（勿提交）
 backend/scripts/_test_*.json
-backend/data/*.db.bak_*
+backend/data/*.db.bak*
 backend/data/chaoxing_cache/
 backend/pytest-full.log
 android/build_log*.txt
@@ -259,10 +251,6 @@ web/counselor-*.png
 harmony/native/**/target/
 harmony/entry/src/main/cpp/rust/
 harmony/entry/libs/
-# 课堂服务 ZIP N-API 原型构建产物
-magicclass-service/native/**/target/
-magicclass-service/native/**/dist/
-magicclass-service/native/**/*.node
 # 后端 Rust 共享 target 与 rust-anything 本地分析产物
 backend/rust/target/
 .rust-anything/
@@ -270,4 +258,13 @@ backend/rust/target/
 # Backend test temp artifacts (pytest tmpdir, jieba cache, legacy db snapshots)
 backend/.pytest_tmp/
 
-
+# 河湾课程生成历史、上传材料与本地存档
+/world-design-app/data/*
+!/world-design-app/data/game-spec-rank-case-review-sceneDesign.json
+/world-design-app/uploads/
+/iot-lab/.cache/
+/iot-lab/.runtime/
+/iot-lab/firmware/**/secrets.h
+/iot-lab/firmware/wifi_settings.py
+/integration/iot-release/
+/architecture/ai-learning-loop/build/

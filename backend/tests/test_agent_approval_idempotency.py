@@ -9,44 +9,12 @@
    `ApprovalGate.resolve` 又是"先读后写"：并发的 approve / reject 可以双双通过
    PENDING 检查，两个相反的决定都被写入 —— 典型的 lost update。
 """
+
 from __future__ import annotations
 
 import threading
-from typing import List
-
-import httpx
-from fastapi.testclient import TestClient
-
-from app.main import create_app
-from app.services.demo_seeder import seed_demo_data
-from app.services.magicclass.classroom_service import MagicClassClassroomService
-from app.services.magicclass.client import MagicClassClient
-from app.services.magicclass.result_store import MagicClassResultStore
 from final_review_helpers import drain_worker
-from test_magicclass_student_integration import (
-    BASE,
-    _bootstrap,
-    _first_course,
-    _recording_handler,
-    _test_settings,
-)
-
-
-def _setup(tmp_path, **overrides):
-    recorder: List[httpx.Request] = []
-    container, tc, headers, _ = _bootstrap(
-        tmp_path, _recording_handler(recorder), **overrides
-    )
-    return container, tc, headers, recorder
-
-
-def _create_job(tc, headers, course_id, **overrides):
-    payload = {"course_id": course_id, "mode": "quiz", **overrides}
-    return tc.post(
-        "/api/v1/agent-jobs",
-        headers=headers,
-        json={"job_kind": "interactive_classroom", "input_ref": payload},
-    )
+from approval_helpers import setup_approval, create_activation
 
 
 def _pending_approval_id(container, job_id) -> str:
@@ -61,58 +29,18 @@ def _pending_approval_id(container, job_id) -> str:
     return pending[-1]["approval_id"]
 
 
-def _awaiting_job(tmp_path, **overrides):
-    """创建一个停在 AWAITING_APPROVAL 的互动课堂 Job。"""
-    container, tc, headers, recorder = _setup(tmp_path, **overrides)
-    cid = _first_course(tc, headers)
-    job_id = _create_job(tc, headers, cid).json()["job_id"]
+def _awaiting_job(tmp_path, *, file_db=False):
+    """创建一个停在 AWAITING_APPROVAL 的计划激活任务。"""
+    container, tc, headers, recorder = setup_approval(tmp_path, file_db=file_db)
+    job_id = create_activation(container)
     drain_worker(container)
     approval_id = _pending_approval_id(container, job_id)
     return container, tc, headers, recorder, job_id, approval_id
 
 
-def _awaiting_job_file_db(tmp_path, **overrides):
-    """用**文件库**建同一个场景。
-
-    并发测试必须用文件库：内存模式下 `Database._connect()` 会让所有调用方复用
-    **同一条** sqlite 连接，多线程交错使用同一条连接会读到空结果
-    （表现为莫名的 `AGENT_RUN_NOT_FOUND`），那是测试脚手架的缺陷，不是被测逻辑。
-    文件库下每次 `_conn()` 都是独立连接，与生产一致。
-    """
-    import app.database.sqlite_db as sqlite_db
-
-    from app.services.container import build_container
-
-    settings = _test_settings(
-        database_url=f"sqlite:///{(tmp_path / 'approval.db').as_posix()}",
-        **overrides,
-    )
-    sqlite_db._db_instance = None
-    container = build_container(settings)
-    seed_demo_data(container, force=True)
-    store = MagicClassResultStore(tmp_path / "magicclass_classrooms")
-    container.magicclass_result_store = store
-    container.magicclass_classroom_service = MagicClassClassroomService(
-        settings,
-        store,
-        client=MagicClassClient(
-            base_url=BASE,
-            timeout_seconds=5.0,
-            origin=BASE,
-            transport=httpx.MockTransport(_recording_handler([])),
-            access_code=settings.magicclass_access_code,
-        ),
-    )
-    tc = TestClient(create_app())
-    login = tc.post(
-        "/api/v1/auth/login", json={"username": "student_demo", "password": "Demo123456"}
-    )
-    assert login.status_code == 200, login.text
-    headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
-    cid = _first_course(tc, headers)
-    job_id = _create_job(tc, headers, cid).json()["job_id"]
-    drain_worker(container)
-    return container, job_id, _pending_approval_id(container, job_id)
+def _awaiting_job_file_db(tmp_path):
+    container, _, _, _, job_id, approval_id = _awaiting_job(tmp_path, file_db=True)
+    return container, job_id, approval_id
 
 
 def _decide(tc, headers, approval_id, decision, *, key=None):
@@ -140,12 +68,7 @@ def test_repeated_approve_is_idempotent(tmp_path):
     assert second.json()["approval_id"] == approval_id
 
     drain_worker(container)
-    submits = [
-        r
-        for r in recorder
-        if r.method == "POST" and r.url.path.endswith("/api/generate-classroom")
-    ]
-    assert len(submits) == 1, "重复批准不得触发第二次上游生成"
+    assert len(recorder) == 1, "重复批准不得触发第二次计划激活"
 
 
 def test_repeated_approve_with_same_idempotency_key_is_idempotent(tmp_path):
@@ -190,7 +113,10 @@ def test_approve_after_reject_is_rejected_with_conflict(tmp_path):
 
     conflict = _decide(tc, headers, approval_id, "APPROVED")
     assert conflict.status_code == 409, conflict.text
-    assert container.agent_runtime_repository.get_approval(approval_id).status == "REJECTED"
+    assert (
+        container.agent_runtime_repository.get_approval(approval_id).status
+        == "REJECTED"
+    )
 
 
 # ===== 3. 并发 approve / reject：只有一个决定生效 =====
@@ -205,7 +131,7 @@ def test_concurrent_approve_and_reject_only_one_wins(tmp_path):
     gate = ApprovalGate(repo)
     user_id = repo.get_approval(approval_id).user_id
 
-    results: List[str] = []
+    results: list[str] = []
     barrier = threading.Barrier(2)
 
     def decide(decision: str) -> None:
@@ -241,7 +167,7 @@ def test_concurrent_same_decision_is_idempotent(tmp_path):
     gate = ApprovalGate(repo)
     user_id = repo.get_approval(approval_id).user_id
 
-    results: List[str] = []
+    results: list[str] = []
     barrier = threading.Barrier(2)
 
     def decide() -> None:
@@ -275,19 +201,28 @@ def test_cas_primitive_only_lets_one_caller_settle(tmp_path):
 
 def test_approval_never_creates_a_parallel_job(tmp_path):
     container, tc, headers, recorder, job_id, approval_id = _awaiting_job(tmp_path)
-    jobs_before = {j["job_id"] for j in container.agent_runtime_repository.list_jobs(
-        container.agent_runtime_repository.get_job(job_id)["user_id"]
-    )}
+    jobs_before = {
+        j["job_id"]
+        for j in container.agent_runtime_repository.list_jobs(
+            container.agent_runtime_repository.get_job(job_id)["user_id"]
+        )
+    }
 
     _decide(tc, headers, approval_id, "APPROVED")
     _decide(tc, headers, approval_id, "APPROVED")
     drain_worker(container)
 
-    jobs_after = {j["job_id"] for j in container.agent_runtime_repository.list_jobs(
-        container.agent_runtime_repository.get_job(job_id)["user_id"]
-    )}
+    jobs_after = {
+        j["job_id"]
+        for j in container.agent_runtime_repository.list_jobs(
+            container.agent_runtime_repository.get_job(job_id)["user_id"]
+        )
+    }
     assert jobs_after == jobs_before, "审批不得创建平行 Job"
-    assert container.agent_runtime_repository.get_run_by_job(job_id)["status"] == "SUCCEEDED"
+    assert (
+        container.agent_runtime_repository.get_run_by_job(job_id)["status"]
+        == "SUCCEEDED"
+    )
 
 
 # ===== 5. 只有审批归属人能处理 =====
@@ -305,7 +240,9 @@ def test_other_user_cannot_decide(tmp_path):
         assert exc.http_status == 403
     else:  # pragma: no cover
         raise AssertionError("他人不得处理该审批")
-    assert container.agent_runtime_repository.get_approval(approval_id).status == "PENDING"
+    assert (
+        container.agent_runtime_repository.get_approval(approval_id).status == "PENDING"
+    )
 
 
 # ===== 6. 过期审批不得被"复活"成已批准 =====

@@ -1,0 +1,152 @@
+{
+  "$schema": "https://world-contract.local/schema/world-state-schema.json",
+  "schemaVersion": "world-state/1.0",
+  "worldId": "world.photosynthesis-001",
+  "worldVersion": "2.0.0",
+  "worldRevision": 2,
+  "stateVersion": "1.0.0",
+  "saveId": "save.demo.photosynthesis.001",
+  "createdAt": "2026-12-06T10:00:00+08:00",
+  "updatedAt": "2026-12-06T10:12:00+08:00",
+  "player": {
+    "spawnPointId": "spawn.player.start",
+    "scene": "region.sunlit-garden",
+    "position": [0, 0, 36],
+    "facing": [0, 0, -1],
+    "inventory": [],
+    "badges": [],
+    "playtimeSeconds": 420
+  },
+  "quests": {
+    "quest.01.light-reaction": {
+      "status": "active",
+      "objectiveStates": {
+        "goal.1": { "status": "active", "progress": 0.5 }
+      },
+      "startedAt": "2026-12-06T10:03:00+08:00",
+      "attempts": 1
+    }
+  },
+  "regions": {
+    "region.sunlit-garden": {
+      "unlocked": true,
+      "visited": true,
+      "visitCount": 1,
+      "firstVisitedAt": "2026-12-06T10:00:00+08:00",
+      "lastVisitedAt": "2026-12-06T10:12:00+08:00"
+    },
+    "region.chloroplast-lab": {
+      "unlocked": true,
+      "visited": false,
+      "visitCount": 0
+    },
+    "interior.chloroplast-lab": {
+      "unlocked": true,
+      "visited": false,
+      "visitCount": 0
+    }
+  },
+  "activities": {
+    "act.01.photon-sort": {
+      "status": "in-progress",
+      "attempts": 1,
+      "bestScore": 60,
+      "lastAttemptAt": "2026-12-06T10:11:00+08:00",
+      "evidenceIds": []
+    }
+  },
+  "assessments": {
+    "assess.photon-sort": {
+      "status": "in-progress",
+      "score": 60,
+      "maxScore": 100,
+      "attempts": 1,
+      "lastAttemptAt": "2026-12-06T10:11:00+08:00",
+      "evidenceIds": [],
+      "feedback": "部分光子正确；先修正 680 nm 与 700 nm 的通道分配。"
+    }
+  },
+  "evidence": {
+    "ev.photon-sort": {
+      "collected": false,
+      "valid": false
+    }
+  },
+  "flags": {
+    "flag.light-path": true,
+    "flag.equipment-path": false
+  },
+  "learning": {
+    "courseId": "course.biology",
+    "chapterId": "chap.photosynthesis",
+    "objectives": [
+      {
+        "objectiveId": "goal.1",
+        "status": "learning",
+        "mastery": 0.4,
+        "knowledgePoints": [
+          {
+            "knowledgePointId": "kp.light-reaction",
+            "status": "learning",
+            "mastery": 0.5,
+            "attempts": 1,
+            "evidenceIds": [],
+            "lastPracticedAt": "2026-12-06T10:11:00+08:00"
+          },
+          {
+            "knowledgePointId": "kp.photon-absorption",
+            "status": "learning",
+            "mastery": 0.3,
+            "attempts": 1,
+            "evidenceIds": [],
+            "lastPracticedAt": "2026-12-06T10:11:00+08:00"
+          }
+        ],
+        "evidenceIds": [],
+        "attempts": 1,
+        "lastPracticedAt": "2026-12-06T10:11:00+08:00"
+      }
+    ],
+    "knowledgePoints": {
+      "kp.light-reaction": {
+        "knowledgePointId": "kp.light-reaction",
+        "status": "learning",
+        "mastery": 0.5,
+        "attempts": 1,
+        "evidenceIds": [],
+        "lastPracticedAt": "2026-12-06T10:11:00+08:00"
+      },
+      "kp.photon-absorption": {
+        "knowledgePointId": "kp.photon-absorption",
+        "status": "learning",
+        "mastery": 0.3,
+        "attempts": 1,
+        "evidenceIds": [],
+        "lastPracticedAt": "2026-12-06T10:11:00+08:00"
+      }
+    },
+    "summary": {
+      "objectivesTotal": 1,
+      "objectivesPassed": 0,
+      "knowledgePointsTotal": 2,
+      "knowledgePointsMastered": 0,
+      "overallMastery": 0.4,
+      "timeOnTaskSeconds": 420
+    },
+    "lastUpdatedAt": "2026-12-06T10:12:00+08:00"
+  },
+  "appliedPatches": [
+    {
+      "patchId": "patch.001.calvin",
+      "revision": 2,
+      "appliedAt": "2026-12-06T10:00:00+08:00",
+      "checksum": "demo-checksum"
+    }
+  ],
+  "extensions": {
+    "godot": {
+      "saveFormat": "json",
+      "runtimeVersion": "4.7.2"
+    }
+  }
+}

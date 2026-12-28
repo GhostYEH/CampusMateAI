@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><title>前往河湾学苑</title>
+<a href="/play/index.html?world=world.shell.hewang">进入河湾学苑</a>
+<script>
+const id=new URLSearchParams(location.search).get('world');
+location.replace('/play/index.html?world='+encodeURIComponent(/^world\.[a-z0-9._-]+$/i.test(id||'')?id:'world.shell.hewang'));
+</script></html>

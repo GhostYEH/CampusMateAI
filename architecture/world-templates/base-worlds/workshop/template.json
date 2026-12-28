@@ -1,0 +1,45 @@
+{
+  "templateId": "tpl.workshop",
+  "version": "1.0.0",
+  "title": "工序工坊镇",
+  "englishTitle": "Process Works",
+  "subtitle": "一座线性产线世界：打卡门、调度广场、主工坊、材料仓、装配线、总控塔。",
+  "theme": "锈橙钢架 + 青绿安全线；以产线、工位、仓储和总控塔组织的职业工坊镇。",
+  "grammar": "grammar.industrial-district",
+  "biome": "biome.industrial-basin",
+  "subjectAreas": [
+    "engineering",
+    "vocational-technical",
+    "arts-design",
+    "interdisciplinary"
+  ],
+  "colors": {
+    "skyTop": "#7A7168",
+    "skyHorizon": "#E4D6BE",
+    "ground": "#B8A88E",
+    "path": "#D8C8A8",
+    "structure": "#DCCDB6",
+    "accent": "#2F7F78",
+    "gold": "#C9762C",
+    "regionDefault": "#CBB99A"
+  },
+  "counts": {
+    "regions": 7,
+    "buildings": 4,
+    "interiors": 2,
+    "npcs": 5,
+    "knowledgeSlots": 4,
+    "paths": 6,
+    "interactables": 7
+  },
+  "playableLoop": [
+    "与引导员对话",
+    "查看地图碑",
+    "进入至少一座建筑",
+    "点亮三处教学知识槽",
+    "在终审终端完成模板校准"
+  ],
+  "specPath": "res://data/templates/tpl.workshop.json",
+  "entryScene": "res://scenes/template/TemplateWorld.tscn",
+  "baseWorld": true
+}

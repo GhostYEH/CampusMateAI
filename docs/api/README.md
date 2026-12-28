@@ -1,6 +1,6 @@
 # CampusMateAI 前端接口文档
 
-本目录供 Web、Android、HarmonyOS、微信小程序和桌面陪伴设备接入使用，依据当前工作区的后端路由、请求/响应模型和业务实现整理。覆盖 CampusMate 后端 **356 个 HTTP 操作、308 个路径、2 个 WebSocket**，包含当前 Web 使用和后端已注册但客户端尚未使用的接口。移动端原生编译和真机验收不属于此文档快照的验证结果。
+本目录供 Web、Android、HarmonyOS、微信小程序和桌面陪伴设备接入使用，依据当前工作区的后端路由、请求/响应模型和业务实现整理。覆盖 CampusMate 后端 **280 个 HTTP 操作、248 个路径、3 个 WebSocket**，包含当前 Web 使用和后端已注册但客户端尚未使用的接口。移动端原生编译和真机验收不属于此文档快照的验证结果。
 
 先阅读 [接入约定与功能流程](integration.md)，按下表查模块，再通过 [字段字典](schemas.md) 查嵌套对象。接口工具可导入 [OpenAPI JSON](openapi.json)。没有完整响应模型的接口、文件和流式传输以 [实际响应补充](response-contracts.md) 为准。
 
@@ -19,21 +19,21 @@
 | 学校选择、个人文件与收藏 | 11 | [个人中心](06-profile.md) |
 | 个人考试安排 | 4 | [考试](07-exams.md) |
 | 社区帖子、评论、图片、点赞、收藏 | 13 | [校园社区](08-community.md) |
-| 学习通、教务系统、探测、绑定、验证码、同步与 URL 发现 | 34 | [外部连接](09-integrations.md) |
+| 学习通、教务系统、探测、绑定、验证码、同步与 URL 发现 | 33 | [外部连接](09-integrations.md) |
 | AI 聊天、语音、知识库与贡献 | 8 | [AI 助手](10-assistant-knowledge.md) |
 | 学习状态、证据、预测、模拟、目标、计划、自适应干预与数据控制 | 38 | [学习状态与计划](11-learner.md) |
 | Agent 任务、运行、控制、事件、审批、产物、记忆 | 20 | [Agent](12-agents.md) |
 | 期末复习、每日议程、调整与课程研究 | 18 | [复习与研究](13-workflows.md) |
-| 经典课堂、工作台、资料、编辑、播放、生成、测验、讨论、AI 同学、讲解、白板与导出 | 92 | [magic class](14-magicclass.md) |
-| **合计** | **356** | [全部 Web 调用对照](web-map.md) |
+| 协作讨论、消息、专注提醒和音视频 | 17 | [协作讨论](14-collaboration.md) |
+| **合计** | **280** | [全部 Web 调用对照](web-map.md) |
 
-导航栏的独立学习空间使用另一个 Origin，其 `/api/*` 不属于上面的 356 个接口；它的 **88 个显式 HTTP handler**另列于 [独立学习空间](learning-space.md)，持久化 catch-all 下的文档、资源与 Runtime 子接口也已展开，包含当前禁止的操作及权限条件。课程侧接入参见 [课程互动课堂与受管工作台](14-magicclass.md)，Android 当前能力与接入边界见 [客户端说明](../../android/README.md#互动课堂接入)。
+河湾学苑通过[联机课堂 WebSocket](hewan-live.md)同步题面、成员和课堂互动。课程编译、MQTT 与设备仿真由[本地课堂](integration.md#河湾学苑物联网课堂)提供。
 
-Android 多人通话从[共同课堂音视频](14-magicclass.md#classroom-rtc)和[双账号联调步骤](14-magicclass.md#classroom-rtc-handoff)开始；部署配置见[后端说明](../../backend/README.md#android-多人音视频共同课堂)。原生讨论课堂不要求启动独立学习空间或课堂生成服务；Web、HarmonyOS、微信小程序尚未接入 RTC。
+Android 多人通话可按[音视频协议](14-collaboration.md#classroom-rtc)和[双账号联调步骤](14-collaboration.md#classroom-rtc-handoff)接入。部署配置见[后端说明](../../backend/README.md#android-多人音视频共同课堂)。
 
 ## 按 Web 功能查找
 
-学习通“已提交作业 → 一键讲解 → 相似练习”从[作业复习接入流程](09-integrations.md#assignment-review-flow)开始，列表分页和时间字段见[个人待办](04-tasks-notices.md)，任务轮询与播放见[课堂协议](14-magicclass.md#从已提交作业进入讲解课堂)，运行配置与每日调度见[后端说明](../../backend/README.md#学习通每日同步与作业复习)。接口数量不因这些组合入口增加。
+学习通作业详情使用[作业快照](09-integrations.md#assignment-review-flow)。分页和提交时间见[个人待办](04-tasks-notices.md)。
 
 | 页面 / 功能 | 接口与实现要求 |
 | --- | --- |
@@ -43,21 +43,21 @@ Android 多人通话从[共同课堂音视频](14-magicclass.md#classroom-rtc)�
 | 待办列表、导入、排序、完成、恢复 | 待办模块；个人待办与课程作业是不同资源 |
 | 通知中心、公告详情、通知自动化 | 待办及课程模块；通知事务先确认 action 再执行 |
 | 学习陪伴、学习计划、签到、统计、专注岛 | 学习模块及学习状态模块；计时界面由前端驱动，状态由会话接口持久化 |
-| AI 助手、数字人、课堂建议 | 助手及 Agent 模块；文字 SSE 与 PCM 音频是不同协议 |
+| AI 助手、数字人 | 助手及 Agent 模块；文字 SSE 与 PCM 音频是不同协议 |
 | 学习状态、证据、预测、模拟、计划调整 | 学习状态模块；预测与模拟不能当作实际已发生事实 |
 | 期末复习、课程研究、Agent 运行状态 | 工作流与 Agent 模块；异步任务必须展示进度、失败、审批与重试 |
 | 校园社区 | 社区模块；学校范围、匿名展示与帖子归属由后端决定 |
 | 个人中心、学校、文件、收藏、考试 | 个人中心及考试模块；本人资料通过认证模块的 `PATCH /auth/me` 修改 |
 | 学习通与教务绑定 | 外部连接模块；认证失败区分本站 JWT 和第三方登录态 |
-| 课程课堂与播放器 / 编辑器 | magic class 模块；读取状态能力后再发起生成或导出 |
-| 导航栏学习空间 | 独立学习空间；iframe 的身份、历史和 API 与课程工作台不共享 |
+| 在线课堂 | [河湾学苑物联网课堂](integration.md#河湾学苑物联网课堂) |
+| 多人讨论与邀请 | [协作讨论](14-collaboration.md) |
 | 设置、主题、动效、背景、白噪声、布局、播放偏好 | 主要是 Web 本地状态或静态资源；详见 [接入约定](integration.md#local-features) |
 
 ## 文档阅读规则
 
 - 每个接口给出完整方法与路径、鉴权、参数、请求体、成功响应模型或实际返回构造、显式业务异常和现有 Web 封装。
 - 参数表中的“OpenAPI 必填”只表示框架声明；`If-Match`、`Idempotency-Key`、扫码凭据等还可能由业务代码强制校验，见流程说明。
-- 字段字典包含 404 个模型 / 枚举（395 个运行时 OpenAPI 定义及 9 个动态响应、通用分页条目、社区 extra、Agent Handler 输入的补充定义）；必填、可空、默认值和大小写不得互相替代。
+- 字段字典包含 346 个模型 / 枚举（338 个运行时 OpenAPI 定义及 8 个动态响应、通用分页条目、社区 extra、Agent Handler 输入的补充定义）；必填、可空、默认值和大小写不得互相替代。
 - 示例中的 ID、密码和 token 都是占位符，不是可用账号。字段组合和状态前置条件按对应流程校验，不能直接复制占位符做验收。
 - `openapi.json` 保留 FastAPI 的声明；统一错误处理器、动态字典、透传内容、文件、SSE、WebSocket、开放 DSL 对象需要结合文字文档。不能把工具导出的空 object 当成空响应。
 - 系统仅有 `student` 用户角色；管理员接口已移除。历史角色与旧 Token 不赋予额外权限，见 [认证](01-auth.md)。
@@ -68,9 +68,9 @@ Android 多人通话从[共同课堂音视频](14-magicclass.md#classroom-rtc)�
 
 文档更新时，应同步修改所属模块、字段字典、OpenAPI 和 Web 对照，并再次核对 HTTP 方法、路由、鉴权、业务必填头及动态响应。线上接口以部署版本为准，可通过后端 `/openapi.json`、`/docs`、`/redoc` 对照声明，但仍须检查本文记录的业务校验。
 
-使用后端 Python 环境在仓库根目录运行 `python scripts/sync_api_docs.py` 更新 OpenAPI，运行 `python scripts/sync_api_docs.py --check` 检查漂移。检查保留上述 9 个补充 schema 和文档元信息，其余声明与运行时一致；同一比对已纳入后端 pytest。根路径 `/` 的服务元信息包含在上表的 348 个 HTTP 操作中。Web 封装的名称和导出行号由 `node --test scripts/tests/web-api-docs.test.mjs` 递归校验，包括 `src/data/http/`。
+使用后端 Python 环境在仓库根目录运行 `python scripts/sync_api_docs.py` 更新 OpenAPI，运行 `python scripts/sync_api_docs.py --check` 检查漂移。检查保留上述 8 个补充 schema 和文档元信息，其余声明与运行时一致；同一比对已纳入后端 pytest。根路径 `/` 的服务元信息包含在上表的 280 个 HTTP 操作中。Web 封装的名称和导出行号由 `node --test scripts/tests/web-api-docs.test.mjs` 递归校验，包括 `src/data/http/`。
 
-2026-10-05 交接核验：全部 HTTP 操作均有索引和契约章节；字段表核对请求/响应的属性、必填和数值/长度上限；额外检查实时语音 WebSocket 与独立学习空间全部显式 handler 的章节及统计。已补齐注册 uid、聊天上限及 429/测验 409，并说明[Agent 控制键与 retry 重放](12-agents.md#run-controls)、[实时语音关闭](response-contracts.md#实时语音-websocket)。这些检查验证源码与文档覆盖，外部提供方可用性及各端完整业务流程仍须在目标部署环境联调。
+检查覆盖全部 HTTP 索引和契约章节、模型字段表、WebSocket 路径和 Web 封装位置。外部提供方和移动端仍需在目标环境联调。
 
 检查还会独立核对学习通凭据异常可达的四条已登记操作是否声明对应 HTTP 状态和错误码；删除运行时声明后重新生成快照也不能绕过此项。该清单不代表所有 AppException 的自动可达性分析。
 

@@ -12,13 +12,10 @@ from __future__ import annotations
 import base64
 import hashlib
 import hmac
-import io
-import json
 import re
 import secrets
 import struct
 import time
-import zipfile
 
 from ..core.config import Settings
 from ..core.exceptions import AppException
@@ -78,41 +75,3 @@ def issue_room_token(
         "expires_at": expires,
         "refresh_after_seconds": REFRESH_AFTER_SECONDS,
     }
-
-
-def create_native_room(repo: LearningRoomRepository, user_id: str, title: str) -> dict:
-    """Use the existing portable room format; no parallel membership store."""
-    manifest = {
-        "formatVersion": 1,
-        "exportedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "appVersion": "1.0.3",
-        "stage": {"name": title},
-        "agents": [],
-        "mediaIndex": {},
-        "scenes": [
-            {
-                "type": "slide",
-                "title": title,
-                "order": 0,
-                "content": {
-                    "type": "slide",
-                    "canvas": {
-                        "id": "native-discussion",
-                        "viewportSize": 1000,
-                        "viewportRatio": 0.5625,
-                        "theme": {
-                            "backgroundColor": "#FFFFFF",
-                            "themeColors": ["#4F6BED"],
-                            "fontColor": "#222222",
-                            "fontName": "Arial",
-                        },
-                        "elements": [],
-                    },
-                },
-            }
-        ],
-    }
-    output = io.BytesIO()
-    with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-        archive.writestr("manifest.json", json.dumps(manifest, ensure_ascii=False))
-    return repo.create(user_id, title, "native-discussion", output.getvalue(), 1)

@@ -1,0 +1,26 @@
+{
+  "name": "hewan-iot-lab",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=22.19"},
+  "scripts": {
+    "start":"node start.mjs",
+    "stop":"node start.mjs --stop",
+    "test":"node --test test/*.test.mjs",
+    "build:game":"node build.mjs",
+    "test:web":"node test/play.mjs",
+    "test:local":"node test/play.mjs --local",
+    "test:recovery":"node test/recovery.mjs",
+    "check":"node check.mjs",
+    "test:launcher":"node test/launcher.mjs",
+    "test:wireless":"node test/wireless.mjs",
+    "test:device":"node --test test/device.test.mjs",
+    "test:diagnostics":"node test/diagnostic-flow.mjs",
+    "test:comparison":"node test/compare-flow.mjs",
+    "test:timing":"node test/timing-flow.mjs",
+    "test:rotary":"node test/play.mjs --firmware --local",
+    "test:portable":"python -B test/portable.py",
+    "simulate":"node start.mjs --simulate --open"
+  },
+  "dependencies":{"aedes":"2.2.1","mqtt":"5.18.1","ws":"^8.18.3"}
+}

@@ -1,0 +1,82 @@
+{
+  "contract": "world-identity",
+  "identityVersion": "1.0",
+  "identity": {
+    "userId": "usr_demo-7f3c9a2e",
+    "courseId": "course.linear-algebra",
+    "worldId": "world.rank-basin",
+    "worldVersion": "1.0.0",
+    "chapterId": "chapter.01.rank-basin",
+    "sessionId": "ses_01JQ8Z3K4M5N6P7Q8R9S0T1V2W"
+  },
+  "course": {
+    "courseId": "course.linear-algebra",
+    "title": "线性代数 · 秩域",
+    "contentVersion": "course-4ea24b4b9cf6b52c",
+    "learningDesignId": "ld-a9a6332975cb",
+    "chapterIds": [
+      "chapter.01.rank-basin"
+    ],
+    "status": "active"
+  },
+  "world": {
+    "worldId": "world.rank-basin",
+    "title": "秩域 · 主元盆地",
+    "worldVersion": "1.0.0",
+    "specSchemaVersion": "world-spec/1.0",
+    "specHash": "sha256:2da170f8f685be7c8afc6a29332b96627f95a159f381140b498d306dea092094",
+    "specUri": "asset://worlds/world.rank-basin/1.0.0/world-spec.json",
+    "chapters": [
+      {
+        "chapterId": "chapter.01.rank-basin",
+        "title": "第一章 · 秩记录单",
+        "ordinal": 1,
+        "status": "active",
+        "regionIds": [
+          "region.arrival-dock",
+          "region.central-plaza",
+          "region.pivot-gallery"
+        ],
+        "questIds": [
+          "quest.00.dock-briefing",
+          "quest.01.pivot-record"
+        ],
+        "unlockRule": {
+          "type": "start",
+          "refs": []
+        },
+        "addedInVersion": "1.0.0"
+      }
+    ],
+    "status": "active"
+  },
+  "binding": {
+    "isolationKey": "usr_demo-7f3c9a2e::world.rank-basin",
+    "role": "owner",
+    "status": "active",
+    "createdAt": "2026-12-05T21:10:00.000Z",
+    "createdBy": "usr_demo-7f3c9a2e",
+    "enrolledAt": "2026-12-05T21:10:00.000Z"
+  },
+  "session": {
+    "sessionId": "ses_01JQ8Z3K4M5N6P7Q8R9S0T1V2W",
+    "status": "active",
+    "startedAt": "2026-12-06T09:30:00.000Z",
+    "lastHeartbeatAt": "2026-12-06T09:41:20.000Z",
+    "leaseExpiresAt": "2026-12-06T09:43:20.000Z",
+    "resumeCount": 2,
+    "client": {
+      "platform": "windows",
+      "appVersion": "0.1.0",
+      "godotVersion": "4.7",
+      "buildHash": "godot-web-20261206"
+    }
+  },
+  "legacy": {
+    "courseVersion": "course-4ea24b4b9cf6b52c",
+    "sourcePath": "world-design-app/data/classroom-pipeline/matrix.json",
+    "importedAt": "2026-12-05T21:10:00.000Z"
+  },
+  "createdAt": "2026-12-05T21:10:00.000Z",
+  "updatedAt": "2026-12-06T09:41:20.000Z"
+}

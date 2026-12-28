@@ -1,0 +1,48 @@
+{
+  "templateId": "tpl.academy",
+  "version": "1.0.0",
+  "title": "河湾学院",
+  "englishTitle": "Riverbend Academy",
+  "subtitle": "一座可步行、可进入两座建筑、可与五位角色交谈的校园型基础世界；三条教学支路分别承载记忆、实验与论辩三类知识槽。",
+  "theme": "低饱和校园绿 + 象牙石回廊 + 青绿玻璃；一座围绕中央庭院组织教学设施的研究学院。",
+  "grammar": "grammar.academy",
+  "biome": "biome.campus-green",
+  "subjectAreas": [
+    "mathematics",
+    "language-literature",
+    "law-politics",
+    "business-economics",
+    "education-psychology",
+    "humanities-history",
+    "other"
+  ],
+  "colors": {
+    "skyTop": "#6E9C94",
+    "skyHorizon": "#F1E4CB",
+    "ground": "#C9D6B4",
+    "path": "#E8DDC4",
+    "structure": "#EADCC4",
+    "accent": "#288278",
+    "gold": "#C67F2D",
+    "regionDefault": "#E4D8BE"
+  },
+  "counts": {
+    "regions": 7,
+    "buildings": 4,
+    "interiors": 2,
+    "npcs": 5,
+    "knowledgeSlots": 4,
+    "paths": 6,
+    "interactables": 7
+  },
+  "playableLoop": [
+    "与引导员对话",
+    "查看地图碑",
+    "进入至少一座建筑",
+    "点亮三处教学知识槽",
+    "在终审终端完成模板校准"
+  ],
+  "specPath": "res://data/templates/tpl.academy.json",
+  "entryScene": "res://scenes/template/TemplateWorld.tscn",
+  "baseWorld": true
+}

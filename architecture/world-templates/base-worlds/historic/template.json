@@ -1,0 +1,46 @@
+{
+  "templateId": "tpl.historic",
+  "version": "1.0.0",
+  "title": "旧城档案区",
+  "englishTitle": "Old Quarter Archive",
+  "subtitle": "一座有机街巷世界：南城门、钟楼广场、档案馆街区、议事厅街区、市集巷、旧钟楼台。",
+  "theme": "米黄石墙 + 深棕木 + 黄铜灯；街巷、广场、档案馆与议事厅组成的旧城区。",
+  "grammar": "grammar.historic-city",
+  "biome": "biome.historic-quarter",
+  "subjectAreas": [
+    "humanities-history",
+    "law-politics",
+    "language-literature",
+    "business-economics",
+    "education-psychology"
+  ],
+  "colors": {
+    "skyTop": "#8A7A6A",
+    "skyHorizon": "#F0DFC4",
+    "ground": "#C8B08E",
+    "path": "#DCC6A6",
+    "structure": "#E8D6BA",
+    "accent": "#8C5A2C",
+    "gold": "#C6923A",
+    "regionDefault": "#D6C2A0"
+  },
+  "counts": {
+    "regions": 7,
+    "buildings": 4,
+    "interiors": 2,
+    "npcs": 5,
+    "knowledgeSlots": 4,
+    "paths": 6,
+    "interactables": 7
+  },
+  "playableLoop": [
+    "与引导员对话",
+    "查看地图碑",
+    "进入至少一座建筑",
+    "点亮三处教学知识槽",
+    "在终审终端完成模板校准"
+  ],
+  "specPath": "res://data/templates/tpl.historic.json",
+  "entryScene": "res://scenes/template/TemplateWorld.tscn",
+  "baseWorld": true
+}

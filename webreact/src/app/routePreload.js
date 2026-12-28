@@ -1,7 +1,7 @@
 const routePreloaders = Object.freeze({
   home: () => import("../pages/HomePage.jsx"),
   courses: () => import("../pages/ParityPages.jsx"),
-  classroom: () => import("../pages/LearningSpacePage.jsx"),
+  classroom: () => import("../pages/HewanClassroomPage.jsx"),
   community: () => import("../pages/CommunityPage.jsx"),
   tasks: () => import("../pages/TasksPage.jsx"),
   counselor: () => import("../pages/CounselorPage.jsx"),

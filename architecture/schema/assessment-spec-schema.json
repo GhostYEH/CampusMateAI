@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://world-contract.local/schema/assessment-spec-schema.json",
+  "title": "AssessmentSpec",
+  "description": "学习评价合同。评价只声明证据、通过标准、校验器与反馈；具体判分逻辑由 Validator Registry 提供。文件内同时定义 LearningMapping 与 KnowledgePointCoverage。",
+  "type": "object",
+  "required": ["assessmentId", "objectiveId", "evidenceId", "validator", "required", "passCriteria", "feedback"],
+  "properties": {
+    "assessmentId": { "$ref": "schema-common.json#/$defs/id" },
+    "objectiveId": { "$ref": "schema-common.json#/$defs/id", "description": "对应 Learning Design 的 goal.*；允许外部 ID。" },
+    "evidenceId": { "$ref": "schema-common.json#/$defs/id" },
+    "validator": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*(?:\\.[a-z0-9][a-z0-9-]*)+$",
+      "description": "校验器注册 ID，例如 matrix.row-echelon。不得写脚本路径或函数名。"
+    },
+    "required": { "type": "boolean", "description": "是否属于必修评估。" },
+    "passCriteria": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string" },
+      "description": "可观察的通过标准；每条都应由校验器或教师量规判定。"
+    },
+    "feedback": { "$ref": "#/$defs/AssessmentFeedback" },
+    "weight": { "type": "number", "minimum": 0, "maximum": 100, "description": "在章节总评中的权重。" },
+    "scoring": {
+      "type": "object",
+      "properties": {
+        "maxScore": { "type": "number", "minimum": 1 },
+        "passingScore": { "type": "number", "minimum": 0 },
+        "attempts": { "type": "integer", "minimum": 1, "maximum": 20 }
+      },
+      "additionalProperties": false
+    },
+    "rubric": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["criterion", "weight"],
+        "properties": {
+          "criterion": { "type": "string" },
+          "weight": { "type": "number", "minimum": 0, "maximum": 100 },
+          "levels": { "type": "array", "items": { "type": "string" } }
+        },
+        "additionalProperties": false
+      },
+      "description": "评分量规。可选；有 rubric 时 passCriteria 仍需保留。"
+    },
+    "chapterId": { "$ref": "schema-common.json#/$defs/id" },
+    "revision": { "$ref": "schema-common.json#/$defs/revision" },
+    "extensions": { "$ref": "schema-common.json#/$defs/extensions" }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "AssessmentFeedback": {
+      "type": "object",
+      "description": "反馈文案。success/failure 必须具体到可行动的下一步，不能只写“错了”。",
+      "required": ["success", "failure"],
+      "properties": {
+        "success": { "type": "string" },
+        "failure": { "type": "string" },
+        "partial": { "type": "string" },
+        "hint": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "LearningMapping": {
+      "type": "object",
+      "description": "教学目标 → 空间 → NPC → 活动 → 评估的映射。所有 ID 必须能在本世界或上游 Learning Design 中找到。",
+      "required": ["objectiveId", "objectiveSummary", "knowledgePointIds", "assessmentId", "evidenceId"],
+      "properties": {
+        "objectiveId": { "$ref": "schema-common.json#/$defs/id" },
+        "objectiveSummary": { "type": "string", "minLength": 1 },
+        "knowledgePointIds": { "type": "array", "minItems": 1, "items": { "$ref": "schema-common.json#/$defs/id" } },
+        "questIds": { "type": "array", "items": { "$ref": "schema-common.json#/$defs/id" } },
+        "activityIds": { "type": "array", "items": { "$ref": "schema-common.json#/$defs/id" } },
+        "regionIds": { "type": "array", "items": { "$ref": "schema-common.json#/$defs/id" } },
+        "regionId": { "$ref": "schema-common.json#/$defs/id", "description": "v1 兼容：单区域简写。" },
+        "worldRegionId": { "$ref": "schema-common.json#/$defs/id", "description": "v1 运行时兼容：单区域简写。" },
+        "npcIds": { "type": "array", "items": { "$ref": "schema-common.json#/$defs/id" } },
+        "interactableIds": { "type": "array", "items": { "$ref": "schema-common.json#/$defs/id" } },
+        "assessmentId": { "$ref": "schema-common.json#/$defs/id" },
+        "evidenceId": { "$ref": "schema-common.json#/$defs/id" },
+        "gameDesignTaskIds": { "type": "array", "items": { "$ref": "schema-common.json#/$defs/id" } },
+        "companionAssessmentId": { "$ref": "schema-common.json#/$defs/id", "description": "同一目标的伴随评估，例如可逆性报告。" },
+        "companionEvidenceId": { "$ref": "schema-common.json#/$defs/id" },
+        "evidenceDescription": { "type": "string" },
+        "chapterId": { "$ref": "schema-common.json#/$defs/id" },
+        "revision": { "$ref": "schema-common.json#/$defs/revision" },
+        "extensions": { "$ref": "schema-common.json#/$defs/extensions" }
+      },
+      "additionalProperties": false
+    },
+    "KnowledgePointCoverage": {
+      "type": "object",
+      "description": "知识点覆盖检查。每个知识点至少绑定一个活动与一个评估，否则视为教学映射不完整。",
+      "required": ["knowledgePointId", "activityIds", "assessmentId"],
+      "properties": {
+        "knowledgePointId": { "$ref": "schema-common.json#/$defs/id" },
+        "activityIds": { "type": "array", "minItems": 1, "items": { "$ref": "schema-common.json#/$defs/id" } },
+        "regionIds": { "type": "array", "items": { "$ref": "schema-common.json#/$defs/id" } },
+        "npcIds": { "type": "array", "items": { "$ref": "schema-common.json#/$defs/id" } },
+        "assessmentId": { "$ref": "schema-common.json#/$defs/id" },
+        "chapterId": { "$ref": "schema-common.json#/$defs/id" },
+        "revision": { "$ref": "schema-common.json#/$defs/revision" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

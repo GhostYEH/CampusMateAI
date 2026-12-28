@@ -1,0 +1,31 @@
+{
+  "format": "hewan-device-check/1",
+  "source": "firmware",
+  "startedAt": "2026-12-26T16:50:43.058Z",
+  "note": "本机仿真自动测试，不是实物验收。",
+  "steps": [
+    {
+      "step": "顺时针转一格",
+      "direction": 1
+    },
+    {
+      "step": "逆时针转一格",
+      "direction": -1
+    },
+    {
+      "step": "按住约半秒再松开",
+      "durationMs": 502
+    },
+    {
+      "step": "核对前八绿、后八黄",
+      "observedBy": "simulator",
+      "pattern": "3333333322222222"
+    },
+    {
+      "step": "核对前八黄、后八绿",
+      "observedBy": "simulator",
+      "pattern": "2222222233333333"
+    }
+  ],
+  "finishedAt": "2026-12-26T16:50:44.640Z"
+}

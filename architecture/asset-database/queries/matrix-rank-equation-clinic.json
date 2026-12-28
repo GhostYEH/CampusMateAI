@@ -1,0 +1,19 @@
+{
+  "name": "matrix-rank-equation-clinic",
+  "course": "大学线性代数 · 矩阵的秩",
+  "description": "为矩阵的秩课程第二场景“增广矩阵诊断室”选型：24×18 m 实验室室内、实验台、控制终端、存储、照明、角色，并显式检查矩阵演示台、主元墙、全息矩阵面板。",
+  "compact": true,
+  "compose": {
+    "program": "laboratory",
+    "room": "24x18",
+    "require": ["矩阵演示台", "主元墙", "全息矩阵面板"],
+    "maxTris": 60000,
+    "optionalQty": 4
+  },
+  "searches": [
+    {"label": "全息投影候选", "q": "全息 投影", "top": 5},
+    {"label": "显示屏候选", "q": "显示屏", "top": 5},
+    {"label": "控制台候选", "q": "控制台", "top": 5},
+    {"label": "展示台候选", "q": "展示台 基座", "top": 5}
+  ]
+}

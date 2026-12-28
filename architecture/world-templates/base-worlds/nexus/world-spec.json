@@ -1,0 +1,3854 @@
+{
+  "schemaVersion": "world-spec/1.0",
+  "worldId": "world.template.nexus",
+  "worldVersion": "1.0.0",
+  "title": "数字抽象枢纽",
+  "englishTitle": "Abstract Nexus",
+  "language": "zh-CN",
+  "worldTheme": "数字抽象枢纽 · 冷白、深蓝与青绿光带；节点、环线、数据瀑布与浮台组成的数字抽象空间。",
+  "worldPremise": "枢纽把抽象知识编码成可走的数据空间。你是新来的节点编排员，要先从接口门进入路由环，走通终端厅与服务器舱，再把结构、算法与逻辑型知识点挂到节点槽。",
+  "worldIdentity": "一座环形节点世界：接口门、路由环、终端厅、服务器舱、数据瀑布、根节点核心。",
+  "mainStory": "枢纽准备承载计算机、数学与跨学科课程。系统管理员要求你先完成一次节点自检：点亮三处节点槽，再到根节点提交拓扑记录。",
+  "playerRole": "节点编排员",
+  "mainConflict": "路由环空转，节点没有负载；必须先完成拓扑与权限校准。",
+  "learningMotivation": "每点亮一处节点槽，环上的光带就恢复一段。",
+  "tone": "冷静、抽象、带轻微电子噪点。",
+  "targetAudience": "计算机、数学、逻辑与跨学科课程；适合结构、算法、依赖与抽象关系型知识点。",
+  "coordinateSystem": {
+    "engine": "Godot 4",
+    "renderer": "gl_compatibility",
+    "units": "meter",
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "handedness": "right-handed (Godot)",
+    "origin": "数字抽象枢纽南门出生点中心地面，Y=0",
+    "axes": {
+      "x": "+X 东，-X 西",
+      "z": "+Z 南，-Z 北",
+      "y": "+Y 上"
+    },
+    "assetConvention": "asset forward +Z, origin center-bottom, minY=0"
+  },
+  "worldScale": {
+    "bounds": {
+      "x": [
+        -56,
+        56
+      ],
+      "z": [
+        -56,
+        56
+      ],
+      "y": [
+        0,
+        12
+      ]
+    },
+    "size": {
+      "x": 112,
+      "z": 112,
+      "y": 12
+    },
+    "playableAreaSqM": 9100,
+    "outdoorRegionCount": 7,
+    "interiorCount": 2,
+    "buildingCount": 4,
+    "targetPlaytimeMinutes": 20,
+    "walkSpeed": 4.5,
+    "runSpeed": 6.2,
+    "fastTravel": false,
+    "rationale": "112×112 m 容纳 7 个区域、2 座可进入建筑与 1 条主环线；基础循环 20 分钟内完成，不把时间浪费在空跑。"
+  },
+  "mapTopology": {
+    "type": "hub-and-spoke-with-loop",
+    "description": "开放主地图（7 个室外区域）+ 2 个可进入室内场景；室内通过传送门切换，模板校准状态跨场景保留。",
+    "mainAxis": "接口门 → 路由环 → 终端厅 → 服务器舱 → 数据瀑布 → 根节点核心 → 扩展节点",
+    "branches": [
+      "中央枢纽 → 终端厅",
+      "中央枢纽 → 服务器舱",
+      "中央枢纽 → 数据瀑布"
+    ],
+    "loops": [
+      "教学支路之间保留一条环路，避免回头路"
+    ],
+    "gates": [
+      "quest.arrival → 地图碑与两座建筑",
+      "quest.calibration → 三处教学槽 + 终审终端"
+    ],
+    "whyNotBigger": "模板只承担“空间自检 + 知识槽校准”；更大的地图属于具体课程生成阶段，由 WorldPatch 扩展。"
+  },
+  "regions": [
+    {
+      "regionId": "region.nexus.interface-gate",
+      "name": "接口门",
+      "type": "story",
+      "bounds": {
+        "x": [
+          -12,
+          12
+        ],
+        "z": [
+          36,
+          50
+        ],
+        "y": [
+          0.2,
+          12
+        ]
+      },
+      "polygon": [
+        [
+          -12,
+          36
+        ],
+        [
+          12,
+          36
+        ],
+        [
+          12,
+          50
+        ],
+        [
+          -12,
+          50
+        ]
+      ],
+      "elevation": 0.2,
+      "mapColor": "#334A5C",
+      "mapLabel": [
+        0,
+        38
+      ],
+      "teachingPurpose": "不承载新知识；完成权限校验、拓扑图与节点徽章。",
+      "gamePurpose": "出生点、任务板、接口守卫 NPC。",
+      "buildings": [
+        "building.interface-kiosk"
+      ],
+      "npcs": [
+        "npc.gatekeeper"
+      ],
+      "interactables": [
+        "int.nexus.quest-board"
+      ],
+      "quests": [
+        "quest.nexus.arrival"
+      ],
+      "landmarks": [],
+      "entryCondition": "新游戏开始。",
+      "exitCondition": "可随时离开。",
+      "connections": [
+        {
+          "to": "region.nexus.router-ring",
+          "via": "path.main",
+          "type": "walk"
+        }
+      ],
+      "extensions": {
+        "key": "interface-gate"
+      }
+    },
+    {
+      "regionId": "region.nexus.router-ring",
+      "name": "路由环",
+      "type": "hub",
+      "bounds": {
+        "x": [
+          -16,
+          16
+        ],
+        "z": [
+          10,
+          34
+        ],
+        "y": [
+          0.2,
+          12
+        ]
+      },
+      "polygon": [
+        [
+          -16,
+          10
+        ],
+        [
+          16,
+          10
+        ],
+        [
+          16,
+          34
+        ],
+        [
+          -16,
+          34
+        ]
+      ],
+      "elevation": 0.2,
+      "mapColor": "#3A5264",
+      "mapLabel": [
+        0,
+        12
+      ],
+      "teachingPurpose": "方向枢纽；用根节点方尖碑提示三条节点支路。",
+      "gamePurpose": "地图碑、管理员、主路分叉。",
+      "buildings": [],
+      "npcs": [
+        "npc.admin"
+      ],
+      "interactables": [
+        "int.nexus.map-stele"
+      ],
+      "quests": [
+        "quest.nexus.calibration"
+      ],
+      "landmarks": [],
+      "entryCondition": "从相邻区域步行进入。",
+      "exitCondition": "可随时离开。",
+      "connections": [
+        {
+          "to": "region.nexus.interface-gate",
+          "via": "path.main",
+          "type": "walk"
+        },
+        {
+          "to": "region.nexus.root-core",
+          "via": "path.main",
+          "type": "walk"
+        },
+        {
+          "to": "region.nexus.terminal-hall",
+          "via": "path.terminal",
+          "type": "walk"
+        },
+        {
+          "to": "region.nexus.server-bay",
+          "via": "path.server",
+          "type": "walk"
+        },
+        {
+          "to": "region.nexus.terminal-hall",
+          "via": "path.ring",
+          "type": "walk"
+        },
+        {
+          "to": "region.nexus.data-fall",
+          "via": "path.ring",
+          "type": "walk"
+        },
+        {
+          "to": "region.nexus.server-bay",
+          "via": "path.ring",
+          "type": "walk"
+        }
+      ],
+      "extensions": {
+        "key": "router-ring"
+      }
+    },
+    {
+      "regionId": "region.nexus.terminal-hall",
+      "name": "终端厅",
+      "type": "teaching",
+      "bounds": {
+        "x": [
+          -50,
+          -18
+        ],
+        "z": [
+          -4,
+          28
+        ],
+        "y": [
+          0.2,
+          12
+        ]
+      },
+      "polygon": [
+        [
+          -50,
+          -4
+        ],
+        [
+          -18,
+          -4
+        ],
+        [
+          -18,
+          28
+        ],
+        [
+          -50,
+          28
+        ]
+      ],
+      "elevation": 0.2,
+      "mapColor": "#354C5E",
+      "mapLabel": [
+        0,
+        -2
+      ],
+      "teachingPurpose": "承载结构、接口、依赖与抽象关系型知识槽。",
+      "gamePurpose": "终端厅入口、结构知识槽。",
+      "buildings": [
+        "building.terminal-hall"
+      ],
+      "npcs": [
+        "npc.mentor"
+      ],
+      "interactables": [
+        "int.nexus.slot.slot-a"
+      ],
+      "quests": [],
+      "landmarks": [],
+      "entryCondition": "从相邻区域步行进入。",
+      "exitCondition": "可随时离开。",
+      "connections": [
+        {
+          "to": "region.nexus.router-ring",
+          "via": "path.terminal",
+          "type": "walk"
+        },
+        {
+          "to": "region.nexus.router-ring",
+          "via": "path.ring",
+          "type": "walk"
+        },
+        {
+          "to": "region.nexus.data-fall",
+          "via": "path.fall",
+          "type": "walk"
+        }
+      ],
+      "extensions": {
+        "key": "terminal-hall"
+      }
+    },
+    {
+      "regionId": "region.nexus.server-bay",
+      "name": "服务器舱",
+      "type": "teaching",
+      "bounds": {
+        "x": [
+          18,
+          50
+        ],
+        "z": [
+          -4,
+          28
+        ],
+        "y": [
+          0.2,
+          12
+        ]
+      },
+      "polygon": [
+        [
+          18,
+          -4
+        ],
+        [
+          50,
+          -4
+        ],
+        [
+          50,
+          28
+        ],
+        [
+          18,
+          28
+        ]
+      ],
+      "elevation": 0.2,
+      "mapColor": "#324A5A",
+      "mapLabel": [
+        0,
+        -2
+      ],
+      "teachingPurpose": "承载算法、流程、状态与资源型知识槽。",
+      "gamePurpose": "服务器舱入口、算法知识槽。",
+      "buildings": [
+        "building.server-bay"
+      ],
+      "npcs": [
+        "npc.operator"
+      ],
+      "interactables": [
+        "int.nexus.slot.slot-b"
+      ],
+      "quests": [],
+      "landmarks": [],
+      "entryCondition": "从相邻区域步行进入。",
+      "exitCondition": "可随时离开。",
+      "connections": [
+        {
+          "to": "region.nexus.router-ring",
+          "via": "path.server",
+          "type": "walk"
+        },
+        {
+          "to": "region.nexus.router-ring",
+          "via": "path.ring",
+          "type": "walk"
+        },
+        {
+          "to": "region.nexus.data-fall",
+          "via": "path.fall",
+          "type": "walk"
+        }
+      ],
+      "extensions": {
+        "key": "server-bay"
+      }
+    },
+    {
+      "regionId": "region.nexus.data-fall",
+      "name": "数据瀑布",
+      "type": "teaching",
+      "bounds": {
+        "x": [
+          -20,
+          20
+        ],
+        "z": [
+          -18,
+          8
+        ],
+        "y": [
+          0.2,
+          12
+        ]
+      },
+      "polygon": [
+        [
+          -20,
+          -18
+        ],
+        [
+          20,
+          -18
+        ],
+        [
+          20,
+          8
+        ],
+        [
+          -20,
+          8
+        ]
+      ],
+      "elevation": 0.2,
+      "mapColor": "#30485A",
+      "mapLabel": [
+        0,
+        -16
+      ],
+      "teachingPurpose": "承载图、网络、因果与系统型知识槽。",
+      "gamePurpose": "数据瀑布、网络知识槽、NPC 活动区。",
+      "buildings": [],
+      "npcs": [],
+      "interactables": [
+        "int.nexus.slot.slot-c"
+      ],
+      "quests": [],
+      "landmarks": [],
+      "entryCondition": "从相邻区域步行进入。",
+      "exitCondition": "可随时离开。",
+      "connections": [
+        {
+          "to": "region.nexus.router-ring",
+          "via": "path.ring",
+          "type": "walk"
+        },
+        {
+          "to": "region.nexus.terminal-hall",
+          "via": "path.fall",
+          "type": "walk"
+        },
+        {
+          "to": "region.nexus.server-bay",
+          "via": "path.fall",
+          "type": "walk"
+        }
+      ],
+      "extensions": {
+        "key": "data-fall"
+      }
+    },
+    {
+      "regionId": "region.nexus.root-core",
+      "name": "根节点核心",
+      "type": "climax",
+      "bounds": {
+        "x": [
+          -14,
+          14
+        ],
+        "z": [
+          -48,
+          -22
+        ],
+        "y": [
+          0.2,
+          12
+        ]
+      },
+      "polygon": [
+        [
+          -14,
+          -48
+        ],
+        [
+          14,
+          -48
+        ],
+        [
+          14,
+          -22
+        ],
+        [
+          -14,
+          -22
+        ]
+      ],
+      "elevation": 0.2,
+      "mapColor": "#3A5668",
+      "mapLabel": [
+        0,
+        -46
+      ],
+      "teachingPurpose": "综合校准；要求前三槽全部点亮。",
+      "gamePurpose": "终审终端、根节点方尖碑。",
+      "buildings": [
+        "building.root-tower"
+      ],
+      "npcs": [
+        "npc.sprite"
+      ],
+      "interactables": [
+        "int.nexus.slot.slot-climax"
+      ],
+      "quests": [],
+      "landmarks": [],
+      "entryCondition": "从相邻区域步行进入。",
+      "exitCondition": "完成三处知识槽后激活终审。",
+      "connections": [
+        {
+          "to": "region.nexus.router-ring",
+          "via": "path.main",
+          "type": "walk"
+        },
+        {
+          "to": "region.nexus.extension-node",
+          "via": "path.extension",
+          "type": "walk"
+        }
+      ],
+      "extensions": {
+        "key": "root-core"
+      }
+    },
+    {
+      "regionId": "region.nexus.extension-node",
+      "name": "扩展节点",
+      "type": "extension",
+      "bounds": {
+        "x": [
+          32,
+          50
+        ],
+        "z": [
+          -46,
+          -30
+        ],
+        "y": [
+          0.2,
+          12
+        ]
+      },
+      "polygon": [
+        [
+          32,
+          -46
+        ],
+        [
+          50,
+          -46
+        ],
+        [
+          50,
+          -30
+        ],
+        [
+          32,
+          -30
+        ]
+      ],
+      "elevation": 0.2,
+      "mapColor": "#2E4454",
+      "mapLabel": [
+        0,
+        -44
+      ],
+      "teachingPurpose": "预留扩展地块；WorldPatch 新增节点从这里接入。",
+      "gamePurpose": "扩展标记、未来节点。",
+      "buildings": [],
+      "npcs": [],
+      "interactables": [
+        "int.nexus.extension-marker"
+      ],
+      "quests": [],
+      "landmarks": [],
+      "entryCondition": "从相邻区域步行进入。",
+      "exitCondition": "可随时离开。",
+      "connections": [
+        {
+          "to": "region.nexus.root-core",
+          "via": "path.extension",
+          "type": "walk"
+        }
+      ],
+      "extensions": {
+        "key": "extension-node"
+      }
+    }
+  ],
+  "terrain": {
+    "base": {
+      "id": "terrain.base",
+      "name": "数字抽象枢纽基面",
+      "y": 0,
+      "material": "dark-grid",
+      "color": "#2E3E50"
+    },
+    "layers": [
+      {
+        "id": "terrain.nexus.interface-gate",
+        "name": "接口门台地",
+        "y": 0.2,
+        "bounds": {
+          "x": [
+            -12,
+            12
+          ],
+          "z": [
+            36,
+            50
+          ],
+          "y": [
+            0.2,
+            0.2
+          ]
+        },
+        "surface": "stone-tile",
+        "color": "#334A5C"
+      },
+      {
+        "id": "terrain.nexus.router-ring",
+        "name": "路由环台地",
+        "y": 0.2,
+        "bounds": {
+          "x": [
+            -16,
+            16
+          ],
+          "z": [
+            10,
+            34
+          ],
+          "y": [
+            0.2,
+            0.2
+          ]
+        },
+        "surface": "stone-tile",
+        "color": "#3A5264"
+      },
+      {
+        "id": "terrain.nexus.terminal-hall",
+        "name": "终端厅台地",
+        "y": 0.2,
+        "bounds": {
+          "x": [
+            -50,
+            -18
+          ],
+          "z": [
+            -4,
+            28
+          ],
+          "y": [
+            0.2,
+            0.2
+          ]
+        },
+        "surface": "grass",
+        "color": "#354C5E"
+      },
+      {
+        "id": "terrain.nexus.server-bay",
+        "name": "服务器舱台地",
+        "y": 0.2,
+        "bounds": {
+          "x": [
+            18,
+            50
+          ],
+          "z": [
+            -4,
+            28
+          ],
+          "y": [
+            0.2,
+            0.2
+          ]
+        },
+        "surface": "grass",
+        "color": "#324A5A"
+      },
+      {
+        "id": "terrain.nexus.data-fall",
+        "name": "数据瀑布台地",
+        "y": 0.2,
+        "bounds": {
+          "x": [
+            -20,
+            20
+          ],
+          "z": [
+            -18,
+            8
+          ],
+          "y": [
+            0.2,
+            0.2
+          ]
+        },
+        "surface": "grass",
+        "color": "#30485A"
+      },
+      {
+        "id": "terrain.nexus.root-core",
+        "name": "根节点核心台地",
+        "y": 0.2,
+        "bounds": {
+          "x": [
+            -14,
+            14
+          ],
+          "z": [
+            -48,
+            -22
+          ],
+          "y": [
+            0.2,
+            0.2
+          ]
+        },
+        "surface": "grass",
+        "color": "#3A5668"
+      },
+      {
+        "id": "terrain.nexus.extension-node",
+        "name": "扩展节点台地",
+        "y": 0.1,
+        "bounds": {
+          "x": [
+            32,
+            50
+          ],
+          "z": [
+            -46,
+            -30
+          ],
+          "y": [
+            0.1,
+            0.1
+          ]
+        },
+        "surface": "gravel",
+        "color": "#2E4454"
+      }
+    ]
+  },
+  "paths": [
+    {
+      "pathId": "path.main",
+      "name": "主数据流",
+      "kind": "main",
+      "width": 6,
+      "points": [
+        [
+          0,
+          0.2,
+          50
+        ],
+        [
+          0,
+          0.2,
+          34
+        ],
+        [
+          0,
+          0.2,
+          10
+        ],
+        [
+          0,
+          0.2,
+          -22
+        ],
+        [
+          0,
+          0.2,
+          -31
+        ]
+      ],
+      "from": "region.nexus.interface-gate",
+      "to": "region.nexus.root-core",
+      "surface": "data-grid",
+      "extensions": {
+        "traffic": "player+npc"
+      }
+    },
+    {
+      "pathId": "path.terminal",
+      "name": "终端支路",
+      "kind": "secondary",
+      "width": 4,
+      "points": [
+        [
+          0,
+          0.2,
+          26
+        ],
+        [
+          -18,
+          0.2,
+          26
+        ],
+        [
+          -32,
+          0.2,
+          26
+        ],
+        [
+          -34,
+          0.2,
+          20
+        ]
+      ],
+      "from": "region.nexus.router-ring",
+      "to": "region.nexus.terminal-hall",
+      "surface": "data-grid",
+      "extensions": {
+        "traffic": "player"
+      }
+    },
+    {
+      "pathId": "path.server",
+      "name": "服务器支路",
+      "kind": "secondary",
+      "width": 4,
+      "points": [
+        [
+          0,
+          0.2,
+          26
+        ],
+        [
+          18,
+          0.2,
+          26
+        ],
+        [
+          32,
+          0.2,
+          26
+        ],
+        [
+          34,
+          0.2,
+          20
+        ]
+      ],
+      "from": "region.nexus.router-ring",
+      "to": "region.nexus.server-bay",
+      "surface": "data-grid",
+      "extensions": {
+        "traffic": "player"
+      }
+    },
+    {
+      "pathId": "path.ring",
+      "name": "环形总线",
+      "kind": "secondary",
+      "width": 4,
+      "points": [
+        [
+          -14,
+          0.2,
+          14
+        ],
+        [
+          -14,
+          0.2,
+          0
+        ],
+        [
+          14,
+          0.2,
+          0
+        ],
+        [
+          14,
+          0.2,
+          14
+        ]
+      ],
+      "from": "region.nexus.terminal-hall",
+      "to": "region.nexus.server-bay",
+      "surface": "data-grid",
+      "extensions": {
+        "traffic": "player"
+      }
+    },
+    {
+      "pathId": "path.fall",
+      "name": "数据瀑布步道",
+      "kind": "secondary",
+      "width": 4,
+      "points": [
+        [
+          -14,
+          0.2,
+          -8
+        ],
+        [
+          0,
+          0.2,
+          -14
+        ],
+        [
+          14,
+          0.2,
+          -8
+        ]
+      ],
+      "from": "region.nexus.terminal-hall",
+      "to": "region.nexus.server-bay",
+      "surface": "data-grid",
+      "extensions": {
+        "traffic": "player"
+      }
+    },
+    {
+      "pathId": "path.extension",
+      "name": "扩展总线",
+      "kind": "service",
+      "width": 4,
+      "points": [
+        [
+          14,
+          0.2,
+          -30
+        ],
+        [
+          32,
+          0.2,
+          -32
+        ]
+      ],
+      "from": "region.nexus.root-core",
+      "to": "region.nexus.extension-node",
+      "surface": "data-grid",
+      "extensions": {
+        "traffic": "player"
+      }
+    }
+  ],
+  "buildings": [
+    {
+      "buildingId": "building.terminal-hall",
+      "name": "终端厅",
+      "type": "enterable",
+      "footprint": {
+        "x": [
+          -41.05,
+          -26.95
+        ],
+        "z": [
+          6.75,
+          17.25
+        ],
+        "y": [
+          0,
+          8.4
+        ]
+      },
+      "height": 8.4,
+      "floors": 1,
+      "entrances": [
+        {
+          "id": "building.terminal-hall.door",
+          "position": [
+            -34,
+            0.2,
+            17.6
+          ],
+          "facing": "south",
+          "width": 2.2
+        }
+      ],
+      "interiorId": "interior.nexus.terminal-hall",
+      "theme": "玻璃与光带组成的终端厅；一层是接口与结构工位。",
+      "assetRefs": [
+        "arch.research-center-01"
+      ],
+      "extensions": {
+        "prefabAssetId": "arch.research-center-01",
+        "mapColor": "#3E5A6E",
+        "scaleMode": "fit-footprint"
+      }
+    },
+    {
+      "buildingId": "building.server-bay",
+      "name": "服务器舱",
+      "type": "enterable",
+      "footprint": {
+        "x": [
+          28.95,
+          39.05
+        ],
+        "z": [
+          6.75,
+          17.25
+        ],
+        "y": [
+          0,
+          6.1
+        ]
+      },
+      "height": 6.1,
+      "floors": 1,
+      "entrances": [
+        {
+          "id": "building.server-bay.door",
+          "position": [
+            34,
+            0.2,
+            18.6
+          ],
+          "facing": "south",
+          "width": 2.2
+        }
+      ],
+      "interiorId": "interior.nexus.server-bay",
+      "theme": "封闭服务器舱；内部是机柜与运维台。",
+      "assetRefs": [
+        "arch.laboratory-01"
+      ],
+      "extensions": {
+        "prefabAssetId": "arch.laboratory-01",
+        "mapColor": "#344E60",
+        "scaleMode": "fit-footprint"
+      }
+    },
+    {
+      "buildingId": "building.interface-kiosk",
+      "name": "接口岗亭",
+      "type": "service",
+      "footprint": {
+        "x": [
+          -9.5,
+          -4.5
+        ],
+        "z": [
+          42,
+          46
+        ],
+        "y": [
+          0,
+          3.2
+        ]
+      },
+      "height": 3.2,
+      "floors": 1,
+      "entrances": [
+        {
+          "id": "building.interface-kiosk.door",
+          "position": [
+            -7,
+            0.2,
+            42
+          ],
+          "facing": "south",
+          "width": 2.2
+        }
+      ],
+      "interiorId": null,
+      "theme": "发光接口岗亭，带权限扫描器。",
+      "assetRefs": [
+        "env.wall-low-01",
+        "env.wall-01",
+        "env.door-01"
+      ],
+      "extensions": {
+        "prefabAssetId": null,
+        "mapColor": "#2E4658",
+        "scaleMode": "fit-footprint"
+      }
+    },
+    {
+      "buildingId": "building.root-tower",
+      "name": "根节点塔",
+      "type": "landmark-building",
+      "footprint": {
+        "x": [
+          -3.1,
+          3.1
+        ],
+        "z": [
+          -38.25,
+          -31.75
+        ],
+        "y": [
+          0,
+          8.5
+        ]
+      },
+      "height": 8.5,
+      "floors": 1,
+      "entrances": [
+        {
+          "id": "building.root-tower.door",
+          "position": [
+            0,
+            0.2,
+            -31.6
+          ],
+          "facing": "south",
+          "width": 2.2
+        }
+      ],
+      "interiorId": null,
+      "theme": "根节点塔，塔身环绕青绿光带。",
+      "assetRefs": [
+        "arch.tower-01"
+      ],
+      "extensions": {
+        "prefabAssetId": "arch.tower-01",
+        "mapColor": "#3A5668",
+        "scaleMode": "fit-footprint"
+      }
+    }
+  ],
+  "interiors": [
+    {
+      "interiorId": "interior.nexus.terminal-hall",
+      "name": "终端厅 · 接口层",
+      "parentBuilding": "building.terminal-hall",
+      "sceneKey": "interior.nexus.terminal-hall",
+      "bounds": {
+        "x": [
+          -11,
+          11
+        ],
+        "z": [
+          -7,
+          7
+        ],
+        "y": [
+          0,
+          4.2
+        ]
+      },
+      "spawn": [
+        8.8,
+        0,
+        0
+      ],
+      "exitPortal": "portal.nexus.terminal-hall.exit",
+      "zones": [
+        {
+          "id": "zone.terminal.entry",
+          "name": "入口区",
+          "bounds": {
+            "x": [
+              5,
+              11
+            ],
+            "z": [
+              -5,
+              5
+            ],
+            "y": [
+              0,
+              0
+            ]
+          },
+          "type": "entry"
+        },
+        {
+          "id": "zone.terminal.interface",
+          "name": "接口区",
+          "bounds": {
+            "x": [
+              -6,
+              5
+            ],
+            "z": [
+              -5,
+              5
+            ],
+            "y": [
+              0,
+              0
+            ]
+          },
+          "type": "experiment"
+        },
+        {
+          "id": "zone.terminal.structure",
+          "name": "结构展示区",
+          "bounds": {
+            "x": [
+              -11,
+              -6
+            ],
+            "z": [
+              -5,
+              5
+            ],
+            "y": [
+              0,
+              0
+            ]
+          },
+          "type": "display"
+        }
+      ],
+      "layoutObjects": [
+        {
+          "id": "obj.nexus.terminal-hall.exit",
+          "label": "出口门",
+          "kind": "door",
+          "rect": [
+            8.799999999999999,
+            10.4,
+            -1.2,
+            1.2
+          ],
+          "position": [
+            9.6,
+            0
+          ],
+          "assetId": "env.door-02",
+          "rotationDeg": 90,
+          "scale": 1
+        },
+        {
+          "id": "obj.nexus.terminal-hall.1",
+          "label": "接口门",
+          "kind": "furniture",
+          "position": [
+            9.6,
+            0
+          ],
+          "assetId": "env.door-02",
+          "rotationDeg": 90,
+          "scale": 1
+        },
+        {
+          "id": "obj.nexus.terminal-hall.2",
+          "label": "终端 A",
+          "kind": "furniture",
+          "position": [
+            -7.4,
+            -4.6
+          ],
+          "assetId": "eq.computer-terminal-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.nexus.terminal-hall.3",
+          "label": "终端 B",
+          "kind": "furniture",
+          "position": [
+            -4.2,
+            -4.6
+          ],
+          "assetId": "eq.computer-terminal-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.nexus.terminal-hall.4",
+          "label": "终端 C",
+          "kind": "furniture",
+          "position": [
+            4.2,
+            -4.6
+          ],
+          "assetId": "eq.computer-terminal-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.nexus.terminal-hall.5",
+          "label": "终端 D",
+          "kind": "furniture",
+          "position": [
+            7.4,
+            -4.6
+          ],
+          "assetId": "eq.computer-terminal-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.nexus.terminal-hall.6",
+          "label": "数据墙",
+          "kind": "furniture",
+          "position": [
+            0,
+            -6.8
+          ],
+          "assetId": "eq-display-wall",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.nexus.terminal-hall.7",
+          "label": "路由控制台",
+          "kind": "furniture",
+          "position": [
+            0,
+            0
+          ],
+          "assetId": "eq.control-console-01",
+          "rotationDeg": 180,
+          "scale": 1
+        },
+        {
+          "id": "obj.nexus.terminal-hall.8",
+          "label": "数据屏 A",
+          "kind": "furniture",
+          "position": [
+            -7.4,
+            2.4
+          ],
+          "assetId": "eq-data-screen",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.nexus.terminal-hall.9",
+          "label": "数据屏 B",
+          "kind": "furniture",
+          "position": [
+            7.4,
+            2.4
+          ],
+          "assetId": "eq-data-screen",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.nexus.terminal-hall.10",
+          "label": "节点投影台",
+          "kind": "furniture",
+          "position": [
+            0,
+            3.8
+          ],
+          "assetId": "int.holographic-projector-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.nexus.terminal-hall.11",
+          "label": "接口基座 A",
+          "kind": "furniture",
+          "position": [
+            -4.4,
+            3.8
+          ],
+          "assetId": "int.interactive-pedestal-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.nexus.terminal-hall.12",
+          "label": "接口基座 B",
+          "kind": "furniture",
+          "position": [
+            4.4,
+            3.8
+          ],
+          "assetId": "int.interactive-pedestal-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.nexus.terminal-hall.13",
+          "label": "吊灯",
+          "kind": "furniture",
+          "position": [
+            0,
+            -1.2
+          ],
+          "assetId": "deco.ceiling-lamp-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.nexus.terminal-hall.14",
+          "label": "盆栽",
+          "kind": "furniture",
+          "position": [
+            8.6,
+            5
+          ],
+          "assetId": "deco.plant-01",
+          "rotationDeg": 0,
+          "scale": 1
+        }
+      ],
+      "npcs": [
+        "npc.mentor"
+      ],
+      "interactables": [],
+      "quests": [
+        "quest.nexus.arrival",
+        "quest.nexus.calibration"
+      ],
+      "assetRefs": [
+        "env.door-02",
+        "eq.computer-terminal-01",
+        "eq-display-wall",
+        "eq.control-console-01",
+        "eq-data-screen",
+        "int.holographic-projector-01",
+        "int.interactive-pedestal-01",
+        "deco.ceiling-lamp-01",
+        "deco.plant-01"
+      ],
+      "extensions": {
+        "theme": "冷白、深蓝与青绿光带；节点、环线、数据瀑布与浮台组成的数字抽象空间。",
+        "roomType": "terminal-hall",
+        "fogColor": "#5A7A8A"
+      }
+    },
+    {
+      "interiorId": "interior.nexus.server-bay",
+      "name": "服务器舱 · 运维层",
+      "parentBuilding": "building.server-bay",
+      "sceneKey": "interior.nexus.server-bay",
+      "bounds": {
+        "x": [
+          -10,
+          10
+        ],
+        "z": [
+          -7,
+          7
+        ],
+        "y": [
+          0,
+          4.4
+        ]
+      },
+      "spawn": [
+        8.2,
+        0,
+        0
+      ],
+      "exitPortal": "portal.nexus.server-bay.exit",
+      "zones": [
+        {
+          "id": "zone.server.entry",
+          "name": "入口区",
+          "bounds": {
+            "x": [
+              5,
+              10
+            ],
+            "z": [
+              -5,
+              5
+            ],
+            "y": [
+              0,
+              0
+            ]
+          },
+          "type": "entry"
+        },
+        {
+          "id": "zone.server.rack",
+          "name": "机柜区",
+          "bounds": {
+            "x": [
+              -6,
+              5
+            ],
+            "z": [
+              -5,
+              5
+            ],
+            "y": [
+              0,
+              0
+            ]
+          },
+          "type": "storage"
+        },
+        {
+          "id": "zone.server.ops",
+          "name": "运维区",
+          "bounds": {
+            "x": [
+              -10,
+              -6
+            ],
+            "z": [
+              -5,
+              5
+            ],
+            "y": [
+              0,
+              0
+            ]
+          },
+          "type": "experiment"
+        }
+      ],
+      "layoutObjects": [
+        {
+          "id": "obj.nexus.server-bay.exit",
+          "label": "出口门",
+          "kind": "door",
+          "rect": [
+            8.799999999999999,
+            10.4,
+            -1.2,
+            1.2
+          ],
+          "position": [
+            9.6,
+            0
+          ],
+          "assetId": "env.door-02",
+          "rotationDeg": 90,
+          "scale": 1
+        },
+        {
+          "id": "obj.nexus.server-bay.1",
+          "label": "舱门",
+          "kind": "furniture",
+          "position": [
+            9.6,
+            0
+          ],
+          "assetId": "env.door-02",
+          "rotationDeg": 90,
+          "scale": 1
+        },
+        {
+          "id": "obj.nexus.server-bay.2",
+          "label": "机柜 A",
+          "kind": "furniture",
+          "position": [
+            -7,
+            -4.8
+          ],
+          "assetId": "eq.industrial-machine-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.nexus.server-bay.3",
+          "label": "机柜 B",
+          "kind": "furniture",
+          "position": [
+            -3.2,
+            -4.8
+          ],
+          "assetId": "eq.industrial-machine-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.nexus.server-bay.4",
+          "label": "机柜 C",
+          "kind": "furniture",
+          "position": [
+            3.2,
+            -4.8
+          ],
+          "assetId": "eq.industrial-machine-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.nexus.server-bay.5",
+          "label": "机柜 D",
+          "kind": "furniture",
+          "position": [
+            7,
+            -4.8
+          ],
+          "assetId": "eq.industrial-machine-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.nexus.server-bay.6",
+          "label": "运维控制台",
+          "kind": "furniture",
+          "position": [
+            0,
+            -0.6
+          ],
+          "assetId": "eq.control-console-01",
+          "rotationDeg": 180,
+          "scale": 1
+        },
+        {
+          "id": "obj.nexus.server-bay.7",
+          "label": "监控终端 A",
+          "kind": "furniture",
+          "position": [
+            -7,
+            2.4
+          ],
+          "assetId": "eq.computer-terminal-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.nexus.server-bay.8",
+          "label": "监控终端 B",
+          "kind": "furniture",
+          "position": [
+            7,
+            2.4
+          ],
+          "assetId": "eq.computer-terminal-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.nexus.server-bay.9",
+          "label": "状态屏 A",
+          "kind": "furniture",
+          "position": [
+            -7,
+            5.2
+          ],
+          "assetId": "eq.display-screen-01",
+          "rotationDeg": 180,
+          "scale": 1
+        },
+        {
+          "id": "obj.nexus.server-bay.10",
+          "label": "状态屏 B",
+          "kind": "furniture",
+          "position": [
+            7,
+            5.2
+          ],
+          "assetId": "eq.display-screen-01",
+          "rotationDeg": 180,
+          "scale": 1
+        },
+        {
+          "id": "obj.nexus.server-bay.11",
+          "label": "冷却罐",
+          "kind": "furniture",
+          "position": [
+            8.6,
+            -1.4
+          ],
+          "assetId": "eq.storage-equipment-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.nexus.server-bay.12",
+          "label": "吊灯",
+          "kind": "furniture",
+          "position": [
+            0,
+            2.4
+          ],
+          "assetId": "deco.ceiling-lamp-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.nexus.server-bay.13",
+          "label": "节点基座",
+          "kind": "furniture",
+          "position": [
+            3.8,
+            3.8
+          ],
+          "assetId": "int.interactive-pedestal-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.nexus.server-bay.14",
+          "label": "盆栽",
+          "kind": "furniture",
+          "position": [
+            -8.6,
+            5
+          ],
+          "assetId": "deco.plant-01",
+          "rotationDeg": 0,
+          "scale": 1
+        }
+      ],
+      "npcs": [
+        "npc.operator"
+      ],
+      "interactables": [],
+      "quests": [
+        "quest.nexus.arrival",
+        "quest.nexus.calibration"
+      ],
+      "assetRefs": [
+        "env.door-02",
+        "eq.industrial-machine-01",
+        "eq.control-console-01",
+        "eq.computer-terminal-01",
+        "eq.display-screen-01",
+        "eq.storage-equipment-01",
+        "deco.ceiling-lamp-01",
+        "int.interactive-pedestal-01",
+        "deco.plant-01"
+      ],
+      "extensions": {
+        "theme": "冷白、深蓝与青绿光带；节点、环线、数据瀑布与浮台组成的数字抽象空间。",
+        "roomType": "server-bay",
+        "fogColor": "#5A7A8A"
+      }
+    }
+  ],
+  "landmarks": [
+    {
+      "landmarkId": "landmark.nexus.hub",
+      "name": "数字抽象枢纽中央地标",
+      "type": "concept",
+      "regionId": "region.nexus.router-ring",
+      "position": [
+        0,
+        0.2,
+        18
+      ],
+      "assetRefs": [
+        "env.pillar-01",
+        "deco.prop-01"
+      ],
+      "narrativeMeaning": "模板方向枢纽；三条教学支路从脚下展开。"
+    },
+    {
+      "landmarkId": "landmark.nexus.climax",
+      "name": "终审地标",
+      "type": "terminal",
+      "regionId": "region.nexus.root-core",
+      "position": [
+        0,
+        0.2,
+        -26.5
+      ],
+      "assetRefs": [
+        "int.interactive-pedestal-01",
+        "deco.prop-01"
+      ],
+      "narrativeMeaning": "模板校准终端；三处知识槽全部点亮后响应。"
+    }
+  ],
+  "npcs": [
+    {
+      "npcId": "npc.gatekeeper",
+      "name": "零号",
+      "title": "接口守卫",
+      "role": "quest-giver",
+      "sceneId": "region.nexus.interface-gate",
+      "position": [
+        0,
+        0,
+        45.5
+      ],
+      "facing": [
+        0,
+        0,
+        -1
+      ],
+      "appearance": {
+        "bodyColor": "#2E6E6A",
+        "accentColor": "#3ED0C0",
+        "silhouette": "worker"
+      },
+      "dialogueTopics": [
+        "权限校验",
+        "拓扑图",
+        "三处节点槽"
+      ],
+      "barks": [
+        "没有权限，就没有节点。",
+        "先看拓扑，再连边。"
+      ],
+      "questIds": [
+        "quest.nexus.arrival"
+      ],
+      "extensions": {
+        "characterAssetId": "char.npc-01",
+        "intro": "接口门只认有效令牌。先校验权限，再去路由环看拓扑；不要跳过依赖。"
+      }
+    },
+    {
+      "npcId": "npc.admin",
+      "name": "系统管理员",
+      "title": "路由管理员",
+      "role": "guide",
+      "sceneId": "region.nexus.router-ring",
+      "position": [
+        -6,
+        0,
+        28
+      ],
+      "facing": [
+        1,
+        0,
+        0
+      ],
+      "appearance": {
+        "bodyColor": "#2E5A6A",
+        "accentColor": "#3ED0C0",
+        "silhouette": "guide"
+      },
+      "dialogueTopics": [
+        "终端厅",
+        "服务器舱",
+        "数据瀑布"
+      ],
+      "barks": [
+        "先画依赖图。",
+        "环上不要留单向死路。"
+      ],
+      "questIds": [
+        "quest.nexus.calibration"
+      ],
+      "extensions": {
+        "characterAssetId": "char.researcher-01",
+        "intro": "路由环向西是终端厅，向东是服务器舱，向北是数据瀑布。三处都点亮，根节点才会收拓扑记录。"
+      }
+    },
+    {
+      "npcId": "npc.mentor",
+      "name": "栈老师",
+      "title": "结构导师",
+      "role": "teacher",
+      "sceneId": "region.nexus.terminal-hall",
+      "position": [
+        -2,
+        0,
+        -3.4
+      ],
+      "facing": [
+        0,
+        0,
+        1
+      ],
+      "appearance": {
+        "bodyColor": "#2E5A7A",
+        "accentColor": "#3ED0C0",
+        "silhouette": "scholar"
+      },
+      "dialogueTopics": [
+        "结构",
+        "接口",
+        "抽象"
+      ],
+      "barks": [
+        "先定接口，再写实现。",
+        "抽象不是模糊。"
+      ],
+      "questIds": [],
+      "extensions": {
+        "characterAssetId": "char.teacher-01",
+        "intro": "终端厅承载结构、接口和抽象关系。先把部件与边界画清楚，再谈实现。"
+      }
+    },
+    {
+      "npcId": "npc.operator",
+      "name": "运维员",
+      "title": "服务器舱运维",
+      "role": "teacher",
+      "sceneId": "region.nexus.server-bay",
+      "position": [
+        3,
+        0,
+        3.6
+      ],
+      "facing": [
+        0,
+        0,
+        -1
+      ],
+      "appearance": {
+        "bodyColor": "#2E4E6A",
+        "accentColor": "#3ED0C0",
+        "silhouette": "scholar"
+      },
+      "dialogueTopics": [
+        "算法",
+        "资源",
+        "状态"
+      ],
+      "barks": [
+        "先看边界条件。",
+        "状态变化要可追踪。"
+      ],
+      "questIds": [],
+      "extensions": {
+        "characterAssetId": "char.researcher-01",
+        "intro": "服务器舱承载算法、流程、状态与资源约束。先看复杂度，再看实现。"
+      }
+    },
+    {
+      "npcId": "npc.sprite",
+      "name": "数据精灵",
+      "title": "根节点看守",
+      "role": "guide",
+      "sceneId": "region.nexus.root-core",
+      "position": [
+        3.5,
+        0,
+        -27
+      ],
+      "facing": [
+        0,
+        0,
+        1
+      ],
+      "appearance": {
+        "bodyColor": "#2E6E7A",
+        "accentColor": "#3ED0C0",
+        "silhouette": "guide"
+      },
+      "dialogueTopics": [
+        "终审终端",
+        "拓扑记录",
+        "扩展节点"
+      ],
+      "barks": [
+        "节点可以多，边要有意义。",
+        "扩展节点从总线接。"
+      ],
+      "questIds": [
+        "quest.nexus.calibration"
+      ],
+      "extensions": {
+        "characterAssetId": "char.npc-01",
+        "intro": "根节点只认完整拓扑记录。三处节点槽全亮，终端才会合并图。"
+      }
+    }
+  ],
+  "quests": [
+    {
+      "questId": "quest.nexus.arrival",
+      "title": "抵达与导览",
+      "type": "main",
+      "giver": "npc.gatekeeper",
+      "regionId": "region.nexus.interface-gate",
+      "prerequisites": [],
+      "objectiveIds": [],
+      "activityIds": [
+        "act.nexus.map",
+        "act.nexus.slot-a"
+      ],
+      "evidenceIds": [],
+      "completion": "与引导员交谈，查看地图碑，进入任意一座可进入建筑。",
+      "rewards": {
+        "unlockRegions": [],
+        "unlockQuests": [
+          "quest.nexus.calibration"
+        ],
+        "items": [
+          "item.template-badge"
+        ]
+      },
+      "mapBadge": [
+        -6,
+        33
+      ]
+    },
+    {
+      "questId": "quest.nexus.calibration",
+      "title": "模板校准",
+      "type": "main",
+      "giver": "npc.admin",
+      "regionId": "region.nexus.router-ring",
+      "prerequisites": [
+        "quest.nexus.arrival"
+      ],
+      "objectiveIds": [],
+      "activityIds": [
+        "act.nexus.slot-a",
+        "act.nexus.slot-b",
+        "act.nexus.slot-c",
+        "act.nexus.slot-climax"
+      ],
+      "evidenceIds": [],
+      "completion": "点亮三处教学知识槽，再到终审终端完成模板校准。",
+      "rewards": {
+        "unlockRegions": [],
+        "unlockQuests": [],
+        "items": [
+          "item.template-calibrated"
+        ]
+      },
+      "mapBadge": [
+        0,
+        -26
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "activityId": "act.nexus.map",
+      "title": "数字抽象枢纽基础循环",
+      "type": "dialogue",
+      "mode": "exploration",
+      "regionId": "region.nexus.interface-gate",
+      "npcId": "npc.gatekeeper",
+      "interactableId": "int.nexus.map-stele",
+      "objectiveIds": [],
+      "knowledgePointIds": [],
+      "gameDesignTaskIds": [],
+      "required": true,
+      "interaction": {
+        "type": "dialogue",
+        "actions": [
+          "talk",
+          "inspect-map",
+          "enter-building"
+        ],
+        "validator": "template.orientation"
+      },
+      "assessmentId": null,
+      "note": "模板基础循环：与引导员对话、查看地图碑、进入任一建筑。"
+    },
+    {
+      "activityId": "act.nexus.extension",
+      "title": "扩展地块检查",
+      "type": "inspection",
+      "mode": "exploration",
+      "regionId": "region.nexus.extension-node",
+      "interactableId": "int.nexus.extension-marker",
+      "objectiveIds": [],
+      "knowledgePointIds": [],
+      "gameDesignTaskIds": [],
+      "required": false,
+      "interaction": {
+        "type": "inspection",
+        "actions": [
+          "inspect"
+        ],
+        "validator": "template.extension-marker"
+      },
+      "assessmentId": null,
+      "note": "展示 WorldPatch 可接入位置；不产生学习证据。"
+    },
+    {
+      "activityId": "act.nexus.npc.greeter",
+      "title": "零号 · 接口守卫",
+      "type": "dialogue",
+      "mode": "exploration",
+      "regionId": "region.nexus.interface-gate",
+      "npcId": "npc.gatekeeper",
+      "objectiveIds": [],
+      "knowledgePointIds": [],
+      "gameDesignTaskIds": [],
+      "required": true,
+      "interaction": {
+        "type": "dialogue",
+        "actions": [
+          "talk",
+          "ask-topic"
+        ],
+        "validator": "dialogue.flags"
+      },
+      "assessmentId": null,
+      "note": "接口门只认有效令牌。先校验权限，再去路由环看拓扑；不要跳过依赖。"
+    },
+    {
+      "activityId": "act.nexus.npc.guide",
+      "title": "系统管理员 · 路由管理员",
+      "type": "dialogue",
+      "mode": "exploration",
+      "regionId": "region.nexus.router-ring",
+      "npcId": "npc.admin",
+      "objectiveIds": [],
+      "knowledgePointIds": [],
+      "gameDesignTaskIds": [],
+      "required": true,
+      "interaction": {
+        "type": "dialogue",
+        "actions": [
+          "talk",
+          "ask-topic"
+        ],
+        "validator": "dialogue.flags"
+      },
+      "assessmentId": null,
+      "note": "路由环向西是终端厅，向东是服务器舱，向北是数据瀑布。三处都点亮，根节点才会收拓扑记录。"
+    },
+    {
+      "activityId": "act.nexus.npc.mentor",
+      "title": "栈老师 · 结构导师",
+      "type": "dialogue",
+      "mode": "exploration",
+      "regionId": "region.nexus.terminal-hall",
+      "npcId": "npc.mentor",
+      "objectiveIds": [],
+      "knowledgePointIds": [],
+      "gameDesignTaskIds": [],
+      "required": false,
+      "interaction": {
+        "type": "dialogue",
+        "actions": [
+          "talk",
+          "ask-topic"
+        ],
+        "validator": "dialogue.flags"
+      },
+      "assessmentId": null,
+      "note": "终端厅承载结构、接口和抽象关系。先把部件与边界画清楚，再谈实现。"
+    },
+    {
+      "activityId": "act.nexus.npc.operator",
+      "title": "运维员 · 服务器舱运维",
+      "type": "dialogue",
+      "mode": "exploration",
+      "regionId": "region.nexus.server-bay",
+      "npcId": "npc.operator",
+      "objectiveIds": [],
+      "knowledgePointIds": [],
+      "gameDesignTaskIds": [],
+      "required": false,
+      "interaction": {
+        "type": "dialogue",
+        "actions": [
+          "talk",
+          "ask-topic"
+        ],
+        "validator": "dialogue.flags"
+      },
+      "assessmentId": null,
+      "note": "服务器舱承载算法、流程、状态与资源约束。先看复杂度，再看实现。"
+    },
+    {
+      "activityId": "act.nexus.npc.sprite",
+      "title": "数据精灵 · 根节点看守",
+      "type": "dialogue",
+      "mode": "exploration",
+      "regionId": "region.nexus.root-core",
+      "npcId": "npc.sprite",
+      "objectiveIds": [],
+      "knowledgePointIds": [],
+      "gameDesignTaskIds": [],
+      "required": true,
+      "interaction": {
+        "type": "dialogue",
+        "actions": [
+          "talk",
+          "ask-topic"
+        ],
+        "validator": "dialogue.flags"
+      },
+      "assessmentId": null,
+      "note": "根节点只认完整拓扑记录。三处节点槽全亮，终端才会合并图。"
+    },
+    {
+      "activityId": "act.nexus.slot-a",
+      "title": "结构接口槽校准",
+      "type": "inspection",
+      "mode": "exploration",
+      "regionId": "region.nexus.terminal-hall",
+      "interactableId": "int.nexus.slot.slot-a",
+      "objectiveIds": [],
+      "knowledgePointIds": [],
+      "gameDesignTaskIds": [],
+      "required": true,
+      "interaction": {
+        "type": "inspection",
+        "actions": [
+          "inspect",
+          "activate-slot"
+        ],
+        "validator": "template.slot-probe"
+      },
+      "assessmentId": null,
+      "note": "终端厅最适合先接入哪类知识？"
+    },
+    {
+      "activityId": "act.nexus.slot-b",
+      "title": "算法流程槽校准",
+      "type": "inspection",
+      "mode": "exploration",
+      "regionId": "region.nexus.server-bay",
+      "interactableId": "int.nexus.slot.slot-b",
+      "objectiveIds": [],
+      "knowledgePointIds": [],
+      "gameDesignTaskIds": [],
+      "required": true,
+      "interaction": {
+        "type": "inspection",
+        "actions": [
+          "inspect",
+          "activate-slot"
+        ],
+        "validator": "template.slot-probe"
+      },
+      "assessmentId": null,
+      "note": "服务器舱最适合训练什么？"
+    },
+    {
+      "activityId": "act.nexus.slot-c",
+      "title": "网络因果槽校准",
+      "type": "inspection",
+      "mode": "exploration",
+      "regionId": "region.nexus.data-fall",
+      "interactableId": "int.nexus.slot.slot-c",
+      "objectiveIds": [],
+      "knowledgePointIds": [],
+      "gameDesignTaskIds": [],
+      "required": true,
+      "interaction": {
+        "type": "inspection",
+        "actions": [
+          "inspect",
+          "activate-slot"
+        ],
+        "validator": "template.slot-probe"
+      },
+      "assessmentId": null,
+      "note": "数据瀑布最适合观察什么？"
+    },
+    {
+      "activityId": "act.nexus.slot-climax",
+      "title": "综合校准槽校准",
+      "type": "inspection",
+      "mode": "exploration",
+      "regionId": "region.nexus.root-core",
+      "interactableId": "int.nexus.slot.slot-climax",
+      "objectiveIds": [],
+      "knowledgePointIds": [],
+      "gameDesignTaskIds": [],
+      "required": false,
+      "interaction": {
+        "type": "inspection",
+        "actions": [
+          "inspect",
+          "activate-slot"
+        ],
+        "validator": "template.slot-probe"
+      },
+      "assessmentId": null,
+      "note": "根节点核心在什么条件下开放？"
+    }
+  ],
+  "interactables": [
+    {
+      "interactableId": "int.nexus.quest-board",
+      "name": "基础循环任务板",
+      "kind": "quest-board",
+      "location": {
+        "scene": "region.nexus.interface-gate",
+        "position": [
+          0,
+          0.2,
+          41
+        ]
+      },
+      "assetRefs": [
+        "eq.display-screen-01",
+        "env.pillar-01"
+      ],
+      "interaction": "inspect",
+      "activityId": "act.nexus.map",
+      "state": "available",
+      "extensions": {
+        "purpose": "显示模板基础循环与当前进度"
+      }
+    },
+    {
+      "interactableId": "int.nexus.map-stele",
+      "name": "模板地图碑",
+      "kind": "map-stele",
+      "location": {
+        "scene": "region.nexus.router-ring",
+        "position": [
+          -6,
+          0.2,
+          31
+        ]
+      },
+      "assetRefs": [
+        "int.holographic-projector-01",
+        "env.pillar-01"
+      ],
+      "interaction": "inspect",
+      "activityId": "act.nexus.map",
+      "state": "available",
+      "extensions": {
+        "purpose": "展示 7 个区域、2 座可进入建筑与 3 条知识支路"
+      }
+    },
+    {
+      "interactableId": "int.nexus.extension-marker",
+      "name": "扩展地块标记",
+      "kind": "extension-marker",
+      "location": {
+        "scene": "region.nexus.extension-node",
+        "position": [
+          41,
+          0.1,
+          -38
+        ]
+      },
+      "assetRefs": [
+        "env.pillar-01",
+        "deco.prop-01"
+      ],
+      "interaction": "inspect",
+      "activityId": "act.nexus.extension",
+      "state": "available",
+      "extensions": {
+        "purpose": "WorldPatch 扩展入口；显示可新增区域/建筑/槽位"
+      }
+    },
+    {
+      "interactableId": "int.nexus.slot.slot-a",
+      "name": "结构接口槽控制台",
+      "kind": "knowledge-slot-console",
+      "location": {
+        "scene": "region.nexus.terminal-hall",
+        "position": [
+          -30,
+          0.2,
+          26
+        ]
+      },
+      "assetRefs": [
+        "int.interactive-pedestal-01",
+        "eq.display-screen-01"
+      ],
+      "interaction": "inspect",
+      "activityId": "act.nexus.slot-a",
+      "state": "available",
+      "extensions": {
+        "slotId": "slot.nexus.a",
+        "probe": {
+          "prompt": "终端厅最适合先接入哪类知识？",
+          "options": [
+            "结构拆分与接口定义",
+            "高温反应",
+            "历史年代"
+          ],
+          "answer": 0,
+          "success": "结构接口槽已点亮：这里接受可拆分、可连接的结构知识。",
+          "failure": "终端厅关心结构、接口与抽象关系。"
+        },
+        "unlockRule": "always"
+      }
+    },
+    {
+      "interactableId": "int.nexus.slot.slot-b",
+      "name": "算法流程槽控制台",
+      "kind": "knowledge-slot-console",
+      "location": {
+        "scene": "region.nexus.server-bay",
+        "position": [
+          30,
+          0.2,
+          26
+        ]
+      },
+      "assetRefs": [
+        "int.interactive-pedestal-01",
+        "eq.display-screen-01"
+      ],
+      "interaction": "inspect",
+      "activityId": "act.nexus.slot-b",
+      "state": "available",
+      "extensions": {
+        "slotId": "slot.nexus.b",
+        "probe": {
+          "prompt": "服务器舱最适合训练什么？",
+          "options": [
+            "算法流程与状态追踪",
+            "合唱排练",
+            "文物修复"
+          ],
+          "answer": 0,
+          "success": "算法流程槽已点亮：这里接受可执行、可追踪的流程。",
+          "failure": "服务器舱训练算法、状态与资源约束。"
+        },
+        "unlockRule": "always"
+      }
+    },
+    {
+      "interactableId": "int.nexus.slot.slot-c",
+      "name": "网络因果槽控制台",
+      "kind": "knowledge-slot-console",
+      "location": {
+        "scene": "region.nexus.data-fall",
+        "position": [
+          0,
+          0.2,
+          -6
+        ]
+      },
+      "assetRefs": [
+        "int.interactive-pedestal-01",
+        "eq.display-screen-01"
+      ],
+      "interaction": "inspect",
+      "activityId": "act.nexus.slot-c",
+      "state": "available",
+      "extensions": {
+        "slotId": "slot.nexus.c",
+        "probe": {
+          "prompt": "数据瀑布最适合观察什么？",
+          "options": [
+            "节点之间的连接与因果",
+            "材料的硬度",
+            "色彩的冷暖"
+          ],
+          "answer": 0,
+          "success": "网络因果槽已点亮：这里接受节点、边与因果链。",
+          "failure": "数据瀑布展示的是连接、流向与因果。"
+        },
+        "unlockRule": "always"
+      }
+    },
+    {
+      "interactableId": "int.nexus.slot.slot-climax",
+      "name": "综合校准槽控制台",
+      "kind": "knowledge-slot-console",
+      "location": {
+        "scene": "region.nexus.root-core",
+        "position": [
+          0,
+          0.2,
+          -28
+        ]
+      },
+      "assetRefs": [
+        "int.interactive-pedestal-01",
+        "eq.display-screen-01"
+      ],
+      "interaction": "inspect",
+      "activityId": "act.nexus.slot-climax",
+      "state": "locked",
+      "extensions": {
+        "slotId": "slot.nexus.climax",
+        "probe": {
+          "prompt": "根节点核心在什么条件下开放？",
+          "options": [
+            "三处节点槽全部点亮",
+            "与接口守卫对话一次",
+            "进入终端厅即可"
+          ],
+          "answer": 0,
+          "success": "模板校准完成：数字抽象枢纽已准备好接入第一门计算课程。",
+          "failure": "根节点只认完整的拓扑链。"
+        },
+        "unlockRule": "all-3-slots-active"
+      }
+    }
+  ],
+  "spawnPoints": {
+    "spawn.player.start": {
+      "scene": "region.nexus.interface-gate",
+      "position": [
+        0,
+        0,
+        46
+      ],
+      "facing": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "spawn.player.respawn": {
+      "scene": "region.nexus.interface-gate",
+      "position": [
+        0,
+        0,
+        46
+      ],
+      "facing": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "spawn.nexus.start": {
+      "scene": "region.nexus.interface-gate",
+      "position": [
+        0,
+        0,
+        46
+      ],
+      "facing": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "spawn.nexus.respawn": {
+      "scene": "region.nexus.interface-gate",
+      "position": [
+        0,
+        0,
+        46
+      ],
+      "facing": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "spawn.nexus.outdoor": {
+      "scene": "region.nexus.interface-gate",
+      "position": [
+        0,
+        0,
+        44
+      ],
+      "facing": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "spawn.nexus.terminal-hall": {
+      "scene": "interior.nexus.terminal-hall",
+      "position": [
+        8.8,
+        0,
+        0
+      ],
+      "facing": [
+        -1,
+        0,
+        0
+      ]
+    },
+    "spawn.nexus.server-bay": {
+      "scene": "interior.nexus.server-bay",
+      "position": [
+        8.2,
+        0,
+        0
+      ],
+      "facing": [
+        -1,
+        0,
+        0
+      ]
+    }
+  },
+  "portals": [
+    {
+      "portalId": "portal.nexus.terminal.entry",
+      "name": "终端厅入口",
+      "from": {
+        "scene": "region.nexus.terminal-hall",
+        "position": [
+          -34,
+          0.2,
+          17.6
+        ],
+        "facing": "north"
+      },
+      "to": {
+        "scene": "interior.nexus.terminal-hall",
+        "spawn": "spawn.nexus.terminal-hall",
+        "position": [
+          8.8,
+          0,
+          0
+        ]
+      },
+      "trigger": "interact",
+      "interactionText": "进入终端厅",
+      "fadeSeconds": 0.3,
+      "exitPortalId": "portal.nexus.terminal-hall.exit"
+    },
+    {
+      "portalId": "portal.nexus.terminal-hall.exit",
+      "name": "终端厅 · 接口层出口",
+      "from": {
+        "scene": "interior.nexus.terminal-hall",
+        "position": [
+          9.8,
+          0,
+          0
+        ],
+        "facing": "east"
+      },
+      "to": {
+        "scene": "region.nexus.terminal-hall",
+        "spawn": "spawn.nexus.outdoor",
+        "position": [
+          -34,
+          0.2,
+          18.8
+        ]
+      },
+      "trigger": "interact",
+      "interactionText": "返回户外",
+      "fadeSeconds": 0.3,
+      "exitPortalId": "portal.nexus.terminal.entry"
+    },
+    {
+      "portalId": "portal.nexus.server.entry",
+      "name": "服务器舱入口",
+      "from": {
+        "scene": "region.nexus.server-bay",
+        "position": [
+          34,
+          0.2,
+          18.6
+        ],
+        "facing": "north"
+      },
+      "to": {
+        "scene": "interior.nexus.server-bay",
+        "spawn": "spawn.nexus.server-bay",
+        "position": [
+          8.2,
+          0,
+          0
+        ]
+      },
+      "trigger": "interact",
+      "interactionText": "进入服务器舱",
+      "fadeSeconds": 0.3,
+      "exitPortalId": "portal.nexus.server-bay.exit"
+    },
+    {
+      "portalId": "portal.nexus.server-bay.exit",
+      "name": "服务器舱 · 运维层出口",
+      "from": {
+        "scene": "interior.nexus.server-bay",
+        "position": [
+          8.8,
+          0,
+          0
+        ],
+        "facing": "east"
+      },
+      "to": {
+        "scene": "region.nexus.server-bay",
+        "spawn": "spawn.nexus.outdoor",
+        "position": [
+          34,
+          0.2,
+          19.8
+        ]
+      },
+      "trigger": "interact",
+      "interactionText": "返回户外",
+      "fadeSeconds": 0.3,
+      "exitPortalId": "portal.nexus.server.entry"
+    }
+  ],
+  "navigation": {
+    "outdoor": {
+      "navId": "nav.nexus.outdoor",
+      "scene": "res://scenes/template/TemplateWorld.tscn",
+      "bounds": {
+        "x": [
+          -56,
+          56
+        ],
+        "z": [
+          -56,
+          56
+        ]
+      },
+      "cellSize": 0.25,
+      "cellHeight": 0.2,
+      "agentRadius": 0.45,
+      "agentHeight": 1.8,
+      "stepHeight": 0.35,
+      "maxSlopeDeg": 30,
+      "walkable": [
+        "terrain.nexus.interface-gate",
+        "terrain.nexus.router-ring",
+        "terrain.nexus.terminal-hall",
+        "terrain.nexus.server-bay",
+        "terrain.nexus.data-fall",
+        "terrain.nexus.root-core",
+        "terrain.nexus.extension-node",
+        "path.main",
+        "path.terminal",
+        "path.server",
+        "path.ring",
+        "path.fall",
+        "path.extension"
+      ],
+      "blocked": [
+        "building.terminal-hall",
+        "building.server-bay",
+        "building.interface-kiosk",
+        "building.root-tower"
+      ],
+      "bridges": [],
+      "bakeMode": "runtime-grid"
+    },
+    "interiors": [
+      {
+        "navId": "nav.nexus.terminal-hall",
+        "scene": "res://scenes/template/TemplateInterior.tscn",
+        "bounds": {
+          "x": [
+            -11,
+            11
+          ],
+          "z": [
+            -7,
+            7
+          ]
+        },
+        "agentRadius": 0.4,
+        "stepHeight": 0.3,
+        "maxSlopeDeg": 30
+      },
+      {
+        "navId": "nav.nexus.server-bay",
+        "scene": "res://scenes/template/TemplateInterior.tscn",
+        "bounds": {
+          "x": [
+            -10,
+            10
+          ],
+          "z": [
+            -7,
+            7
+          ]
+        },
+        "agentRadius": 0.4,
+        "stepHeight": 0.3,
+        "maxSlopeDeg": 30
+      }
+    ]
+  },
+  "assetReferences": [
+    {
+      "assetId": "arch.laboratory-01",
+      "name": "实验楼 Laboratory",
+      "category": "environment",
+      "usedIn": [
+        "building.server-bay"
+      ],
+      "role": "building-prefab",
+      "estimatedCount": 1,
+      "placementRule": "按 footprint 缩放并贴合地面",
+      "required": true
+    },
+    {
+      "assetId": "arch.research-center-01",
+      "name": "研究中心 Research Center",
+      "category": "environment",
+      "usedIn": [
+        "building.terminal-hall"
+      ],
+      "role": "building-prefab",
+      "estimatedCount": 1,
+      "placementRule": "按 footprint 缩放并贴合地面",
+      "required": true
+    },
+    {
+      "assetId": "arch.tower-01",
+      "name": "钟塔 Tower",
+      "category": "environment",
+      "usedIn": [
+        "building.root-tower"
+      ],
+      "role": "building-prefab",
+      "estimatedCount": 1,
+      "placementRule": "按 footprint 缩放并贴合地面",
+      "required": true
+    },
+    {
+      "assetId": "char.npc-01",
+      "name": "通用NPC Generic NPC",
+      "category": "character",
+      "usedIn": [
+        "region.nexus.interface-gate",
+        "region.nexus.root-core"
+      ],
+      "role": "npc-character",
+      "estimatedCount": 4,
+      "placementRule": "NPC 外观，按角色朝向站立",
+      "required": true
+    },
+    {
+      "assetId": "char.researcher-01",
+      "name": "研究员 Researcher",
+      "category": "character",
+      "usedIn": [
+        "region.nexus.router-ring",
+        "region.nexus.server-bay"
+      ],
+      "role": "npc-character",
+      "estimatedCount": 4,
+      "placementRule": "NPC 外观，按角色朝向站立",
+      "required": true
+    },
+    {
+      "assetId": "char.teacher-01",
+      "name": "教师 Teacher",
+      "category": "character",
+      "usedIn": [
+        "region.nexus.terminal-hall"
+      ],
+      "role": "npc-character",
+      "estimatedCount": 2,
+      "placementRule": "NPC 外观，按角色朝向站立",
+      "required": true
+    },
+    {
+      "assetId": "deco.ceiling-lamp-01",
+      "name": "方形吊灯",
+      "category": "decoration",
+      "usedIn": [
+        "interior.nexus.terminal-hall",
+        "interior.nexus.server-bay"
+      ],
+      "role": "interior-furniture",
+      "estimatedCount": 2,
+      "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+      "required": true
+    },
+    {
+      "assetId": "deco.plant-01",
+      "name": "盆栽",
+      "category": "decoration",
+      "usedIn": [
+        "interior.nexus.terminal-hall",
+        "interior.nexus.server-bay"
+      ],
+      "role": "interior-furniture",
+      "estimatedCount": 2,
+      "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+      "required": true
+    },
+    {
+      "assetId": "deco.prop-01",
+      "name": "方尖碑摆件",
+      "category": "decoration",
+      "usedIn": [
+        "region.nexus.terminal-hall",
+        "region.nexus.server-bay",
+        "region.nexus.data-fall",
+        "region.nexus.root-core",
+        "region.nexus.interface-gate"
+      ],
+      "role": "interactable",
+      "estimatedCount": 5,
+      "placementRule": "交互物构件",
+      "required": true
+    },
+    {
+      "assetId": "env.door-01",
+      "name": "圆拱门",
+      "category": "environment",
+      "usedIn": [
+        "building.interface-kiosk"
+      ],
+      "role": "kiosk-parts",
+      "estimatedCount": 1,
+      "placementRule": "程序化岗亭构件",
+      "required": true
+    },
+    {
+      "assetId": "env.door-02",
+      "name": "方角门",
+      "category": "environment",
+      "usedIn": [
+        "interior.nexus.terminal-hall",
+        "interior.nexus.server-bay"
+      ],
+      "role": "interior-furniture",
+      "estimatedCount": 2,
+      "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+      "required": true
+    },
+    {
+      "assetId": "env.pillar-01",
+      "name": "标准方柱",
+      "category": "environment",
+      "usedIn": [
+        "region.nexus.interface-gate"
+      ],
+      "role": "interactable",
+      "estimatedCount": 1,
+      "placementRule": "交互物构件",
+      "required": true
+    },
+    {
+      "assetId": "env.wall-01",
+      "name": "标准墙体 2×2.4 m",
+      "category": "environment",
+      "usedIn": [
+        "building.interface-kiosk"
+      ],
+      "role": "kiosk-parts",
+      "estimatedCount": 1,
+      "placementRule": "程序化岗亭构件",
+      "required": true
+    },
+    {
+      "assetId": "env.wall-low-01",
+      "name": "半高墙 1.2 m",
+      "category": "environment",
+      "usedIn": [
+        "building.interface-kiosk"
+      ],
+      "role": "kiosk-parts",
+      "estimatedCount": 1,
+      "placementRule": "程序化岗亭构件",
+      "required": true
+    },
+    {
+      "assetId": "eq-data-screen",
+      "name": "数据屏",
+      "category": "equipment",
+      "usedIn": [
+        "interior.nexus.terminal-hall"
+      ],
+      "role": "interior-furniture",
+      "estimatedCount": 2,
+      "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+      "required": true
+    },
+    {
+      "assetId": "eq-display-wall",
+      "name": "整面展示墙",
+      "category": "equipment",
+      "usedIn": [
+        "interior.nexus.terminal-hall"
+      ],
+      "role": "interior-furniture",
+      "estimatedCount": 1,
+      "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+      "required": true
+    },
+    {
+      "assetId": "eq.computer-terminal-01",
+      "name": "计算机终端",
+      "category": "equipment",
+      "usedIn": [
+        "interior.nexus.terminal-hall",
+        "interior.nexus.server-bay"
+      ],
+      "role": "interior-furniture",
+      "estimatedCount": 6,
+      "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+      "required": true
+    },
+    {
+      "assetId": "eq.control-console-01",
+      "name": "控制台",
+      "category": "equipment",
+      "usedIn": [
+        "interior.nexus.terminal-hall",
+        "interior.nexus.server-bay"
+      ],
+      "role": "interior-furniture",
+      "estimatedCount": 2,
+      "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+      "required": true
+    },
+    {
+      "assetId": "eq.display-screen-01",
+      "name": "壁挂显示屏",
+      "category": "equipment",
+      "usedIn": [
+        "interior.nexus.server-bay",
+        "region.nexus.terminal-hall",
+        "region.nexus.server-bay",
+        "region.nexus.data-fall",
+        "region.nexus.root-core",
+        "region.nexus.interface-gate"
+      ],
+      "role": "interactable",
+      "estimatedCount": 7,
+      "placementRule": "交互物构件",
+      "required": true
+    },
+    {
+      "assetId": "eq.industrial-machine-01",
+      "name": "观察窗工业机",
+      "category": "equipment",
+      "usedIn": [
+        "interior.nexus.server-bay"
+      ],
+      "role": "interior-furniture",
+      "estimatedCount": 4,
+      "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+      "required": true
+    },
+    {
+      "assetId": "eq.storage-equipment-01",
+      "name": "高储物罐",
+      "category": "equipment",
+      "usedIn": [
+        "interior.nexus.server-bay"
+      ],
+      "role": "interior-furniture",
+      "estimatedCount": 1,
+      "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+      "required": true
+    },
+    {
+      "assetId": "int.holographic-projector-01",
+      "name": "全息投影台",
+      "category": "interactive",
+      "usedIn": [
+        "interior.nexus.terminal-hall",
+        "region.nexus.interface-gate"
+      ],
+      "role": "interactable",
+      "estimatedCount": 2,
+      "placementRule": "交互物构件",
+      "required": true
+    },
+    {
+      "assetId": "int.interactive-pedestal-01",
+      "name": "交互基座",
+      "category": "interactive",
+      "usedIn": [
+        "interior.nexus.terminal-hall",
+        "interior.nexus.server-bay",
+        "region.nexus.terminal-hall",
+        "region.nexus.server-bay",
+        "region.nexus.data-fall",
+        "region.nexus.root-core",
+        "region.nexus.interface-gate"
+      ],
+      "role": "interactable",
+      "estimatedCount": 8,
+      "placementRule": "交互物构件",
+      "required": true
+    },
+    {
+      "assetId": "nat-bush",
+      "name": "灌木",
+      "category": "nature",
+      "usedIn": [
+        "region.nexus.terminal-hall",
+        "region.nexus.server-bay"
+      ],
+      "role": "scenery",
+      "estimatedCount": 2,
+      "placementRule": "避开道路与建筑入口，成组摆放",
+      "required": true
+    },
+    {
+      "assetId": "nat-grass-tuft",
+      "name": "草丛",
+      "category": "nature",
+      "usedIn": [
+        "region.nexus.router-ring",
+        "region.nexus.interface-gate"
+      ],
+      "role": "scenery",
+      "estimatedCount": 4,
+      "placementRule": "避开道路与建筑入口，成组摆放",
+      "required": true
+    },
+    {
+      "assetId": "nat-log",
+      "name": "倒木",
+      "category": "nature",
+      "usedIn": [
+        "region.nexus.data-fall"
+      ],
+      "role": "scenery",
+      "estimatedCount": 2,
+      "placementRule": "避开道路与建筑入口，成组摆放",
+      "required": true
+    },
+    {
+      "assetId": "nat-rock-a",
+      "name": "大岩石 A",
+      "category": "nature",
+      "usedIn": [
+        "region.nexus.router-ring"
+      ],
+      "role": "scenery",
+      "estimatedCount": 1,
+      "placementRule": "避开道路与建筑入口，成组摆放",
+      "required": true
+    },
+    {
+      "assetId": "nat-rock-b",
+      "name": "大岩石 B",
+      "category": "nature",
+      "usedIn": [
+        "region.nexus.router-ring"
+      ],
+      "role": "scenery",
+      "estimatedCount": 1,
+      "placementRule": "避开道路与建筑入口，成组摆放",
+      "required": true
+    },
+    {
+      "assetId": "nat-rock-small",
+      "name": "小石块",
+      "category": "nature",
+      "usedIn": [
+        "region.nexus.interface-gate"
+      ],
+      "role": "scenery",
+      "estimatedCount": 2,
+      "placementRule": "避开道路与建筑入口，成组摆放",
+      "required": true
+    },
+    {
+      "assetId": "nat-stone-tall",
+      "name": "立石",
+      "category": "nature",
+      "usedIn": [
+        "region.nexus.terminal-hall",
+        "region.nexus.server-bay"
+      ],
+      "role": "scenery",
+      "estimatedCount": 4,
+      "placementRule": "避开道路与建筑入口，成组摆放",
+      "required": true
+    }
+  ],
+  "missingAssets": [],
+  "learningMappings": [],
+  "knowledgePointCoverage": [],
+  "assessmentPlan": [],
+  "telemetry": [
+    {
+      "event": "world.enter",
+      "payload": [
+        "worldId",
+        "sessionId",
+        "timestamp"
+      ]
+    },
+    {
+      "event": "region.enter",
+      "payload": [
+        "regionId",
+        "fromRegionId",
+        "timestamp"
+      ]
+    },
+    {
+      "event": "npc.talk",
+      "payload": [
+        "npcId",
+        "dialogueNode",
+        "timestamp"
+      ]
+    },
+    {
+      "event": "slot.activate",
+      "payload": [
+        "slotId",
+        "slotKind",
+        "correct",
+        "attempt",
+        "timestamp"
+      ]
+    },
+    {
+      "event": "portal.enter",
+      "payload": [
+        "portalId",
+        "fromScene",
+        "toScene",
+        "timestamp"
+      ]
+    },
+    {
+      "event": "template.calibrated",
+      "payload": [
+        "templateId",
+        "activeSlotCount",
+        "timestamp"
+      ]
+    }
+  ],
+  "performanceBudget": {
+    "renderer": "gl_compatibility",
+    "platform": "web",
+    "targetFps": 60,
+    "minFps": 30,
+    "resolution": {
+      "design": "1280×720",
+      "max": "1920×1080"
+    },
+    "drawCalls": {
+      "outdoorMax": 160,
+      "interiorMax": 100,
+      "visibleMax": 220
+    },
+    "triangles": {
+      "visibleMax": 150000,
+      "totalSceneMax": 350000
+    },
+    "textures": {
+      "maxSize": 1024,
+      "memoryMB": 40
+    },
+    "memory": {
+      "totalMB": 220,
+      "glbMB": 40
+    },
+    "shadows": {
+      "enabled": true,
+      "mapSize": 1024,
+      "maxDistance": 40,
+      "casters": [
+        "directional-key"
+      ],
+      "smallProps": false,
+      "npcBlobShadow": true
+    },
+    "antiAliasing": {
+      "msaa": "disabled",
+      "screenSpace": "fxaa"
+    },
+    "postProcessing": {
+      "ssao": false,
+      "ssr": false,
+      "volumetricFog": false,
+      "bloom": "low",
+      "dof": "fake-depth-only"
+    },
+    "loading": {
+      "preload": [
+        "region.nexus.interface-gate",
+        "region.nexus.router-ring"
+      ],
+      "threaded": [
+        "interior.nexus.terminal-hall",
+        "interior.nexus.server-bay"
+      ],
+      "unloadOnExit": true
+    },
+    "instancing": {
+      "multiMesh": [
+        "nat-rock-a",
+        "nat-rock-b",
+        "nat-stone-tall",
+        "nat-grass-tuft",
+        "nat-rock-small",
+        "nat-bush",
+        "nat-log"
+      ],
+      "mergeStatic": true
+    },
+    "ui": {
+      "label3d": "only interactables/NPC names",
+      "maxVisibleLabels": 12
+    }
+  },
+  "artDirection": {
+    "styleName": "Stylized Digital Abstract 2.5D",
+    "qualityTier": "Balanced Quality",
+    "camera": {
+      "projection": "orthogonal",
+      "azimuthDeg": 45,
+      "elevationDeg": 35.264,
+      "orthoSize": 24,
+      "followPlayer": true,
+      "rotate": false,
+      "offset": [
+        16,
+        16.8,
+        16
+      ],
+      "lookAtOffset": [
+        0,
+        0.8,
+        0
+      ],
+      "near": 0.1,
+      "far": 220
+    },
+    "palette": {
+      "skyTop": "#1E2A44",
+      "skyHorizon": "#5A7A8A",
+      "ground": "#2E3E50",
+      "path": "#4A6A78",
+      "structure": "#3E5A6A",
+      "accent": "#3ED0C0",
+      "gold": "#E0B050",
+      "regionDefault": "#3A4E60"
+    },
+    "lighting": {
+      "key": "cool white 0xE8F6FF, intensity 2.2, from (4,9,6)",
+      "fill": "cyan 0x3ED0C0, intensity 0.8",
+      "rim": "#E0B050 intensity 0.5",
+      "background": "#5A7A8A",
+      "ground": "#2E3E50",
+      "shadows": "PCFSoft, opacity 0.26"
+    },
+    "materials": {
+      "defaultMetallic": 0,
+      "defaultRoughness": 0.78,
+      "metalMetallic": 0.35,
+      "metalRoughness": 0.48,
+      "glassAlpha": 0.66,
+      "textureMaxSize": 1024
+    },
+    "iconography": {
+      "structure": "结构接口槽 · structure/relation/argument",
+      "algorithm": "算法流程槽 · process/procedure/parameter",
+      "graph": "网络因果槽 · relation/structure/process/argument",
+      "synthesis": "综合校准槽 · any"
+    }
+  },
+  "buildNotes": {
+    "godotVersion": "4.x",
+    "renderer": "gl_compatibility",
+    "webExport": true,
+    "sceneTree": {
+      "res://scenes/template/TemplateWorld.tscn": "数据驱动模板世界根场景",
+      "res://scripts/template/TemplateWorld.gd": "读取 WorldSpec 并构建户外/建筑/室内/NPC/交互",
+      "res://data/templates/index.json": "模板清单",
+      "res://data/templates/tpl.nexus.json": "本模板的运行时 WorldSpec"
+    },
+    "implementationOrder": [
+      "1. 读取 WorldSpec 并构建地形、区域台地与道路。",
+      "2. 按 prefab 资产构建建筑与碰撞，入口放置传送门。",
+      "3. 构建室内房间、家具、NPC 与出口传送门。",
+      "4. 放置知识槽控制台、地图碑与终审终端。",
+      "5. 验证基础循环：对话 → 地图 → 进入建筑 → 激活三槽 → 终审。"
+    ],
+    "acceptanceTests": [
+      "从出生点沿主路可走到中央枢纽与终审区域，全程无卡点。",
+      "两座可进入建筑均可进入与返回，返回位置正确。",
+      "至少 5 名 NPC 可对话，至少 4 个知识槽可交互。",
+      "三处教学知识槽全部激活后，终审终端才可激活。",
+      "Web 1280×720 下基础循环可完成。"
+    ]
+  },
+  "provenance": {
+    "designedAt": "2026-12-06",
+    "designer": "Template System — base world builder",
+    "inputs": [
+      {
+        "type": "Template Definition",
+        "path": "architecture/world-templates/tools/nexus.mjs",
+        "id": "tpl.nexus",
+        "date": "2026-12-06",
+        "note": "模板空间与槽位定义"
+      },
+      {
+        "type": "Asset Index",
+        "path": "architecture/asset-database/asset-index.json",
+        "id": "asset-index",
+        "date": "2026-12-06",
+        "note": "138 个可用 GLB"
+      }
+    ],
+    "missingInputs": [],
+    "warnings": [
+      "基础世界不绑定具体课程；知识槽保持 empty，等待知识绑定器填充。"
+    ]
+  },
+  "reconciliation": [],
+  "extensions": {
+    "template": {
+      "templateId": "tpl.nexus",
+      "prefix": "nexus",
+      "version": "1.0.0",
+      "subjectAreas": [
+        "computer-science",
+        "mathematics",
+        "interdisciplinary",
+        "engineering"
+      ],
+      "grammar": "grammar.digital-world",
+      "biome": "biome.abstract-void",
+      "playableLoop": [
+        "与引导员对话",
+        "查看地图碑",
+        "进入至少一座建筑",
+        "点亮三处教学知识槽",
+        "在终审终端完成模板校准"
+      ],
+      "baseWorld": true,
+      "courseContentBound": false
+    },
+    "knowledgeSlots": [
+      {
+        "key": "slot-a",
+        "slotId": "slot.nexus.a",
+        "label": "结构接口槽",
+        "kind": "structure",
+        "accepts": [
+          "structure",
+          "relation",
+          "argument"
+        ],
+        "purpose": "承载结构、接口、依赖、抽象层级型知识点。",
+        "regionId": "region.nexus.terminal-hall",
+        "position": [
+          -30,
+          0,
+          26
+        ],
+        "capacity": 2,
+        "interactionKind": "inspect-activate",
+        "consoleInteractableId": "int.nexus.slot.slot-a",
+        "status": "empty",
+        "probe": {
+          "prompt": "终端厅最适合先接入哪类知识？",
+          "options": [
+            "结构拆分与接口定义",
+            "高温反应",
+            "历史年代"
+          ],
+          "answer": 0,
+          "success": "结构接口槽已点亮：这里接受可拆分、可连接的结构知识。",
+          "failure": "终端厅关心结构、接口与抽象关系。"
+        },
+        "extensions": {
+          "templateId": "tpl.nexus",
+          "bindingSchema": "knowledge-binding/1.0",
+          "acceptsRepresentations": [
+            "text",
+            "diagram",
+            "formula",
+            "timeline",
+            "code",
+            "case"
+          ],
+          "patchPolicy": "expand-region-first"
+        }
+      },
+      {
+        "key": "slot-b",
+        "slotId": "slot.nexus.b",
+        "label": "算法流程槽",
+        "kind": "algorithm",
+        "accepts": [
+          "process",
+          "procedure",
+          "parameter"
+        ],
+        "purpose": "承载算法、状态、流程、复杂度与资源型知识点。",
+        "regionId": "region.nexus.server-bay",
+        "position": [
+          30,
+          0,
+          26
+        ],
+        "capacity": 2,
+        "interactionKind": "inspect-activate",
+        "consoleInteractableId": "int.nexus.slot.slot-b",
+        "status": "empty",
+        "probe": {
+          "prompt": "服务器舱最适合训练什么？",
+          "options": [
+            "算法流程与状态追踪",
+            "合唱排练",
+            "文物修复"
+          ],
+          "answer": 0,
+          "success": "算法流程槽已点亮：这里接受可执行、可追踪的流程。",
+          "failure": "服务器舱训练算法、状态与资源约束。"
+        },
+        "extensions": {
+          "templateId": "tpl.nexus",
+          "bindingSchema": "knowledge-binding/1.0",
+          "acceptsRepresentations": [
+            "text",
+            "diagram",
+            "formula",
+            "timeline",
+            "code",
+            "case"
+          ],
+          "patchPolicy": "expand-region-first"
+        }
+      },
+      {
+        "key": "slot-c",
+        "slotId": "slot.nexus.c",
+        "label": "网络因果槽",
+        "kind": "graph",
+        "accepts": [
+          "relation",
+          "structure",
+          "process",
+          "argument"
+        ],
+        "purpose": "承载图、网络、因果、系统与依赖型知识点。",
+        "regionId": "region.nexus.data-fall",
+        "position": [
+          0,
+          0,
+          -6
+        ],
+        "capacity": 2,
+        "interactionKind": "inspect-activate",
+        "consoleInteractableId": "int.nexus.slot.slot-c",
+        "status": "empty",
+        "probe": {
+          "prompt": "数据瀑布最适合观察什么？",
+          "options": [
+            "节点之间的连接与因果",
+            "材料的硬度",
+            "色彩的冷暖"
+          ],
+          "answer": 0,
+          "success": "网络因果槽已点亮：这里接受节点、边与因果链。",
+          "failure": "数据瀑布展示的是连接、流向与因果。"
+        },
+        "extensions": {
+          "templateId": "tpl.nexus",
+          "bindingSchema": "knowledge-binding/1.0",
+          "acceptsRepresentations": [
+            "text",
+            "diagram",
+            "formula",
+            "timeline",
+            "code",
+            "case"
+          ],
+          "patchPolicy": "expand-region-first"
+        }
+      },
+      {
+        "key": "slot-climax",
+        "slotId": "slot.nexus.climax",
+        "label": "综合校准槽",
+        "kind": "synthesis",
+        "accepts": [
+          "any"
+        ],
+        "purpose": "章节终审；要求前三槽全部点亮后，综合调用结构、算法与网络知识。",
+        "regionId": "region.nexus.root-core",
+        "position": [
+          0,
+          0,
+          -28
+        ],
+        "capacity": 1,
+        "interactionKind": "inspect-activate",
+        "consoleInteractableId": "int.nexus.slot.slot-climax",
+        "status": "empty",
+        "probe": {
+          "prompt": "根节点核心在什么条件下开放？",
+          "options": [
+            "三处节点槽全部点亮",
+            "与接口守卫对话一次",
+            "进入终端厅即可"
+          ],
+          "answer": 0,
+          "success": "模板校准完成：数字抽象枢纽已准备好接入第一门计算课程。",
+          "failure": "根节点只认完整的拓扑链。"
+        },
+        "extensions": {
+          "templateId": "tpl.nexus",
+          "bindingSchema": "knowledge-binding/1.0",
+          "acceptsRepresentations": [
+            "text",
+            "diagram",
+            "formula",
+            "timeline",
+            "code",
+            "case"
+          ],
+          "patchPolicy": "expand-region-first"
+        }
+      }
+    ],
+    "scenery": [
+      {
+        "asset": "nat-rock-a",
+        "x": -16,
+        "z": 32,
+        "yaw": 0,
+        "scale": 1
+      },
+      {
+        "asset": "nat-rock-b",
+        "x": 16,
+        "z": 32,
+        "yaw": 0,
+        "scale": 1
+      },
+      {
+        "asset": "nat-stone-tall",
+        "x": -24,
+        "z": 26,
+        "yaw": 0,
+        "scale": 1
+      },
+      {
+        "asset": "nat-stone-tall",
+        "x": 24,
+        "z": 26,
+        "yaw": 0,
+        "scale": 1
+      },
+      {
+        "asset": "nat-grass-tuft",
+        "x": -12,
+        "z": 22,
+        "yaw": 0,
+        "scale": 1
+      },
+      {
+        "asset": "nat-grass-tuft",
+        "x": 12,
+        "z": 22,
+        "yaw": 0,
+        "scale": 1
+      },
+      {
+        "asset": "nat-rock-small",
+        "x": -44,
+        "z": 30,
+        "yaw": 0,
+        "scale": 1
+      },
+      {
+        "asset": "nat-rock-small",
+        "x": 44,
+        "z": 30,
+        "yaw": 0,
+        "scale": 1
+      },
+      {
+        "asset": "nat-bush",
+        "x": -44,
+        "z": -4,
+        "yaw": 0,
+        "scale": 1
+      },
+      {
+        "asset": "nat-bush",
+        "x": 44,
+        "z": -4,
+        "yaw": 0,
+        "scale": 1
+      },
+      {
+        "asset": "nat-log",
+        "x": -20,
+        "z": -12,
+        "yaw": 0,
+        "scale": 1
+      },
+      {
+        "asset": "nat-log",
+        "x": 20,
+        "z": -12,
+        "yaw": 0,
+        "scale": 1
+      },
+      {
+        "asset": "nat-stone-tall",
+        "x": -18,
+        "z": 8,
+        "yaw": 0,
+        "scale": 1
+      },
+      {
+        "asset": "nat-stone-tall",
+        "x": 18,
+        "z": 8,
+        "yaw": 0,
+        "scale": 1
+      },
+      {
+        "asset": "nat-grass-tuft",
+        "x": 0,
+        "z": 38,
+        "yaw": 0,
+        "scale": 1
+      },
+      {
+        "asset": "nat-grass-tuft",
+        "x": 0,
+        "z": 16,
+        "yaw": 0,
+        "scale": 1
+      }
+    ],
+    "decor": [
+      {
+        "kind": "torus",
+        "pos": [
+          0,
+          0.2,
+          24
+        ],
+        "size": [
+          6,
+          0.2
+        ],
+        "color": "#3ED0C0",
+        "rotY": 0,
+        "emissive": "#3ED0C0"
+      },
+      {
+        "kind": "torus",
+        "pos": [
+          0,
+          1.2,
+          24
+        ],
+        "size": [
+          3.6,
+          0.16
+        ],
+        "color": "#E0B050",
+        "rotY": 0,
+        "emissive": "#E0B050"
+      },
+      {
+        "kind": "box_emissive",
+        "pos": [
+          0,
+          0.1,
+          4
+        ],
+        "size": [
+          12,
+          0.05,
+          0.24
+        ],
+        "color": "#3ED0C0",
+        "rotY": 0,
+        "emissive": "#3ED0C0"
+      },
+      {
+        "kind": "box_emissive",
+        "pos": [
+          0,
+          3,
+          -18
+        ],
+        "size": [
+          8,
+          4,
+          0.1
+        ],
+        "color": "#3ED0C0",
+        "rotY": 0,
+        "emissive": "#3ED0C0"
+      },
+      {
+        "kind": "torus",
+        "pos": [
+          0,
+          2,
+          -30
+        ],
+        "size": [
+          2.4,
+          0.2
+        ],
+        "color": "#3ED0C0",
+        "rotY": 0,
+        "emissive": "#3ED0C0"
+      }
+    ],
+    "map": {
+      "regions": [
+        {
+          "id": "terrain.nexus.interface-gate",
+          "name": "接口门",
+          "type": "story"
+        },
+        {
+          "id": "terrain.nexus.router-ring",
+          "name": "路由环",
+          "type": "hub"
+        },
+        {
+          "id": "terrain.nexus.terminal-hall",
+          "name": "终端厅",
+          "type": "teaching"
+        },
+        {
+          "id": "terrain.nexus.server-bay",
+          "name": "服务器舱",
+          "type": "teaching"
+        },
+        {
+          "id": "terrain.nexus.data-fall",
+          "name": "数据瀑布",
+          "type": "teaching"
+        },
+        {
+          "id": "terrain.nexus.root-core",
+          "name": "根节点核心",
+          "type": "climax"
+        },
+        {
+          "id": "terrain.nexus.extension-node",
+          "name": "扩展节点",
+          "type": "extension"
+        }
+      ],
+      "palette": {
+        "skyTop": "#1E2A44",
+        "skyHorizon": "#5A7A8A",
+        "ground": "#2E3E50",
+        "path": "#4A6A78",
+        "structure": "#3E5A6A",
+        "accent": "#3ED0C0",
+        "gold": "#E0B050",
+        "regionDefault": "#3A4E60"
+      },
+      "hubRegionId": "region.nexus.router-ring",
+      "extensionRegionId": "region.nexus.extension-node"
+    },
+    "extensionPolicy": {
+      "padRegionId": "region.nexus.extension-node",
+      "allowedPatchOps": [
+        "add-region",
+        "add-building",
+        "expand-interior",
+        "add-knowledge-slot",
+        "add-npc"
+      ],
+      "maxNewRegions": 3,
+      "maxNewBuildings": 2,
+      "maxNewSlotsPerRegion": 2,
+      "requireAdjacency": true
+    }
+  }
+}

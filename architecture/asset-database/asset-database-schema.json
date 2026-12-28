@@ -1,0 +1,1472 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://zh-yu.local/architecture/asset-database/asset-database-schema.json",
+ "title": "秩域 · 主元盆地 — Asset Database Index",
+ "description": "统一资产数据库的结构定义。根对象是 asset-index.json；每个资产记录完整保留 asset-manifest-v2.json 的 23 个原始字段，并追加检索、兼容、性能与校验字段。",
+ "type": "object",
+ "required": [
+  "schemaVersion",
+  "generatedAt",
+  "sourceManifest",
+  "conventions",
+  "taxonomies",
+  "stats",
+  "indices",
+  "compositionBundles",
+  "verification",
+  "assets"
+ ],
+ "properties": {
+  "schemaVersion": {
+   "type": "string",
+   "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+  },
+  "generatedAt": {
+   "type": "string",
+   "format": "date-time"
+  },
+  "project": {
+   "type": "string"
+  },
+  "sourceManifest": {
+   "type": "object",
+   "required": [
+    "path",
+    "sha256",
+    "assetCount",
+    "note"
+   ],
+   "properties": {
+    "path": {
+     "const": "assets/manifest/asset-manifest-v2.json"
+    },
+    "sha256": {
+     "type": "string",
+     "pattern": "^[a-f0-9]{64}$"
+    },
+    "assetCount": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "note": {
+     "type": "string"
+    }
+   },
+   "additionalProperties": false
+  },
+  "conventions": {
+   "$ref": "#/$defs/conventions"
+  },
+  "taxonomies": {
+   "type": "object",
+   "required": [
+    "category",
+    "program",
+    "room",
+    "biome",
+    "worldGrammar",
+    "building",
+    "sizeClass",
+    "performanceTier",
+    "collisionStatus",
+    "lodStatus",
+    "animationStatus",
+    "qualityStatus"
+   ],
+   "properties": {
+    "category": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/category"
+     }
+    },
+    "program": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/program"
+     }
+    },
+    "room": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/room"
+     }
+    },
+    "biome": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/biome"
+     }
+    },
+    "worldGrammar": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/worldGrammar"
+     }
+    },
+    "building": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/building"
+     }
+    },
+    "sizeClass": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/sizeClass"
+     }
+    },
+    "performanceTier": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/performanceTier"
+     }
+    },
+    "collisionStatus": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/collisionStatus"
+     }
+    },
+    "lodStatus": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/lodStatus"
+     }
+    },
+    "animationStatus": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/animationStatus"
+     }
+    },
+    "qualityStatus": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/qualityStatus"
+     }
+    }
+   },
+   "additionalProperties": false
+  },
+  "stats": {
+   "type": "object",
+   "required": [
+    "totalAssets",
+    "totalTriangles",
+    "totalBytes",
+    "byCategory",
+    "byProgram",
+    "byBiome",
+    "byWorldGrammar",
+    "byQuality",
+    "byCollisionStatus",
+    "byPerformanceTier"
+   ],
+   "additionalProperties": true
+  },
+  "heaviestAssets": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "assetId",
+     "triangleCount",
+     "tier",
+     "recommendedLod"
+    ],
+    "properties": {
+     "assetId": {
+      "type": "string"
+     },
+     "triangleCount": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "tier": {
+      "$ref": "#/$defs/performanceTier"
+     },
+     "recommendedLod": {
+      "type": "string",
+      "enum": [
+       "required",
+       "recommended",
+       "optional",
+       "not-needed"
+      ]
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "largestAssets": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "assetId",
+     "size",
+     "sizeClass"
+    ],
+    "properties": {
+     "assetId": {
+      "type": "string"
+     },
+     "size": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+     },
+     "sizeClass": {
+      "$ref": "#/$defs/sizeClass"
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "indices": {
+   "type": "object",
+   "description": "倒排索引：facet 值 → assetId 列表。用于 O(1) 候选集求交，不需要 LLM。",
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "uniqueItems": true
+    }
+   }
+  },
+  "compositionBundles": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "required": [
+     "label",
+     "requiredSlots",
+     "optionalSlots",
+     "candidates"
+    ],
+    "properties": {
+     "label": {
+      "type": "string"
+     },
+     "requiredSlots": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "optionalSlots": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "candidates": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "verification": {
+   "type": "object",
+   "required": [
+    "manifestCount",
+    "glbFound",
+    "previewFound",
+    "triangleMatch",
+    "bboxMatch",
+    "licenseResolved",
+    "issues"
+   ],
+   "additionalProperties": true
+  },
+  "assets": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/assetRecord"
+   }
+  }
+ },
+ "additionalProperties": false,
+ "$defs": {
+  "conventions": {
+   "type": "object",
+   "required": [
+    "unit",
+    "up",
+    "forward",
+    "pivot",
+    "format",
+    "textureMax"
+   ],
+   "properties": {
+    "unit": {
+     "type": "string"
+    },
+    "up": {
+     "type": "string"
+    },
+    "forward": {
+     "type": "string"
+    },
+    "pivot": {
+     "type": "string"
+    },
+    "format": {
+     "type": "string"
+    },
+    "textureMax": {
+     "type": "integer"
+    }
+   },
+   "additionalProperties": true
+  },
+  "category": {
+   "type": "string",
+   "enum": [
+    "structure",
+    "nature",
+    "furniture",
+    "equipment",
+    "interactive",
+    "decoration",
+    "building",
+    "character"
+   ]
+  },
+  "program": {
+   "type": "string",
+   "enum": [
+    "laboratory",
+    "classroom",
+    "library",
+    "workshop",
+    "office",
+    "control-room",
+    "storage",
+    "circulation",
+    "exhibition",
+    "outdoor-campus",
+    "landmark"
+   ]
+  },
+  "room": {
+   "type": "string",
+   "enum": [
+    "laboratory",
+    "lab-annex",
+    "classroom",
+    "library-hall",
+    "reading-room",
+    "workshop-floor",
+    "office",
+    "control-room",
+    "storage-room",
+    "corridor",
+    "entrance-lobby",
+    "exhibition-hall",
+    "outdoor-plaza",
+    "campus-grounds",
+    "landmark-terrace"
+   ]
+  },
+  "biome": {
+   "type": "string",
+   "enum": [
+    "urban",
+    "industrial",
+    "nature",
+    "space",
+    "abstract",
+    "interior",
+    "underwater",
+    "historical"
+   ]
+  },
+  "worldGrammar": {
+   "type": "string",
+   "enum": [
+    "archipelago",
+    "district",
+    "museum",
+    "workshop",
+    "laboratory",
+    "training-ground",
+    "job-site",
+    "archive",
+    "debate-hall",
+    "studio",
+    "observatory",
+    "memory-palace",
+    "spiral-tower",
+    "bazaar",
+    "theater"
+   ]
+  },
+  "building": {
+   "type": "string",
+   "enum": [
+    "house",
+    "library",
+    "laboratory",
+    "research-center",
+    "workshop",
+    "tower"
+   ]
+  },
+  "sizeClass": {
+   "type": "string",
+   "enum": [
+    "tiny",
+    "small",
+    "medium",
+    "large",
+    "huge"
+   ]
+  },
+  "performanceTier": {
+   "type": "string",
+   "enum": [
+    "low",
+    "medium",
+    "high",
+    "very-high"
+   ]
+  },
+  "collisionStatus": {
+   "type": "string",
+   "enum": [
+    "embedded",
+    "proxy-valid",
+    "not-required",
+    "missing"
+   ]
+  },
+  "lodStatus": {
+   "type": "string",
+   "enum": [
+    "none",
+    "lod1",
+    "lod2",
+    "lod3",
+    "impostor"
+   ]
+  },
+  "animationStatus": {
+   "type": "string",
+   "enum": [
+    "static",
+    "animated",
+    "riggable"
+   ]
+  },
+  "qualityStatus": {
+   "type": "string",
+   "enum": [
+    "approved",
+    "needs-style-review",
+    "deprecated"
+   ]
+  },
+  "boundingBox": {
+   "type": "object",
+   "required": [
+    "unit",
+    "size",
+    "bounds"
+   ],
+   "properties": {
+    "unit": {
+     "const": "m"
+    },
+    "size": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "minItems": 3,
+     "maxItems": 3
+    },
+    "bounds": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+     },
+     "minItems": 2,
+     "maxItems": 2
+    }
+   },
+   "additionalProperties": false
+  },
+  "scale": {
+   "type": "object",
+   "required": [
+    "factor",
+    "unit",
+    "note"
+   ],
+   "properties": {
+    "factor": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "unit": {
+     "const": "m"
+    },
+    "note": {
+     "type": "string"
+    }
+   },
+   "additionalProperties": true
+  },
+  "pivot": {
+   "type": "object",
+   "required": [
+    "origin",
+    "y"
+   ],
+   "properties": {
+    "origin": {
+     "const": "bottom-center"
+    },
+    "y": {
+     "type": "number"
+    }
+   },
+   "additionalProperties": false
+  },
+  "license": {
+   "type": "object",
+   "required": [
+    "spdx",
+    "name",
+    "url",
+    "attributionRequired",
+    "file"
+   ],
+   "properties": {
+    "spdx": {
+     "type": "string"
+    },
+    "name": {
+     "type": "string"
+    },
+    "url": {
+     "type": "string",
+     "format": "uri"
+    },
+    "attributionRequired": {
+     "type": "boolean"
+    },
+    "file": {
+     "type": "string"
+    }
+   },
+   "additionalProperties": false
+  },
+  "dimensions": {
+   "type": "object",
+   "required": [
+    "width",
+    "height",
+    "depth",
+    "maxDim",
+    "footprintArea",
+    "unit"
+   ],
+   "properties": {
+    "width": {
+     "type": "number",
+     "minimum": 0
+    },
+    "height": {
+     "type": "number",
+     "minimum": 0
+    },
+    "depth": {
+     "type": "number",
+     "minimum": 0
+    },
+    "maxDim": {
+     "type": "number",
+     "minimum": 0
+    },
+    "footprintArea": {
+     "type": "number",
+     "minimum": 0
+    },
+    "unit": {
+     "const": "m"
+    }
+   },
+   "additionalProperties": false
+  },
+  "performance": {
+   "type": "object",
+   "required": [
+    "triangleTier",
+    "triangleCount",
+    "drawCallEstimate",
+    "materialCount",
+    "textureMax",
+    "textureMemoryKB",
+    "skeleton",
+    "jointCount",
+    "animationClips",
+    "recommendedLod",
+    "webCostClass"
+   ],
+   "properties": {
+    "triangleTier": {
+     "$ref": "#/$defs/performanceTier"
+    },
+    "triangleCount": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "drawCallEstimate": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "materialCount": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "primitiveCount": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "meshCount": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "textureMax": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "textureMemoryKB": {
+     "type": "number",
+     "minimum": 0
+    },
+    "skeleton": {
+     "type": "boolean"
+    },
+    "jointCount": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "animationClips": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "recommendedLod": {
+     "type": "string",
+     "enum": [
+      "required",
+      "recommended",
+      "optional",
+      "not-needed"
+     ]
+    },
+    "webCostClass": {
+     "type": "string",
+     "enum": [
+      "light",
+      "medium",
+      "heavy",
+      "very-heavy"
+     ]
+    }
+   },
+   "additionalProperties": false
+  },
+  "fileFacts": {
+   "type": "object",
+   "required": [
+    "glbVersion",
+    "actualLength",
+    "meshCount",
+    "primitiveCount",
+    "vertexCount",
+    "triangleCount",
+    "uniqueMaterials",
+    "imageCount",
+    "textureSizes",
+    "externalImageRefs",
+    "animationCount",
+    "skinCount",
+    "jointCount",
+    "bboxSize"
+   ],
+   "properties": {
+    "glbVersion": {
+     "type": "integer"
+    },
+    "declaredLength": {
+     "type": "integer"
+    },
+    "actualLength": {
+     "type": "integer"
+    },
+    "generator": {
+     "type": "string"
+    },
+    "nodeCount": {
+     "type": "integer"
+    },
+    "meshCount": {
+     "type": "integer"
+    },
+    "primitiveCount": {
+     "type": "integer"
+    },
+    "vertexCount": {
+     "type": "integer"
+    },
+    "triangleCount": {
+     "type": "integer"
+    },
+    "uniqueMaterials": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "imageCount": {
+     "type": "integer"
+    },
+    "textureSizes": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      },
+      "minItems": 2,
+      "maxItems": 2
+     }
+    },
+    "imagesEmbedded": {
+     "type": "boolean"
+    },
+    "externalImageRefs": {
+     "type": "integer"
+    },
+    "animationCount": {
+     "type": "integer"
+    },
+    "animationNames": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "skinCount": {
+     "type": "integer"
+    },
+    "jointCount": {
+     "type": "integer"
+    },
+    "bboxMin": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "minItems": 3,
+     "maxItems": 3
+    },
+    "bboxMax": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "minItems": 3,
+     "maxItems": 3
+    },
+    "bboxSize": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "minItems": 3,
+     "maxItems": 3
+    }
+   },
+   "additionalProperties": false
+  },
+  "assetRecord": {
+   "type": "object",
+   "required": [
+    "assetId",
+    "assetName",
+    "assetType",
+    "semanticRole",
+    "filePath",
+    "compatibleBiome",
+    "compatibleGrammar",
+    "compatibleRegion",
+    "boundingBox",
+    "scale",
+    "pivot",
+    "forwardAxis",
+    "triangleCount",
+    "textureResolution",
+    "materials",
+    "collisionType",
+    "navigationType",
+    "animationCapabilities",
+    "qualityStatus",
+    "license",
+    "source",
+    "godot",
+    "notes",
+    "category",
+    "subcategory",
+    "categories",
+    "semanticTags",
+    "compatibleBuilding",
+    "compatibleRoom",
+    "biome",
+    "biomes",
+    "landscape",
+    "worldGrammar",
+    "visualStyle",
+    "textureSize",
+    "materialCount",
+    "collisionStatus",
+    "lodStatus",
+    "animationStatus",
+    "previewPath",
+    "licensePath",
+    "dimensions",
+    "sizeClass",
+    "runtimeScale",
+    "performance",
+    "mount",
+    "clearanceM",
+    "interaction",
+    "compositionSlots",
+    "risks",
+    "fileFacts",
+    "verifiedBoundingBox",
+    "sourceResolution",
+    "verification",
+    "thumbnailPath",
+    "licenseFileStatus",
+    "licenseStatus",
+    "scaleFactorApplied",
+    "absolutePath",
+    "previewAbsolutePath",
+    "curatedNotes"
+   ],
+   "properties": {
+    "assetId": {
+     "type": "string",
+     "pattern": "^[a-z0-9][a-z0-9.-]+$"
+    },
+    "assetName": {
+     "type": "string",
+     "minLength": 1
+    },
+    "assetType": {
+     "type": "string",
+     "enum": [
+      "prop-module",
+      "furniture",
+      "equipment",
+      "decoration",
+      "interactive",
+      "terrain/prop",
+      "building-prefab",
+      "character"
+     ]
+    },
+    "semanticRole": {
+     "type": "string"
+    },
+    "filePath": {
+     "type": "string",
+     "pattern": "^assets/approved/[a-z]+/[^/]+\\.glb$"
+    },
+    "absolutePath": {
+     "type": "string"
+    },
+    "compatibleBiome": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "minItems": 1
+    },
+    "compatibleGrammar": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "minItems": 1
+    },
+    "compatibleRegion": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "minItems": 1
+    },
+    "boundingBox": {
+     "$ref": "#/$defs/boundingBox"
+    },
+    "scale": {
+     "$ref": "#/$defs/scale"
+    },
+    "pivot": {
+     "$ref": "#/$defs/pivot"
+    },
+    "forwardAxis": {
+     "const": "+Z"
+    },
+    "triangleCount": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "textureResolution": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      },
+      "minItems": 2,
+      "maxItems": 2
+     }
+    },
+    "textureSize": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "materials": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "materialCount": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "collisionType": {
+     "type": "string",
+     "enum": [
+      "none",
+      "box",
+      "capsule",
+      "trimesh",
+      "convex"
+     ]
+    },
+    "collisionStatus": {
+     "$ref": "#/$defs/collisionStatus"
+    },
+    "navigationType": {
+     "type": "string"
+    },
+    "lodStatus": {
+     "$ref": "#/$defs/lodStatus"
+    },
+    "animationStatus": {
+     "$ref": "#/$defs/animationStatus"
+    },
+    "animationCapabilities": {
+     "type": "object",
+     "required": [
+      "skeleton",
+      "clips"
+     ],
+     "properties": {
+      "skeleton": {
+       "type": "boolean"
+      },
+      "clips": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "clipCount": {
+       "type": "integer"
+      }
+     },
+     "additionalProperties": false
+    },
+    "qualityStatus": {
+     "$ref": "#/$defs/qualityStatus"
+    },
+    "license": {
+     "$ref": "#/$defs/license"
+    },
+    "licensePath": {
+     "type": "string",
+     "description": "解析后的许可文件相对路径；必须真实存在。"
+    },
+    "licenseFileStatus": {
+     "type": "string",
+     "enum": [
+      "manifest",
+      "licenses-json",
+      "pack-fallback",
+      "missing"
+     ]
+    },
+    "licenseStatus": {
+     "type": "string",
+     "enum": [
+      "cc0-clear",
+      "review"
+     ]
+    },
+    "source": {
+     "type": "object",
+     "required": [
+      "site",
+      "pack",
+      "url",
+      "originalFile"
+     ],
+     "additionalProperties": true
+    },
+    "sourceResolution": {
+     "type": "object",
+     "required": [
+      "originalFile",
+      "status"
+     ],
+     "properties": {
+      "originalFile": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "resolvedPath": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "status": {
+       "type": "string",
+       "enum": [
+        "verified",
+        "renamed-path",
+        "missing",
+        "generated-or-described",
+        "absent"
+       ]
+      }
+     },
+     "additionalProperties": false
+    },
+    "godot": {
+     "type": "object",
+     "additionalProperties": true
+    },
+    "notes": {
+     "type": "string"
+    },
+    "category": {
+     "$ref": "#/$defs/category"
+    },
+    "subcategory": {
+     "type": "string",
+     "minLength": 1
+    },
+    "categories": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "minItems": 1,
+     "uniqueItems": true
+    },
+    "semanticTags": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "minItems": 3,
+     "uniqueItems": true
+    },
+    "compatibleBuilding": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/building"
+     },
+     "minItems": 1
+    },
+    "compatibleRoom": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/room"
+     },
+     "uniqueItems": true
+    },
+    "biome": {
+     "$ref": "#/$defs/biome"
+    },
+    "biomes": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/biome"
+     },
+     "minItems": 1,
+     "uniqueItems": true
+    },
+    "landscape": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "原始 compatibleBiome 的别名，保留 meadow/campus/indoor/library 等细分类。"
+    },
+    "worldGrammar": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/worldGrammar"
+     },
+     "minItems": 1,
+     "uniqueItems": true
+    },
+    "visualStyle": {
+     "const": "polished-stylized"
+    },
+    "styleVariant": {
+     "type": "string"
+    },
+    "styleTraits": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "previewPath": {
+     "type": "string",
+     "description": "相对项目根的预览 PNG 路径；必须真实存在。"
+    },
+    "thumbnailPath": {
+     "type": "string",
+     "description": "相对项目根的缩略图 JPG 路径；必须真实存在。"
+    },
+    "dimensions": {
+     "$ref": "#/$defs/dimensions"
+    },
+    "sizeClass": {
+     "$ref": "#/$defs/sizeClass"
+    },
+    "runtimeScale": {
+     "const": 1.0
+    },
+    "scaleFactorApplied": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "performance": {
+     "$ref": "#/$defs/performance"
+    },
+    "mount": {
+     "type": "string",
+     "enum": [
+      "floor",
+      "wall",
+      "ceiling",
+      "ground",
+      "tabletop",
+      "edge",
+      "facade"
+     ]
+    },
+    "clearanceM": {
+     "type": "number",
+     "minimum": 0
+    },
+    "interaction": {
+     "type": "string",
+     "enum": [
+      "none",
+      "press",
+      "toggle",
+      "activate",
+      "openable-static",
+      "quest",
+      "light",
+      "dialogue"
+     ]
+    },
+    "compositionSlots": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "stackable": {
+     "type": "boolean"
+    },
+    "risks": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "fileFacts": {
+     "$ref": "#/$defs/fileFacts"
+    },
+    "verifiedBoundingBox": {
+     "type": "object",
+     "required": [
+      "min",
+      "max",
+      "size",
+      "manifestDelta",
+      "matchesManifest"
+     ],
+     "properties": {
+      "min": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 3,
+       "maxItems": 3
+      },
+      "max": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 3,
+       "maxItems": 3
+      },
+      "size": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 3,
+       "maxItems": 3
+      },
+      "manifestDelta": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 3,
+       "maxItems": 3
+      },
+      "matchesManifest": {
+       "type": "boolean"
+      }
+     },
+     "additionalProperties": false
+    },
+    "verification": {
+     "type": "object",
+     "required": [
+      "fileExists",
+      "previewExists",
+      "glbParsed",
+      "triangleMatchesManifest",
+      "bboxMatchesManifest",
+      "materialsMatchManifest",
+      "texturesMatchManifest",
+      "licenseFileExists"
+     ],
+     "additionalProperties": true
+    },
+    "previewAbsolutePath": {
+     "type": "string",
+     "description": "预览图绝对路径，供本地校验与工具读取。"
+    },
+    "curatedNotes": {
+     "type": "string",
+     "description": "人工整理的用途/摆放说明；与原始 manifest notes 分开保存。"
+    }
+   },
+   "additionalProperties": true,
+   "x-field-lineage": {
+    "manifest-verbatim": [
+     "assetId",
+     "assetName",
+     "assetType",
+     "semanticRole",
+     "filePath",
+     "compatibleBiome",
+     "compatibleGrammar",
+     "compatibleRegion",
+     "boundingBox",
+     "scale",
+     "pivot",
+     "forwardAxis",
+     "triangleCount",
+     "textureResolution",
+     "materials",
+     "collisionType",
+     "navigationType",
+     "animationCapabilities",
+     "qualityStatus",
+     "license",
+     "source",
+     "godot",
+     "notes"
+    ],
+    "derived-verified": [
+     "textureSize",
+     "materialCount",
+     "collisionStatus",
+     "lodStatus",
+     "animationStatus",
+     "previewPath",
+     "licensePath",
+     "dimensions",
+     "sizeClass",
+     "performance",
+     "fileFacts",
+     "verifiedBoundingBox",
+     "sourceResolution",
+     "verification"
+    ],
+    "curated": [
+     "category",
+     "subcategory",
+     "categories",
+     "semanticTags",
+     "compatibleBuilding",
+     "compatibleRoom",
+     "biome",
+     "biomes",
+     "landscape",
+     "worldGrammar",
+     "visualStyle",
+     "styleVariant",
+     "styleTraits",
+     "mount",
+     "clearanceM",
+     "interaction",
+     "compositionSlots",
+     "stackable",
+     "risks"
+    ]
+   }
+  }
+ },
+ "x-field-lineage": {
+  "sourceManifest": "assets/manifest/asset-manifest-v2.json",
+  "sourceSha256": "c6b657b7f687e57164115c79c1c36d3a3882f59b1ff9a54859437670fb31c632",
+  "preservedOriginalFields": true,
+  "originalFields": [
+   "assetId",
+   "assetName",
+   "assetType",
+   "semanticRole",
+   "filePath",
+   "compatibleBiome",
+   "compatibleGrammar",
+   "compatibleRegion",
+   "boundingBox",
+   "scale",
+   "pivot",
+   "forwardAxis",
+   "triangleCount",
+   "textureResolution",
+   "materials",
+   "collisionType",
+   "navigationType",
+   "animationCapabilities",
+   "qualityStatus",
+   "license",
+   "source",
+   "godot",
+   "notes"
+  ],
+  "derivedFieldGroups": {
+   "taxonomy": [
+    "category",
+    "subcategory",
+    "categories",
+    "semanticTags",
+    "compatibleBuilding",
+    "compatibleRoom",
+    "biome",
+    "biomes",
+    "landscape",
+    "worldGrammar",
+    "visualStyle",
+    "styleVariant",
+    "styleTraits"
+   ],
+   "pathAndLicense": [
+    "previewPath",
+    "thumbnailPath",
+    "licensePath",
+    "licenseFileStatus",
+    "licenseStatus",
+    "absolutePath",
+    "previewAbsolutePath"
+   ],
+   "measurement": [
+    "textureSize",
+    "materialCount",
+    "dimensions",
+    "sizeClass",
+    "runtimeScale",
+    "scaleFactorApplied",
+    "performance"
+   ],
+   "runtime": [
+    "collisionStatus",
+    "lodStatus",
+    "animationStatus",
+    "mount",
+    "clearanceM",
+    "interaction",
+    "compositionSlots",
+    "stackable"
+   ],
+   "qualityAndRisk": [
+    "risks",
+    "curatedNotes"
+   ],
+   "verification": [
+    "fileFacts",
+    "verifiedBoundingBox",
+    "sourceResolution",
+    "verification"
+   ]
+  },
+  "rules": {
+   "original": "逐字保留，不重命名、不改写、不删除",
+   "derived": "只追加；同名字段冲突时以原始字段为准",
+   "manifestWrite": "禁止；构建只读 manifest",
+   "indexWrite": "只由 build_asset_index.py 生成"
+  }
+ }
+}

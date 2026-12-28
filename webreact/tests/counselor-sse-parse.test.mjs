@@ -99,12 +99,12 @@ test("流在最后一条事件后直接结束（没有结尾空行）也必须 f
   const seen = await collect(
     'event: chunk\ndata: {"text":"回答","mode":"llm"}\n\n' +
       'event: done\ndata: {"answer":"回答","conversation_id":"c1",' +
-      '"suggested_actions":[{"id":"interactive-classroom","type":"interactiveClassroomProposal",' +
-      '"data":{"proposal_id":"icp_1","course_id":"c1"}}]}',
+      '"suggested_actions":[{"id":"course","type":"navigate",' +
+      '"data":{"course_id":"c1"}}]}',
   );
   assert.deepEqual(seen.chunks, [["回答", "llm"]]);
   assert.equal(seen.done.length, 1, "结尾没有空行的 done 必须被 flush");
-  assert.equal(seen.done[0].suggested_actions[0].data.proposal_id, "icp_1");
+  assert.equal(seen.done[0].suggested_actions[0].data.course_id, "c1");
 });
 
 test("注释与心跳行被忽略，不产生副作用", async () => {

@@ -1,0 +1,150 @@
+{
+  "contract": "learning-design",
+  "designId": "ld-8ac825806a72",
+  "basicInformation": {
+    "subject": "计算机科学",
+    "subjectArea": "computer-science",
+    "topic": "复杂度、图遍历与分治",
+    "targetAudience": "本科学习者",
+    "audienceCode": "general",
+    "difficulty": 3,
+    "estimatedDuration": 45,
+    "language": "zh-CN"
+  },
+  "learningObjectives": [
+    {
+      "objectiveId": "goal.cs.1",
+      "description": "能比较排序算法的时间/空间复杂度并选择合适算法",
+      "cognitiveLevel": "analyze",
+      "expectedEvidence": "提交与「能比较排序算法的时间/空间复杂度并选择合适算法」对应的可观察证据并通过探针判定。",
+      "difficulty": 3,
+      "knowledgePointIds": [
+        "kp.cs.sort"
+      ],
+      "prerequisites": []
+    },
+    {
+      "objectiveId": "goal.cs.2",
+      "description": "能用 BFS/DFS 遍历图并描述访问顺序",
+      "cognitiveLevel": "apply",
+      "expectedEvidence": "提交与「能用 BFS/DFS 遍历图并描述访问顺序」对应的可观察证据并通过探针判定。",
+      "difficulty": 3,
+      "knowledgePointIds": [
+        "kp.cs.graph"
+      ],
+      "prerequisites": []
+    },
+    {
+      "objectiveId": "goal.cs.3",
+      "description": "能用分治思想分解问题并说明哈希索引原理",
+      "cognitiveLevel": "create",
+      "expectedEvidence": "提交与「能用分治思想分解问题并说明哈希索引原理」对应的可观察证据并通过探针判定。",
+      "difficulty": 3,
+      "knowledgePointIds": [
+        "kp.cs.divide",
+        "kp.cs.hash"
+      ],
+      "prerequisites": []
+    }
+  ],
+  "knowledgeStructure": [
+    {
+      "knowledgePointId": "kp.cs.sort",
+      "title": "排序算法与复杂度",
+      "type": "parameter",
+      "difficulty": 2,
+      "keyConcepts": [
+        "排序算法与复杂度"
+      ],
+      "sourceRefs": []
+    },
+    {
+      "knowledgePointId": "kp.cs.graph",
+      "title": "图的遍历（BFS/DFS）",
+      "type": "relation",
+      "difficulty": 2,
+      "keyConcepts": [
+        "图的遍历（BFS/DFS）"
+      ],
+      "sourceRefs": []
+    },
+    {
+      "knowledgePointId": "kp.cs.divide",
+      "title": "递归与分治",
+      "type": "process",
+      "difficulty": 2,
+      "keyConcepts": [
+        "递归与分治"
+      ],
+      "sourceRefs": []
+    },
+    {
+      "knowledgePointId": "kp.cs.hash",
+      "title": "哈希与索引结构",
+      "type": "structure",
+      "difficulty": 2,
+      "keyConcepts": [
+        "哈希与索引结构"
+      ],
+      "sourceRefs": []
+    }
+  ],
+  "assessmentDesign": [
+    {
+      "assessmentId": "ab.goal.cs.1",
+      "objectiveId": "goal.cs.1",
+      "assessmentType": "performance-task",
+      "expectedResult": "依据「能比较排序算法的时间/空间复杂度并选择合适算法」提交证据，达到通过标准。",
+      "evaluationCriteria": [
+        {
+          "level": "meets",
+          "criterion": "能比较排序算法的时间/空间复杂度并选择合适算法"
+        }
+      ],
+      "knowledgePointIds": [
+        "kp.cs.sort"
+      ]
+    },
+    {
+      "assessmentId": "ab.goal.cs.2",
+      "objectiveId": "goal.cs.2",
+      "assessmentType": "performance-task",
+      "expectedResult": "依据「能用 BFS/DFS 遍历图并描述访问顺序」提交证据，达到通过标准。",
+      "evaluationCriteria": [
+        {
+          "level": "meets",
+          "criterion": "能用 BFS/DFS 遍历图并描述访问顺序"
+        }
+      ],
+      "knowledgePointIds": [
+        "kp.cs.graph"
+      ]
+    },
+    {
+      "assessmentId": "ab.goal.cs.3",
+      "objectiveId": "goal.cs.3",
+      "assessmentType": "performance-task",
+      "expectedResult": "依据「能用分治思想分解问题并说明哈希索引原理」提交证据，达到通过标准。",
+      "evaluationCriteria": [
+        {
+          "level": "meets",
+          "criterion": "能用分治思想分解问题并说明哈希索引原理"
+        }
+      ],
+      "knowledgePointIds": [
+        "kp.cs.divide",
+        "kp.cs.hash"
+      ]
+    }
+  ],
+  "quality": {
+    "ok": true,
+    "status": "review",
+    "errors": [],
+    "warnings": []
+  },
+  "provenance": {
+    "deterministic": true,
+    "llmUsed": false
+  }
+}

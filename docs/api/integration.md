@@ -74,19 +74,18 @@ const user = payload.user;
 | 429 | 频率限制；如存在 Retry-After 则使用该值 |
 | 502 / 503 / 504 | 依赖服务失败、未配置或超时；保留其他功能并提供重试 |
 
-例外：TTS 503 为兼容旧客户端会省略 body.request_id；壁纸代理直接构造 `{code,message,details}`；SSE 已建立后使用流内 error 事件；独立学习空间使用自己的响应信封。默认 OpenAPI 的 422 HTTPValidationError 并不代表真实全局错误响应。
+例外：TTS 503 为兼容旧客户端会省略 body.request_id；壁纸代理直接构造 `{code,message,details}`；SSE 已建立后使用流内 error 事件。默认 OpenAPI 的 422 HTTPValidationError 并不代表真实全局错误响应。
 
 正常业务错误与意外 500 响应均携带 `X-Request-ID`，允许的跨源请求也可读取 500 的 JSON 错误体。CORS 的端口通配只接受数字端口，域名通配只匹配一个 DNS 标签；精确 Origin 按字面匹配。
 
-登录、注册及匿名聊天新增进程内限流，具体额度见 [认证](01-auth.md) 和 [AI 助手](10-assistant-knowledge.md)；429 返回 `RATE_LIMITED`、`details.retry_after_seconds` 与 `Retry-After`。测验保存的 409 统一为 `QUIZ_ATTEMPT_CONFLICT` 信封，见 [magic class](14-magicclass.md)。成功协议不变；源码核对覆盖四端调用，运行验证仅覆盖后端与 Web 调用对照，专门的重试倒计时和移动端真机流程尚未验证。
+登录、注册及匿名聊天新增进程内限流，具体额度见 [认证](01-auth.md) 和 [AI 助手](10-assistant-knowledge.md)；429 返回 `RATE_LIMITED`、`details.retry_after_seconds` 与 `Retry-After`。
 
 ## 分页、时间、空值与表单
 
 - 普通分页常见 `{items,total,page,page_size,has_more}`，page 从 1 开始；具体上限以接口参数表为准。社区分页没有 has_more，考试列表直接是数组。
-- 受管工作台常用 `{items,next_cursor}` 与 limit/cursor；下一页使用返回的 cursor，不从本地索引构造。
 - Agent 事件 REST 为数组，使用 **after_sequence / limit**。当前 Web 无 REST 事件封装；按手册发送 after_sequence，或复用 agentSseStream.js 的 SSE 订阅。
 - 明确声明的 date-time 使用 ISO 8601 与时区；个人考试 exam_date/start_time/end_time 当前为字符串，建议发送 `YYYY-MM-DD` 与 `HH:mm`；部分舞台时间是毫秒数，按字段契约处理。
-- PATCH 的“省略”和 null 不等价，例如 workspace.folder_id 省略为不修改、null 为取消归档、字符串为移动到文件夹。个人考试 PATCH 使用 ExamIn，必填字段与创建相同。
+- 省略字段与传入 null 含义可能不同。个人考试 PATCH 使用 ExamIn，必填字段与创建相同。
 - unknown 字段是否拒绝由模型 additionalProperties 决定；Agent 契约普遍 `extra=forbid`，不能随意附带 UI 状态或调试信息。
 
 ## 首页、课程、待办与考试
@@ -142,7 +141,7 @@ data: {"answer":"你好", "sources":[], "mode":"llm", "warnings":[]}
 
 上例仅示意 SSE 分帧，done 的完整字段以 ChatFinalMeta 为准。解码 UTF-8、处理跨网络块的 JSON、多行 data 和 CRLF；chunk 不保证与一次网络读取一一对应。done.answer 是最终权威文本，不要重复追加。当前聊天会检索知识库，LLM 未配置或失败可能降级；关注 mode、evidence_level、needs_human_confirmation。
 
-recent_tasks 仅表示当前用户的 PersonalTask，后端重新读取权威字段；self_report 为自报。无权限上下文通常被忽略并返回 context_warnings；workspace_id 绑定要求已登录且带 course_id。课堂建议 suggested_actions 不自动生成课堂，需用户确认后创建对应 Agent job。
+recent_tasks 仅表示当前用户的 PersonalTask，后端重新读取权威字段；self_report 为自报。无权限上下文通常被忽略并返回 context_warnings。建议动作只作为客户端提示。
 
 数字人文字转音频使用 `POST /assistant/tts`，请求 text/style；响应 `application/octet-stream`，PCM16LE、单声道。读取 X-Audio-Sample-Rate、X-Audio-Format、X-Audio-Channels；二进制流可能在一个 16bit 样本中间分块，播放端需缓存残留字节。数字人 Unity 资源位于 `/digital-human`；静音、重播和口型控制由 Web 完成。
 
@@ -158,18 +157,17 @@ recent_tasks 仅表示当前用户的 PersonalTask，后端重新读取权威字
 
 `POST /agent-jobs` 要求 student 身份；运行时停止接单返回 `503 AGENT_RUNTIME_UNAVAILABLE`。首次创建返回 202，同一幂等键与同一输入重放返回 200，响应均为 AgentJobOut。body.idempotency_key 优先于 `Idempotency-Key` 请求头；相同键、不同 job_kind/input_ref 返回 `409 AGENT_IDEMPOTENCY_CONFLICT`。
 
-外层 AgentJobCreateIn 的 job_kind 正则允许五个值，但通过格式校验不表示已经注册了 Handler。当前 [容器注册](../../backend/app/services/container.py) 与 [Handler 注册器](../../backend/app/services/agent_runtime/handlers/registry.py) 的实际入口如下：
+外层 AgentJobCreateIn 的 job_kind 正则允许四个值，但通过格式校验不表示已经注册了 Handler。当前 [容器注册](../../backend/app/services/container.py) 与 [Handler 注册器](../../backend/app/services/agent_runtime/handlers/registry.py) 的实际入口如下：
 
 | job_kind / 功能 | 当前入口与 input_ref |
 | --- | --- |
 | `learning_goal` | 通用 `/agent-jobs` 可创建；input_ref 为 [LearningGoalInput](schemas.md#schema-learninggoalinput)：goal_id 必填，available_minutes 默认 60（1～1440），course_id/window_start/window_end/plan_id 可空 |
-| `interactive_classroom` | 通用 `/agent-jobs` 可创建；input_ref 为 [InteractiveClassroomInput](schemas.md#schema-interactiveclassroominput)：course_id 必填，其余模式、学习目标、难点、时长、难度、练习与资料字段见字段字典；生成仍需审批 |
 | `final_review` | 通用创建接口未注册这个名称，返回 `409 AGENT_CAPABILITY_DISABLED`；使用复习 campaign/plan/activate/adjustment-proposals 的专用接口 |
 | `course_research` | 通用创建接口未注册这个名称，返回同上 409；使用 `POST /course-research/runs` |
 | `notice_workflow` | 通用创建接口未注册这个名称，返回同上 409；使用通知事务与动作 decision/execute 接口 |
 | 内部 `final_review_plan_activate` / `final_review_adjust_apply` | 容器注册了处理器，但名字不符合公开 AgentJobCreateIn 正则，不能通过通用接口提交；由复习专用接口创建 |
 
-`input_ref` 的外层类型虽然是开放字典，路由还会执行对应 Handler 的 Pydantic 校验，失败为 `VALIDATION_FAILED`。这两个 Handler 输入模型均允许未知键透传；未知键不表示会被业务执行。互动课堂不能用客户端 approval_id 替代服务端审批，user_id 的归属以已认证用户为准。学习目标任务生成计划草案并回写 plan_id/intervention_id，成功不等于用户已经接受或执行计划。
+路由会根据 Handler 的输入模型校验 input_ref。校验失败返回 VALIDATION_FAILED。学习目标任务生成计划草案并回写 plan_id、intervention_id，仍须由本人决定是否接受计划。
 
 ```json
 {
@@ -204,43 +202,11 @@ pause/resume/retry/cancel 通过 run 控制接口执行。pause/resume/retry 每
 
 课程研究：`POST /course-research/runs` → GET run → 追踪 agent_run_id → GET artifacts → 阅读有来源的产物；需要取消时调用 cancel。使用 source_policy、assistance_mode、academic_policy 等声明，不使用未注册的 `/course-research/sessions`。
 
-<a id="magicclass"></a>
-## 课程课堂、工作台、编辑与导出
-
-课程内经典课堂使用 session_id/classroom_id，Web 学习空间和课程工作台使用受管 workspace_id/stage_id/scene_id。独立学习空间保留为 Web 的兼容入口 `/learning-space/legacy`。
-
-经典课堂：status → 只读 plan → generate（202）→ jobs/{session_id} 轮询 → composition 回读实际内容 → 历史与 retry。意图 adaptive/explain/quiz/simulation/visualization/mindmap/coding/pbl/review 是生成需求，不能保证每种 widget 都出现，实际以 composition 为准。
-
-经典课堂从获取预占开始续租，并在发送上游请求前再次核验归属。提交取消、提交期间续租失效或遗留预占被接管时，尚无已知上游 job 的旧会话可能返回 `SUBMISSION_CANCELLED` / `SUBMISSION_OUTCOME_UNKNOWN` 失败码。提交活跃但尚无 job_id 的 queued 会话继续等待，已有上游 job 的任务继续轮询；请求取消时已完成提交中的有效 job_id 仍保存。结果未知时先提示用户确认再重试，避免上游重复课堂，详见 [经典课堂恢复说明](14-magicclass.md#经典课堂提交与恢复)。
-
-受管工作台：fusion/status 与 providers → course magicclass-context → 文件夹、workspaces → stages → 生成 job → 轮询 job/events → 获取 stage、outline、playback 和 scene → 播放、编辑、测验、讲解与圆桌。状态四态 disabled/unavailable/degraded/ready；仅 ready 时 capabilities 非空，缺配置不应显示空内容冒充成功。
-
-Web「课程课件」和课程导学默认提交 `mode="slide"`。受管状态公布 `adaptive-generation` 时可提交 `adaptive`，客户端按生成模式使用不同的幂等键。任务完成后从 `artifact_id` 读取 JSON，以产物的 `stage.id` 和提交响应中的 `workspace_id` 打开对应课件。重提同一模式的同一主题沿用任务幂等键，课程资料刷新后仍返回原任务和原工作台。失败或取消后可用现有 retry 接口重试。综合课堂暂停时提交或重试该模式返回 400 和 `details.reason="adaptive_generation_disabled"`。场景与错误约定见[按主题生成综合课堂](14-magicclass.md#按主题生成综合课堂)。
-
-| 动作 | 关键协议 |
-| --- | --- |
-| 创建 workspace/stage/folder、生成、上传、导入、音频/讨论任务等 | 按接口携带 Idempotency-Key；同一次用户动作的网络重试复用同一个键 |
-| workspace/stage/folder 条件更新、删除 | 按接口携带 If-Match，值为上次读取的 revision |
-| stage commands | 同时要求两个头；commands 1～50 条；revision 正整数，拒绝 `*` |
-| 命令语义错误 | 返回稳定 code/path，供编辑器标出问题；不把整个正文覆盖重试 |
-| 版本冲突 | 上游 412 在网关转换为 409；重新读取版本并决定如何合并 |
-| workspace folder_id | 省略不动、null 移出、字符串归档 |
-| materials | 列表不返回全文；detail 返回 text；unsupported 不表示提取成功 |
-| playback | render.kind 为 native / sandbox-* / unsupported 的唯一判据，unsupported 展示 reason |
-| 课堂测验 | 作业复习和单场景预览通过服务端 attempt 保存练习状态。普通沉浸式测验保存在当前浏览器，简答批阅不可用时展示参考解析供自评 |
-| narration / TTS / discussion | 创建异步任务 → 查 job → 按 artifact_id 下载音频或讨论记录 |
-| .maic.zip、Markdown/DOCX/PPTX 导出 | 网关返回二进制；Content-Disposition 为文件名，读取 SHA256 等响应头 |
-| 视频导出 | POST 建任务、轮询、下载产物；目前受管渲染器只输出标题文字画面，不能宣称完整课堂录屏 |
-
-开放 document/commands/render/steps/metadata 字段的具体 DSL 与命令字段见 [扩展契约](response-contracts.md#dsl)；它们不是可以任意发送的自由 JSON。课程侧只连接 CampusMate 网关，不请求 magicclass-service 的 `/internal/*`，不在浏览器保存内部服务凭据。
-
-独立学习空间先 `GET /magicclass/learning-space/status`，校验服务端返回的 embed_origin 后嵌入；不要从任意客户端输入构造 iframe URL。它自己的 API、cookie、功能开关和响应见 [学习空间手册](learning-space.md)。
-
 ## 学习通与教务同步
 
-连接学习通后，服务端在后端运行期间自动执行每日同步（成功结束后间隔 24 小时，重启补执行，部分失败 30 分钟后重试），无需打开 Web；每批处理结束后再等待 60 秒扫描，不是固定零点或实时提交推送。题目快照与列表独立采集，按 sync 的 assignments 分区及 warnings 展示部分成功。已完成作业还会尝试采集批改报告页的逐题对错，只保存 `is_correct` 布尔值，不保存学生原始作答；报告页失败时保留题干但错题整理不可用。作业的 completed 表示最近同步时的平台观测，can_generate/current 不是实时联网或服务可用性检测。
+连接学习通后，服务端在后端运行期间自动执行每日同步（成功结束后间隔 24 小时，重启补执行，部分失败 30 分钟后重试），无需打开 Web；每批处理结束后再等待 60 秒扫描，不是固定零点或实时提交推送。题目快照与列表独立采集，按 sync 的 assignments 分区及 warnings 展示部分成功。已完成作业还会尝试采集批改报告页的逐题对错，只保存 `is_correct` 布尔值，不保存学生原始作答；报告页失败时保留题干但错题整理不可用。作业的 completed 表示最近同步时的平台观测，current 不是实时联网或服务可用性检测。
 
-在线课堂先分页读取 `GET /tasks?page=1&page_size=200`（不传 status），逐页筛选 source=chaoxing、未删除且有效 deadline 已到期的 pending/completed 条目；接口没有 source 过滤参数，total/has_more 也不是学习通作业数量。使用本站个人待办 id 作为 task_id，completed_at 仅表示本站确认完成时间。点击后 `POST /chaoxing/assignments/{task_id}/classroom`，按返回 course_id/job.id 轮询既有课堂 job 接口；请求体可选 `{"scope":"all"|"wrong"}`，wrong 只使用明确批改为错的题并只出变式。409 assignment_content_not_current 可先同步一次，错题课另有 assignment_results_unavailable/assignment_no_wrong_questions；失败任务显式 retry，completed 后 Web 进入 workspace 播放和作答，Android/iOS 读取 stage document 进入原生 quiz 阅读器。可用 `GET /chaoxing/assignments/{task_id}/content` 预览题目及 `wrong_count/results_available`。重复生成同份 scope 需求会复用任务，不提交客户端题干或伪造完成状态，也不在每日同步时自动生成课堂。截止前（含提前提交）返回 assignment_not_ended，未知截止返回 assignment_deadline_unknown；不再以是否提交作为门槛。生成 mode=quiz，持久化 learningProfile=assignment_review 与题目 hints/sourceQuestionNumber/exerciseRole，学生选题、逐步提示、提交后按需展开解析；主观题自行核对，不冒充自动批阅。完整示例、错误恢复和时间语义见[一键讲解接入](09-integrations.md#assignment-review-flow)。新增流程已适配 Web、Android 与 iOS；HarmonyOS 和微信小程序仍待接入。
+作业详情以本站任务 ID 读取学习通题目快照。先检查 available 与 current，再展示题干、选项和已取得的批改结果。需要更新时由本人发起同步并重新查询。参见[作业快照](09-integrations.md#assignment-review-flow)。
 
 学习通：login → status → sync（按返回 sections/warnings 展示部分成功）→ 课程局部 sync → disconnect。局部同步 depth=fast/deep，sections 为逗号分隔；force_refresh 及支持分区见课程接口。reauth_required/verification_required 表示外部连接需重新认证，不能循环刷新本站 JWT。
 
@@ -261,7 +227,7 @@ Web「课程课件」和课程导学默认提交 `mode="slide"`。受管状态�
 <a id="local-features"></a>
 ## 当前仅在 Web 本地实现的功能
 
-主题、动效、导航布局、背景图、白噪声播放、静音、数字人重播、课堂面板尺寸、播放偏好、倒计时显示，以及部分助手会话/草稿偏好由当前 Web 的 localStorage、组件状态、静态文件或浏览器播放器管理。对应源码在 pages、features、magicclass 与 app；它们没有统一的服务端设置 CRUD API。
+主题、动效、导航布局、背景图、白噪声播放、静音、数字人重播、倒计时显示，以及部分助手会话/草稿偏好由当前 Web 的 localStorage、组件状态、静态文件或浏览器播放器管理。对应源码在 pages、features 与 app；它们没有统一的服务端设置 CRUD API。
 
 `/profile/:section`、`/study/plans`、`/study/docs`、`/study/statistics` 等页面会复用现有接口和前端聚合，不意味着后台有同名路由。社区分类中的 activity 是帖子分类，已移除的 `/activities/*` 业务接口没有注册。页面和全部封装的实际路径见 [Web 对照](web-map.md)，不要按页面名称臆造新接口。
 
@@ -279,13 +245,13 @@ Web 已移除运行观测页面，并改为 `PATCH /auth/me` 编辑本人资料�
 
 ## 共同课堂邀请、消息与 Android 音视频
 
-共同课堂使用 CampusMate Bearer 认证和本人 UID，按[共同课堂协议](14-magicclass.md#learning-rooms)完成上传课件或创建 native 讨论课堂 → 邀请 → 接受 → 按需下载课件 → 页码/消息轮询 → 离开。该通道属于 `/api/v1/magicclass/learning-space`，与独立 iframe 内的 `/api` 是不同服务。native 创建、邀请与文字不依赖课堂生成服务，也不要求配置 RTC。
+协作讨论统一使用主站 Bearer 凭据与本人 UID。依次调用 identity、rooms/native、邀请与接受接口，按 after 分页拉取消息。参见[协作讨论接口](14-collaboration.md#learning-rooms)。
 
-动态对象字段见[实际响应](response-contracts.md#learning-rooms)。成员权限基于 accepted 状态，pending 不具备课件访问权；发起人结束会清空归档并撤销成员关系。客户端须处理 404/410 并停止轮询，204 不解析 JSON，消息重试复用同一 client_id。Web 已有课件/文字调用封装但未接入 RTC；Android 已接入邀请、原生讨论课堂、文字及 RTC，完整课件播放待接入；HarmonyOS、小程序未适配。原生构建和真机流程未验证。
+动态字段见[实际响应](response-contracts.md#learning-rooms)。只有 accepted 成员有访问权。发起人离开即结束讨论，收到 404 或 410 后停止轮询。204 无需解析 JSON，消息重试复用 client_id。
 
-Android 音视频按[完整 RTC 协议](14-magicclass.md#classroom-rtc)接入：rtc/status → 已接受邀请或创建 native → rtc-token → 使用响应给定的 app_id、room_id、user_id、token 加入 SDK 房间 → 入会成功回调 → 分别授权并开启麦克风/摄像头。本站 HTTP 只维护课堂、成员和凭证；通话媒体由 RTC SDK/云服务传输，文字和共享页码继续轮询。不要用 HTTP 轮询发送音视频，也不能把课堂数据库 ID 直接当作 SDK room_id。
+Android 音视频按[完整 RTC 协议](14-collaboration.md#classroom-rtc)接入：rtc/status → 已接受邀请或创建 native → rtc-token → 使用响应给定的 app_id、room_id、user_id、token 加入 SDK 房间 → 入会成功回调 → 分别授权并开启麦克风/摄像头。本站 HTTP 只维护课堂、成员和凭证；通话媒体由 RTC SDK/云服务传输，文字和共享页码继续轮询。不要用 HTTP 轮询发送音视频，也不能把课堂数据库 ID 直接当作 SDK room_id。
 
-Token 有效期 120 秒，60 秒后通过同一 rtc-token 接口续期并调用 SDK `updateToken`；SDK 的权限到期提醒同样触发去重续期。离开后拒绝续期，已有 Token 不会即时失效；不能将其当作云端即时踢人。账号认证失败按[登录约定](#auth)处理；课堂 404/410 立即退出并停止采集与续期，网络错误在有效期内有界重试。后台语音使用前台服务，摄像头在后台停止。详细的双账号步骤、断开 RTC 与退出课堂的区别及排查方法见[联调说明](14-magicclass.md#classroom-rtc-handoff)。
+Token 有效期 120 秒，60 秒后通过同一 rtc-token 接口续期并调用 SDK `updateToken`；SDK 的权限到期提醒同样触发去重续期。离开后拒绝续期，已有 Token 不会即时失效；不能将其当作云端即时踢人。账号认证失败按[登录约定](#auth)处理；课堂 404/410 立即退出并停止采集与续期，网络错误在有效期内有界重试。后台语音使用前台服务，摄像头在后台停止。详细的双账号步骤、断开 RTC 与退出课堂的区别及排查方法见[联调说明](14-collaboration.md#classroom-rtc-handoff)。
 
 ## 桌面设备与学习偏好接入补充
 
@@ -312,76 +278,12 @@ Token 有效期 120 秒，60 秒后通过同一 rtc-token 接口续期并调用 
 
 设备语音入口需要 WebSocket Authorization 请求头，适用于支持自定义握手头的设备网络库。浏览器原生 WebSocket 无法设置该头，Web 页面继续使用[用户语音协议](response-contracts.md#voice)。设备语音创建/连接须落到同一后端进程；创建幂等状态不会跨重启保留。新增接口尚无各端适配验收，接入后需独立验证用户交互、网络重试和目标平台流程。
 
-## 自主选题课堂接入
+## 河湾学苑物联网课堂
 
-学生登录后读取 `/self-classroom/status` 与 `/self-classroom`，可先用 multipart 的 file 和 Idempotency-Key 上传到 `/self-classroom/materials`，保留返回的资料 ID 与提取状态。主题不能为空；`POST /self-classroom/generate` 发送 learning_objective 和本人已提取的 selected_material_ids，收到202后按 poll_interval_ms 轮询 `/self-classroom/jobs/{session_id}`，终态停止。成功但 url 为空时显示不可打开原因，不拼接或猜测播放地址。数据归属当前学生的 __self_study__，不需要课程选课，也不可复用其他课程或其他账号的资料。新增接口的完整参数与异常见[课堂模块](14-magicclass.md#self-classroom)。
+通过 `scripts/start-local.mjs` 启动时，本地实验台默认端口为 18947，课程生成工作台为 18948。主站 `/classroom` 和 `/courses/:courseId/classroom` 嵌入实验台。主站在 `VITE_API_BASE_URL` 基础上建立 `/hewan/live` WebSocket，开发代理转发 `/api` 的协议升级。**两位同学需连接同一个后端进程**，本机实验台可以各自运行。仅打开独立实验台不会登记在线席位。
 
-课程列表 CourseOut 新增 starts_at/ends_at（可空时间字符串），个人待办 PersonalTaskOut 新增 remote_submitted_at（可空远端提交时间）。客户端应允许 null；展示已提交作业时可用该字段，缺失则说明时间未获取，不能用 completed_at 冒充远端精确提交时间。Android 已有字段/接口适配源码，Web 现有作业讲解链路保持兼容；HarmonyOS、微信小程序未接入自主选题，跨端构建和真机交互未在本次验证。
+学生进入主站课堂后，由浏览器在首帧发送当前访问令牌。输入另一位在线成员的 UID 提交申请，经发起人同意后同步当前公开题面。发起人负责交互台操作和正式提交，加入者可举手、投票、讨论或切回本机练习。页面仅信任指定实验台 iframe 和来源的消息，登录凭据不会进入实验台。申请 60 秒过期，每组含发起人最多 8 人。短暂断网可在 15 秒内恢复同一席位。多端接入条件、消息、权限和关闭码见[联机课堂协议](hewan-live.md)。
 
-## 经典课堂原生播放接入（Android/iOS）
+发起人需要启动实验台，浏览器须能加载 `VITE_HEWAN_CLASSROOM_URL`。默认受信任的主站为 `http://127.0.0.1:5174` 和 `http://localhost:5174`。未启动实验台的加入者仍能从主站输入 UID，在获批后看题和互动。切回个人练习或自己发起题面共享时，需连接本机实验台。
 
-普通经典课堂（课程课堂与自主选题课堂）的原生播放由后端统一提供，Android/iOS 共用同一套字段。受管工作台使用 `workspace_id` / `stage_id` / `scene_id`，不能与经典课堂的 `session_id` / `classroom_id` 混用；经典课堂没有真实 workspace 映射。
-
-接入顺序：
-
-1. 通过 `POST /api/v1/courses/{course_id}/interactive-classroom/generate`（或自主选题 `POST /api/v1/self-classroom/generate`）取得 `session.session_id`；历史入口为 `GET /api/v1/courses/{course_id}/interactive-classroom` / `GET /api/v1/self-classroom` 的 `items[].session_id`。
-2. `GET /api/v1/courses/{course_id}/interactive-classroom/{session_id}/playback` 或 `GET /api/v1/self-classroom/{session_id}/playback`，带 Bearer access token。`classroom_id` 由服务端按会话查得，客户端不要传或拼接。
-3. 若返回 `409 CLASSROOM_NOT_READY`，按 `details.poll_after_seconds` 轮询原 `jobs/{session_id}`；`409 CLASSROOM_GENERATION_FAILED` 走现有重试；`410 CLASSROOM_CONTENT_MISSING` 提示重新生成或改用网页兼容。
-4. 按 `scenes[]` 的 `order` 播放；`render.kind=native` 走原生 slide/quiz，`sandbox-html`/`sandbox-url` 走受限 WebView，`unsupported` 按 `reason` 降级。`steps` 是服务端给出的动作顺序，`spotlight`/`laser` 等 fire-and-forget 不进 `steps`。
-5. `media[].available=true` 时用 API Base 拼接 `media[].url` 并按需请求，带 Authorization；URL 中的 `/media/media/...`、`/media/audio/...` 是“路由前缀 + 相对路径”，原样拼接。音视频拖动用单段 `Range`。`available=false` 不猜地址，按 `reason` 显示降级。
-6. `native.available` 只表示至少存在一个可原生播放计划（slide/quiz，或受限 sandbox 页面），不代表老师问答、PBL、白板写入、讨论全部原生可用；逐场景按 `render.kind` / `actions[].supported` 判断。只有 `native.available=false` 或场景全部 `unsupported` 时，才按 `compat.recommended` 选择旧网页入口；`compat.browser_embed_available=false` 时不得强行 iframe。
-
-Android 新课与大厅最近学习默认进入原生播放器。[三维实验配置](response-contracts.md#三维实验配置)与[普通参数实验配置](response-contracts.md#普通参数实验配置)通过现有接口读取。验证后由 App 直接渲染，现有 HTML 用于其他客户端的兼容播放。
-
-### 脱敏联调服务器（真实上游不可用时）
-
-当前仓库提供只用于双端联调的合成样例服务器，不连接真实 magic class，也不代表真实生成课堂：
-
-```powershell
-# 在 backend 目录启动
-python tests\fixtures\classroom_playback_server.py --host 127.0.0.1 --port 8000
-```
-
-启动信息会打印 `course_id`、`course_session_id`、`self_session_id`、`foreign_session_id`。使用 demo 学生账号 `student_demo` / `Demo123456` 登录后，按正式接口读取：
-
-- 课程播放：`GET /api/v1/courses/{course_id}/interactive-classroom/sess_fixture_course/playback`
-- 自主播放：`GET /api/v1/self-classroom/sess_fixture_self/playback`
-- 图片：`GET .../sess_fixture_course/media/media/img_1.png`（68 bytes，1x1 合法 PNG）
-- 讲解音频分别读取 `.../media/audio/tts_s1_a1.wav` 与 `.../media/audio/tts_s1_followup.wav`。同一页的 `steps` 先后引用低音、高音两段测试音，每段一秒，用来检查顺序和切页停止。
-- 视频读取 `.../media/media/vid_1.mp4`，内容取自项目已有的 Android 登录视频素材，可以验证画布打开视频和拖动。
-- 测验：`GET/POST .../sess_fixture_course/scenes/sc_quiz/quiz-attempt`
-- 无权限：`sess_fixture_foreign`（属于其他账号）或缺少 Bearer
-
-媒体必须带 `Authorization: Bearer ...`。完整读取返回 200，音视频支持单段 Range。`sc_int` 是 `sandbox-html` 场景，`sc_pbl` 是需要网页兼容的降级场景，真实网页兼容需用真实课堂验收。详细字段见[课堂 API](14-magicclass.md#经典课堂原生播放与媒体)。
-
-经典课堂原生互动能力核对（首批）：
-
-| 能力 | 现有接口 / 数据 | 接入结论 | 证据与边界 |
-| --- | --- | --- | --- |
-| 测验作答与恢复 | 新增 `GET/POST .../scenes/{scene_id}/quiz-attempt`；复用 `quiz_attempt_store`，以 `classroom_id` 代替 stage | 现有接口可复用（新增经典入口） | 经典课堂无 workspace，原受管 quiz 接口要求 `workspace_id/stage_id`；新入口只接受本人会话与 quiz 场景，状态仍为 `attempt_id/state` |
-| 讲解音频 | 播放响应 `actions[].type=speech` + `media[]` 的 audio；上游生成时已写入 TTS 文件 | 现有接口可复用 | 不需要调用受管 `narration`（该接口要求 workspace/stage）；`audioUrl` 重写为本站媒体地址，`play()` 前先授权读取 |
-| 老师问答 | 上游没有经典课堂独立教师问答接口 | 继续由兼容路径提供 | 仅 PBL instructor / 课堂 chat 存在，依赖上游运行时；原生不伪造 |
-| AI 同学 | `GET /api/v1/magicclass/classmates/roster`、`POST .../respond`、`POST .../ask` | 课程经典课堂可复用；自主选题暂不可直接复用 | `roster`/`budget` 只要求登录；`respond`/`ask` 当前只校验真实课程，`__self_study__` 会 403。自主选题需要另补 session 级权限入口，本轮未新增 |
-| 白板 | 播放响应 `whiteboards` 为只读快照计数，完整白板页未下发；保存接口要求 `workspace_id/stage_id` | 仅计数；原生暂不渲染完整白板，展示/保存继续兼容 | 经典课堂没有真实 stage 映射，不能伪造；编辑/保存继续由兼容路径提供 |
-| 讨论 / PBL | 上游 `discussion` 需要 `/api/chat/pi` SSE、provider keys 与客户端 storeState；`pbl` 需要完整 PBL runtime | 继续由兼容路径提供 | 播放响应分别标 `discussion_requires_compat_runtime` / `pbl_requires_compat_runtime`；原生只展示内容与降级说明 |
-| 互动运行时 | `interactive` 的 `html` / `url` 与 `widgetType` | 现有接口可复用（沙箱） | `html` → `sandbox-html`；外域 `url` → `sandbox-url`；受信内部 URL 被剥离时标 `interactive_url_requires_internal_access`；外部 3D 依赖 `magicclass_external_3d_available` |
-
-补充说明：`magicclass_external_3d_available` 只控制 external CDN 型 3D；课堂媒体一律经本站代理，不把上游内部凭据或内部 Origin 下发客户端。旧课件缺正文、缺场景 ID、未知场景/动作均按播放响应的 `warnings` / `reason` 降级，不整节课失败。
-
-各端当前调用状态（本轮后端完成时）：
-
-| 端 | 现有调用 | 与新契约的关系 | 验证状态 |
-| --- | --- | --- | --- |
-| Android | `ApiService.kt` 已声明经典 `playback` / 经典 `quiz-attempt` 路径和 `ClassroomPlaybackDto`；媒体没有独立 Retrofit 方法 | 播放与 quiz 已按本契约接入；媒体需播放器用 `media[].url` + API Base + Authorization 读取 | 后端契约测试通过；Android 编译/真机未由后端验证 |
-| iOS | `ClassroomClassicPlayback` 将经典 `playback` 投影到原生计划；`ClassroomService` 使用课程/自主 session 路径调用经典 `playback` 与 `quiz-attempt`，媒体按 `media[].url` 读取 | 已接入经典播放与 quiz；`NativeClassroomView` 的 `workspaceID="classic"` 只是本地播放器标识，不是后端 stage 映射；媒体需播放器补 Authorization | iOS 编译/真机未由后端验证 |
-| Web | `webreact/src/data/api.js` 仍用 `composition`、`jobs`、历史列表与内嵌课堂 | 不调用新原生接口；继续走网页兼容 | `node --test scripts/tests/web-api-docs.test.mjs` 通过 |
-| HarmonyOS | 未检索到经典课堂调用 | 新契约待接入 | 未验证 |
-| 微信小程序 | 未检索到经典课堂调用 | 新契约待接入 | 未验证 |
-剩余缺口（本轮不伪装成已支持）：
-
-- `pbl` 场景：需要上游完整 PBL runtime/storeState，播放响应标 `render.kind=unsupported`、`reason=pbl_requires_compat_runtime`。
-- `discussion` 动作：上游走 `/api/chat/pi` SSE 且依赖 provider keys 与客户端 storeState，播放响应标 `supported=false`、`reason=discussion_requires_compat_runtime`，并进入 `dropped_actions`。
-- 老师问答：经典课堂上游没有独立教师问答接口，继续由受管 PBL/兼容页面提供，不新增伪造接口。
-- 经典白板保存：经典课堂白板是只读快照，`whiteboards` 仅返回数量；写接口仍要求真实 `workspace_id/stage_id`，不能用 `classroom_id` 冒充。
-- 外部媒体 / 其他课堂媒体 / 裸资源 ID：不代理、不猜 URL，`media[].available=false` + `reason`，需要重新生成或走兼容入口。
-- 自主选题 AI 同学：`respond`/`ask` 仍要求真实课程，`__self_study__` 无合法课程记录，当前 403；`roster`/`budget` 可用。需要 session 级共享入口后才能原生接入。
+三位虚拟同学在 Web 端根据当前可见题面互动。小跃演示思路，小笺记录步骤与反馈，阿澈追问条件变化。可分别暂停，不调用模型、不参与判分。笔记只保留在本页内存中，最多 80 条，刷新或离开前可复制或导出。阿澈的追问可以填入联机讨论的空白草稿，由本人决定是否发送。

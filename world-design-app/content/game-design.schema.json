@@ -1,0 +1,1517 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "gameDesignVersion",
+    "contract",
+    "gameDesignId",
+    "learningDesignRef",
+    "basicInformation",
+    "gameSetting",
+    "missions",
+    "levels",
+    "gameTasks",
+    "gameObjects",
+    "rewards",
+    "mechanicPlan",
+    "sceneInterface",
+    "interactionInterface",
+    "quality",
+    "provenance",
+    "compatibility"
+  ],
+  "properties": {
+    "gameDesignVersion": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "contract": {
+      "type": "string",
+      "const": "game-design"
+    },
+    "gameDesignId": {
+      "type": "string",
+      "pattern": "^gd-[a-f0-9]{12}$",
+      "maxLength": 120
+    },
+    "learningDesignRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "designId",
+        "designVersion",
+        "contract",
+        "planVersion",
+        "planProvided"
+      ],
+      "properties": {
+        "designId": {
+          "type": "string",
+          "pattern": "^ld-[a-f0-9]{12}$",
+          "maxLength": 120
+        },
+        "designVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "contract": {
+          "type": "string",
+          "const": "learning-design"
+        },
+        "planVersion": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        },
+        "planProvided": {
+          "type": "boolean"
+        }
+      }
+    },
+    "basicInformation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subject",
+        "subjectArea",
+        "topic",
+        "targetAudience",
+        "audienceCode",
+        "difficulty",
+        "estimatedDuration",
+        "language"
+      ],
+      "properties": {
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "subjectArea": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "topic": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "targetAudience": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "audienceCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "difficulty": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "estimatedDuration": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 600
+        },
+        "language": {
+          "type": "string",
+          "enum": [
+            "zh-CN",
+            "en-US"
+          ]
+        }
+      }
+    },
+    "gameSetting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gameTitle",
+        "narrative",
+        "theme",
+        "worldContext"
+      ],
+      "properties": {
+        "gameTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "narrative": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 1200
+        },
+        "theme": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "worldContext": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 600
+        }
+      }
+    },
+    "missions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "missionId",
+          "title",
+          "description",
+          "relatedObjectives",
+          "completionCondition",
+          "completionRule",
+          "levelIds",
+          "taskIds"
+        ],
+        "properties": {
+          "missionId": {
+            "type": "string",
+            "pattern": "^mission\\.[0-9]+$",
+            "maxLength": 120
+          },
+          "title": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80
+          },
+          "description": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500
+          },
+          "relatedObjectives": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^goal\\.[0-9]+$",
+              "maxLength": 120
+            },
+            "minItems": 1,
+            "maxItems": 4
+          },
+          "completionCondition": {
+            "type": "string",
+            "minLength": 6,
+            "maxLength": 300
+          },
+          "completionRule": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "taskIds",
+              "minTasks"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "all-tasks",
+                  "required-tasks",
+                  "assessment"
+                ]
+              },
+              "taskIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^task\\.[0-9]+$",
+                  "maxLength": 120
+                },
+                "minItems": 1,
+                "maxItems": 12
+              },
+              "minTasks": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 12
+              }
+            }
+          },
+          "levelIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^level\\.[0-9]+$",
+              "maxLength": 120
+            },
+            "minItems": 1,
+            "maxItems": 8
+          },
+          "taskIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^task\\.[0-9]+$",
+              "maxLength": 120
+            },
+            "minItems": 1,
+            "maxItems": 12
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 3
+    },
+    "levels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "levelId",
+          "missionId",
+          "sequence",
+          "title",
+          "relatedKnowledgePoints",
+          "objectiveIds",
+          "difficulty",
+          "unlockCondition",
+          "unlockRule",
+          "taskIds"
+        ],
+        "properties": {
+          "levelId": {
+            "type": "string",
+            "pattern": "^level\\.[0-9]+$",
+            "maxLength": 120
+          },
+          "missionId": {
+            "type": "string",
+            "pattern": "^mission\\.[0-9]+$",
+            "maxLength": 120
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99
+          },
+          "title": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80
+          },
+          "relatedKnowledgePoints": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^kp\\.[a-z0-9][a-z0-9.-]*$",
+              "maxLength": 120
+            },
+            "minItems": 1,
+            "maxItems": 4
+          },
+          "objectiveIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^goal\\.[0-9]+$",
+              "maxLength": 120
+            },
+            "minItems": 1,
+            "maxItems": 2
+          },
+          "difficulty": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "unlockCondition": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "unlockRule": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "refs"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "start",
+                  "level-complete",
+                  "task-complete",
+                  "assessment-pass"
+                ]
+              },
+              "refs": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "minItems": 0,
+                "maxItems": 6
+              }
+            }
+          },
+          "taskIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^task\\.[0-9]+$",
+              "maxLength": 120
+            },
+            "minItems": 1,
+            "maxItems": 6
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 6
+    },
+    "gameTasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "taskId",
+          "levelId",
+          "missionId",
+          "sequence",
+          "taskType",
+          "mode",
+          "description",
+          "relatedKnowledgePoints",
+          "objectiveId",
+          "misconceptionIds",
+          "assessmentId",
+          "requiredActions",
+          "expectedResult",
+          "validationRule",
+          "successFeedback",
+          "failureFeedback",
+          "interaction",
+          "execution"
+        ],
+        "properties": {
+          "taskId": {
+            "type": "string",
+            "pattern": "^task\\.[0-9]+$",
+            "maxLength": 120
+          },
+          "levelId": {
+            "type": "string",
+            "pattern": "^level\\.[0-9]+$",
+            "maxLength": 120
+          },
+          "missionId": {
+            "type": "string",
+            "pattern": "^mission\\.[0-9]+$",
+            "maxLength": 120
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99
+          },
+          "taskType": {
+            "type": "string",
+            "enum": [
+              "exploration",
+              "inspection",
+              "classification",
+              "matching",
+              "sequencing",
+              "puzzle-solving",
+              "experiment",
+              "simulation",
+              "decision-making",
+              "construction",
+              "diagnosis",
+              "challenge"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "exploration",
+              "simulation",
+              "challenge"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500
+          },
+          "relatedKnowledgePoints": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^kp\\.[a-z0-9][a-z0-9.-]*$",
+              "maxLength": 120
+            },
+            "minItems": 1,
+            "maxItems": 3
+          },
+          "objectiveId": {
+            "type": "string",
+            "pattern": "^goal\\.[0-9]+$",
+            "maxLength": 120
+          },
+          "misconceptionIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^goal\\.[0-9]+\\.m[0-9]+$",
+              "maxLength": 120
+            },
+            "minItems": 0,
+            "maxItems": 3
+          },
+          "assessmentId": {
+            "type": "string",
+            "pattern": "^ab\\.goal\\.[0-9]+$",
+            "maxLength": 120
+          },
+          "requiredActions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "observe",
+                "inspect",
+                "select",
+                "multi-select",
+                "classify",
+                "compare",
+                "order",
+                "predict",
+                "set-parameter",
+                "run",
+                "step",
+                "apply-row-op",
+                "adjust",
+                "construct",
+                "diagnose",
+                "explain",
+                "submit",
+                "retry"
+              ]
+            },
+            "minItems": 2,
+            "maxItems": 8
+          },
+          "expectedResult": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 500
+          },
+          "validationRule": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "validatorId",
+              "rule",
+              "evidenceFields"
+            ],
+            "properties": {
+              "validatorId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "rule": {
+                "type": "string",
+                "minLength": 10,
+                "maxLength": 600
+              },
+              "evidenceFields": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "minItems": 1,
+                "maxItems": 8
+              }
+            }
+          },
+          "successFeedback": {
+            "type": "string",
+            "minLength": 6,
+            "maxLength": 300
+          },
+          "failureFeedback": {
+            "type": "string",
+            "minLength": 6,
+            "maxLength": 300
+          },
+          "interaction": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "interactionType",
+              "inputSchema",
+              "action",
+              "actions",
+              "submitAction",
+              "validationRef",
+              "stateTransition",
+              "feedbackRef",
+              "evidenceFields"
+            ],
+            "properties": {
+              "interactionType": {
+                "type": "string",
+                "enum": [
+                  "exploration",
+                  "inspection",
+                  "classification",
+                  "matching",
+                  "sequencing",
+                  "puzzle-solving",
+                  "experiment",
+                  "simulation",
+                  "decision-making",
+                  "construction",
+                  "diagnosis",
+                  "challenge"
+                ]
+              },
+              "inputSchema": {
+                "type": "object"
+              },
+              "action": {
+                "type": "string",
+                "enum": [
+                  "observe",
+                  "inspect",
+                  "select",
+                  "multi-select",
+                  "classify",
+                  "compare",
+                  "order",
+                  "predict",
+                  "set-parameter",
+                  "run",
+                  "step",
+                  "apply-row-op",
+                  "adjust",
+                  "construct",
+                  "diagnose",
+                  "explain",
+                  "submit",
+                  "retry"
+                ]
+              },
+              "actions": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "observe",
+                    "inspect",
+                    "select",
+                    "multi-select",
+                    "classify",
+                    "compare",
+                    "order",
+                    "predict",
+                    "set-parameter",
+                    "run",
+                    "step",
+                    "apply-row-op",
+                    "adjust",
+                    "construct",
+                    "diagnose",
+                    "explain",
+                    "submit",
+                    "retry"
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 8
+              },
+              "submitAction": {
+                "type": "string",
+                "enum": [
+                  "observe",
+                  "inspect",
+                  "select",
+                  "multi-select",
+                  "classify",
+                  "compare",
+                  "order",
+                  "predict",
+                  "set-parameter",
+                  "run",
+                  "step",
+                  "apply-row-op",
+                  "adjust",
+                  "construct",
+                  "diagnose",
+                  "explain",
+                  "submit",
+                  "retry"
+                ]
+              },
+              "validationRef": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "stateTransition": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "initial",
+                  "onSuccess",
+                  "onFailure"
+                ],
+                "properties": {
+                  "initial": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "onSuccess": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "onFailure": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  }
+                }
+              },
+              "feedbackRef": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "evidenceFields": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "minItems": 1,
+                "maxItems": 8
+              }
+            }
+          },
+          "execution": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status",
+              "validator",
+              "note"
+            ],
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "playable",
+                  "planned",
+                  "unsupported"
+                ]
+              },
+              "validator": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "status",
+                  "owner",
+                  "entry"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "status": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "owner": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160
+                  },
+                  "entry": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 240
+                  }
+                }
+              },
+              "note": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 300
+              }
+            }
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 12
+    },
+    "gameObjects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "objectId",
+          "label",
+          "semanticRole",
+          "relatedConceptId",
+          "objectiveId",
+          "interactionId",
+          "initialState",
+          "availableActions",
+          "assetCategory",
+          "requiredState",
+          "unlockCondition"
+        ],
+        "properties": {
+          "objectId": {
+            "type": "string",
+            "pattern": "^obj\\.[a-z0-9][a-z0-9.-]*$",
+            "maxLength": 120
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "semanticRole": {
+            "type": "string",
+            "enum": [
+              "target",
+              "tool",
+              "evidence",
+              "obstacle",
+              "representation",
+              "character",
+              "environment",
+              "reward",
+              "feedback",
+              "measurement"
+            ]
+          },
+          "relatedConceptId": {
+            "type": "string",
+            "pattern": "^kp\\.[a-z0-9][a-z0-9.-]*$",
+            "maxLength": 120
+          },
+          "objectiveId": {
+            "type": "string",
+            "pattern": "^goal\\.[0-9]+$",
+            "maxLength": 120
+          },
+          "interactionId": {
+            "type": "string",
+            "pattern": "^task\\.[0-9]+$",
+            "maxLength": 120
+          },
+          "initialState": {
+            "type": "string",
+            "enum": [
+              "hidden",
+              "visible",
+              "locked",
+              "unlocked",
+              "ready",
+              "active",
+              "completed",
+              "damaged",
+              "highlighted"
+            ]
+          },
+          "availableActions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "observe",
+                "inspect",
+                "select",
+                "multi-select",
+                "classify",
+                "compare",
+                "order",
+                "predict",
+                "set-parameter",
+                "run",
+                "step",
+                "apply-row-op",
+                "adjust",
+                "construct",
+                "diagnose",
+                "explain",
+                "submit",
+                "retry"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 8
+          },
+          "assetCategory": {
+            "type": "string",
+            "enum": [
+              "board",
+              "document",
+              "instrument",
+              "specimen",
+              "character",
+              "terrain",
+              "marker",
+              "device",
+              "structure",
+              "token",
+              "obstacle"
+            ]
+          },
+          "requiredState": {
+            "type": "string",
+            "enum": [
+              "hidden",
+              "visible",
+              "locked",
+              "unlocked",
+              "ready",
+              "active",
+              "completed",
+              "damaged",
+              "highlighted"
+            ]
+          },
+          "unlockCondition": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 60
+    },
+    "rewards": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rewardId",
+          "rewardType",
+          "rewardCondition",
+          "rewardValue",
+          "relatedTaskId",
+          "objectiveId"
+        ],
+        "properties": {
+          "rewardId": {
+            "type": "string",
+            "pattern": "^reward\\.[0-9]+$",
+            "maxLength": 120
+          },
+          "rewardType": {
+            "type": "string",
+            "enum": [
+              "unlock",
+              "evidence",
+              "insight",
+              "repair",
+              "mastery",
+              "access"
+            ]
+          },
+          "rewardCondition": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "taskId",
+              "evidenceFields"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "task-complete",
+                  "evidence-submitted",
+                  "misconception-repaired"
+                ]
+              },
+              "taskId": {
+                "type": "string",
+                "pattern": "^task\\.[0-9]+$",
+                "maxLength": 120
+              },
+              "evidenceFields": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "minItems": 1,
+                "maxItems": 8
+              }
+            }
+          },
+          "rewardValue": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "relatedTaskId": {
+            "type": "string",
+            "pattern": "^task\\.[0-9]+$",
+            "maxLength": 120
+          },
+          "objectiveId": {
+            "type": "string",
+            "pattern": "^goal\\.[0-9]+$",
+            "maxLength": 120
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 12
+    },
+    "mechanicPlan": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "objectiveId",
+          "modes",
+          "mechanicIds",
+          "rationale"
+        ],
+        "properties": {
+          "objectiveId": {
+            "type": "string",
+            "pattern": "^goal\\.[0-9]+$",
+            "maxLength": 120
+          },
+          "modes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "exploration",
+                "simulation",
+                "challenge"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 3
+          },
+          "mechanicIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "exploration",
+                "inspection",
+                "classification",
+                "matching",
+                "sequencing",
+                "puzzle-solving",
+                "experiment",
+                "simulation",
+                "decision-making",
+                "construction",
+                "diagnosis",
+                "challenge"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 6
+          },
+          "rationale": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 400
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 6
+    },
+    "sceneInterface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "objects"
+      ],
+      "properties": {
+        "objects": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "objectId",
+              "conceptId",
+              "objectiveId",
+              "interactionId",
+              "semanticRole",
+              "assetCategory",
+              "requiredState",
+              "unlockCondition"
+            ],
+            "properties": {
+              "objectId": {
+                "type": "string",
+                "pattern": "^obj\\.[a-z0-9][a-z0-9.-]*$",
+                "maxLength": 120
+              },
+              "conceptId": {
+                "type": "string",
+                "pattern": "^kp\\.[a-z0-9][a-z0-9.-]*$",
+                "maxLength": 120
+              },
+              "objectiveId": {
+                "type": "string",
+                "pattern": "^goal\\.[0-9]+$",
+                "maxLength": 120
+              },
+              "interactionId": {
+                "type": "string",
+                "pattern": "^task\\.[0-9]+$",
+                "maxLength": 120
+              },
+              "semanticRole": {
+                "type": "string",
+                "enum": [
+                  "target",
+                  "tool",
+                  "evidence",
+                  "obstacle",
+                  "representation",
+                  "character",
+                  "environment",
+                  "reward",
+                  "feedback",
+                  "measurement"
+                ]
+              },
+              "assetCategory": {
+                "type": "string",
+                "enum": [
+                  "board",
+                  "document",
+                  "instrument",
+                  "specimen",
+                  "character",
+                  "terrain",
+                  "marker",
+                  "device",
+                  "structure",
+                  "token",
+                  "obstacle"
+                ]
+              },
+              "requiredState": {
+                "type": "string",
+                "enum": [
+                  "hidden",
+                  "visible",
+                  "locked",
+                  "unlocked",
+                  "ready",
+                  "active",
+                  "completed",
+                  "damaged",
+                  "highlighted"
+                ]
+              },
+              "unlockCondition": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            }
+          },
+          "minItems": 0,
+          "maxItems": 60
+        }
+      }
+    },
+    "interactionInterface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tasks"
+      ],
+      "properties": {
+        "tasks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "taskId",
+              "interactionType",
+              "inputSchema",
+              "action",
+              "validationRef",
+              "stateTransition",
+              "feedbackRef"
+            ],
+            "properties": {
+              "taskId": {
+                "type": "string",
+                "pattern": "^task\\.[0-9]+$",
+                "maxLength": 120
+              },
+              "interactionType": {
+                "type": "string",
+                "enum": [
+                  "exploration",
+                  "inspection",
+                  "classification",
+                  "matching",
+                  "sequencing",
+                  "puzzle-solving",
+                  "experiment",
+                  "simulation",
+                  "decision-making",
+                  "construction",
+                  "diagnosis",
+                  "challenge"
+                ]
+              },
+              "inputSchema": {
+                "type": "object"
+              },
+              "action": {
+                "type": "string",
+                "enum": [
+                  "observe",
+                  "inspect",
+                  "select",
+                  "multi-select",
+                  "classify",
+                  "compare",
+                  "order",
+                  "predict",
+                  "set-parameter",
+                  "run",
+                  "step",
+                  "apply-row-op",
+                  "adjust",
+                  "construct",
+                  "diagnose",
+                  "explain",
+                  "submit",
+                  "retry"
+                ]
+              },
+              "validationRef": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "stateTransition": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "initial",
+                  "onSuccess",
+                  "onFailure"
+                ],
+                "properties": {
+                  "initial": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "onSuccess": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "onFailure": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  }
+                }
+              },
+              "feedbackRef": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              }
+            }
+          },
+          "minItems": 1,
+          "maxItems": 12
+        }
+      }
+    },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ok",
+        "status",
+        "errors",
+        "warnings",
+        "checks",
+        "stats"
+      ],
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "review",
+            "fail"
+          ]
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "message",
+              "ref"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "ref": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 120
+              }
+            }
+          },
+          "minItems": 0,
+          "maxItems": 40
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "message",
+              "ref"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "ref": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 120
+              }
+            }
+          },
+          "minItems": 0,
+          "maxItems": 40
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "status",
+              "detail"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "pass",
+                  "warn",
+                  "fail"
+                ]
+              },
+              "detail": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 500
+              }
+            }
+          },
+          "minItems": 0,
+          "maxItems": 40
+        },
+        "stats": {
+          "type": "object"
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "generatedAt",
+        "model",
+        "sourceDesignId",
+        "planVersion",
+        "generationMode",
+        "attempts",
+        "usage"
+      ],
+      "properties": {
+        "generatedAt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "sourceDesignId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "planVersion": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        },
+        "generationMode": {
+          "type": "string",
+          "enum": [
+            "llm",
+            "fallback",
+            "manual"
+          ]
+        },
+        "attempts": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "usage": {
+          "type": "object"
+        }
+      }
+    },
+    "compatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "learningDesignVersion",
+        "learningDesignContract",
+        "planVersion",
+        "idSchemes"
+      ],
+      "properties": {
+        "learningDesignVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "learningDesignContract": {
+          "type": "string",
+          "const": "learning-design"
+        },
+        "planVersion": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        },
+        "idSchemes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mission",
+            "level",
+            "task",
+            "object",
+            "reward"
+          ],
+          "properties": {
+            "mission": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "level": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "task": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "object": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "reward": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          }
+        }
+      }
+    }
+  }
+}

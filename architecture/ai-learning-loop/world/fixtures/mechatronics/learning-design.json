@@ -1,0 +1,150 @@
+{
+  "contract": "learning-design",
+  "designId": "ld-3dd1f36ff6c5",
+  "basicInformation": {
+    "subject": "工程技术",
+    "subjectArea": "engineering",
+    "topic": "装配接线与调试工序",
+    "targetAudience": "职业学员",
+    "audienceCode": "general",
+    "difficulty": 3,
+    "estimatedDuration": 45,
+    "language": "zh-CN"
+  },
+  "learningObjectives": [
+    {
+      "objectiveId": "goal.eng.1",
+      "description": "能按工序卡完成机械装配并自检间隙",
+      "cognitiveLevel": "apply",
+      "expectedEvidence": "提交与「能按工序卡完成机械装配并自检间隙」对应的可观察证据并通过探针判定。",
+      "difficulty": 3,
+      "knowledgePointIds": [
+        "kp.eng.assembly"
+      ],
+      "prerequisites": []
+    },
+    {
+      "objectiveId": "goal.eng.2",
+      "description": "能按规范完成传感器接线并通断检查",
+      "cognitiveLevel": "apply",
+      "expectedEvidence": "提交与「能按规范完成传感器接线并通断检查」对应的可观察证据并通过探针判定。",
+      "difficulty": 3,
+      "knowledgePointIds": [
+        "kp.eng.wiring"
+      ],
+      "prerequisites": []
+    },
+    {
+      "objectiveId": "goal.eng.3",
+      "description": "能按调试流程定位故障并给出选型理由",
+      "cognitiveLevel": "analyze",
+      "expectedEvidence": "提交与「能按调试流程定位故障并给出选型理由」对应的可观察证据并通过探针判定。",
+      "difficulty": 3,
+      "knowledgePointIds": [
+        "kp.eng.debug",
+        "kp.eng.selection"
+      ],
+      "prerequisites": []
+    }
+  ],
+  "knowledgeStructure": [
+    {
+      "knowledgePointId": "kp.eng.assembly",
+      "title": "机械装配工序",
+      "type": "procedure",
+      "difficulty": 2,
+      "keyConcepts": [
+        "机械装配工序"
+      ],
+      "sourceRefs": []
+    },
+    {
+      "knowledgePointId": "kp.eng.wiring",
+      "title": "传感器接线规范",
+      "type": "procedure",
+      "difficulty": 2,
+      "keyConcepts": [
+        "传感器接线规范"
+      ],
+      "sourceRefs": []
+    },
+    {
+      "knowledgePointId": "kp.eng.debug",
+      "title": "调试与故障排查流程",
+      "type": "process",
+      "difficulty": 2,
+      "keyConcepts": [
+        "调试与故障排查流程"
+      ],
+      "sourceRefs": []
+    },
+    {
+      "knowledgePointId": "kp.eng.selection",
+      "title": "元器件工艺选型",
+      "type": "structure",
+      "difficulty": 2,
+      "keyConcepts": [
+        "元器件工艺选型"
+      ],
+      "sourceRefs": []
+    }
+  ],
+  "assessmentDesign": [
+    {
+      "assessmentId": "ab.goal.eng.1",
+      "objectiveId": "goal.eng.1",
+      "assessmentType": "performance-task",
+      "expectedResult": "依据「能按工序卡完成机械装配并自检间隙」提交证据，达到通过标准。",
+      "evaluationCriteria": [
+        {
+          "level": "meets",
+          "criterion": "能按工序卡完成机械装配并自检间隙"
+        }
+      ],
+      "knowledgePointIds": [
+        "kp.eng.assembly"
+      ]
+    },
+    {
+      "assessmentId": "ab.goal.eng.2",
+      "objectiveId": "goal.eng.2",
+      "assessmentType": "performance-task",
+      "expectedResult": "依据「能按规范完成传感器接线并通断检查」提交证据，达到通过标准。",
+      "evaluationCriteria": [
+        {
+          "level": "meets",
+          "criterion": "能按规范完成传感器接线并通断检查"
+        }
+      ],
+      "knowledgePointIds": [
+        "kp.eng.wiring"
+      ]
+    },
+    {
+      "assessmentId": "ab.goal.eng.3",
+      "objectiveId": "goal.eng.3",
+      "assessmentType": "performance-task",
+      "expectedResult": "依据「能按调试流程定位故障并给出选型理由」提交证据，达到通过标准。",
+      "evaluationCriteria": [
+        {
+          "level": "meets",
+          "criterion": "能按调试流程定位故障并给出选型理由"
+        }
+      ],
+      "knowledgePointIds": [
+        "kp.eng.debug",
+        "kp.eng.selection"
+      ]
+    }
+  ],
+  "quality": {
+    "ok": true,
+    "status": "review",
+    "errors": [],
+    "warnings": []
+  },
+  "provenance": {
+    "deterministic": true,
+    "llmUsed": false
+  }
+}

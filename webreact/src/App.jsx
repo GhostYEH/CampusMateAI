@@ -29,12 +29,7 @@ const PredictionPage = lazy(() => import("./pages/PredictionPage.jsx"));
 const FinalReviewPage = lazy(() => import("./pages/FinalReviewPage.jsx"));
 const CourseResearchPage = lazy(() => import("./pages/CourseResearchPage.jsx"));
 const NoticeWorkflowPage = lazy(() => import("./pages/NoticeWorkflowPage.jsx"));
-const MagicClassWorkspacePage = lazy(() => import("./pages/magicclassWorkspacePage.jsx"));
-const MagicClassGenerationPreviewPage = lazy(() => import("./pages/magicclassGenerationPreviewPage.jsx"));
-const MagicClassClassroomEntryPage = lazy(() => import("./pages/magicclassClassroomEntryPage.jsx"));
-const MagicClassWorkbenchPage = lazy(() => import("./pages/magicclassWorkbenchPage.jsx"));
-const LearningSpacePage = lazy(() => import("./pages/LearningSpacePage.jsx"));
-const LearningSpaceHomePage = lazy(() => import("./pages/LearningSpaceHomePage.jsx"));
+const HewanClassroomPage = lazy(() => import("./pages/HewanClassroomPage.jsx"));
 const pages = {
   LoginPage, HomePage, CoursesPage, CourseDetailPage,
   TasksPage, TaskDetailPage, StudyPage, IslandPage,
@@ -45,8 +40,8 @@ const pages = {
   ExamEditPage: lazyToolPage("ExamEditPage"),
   ProfilePage, ProfileSectionPage: lazyProfilePage("ProfileSectionPage"),
   LearningStatePage, PredictionPage,
-  FinalReviewPage, CourseResearchPage, NoticeWorkflowPage, MagicClassWorkspacePage, MagicClassGenerationPreviewPage,
-  MagicClassClassroomEntryPage, MagicClassWorkbenchPage, LearningSpacePage, LearningSpaceHomePage,
+  FinalReviewPage, CourseResearchPage, NoticeWorkflowPage,
+  HewanClassroomPage,
   SettingsPage: lazyIntegrationPage("SettingsPage"), AcademicPage: lazyIntegrationPage("AcademicPage"), ChaoxingPage: lazyIntegrationPage("ChaoxingPage"),
 };
 
@@ -70,11 +65,6 @@ function PageResolver({ name }) {
   return Component ? <Component /> : <Navigate to="/home" replace />;
 }
 
-function ClassroomRedirect() {
-  const { search, hash } = useLocation();
-  return <Navigate to={{ pathname: "/classroom", search, hash }} replace />;
-}
-
 export default function App() {
   useEffect(() => { document.documentElement.lang = "zh-CN"; }, []);
   return <GlassSystemProvider renderer="auto" theme={{ appearance: "light", theme: { preset: "cobalt", contrast: "high" } }}><AppProvider><TypingPlaceholderLayer /><Routes>
@@ -83,19 +73,9 @@ export default function App() {
       <Route path="/" element={<Navigate to="/home" replace />} />
       <Route path="/home" element={<Page name="HomePage" />} />
       <Route path="/courses" element={<Page name="CoursesPage" />} />
-      {/* 「进入课堂」直达入口：创建/复用工作台并立即开始生成，不再经过角色、模式或预览。 */}
-      <Route path="/courses/:courseId/classroom" element={<Page name="MagicClassClassroomEntryPage" />} />
-      {/* 旧预览深链继续兼容，只是不再由课程页的默认入口抵达。 */}
-      <Route path="/courses/:courseId/magicclass-preview" element={<Page name="MagicClassGenerationPreviewPage" />} />
-      <Route path="/courses/:courseId/workspaces/:workspaceId" element={<Page name="MagicClassWorkbenchPage" />} />
-      {/* 旧工作台页面保留为兼容深链。 */}
-      <Route path="/courses/:courseId/workspaces/:workspaceId/legacy" element={<Page name="MagicClassWorkspacePage" />} />
+      <Route path="/courses/:courseId/classroom" element={<Page name="HewanClassroomPage" />} />
       <Route path="/courses/:courseId" element={<Page name="CourseDetailPage" />} />
-      <Route path="/classroom" element={<Page name="LearningSpacePage" />} />
-      <Route path="/classroom/library" element={<Page name="LearningSpaceHomePage" />} />
-      <Route path="/learning-space" element={<ClassroomRedirect />} />
-      {/* 旧内嵌版保留为显式回退入口，需要上游完整工作台时才进入。 */}
-      <Route path="/learning-space/legacy" element={<Page name="LearningSpacePage" />} />
+      <Route path="/classroom" element={<Page name="HewanClassroomPage" />} />
       <Route path="/tasks" element={<Page name="TasksPage" />} />
       <Route path="/tasks/:kind/:id" element={<Page name="TaskDetailPage" />} />
       <Route path="/community" element={<Page name="CommunityPage" />} />

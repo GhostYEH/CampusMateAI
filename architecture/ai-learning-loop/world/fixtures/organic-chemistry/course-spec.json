@@ -1,0 +1,120 @@
+{
+  "schemaVersion": "course-spec/1.0",
+  "courseId": "course.organic-chemistry",
+  "courseName": "有机化学",
+  "subject": "化学",
+  "subjectArea": "chemistry",
+  "educationLevel": "undergraduate",
+  "description": "从杂化轨道出发认识官能团结构，通过实验与反应方程式理解亲核取代与同分异构。",
+  "language": "zh-CN",
+  "chapters": [
+    {
+      "chapterId": "chap.organic.bonding",
+      "index": 1,
+      "title": "化学键与官能团反应",
+      "summary": "从杂化轨道出发认识官能团结构，通过实验与反应方程式理解亲核取代与同分异构。",
+      "topics": [
+        "杂化轨道与分子构型",
+        "官能团与反应类型",
+        "亲核取代反应",
+        "同分异构现象"
+      ],
+      "learningObjectives": [
+        {
+          "objectiveId": "goal.organic.1",
+          "statement": "能区分 sp3/sp2/sp 杂化并预测分子构型",
+          "cognitiveLevel": "understand"
+        },
+        {
+          "objectiveId": "goal.organic.2",
+          "statement": "能根据官能团判断可能的反应类型并写出反应方程式",
+          "cognitiveLevel": "apply"
+        },
+        {
+          "objectiveId": "goal.organic.3",
+          "statement": "能辨认构造异构与立体异构并说明差异",
+          "cognitiveLevel": "analyze"
+        }
+      ],
+      "prerequisites": [],
+      "difficulty": 2,
+      "assessmentRequirements": [
+        "章节目标对应的探针判定"
+      ],
+      "sourceReferences": []
+    }
+  ],
+  "topics": [
+    {
+      "knowledgePointId": "kp.organic.hybrid",
+      "title": "杂化轨道与分子构型",
+      "chapterId": "chap.organic.bonding",
+      "cognitiveLevel": "understand",
+      "kind": "concept",
+      "sourceReferences": []
+    },
+    {
+      "knowledgePointId": "kp.organic.group",
+      "title": "官能团与反应类型",
+      "chapterId": "chap.organic.bonding",
+      "cognitiveLevel": "understand",
+      "kind": "concept",
+      "sourceReferences": []
+    },
+    {
+      "knowledgePointId": "kp.organic.sn",
+      "title": "亲核取代反应",
+      "chapterId": "chap.organic.bonding",
+      "cognitiveLevel": "understand",
+      "kind": "experiment",
+      "sourceReferences": []
+    },
+    {
+      "knowledgePointId": "kp.organic.isomer",
+      "title": "同分异构现象",
+      "chapterId": "chap.organic.bonding",
+      "cognitiveLevel": "understand",
+      "kind": "concept",
+      "sourceReferences": []
+    }
+  ],
+  "learningObjectives": [
+    {
+      "objectiveId": "goal.organic.1",
+      "statement": "能区分 sp3/sp2/sp 杂化并预测分子构型",
+      "cognitiveLevel": "understand",
+      "knowledgePointIds": [
+        "kp.organic.hybrid"
+      ]
+    },
+    {
+      "objectiveId": "goal.organic.2",
+      "statement": "能根据官能团判断可能的反应类型并写出反应方程式",
+      "cognitiveLevel": "apply",
+      "knowledgePointIds": [
+        "kp.organic.group",
+        "kp.organic.sn"
+      ]
+    },
+    {
+      "objectiveId": "goal.organic.3",
+      "statement": "能辨认构造异构与立体异构并说明差异",
+      "cognitiveLevel": "analyze",
+      "knowledgePointIds": [
+        "kp.organic.isomer"
+      ]
+    }
+  ],
+  "prerequisites": [],
+  "difficulty": 2,
+  "assessmentRequirements": [],
+  "sourceReferences": [],
+  "missingInformation": [],
+  "parseMetadata": {
+    "inputMode": "fixture",
+    "documents": [],
+    "deterministic": true,
+    "llmUsed": false,
+    "warnings": []
+  }
+}

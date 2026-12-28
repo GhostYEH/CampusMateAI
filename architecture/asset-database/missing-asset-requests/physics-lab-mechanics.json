@@ -1,0 +1,123 @@
+{
+  "schemaVersion": "1.0.0",
+  "createdAt": "2026-12-06T00:00:00+08:00",
+  "requestedBy": "Agent 03 · Asset Database",
+  "course": "大学物理 · 力学实验",
+  "scene": "10×10 m 力学实验室",
+  "policy": "semantic-neighbor → modular-composition → procedural → MAR",
+  "sourceQuery": "architecture/asset-database/queries/physics-lab-mechanics.json",
+  "requests": [
+    {
+      "requestId": "MAR-PHYS-MECH-001",
+      "workingName": "力学轨道与滑轮组",
+      "category": "equipment",
+      "subcategory": "mechanics-apparatus",
+      "semanticTags": ["力学", "轨道", "滑轮", "小车", "实验设备", "mechanics", "track", "pulley", "cart"],
+      "dimensions": {"width": 1.2, "height": 0.35, "depth": 0.25, "unit": "m"},
+      "pivot": "bottom-center",
+      "forwardAxis": "+Z",
+      "visualStyle": "polished-stylized",
+      "polyBudget": 600,
+      "textureBudget": 512,
+      "collision": "proxy-valid",
+      "lod": "lod1",
+      "animation": "static",
+      "licenseRequirement": "CC0-1.0 或书面商用许可",
+      "priority": "P0",
+      "blocking": true,
+      "whyExistingFails": [
+        "eq.lab-equipment-01 是扫描门，不是力学轨道",
+        "furn.workbench-01 只是台面，无轨道/滑轮",
+        "全库无语义标签同时命中“力学/滑轮/弹簧/测力计”的资产"
+      ],
+      "nearestExisting": [
+        {"assetId": "eq.lab-equipment-01", "reason": "同为实验设备，但功能是扫描", "score": 110},
+        {"assetId": "furn.workbench-01", "reason": "可作承载台面，但不是器材", "score": 96}
+      ],
+      "fallbackTried": ["semantic-neighbor", "modular-composition", "procedural"],
+      "proceduralFallback": "BoxMesh 轨道 + CylinderMesh 滑轮 + 占位小车；仅用于灰盒，不交付",
+      "acceptanceCriteria": [
+        "1.2 m 轨道可放置 0.25 m 小车",
+        "滑轮组可挂 0.5 kg 配重",
+        "底部中心原点，+Z 朝向",
+        "≤600 tris，512² 贴图",
+        "导入 Godot 4.7.2 headless 无错误"
+      ],
+      "notes": "先做灰盒验证课程节奏；美术版另开生产单。可拆成轨道、滑轮、小车三个子资产。"
+    },
+    {
+      "requestId": "MAR-PHYS-FURN-002",
+      "workingName": "教师讲台（实验室版）",
+      "category": "furniture",
+      "subcategory": "podium",
+      "semanticTags": ["讲台", "教师桌", "演示台", "podium", "lectern", "teacher desk"],
+      "dimensions": {"width": 1.0, "height": 1.1, "depth": 0.6, "unit": "m"},
+      "pivot": "bottom-center",
+      "forwardAxis": "+Z",
+      "visualStyle": "polished-stylized",
+      "polyBudget": 300,
+      "textureBudget": 512,
+      "collision": "proxy-valid",
+      "lod": "lod1",
+      "animation": "static",
+      "licenseRequirement": "CC0-1.0 或书面商用许可",
+      "priority": "P1",
+      "blocking": false,
+      "whyExistingFails": [
+        "furn.desk-01 是学生课桌尺度，不是讲台",
+        "eq.control-console-01 是控制台，不是教师讲台",
+        "全库无“讲台/lectern”标签"
+      ],
+      "nearestExisting": [
+        {"assetId": "furn.desk-01", "reason": "桌类，但高度/体量不足", "score": 32},
+        {"assetId": "eq.control-console-01", "reason": "站立操作台，但语义是控制", "score": 32}
+      ],
+      "fallbackTried": ["semantic-neighbor", "modular-composition", "procedural"],
+      "proceduralFallback": "BoxMesh 台体 + 斜面；灰盒可用",
+      "acceptanceCriteria": [
+        "台面高 1.05–1.15 m",
+        "可放 A4 讲义与一台笔记本",
+        "底部中心原点，+Z 朝向",
+        "≤300 tris，512² 贴图"
+      ],
+      "notes": "若课程不要求教师站在讲台后，可先用 furn.desk-01 降级。"
+    },
+    {
+      "requestId": "MAR-PHYS-DISPLAY-003",
+      "workingName": "黑板/白板（壁挂）",
+      "category": "equipment",
+      "subcategory": "whiteboard",
+      "semanticTags": ["黑板", "白板", "书写板", "教学板", "blackboard", "whiteboard", "teaching board"],
+      "dimensions": {"width": 1.8, "height": 1.2, "depth": 0.08, "unit": "m"},
+      "pivot": "bottom-center",
+      "forwardAxis": "+Z",
+      "visualStyle": "polished-stylized",
+      "polyBudget": 120,
+      "textureBudget": 512,
+      "collision": "not-required",
+      "lod": "lod1",
+      "animation": "static",
+      "licenseRequirement": "CC0-1.0 或书面商用许可",
+      "priority": "P1",
+      "blocking": false,
+      "whyExistingFails": [
+        "eq.display-screen-01 是电子屏，不是书写板",
+        "eq-display-wall 是展示墙，不是可书写表面",
+        "全库无“黑板/白板”标签"
+      ],
+      "nearestExisting": [
+        {"assetId": "eq.display-screen-01", "reason": "壁挂显示，可临时替代", "score": 32},
+        {"assetId": "eq-display-wall", "reason": "展示墙，可临时替代", "score": 32}
+      ],
+      "fallbackTried": ["semantic-neighbor", "modular-composition", "procedural"],
+      "proceduralFallback": "QuadMesh + 深色材质 + Label3D 板书；灰盒可用",
+      "acceptanceCriteria": [
+        "1.8×1.2 m 壁挂，底边距地 0.9 m",
+        "表面可替换粉笔/白板笔材质",
+        "≤120 tris，512² 贴图",
+        "不参与碰撞"
+      ],
+      "notes": "矩阵课程的主元墙是专用教学板，不是本项；本项只服务物理实验室。"
+    }
+  ]
+}

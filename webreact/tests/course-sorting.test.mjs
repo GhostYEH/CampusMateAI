@@ -37,21 +37,3 @@ test("the courses page lists real courses and links to the shared classroom hub"
   assert.match(pageSource, /to="\/classroom"/);
   assert.doesNotMatch(pageSource, /MagicClassHome|<AnimatedList/);
 });
-
-test("the courses home gates import and folder entries on real server capabilities", () => {
-  const homeSource = fs.readFileSync(new URL("../src/components/magicclass/magicclassHome.jsx", import.meta.url), "utf8");
-  // 入口是否可点只由服务端上报的 capability 决定，不出现"正在接入"这类占位文案，
-  // 也不出现点了没反应的按钮。
-  assert.match(homeSource, /lsn-compose/);
-  assert.match(homeSource, /useTopicClassroomGeneration/);
-  assert.match(homeSource, /providerStatus\?\.providers\?\.llm/);
-  assert.doesNotMatch(homeSource, /正在接入/);
-  assert.doesNotMatch(homeSource, /TODO/);
-});
-
-test("the native home has responsive layouts for desktop, tablet and phone widths", () => {
-  assert.match(stylesSource, /\.magicclass-home\s*\{[\s\S]*grid-template-columns/);
-  assert.match(stylesSource, /@media \(max-width: 1024px\)[\s\S]*\.magicclass-home/);
-  assert.match(stylesSource, /@media \(max-width: 767px\)[\s\S]*\.magicclass-home/);
-  assert.match(stylesSource, /@media \(max-width: 360px\)[\s\S]*\.magicclass-command-panel/);
-});

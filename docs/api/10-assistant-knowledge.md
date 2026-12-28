@@ -101,7 +101,7 @@ Web 封装：`getKnowledgeDocuments`（[webreact/src/data/api.js](../../webreact
 
 Web 封装：当前 Web 未找到直接封装；仍属于已注册后端接口。
 
-stream=false 返回 ChatFinalMeta；stream=true 返回 SSE。聊天中的课堂建议只读，用户确认后才创建 Agent job，详见 [协议与流程](integration.md#chat)。
+stream=false 返回 ChatFinalMeta；stream=true 返回 SSE。课程上下文按当前用户的课程权限重新读取。
 
 参数：无 path / query / header 参数；Bearer 头按鉴权说明提供。
 
@@ -111,7 +111,6 @@ stream=false 返回 ChatFinalMeta；stream=true 返回 SSE。聊天中的课堂�
 | --- | --- | --- | --- | --- |
 | `message` | string | 是 | minLength=1; maxLength=20000 | 用户问题 |
 | `conversation_id` | string / null | 否 | string约束: maxLength=128 | 会话 ID(仅作会话标识) |
-| `workspace_id` | string / null | 否 | string约束: minLength=1; maxLength=120 | 原生 magic class workspace 会话归属；必须与 course_id 一起提供并通过服务端归属校验 |
 | `recent_tasks` | array<[CounselorRecentTask](schemas.md#schema-counselorrecenttask)> | 否 | maxItems=100 | 最近待办(仅 PersonalTask,id 为必填,其他字段为 hint),后端会通过 PersonalTaskRepository 校验归属,越权/不存在/已删除的条目会被忽略 |
 | `stream` | boolean | 否 | default=true | 是否使用 SSE 流式响应 |
 | `web_search` | boolean | 否 | default=false | 是否检索公开网页并将结果作为非官方辅助上下文 |
@@ -148,15 +147,13 @@ final
 ```
 
 ```python
-StreamingResponse(_stream(req, user, context_block, tasks_hint, context_used, all_ctx_warnings, expression_hint, classroom_action), media_type='text/event-stream', headers={'Cache-Control': 'no-cache', 'X-Accel-Buffering': 'no', 'Connection': 'keep-alive'})
+StreamingResponse(_stream(req, user, context_block, tasks_hint, context_used, all_ctx_warnings, expression_hint), media_type='text/event-stream', headers={'Cache-Control': 'no-cache', 'X-Accel-Buffering': 'no', 'Connection': 'keep-alive'})
 ```
 
 路由及同模块辅助函数显式抛出的业务错误（鉴权、服务内部和依赖还可能产生公共错误）：
 
 | HTTP / 分支 | code / 异常 | 原因或 message 表达式 |
 | --- | --- | --- |
-| 400 | MAGICCLASS_INVALID_REQUEST | 'workspace_id 必须与已登录用户的 course_id 一起提供' |
-| 400 | MAGICCLASS_INVALID_REQUEST | '无法把快速询问绑定到该课程' |
 
 ### `POST /api/v1/counselor/chat`
 
@@ -168,7 +165,7 @@ StreamingResponse(_stream(req, user, context_block, tasks_hint, context_used, al
 
 Web 封装：`chatStream`（[webreact/src/data/api.js](../../webreact/src/data/api.js)）
 
-stream=false 返回 ChatFinalMeta；stream=true 返回 SSE。聊天中的课堂建议只读，用户确认后才创建 Agent job，详见 [协议与流程](integration.md#chat)。
+stream=false 返回 ChatFinalMeta；stream=true 返回 SSE。课程上下文按当前用户的课程权限重新读取。
 
 参数：无 path / query / header 参数；Bearer 头按鉴权说明提供。
 
@@ -178,7 +175,6 @@ stream=false 返回 ChatFinalMeta；stream=true 返回 SSE。聊天中的课堂�
 | --- | --- | --- | --- | --- |
 | `message` | string | 是 | minLength=1; maxLength=20000 | 用户问题 |
 | `conversation_id` | string / null | 否 | string约束: maxLength=128 | 会话 ID(仅作会话标识) |
-| `workspace_id` | string / null | 否 | string约束: minLength=1; maxLength=120 | 原生 magic class workspace 会话归属；必须与 course_id 一起提供并通过服务端归属校验 |
 | `recent_tasks` | array<[CounselorRecentTask](schemas.md#schema-counselorrecenttask)> | 否 | maxItems=100 | 最近待办(仅 PersonalTask,id 为必填,其他字段为 hint),后端会通过 PersonalTaskRepository 校验归属,越权/不存在/已删除的条目会被忽略 |
 | `stream` | boolean | 否 | default=true | 是否使用 SSE 流式响应 |
 | `web_search` | boolean | 否 | default=false | 是否检索公开网页并将结果作为非官方辅助上下文 |
@@ -215,15 +211,13 @@ final
 ```
 
 ```python
-StreamingResponse(_stream(req, user, context_block, tasks_hint, context_used, all_ctx_warnings, expression_hint, classroom_action), media_type='text/event-stream', headers={'Cache-Control': 'no-cache', 'X-Accel-Buffering': 'no', 'Connection': 'keep-alive'})
+StreamingResponse(_stream(req, user, context_block, tasks_hint, context_used, all_ctx_warnings, expression_hint), media_type='text/event-stream', headers={'Cache-Control': 'no-cache', 'X-Accel-Buffering': 'no', 'Connection': 'keep-alive'})
 ```
 
 路由及同模块辅助函数显式抛出的业务错误（鉴权、服务内部和依赖还可能产生公共错误）：
 
 | HTTP / 分支 | code / 异常 | 原因或 message 表达式 |
 | --- | --- | --- |
-| 400 | MAGICCLASS_INVALID_REQUEST | 'workspace_id 必须与已登录用户的 course_id 一起提供' |
-| 400 | MAGICCLASS_INVALID_REQUEST | '无法把快速询问绑定到该课程' |
 
 ### `POST /api/v1/assistant/tts`
 

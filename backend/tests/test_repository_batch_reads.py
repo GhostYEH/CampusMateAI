@@ -52,7 +52,12 @@ def test_list_plans_batches_nested_items_and_evidence_without_changing_page(db, 
     owner = users.create_user(username="plan-owner", password_hash="unused")
     other = users.create_user(username="plan-other", password_hash="unused")
     repository = LearningPlanRepository(db)
-    plans = [_create_plan(repository, user_id=owner.id, index=index) for index in range(5)]
+    # Windows clocks may give multiple inserts the same timestamp. This test
+    # expects insertion order, so give the five fixtures distinct creation times.
+    with monkeypatch.context() as clock:
+        ticks = iter(f"2026-10-04T00:00:0{i}+00:00" for i in range(5))
+        clock.setattr("app.repositories.learning_plan_repository._now", lambda: next(ticks))
+        plans = [_create_plan(repository, user_id=owner.id, index=index) for index in range(5)]
     _create_plan(repository, user_id=other.id, index="other")
     action = repository.create_action(plan_id=plans[-1].plan_id, item_id=plans[-1].items[0].item_id,
                                       user_id=owner.id, action_type="CREATE_PERSONAL_TASK")

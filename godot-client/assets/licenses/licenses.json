@@ -1,0 +1,654 @@
+{
+ "policy": "CC0-first. All approved models and materials are CC0 1.0. No CC-BY asset entered the approved set.",
+ "capturedAt": "2026-12-06",
+ "sources": [
+  {
+   "id": "kenney",
+   "name": "Kenney",
+   "url": "https://kenney.nl/assets",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/LICENSE-CC0.txt",
+   "packs": [
+    {
+     "name": "building-kit",
+     "licenseFile": "licenses/kenney/building-kit-LICENSE.txt",
+     "usedAssets": 14
+    },
+    {
+     "name": "furniture-kit",
+     "licenseFile": "licenses/kenney/furniture-kit-LICENSE.txt",
+     "usedAssets": 14
+    },
+    {
+     "name": "factory-kit",
+     "licenseFile": "licenses/kenney/factory-kit-LICENSE.txt",
+     "usedAssets": 11
+    },
+    {
+     "name": "space-station-kit",
+     "licenseFile": "licenses/kenney/space-station-kit-LICENSE.txt",
+     "usedAssets": 11
+    },
+    {
+     "name": "mini-shop",
+     "licenseFile": "licenses/kenney/mini-shop-LICENSE.txt",
+     "usedAssets": 1
+    },
+    {
+     "name": "nature-kit",
+     "licenseFile": "licenses/kenney/nature-kit-LICENSE.txt",
+     "usedAssets": 1
+    }
+   ]
+  },
+  {
+   "id": "poly-pizza",
+   "name": "Poly Pizza",
+   "url": "https://poly.pizza",
+   "license": "CC0-1.0 for the two used models",
+   "models": [
+    {
+     "slug": "workbench-kenney",
+     "title": "Workbench",
+     "author": "Kenney",
+     "url": "https://poly.pizza/m/pX3YnfKa6Q",
+     "licenseFile": "licenses/polypizza/workbench-kenney/LICENSE.txt"
+    },
+    {
+     "slug": "pedestal-quaternius",
+     "title": "Pedestal",
+     "author": "Quaternius",
+     "url": "https://poly.pizza/m/wUeoDKnFBF",
+     "licenseFile": "licenses/polypizza/pedestal-quaternius/LICENSE.txt"
+    }
+   ]
+  },
+  {
+   "id": "ambientcg",
+   "name": "ambientCG",
+   "url": "https://ambientcg.com",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/ambientcg/LICENSE-CC0.txt",
+   "materials": [
+    {
+     "id": "Wood051",
+     "file": "materials/Wood051",
+     "sourceUrl": "https://ambientcg.com/view?id=Wood051",
+     "license": "CC0-1.0"
+    },
+    {
+     "id": "MetalPlates006",
+     "file": "materials/MetalPlates006",
+     "sourceUrl": "https://ambientcg.com/view?id=MetalPlates006",
+     "license": "CC0-1.0"
+    },
+    {
+     "id": "Concrete034",
+     "file": "materials/Concrete034",
+     "sourceUrl": "https://ambientcg.com/view?id=Concrete034",
+     "license": "CC0-1.0"
+    },
+    {
+     "id": "PavingStones070",
+     "file": "materials/PavingStones070",
+     "sourceUrl": "https://ambientcg.com/view?id=PavingStones070",
+     "license": "CC0-1.0"
+    },
+    {
+     "id": "Fabric087",
+     "file": "materials/Fabric087",
+     "sourceUrl": "https://ambientcg.com/view?id=Fabric087",
+     "license": "CC0-1.0"
+    },
+    {
+     "id": "Tiles074",
+     "file": "materials/Tiles074",
+     "sourceUrl": "https://ambientcg.com/view?id=Tiles074",
+     "license": "CC0-1.0"
+    }
+   ]
+  }
+ ],
+ "assets": [
+  {
+   "id": "env.arch-01",
+   "file": "approved/environment/env-arch-01.glb",
+   "source": "Kenney",
+   "pack": "Building Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/building-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/building-kit"
+  },
+  {
+   "id": "env.wall-corner-01",
+   "file": "approved/environment/env-wall-corner-01.glb",
+   "source": "Kenney",
+   "pack": "Building Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/building-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/building-kit"
+  },
+  {
+   "id": "env.door-01",
+   "file": "approved/environment/env-door-01.glb",
+   "source": "Kenney",
+   "pack": "Building Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/building-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/building-kit"
+  },
+  {
+   "id": "env.door-02",
+   "file": "approved/environment/env-door-02.glb",
+   "source": "Kenney",
+   "pack": "Building Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/building-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/building-kit"
+  },
+  {
+   "id": "env.floor-tile-01",
+   "file": "approved/environment/env-floor-tile-01.glb",
+   "source": "Kenney",
+   "pack": "Building Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/building-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/building-kit"
+  },
+  {
+   "id": "env.floor-tile-02",
+   "file": "approved/environment/env-floor-tile-02.glb",
+   "source": "Kenney",
+   "pack": "Building Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/building-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/building-kit"
+  },
+  {
+   "id": "env.floor-tile-03",
+   "file": "approved/environment/env-floor-tile-03.glb",
+   "source": "Kenney",
+   "pack": "Building Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/building-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/building-kit"
+  },
+  {
+   "id": "env.pillar-01",
+   "file": "approved/environment/env-pillar-01.glb",
+   "source": "Kenney",
+   "pack": "Building Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/building-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/building-kit"
+  },
+  {
+   "id": "env.pillar-02",
+   "file": "approved/environment/env-pillar-02.glb",
+   "source": "Kenney",
+   "pack": "Building Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/building-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/building-kit"
+  },
+  {
+   "id": "env.platform-01",
+   "file": "approved/environment/env-platform-01.glb",
+   "source": "Kenney",
+   "pack": "Space Station Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/space-station-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/space-station-kit"
+  },
+  {
+   "id": "env.platform-02",
+   "file": "approved/environment/env-platform-02.glb",
+   "source": "Kenney",
+   "pack": "Space Station Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/space-station-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/space-station-kit"
+  },
+  {
+   "id": "env.railing-01",
+   "file": "approved/environment/env-railing-01.glb",
+   "source": "Kenney",
+   "pack": "Space Station Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/space-station-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/space-station-kit"
+  },
+  {
+   "id": "env.stairs-01",
+   "file": "approved/environment/env-stairs-01.glb",
+   "source": "Kenney",
+   "pack": "Building Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/building-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/building-kit"
+  },
+  {
+   "id": "env.wall-01",
+   "file": "approved/environment/env-wall-01.glb",
+   "source": "Kenney",
+   "pack": "Building Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/building-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/building-kit"
+  },
+  {
+   "id": "env.wall-low-01",
+   "file": "approved/environment/env-wall-low-01.glb",
+   "source": "Kenney",
+   "pack": "Building Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/building-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/building-kit"
+  },
+  {
+   "id": "env.window-01",
+   "file": "approved/environment/env-window-01.glb",
+   "source": "Kenney",
+   "pack": "Building Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/building-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/building-kit"
+  },
+  {
+   "id": "env.window-02",
+   "file": "approved/environment/env-window-02.glb",
+   "source": "Kenney",
+   "pack": "Building Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/building-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/building-kit"
+  },
+  {
+   "id": "furn.bookshelf-01",
+   "file": "approved/furniture/furn-bookshelf-01.glb",
+   "source": "Kenney",
+   "pack": "Furniture Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/furniture-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/furniture-kit"
+  },
+  {
+   "id": "furn.bookshelf-02",
+   "file": "approved/furniture/furn-bookshelf-02.glb",
+   "source": "Kenney",
+   "pack": "Furniture Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/furniture-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/furniture-kit"
+  },
+  {
+   "id": "furn.cabinet-01",
+   "file": "approved/furniture/furn-cabinet-01.glb",
+   "source": "Kenney",
+   "pack": "Furniture Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/furniture-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/furniture-kit"
+  },
+  {
+   "id": "furn.cabinet-02",
+   "file": "approved/furniture/furn-cabinet-02.glb",
+   "source": "Kenney",
+   "pack": "Furniture Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/furniture-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/furniture-kit"
+  },
+  {
+   "id": "furn.chair-01",
+   "file": "approved/furniture/furn-chair-01.glb",
+   "source": "Kenney",
+   "pack": "Furniture Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/furniture-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/furniture-kit"
+  },
+  {
+   "id": "furn.chair-02",
+   "file": "approved/furniture/furn-chair-02.glb",
+   "source": "Kenney",
+   "pack": "Furniture Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/furniture-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/furniture-kit"
+  },
+  {
+   "id": "furn.desk-01",
+   "file": "approved/furniture/furn-desk-01.glb",
+   "source": "Kenney",
+   "pack": "Furniture Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/furniture-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/furniture-kit"
+  },
+  {
+   "id": "furn.display-case-01",
+   "file": "approved/furniture/furn-display-case-01.glb",
+   "source": "Kenney",
+   "pack": "Space Station Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/space-station-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/space-station-kit"
+  },
+  {
+   "id": "furn.stool-01",
+   "file": "approved/furniture/furn-stool-01.glb",
+   "source": "Kenney",
+   "pack": "Furniture Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/furniture-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/furniture-kit"
+  },
+  {
+   "id": "furn.storage-cart-01",
+   "file": "approved/furniture/furn-storage-cart-01.glb",
+   "source": "Kenney",
+   "pack": "Mini Shop",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/mini-shop-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/mini-shop"
+  },
+  {
+   "id": "furn.workbench-01",
+   "file": "approved/furniture/furn-workbench-01.glb",
+   "source": "Poly Pizza",
+   "pack": "Kenney Low Poly Furniture & Decor",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/polypizza/workbench-kenney/LICENSE.txt",
+   "sourceUrl": "https://poly.pizza/m/pX3YnfKa6Q"
+  },
+  {
+   "id": "eq.computer-terminal-01",
+   "file": "approved/equipment/eq-computer-terminal-01.glb",
+   "source": "Kenney",
+   "pack": "Space Station Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/space-station-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/space-station-kit"
+  },
+  {
+   "id": "eq.control-console-01",
+   "file": "approved/equipment/eq-control-console-01.glb",
+   "source": "Kenney",
+   "pack": "Space Station Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/space-station-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/space-station-kit"
+  },
+  {
+   "id": "eq.display-screen-01",
+   "file": "approved/equipment/eq-display-screen-01.glb",
+   "source": "Kenney",
+   "pack": "Factory Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/factory-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/factory-kit"
+  },
+  {
+   "id": "eq.industrial-machine-01",
+   "file": "approved/equipment/eq-industrial-machine-01.glb",
+   "source": "Kenney",
+   "pack": "Factory Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/factory-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/factory-kit"
+  },
+  {
+   "id": "eq.industrial-machine-02",
+   "file": "approved/equipment/eq-industrial-machine-02.glb",
+   "source": "Kenney",
+   "pack": "Factory Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/factory-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/factory-kit"
+  },
+  {
+   "id": "eq.industrial-machine-03",
+   "file": "approved/equipment/eq-industrial-machine-03.glb",
+   "source": "Kenney",
+   "pack": "Factory Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/factory-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/factory-kit"
+  },
+  {
+   "id": "eq.lab-equipment-01",
+   "file": "approved/equipment/eq-lab-equipment-01.glb",
+   "source": "Kenney",
+   "pack": "Factory Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/factory-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/factory-kit"
+  },
+  {
+   "id": "eq.lab-equipment-02",
+   "file": "approved/equipment/eq-lab-equipment-02.glb",
+   "source": "Kenney",
+   "pack": "Space Station Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/space-station-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/space-station-kit"
+  },
+  {
+   "id": "eq.storage-equipment-01",
+   "file": "approved/equipment/eq-storage-equipment-01.glb",
+   "source": "Kenney",
+   "pack": "Space Station Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/space-station-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/space-station-kit"
+  },
+  {
+   "id": "eq.storage-equipment-02",
+   "file": "approved/equipment/eq-storage-equipment-02.glb",
+   "source": "Kenney",
+   "pack": "Factory Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/factory-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/factory-kit"
+  },
+  {
+   "id": "deco.books-01",
+   "file": "approved/decoration/deco-books-01.glb",
+   "source": "Kenney",
+   "pack": "Furniture Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/furniture-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/furniture-kit"
+  },
+  {
+   "id": "deco.ceiling-lamp-01",
+   "file": "approved/decoration/deco-ceiling-lamp-01.glb",
+   "source": "Kenney",
+   "pack": "Furniture Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/furniture-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/furniture-kit"
+  },
+  {
+   "id": "deco.container-01",
+   "file": "approved/decoration/deco-container-01.glb",
+   "source": "Kenney",
+   "pack": "Space Station Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/space-station-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/space-station-kit"
+  },
+  {
+   "id": "deco.container-02",
+   "file": "approved/decoration/deco-container-02.glb",
+   "source": "Kenney",
+   "pack": "Furniture Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/furniture-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/furniture-kit"
+  },
+  {
+   "id": "deco.prop-01",
+   "file": "approved/decoration/deco-prop-01.glb",
+   "source": "Kenney",
+   "pack": "Nature Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/nature-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/nature-kit"
+  },
+  {
+   "id": "deco.prop-02",
+   "file": "approved/decoration/deco-prop-02.glb",
+   "source": "Kenney",
+   "pack": "Factory Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/factory-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/factory-kit"
+  },
+  {
+   "id": "deco.desk-lamp-01",
+   "file": "approved/decoration/deco-desk-lamp-01.glb",
+   "source": "Kenney",
+   "pack": "Furniture Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/furniture-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/furniture-kit"
+  },
+  {
+   "id": "deco.plant-01",
+   "file": "approved/decoration/deco-plant-01.glb",
+   "source": "Kenney",
+   "pack": "Furniture Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/furniture-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/furniture-kit"
+  },
+  {
+   "id": "deco.wall-lamp-01",
+   "file": "approved/decoration/deco-wall-lamp-01.glb",
+   "source": "Kenney",
+   "pack": "Furniture Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/furniture-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/furniture-kit"
+  },
+  {
+   "id": "int.button-01",
+   "file": "approved/interactive/int-button-01.glb",
+   "source": "Kenney",
+   "pack": "Factory Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/factory-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/factory-kit"
+  },
+  {
+   "id": "int.button-02",
+   "file": "approved/interactive/int-button-02.glb",
+   "source": "Kenney",
+   "pack": "Factory Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/factory-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/factory-kit"
+  },
+  {
+   "id": "int.holographic-projector-01",
+   "file": "approved/interactive/int-holographic-projector-01.glb",
+   "source": "Kenney",
+   "pack": "Space Station Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/space-station-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/space-station-kit"
+  },
+  {
+   "id": "int.interactive-pedestal-01",
+   "file": "approved/interactive/int-interactive-pedestal-01.glb",
+   "source": "Poly Pizza",
+   "pack": "Quaternius Low Poly Buildings",
+   "author": "Quaternius",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/polypizza/pedestal-quaternius/LICENSE.txt",
+   "sourceUrl": "https://poly.pizza/m/wUeoDKnFBF"
+  },
+  {
+   "id": "int.lever-01",
+   "file": "approved/interactive/int-lever-01.glb",
+   "source": "Kenney",
+   "pack": "Factory Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/factory-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/factory-kit"
+  },
+  {
+   "id": "int.switch-01",
+   "file": "approved/interactive/int-switch-01.glb",
+   "source": "Kenney",
+   "pack": "Space Station Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/space-station-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/space-station-kit"
+  },
+  {
+   "id": "int.task-marker-01",
+   "file": "approved/interactive/int-task-marker-01.glb",
+   "source": "Kenney",
+   "pack": "Factory Kit",
+   "author": "Kenney",
+   "license": "CC0-1.0",
+   "licenseFile": "licenses/kenney/factory-kit-LICENSE.txt",
+   "sourceUrl": "https://kenney.nl/assets/factory-kit"
+  }
+ ]
+}

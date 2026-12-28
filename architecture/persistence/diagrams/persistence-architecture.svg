@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1200" viewBox="0 0 1800 1200">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FBF8F0"/>
+      <stop offset="1" stop-color="#F1EBDD"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#1F2A2A" flood-opacity="0.10"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#4A5A57"/>
+    </marker>
+    <marker id="arrowWarm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#B07A2A"/>
+    </marker>
+    <style>
+      .layer { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; font-size: 15px; letter-spacing: 1.2px; fill: #6B7773; font-weight: 600; }
+      .title { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; font-weight: 700; fill: #1F2A2A; }
+      .boxTitle { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; font-size: 21px; font-weight: 700; fill: #1F2A2A; }
+      .boxSub { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; font-size: 14px; fill: #45524F; }
+      .boxSmall { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; font-size: 13px; fill: #6B7773; }
+      .chip { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; font-size: 12.5px; fill: #45524F; }
+      .note { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; font-size: 12px; fill: #7A8581; }
+    </style>
+  </defs>
+
+  <rect width="1800" height="1200" fill="url(#bg)"/>
+  <rect x="28" y="28" width="1744" height="1144" fill="none" stroke="#D8CFBC" stroke-width="1.5" rx="18"/>
+
+  <!-- Header -->
+  <text x="70" y="78" class="title" font-size="34">世界持久化总体架构</text>
+  <text x="70" y="110" class="boxSub" font-size="15">WorldSpec · WorldState · LearningProgress 三账分离　|　Node 零依赖文件存储优先　|　不修改 Godot 客户端</text>
+
+  <!-- Legend -->
+  <line x1="1320" y1="72" x2="1360" y2="72" stroke="#4A5A57" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="1370" y="77" class="boxSmall">当前交付</text>
+  <line x1="1470" y1="72" x2="1510" y2="72" stroke="#8A9490" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+  <text x="1520" y="77" class="boxSmall">可选 / 外部</text>
+
+  <!-- Layer 01 -->
+  <text x="70" y="154" class="layer">01 客户端 / CLIENTS</text>
+
+  <g filter="url(#shadow)">
+    <rect x="220" y="172" width="470" height="118" rx="12" fill="#E8F1EC" stroke="#2F6B5F" stroke-width="1.8"/>
+    <rect x="720" y="172" width="330" height="118" rx="12" fill="#E8F1EC" stroke="#2F6B5F" stroke-width="1.8"/>
+    <rect x="1080" y="172" width="290" height="118" rx="12" fill="#E8F1EC" stroke="#2F6B5F" stroke-width="1.8"/>
+    <rect x="1400" y="172" width="330" height="118" rx="12" fill="#F7F7F5" stroke="#8A9490" stroke-width="1.8" stroke-dasharray="8 6"/>
+  </g>
+
+  <text x="248" y="208" class="boxTitle">Godot Runtime</text>
+  <text x="248" y="236" class="boxSub">WorldAdapter · GameState · SaveClient（待接入）</text>
+  <text x="248" y="262" class="boxSmall">场景 / 任务 / NPC / 玩家位置 → 状态水合</text>
+
+  <text x="744" y="208" class="boxTitle">World Design Studio</text>
+  <text x="744" y="236" class="boxSub">课程生成 · 世界发布</text>
+  <text x="744" y="262" class="boxSmall">LearningDesign → WorldSpec</text>
+
+  <text x="1104" y="208" class="boxTitle">教师 / 管理员</text>
+  <text x="1104" y="236" class="boxSub">学情只读 · 版本发布</text>
+  <text x="1104" y="262" class="boxSmall">发布门禁 · 回滚 · 审计</text>
+
+  <text x="1424" y="208" class="boxTitle">User System（外部）</text>
+  <text x="1424" y="236" class="boxSub">账号 · JWT · 租户</text>
+  <text x="1424" y="262" class="boxSmall">持久层只接收 userId，不存凭据</text>
+
+  <!-- Arrows clients to edge -->
+  <line x1="455" y1="290" x2="455" y2="354" stroke="#4A5A57" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="885" y1="290" x2="885" y2="354" stroke="#4A5A57" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="1225" y1="290" x2="1225" y2="354" stroke="#4A5A57" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="1565" y1="290" x2="1565" y2="354" stroke="#8A9490" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+
+  <!-- Layer 02 -->
+  <text x="70" y="344" class="layer">02 接入 / EDGE</text>
+  <g filter="url(#shadow)">
+    <rect x="220" y="362" width="1510" height="86" rx="12" fill="#F4E3C8" stroke="#B07A2A" stroke-width="1.8"/>
+  </g>
+  <text x="248" y="396" class="boxTitle">Auth Gateway / API Router</text>
+  <text x="248" y="424" class="boxSub">JWT → userId　·　RBAC　·　isolationKey　·　rate limit　·　requestId　·　ETag / If-Match</text>
+
+  <!-- Arrows edge to service -->
+  <line x1="460" y1="448" x2="460" y2="514" stroke="#4A5A57" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="980" y1="448" x2="980" y2="514" stroke="#4A5A57" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="1495" y1="448" x2="1495" y2="514" stroke="#4A5A57" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Layer 03 -->
+  <text x="70" y="502" class="layer">03 持久化服务 / PERSISTENCE SERVICE</text>
+
+  <g filter="url(#shadow)">
+    <rect x="220" y="520" width="480" height="112" rx="12" fill="#FFFFFF" stroke="#3A5A78" stroke-width="1.8"/>
+    <rect x="740" y="520" width="480" height="112" rx="12" fill="#FFFFFF" stroke="#3A5A78" stroke-width="1.8"/>
+    <rect x="1260" y="520" width="470" height="112" rx="12" fill="#FFFFFF" stroke="#3A5A78" stroke-width="1.8"/>
+    <rect x="220" y="660" width="480" height="112" rx="12" fill="#FFFFFF" stroke="#3A5A78" stroke-width="1.8"/>
+    <rect x="740" y="660" width="480" height="112" rx="12" fill="#FFFFFF" stroke="#3A5A78" stroke-width="1.8"/>
+    <rect x="1260" y="660" width="470" height="112" rx="12" fill="#FFFFFF" stroke="#3A5A78" stroke-width="1.8"/>
+  </g>
+
+  <text x="248" y="554" class="boxTitle">Identity &amp; Registry</text>
+  <text x="248" y="582" class="boxSub">userId · courseId · worldId</text>
+  <text x="248" y="606" class="boxSmall">chapterId · sessionId · 租约 · isolationKey</text>
+
+  <text x="768" y="554" class="boxTitle">Save Engine</text>
+  <text x="768" y="582" class="boxSub">快照 + journal</text>
+  <text x="768" y="606" class="boxSmall">revision · CAS · 崩溃恢复 · 原子写</text>
+
+  <text x="1288" y="554" class="boxTitle">Learning Ledger</text>
+  <text x="1288" y="582" class="boxSub">掌握度 · attempt</text>
+  <text x="1288" y="606" class="boxSmall">错误类型 · 提示 · 实验 · 复习 · 时长</text>
+
+  <text x="248" y="694" class="boxTitle">Patch &amp; Migration</text>
+  <text x="248" y="722" class="boxSub">WorldPatch · 迁移链</text>
+  <text x="248" y="746" class="boxSmall">影响分析 · 引用扫描 · 回滚</text>
+
+  <text x="768" y="694" class="boxTitle">Cache</text>
+  <text x="768" y="722" class="boxSub">LRU · ETag · 单飞</text>
+  <text x="768" y="746" class="boxSmall">spec 长期 / state 写穿 / progress 60s</text>
+
+  <text x="1288" y="694" class="boxTitle">Asset Resolver</text>
+  <text x="1288" y="722" class="boxSub">assetId → manifest</text>
+  <text x="1288" y="746" class="boxSmall">contentHash · manifestHash · CDN</text>
+
+  <!-- Service relationship -->
+  <line x1="1222" y1="576" x2="1256" y2="576" stroke="#B07A2A" stroke-width="1.6" marker-start="url(#arrowWarm)" marker-end="url(#arrowWarm)"/>
+
+  <!-- Arrows service to storage -->
+  <line x1="460" y1="774" x2="460" y2="844" stroke="#4A5A57" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="980" y1="774" x2="980" y2="844" stroke="#4A5A57" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="1495" y1="774" x2="1495" y2="844" stroke="#4A5A57" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Layer 04 -->
+  <text x="70" y="834" class="layer">04 存储 / STORAGE</text>
+
+  <g filter="url(#shadow)">
+    <rect x="220" y="852" width="620" height="120" rx="12" fill="#E4ECF5" stroke="#3A5A78" stroke-width="1.8"/>
+    <rect x="880" y="852" width="400" height="120" rx="12" fill="#E4ECF5" stroke="#3A5A78" stroke-width="1.8"/>
+    <rect x="1320" y="852" width="410" height="120" rx="12" fill="#F7F7F5" stroke="#8A9490" stroke-width="1.8" stroke-dasharray="8 6"/>
+  </g>
+
+  <text x="248" y="888" class="boxTitle">File Store（默认）</text>
+  <text x="248" y="916" class="boxSub">data/persistence/**</text>
+  <text x="248" y="942" class="boxSmall">原子写 · 校验和 · 快照 + JSONL · lock file</text>
+
+  <text x="908" y="888" class="boxTitle">共享资产库</text>
+  <text x="908" y="916" class="boxSub">godot-client/assets + manifest</text>
+  <text x="908" y="942" class="boxSmall">GLB / 贴图 / 音频只存一份</text>
+
+  <text x="1348" y="888" class="boxTitle">可选升级（当前不启用）</text>
+  <text x="1348" y="916" class="boxSub">SQLite（node:sqlite）· PostgreSQL</text>
+  <text x="1348" y="942" class="boxSmall">Redis · S3 / MinIO · 超过阈值再启用</text>
+
+  <!-- Dashed upgrade route below shared assets -->
+  <path d="M 840 930 L 854 930 L 854 996 L 1300 996 L 1300 978" fill="none" stroke="#8A9490" stroke-width="1.8" stroke-dasharray="7 6" marker-end="url(#arrow)"/>
+  <text x="1076" y="988" text-anchor="middle" class="note">超过阈值再启用，StoragePort / CachePort 适配</text>
+
+  <!-- Layer 05 -->
+  <text x="70" y="1024" class="layer">05 运维与治理 / OPERATIONS</text>
+  <g filter="url(#shadow)">
+    <rect x="220" y="1042" width="1510" height="96" rx="12" fill="#EFE6F4" stroke="#6B4C7A" stroke-width="1.8"/>
+  </g>
+  <text x="248" y="1078" class="boxTitle">备份 · 审计 · 监控 · 回滚演练</text>
+  <text x="248" y="1106" class="boxSub">每日快照　·　迁移前备份　·　checksum 抽检　·　SLO / 告警　·　migrationReport　·　账号删除级联</text>
+
+  <!-- Dashed operation connections -->
+  <line x1="700" y1="1038" x2="700" y2="976" stroke="#8A9490" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+  <line x1="1080" y1="1038" x2="1080" y2="976" stroke="#8A9490" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+
+  <!-- Footer -->
+  <text x="70" y="1162" class="note">合同：identity 1.0 / state 1.0 / progress 1.0　·　API：/api/v1　·　默认单机文件存储，不引入数据库　·　详见 persistence-architecture.md</text>
+</svg>

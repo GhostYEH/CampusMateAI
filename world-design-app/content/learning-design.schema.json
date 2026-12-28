@@ -1,0 +1,1055 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "designVersion",
+    "contract",
+    "designId",
+    "basicInformation",
+    "prerequisiteGaps",
+    "learningObjectives",
+    "knowledgeStructure",
+    "misconceptions",
+    "teachingContent",
+    "assessmentDesign",
+    "quality",
+    "provenance",
+    "compatibility"
+  ],
+  "properties": {
+    "designVersion": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "contract": {
+      "type": "string",
+      "const": "learning-design"
+    },
+    "designId": {
+      "type": "string",
+      "pattern": "^ld-[a-f0-9]{12}$",
+      "maxLength": 120
+    },
+    "basicInformation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subject",
+        "subjectArea",
+        "topic",
+        "targetAudience",
+        "audienceCode",
+        "difficulty",
+        "estimatedDuration",
+        "learningScope",
+        "language"
+      ],
+      "properties": {
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "subjectArea": {
+          "type": "string",
+          "enum": [
+            "mathematics",
+            "natural-science",
+            "engineering",
+            "computer-science",
+            "medicine-health",
+            "business-economics",
+            "law-politics",
+            "humanities-history",
+            "language-literature",
+            "arts-design",
+            "education-psychology",
+            "vocational-technical",
+            "interdisciplinary",
+            "other"
+          ]
+        },
+        "topic": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "targetAudience": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "audienceCode": {
+          "type": "string",
+          "enum": [
+            "k12-primary",
+            "k12-junior",
+            "k12-senior",
+            "undergraduate",
+            "graduate",
+            "professional",
+            "lifelong"
+          ]
+        },
+        "difficulty": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "estimatedDuration": {
+          "type": "integer",
+          "minimum": 15,
+          "maximum": 600
+        },
+        "learningScope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "includes",
+            "excludes"
+          ],
+          "properties": {
+            "includes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "minItems": 1,
+              "maxItems": 8
+            },
+            "excludes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "minItems": 0,
+              "maxItems": 8
+            }
+          }
+        },
+        "language": {
+          "type": "string",
+          "enum": [
+            "zh-CN",
+            "en-US"
+          ]
+        }
+      }
+    },
+    "prerequisiteGaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "description",
+          "neededFor",
+          "suggestion"
+        ],
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "neededFor": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "suggestion": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        }
+      },
+      "minItems": 0,
+      "maxItems": 6
+    },
+    "learningObjectives": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "objectiveId",
+          "description",
+          "cognitiveLevel",
+          "expectedEvidence",
+          "difficulty",
+          "prerequisites",
+          "knowledgePointIds",
+          "transfer",
+          "misconceptionIds"
+        ],
+        "properties": {
+          "objectiveId": {
+            "type": "string",
+            "pattern": "^goal\\.[0-9]+$",
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "cognitiveLevel": {
+            "type": "string",
+            "enum": [
+              "remember",
+              "understand",
+              "apply",
+              "analyze",
+              "evaluate",
+              "create"
+            ]
+          },
+          "expectedEvidence": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 700
+          },
+          "difficulty": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "prerequisites": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9-]+)+$",
+              "maxLength": 120
+            },
+            "minItems": 0,
+            "maxItems": 4
+          },
+          "knowledgePointIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^kp\\.[a-z0-9][a-z0-9.-]*$",
+              "maxLength": 120
+            },
+            "minItems": 1,
+            "maxItems": 3
+          },
+          "transfer": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "misconceptionIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^goal\\.[0-9]+\\.m[0-9]+$",
+              "maxLength": 120
+            },
+            "minItems": 0,
+            "maxItems": 3
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 6
+    },
+    "knowledgeStructure": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "knowledgePointId",
+          "title",
+          "explanation",
+          "keyConcepts",
+          "formulas",
+          "rules",
+          "prerequisites",
+          "relationships",
+          "examples",
+          "type",
+          "difficulty",
+          "masteryEvidence",
+          "sourceRefs"
+        ],
+        "properties": {
+          "knowledgePointId": {
+            "type": "string",
+            "pattern": "^kp\\.[a-z0-9][a-z0-9.-]*$",
+            "maxLength": 120
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "explanation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 600
+          },
+          "keyConcepts": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "minItems": 0,
+            "maxItems": 6
+          },
+          "formulas": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "expression",
+                "meaning",
+                "conditions"
+              ],
+              "properties": {
+                "expression": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "meaning": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240
+                },
+                "conditions": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 240
+                }
+              }
+            },
+            "minItems": 0,
+            "maxItems": 4
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "minItems": 0,
+            "maxItems": 4
+          },
+          "prerequisites": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^kp\\.[a-z0-9][a-z0-9.-]*$",
+              "maxLength": 120
+            },
+            "minItems": 0,
+            "maxItems": 8
+          },
+          "relationships": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "targetId",
+                "type",
+                "description"
+              ],
+              "properties": {
+                "targetId": {
+                  "type": "string",
+                  "pattern": "^kp\\.[a-z0-9][a-z0-9.-]*$",
+                  "maxLength": 120
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "prerequisite",
+                    "part-of",
+                    "contrast",
+                    "application",
+                    "representation",
+                    "cause-effect"
+                  ]
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 260
+                }
+              }
+            },
+            "minItems": 0,
+            "maxItems": 6
+          },
+          "examples": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "text"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "worked",
+                    "boundary",
+                    "positive",
+                    "counterexample"
+                  ]
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 700
+                }
+              }
+            },
+            "minItems": 1,
+            "maxItems": 4
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "structure",
+              "process",
+              "relation",
+              "parameter",
+              "procedure",
+              "memory",
+              "argument",
+              "affect",
+              "metacognition"
+            ]
+          },
+          "difficulty": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "masteryEvidence": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "sourceRefs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 180
+            },
+            "minItems": 0,
+            "maxItems": 4
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 10
+    },
+    "misconceptions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "misconceptionId",
+          "objectiveId",
+          "relatedKnowledgePoint",
+          "description",
+          "cause",
+          "correction",
+          "symptom",
+          "probe"
+        ],
+        "properties": {
+          "misconceptionId": {
+            "type": "string",
+            "pattern": "^goal\\.[0-9]+\\.m[0-9]+$",
+            "maxLength": 120
+          },
+          "objectiveId": {
+            "type": "string",
+            "pattern": "^goal\\.[0-9]+$",
+            "maxLength": 120
+          },
+          "relatedKnowledgePoint": {
+            "type": "string",
+            "pattern": "^kp\\.[a-z0-9][a-z0-9.-]*$",
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "cause": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 320
+          },
+          "correction": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "symptom": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "probe": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        }
+      },
+      "minItems": 0,
+      "maxItems": 18
+    },
+    "teachingContent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "conceptExplanations",
+        "formulasAndRules",
+        "workedExamples",
+        "connections",
+        "keyTips"
+      ],
+      "properties": {
+        "conceptExplanations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "knowledgePointId",
+              "text"
+            ],
+            "properties": {
+              "knowledgePointId": {
+                "type": "string",
+                "pattern": "^kp\\.[a-z0-9][a-z0-9.-]*$",
+                "maxLength": 120
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 600
+              }
+            }
+          },
+          "minItems": 1,
+          "maxItems": 10
+        },
+        "formulasAndRules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "knowledgePointId",
+              "formulas",
+              "rules"
+            ],
+            "properties": {
+              "knowledgePointId": {
+                "type": "string",
+                "pattern": "^kp\\.[a-z0-9][a-z0-9.-]*$",
+                "maxLength": 120
+              },
+              "formulas": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "expression",
+                    "meaning",
+                    "conditions"
+                  ],
+                  "properties": {
+                    "expression": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "meaning": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 240
+                    },
+                    "conditions": {
+                      "type": "string",
+                      "minLength": 0,
+                      "maxLength": 240
+                    }
+                  }
+                },
+                "minItems": 0,
+                "maxItems": 4
+              },
+              "rules": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240
+                },
+                "minItems": 0,
+                "maxItems": 4
+              }
+            }
+          },
+          "minItems": 0,
+          "maxItems": 10
+        },
+        "workedExamples": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "knowledgePointId",
+              "example",
+              "boundaryCase"
+            ],
+            "properties": {
+              "knowledgePointId": {
+                "type": "string",
+                "pattern": "^kp\\.[a-z0-9][a-z0-9.-]*$",
+                "maxLength": 120
+              },
+              "example": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 700
+              },
+              "boundaryCase": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 400
+              }
+            }
+          },
+          "minItems": 1,
+          "maxItems": 10
+        },
+        "connections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "fromKnowledgePointId",
+              "toKnowledgePointId",
+              "type",
+              "description"
+            ],
+            "properties": {
+              "fromKnowledgePointId": {
+                "type": "string",
+                "pattern": "^kp\\.[a-z0-9][a-z0-9.-]*$",
+                "maxLength": 120
+              },
+              "toKnowledgePointId": {
+                "type": "string",
+                "pattern": "^kp\\.[a-z0-9][a-z0-9.-]*$",
+                "maxLength": 120
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "prerequisite",
+                  "part-of",
+                  "contrast",
+                  "application",
+                  "representation",
+                  "cause-effect"
+                ]
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 260
+              }
+            }
+          },
+          "minItems": 0,
+          "maxItems": 40
+        },
+        "keyTips": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "objectiveId",
+              "text"
+            ],
+            "properties": {
+              "objectiveId": {
+                "type": "string",
+                "pattern": "^goal\\.[0-9]+$",
+                "maxLength": 120
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              }
+            }
+          },
+          "minItems": 0,
+          "maxItems": 16
+        }
+      }
+    },
+    "assessmentDesign": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assessmentId",
+          "objectiveId",
+          "assessmentType",
+          "expectedResult",
+          "evaluationCriteria",
+          "knowledgePointIds",
+          "misconceptionIds",
+          "transfer"
+        ],
+        "properties": {
+          "assessmentId": {
+            "type": "string",
+            "pattern": "^ab\\.goal\\.[0-9]+$",
+            "maxLength": 120
+          },
+          "objectiveId": {
+            "type": "string",
+            "pattern": "^goal\\.[0-9]+$",
+            "maxLength": 120
+          },
+          "assessmentType": {
+            "type": "string",
+            "enum": [
+              "diagnostic",
+              "formative-inline",
+              "gate-check",
+              "quiz",
+              "performance-task",
+              "transfer-task",
+              "teach-back",
+              "project",
+              "reflection",
+              "self-assessment"
+            ]
+          },
+          "expectedResult": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 700
+          },
+          "evaluationCriteria": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "level",
+                "criterion"
+              ],
+              "properties": {
+                "level": {
+                  "type": "string",
+                  "enum": [
+                    "meets",
+                    "approaching",
+                    "needs-support"
+                  ]
+                },
+                "criterion": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400
+                }
+              }
+            },
+            "minItems": 1,
+            "maxItems": 3
+          },
+          "knowledgePointIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^kp\\.[a-z0-9][a-z0-9.-]*$",
+              "maxLength": 120
+            },
+            "minItems": 1,
+            "maxItems": 3
+          },
+          "misconceptionIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^goal\\.[0-9]+\\.m[0-9]+$",
+              "maxLength": 120
+            },
+            "minItems": 0,
+            "maxItems": 3
+          },
+          "transfer": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 6
+    },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "errors",
+        "warnings",
+        "checks",
+        "stats"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "review",
+            "fail"
+          ]
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "message",
+              "ref"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 800
+              },
+              "ref": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 160
+              }
+            }
+          },
+          "minItems": 0,
+          "maxItems": 40
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "message",
+              "ref"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 800
+              },
+              "ref": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 160
+              }
+            }
+          },
+          "minItems": 0,
+          "maxItems": 40
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "status",
+              "detail"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "pass",
+                  "warn",
+                  "fail"
+                ]
+              },
+              "detail": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 600
+              }
+            }
+          },
+          "minItems": 0,
+          "maxItems": 40
+        },
+        "stats": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceMode",
+        "sourceChars",
+        "generatedAt",
+        "model",
+        "planVersion",
+        "projection",
+        "derivedFields"
+      ],
+      "properties": {
+        "sourceMode": {
+          "type": "string",
+          "enum": [
+            "material",
+            "topic-only"
+          ]
+        },
+        "sourceChars": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12000
+        },
+        "generatedAt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "planVersion": {
+          "type": "integer",
+          "const": 2
+        },
+        "projection": {
+          "type": "string",
+          "enum": [
+            "native",
+            "partial"
+          ]
+        },
+        "derivedFields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "minItems": 0,
+          "maxItems": 20
+        }
+      }
+    },
+    "compatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "planVersion",
+        "planSchema",
+        "idSchemes"
+      ],
+      "properties": {
+        "planVersion": {
+          "type": "integer",
+          "const": 2
+        },
+        "planSchema": {
+          "type": "string",
+          "const": "learning-plan-v2"
+        },
+        "idSchemes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "knowledgePoint",
+            "objective",
+            "assessment",
+            "misconception"
+          ],
+          "properties": {
+            "knowledgePoint": {
+              "type": "string",
+              "const": "kp.*"
+            },
+            "objective": {
+              "type": "string",
+              "const": "goal.N"
+            },
+            "assessment": {
+              "type": "string",
+              "const": "ab.goal.N"
+            },
+            "misconception": {
+              "type": "string",
+              "const": "goal.N.mK"
+            }
+          }
+        }
+      }
+    }
+  }
+}

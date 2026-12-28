@@ -1,0 +1,150 @@
+{
+  "contract": "learning-design",
+  "designId": "ld-52ad100d4550",
+  "basicInformation": {
+    "subject": "生物",
+    "subjectArea": "biology",
+    "topic": "种群、群落与栖息地观测",
+    "targetAudience": "高中学习者",
+    "audienceCode": "general",
+    "difficulty": 3,
+    "estimatedDuration": 45,
+    "language": "zh-CN"
+  },
+  "learningObjectives": [
+    {
+      "objectiveId": "goal.bio.1",
+      "description": "能完成样方观测记录并估算种群密度",
+      "cognitiveLevel": "apply",
+      "expectedEvidence": "提交与「能完成样方观测记录并估算种群密度」对应的可观察证据并通过探针判定。",
+      "difficulty": 3,
+      "knowledgePointIds": [
+        "kp.bio.population"
+      ],
+      "prerequisites": []
+    },
+    {
+      "objectiveId": "goal.bio.2",
+      "description": "能解释食物链中能量流动的方向与损耗",
+      "cognitiveLevel": "understand",
+      "expectedEvidence": "提交与「能解释食物链中能量流动的方向与损耗」对应的可观察证据并通过探针判定。",
+      "difficulty": 3,
+      "knowledgePointIds": [
+        "kp.bio.energy"
+      ],
+      "prerequisites": []
+    },
+    {
+      "objectiveId": "goal.bio.3",
+      "description": "能判断群落演替阶段并联系栖息地条件",
+      "cognitiveLevel": "analyze",
+      "expectedEvidence": "提交与「能判断群落演替阶段并联系栖息地条件」对应的可观察证据并通过探针判定。",
+      "difficulty": 3,
+      "knowledgePointIds": [
+        "kp.bio.succession",
+        "kp.bio.habitat"
+      ],
+      "prerequisites": []
+    }
+  ],
+  "knowledgeStructure": [
+    {
+      "knowledgePointId": "kp.bio.population",
+      "title": "种群数量与样方观测",
+      "type": "observation",
+      "difficulty": 2,
+      "keyConcepts": [
+        "种群数量与样方观测"
+      ],
+      "sourceRefs": []
+    },
+    {
+      "knowledgePointId": "kp.bio.energy",
+      "title": "食物链与能量流动",
+      "type": "relation",
+      "difficulty": 2,
+      "keyConcepts": [
+        "食物链与能量流动"
+      ],
+      "sourceRefs": []
+    },
+    {
+      "knowledgePointId": "kp.bio.succession",
+      "title": "群落演替",
+      "type": "process",
+      "difficulty": 2,
+      "keyConcepts": [
+        "群落演替"
+      ],
+      "sourceRefs": []
+    },
+    {
+      "knowledgePointId": "kp.bio.habitat",
+      "title": "生物栖息地环境",
+      "type": "structure",
+      "difficulty": 2,
+      "keyConcepts": [
+        "生物栖息地环境"
+      ],
+      "sourceRefs": []
+    }
+  ],
+  "assessmentDesign": [
+    {
+      "assessmentId": "ab.goal.bio.1",
+      "objectiveId": "goal.bio.1",
+      "assessmentType": "performance-task",
+      "expectedResult": "依据「能完成样方观测记录并估算种群密度」提交证据，达到通过标准。",
+      "evaluationCriteria": [
+        {
+          "level": "meets",
+          "criterion": "能完成样方观测记录并估算种群密度"
+        }
+      ],
+      "knowledgePointIds": [
+        "kp.bio.population"
+      ]
+    },
+    {
+      "assessmentId": "ab.goal.bio.2",
+      "objectiveId": "goal.bio.2",
+      "assessmentType": "performance-task",
+      "expectedResult": "依据「能解释食物链中能量流动的方向与损耗」提交证据，达到通过标准。",
+      "evaluationCriteria": [
+        {
+          "level": "meets",
+          "criterion": "能解释食物链中能量流动的方向与损耗"
+        }
+      ],
+      "knowledgePointIds": [
+        "kp.bio.energy"
+      ]
+    },
+    {
+      "assessmentId": "ab.goal.bio.3",
+      "objectiveId": "goal.bio.3",
+      "assessmentType": "performance-task",
+      "expectedResult": "依据「能判断群落演替阶段并联系栖息地条件」提交证据，达到通过标准。",
+      "evaluationCriteria": [
+        {
+          "level": "meets",
+          "criterion": "能判断群落演替阶段并联系栖息地条件"
+        }
+      ],
+      "knowledgePointIds": [
+        "kp.bio.succession",
+        "kp.bio.habitat"
+      ]
+    }
+  ],
+  "quality": {
+    "ok": true,
+    "status": "review",
+    "errors": [],
+    "warnings": []
+  },
+  "provenance": {
+    "deterministic": true,
+    "llmUsed": false
+  }
+}

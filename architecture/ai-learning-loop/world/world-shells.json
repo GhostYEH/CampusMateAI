@@ -1,0 +1,45 @@
+{
+  "version": "world-shells/1.0",
+  "default": "shell.campus-general",
+  "shells": [
+    {
+      "shellId": "shell.campus-general",
+      "label": "学院研习园区（通用）",
+      "description": "导览亭 → 研习馆（可进入）→ 讨论亭，三角环路；适合大多数主题的固定世界。",
+      "roadKit": "garden",
+      "sites": [
+        { "role": "entry", "kit": "pavilion", "entrance": "north", "grid": [0, 1], "name": "课程导览亭" },
+        { "role": "practice", "kit": "studio", "entrance": "south", "grid": [0, 0], "name": "研习馆" },
+        { "role": "review", "kit": "pavilion", "entrance": "east", "grid": [-1, 0], "name": "结论讨论亭" }
+      ],
+      "links": [["entry", "practice"], ["practice", "review"], ["review", "entry"]],
+      "rationale": "把报到、实践和讨论放在同一组院落里，三处由固定环路相连，换课只换内容不换路。"
+    },
+    {
+      "shellId": "shell.campus-lab",
+      "label": "实验园区（理科）",
+      "description": "实验导览站 → 实验楼（可进入）→ 数据研习馆，铺装校园路闭环；适合物理、化学、工程等对照实验课。",
+      "roadKit": "campus",
+      "sites": [
+        { "role": "entry", "kit": "pavilion", "entrance": "north", "grid": [0, 1], "name": "实验导览站" },
+        { "role": "practice", "kit": "lab", "entrance": "west", "grid": [1, 0], "name": "实验楼" },
+        { "role": "review", "kit": "studio", "entrance": "east", "grid": [-1, 0], "name": "数据研习馆" }
+      ],
+      "links": [["entry", "practice"], ["practice", "review"], ["review", "entry"]],
+      "rationale": "实验楼与数据分析区围绕中央场地布置，三处由固定铺装路闭环连接，便于重复开课。"
+    },
+    {
+      "shellId": "shell.archive-court",
+      "label": "档案院落（人文）",
+      "description": "课程导览亭 → 案例研习馆（可进入）→ 结论讨论区，步行园路；适合历史、文学、法律等材料研读课。",
+      "roadKit": "garden",
+      "sites": [
+        { "role": "entry", "kit": "pavilion", "entrance": "east", "grid": [-1, 0], "name": "课程导览亭" },
+        { "role": "practice", "kit": "archive", "entrance": "south", "grid": [0, 0], "name": "案例研习馆" },
+        { "role": "review", "kit": "studio", "entrance": "west", "grid": [1, 0], "name": "结论讨论区" }
+      ],
+      "links": [["entry", "practice"], ["practice", "review"]],
+      "rationale": "入口、档案研读与讨论沿一条固定步道依次展开，同一门课的不同材料都在这条动线上完成。"
+    }
+  ]
+}

@@ -4,6 +4,8 @@
 
 [文档导航](README.md) · [OpenAPI](openapi.json)
 
+河湾学苑的 WebSocket 指令不生成 HTTP 模型。参阅[联机课堂指令](hewan-live.md#客户端指令)和[快照字段](hewan-live.md#快照字段)，包括 `Lesson`、成员、申请、投票、消息和通知的类型、长度、必填项与空值。
+
 <a id="schema-academicbindrequest"></a>
 ## AcademicBindRequest
 
@@ -838,7 +840,7 @@ SSE 事件类型(§5.7)。
 
 | 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
 | --- | --- | --- | --- | --- |
-| `job_kind` | string | 是 | pattern="^(learning_goal\|final_review\|course_research\|notice_workflow\|interactive_classroom)$" | — |
+| `job_kind` | string | 是 | pattern="^(learning_goal\|final_review\|course_research\|notice_workflow)$" | — |
 | `input_ref` | object | 否 | — | — |
 | `idempotency_key` | string / null | 否 | string约束: minLength=1; maxLength=128 | — |
 
@@ -1332,20 +1334,6 @@ Run 详情(§5.6)。
 | `access_token` | string / null | 否 | — | 业务访问令牌 |
 | `expires_in` | integer / null | 否 | — | — |
 
-<a id="schema-body_import_pptx_stage_api_v1_courses__course_id__workspaces__workspace_id__import_pptx_post"></a>
-## Body_import_pptx_stage_api_v1_courses__course_id__workspaces__workspace_id__import_pptx_post
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `file` | string (binary) | 是 | format="binary" | — |
-
-<a id="schema-body_import_stage_api_v1_courses__course_id__workspaces__workspace_id__import_post"></a>
-## Body_import_stage_api_v1_courses__course_id__workspaces__workspace_id__import_post
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `file` | string (binary) | 是 | format="binary" | — |
-
 <a id="schema-body_recognize_speech_api_v1_assistant_asr_post"></a>
 ## Body_recognize_speech_api_v1_assistant_asr_post
 
@@ -1376,13 +1364,6 @@ Run 详情(§5.6)。
 | 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
 | --- | --- | --- | --- | --- |
 | `image` | string (binary) | 是 | format="binary" | — |
-
-<a id="schema-body_upload_material_api_v1_courses__course_id__materials_post"></a>
-## Body_upload_material_api_v1_courses__course_id__materials_post
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `file` | string (binary) | 是 | format="binary" | — |
 
 <a id="schema-candidateannotationout"></a>
 ## CandidateAnnotationOut
@@ -1534,7 +1515,6 @@ AI 导员聊天请求 — 统一上下文 API Schema。
 | --- | --- | --- | --- | --- |
 | `message` | string | 是 | minLength=1; maxLength=20000 | 用户问题 |
 | `conversation_id` | string / null | 否 | maxLength=128 | 会话 ID(仅作会话标识) |
-| `workspace_id` | string / null | 否 | string约束: minLength=1; maxLength=120 | 原生 magic class workspace 会话归属；必须与 course_id 一起提供并通过服务端归属校验 |
 | `recent_tasks` | array<[CounselorRecentTask](schemas.md#schema-counselorrecenttask)> | 否 | maxItems=100 | 最近待办(仅 PersonalTask,id 为必填,其他字段为 hint),后端会通过 PersonalTaskRepository 校验归属,越权/不存在/已删除的条目会被忽略 |
 | `stream` | boolean | 否 | default=true | 是否使用 SSE 流式响应 |
 | `web_search` | boolean | 否 | default=false | 是否检索公开网页并将结果作为非官方辅助上下文 |
@@ -1845,44 +1825,6 @@ AI 导员上下文中的"最近待办"条目 — 仅表示 PersonalTask。
 | `ends_at` | string / null | 否 | — | — |
 | `last_synced_at` | string / null | 否 | — | — |
 | `sections` | array<[CourseSectionStatusOut](schemas.md#schema-coursesectionstatusout)> | 否 | — | — |
-
-<a id="schema-coursecontextout"></a>
-## CourseContextOut
-
-模型定义：[backend/app/schemas/magicclass_fusion.py](../../backend/app/schemas/magicclass_fusion.py)。
-
-一门课在生成前可用的真实事实。
-
-这个响应的唯一用途是让界面**如实**说明"这次能拿什么去生成"，所以它刻意
-把"没同步"与"没读到"拆成两个字段：`synced=False` 且 `warnings` 为空，才
-表示这门课确实还没有资料，下一步是去做同步；`warnings` 非空表示这次读不到，
-下一步是重试。合并成一个布尔值会让界面无法给出正确的下一步。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `course_id` | string | 是 | — | 关联课程标识 |
-| `name` | string | 是 | — | 名称 |
-| `code` | string | 否 | default="" | — |
-| `semester` | string | 否 | default="" | — |
-| `description` | string | 否 | default="" | 说明 |
-| `knowledge_points` | array<[CourseKnowledgePointOut](schemas.md#schema-courseknowledgepointout)> | 否 | — | — |
-| `chapters` | array<string> | 否 | — | — |
-| `materials` | array<map<string, string>> | 否 | — | — |
-| `sources` | map<string, string> | 否 | additionalProperties={"type": "string"} | — |
-| `warnings` | array<string> | 否 | — | 警告列表；成功也需展示降级或缺失数据 |
-| `synced` | boolean | 否 | default=false | — |
-| `updated_at` | string | 否 | default="" | 最近更新时间 |
-
-<a id="schema-courseknowledgepointout"></a>
-## CourseKnowledgePointOut
-
-模型定义：[backend/app/schemas/magicclass_fusion.py](../../backend/app/schemas/magicclass_fusion.py)。
-
-生成前展示的一个知识点。只有名字，没有掌握率——掌握率属于课程图谱页。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `name` | string | 是 | — | 名称 |
 
 <a id="schema-courseout"></a>
 ## CourseOut
@@ -2357,15 +2299,6 @@ def require_observation_for_stale(self) -> 'DataSourceHealthValue':
 | --- | --- | --- | --- | --- |
 | `latest` | [DeleteRequestOut](schemas.md#schema-deleterequestout) / null | 否 | — | — |
 | `history` | array<[DeleteRequestOut](schemas.md#schema-deleterequestout)> | 否 | default=[] | — |
-
-<a id="schema-discussionin"></a>
-## DiscussionIn
-
-模型定义：[backend/app/api/routes/magicclass_discussion.py](../../backend/app/api/routes/magicclass_discussion.py)。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `prompt` | string | 是 | minLength=1; maxLength=4000 | — |
 
 <a id="schema-documentsummary"></a>
 ## DocumentSummary
@@ -3336,57 +3269,6 @@ def normalize_text(cls, value: str) -> str:
 }
 ```
 
-<a id="schema-foldercreatein"></a>
-## FolderCreateIn
-
-模型定义：[backend/app/schemas/magicclass_fusion.py](../../backend/app/schemas/magicclass_fusion.py)。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `name` | string | 是 | minLength=1; maxLength=120 | 名称 |
-| `parent_id` | string / null | 否 | string约束: minLength=1; maxLength=120 | — |
-
-<a id="schema-folderlistout"></a>
-## FolderListOut
-
-模型定义：[backend/app/schemas/magicclass_fusion.py](../../backend/app/schemas/magicclass_fusion.py)。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `items` | array<[FolderOut](schemas.md#schema-folderout)> | 否 | — | 列表条目 |
-| `next_cursor` | string / null | 否 | — | 下一页游标，为空表示没有后续页 |
-
-<a id="schema-folderout"></a>
-## FolderOut
-
-模型定义：[backend/app/schemas/magicclass_fusion.py](../../backend/app/schemas/magicclass_fusion.py)。
-
-一个用户可见的文件夹。
-
-与 workspace 一样，`revision` 是并发控制的唯一凭据；`parent_id` 为 `None`
-表示位于根层。`workspace_count` 只统计调用者自己、仍然存活的工作台。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `id` | string | 是 | — | 当前资源标识 |
-| `course_id` | string | 是 | — | 关联课程标识 |
-| `parent_id` | string / null | 否 | — | — |
-| `name` | string | 是 | — | 名称 |
-| `revision` | integer | 是 | — | 当前版本号，条件写入回传 If-Match |
-| `created_at` | string | 否 | default="" | 创建时间 |
-| `updated_at` | string | 否 | default="" | 最近更新时间 |
-| `workspace_count` | integer / null | 否 | — | — |
-
-<a id="schema-folderupdatein"></a>
-## FolderUpdateIn
-
-模型定义：[backend/app/schemas/magicclass_fusion.py](../../backend/app/schemas/magicclass_fusion.py)。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `name` | string / null | 否 | string约束: minLength=1; maxLength=120 | 名称 |
-| `parent_id` | string / null | 否 | string约束: minLength=1; maxLength=120 | — |
-
 <a id="schema-forecastevidencesummary"></a>
 ## ForecastEvidenceSummary
 
@@ -3484,117 +3366,6 @@ def validate_value_for_type(self) -> 'ForecastOut':
   "additionalProperties": false
 }
 ```
-
-<a id="schema-fusionrecentitem"></a>
-## FusionRecentItem
-
-模型定义：[backend/app/schemas/magicclass_fusion.py](../../backend/app/schemas/magicclass_fusion.py)。
-
-一条"最近学习内容"，已按服务端权限过滤。
-
-``href`` 是 **CampusMate 站内**深链（不是 magic class 地址），学生点击后
-回到课程详情的智能辅导栏目；``classroom_url`` 才是可选的外部课堂地址，
-且仅在公开 Origin 已配置时才下发。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `kind` | const "classroom" | 是 | — | — |
-| `id` | string | 是 | — | 当前资源标识 |
-| `course_id` | string | 是 | — | 关联课程标识 |
-| `course_name` | string | 是 | — | — |
-| `title` | string | 是 | — | 标题 |
-| `mode` | string / null | 否 | — | — |
-| `status` | string | 是 | — | 业务状态，合法取值和操作前置条件见枚举及流程 |
-| `scenes_count` | integer / null | 否 | — | — |
-| `href` | string | 是 | — | — |
-| `classroom_url` | string / null | 否 | — | — |
-| `classroom_url_unavailable_reason` | string / null | 否 | — | — |
-| `created_at` | string | 否 | default="" | 创建时间 |
-| `updated_at` | string | 否 | default="" | 最近更新时间 |
-
-<a id="schema-fusionrecentout"></a>
-## FusionRecentOut
-
-模型定义：[backend/app/schemas/magicclass_fusion.py](../../backend/app/schemas/magicclass_fusion.py)。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `items` | array<[FusionRecentItem](schemas.md#schema-fusionrecentitem)> | 否 | — | 列表条目 |
-| `limit` | integer | 是 | — | 本次读取上限 |
-| `has_more` | boolean | 否 | default=false | 是否还有下一页 |
-
-<a id="schema-fusionstate"></a>
-## FusionState
-
-模型定义：[backend/app/schemas/magicclass_fusion.py](../../backend/app/schemas/magicclass_fusion.py)。
-
-受管服务的单一状态判据（客户端只需 switch 这一个字段）。
-
-- ``disabled``：融合开关关闭，网关**不会**尝试调用受管服务。
-- ``unavailable``：开关开启，但受管服务不可达/未配置/拒绝我们的断言。
-- ``degraded``：受管服务在线，但自身依赖（数据库等）未就绪。
-- ``ready``：受管服务与依赖都就绪，``capabilities`` 可信。
-
-
-类型：enum ["disabled", "unavailable", "degraded", "ready"]。
-
-```json
-{
-  "type": "string",
-  "enum": [
-    "disabled",
-    "unavailable",
-    "degraded",
-    "ready"
-  ],
-  "title": "FusionState",
-  "description": "受管服务的单一状态判据（客户端只需 switch 这一个字段）。\n\n- ``disabled``：融合开关关闭，网关**不会**尝试调用受管服务。\n- ``unavailable``：开关开启，但受管服务不可达/未配置/拒绝我们的断言。\n- ``degraded``：受管服务在线，但自身依赖（数据库等）未就绪。\n- ``ready``：受管服务与依赖都就绪，``capabilities`` 可信。"
-}
-```
-
-对象级约束：
-
-```json
-{
-  "enum": [
-    "disabled",
-    "unavailable",
-    "degraded",
-    "ready"
-  ]
-}
-```
-
-<a id="schema-fusionstatus"></a>
-## FusionStatus
-
-模型定义：[backend/app/schemas/magicclass_fusion.py](../../backend/app/schemas/magicclass_fusion.py)。
-
-网关对受管 magicclass 服务的公开状态。
-
-``state`` 是唯一判据；``enabled`` / ``available`` 保留为便捷布尔量，
-供只关心"能不能用"的旧客户端使用。``capabilities`` 只在 ``state=ready``
-时非空 —— 依赖没就绪时不得声称任何能力可用。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `enabled` | boolean | 是 | — | 是否启用 |
-| `available` | boolean | 是 | — | 当前能力是否可用 |
-| `state` | [FusionState](schemas.md#schema-fusionstate) | 是 | — | — |
-| `capabilities` | array<string> | 否 | — | 受管生成就绪且综合课堂已显式开启时包含 `adaptive-generation` |
-| `reason` | string | 是 | — | 原因 |
-
-<a id="schema-generationin"></a>
-## GenerationIn
-
-模型定义：[backend/app/api/routes/magicclass_generation.py](../../backend/app/api/routes/magicclass_generation.py)。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `mode` | string | 是 | minLength=1; maxLength=80 | `adaptive` 需要受管服务状态公布 `adaptive-generation`，用于生成学习世界、讲解、动手活动和测验 |
-| `prompt` | string | 是 | minLength=1; maxLength=2000 | — |
-| `role_mode` | string | 否 | default="preset"; pattern="^(preset\|auto)$" | — |
-| `selected_role_ids` | array<string> | 否 | maxItems=7 | — |
 
 <a id="schema-goalprogressoutlookvalue"></a>
 ## GoalProgressOutlookValue
@@ -3745,21 +3516,6 @@ def validate_value_for_type(self) -> 'ForecastOut':
 | `created_at` | string | 是 | — | 创建时间 |
 | `updated_at` | string | 是 | — | 最近更新时间 |
 
-<a id="schema-homegenerationin"></a>
-## HomeGenerationIn
-
-模型定义：[backend/app/api/routes/magicclass_generation.py](../../backend/app/api/routes/magicclass_generation.py)。
-
-The single homepage write contract.
-
-Resolving the workspace and enqueueing its first stage here keeps a browser
-retry from racing two separate create calls.
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `mode` | string | 否 | default="slide"; minLength=1; maxLength=80 | 受管状态公布 `adaptive-generation` 时 Web 可发送 `adaptive` |
-| `prompt` | string | 是 | minLength=1; maxLength=750 | — |
-
 <a id="schema-importancerankitem"></a>
 ## ImportanceRankItem
 
@@ -3800,33 +3556,6 @@ retry from racing two separate create calls.
 | `skipped` | array<string> | 否 | — | 跳过的任务 ID(LLM 不可用或任务不存在) |
 | `mode` | string | 是 | — | 本次评定实际使用模式: llm\|rules |
 | `total` | integer | 否 | default=0 | 本次评定任务数 |
-
-<a id="schema-interactiveclassroominput"></a>
-## InteractiveClassroomInput
-
-模型定义：[backend/app/services/agent_runtime/handlers/interactive_classroom.py](../../backend/app/services/agent_runtime/handlers/interactive_classroom.py)。
-
-`interactive_classroom` 命令输入。未知键保持透传，不破坏旧客户端。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `course_id` | string | 是 | minLength=1; maxLength=128 | 关联课程标识 |
-| `mode` | string | 否 | default="adaptive"; maxLength=32 | — |
-| `learning_objective` | string / null | 否 | default=null; string约束: maxLength=500 | — |
-| `current_difficulty` | string / null | 否 | default=null; string约束: maxLength=500 | — |
-| `desired_duration_minutes` | integer / null | 否 | default=null; integer约束: minimum=5; maximum=180 | — |
-| `difficulty_level` | string / null | 否 | default=null; string约束: maxLength=16 | — |
-| `wants_more_practice` | boolean | 否 | default=false | — |
-| `selected_material_ids` | array<string> | 否 | maxItems=20 | — |
-| `user_id` | string / null | 否 | default=null | 所属用户标识 |
-
-对象级约束：
-
-```json
-{
-  "additionalProperties": true
-}
-```
 
 <a id="schema-knowledgegraphout"></a>
 ## KnowledgeGraphOut
@@ -4365,266 +4094,6 @@ def _window_requires_start(cls, value: str | None, info):
 | --- | --- | --- | --- | --- |
 | `refresh_token` | string / null | 否 | — | 换发令牌；不是业务访问凭据 |
 
-<a id="schema-magicclassclassroomout"></a>
-## MagicClassClassroomOut
-
-模型定义：[backend/app/schemas/magicclass.py](../../backend/app/schemas/magicclass.py)。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `session_id` | string | 是 | — | — |
-| `classroom_id` | string / null | 否 | — | — |
-| `url` | string / null | 否 | — | — |
-| `url_unavailable_reason` | string / null | 否 | — | — |
-| `mode` | string | 是 | — | — |
-| `scenes_count` | integer / null | 否 | — | — |
-| `created_at` | string | 否 | default="" | 创建时间 |
-| `composition` | [MagicClassCompositionOut](schemas.md#schema-magicclasscompositionout) / null | 否 | — | — |
-
-<a id="schema-magicclassclassroomsout"></a>
-## MagicClassClassroomsOut
-
-模型定义：[backend/app/schemas/magicclass.py](../../backend/app/schemas/magicclass.py)。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `enabled` | boolean | 是 | — | 是否启用 |
-| `items` | array<[MagicClassClassroomOut](schemas.md#schema-magicclassclassroomout)> | 否 | — | 列表条目 |
-
-<a id="schema-magicclasscompositionout"></a>
-## MagicClassCompositionOut
-
-模型定义：[backend/app/schemas/magicclass.py](../../backend/app/schemas/magicclass.py)。
-
-**真实**课堂组成（读取 GET /api/classroom?id= 后统计）。
-
-必须如实反映生成结果，不得根据请求 mode 推断。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `classroom_id` | string | 是 | — | — |
-| `scene_total` | integer | 否 | default=0 | — |
-| `scenes` | array<[MagicClassSceneCountOut](schemas.md#schema-magicclassscenecountout)> | 否 | — | — |
-| `widget_types` | array<[MagicClassWidgetCountOut](schemas.md#schema-magicclasswidgetcountout)> | 否 | — | — |
-| `has_whiteboard` | boolean | 否 | default=false | — |
-| `has_tts` | boolean | 否 | default=false | — |
-| `has_multi_agent` | boolean | 否 | default=false | — |
-| `has_unknown_scene_type` | boolean | 否 | default=false | — |
-| `has_unknown_widget_type` | boolean | 否 | default=false | — |
-| `requires_external_3d` | boolean | 否 | default=false | — |
-| `external_3d_available` | boolean | 否 | default=true | — |
-| `degraded` | boolean | 否 | default=false | — |
-| `read_at` | string | 否 | default="" | — |
-| `error` | string / null | 否 | — | — |
-
-<a id="schema-magicclassgenerateout"></a>
-## MagicClassGenerateOut
-
-模型定义：[backend/app/schemas/magicclass.py](../../backend/app/schemas/magicclass.py)。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `accepted` | boolean | 否 | default=true | — |
-| `session` | [MagicClassSessionOut](schemas.md#schema-magicclasssessionout) | 是 | — | — |
-| `poll_interval_ms` | integer | 否 | default=5000 | — |
-| `mode` | string | 是 | — | — |
-| `requested_mode` | string / null | 否 | — | — |
-| `adaptive_reason` | string / null | 否 | — | — |
-| `materials` | array<[MagicClassMaterialOut](schemas.md#schema-magicclassmaterialout)> | 否 | — | — |
-| `request_source` | string / null | 否 | — | — |
-| `request_source_note` | string / null | 否 | — | — |
-| `materials_unresolved` | array<string> | 否 | — | — |
-| `materials_warning` | string / null | 否 | — | — |
-
-<a id="schema-magicclassgeneraterequest"></a>
-## MagicClassGenerateRequest
-
-模型定义：[backend/app/schemas/magicclass.py](../../backend/app/schemas/magicclass.py)。
-
-学生发起一次课堂生成。
-
-所有补充信息都是可选的；`selected_material_ids` 只用于筛选服务端已授权的资料，
-客户端提交的任何资料标题或正文都不被信任。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `mode` | string | 否 | default="adaptive" | 生成意图：adaptive/explain/quiz/simulation/visualization/mindmap/coding/pbl/review |
-| `learning_objective` | string / null | 否 | string约束: maxLength=500 | 学生明确选择的学习目标(可选) |
-| `current_difficulty` | string / null | 否 | string约束: maxLength=500 | 学生当前卡在哪里(可选) |
-| `desired_duration_minutes` | integer / null | 否 | integer约束: minimum=5.0; maximum=180.0 | 期望学习时长(分钟，可选) |
-| `difficulty_level` | string / null | 否 | — | 难度：beginner/standard/advanced(可选) |
-| `wants_more_practice` | boolean | 否 | default=false | 是否需要更多练习 |
-| `selected_material_ids` | array<string> | 否 | maxItems=20 | 希望使用的课程资料 ID 列表 |
-
-补充业务校验（OpenAPI 字段约束之外，直接列出模型校验规则）：
-
-```python
-@field_validator('mode')
-@classmethod
-def _mode_valid(cls, v: str) -> str:
-    return normalize_mode(v)
-```
-
-```python
-@field_validator('difficulty_level')
-@classmethod
-def _difficulty_valid(cls, v: Optional[str]) -> Optional[str]:
-    if v is None:
-        return None
-    normalized = str(v).strip().lower()
-    if not normalized:
-        return None
-    if normalized not in VALID_DIFFICULTY_LEVELS:
-        raise ValueError(f'不支持的难度: {v}')
-    return normalized
-```
-
-```python
-@field_validator('selected_material_ids')
-@classmethod
-def _materials_valid(cls, v: List[str]) -> List[str]:
-    out: List[str] = []
-    for item in v or []:
-        text = str(item or '').strip()
-        if text and text not in out:
-            out.append(text)
-    return out[:20]
-```
-
-<a id="schema-magicclassmaterialout"></a>
-## MagicClassMaterialOut
-
-模型定义：[backend/app/schemas/magicclass.py](../../backend/app/schemas/magicclass.py)。
-
-学生可选用的课程资料（只暴露 id/标题/类型）。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `id` | string | 是 | — | 当前资源标识 |
-| `title` | string | 是 | — | 标题 |
-| `kind` | string | 否 | default="资料" | — |
-
-<a id="schema-magicclassplanout"></a>
-## MagicClassPlanOut
-
-模型定义：[backend/app/schemas/magicclass.py](../../backend/app/schemas/magicclass.py)。
-
-生成**之前**给学生看的信息：会用什么课程、哪些资料、为什么推荐这个形态。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `course_id` | string | 是 | — | 关联课程标识 |
-| `course_name` | string | 是 | — | — |
-| `mode` | string | 是 | — | — |
-| `mode_label` | string | 是 | — | — |
-| `requested_mode` | string | 是 | — | — |
-| `adaptive_reason` | string / null | 否 | — | — |
-| `intent_note` | string | 否 | default="内容形态只是生成意图，最终包含哪些形式由生成器根据课程内容决定。" | — |
-| `materials` | array<[MagicClassMaterialOut](schemas.md#schema-magicclassmaterialout)> | 否 | — | — |
-| `selected_material_ids` | array<string> | 否 | — | — |
-| `context_sources` | map<string, string> | 否 | additionalProperties={"type": "string"} | — |
-| `context_updated_at` | map<string, string> | 否 | additionalProperties={"type": "string"} | — |
-| `context_truncated` | boolean | 否 | default=false | — |
-| `context_warnings` | array<string> | 否 | — | — |
-| `capabilities` | map<string, boolean> | 否 | additionalProperties={"type": "boolean"} | — |
-| `external_3d_available` | boolean | 否 | default=true | — |
-| `can_generate` | boolean | 否 | default=false | — |
-| `reason` | string / null | 否 | — | 原因 |
-
-<a id="schema-magicclassscenecountout"></a>
-## MagicClassSceneCountOut
-
-模型定义：[backend/app/schemas/magicclass.py](../../backend/app/schemas/magicclass.py)。
-
-真实课堂里某一种 scene.type 的数量。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `type` | string | 是 | — | — |
-| `count` | integer | 否 | default=0 | — |
-
-<a id="schema-magicclasssessionout"></a>
-## MagicClassSessionOut
-
-模型定义：[backend/app/schemas/magicclass.py](../../backend/app/schemas/magicclass.py)。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `session_id` | string | 是 | — | — |
-| `course_id` | string | 是 | — | 关联课程标识 |
-| `mode` | string | 是 | — | — |
-| `requested_mode` | string / null | 否 | — | — |
-| `adaptive_reason` | string / null | 否 | — | — |
-| `job_id` | string / null | 否 | — | 任务标识 |
-| `status` | string | 是 | — | 业务状态，合法取值和操作前置条件见枚举及流程 |
-| `step` | string | 是 | — | — |
-| `progress` | integer | 否 | default=0 | 进度；对象或数值范围按字段类型 |
-| `message` | string | 否 | default="" | — |
-| `error` | string / null | 否 | — | — |
-| `classroom_id` | string / null | 否 | — | — |
-| `url` | string / null | 否 | — | — |
-| `url_unavailable_reason` | string / null | 否 | — | — |
-| `scenes_count` | integer / null | 否 | — | — |
-| `terminal` | boolean | 否 | default=false | — |
-| `retryable` | boolean | 否 | default=false | — |
-| `partial` | boolean | 否 | default=false | — |
-| `error_code` | string / null | 否 | — | 失败码，可空 |
-| `created_at` | string | 否 | default="" | 创建时间 |
-| `updated_at` | string | 否 | default="" | 最近更新时间 |
-
-<a id="schema-magicclassstatusout"></a>
-## MagicClassStatusOut
-
-模型定义：[backend/app/schemas/magicclass.py](../../backend/app/schemas/magicclass.py)。
-
-互动课堂状态契约。
-
-- configured: 后端是否配置了 magicclass（MAGICCLASS_ENABLED + BASE_URL）。
-- available:  目标服务**真实可达**且契约指纹通过（不因配置非空就为真）。
-- enabled:    == configured and available，客户端据此决定是否展示生成入口。
-- unavailable: 配置了但当前连不上（瞬时故障，可重试）。
-- incompatible: 能连上但接口契约/版本不匹配（部署问题，重试无用）。
-- degraded:   可用，但部分可选能力不可用（见 unavailable_capabilities）。
-- embed_origin: **浏览器公开 Origin**，与内部 BASE_URL 分离；未配置时为 None（fail-closed）。
-- browser_embed_available: 学生浏览器能否安全内嵌课堂；服务端可认证不代表浏览器可认证。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `enabled` | boolean | 是 | — | 是否启用 |
-| `configured` | boolean | 否 | default=false | — |
-| `available` | boolean | 否 | default=false | 当前能力是否可用 |
-| `incompatible` | boolean | 否 | default=false | — |
-| `degraded` | boolean | 否 | default=false | — |
-| `compatibility` | string | 否 | default="unknown" | — |
-| `compatibility_reason` | string / null | 否 | — | — |
-| `service` | string | 否 | default="magicclass" | — |
-| `version` | string | 否 | default="" | — |
-| `version_source` | string | 否 | default="unknown" | — |
-| `version_out_of_range` | boolean | 否 | default=false | — |
-| `capabilities` | map<string, boolean> | 否 | additionalProperties={"type": "boolean"} | — |
-| `unavailable_capabilities` | array<string> | 否 | — | — |
-| `unavailable` | boolean | 否 | default=false | — |
-| `embed_origin` | string / null | 否 | — | — |
-| `browser_embed_available` | boolean | 否 | default=false | — |
-| `browser_embed_reason` | string / null | 否 | — | — |
-| `external_3d_available` | boolean | 否 | default=true | — |
-| `poll_interval_ms` | integer | 否 | default=5000 | — |
-| `poll_max_seconds` | integer | 否 | default=1800 | — |
-| `checked_at` | string | 否 | default="" | — |
-| `reason` | string / null | 否 | — | 原因 |
-
-<a id="schema-magicclasswidgetcountout"></a>
-## MagicClassWidgetCountOut
-
-模型定义：[backend/app/schemas/magicclass.py](../../backend/app/schemas/magicclass.py)。
-
-interactive 场景内部 widgetType 的分布。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `widget_type` | string | 是 | — | — |
-| `count` | integer | 否 | default=0 | — |
-
 <a id="schema-manualnoticein"></a>
 ## ManualNoticeIn
 
@@ -4666,29 +4135,6 @@ POST /notices/manual — 粘贴文本持久化为服务端 notice_id。
 }
 ```
 
-<a id="schema-materialdetailout"></a>
-## MaterialDetailOut
-
-模型定义：[backend/app/schemas/magicclass_fusion.py](../../backend/app/schemas/magicclass_fusion.py)。
-
-单份资料，含正文。只有这一条路径会带正文。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `id` | string | 是 | — | 当前资源标识 |
-| `course_id` | string | 是 | — | 关联课程标识 |
-| `filename` | string | 是 | — | 文件名 |
-| `media_type` | string | 否 | default="application/octet-stream" | — |
-| `byte_size` | integer | 否 | default=0 | 字节大小 |
-| `sha256` | string | 否 | default="" | 内容 SHA256 |
-| `extraction_status` | string | 否 | default="unsupported" | — |
-| `text_chars` | integer | 否 | default=0 | — |
-| `revision` | integer | 否 | default=1 | 当前版本号，条件写入回传 If-Match |
-| `created_at` | string / null | 否 | — | 创建时间 |
-| `updated_at` | string / null | 否 | — | 最近更新时间 |
-| `deduplicated` | boolean | 否 | default=false | — |
-| `text` | string | 否 | default="" | 文本 |
-
 <a id="schema-materialitem"></a>
 ## MaterialItem
 
@@ -4699,88 +4145,6 @@ POST /notices/manual — 粘贴文本持久化为服务端 notice_id。
 | `id` | string | 是 | — | 材料 ID(便于客户端引用) |
 | `name` | string | 是 | — | 材料名称 |
 | `required` | boolean | 否 | default=true | — |
-
-<a id="schema-materiallistout"></a>
-## MaterialListOut
-
-模型定义：[backend/app/schemas/magicclass_fusion.py](../../backend/app/schemas/magicclass_fusion.py)。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `items` | array<[MaterialOut](schemas.md#schema-materialout)> | 否 | — | 列表条目 |
-| `next_cursor` | string / null | 否 | — | 下一页游标，为空表示没有后续页 |
-
-<a id="schema-materialout"></a>
-## MaterialOut
-
-模型定义：[backend/app/schemas/magicclass_fusion.py](../../backend/app/schemas/magicclass_fusion.py)。
-
-一份课程资料的元数据。
-
-列表接口**不返回正文**：列表是导航面，把每份文档的正文都带上会让一次列表
-的开销随语料规模增长。`text_chars` 是列表真正需要的那个数。
-`extraction_status` 只有三种取值，且 `unsupported` 一定没有正文——解析
-失败绝不能被伪装成"已提取"。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `id` | string | 是 | — | 当前资源标识 |
-| `course_id` | string | 是 | — | 关联课程标识 |
-| `filename` | string | 是 | — | 文件名 |
-| `media_type` | string | 否 | default="application/octet-stream" | — |
-| `byte_size` | integer | 否 | default=0 | 字节大小 |
-| `sha256` | string | 否 | default="" | 内容 SHA256 |
-| `extraction_status` | string | 否 | default="unsupported" | — |
-| `text_chars` | integer | 否 | default=0 | — |
-| `revision` | integer | 否 | default=1 | 当前版本号，条件写入回传 If-Match |
-| `created_at` | string / null | 否 | — | 创建时间 |
-| `updated_at` | string / null | 否 | — | 最近更新时间 |
-| `deduplicated` | boolean | 否 | default=false | — |
-
-<a id="schema-materialreferenceout"></a>
-## MaterialReferenceOut
-
-模型定义：[backend/app/schemas/magicclass_fusion.py](../../backend/app/schemas/magicclass_fusion.py)。
-
-可以被 stage 引用的资料：够渲染和跳转，不含正文。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `id` | string | 是 | — | 当前资源标识 |
-| `filename` | string | 是 | — | 文件名 |
-| `media_type` | string | 否 | default="application/octet-stream" | — |
-| `extraction_status` | string | 否 | default="unsupported" | — |
-| `text_chars` | integer | 否 | default=0 | — |
-| `updated_at` | string / null | 否 | — | 最近更新时间 |
-
-<a id="schema-materialresolvein"></a>
-## MaterialResolveIn
-
-模型定义：[backend/app/schemas/magicclass_fusion.py](../../backend/app/schemas/magicclass_fusion.py)。
-
-批量解析引用。
-
-上限与服务端的 `MAX_REFERENCE_COUNT` 一致：超限在网关就得到 400，
-而不是变成一次昂贵的内部调用。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `material_ids` | array<string> | 否 | maxItems=50 | — |
-
-<a id="schema-materialresolveout"></a>
-## MaterialResolveOut
-
-模型定义：[backend/app/schemas/magicclass_fusion.py](../../backend/app/schemas/magicclass_fusion.py)。
-
-`unresolved` 只说明"没解析到"，不说明为什么。
-
-异用户、异课程、已删除、不存在在这里是同一个答案，否则这个批量接口
-就成了"这个 id 是否存在"的探测器。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `resolved` | array<[MaterialReferenceOut](schemas.md#schema-materialreferenceout)> | 否 | — | — |
-| `unresolved` | array<string> | 否 | — | — |
 
 <a id="schema-modelcapabilitytransparencyout"></a>
 ## ModelCapabilityTransparencyOut
@@ -4868,18 +4232,6 @@ POST /notices/manual — 粘贴文本持久化为服务端 notice_id。
 | `tasks` | array<[NoticeExtractResponse](schemas.md#schema-noticeextractresponse)> | 否 | — | 抽取的任务列表(1 个或多个) |
 | `split_reason` | string | 否 | default="" | 拆分说明(如'识别到 2 个独立截止时间'或'合并为单任务') |
 | `needs_user_confirmation` | boolean | 否 | default=false | 是否建议用户人工确认拆分结果 |
-
-<a id="schema-narrationin"></a>
-## NarrationIn
-
-模型定义：[backend/app/api/routes/magicclass_narration.py](../../backend/app/api/routes/magicclass_narration.py)。
-
-Only identifiers: the script is derived server-side from the scene body.
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `scene_id` | string | 是 | minLength=1; maxLength=192 | 场景标识 |
-| `stage_id` | string | 是 | minLength=1; maxLength=192 | 舞台标识 |
 
 <a id="schema-noticebatchingestrequest"></a>
 ## NoticeBatchIngestRequest
@@ -5290,7 +4642,7 @@ def validate_materials_integrity(cls, value: Optional[List[str]]) -> Optional[Li
 `status` 取值: pending / completed / deleted。
 `materials` 解析为字符串数组返回(后端以 JSON 字符串存储)。
 
-学习通列表使用 `source="chaoxing"`，completed 是最近同步的平台已提交/完成观测；`id` 用于作业讲解路径，`external_id` 是远端编号，两者不可互换。`completed_at` 是本站记录的完成时间，`last_synced_at` 是最近同步时间；`remote_submitted_at` 是可空的远端提交时间，缺失时为 null；本响应不公开 score/score_max。题目快照的 `current/can_generate/can_generate_wrong/results_available/results_complete/graded_count/wrong_count/fetched_at/questions` 属于[单独的内容接口](09-integrations.md#assignment-review-flow)，不在本模型中；`questions[].is_correct` 为可空的批改布尔值，仅表示对错，不包含学生原始作答。
+学习通列表使用 `source="chaoxing"`，completed 是最近同步的平台已提交/完成观测；`id` 用于读取作业快照，`external_id` 是远端编号，两者不可互换。`completed_at` 是本站记录的完成时间，`last_synced_at` 是最近同步时间；`remote_submitted_at` 是可空的远端提交时间，缺失时为 null；本响应不公开 score/score_max。题目快照的 `current/results_available/results_complete/graded_count/wrong_count/fetched_at/questions` 属于[单独的内容接口](09-integrations.md#assignment-review-flow)，不在本模型中；`questions[].is_correct` 为可空的批改布尔值，仅表示对错，不包含学生原始作答。
 
 | 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
 | --- | --- | --- | --- | --- |
@@ -5605,29 +4957,6 @@ def validate_materials_integrity(cls, value: Optional[List[str]]) -> Optional[Li
 | `status` | string | 是 | — | 业务状态，合法取值和操作前置条件见枚举及流程 |
 | `expires_at` | string | 是 | — | — |
 
-<a id="schema-quizattemptin"></a>
-## QuizAttemptIn
-
-模型定义：[backend/app/schemas/magicclass_quiz.py](../../backend/app/schemas/magicclass_quiz.py)。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `attempt_id` | string | 是 | minLength=1; maxLength=128 | — |
-| `phase` | enum ["draft", "submitted", "reviewed"] | 是 | — | — |
-| `answers` | map<string, string / array<string>> | 否 | additionalProperties={"anyOf": [{"type": "string"}, {"items": {"type": "string"}, "type": "array"}]} | — |
-| `results` | array<object> | 否 | — | — |
-| `start_new_attempt` | boolean | 否 | default=false | — |
-
-<a id="schema-quizattemptstateout"></a>
-## QuizAttemptStateOut
-
-模型定义：[backend/app/schemas/magicclass_quiz.py](../../backend/app/schemas/magicclass_quiz.py)。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `attempt_id` | string | 是 | — | — |
-| `state` | object / null | 否 | — | — |
-
 <a id="schema-recentnoticeitem"></a>
 ## RecentNoticeItem
 
@@ -5760,16 +5089,6 @@ def validate_materials_integrity(cls, value: Optional[List[str]]) -> Optional[Li
 ```
 
 <a id="schema-risklevel"></a>
-## ReviewRequest
-
-模型定义：[backend/app/api/routes/chaoxing_assignments.py](../../backend/app/api/routes/chaoxing_assignments.py)。
-
-已截止作业自主复习的请求范围；请求体可省略或传空对象，等价于 `scope=all`。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `scope` | string | 否 | `all` | `all` 覆盖全部题目并保留原题重做；`wrong` 只覆盖报告页明确批改为错的题，只生成变式，不出现原题重做 |
-
 ## RiskLevel
 
 模型定义：[backend/app/schemas/agent_contract_enums.py](../../backend/app/schemas/agent_contract_enums.py)。
@@ -5923,45 +5242,6 @@ Run 生命周期状态(§5.6)。
 }
 ```
 
-<a id="schema-sceneoutlineout"></a>
-## SceneOutlineOut
-
-模型定义：[backend/app/schemas/magicclass_fusion.py](../../backend/app/schemas/magicclass_fusion.py)。
-
-场景目录项：**不含场景正文**（列表是导航面）。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `id` | string | 是 | — | 当前资源标识 |
-| `type` | string | 是 | — | — |
-| `title` | string | 是 | — | 标题 |
-| `order` | integer | 是 | — | — |
-| `actions` | integer | 否 | default=0 | — |
-| `updated_at` | integer / null | 否 | — | 最近更新时间 |
-
-<a id="schema-sceneplaybackout"></a>
-## ScenePlaybackOut
-
-模型定义：[backend/app/schemas/magicclass_fusion.py](../../backend/app/schemas/magicclass_fusion.py)。
-
-一个场景的播放决定。
-
-`render.kind` 是**唯一**判据：`native` 由 CampusMate 自己渲染，
-`sandbox-*` 才允许放进受限 iframe，`unsupported` 表示这一次真的渲染不了，
-必须带上 `reason` 说明缺什么，而不是显示成空白。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `id` | string | 是 | — | 当前资源标识 |
-| `type` | string | 是 | — | — |
-| `title` | string | 是 | — | 标题 |
-| `order` | integer | 是 | — | — |
-| `render` | object | 是 | — | — |
-| `steps` | array<object> | 否 | — | — |
-| `dropped_actions` | array<object> | 否 | — | — |
-| `whiteboards` | integer | 否 | default=0 | — |
-| `multi_agent` | boolean | 否 | default=false | — |
-
 <a id="schema-scheduleconflictitem"></a>
 ## ScheduleConflictItem
 
@@ -6047,37 +5327,6 @@ Run 生命周期状态(§5.6)。
 }
 ```
 
-<a id="schema-searchhitout"></a>
-## SearchHitOut
-
-模型定义：[backend/app/schemas/magicclass_fusion.py](../../backend/app/schemas/magicclass_fusion.py)。
-
-一条搜索命中。
-
-`path` 是 CampusMate 站内深链，服务端生成，客户端不得自行拼接。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `kind` | enum ["workspace", "stage"] | 是 | — | — |
-| `workspace_id` | string | 是 | — | 工作台标识 |
-| `stage_id` | string / null | 否 | — | 舞台标识 |
-| `title` | string | 是 | — | 标题 |
-| `snippet` | string | 否 | default="" | — |
-| `folder_id` | string / null | 否 | — | — |
-| `updated_at` | string | 否 | default="" | 最近更新时间 |
-| `path` | string | 是 | — | — |
-
-<a id="schema-searchlistout"></a>
-## SearchListOut
-
-模型定义：[backend/app/schemas/magicclass_fusion.py](../../backend/app/schemas/magicclass_fusion.py)。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `items` | array<[SearchHitOut](schemas.md#schema-searchhitout)> | 否 | — | 列表条目 |
-| `next_cursor` | string / null | 否 | — | 下一页游标，为空表示没有后续页 |
-| `query` | string | 是 | — | 查询内容 |
-
 <a id="schema-simulationrequest"></a>
 ## SimulationRequest
 
@@ -6162,139 +5411,6 @@ Run 生命周期状态(§5.6)。
   "additionalProperties": false
 }
 ```
-
-<a id="schema-stagecommandresultout"></a>
-## StageCommandResultOut
-
-模型定义：[backend/app/schemas/magicclass_fusion.py](../../backend/app/schemas/magicclass_fusion.py)。
-
-命令应用后的 stage，附带本次实际应用了多少条命令。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `id` | string | 是 | — | 当前资源标识 |
-| `workspace_id` | string | 是 | — | 工作台标识 |
-| `course_id` | string | 是 | — | 关联课程标识 |
-| `title` | string | 是 | — | 标题 |
-| `revision` | integer | 是 | — | 当前版本号，条件写入回传 If-Match |
-| `dsl_version` | string | 否 | default="" | — |
-| `created_at` | string | 否 | default="" | 创建时间 |
-| `updated_at` | string | 否 | default="" | 最近更新时间 |
-| `document` | object | 否 | — | — |
-| `applied_commands` | integer | 否 | default=0 | — |
-| `migrated` | boolean | 否 | default=false | — |
-
-<a id="schema-stagecommandsin"></a>
-## StageCommandsIn
-
-模型定义：[backend/app/schemas/magicclass_fusion.py](../../backend/app/schemas/magicclass_fusion.py)。
-
-编辑器提交的**命令列表**，不是整份文档。
-
-整份 PUT 会让没看到并发修改的作者静默回退别人的改动；命令列表由服务端
-作用在它刚读到的行上。上限与服务端的 `maxCommandsPerRequest` 保持一致，
-这样超限在网关就得到 400，而不是变成一次昂贵的内部调用。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `commands` | array<object> | 是 | minItems=1; maxItems=50 | — |
-
-<a id="schema-stagecreatein"></a>
-## StageCreateIn
-
-模型定义：[backend/app/schemas/magicclass_fusion.py](../../backend/app/schemas/magicclass_fusion.py)。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `title` | string | 是 | minLength=1; maxLength=200 | 标题 |
-| `document` | object / null | 否 | — | — |
-
-<a id="schema-stagelistout"></a>
-## StageListOut
-
-模型定义：[backend/app/schemas/magicclass_fusion.py](../../backend/app/schemas/magicclass_fusion.py)。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `items` | array<[StageSummaryOut](schemas.md#schema-stagesummaryout)> | 否 | — | 列表条目 |
-| `next_cursor` | string / null | 否 | — | 下一页游标，为空表示没有后续页 |
-
-<a id="schema-stageout"></a>
-## StageOut
-
-模型定义：[backend/app/schemas/magicclass_fusion.py](../../backend/app/schemas/magicclass_fusion.py)。
-
-单个 stage，带完整 DSL 文档。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `id` | string | 是 | — | 当前资源标识 |
-| `workspace_id` | string | 是 | — | 工作台标识 |
-| `course_id` | string | 是 | — | 关联课程标识 |
-| `title` | string | 是 | — | 标题 |
-| `revision` | integer | 是 | — | 当前版本号，条件写入回传 If-Match |
-| `dsl_version` | string | 否 | default="" | — |
-| `created_at` | string | 否 | default="" | 创建时间 |
-| `updated_at` | string | 否 | default="" | 最近更新时间 |
-| `document` | object | 否 | — | — |
-
-<a id="schema-stageoutlineout"></a>
-## StageOutlineOut
-
-模型定义：[backend/app/schemas/magicclass_fusion.py](../../backend/app/schemas/magicclass_fusion.py)。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `stage_id` | string | 是 | — | 舞台标识 |
-| `workspace_id` | string | 是 | — | 工作台标识 |
-| `title` | string | 是 | — | 标题 |
-| `revision` | integer | 是 | — | 当前版本号，条件写入回传 If-Match |
-| `dsl_version` | string | 否 | default="" | — |
-| `scenes` | array<[SceneOutlineOut](schemas.md#schema-sceneoutlineout)> | 否 | — | — |
-
-<a id="schema-stageplaybackout"></a>
-## StagePlaybackOut
-
-模型定义：[backend/app/schemas/magicclass_fusion.py](../../backend/app/schemas/magicclass_fusion.py)。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `stage_id` | string | 是 | — | 舞台标识 |
-| `workspace_id` | string | 是 | — | 工作台标识 |
-| `title` | string | 是 | — | 标题 |
-| `revision` | integer | 是 | — | 当前版本号，条件写入回传 If-Match |
-| `dsl_version` | string | 否 | default="" | — |
-| `start_index` | integer | 否 | default=0 | — |
-| `scenes` | array<[ScenePlaybackOut](schemas.md#schema-sceneplaybackout)> | 否 | — | — |
-| `degraded` | array<object> | 否 | — | — |
-
-<a id="schema-stagereplacein"></a>
-## StageReplaceIn
-
-模型定义：[backend/app/schemas/magicclass_fusion.py](../../backend/app/schemas/magicclass_fusion.py)。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `document` | object | 是 | — | — |
-| `title` | string / null | 否 | string约束: minLength=1; maxLength=200 | 标题 |
-
-<a id="schema-stagesummaryout"></a>
-## StageSummaryOut
-
-模型定义：[backend/app/schemas/magicclass_fusion.py](../../backend/app/schemas/magicclass_fusion.py)。
-
-列表里的 stage。**不含 document**：列表是导航面，打开时才取全文。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `id` | string | 是 | — | 当前资源标识 |
-| `workspace_id` | string | 是 | — | 工作台标识 |
-| `course_id` | string | 是 | — | 关联课程标识 |
-| `title` | string | 是 | — | 标题 |
-| `revision` | integer | 是 | — | 当前版本号，条件写入回传 If-Match |
-| `dsl_version` | string | 否 | default="" | — |
-| `created_at` | string | 否 | default="" | 创建时间 |
-| `updated_at` | string | 否 | default="" | 最近更新时间 |
 
 <a id="schema-studentdashboard"></a>
 ## StudentDashboard
@@ -7009,17 +6125,6 @@ self_report/self_report_tags/expression_signal 任意状态可改。
 | --- | --- | --- | --- | --- |
 | `device_id` | string / null | 否 | string约束: maxLength=128 | — |
 
-<a id="schema-ttsin"></a>
-## TtsIn
-
-模型定义：[backend/app/api/routes/magicclass_tts.py](../../backend/app/api/routes/magicclass_tts.py)。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `text` | string | 是 | minLength=1; maxLength=20000 | 文本 |
-| `instruction` | string / null | 否 | string约束: minLength=1; maxLength=2000 | — |
-| `voice` | string / null | 否 | string约束: minLength=1; maxLength=80 | — |
-
 <a id="schema-ttsrequest"></a>
 ## TtsRequest
 
@@ -7296,80 +6401,6 @@ POST /notices/{notice_id}/workflow 请求体。
   "additionalProperties": false
 }
 ```
-
-<a id="schema-workspacecreatein"></a>
-## WorkspaceCreateIn
-
-模型定义：[backend/app/schemas/magicclass_fusion.py](../../backend/app/schemas/magicclass_fusion.py)。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `name` | string | 是 | minLength=1; maxLength=120 | 名称 |
-| `description` | string | 否 | default=""; maxLength=4000 | 说明 |
-| `folder_id` | string / null | 否 | string约束: minLength=1; maxLength=120 | — |
-
-<a id="schema-workspacelistout"></a>
-## WorkspaceListOut
-
-模型定义：[backend/app/schemas/magicclass_fusion.py](../../backend/app/schemas/magicclass_fusion.py)。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `items` | array<[WorkspaceOut](schemas.md#schema-workspaceout)> | 否 | — | 列表条目 |
-| `next_cursor` | string / null | 否 | — | 下一页游标，为空表示没有后续页 |
-
-<a id="schema-workspaceout"></a>
-## WorkspaceOut
-
-模型定义：[backend/app/schemas/magicclass_fusion.py](../../backend/app/schemas/magicclass_fusion.py)。
-
-一个学习工作台。
-
-`revision` 是并发控制的唯一凭据：客户端读到的值必须原样回传，否则写入被拒。
-`course_id` 由服务端回填，客户端**不能**在请求体里指定归属。
-`folder_id` 为 `None` 表示未归档（等同于没有文件夹功能之前的行为）。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `id` | string | 是 | — | 当前资源标识 |
-| `course_id` | string | 是 | — | 关联课程标识 |
-| `name` | string | 是 | — | 名称 |
-| `description` | string | 否 | default="" | 说明 |
-| `folder_id` | string / null | 否 | — | — |
-| `revision` | integer | 是 | — | 当前版本号，条件写入回传 If-Match |
-| `created_at` | string | 否 | default="" | 创建时间 |
-| `updated_at` | string | 否 | default="" | 最近更新时间 |
-
-<a id="schema-workspaceupdatein"></a>
-## WorkspaceUpdateIn
-
-模型定义：[backend/app/schemas/magicclass_fusion.py](../../backend/app/schemas/magicclass_fusion.py)。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `name` | string / null | 否 | string约束: minLength=1; maxLength=120 | 名称 |
-| `description` | string / null | 否 | string约束: maxLength=4000 | 说明 |
-| `folder_id` | string / null | 否 | string约束: minLength=1; maxLength=120 | — |
-
-<a id="schema-body-create-room-api-v1-magicclass-learning-space-rooms-post"></a>
-## Body_create_room_api_v1_magicclass_learning_space_rooms_post
-
-创建共同课堂的 multipart 表单，定义于 [learning_rooms.py](../../backend/app/api/routes/learning_rooms.py)。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `title` | string | 是 | minLength=1; maxLength=200 | 课堂标题 |
-| `stage_id` | string | 是 | minLength=1; maxLength=128 | 课件标识 |
-| `file` | binary | 是 | `.maic.zip`；上限 64 MB | 完整课堂文件 |
-
-<a id="schema-cursorin"></a>
-## CursorIn
-
-模型定义：[learning_rooms.py](../../backend/app/api/routes/learning_rooms.py)。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `scene_index` | integer | 是 | minimum=0 | 当前场景索引 |
 
 <a id="schema-invitationin"></a>
 ## InvitationIn
@@ -7713,7 +6744,7 @@ POST /notices/{notice_id}/workflow 请求体。
 <a id="schema-nativeroomin"></a>
 ## NativeRoomIn
 
-原生讨论课堂创建请求，见[课堂 RTC](14-magicclass.md#classroom-rtc)。
+原生讨论课堂创建请求，见[课堂 RTC](14-collaboration.md#classroom-rtc)。
 
 | 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
 | --- | --- | --- | --- | --- |
@@ -7747,15 +6778,6 @@ RTC 配置状态，不代表云服务和设备网络已验收。
 | `token` | string | 是 | — | 120 秒有效的 RTC Token |
 | `expires_at` | integer | 是 | — | UTC Unix 秒 |
 | `refresh_after_seconds` | integer | 是 | — | 当前为 60；再次请求相同接口并更新 SDK Token |
-
-<a id="schema-body_upload_self_classroom_material_api_v1_self_classroom_materials_post"></a>
-## Body_upload_self_classroom_material_api_v1_self_classroom_materials_post
-
-自定义主题课堂 multipart/form-data 上传请求。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `file` | string (binary) | 是 | — | 最大 2 MiB；文件格式和提取规则见课堂模块 |
 
 <a id="schema-studyroomcreatein"></a>
 ## StudyRoomCreateIn
@@ -7817,288 +6839,3 @@ RTC 配置状态，不代表云服务和设备网络已验收。
 | `action` | string | 是 | minLength=1; maxLength=16 | — |
 | `focus_minutes` | integer / null | 否 | integer约束: minimum=1; maximum=180 | — |
 | `break_minutes` | integer / null | 否 | integer约束: minimum=1; maximum=60 | — |
-## ClassmateRosterOut
-
-课堂 AI 同学名单。服务端固定四位 `peer`，客户端不能自行增删。
-
-```json
-{"items":[{"id":"cm-xiaoyuan","name":"小圆","role":"peer","persona":"严谨的复习搭子"}]}
-```
-
-- `id`：`cm-xiaoyuan` / `cm-atuo` / `cm-xiaoman` / `cm-azhe`。
-- `role`：当前恒为 `peer`。
-
-## ClassmateBudgetOut
-
-课堂同学预算与输入上限；服务端只给口径，记账在客户端。
-
-```json
-{"token_budget":240000,"memory_pages":8,"memory_lines":12,"question_chars":600,"answer_chars":2000}
-```
-
-## ClassmateRespondIn
-
-`POST /magicclass/classmates/respond` 请求体。
-
-```json
-{"course_id":"course_db_2025","scene":{"id":"scene-3","title":"关系模型","type":"slide","content":{"type":"slide","text":"…"},"actions":[]},"memory":{"pages":["实体关系"],"lines":[{"agentId":"cm-xiaoyuan","text":"上次说过主键。"}],"recentAgentIds":["cm-xiaoyuan"]},"language":"zh-CN"}
-```
-
-- `scene.content.type` 必须等于 `scene.type`；`content` ≤ 40000 字节，`actions` ≤ 20 条。
-- `memory.pages` ≤ 8×200 字，`lines` ≤ 12×400 字，`recentAgentIds` ≤ 7；名单外的 `agentId` 会被丢弃。
-- `language` 默认 `zh-CN`。
-
-## ClassmateRespondOut
-
-成功响应；`messages` 为空表示这一页没有同学开口。
-
-```json
-{"success":true,"messages":[{"agentId":"cm-xiaoyuan","text":"这一页的关键是主键约束。"}],"routed":{"by":"llm","selected":["cm-xiaoyuan"]},"usage":{"tokens":120}}
-```
-
-## ClassmateAskIn
-
-`POST /magicclass/classmates/ask` 请求体，在 `ClassmateRespondIn` 基础上增加点名与问题。
-
-```json
-{"course_id":"course_db_2025","scene":{"id":"scene-3","type":"slide","content":{"type":"slide","text":"…"},"actions":[]},"agentId":"cm-xiaoman","question":"这里的第一个前提是什么？"}
-```
-
-- `agentId` 必须在名单内，否则 502 `MAGICCLASS_PROTOCOL_ERROR`。
-- `question` 去除首尾空白后 1–600 字。
-
-## ClassmateAnswerOut
-
-点名回答响应。
-
-```json
-{"success":true,"message":{"agentId":"cm-xiaoman","text":"前提是关系满足第一范式。"},"usage":{"tokens":88}}
-```
-
-## ClassmateMessageOut
-
-一条同学发言。
-
-```json
-{"agentId":"cm-xiaoyuan","text":"这一页的关键是主键约束。"}
-```
-
-## ClassmateUsageOut
-
-模型用量，客户端按课堂累计到 `token_budget`。
-
-```json
-{"tokens":120}
-```
-## ClassmateSceneIn
-
-当前页正文；`content.type` 必须与 `type` 一致，避免把测验页伪装成普通幻灯片。
-
-```json
-{"id":"scene-3","title":"关系模型","type":"slide","content":{"type":"slide","text":"…"},"actions":[]}
-```
-
-- `content` 序列化后 ≤ 40000 字节。
-- `actions` ≤ 20 条。
-- `type` 取值 `slide` / `quiz` / `interactive` / `pbl`。
-
-## ClassmateMemoryIn
-
-连续性记忆；只保存同学自己的发言与页标题。
-
-```json
-{"pages":["实体关系"],"lines":[{"agentId":"cm-xiaoyuan","text":"上次说过主键。"}],"recentAgentIds":["cm-xiaoyuan"]}
-```
-
-- `pages` ≤ 8 条且每条 ≤ 200 字。
-- `lines` ≤ 12 条。
-- `recentAgentIds` ≤ 7 个。
-
-## ClassmateMemoryLineIn
-
-一条历史发言。
-
-```json
-{"agentId":"cm-xiaoyuan","text":"上次说过主键。"}
-```
-
-`text` 上限 400 字；`agentId` 不在名单内时由服务端丢弃。
-
-## ClassmatePersonaOut
-
-服务端固定的同学人设；客户端只读。
-
-```json
-{"id":"cm-xiaoyuan","name":"小圆","role":"peer","persona":"严谨的复习搭子"}
-```
-
-`role` 当前恒为 `peer`。
-
-## WhiteboardIn
-
-保存舞台白板时的完整快照容器；元素结构由受管服务按 DSL 校验。
-
-```json
-{"board":{"id":"whiteboard_1","viewportSize":1000,"viewportRatio":0.5625,"elements":[]}}
-```
-
-`board.id` 非空且 ≤192 字；`viewportSize` / `viewportRatio` 为正数；`elements` 为数组且 ≤2000 项。
-
-<a id="schema-classroomplaybackactionout"></a>
-## ClassroomPlaybackActionOut
-
-模型定义：[backend/app/schemas/magicclass.py](../../backend/app/schemas/magicclass.py)。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `id` | string | 是 | — | — |
-| `type` | string | 是 | — | — |
-| `mode` | string | 是 | — | — |
-| `supported` | boolean | 是 | — | — |
-| `reason` | string / null | 否 | — | — |
-| `payload` | object | 是 | — | — |
-
-<a id="schema-classroomplaybackcompatout"></a>
-## ClassroomPlaybackCompatOut
-
-模型定义：[backend/app/schemas/magicclass.py](../../backend/app/schemas/magicclass.py)。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `browser_embed_available` | boolean | 是 | — | — |
-| `browser_embed_reason` | string / null | 否 | — | — |
-| `url` | string / null | 否 | — | — |
-| `url_unavailable_reason` | string / null | 否 | — | — |
-| `recommended` | string | 是 | — | — |
-| `reason` | string / null | 否 | — | — |
-
-<a id="schema-classroomplaybackdegradedout"></a>
-## ClassroomPlaybackDegradedOut
-
-模型定义：[backend/app/schemas/magicclass.py](../../backend/app/schemas/magicclass.py)。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `scene_id` | string | 是 | — | — |
-| `reason` | string | 是 | — | — |
-
-<a id="schema-classroomplaybackdroppedactionout"></a>
-## ClassroomPlaybackDroppedActionOut
-
-模型定义：[backend/app/schemas/magicclass.py](../../backend/app/schemas/magicclass.py)。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `action_id` | string | 是 | — | — |
-| `type` | string | 是 | — | — |
-| `reason` | string | 是 | — | — |
-
-<a id="schema-classroomplaybackmediaout"></a>
-## ClassroomPlaybackMediaOut
-
-模型定义：[backend/app/schemas/magicclass.py](../../backend/app/schemas/magicclass.py)。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `id` | string | 是 | — | — |
-| `kind` | string | 是 | — | — |
-| `role` | string | 是 | — | — |
-| `element_id` | string / null | 否 | — | — |
-| `content_type` | string | 是 | — | — |
-| `url` | string / null | 否 | — | — |
-| `available` | boolean | 是 | — | — |
-| `reason` | string / null | 否 | — | — |
-
-<a id="schema-classroomplaybacknativeout"></a>
-## ClassroomPlaybackNativeOut
-
-模型定义：[backend/app/schemas/magicclass.py](../../backend/app/schemas/magicclass.py)。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `available` | boolean | 是 | — | — |
-| `reason` | string / null | 否 | — | — |
-| `supported_scene_count` | integer | 是 | — | — |
-| `unsupported_scene_count` | integer | 是 | — | — |
-
-<a id="schema-classroomplaybackout"></a>
-## ClassroomPlaybackOut
-
-模型定义：[backend/app/schemas/magicclass.py](../../backend/app/schemas/magicclass.py)。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `contract_version` | string | 是 | — | — |
-| `course_id` | string | 是 | — | — |
-| `session_id` | string | 是 | — | — |
-| `classroom_id` | string | 是 | — | — |
-| `content_version` | string | 是 | — | — |
-| `document_updated_at` | string / null | 否 | — | — |
-| `generated_at` | string | 是 | — | — |
-| `title` | string | 是 | — | — |
-| `mode` | string | 是 | — | — |
-| `partial` | boolean | 是 | — | — |
-| `scenes_count` | integer | 是 | — | — |
-| `source_scenes_count` | integer | 是 | — | — |
-| `start_index` | integer | 是 | — | — |
-| `scenes` | array<[ClassroomPlaybackSceneOut](schemas.md#schema-classroomplaybacksceneout)> | 是 | — | — |
-| `degraded` | array<[ClassroomPlaybackDegradedOut](schemas.md#schema-classroomplaybackdegradedout)> | 是 | — | — |
-| `warnings` | array<[ClassroomPlaybackWarningOut](schemas.md#schema-classroomplaybackwarningout)> | 是 | — | — |
-| `native` | [ClassroomPlaybackNativeOut](schemas.md#schema-classroomplaybacknativeout) | 是 | — | — |
-| `compat` | [ClassroomPlaybackCompatOut](schemas.md#schema-classroomplaybackcompatout) | 是 | — | — |
-
-<a id="schema-classroomplaybackrenderout"></a>
-## ClassroomPlaybackRenderOut
-
-模型定义：[backend/app/schemas/magicclass.py](../../backend/app/schemas/magicclass.py)。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `kind` | string | 是 | — | — |
-| `sandbox` | string / null | 否 | — | — |
-| `widget_type` | string / null | 否 | — | — |
-| `reason` | string / null | 否 | — | — |
-
-<a id="schema-classroomplaybacksceneout"></a>
-## ClassroomPlaybackSceneOut
-
-模型定义：[backend/app/schemas/magicclass.py](../../backend/app/schemas/magicclass.py)。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `id` | string | 是 | — | — |
-| `source_index` | integer | 是 | — | — |
-| `type` | string | 是 | — | — |
-| `title` | string | 是 | — | — |
-| `order` | integer | 是 | — | — |
-| `content` | object / null | 否 | — | — |
-| `render` | [ClassroomPlaybackRenderOut](schemas.md#schema-classroomplaybackrenderout) | 是 | — | — |
-| `actions` | array<[ClassroomPlaybackActionOut](schemas.md#schema-classroomplaybackactionout)> | 是 | — | — |
-| `steps` | array<[ClassroomPlaybackStepOut](schemas.md#schema-classroomplaybackstepout)> | 是 | — | — |
-| `dropped_actions` | array<[ClassroomPlaybackDroppedActionOut](schemas.md#schema-classroomplaybackdroppedactionout)> | 是 | — | — |
-| `media` | array<[ClassroomPlaybackMediaOut](schemas.md#schema-classroomplaybackmediaout)> | 是 | — | — |
-| `whiteboards` | integer | 是 | — | — |
-| `multi_agent` | boolean | 是 | — | — |
-| `warnings` | array<string> | 是 | — | — |
-
-<a id="schema-classroomplaybackstepout"></a>
-## ClassroomPlaybackStepOut
-
-模型定义：[backend/app/schemas/magicclass.py](../../backend/app/schemas/magicclass.py)。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `action_id` | string | 是 | — | — |
-| `type` | string | 是 | — | — |
-| `mode` | string | 是 | — | — |
-
-<a id="schema-classroomplaybackwarningout"></a>
-## ClassroomPlaybackWarningOut
-
-模型定义：[backend/app/schemas/magicclass.py](../../backend/app/schemas/magicclass.py)。
-
-| 字段 | 类型 | 必须出现 | 默认值 / 约束 | 说明 |
-| --- | --- | --- | --- | --- |
-| `code` | string | 是 | — | — |
-| `message` | string | 是 | — | — |
-| `scene_id` | string / null | 否 | — | — |

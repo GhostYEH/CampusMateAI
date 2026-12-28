@@ -5,7 +5,6 @@ import * as api from "../data/api.js";
 import { useApp } from "../app/AppContext.jsx";
 import { itemsOf } from "../data/contracts.js";
 import DigitalHumanPanel from "../components/DigitalHumanPanel.jsx";
-import ClassroomProposalCard from "../components/interactive/ClassroomProposalCard.jsx";
 import { Icon } from "../components/Icon.jsx";
 import RippleDistortion from "../components/RippleDistortion.jsx";
 import { useDigitalHumanSpeech } from "../hooks/useDigitalHumanSpeech.js";
@@ -35,7 +34,7 @@ const courseContextSuggestions = [
   "根据我的掌握情况安排复习",
   "帮我设计一次可视化学习",
   "为这门课生成自测",
-  "哪些内容适合用互动课堂学习",
+  "帮我整理这门课的复习重点",
 ];
 const sampleAnswer = `期末考试周的复习建议如下，结合近期课程安排与常见复习方法，帮助你高效备考：
 
@@ -83,16 +82,14 @@ export default function CounselorPage() {
 
 function CounselorSessionPage() {
   const { reduceMotion, session } = useApp();
-  // 课堂任务的作用域身份：账号切换后绝不恢复上一个账号的任务与深链。
-  const classroomIdentity =
+  const userIdentity =
     session?.id || session?.user_id || session?.username || "anon";
-  const [classroomProposal, setClassroomProposal] = useState(null);
   const [messages, setMessages] = useState(() => {
     const hasInitialPrompt = new URLSearchParams(typeof window !== "undefined" ? window.location.search : "").get("prompt");
     return hasInitialPrompt ? [] : [{ role: "user", text: sampleQuestion }, { role: "assistant", text: sampleAnswer }];
   });
   const [sources, setSources] = useState(sampleSources);
-  const [sessions, setSessions] = useState(() => readCounselorSessions(classroomIdentity));
+  const [sessions, setSessions] = useState(() => readCounselorSessions(userIdentity));
   const [conversationId, setConversationId] = useState("sample-main");
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
@@ -118,21 +115,7 @@ function CounselorSessionPage() {
   const recentTasksRef = useRef([]);
   // 课程辅导上下文：从 URL 查询参数读取（?course=<id>&prompt=<初始问题>）。
   const [courseId, setCourseId] = useState(() => new URLSearchParams(typeof window !== "undefined" ? window.location.search : "").get("course") || null);
-  const [workspaceId] = useState(() => new URLSearchParams(typeof window !== "undefined" ? window.location.search : "").get("workspace") || null);
   const [courseName, setCourseName] = useState("");
-
-  // 课程页的输入工作区把"联网搜索"和"附件"通过 SPA 导航状态带过来，让那两个
-  // 入口真的是同一件事，而不是点完就丢的空按钮。附件是 File 对象，只在内存里
-  // 交接一次，随即清掉导航状态（刷新后不会复活）。
-  useEffect(() => {
-    const carried = typeof window !== "undefined" ? window.history?.state?.usr : null;
-    if (!carried) return;
-    if (carried.magicclassWebSearch) setWebSearchEnabled(true);
-    if (carried.magicclassAttachment) setAttachment(carried.magicclassAttachment);
-    if (typeof window !== "undefined" && window.history?.replaceState) {
-      window.history.replaceState({ ...window.history.state, usr: null }, "");
-    }
-  }, []);
 
   useEffect(() => {
     if (!courseId) { setCourseName(""); return; }
@@ -165,11 +148,11 @@ function CounselorSessionPage() {
     const first = nextMessages.find((item) => item.role === "user");
     if (!first || !id) return;
     setSessions((current) => {
-      const next = [{ id, workspaceId, title: first.text.slice(0, 24), updatedAt: new Date().toISOString(), messages: nextMessages, sources: nextSources }, ...current.filter((item) => item.id !== id)].slice(0, 12);
-      saveCounselorSessions(classroomIdentity, next);
+      const next = [{ id, title: first.text.slice(0, 24), updatedAt: new Date().toISOString(), messages: nextMessages, sources: nextSources }, ...current.filter((item) => item.id !== id)].slice(0, 12);
+      saveCounselorSessions(userIdentity, next);
       return next;
     });
-  }, [classroomIdentity, workspaceId]);
+  }, [userIdentity]);
 
   const send = useCallback(async (value = input) => {
     const text = value.trim();
@@ -191,7 +174,6 @@ function CounselorSessionPage() {
         recentTasks: recentTasksRef.current,
         webSearch: webSearchEnabled,
         attachment,
-        workspaceId: workspaceId,
         signal: aborter.current.signal,
         onSources: (items) => {
           if (!isCurrentChat()) return;
@@ -206,11 +188,6 @@ function CounselorSessionPage() {
           if (!isCurrentChat()) return;
           pending.streaming = false;
           const nextId = meta?.conversation_id || id;
-          // CPM 只提建议：这里只保存提案，真正生成必须由学生点确认卡。
-          const proposal = (meta?.suggested_actions || []).find(
-            (item) => item?.type === "interactiveClassroomProposal",
-          );
-          setClassroomProposal(proposal?.data || null);
           setConversationId(nextId);
           setMessages((current) => [...current.slice(0, -1), { ...pending }]);
           persistSession([...messages, { role: "user", text }, { ...pending }], nextId, sourcesRef.current);
@@ -229,7 +206,7 @@ function CounselorSessionPage() {
       // 只有仍属于本代次才清 loading：否则旧请求的 finally 会把新会话的发送态清掉
       if (isCurrentChat()) { setSending(false); aborter.current = null; }
     }
-  }, [attachment, conversationId, input, messages, persistSession, sending, speakSpeech, stopSpeech, webSearchEnabled, courseId, workspaceId]);
+  }, [attachment, conversationId, input, messages, persistSession, sending, speakSpeech, stopSpeech, webSearchEnabled, courseId]);
 
   useEffect(() => {
     const prompt = new URLSearchParams(window.location.search).get("prompt");
@@ -275,8 +252,7 @@ function CounselorSessionPage() {
   return <main className="counselor-reference">
     <section className="counselor-reference-hero"><RippleDistortion className="counselor-ripple" src="/assets/counselor-campus-hero-reference.png" brushSize={110} strength={0.2} swirl={0.7} rings={4} spacing={8} glint={0.35} tint="#3168da" tintAmount={0.12} grayscale={false} highlightColor="#b9f4ff" trigger="both" quality="medium" enabled={!reduceMotion} /><div className="counselor-reference-hero-wash" /><div className="counselor-reference-hero-copy"><span className="counselor-hero-kicker">CAMPUS INTELLIGENCE · READY TO HELP</span><div className="counselor-reference-title"><h1>AI校园助手</h1><Icon name="PhSparkle" size={31} /></div><p>你的专属校园智能伙伴，随时为你解答疑问，<br />提供学习与生活的贴心帮助。</p></div></section>
     {notice && <div className="counselor-toast" role="status"><Icon name="PhInfo" size={16} />{notice}</div>}
-    {classroomProposal && <ClassroomProposalCard key={classroomProposal.proposal_id || classroomProposal.course_id} proposal={classroomProposal} identity={classroomIdentity} onOpenClassroom={(deepLink) => { if (deepLink) window.location.assign(deepLink); }} />}
-      {courseId && <div className="counselor-course-context" role="status"><Icon name="PhBookOpen" size={18} /><span><strong>当前正在辅导：{courseName || "该课程"}</strong><small>{courseId} · {workspaceId ? `已绑定工作台 ${workspaceId}` : "已定向到课程上下文"}</small></span><button type="button" onClick={exitCourseContext}><Icon name="PhX" size={14} />退出课程辅导</button></div>}
+      {courseId && <div className="counselor-course-context" role="status"><Icon name="PhBookOpen" size={18} /><span><strong>当前正在辅导：{courseName || "该课程"}</strong><small>{courseId} · 已关联课程资料</small></span><button type="button" onClick={exitCourseContext}><Icon name="PhX" size={14} />退出课程辅导</button></div>}
     <section className="counselor-reference-grid">
       <aside className="counselor-reference-left">
         <section className="counselor-panel history-panel counselor-session-panel"><div className="counselor-panel-head"><h2>会话记录</h2><button className="new-chat" type="button" onClick={newSession}><Icon name="PhPlus" size={16} />新建对话</button></div><div className="reference-session-list">{displaySessions.map((session) => <button type="button" key={session.id} className={session.id === conversationId ? "active" : ""} onClick={() => restoreSession(session)}><Icon name="PhChatCircleText" size={15} /><strong>{session.title}</strong><small>{sessionTime(session)}</small></button>)}</div><button className="all-history" type="button" onClick={() => setShowAllSessions((value) => !value)}>{showAllSessions ? "收起记录" : "查看全部记录"}<Icon name={showAllSessions ? "PhCaretDown" : "PhCaretRight"} size={14} /></button></section>

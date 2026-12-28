@@ -25,22 +25,17 @@ function Invoke-Checked {
     if ($LASTEXITCODE -ne 0) { throw "$Command exited with code $LASTEXITCODE" }
 }
 
-foreach ($directory in @('tmp', 'downloads', 'npm-cache', 'pip-cache', 'pnpm-store')) {
+foreach ($directory in @('tmp', 'downloads', 'npm-cache', 'pip-cache')) {
     New-Item -ItemType Directory -Force (Join-Path $ToolRoot $directory) | Out-Null
 }
 $env:TEMP = Join-Path $ToolRoot 'tmp'
 $env:TMP = $env:TEMP
 $env:PIP_CACHE_DIR = Join-Path $ToolRoot 'pip-cache'
 $env:npm_config_cache = Join-Path $ToolRoot 'npm-cache'
-$env:PNPM_HOME = Join-Path $ToolRoot 'pnpm'
-$env:COREPACK_HOME = Join-Path $ToolRoot 'corepack'
 $env:PLAYWRIGHT_BROWSERS_PATH = Join-Path $ToolRoot 'playwright'
-$env:NEXT_TELEMETRY_DISABLED = '1'
-$env:PATH = "$(Join-Path $ToolRoot 'pnpm/node_modules/.bin');$env:PATH"
 $python = Join-Path $ToolRoot 'python312/tools/python.exe'
 $venv = Join-Path $repoRoot 'backend/.venv'
 $venvPython = Join-Path $venv 'Scripts/python.exe'
-$pnpm = Join-Path $ToolRoot 'pnpm/node_modules/.bin/pnpm.cmd'
 $node = (Get-Command node.exe -ErrorAction Stop).Source
 $npm = (Get-Command npm.cmd -ErrorAction Stop).Source
 $nodeVersionText = & $node --version
@@ -74,34 +69,23 @@ try {
             Invoke-Checked $python @('-m', 'venv', $venv)
         }
         Invoke-Checked $venvPython @('-m', 'pip', 'install', '-r', 'backend/requirements.txt', '--disable-pip-version-check')
-        Invoke-Checked $npm @('install', '--prefix', (Join-Path $ToolRoot 'pnpm'), 'pnpm@10.28.0', '--no-audit', '--no-fund')
-        Push-Location (Join-Path $repoRoot 'webreact')
-        try { Invoke-Checked $npm @('ci', '--no-audit', '--no-fund') } finally { Pop-Location }
-        $previousCI = $env:CI
-        $env:CI = 'true'
-        Push-Location (Join-Path $repoRoot 'magicclass-app')
-        try { Invoke-Checked $pnpm @('install', '--frozen-lockfile', '--store-dir', (Join-Path $ToolRoot 'pnpm-store')) }
-        finally { Pop-Location; $env:CI = $previousCI }
+        foreach ($project in @('webreact', 'iot-lab', 'world-design-app')) {
+            Push-Location (Join-Path $repoRoot $project)
+            try { Invoke-Checked $npm @('ci', '--no-audit', '--no-fund') } finally { Pop-Location }
+        }
         if (-not (Test-Path -LiteralPath 'backend/.env')) { Copy-Item 'backend/.env.example' 'backend/.env' }
-        if (-not (Test-Path -LiteralPath 'magicclass-app/.env.local')) { Copy-Item 'magicclass-app/.env.example' 'magicclass-app/.env.local' }
-        Invoke-Checked $node @('scripts/magicclass-local.mjs', 'env')
         @{ ToolRoot = $ToolRoot } | ConvertTo-Json | Set-Content -LiteralPath $configPath -Encoding UTF8
     }
     if ($Action -in @('Setup', 'Check')) {
         Invoke-Checked $venvPython @('--version')
         Invoke-Checked $venvPython @('-m', 'pip', 'check')
         Invoke-Checked $node @('--version')
-        Invoke-Checked $pnpm @('--version')
-        Invoke-Checked $node @('scripts/magicclass-local.mjs', 'doctor')
+        Invoke-Checked $node @('scripts/start-local.mjs', 'doctor')
     }
     if ($Action -eq 'Build') {
-        Push-Location (Join-Path $repoRoot 'magicclass-service')
-        try { Invoke-Checked $npm @('run', 'build') } finally { Pop-Location }
-        Push-Location (Join-Path $repoRoot 'webreact')
-        try { Invoke-Checked $npm @('run', 'build') } finally { Pop-Location }
-        Push-Location (Join-Path $repoRoot 'magicclass-app')
-        try { Invoke-Checked $pnpm @('run', 'build') } finally { Pop-Location }
+        Invoke-Checked $npm @('--prefix', 'webreact', 'run', 'build')
+        Invoke-Checked $node @('iot-lab/check.mjs', '--simulate')
     }
-    if ($Action -eq 'Start') { Invoke-Checked $node @('scripts/magicclass-local.mjs', 'start') }
+    if ($Action -eq 'Start') { Invoke-Checked $node @('scripts/start-local.mjs', 'start') }
 }
 finally { Pop-Location }

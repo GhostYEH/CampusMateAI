@@ -1,0 +1,29 @@
+{
+ "title": "Pedestal",
+ "creator": "Quaternius",
+ "license_text": "Public Domain (CC0)",
+ "pack": "List Download Quaternius Low Poly Buildings",
+ "tags": [
+  "#Building",
+  "#Architecture",
+  "#Pillar",
+  "#Column",
+  "#8203"
+ ],
+ "date": "Aug 31, 2021",
+ "format": "FBX /GLTF format",
+ "glb_urls": [
+  "https://static.poly.pizza/cc5afa7b-86ed-44d0-9521-709ade03fda3.glb"
+ ],
+ "preview_urls": [
+  "https://static.poly.pizza/cc5afa7b-86ed-44d0-9521-709ade03fda3.jpg",
+  "https://static.poly.pizza/dp%2Ff63b655a-051c-4c4b-8dcc-3b346a39ece0.jpg"
+ ],
+ "polyId": "wUeoDKnFBF",
+ "url": "https://poly.pizza/m/wUeoDKnFBF",
+ "license_visible": "Public Domain (CC0)",
+ "glb_url": "https://static.poly.pizza/cc5afa7b-86ed-44d0-9521-709ade03fda3.glb",
+ "glb_bytes": 58380,
+ "glb_sha256": "502b3644c09ecd77568aec90889bb7e801843e17d1fb45afe9de2a4abac4567b",
+ "glb_magic": "glTF"
+}

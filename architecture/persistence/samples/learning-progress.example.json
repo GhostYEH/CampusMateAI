@@ -1,0 +1,234 @@
+{
+  "contract": "learning-progress",
+  "progressVersion": "1.0",
+  "identity": {
+    "userId": "usr_demo-7f3c9a2e",
+    "courseId": "course.linear-algebra",
+    "worldId": "world.rank-basin"
+  },
+  "course": {
+    "contentVersion": "course-4ea24b4b9cf6b52c",
+    "learningDesignId": "ld-a9a6332975cb",
+    "chapterIds": [
+      "chapter.01.rank-basin"
+    ]
+  },
+  "revision": 17,
+  "createdAt": "2026-12-05T21:10:00.000Z",
+  "updatedAt": "2026-12-06T09:41:20.000Z",
+  "checksum": "sha256:1a3c5e7b9d0f2a4c6e8b0d2f4a6c8e0b2d4f6a8c0e2b4d6f8a0c2e4b6d8f0a2c",
+  "masteryModel": {
+    "name": "beta-ewma",
+    "version": "1.0.0",
+    "params": {
+      "priorAlpha": 2,
+      "priorBeta": 2,
+      "decayPerDay": 0.02
+    }
+  },
+  "knowledge": [
+    {
+      "knowledgePointId": "kp.rank-definition",
+      "status": "mastered",
+      "mastery": 0.82,
+      "confidence": 0.74,
+      "exposures": 6,
+      "correctCount": 5,
+      "incorrectCount": 1,
+      "hintCount": 1,
+      "objectiveIds": [
+        "goal.1"
+      ],
+      "evidenceIds": [
+        "ev.rank-record"
+      ],
+      "errorTypeIds": [
+        "err.pivot-count"
+      ],
+      "lastPracticedAt": "2026-12-06T09:41:18.000Z",
+      "nextReviewAt": "2026-12-09T09:41:18.000Z"
+    },
+    {
+      "knowledgePointId": "kp.row-ops-invariance",
+      "status": "practiced",
+      "mastery": 0.68,
+      "confidence": 0.61,
+      "exposures": 4,
+      "correctCount": 3,
+      "incorrectCount": 1,
+      "hintCount": 2,
+      "objectiveIds": [
+        "goal.1",
+        "goal.2"
+      ],
+      "evidenceIds": [
+        "ev.rank-record"
+      ],
+      "errorTypeIds": [
+        "err.zero-scale"
+      ],
+      "lastPracticedAt": "2026-12-06T09:40:00.000Z",
+      "nextReviewAt": "2026-12-08T09:40:00.000Z"
+    },
+    {
+      "knowledgePointId": "kp.echelon-pivot-count",
+      "status": "mastered",
+      "mastery": 0.9,
+      "confidence": 0.8,
+      "exposures": 5,
+      "correctCount": 5,
+      "incorrectCount": 0,
+      "hintCount": 0,
+      "objectiveIds": [
+        "goal.3"
+      ],
+      "evidenceIds": [
+        "ev.rank-record"
+      ],
+      "lastPracticedAt": "2026-12-06T09:41:18.000Z",
+      "nextReviewAt": "2026-12-12T09:41:18.000Z"
+    }
+  ],
+  "objectives": [
+    {
+      "objectiveId": "goal.1",
+      "status": "completed",
+      "mastery": 0.86,
+      "evidenceIds": [
+        "ev.rank-record"
+      ],
+      "completedAt": "2026-12-06T09:41:18.000Z"
+    },
+    {
+      "objectiveId": "goal.2",
+      "status": "in-progress",
+      "mastery": 0.68,
+      "evidenceIds": [
+        "ev.rank-record"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "attemptId": "att_01JQ8Z6B9C1D3E5F7G9H1J2K3M",
+      "activityId": "act.02.echelon-console",
+      "questId": "quest.01.pivot-record",
+      "chapterId": "chapter.01.rank-basin",
+      "sessionId": "ses_01JQ8Z3K4M5N6P7Q8R9S0T1V2W",
+      "startedAt": "2026-12-06T09:25:00.000Z",
+      "submittedAt": "2026-12-06T09:41:18.000Z",
+      "result": "completed",
+      "score": 1,
+      "durationSeconds": 978,
+      "hintCount": 2,
+      "errorTypeIds": [
+        "err.zero-scale"
+      ],
+      "evaluationRef": "eval-05feb56c-ef3d-42ce-a6ac-48ba16e7e767",
+      "evaluationSummary": {
+        "correctOperations": 6,
+        "incorrectOperations": 3,
+        "repeatedErrors": 1,
+        "hintsUsed": 2,
+        "undoCount": 1,
+        "resetCount": 1,
+        "answerSubmitted": true,
+        "submitCount": 2,
+        "lastSubmitCorrect": true,
+        "finalRank": 2,
+        "reportedRank": 2,
+        "targetRank": 2,
+        "targetCompleted": true,
+        "finalResult": "completed"
+      },
+      "verified": true,
+      "learningEventId": "lev_01JQ8Z6C1D3E5F7G9H1J2K3M4N"
+    }
+  ],
+  "errors": [
+    {
+      "errorTypeId": "err.zero-scale",
+      "knowledgePointId": "kp.row-ops-invariance",
+      "count": 2,
+      "firstAt": "2026-12-06T09:27:00.000Z",
+      "lastAt": "2026-12-06T09:31:00.000Z",
+      "resolved": true,
+      "examples": [
+        "把第二行倍乘 0，整行信息丢失且不可还原。"
+      ]
+    },
+    {
+      "errorTypeId": "err.pivot-count",
+      "knowledgePointId": "kp.rank-definition",
+      "count": 1,
+      "firstAt": "2026-12-06T09:38:00.000Z",
+      "lastAt": "2026-12-06T09:38:00.000Z",
+      "resolved": true,
+      "examples": [
+        "把非主元列也计入主元个数，导致报告的秩偏大。"
+      ]
+    }
+  ],
+  "hints": [
+    {
+      "hintId": "level.2.hint",
+      "activityId": "act.02.echelon-console",
+      "level": 2,
+      "usedCount": 1,
+      "lastUsedAt": "2026-12-06T09:27:30.000Z"
+    },
+    {
+      "hintId": "level.3.hint",
+      "activityId": "act.02.echelon-console",
+      "level": 3,
+      "usedCount": 1,
+      "lastUsedAt": "2026-12-06T09:39:00.000Z"
+    }
+  ],
+  "experiments": [
+    {
+      "experimentId": "exp_01JQ8Z6F7G9H1J2K3M4N5P6Q7R",
+      "activityId": "act.02.echelon-console",
+      "status": "completed",
+      "completedAt": "2026-12-06T09:41:18.000Z",
+      "observations": "行变换后非零行数为 2，主元列为 1 与 2；报告的秩必须等于主元个数。",
+      "evidenceId": "ev.rank-record"
+    }
+  ],
+  "reviews": [
+    {
+      "reviewId": "review_01JQ8Z6G9H1J2K3M4N5P6Q7R8S",
+      "knowledgePointId": "kp.rank-definition",
+      "scheduledAt": "2026-12-02T09:41:18.000Z",
+      "completedAt": "2026-12-02T09:50:00.000Z",
+      "result": "pass",
+      "intervalDays": 4,
+      "easeFactor": 2.5
+    }
+  ],
+  "time": {
+    "totalSeconds": 1840,
+    "byChapter": {
+      "chapter.01.rank-basin": 1840
+    },
+    "byActivity": {
+      "act.01.row-op-sort": 620,
+      "act.02.echelon-console": 978
+    },
+    "lastActiveAt": "2026-12-06T09:41:20.000Z",
+    "sessionCount": 3
+  },
+  "worldLinks": {
+    "worldId": "world.rank-basin",
+    "lastWorldStateRevision": 42,
+    "linkedQuestIds": [
+      "quest.00.dock-briefing",
+      "quest.01.pivot-record"
+    ],
+    "linkedActivityIds": [
+      "act.01.row-op-sort",
+      "act.02.echelon-console"
+    ],
+    "lastSyncedAt": "2026-12-06T09:41:20.000Z"
+  }
+}

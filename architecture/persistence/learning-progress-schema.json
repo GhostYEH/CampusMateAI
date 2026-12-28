@@ -1,0 +1,830 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://world-design.local/schemas/persistence/learning-progress.schema.json",
+  "title": "Learning Progress",
+  "description": "单个用户在一门课程中的学习状态。LearningProgress 与 WorldState 分开存储、分开版本化、分开授权：世界可以重建、回滚或替换，学习证据和掌握度必须继续有效；世界状态可以恢复，但不得覆盖学习记录。两者通过 learningEventId、activityId、questId 与 revision 交叉引用。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "progressVersion",
+    "identity",
+    "course",
+    "revision",
+    "createdAt",
+    "updatedAt",
+    "checksum",
+    "masteryModel",
+    "knowledge",
+    "objectives",
+    "attempts",
+    "errors",
+    "hints",
+    "experiments",
+    "reviews",
+    "time",
+    "worldLinks"
+  ],
+  "properties": {
+    "contract": {
+      "const": "learning-progress"
+    },
+    "progressVersion": {
+      "const": "1.0",
+      "description": "学习进度文档结构版本；与 worldVersion、stateVersion 独立。"
+    },
+    "identity": {
+      "$ref": "#/$defs/identity"
+    },
+    "course": {
+      "$ref": "#/$defs/course"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991,
+      "description": "学习账本修订号，由服务端单调递增分配。"
+    },
+    "createdAt": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "updatedAt": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "checksum": {
+      "$ref": "#/$defs/hash",
+      "description": "除 checksum 字段外，对规范化 JSON 计算的 SHA-256。"
+    },
+    "aliases": {
+      "type": "object",
+      "maxProperties": 500,
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/id"
+      },
+      "description": "旧知识点/目标 ID 到新 ID 的迁移别名。世界大版本重命名 ID 时保留旧 attempt 与掌握度，不删除学习事实。"
+    },
+    "masteryModel": {
+      "$ref": "#/$defs/masteryModel"
+    },
+    "knowledge": {
+      "type": "array",
+      "maxItems": 512,
+      "items": {
+        "$ref": "#/$defs/knowledgeState"
+      }
+    },
+    "objectives": {
+      "type": "array",
+      "maxItems": 128,
+      "items": {
+        "$ref": "#/$defs/objectiveState"
+      }
+    },
+    "attempts": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "$ref": "#/$defs/attempt"
+      },
+      "description": "最近 200 次尝试摘要。完整尝试记录以独立不可变文档保存，由 evaluationRef/attemptId 指向，避免学习账本无限膨胀。"
+    },
+    "errors": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "$ref": "#/$defs/errorAggregate"
+      }
+    },
+    "hints": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "$ref": "#/$defs/hintAggregate"
+      }
+    },
+    "experiments": {
+      "type": "array",
+      "maxItems": 128,
+      "items": {
+        "$ref": "#/$defs/experiment"
+      }
+    },
+    "reviews": {
+      "type": "array",
+      "maxItems": 256,
+      "items": {
+        "$ref": "#/$defs/review"
+      }
+    },
+    "time": {
+      "$ref": "#/$defs/time"
+    },
+    "worldLinks": {
+      "$ref": "#/$defs/worldLinks"
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+$",
+      "maxLength": 120
+    },
+    "userId": {
+      "type": "string",
+      "pattern": "^usr_[A-Za-z0-9][A-Za-z0-9._-]{2,63}$",
+      "maxLength": 72
+    },
+    "courseId": {
+      "type": "string",
+      "pattern": "^course\\.[a-z0-9][a-z0-9-]{2,63}$",
+      "maxLength": 80
+    },
+    "worldId": {
+      "type": "string",
+      "pattern": "^world\\.[a-z0-9][a-z0-9-]{2,63}$",
+      "maxLength": 80
+    },
+    "chapterId": {
+      "type": "string",
+      "pattern": "^chapter\\.[a-z0-9][a-z0-9-]{1,40}(\\.[a-z0-9][a-z0-9-]{1,40})*$",
+      "maxLength": 120
+    },
+    "sessionId": {
+      "type": "string",
+      "pattern": "^ses_[A-Za-z0-9][A-Za-z0-9-]{7,39}$",
+      "maxLength": 44
+    },
+    "attemptId": {
+      "type": "string",
+      "pattern": "^att_[A-Za-z0-9][A-Za-z0-9-]{7,39}$",
+      "maxLength": 44
+    },
+    "learningEventId": {
+      "type": "string",
+      "pattern": "^lev_[A-Za-z0-9][A-Za-z0-9-]{7,39}$",
+      "maxLength": 44
+    },
+    "experimentId": {
+      "type": "string",
+      "pattern": "^exp_[A-Za-z0-9][A-Za-z0-9-]{7,39}$",
+      "maxLength": 44
+    },
+    "reviewId": {
+      "type": "string",
+      "pattern": "^review_[A-Za-z0-9][A-Za-z0-9-]{7,39}$",
+      "maxLength": 48
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "maxLength": 32
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$",
+      "maxLength": 71
+    },
+    "timestamp": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?Z$",
+      "maxLength": 40
+    },
+    "contentVersion": {
+      "type": "string",
+      "pattern": "^course-[a-f0-9]{16}$",
+      "maxLength": 23
+    },
+    "learningDesignId": {
+      "type": "string",
+      "pattern": "^ld-[a-z0-9]{8,24}$",
+      "maxLength": 32
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "userId",
+        "courseId",
+        "worldId"
+      ],
+      "properties": {
+        "userId": {
+          "$ref": "#/$defs/userId"
+        },
+        "courseId": {
+          "$ref": "#/$defs/courseId"
+        },
+        "worldId": {
+          "$ref": "#/$defs/worldId"
+        }
+      }
+    },
+    "course": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "learningDesignId",
+        "chapterIds"
+      ],
+      "properties": {
+        "contentVersion": {
+          "$ref": "#/$defs/contentVersion",
+          "description": "legacy 课程内容指纹，仅用于追溯。"
+        },
+        "learningDesignId": {
+          "$ref": "#/$defs/learningDesignId"
+        },
+        "chapterIds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/chapterId"
+          }
+        }
+      }
+    },
+    "masteryModel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version",
+        "params"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "enum": [
+            "beta-ewma"
+          ]
+        },
+        "version": {
+          "$ref": "#/$defs/version"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "priorAlpha",
+            "priorBeta",
+            "decayPerDay"
+          ],
+          "properties": {
+            "priorAlpha": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 10
+            },
+            "priorBeta": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 10
+            },
+            "decayPerDay": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.2
+            }
+          }
+        }
+      },
+      "description": "掌握度估算器声明。默认 beta-ewma：以 Beta 先验吸收答题结果，再按天做遗忘衰减；参数随账本保存，保证跨版本可复算。"
+    },
+    "knowledgeState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "knowledgePointId",
+        "status",
+        "mastery",
+        "confidence",
+        "exposures",
+        "correctCount",
+        "incorrectCount",
+        "hintCount",
+        "objectiveIds",
+        "evidenceIds"
+      ],
+      "properties": {
+        "knowledgePointId": {
+          "$ref": "#/$defs/id"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "not-started",
+            "learning",
+            "practiced",
+            "mastered",
+            "needs-review"
+          ]
+        },
+        "mastery": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "exposures": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "correctCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "incorrectCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "hintCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "objectiveIds": {
+          "type": "array",
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "evidenceIds": {
+          "type": "array",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "errorTypeIds": {
+          "type": "array",
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "lastPracticedAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "nextReviewAt": {
+          "$ref": "#/$defs/timestamp"
+        }
+      }
+    },
+    "objectiveState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "objectiveId",
+        "status",
+        "mastery",
+        "evidenceIds"
+      ],
+      "properties": {
+        "objectiveId": {
+          "$ref": "#/$defs/id"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "not-started",
+            "in-progress",
+            "completed",
+            "needs-review"
+          ]
+        },
+        "mastery": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "evidenceIds": {
+          "type": "array",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "completedAt": {
+          "$ref": "#/$defs/timestamp"
+        }
+      }
+    },
+    "attempt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "attemptId",
+        "activityId",
+        "chapterId",
+        "sessionId",
+        "startedAt",
+        "result",
+        "score",
+        "durationSeconds",
+        "hintCount",
+        "errorTypeIds",
+        "verified",
+        "learningEventId"
+      ],
+      "properties": {
+        "attemptId": {
+          "$ref": "#/$defs/attemptId"
+        },
+        "activityId": {
+          "$ref": "#/$defs/id"
+        },
+        "questId": {
+          "$ref": "#/$defs/id"
+        },
+        "chapterId": {
+          "$ref": "#/$defs/chapterId"
+        },
+        "sessionId": {
+          "$ref": "#/$defs/sessionId"
+        },
+        "startedAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "submittedAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "result": {
+          "type": "string",
+          "enum": [
+            "completed",
+            "failed",
+            "abandoned"
+          ]
+        },
+        "score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "durationSeconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400
+        },
+        "hintCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "errorTypeIds": {
+          "type": "array",
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "evaluationRef": {
+          "type": "string",
+          "pattern": "^eval-[a-f0-9-]{36}$",
+          "maxLength": 41,
+          "description": "现有 world-design-app 的 learning-evaluation 记录 ID；新系统可继续沿用。"
+        },
+        "evaluationSummary": {
+          "$ref": "#/$defs/evaluationSummary"
+        },
+        "verified": {
+          "type": "boolean"
+        },
+        "learningEventId": {
+          "$ref": "#/$defs/learningEventId"
+        }
+      }
+    },
+    "evaluationSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "maxProperties": 16,
+      "properties": {
+        "correctOperations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "incorrectOperations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "repeatedErrors": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "hintsUsed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "undoCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "resetCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "answerSubmitted": {
+          "type": "boolean"
+        },
+        "submitCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "lastSubmitCorrect": {
+          "type": "boolean"
+        },
+        "finalRank": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reportedRank": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "targetRank": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "targetCompleted": {
+          "type": "boolean"
+        },
+        "finalResult": {
+          "type": "string",
+          "enum": [
+            "completed",
+            "not-completed"
+          ]
+        }
+      },
+      "description": "与 lib/learning-evaluation.js 的 summary 字段兼容的结算摘要。"
+    },
+    "errorAggregate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "errorTypeId",
+        "knowledgePointId",
+        "count",
+        "firstAt",
+        "lastAt",
+        "resolved",
+        "examples"
+      ],
+      "properties": {
+        "errorTypeId": {
+          "$ref": "#/$defs/id"
+        },
+        "knowledgePointId": {
+          "$ref": "#/$defs/id"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "firstAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "lastAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "resolved": {
+          "type": "boolean"
+        },
+        "examples": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "string",
+            "maxLength": 300
+          }
+        }
+      }
+    },
+    "hintAggregate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hintId",
+        "activityId",
+        "level",
+        "usedCount",
+        "lastUsedAt"
+      ],
+      "properties": {
+        "hintId": {
+          "$ref": "#/$defs/id"
+        },
+        "activityId": {
+          "$ref": "#/$defs/id"
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "usedCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "lastUsedAt": {
+          "$ref": "#/$defs/timestamp"
+        }
+      }
+    },
+    "experiment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "experimentId",
+        "activityId",
+        "status",
+        "completedAt",
+        "observations",
+        "evidenceId"
+      ],
+      "properties": {
+        "experimentId": {
+          "$ref": "#/$defs/experimentId"
+        },
+        "activityId": {
+          "$ref": "#/$defs/id"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "not-started",
+            "running",
+            "completed",
+            "failed"
+          ]
+        },
+        "completedAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "observations": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "evidenceId": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reviewId",
+        "knowledgePointId",
+        "scheduledAt",
+        "result",
+        "intervalDays",
+        "easeFactor"
+      ],
+      "properties": {
+        "reviewId": {
+          "$ref": "#/$defs/reviewId"
+        },
+        "knowledgePointId": {
+          "$ref": "#/$defs/id"
+        },
+        "scheduledAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "completedAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "result": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "partial",
+            "fail"
+          ]
+        },
+        "intervalDays": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3650
+        },
+        "easeFactor": {
+          "type": "number",
+          "minimum": 1.3,
+          "maximum": 5
+        }
+      }
+    },
+    "time": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "totalSeconds",
+        "byChapter",
+        "byActivity",
+        "lastActiveAt",
+        "sessionCount"
+      ],
+      "properties": {
+        "totalSeconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "byChapter": {
+          "type": "object",
+          "maxProperties": 64,
+          "propertyNames": {
+            "pattern": "^chapter\\.[a-z0-9][a-z0-9-]{1,40}(\\.[a-z0-9][a-z0-9-]{1,40})*$",
+            "maxLength": 120
+          },
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000
+          }
+        },
+        "byActivity": {
+          "type": "object",
+          "maxProperties": 512,
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+$",
+            "maxLength": 120
+          },
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000
+          }
+        },
+        "lastActiveAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "sessionCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        }
+      }
+    },
+    "worldLinks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "worldId",
+        "lastWorldStateRevision",
+        "linkedQuestIds",
+        "linkedActivityIds",
+        "lastSyncedAt"
+      ],
+      "properties": {
+        "worldId": {
+          "$ref": "#/$defs/worldId"
+        },
+        "lastWorldStateRevision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "linkedQuestIds": {
+          "type": "array",
+          "maxItems": 256,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "linkedActivityIds": {
+          "type": "array",
+          "maxItems": 512,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "lastSyncedAt": {
+          "$ref": "#/$defs/timestamp"
+        }
+      }
+    }
+  }
+}

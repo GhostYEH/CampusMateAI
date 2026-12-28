@@ -6,19 +6,16 @@ import base64
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import hmac
-import io
 import json
 import struct
 import threading
 from types import SimpleNamespace
-import zipfile
 
 import pytest
 
 from app.core.exceptions import AppException
 from app.database.sqlite_db import Database
 from app.repositories.learning_room_repository import LearningRoomRepository
-from app.services.learning_room_creation import archive_scene_count
 import test_learning_rooms as room_tests
 from test_learning_rooms import BASE, create, joined
 
@@ -150,7 +147,7 @@ def test_leave_and_end_prevent_token_renewal(setup):
     assert client.post(f"{url}/rtc-token", headers=h).status_code == 404
 
 
-def test_native_room_reuses_archive_invitations_and_limits(setup):
+def test_native_room_invitations_and_limits(setup):
     _, client, ((_, h), (guest, g), *_) = setup
     url = f"{BASE}/rooms/native"
     assert client.post(url, json={"title": "课堂"}).status_code == 401
@@ -159,17 +156,7 @@ def test_native_room_reuses_archive_invitations_and_limits(setup):
     response = client.post(url, headers=h, json={"title": "  一起复习  "})
     assert response.status_code == 201
     room = response.json()
-    assert room["title"] == "一起复习" and room["scene_count"] == 1
-    archive = client.get(f"{BASE}/rooms/{room['id']}/archive", headers=h).content
-    assert archive_scene_count(archive) == 1
-    # The Web importer reads canvas.elements; an incomplete placeholder must
-    # not break existing Web users who accept an Android invitation.
-    with zipfile.ZipFile(io.BytesIO(archive)) as portable:
-        manifest = json.loads(portable.read("manifest.json"))
-    assert manifest["agents"] == [] and manifest["mediaIndex"] == {}
-    slide = manifest["scenes"][0]["content"]["canvas"]
-    assert slide["elements"] == [] and slide["viewportSize"] == 1000
-    assert slide["theme"]["fontColor"]
+    assert room["title"] == "一起复习"
     assert (
         client.post(
             f"{BASE}/rooms/{room['id']}/invitations", headers=h, json={"uid": guest}
@@ -238,13 +225,13 @@ def test_native_creation_limit_is_atomic_across_database_instances(setup, monkey
     container, _, ((host, _), *_) = setup
     repo = container.learning_room_repository
     for _ in range(19):
-        repo.create(host, "课堂", "stage", b"archive", 1)
+        repo.create(host, "课堂")
     other = LearningRoomRepository(Database(container.settings.database_path))
     synchronize_deferred_counts((repo.db, other.db), monkeypatch)
 
     def attempt(repository):
         try:
-            return repository.create(host, "并发", "stage", b"archive", 1)["id"]
+            return repository.create(host, "并发")["id"]
         except AppException as error:
             assert error.http_status == 409
             return None
@@ -255,29 +242,10 @@ def test_native_creation_limit_is_atomic_across_database_instances(setup, monkey
     assert len(repo.list_rooms(host)) == 20
 
 
-def test_corrupt_deflated_manifest_is_a_validation_error(setup):
-    _, client, ((_, headers), *_) = setup
-    output = io.BytesIO()
-    with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-        archive.writestr("manifest.json", '{"stage":{},"scenes":[]}')
-    data = bytearray(output.getvalue())
-    # A deflate block with reserved BTYPE=3 triggers zlib.error, not BadZipFile.
-    offset = 30 + len("manifest.json")
-    data[offset] = 0x07
-    response = client.post(
-        f"{BASE}/rooms",
-        headers=headers,
-        data={"title": "坏文件", "stage_id": "stage"},
-        files={"file": ("bad.zip", bytes(data))},
-    )
-    assert response.status_code == 422
-    assert response.json()["code"] == "INVALID_CLASSROOM_ARCHIVE"
-
-
 def test_eight_member_limit_is_atomic_across_database_instances(setup, monkeypatch):
     container, _, ((host, _), (guest, _), (outsider, _)) = setup
     repo = container.learning_room_repository
-    room = repo.create(host, "讨论", "stage", b"archive", 1)["id"]
+    room = repo.create(host, "讨论")["id"]
     for index in range(6):
         filler = container.user_repository.create_user(
             username=f"rtc_filler_{index}", password_hash="unused-test-hash"
@@ -300,12 +268,11 @@ def test_eight_member_limit_is_atomic_across_database_instances(setup, monkeypat
     assert len(repo.get(room, host)["members"]) == 8
 
 
-@pytest.mark.parametrize("operation", ["archive", "get"])
-def test_read_stays_complete_when_host_ends_during_read(setup, monkeypatch, operation):
+def test_read_stays_complete_when_host_ends_during_read(setup, monkeypatch):
     container, _, room, (host, _), (guest, _), _ = joined(setup)
     repo = container.learning_room_repository
     other = LearningRoomRepository(Database(container.settings.database_path))
-    read = getattr(repo, operation)
+    read = repo.get
     expected = read(room, guest)
     member = repo._member
 
@@ -316,7 +283,7 @@ def test_read_stays_complete_when_host_ends_during_read(setup, monkeypatch, oper
 
     monkeypatch.setattr(repo, "_member", end_after_authorization)
     # Either the operation is rejected before reading, or it returns a complete
-    # authorized snapshot. A 200 response with an empty ZIP is never valid.
+    # authorized snapshot.
     assert read(room, guest) == expected
     with pytest.raises(AppException) as rejected:
         read(room, guest)
@@ -329,6 +296,5 @@ def test_room_snapshot_reuses_outer_transaction_without_rolling_back_writes(setu
     with container.db.transaction(immediate=True) as conn:
         conn.execute("UPDATE learning_rooms SET title=? WHERE id=?", ("修改后", room))
         assert repo.get(room, host)["title"] == "修改后"
-        assert repo.archive(room, guest)
         assert repo.messages(room, guest, 0) == []
     assert repo.get(room, guest)["title"] == "修改后"

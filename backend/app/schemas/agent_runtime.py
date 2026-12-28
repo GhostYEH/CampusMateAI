@@ -126,7 +126,7 @@ class AgentArtifactOut(_StrictModel):
 class AgentJobCreateIn(_StrictModel):
     """创建 Job 请求。"""
 
-    job_kind: str = Field(..., pattern="^(learning_goal|final_review|course_research|notice_workflow|interactive_classroom)$")
+    job_kind: str = Field(..., pattern="^(learning_goal|final_review|course_research|notice_workflow)$")
     input_ref: dict[str, Any] = Field(default_factory=dict)
     idempotency_key: Optional[str] = Field(None, min_length=1, max_length=128)
 

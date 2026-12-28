@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -17,7 +18,11 @@ test("web routes remove the three retired feature families and keep community", 
 });
 
 test("wechat home removes retired shortcuts and keeps the community shortcut", () => {
-  const index = read("wx/miniprogram/pages/index/index.ts");
+  const file = "wx/miniprogram/pages/index/index.ts";
+  // Sparse worktrees may omit the mini-program. Check the indexed source only in that case.
+  const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8" });
+  const sparse = !existsSync(resolve(root, file)) && git("ls-files", "-t", "--", file).startsWith("S ");
+  const index = sparse ? git("show", ":" + file) : read(file);
   assert.doesNotMatch(index, /pages\/classrooms\/classrooms|pages\/lostfound\/lostfound|空教室|失物招领/);
   assert.match(index, /pages\/community\/community/);
 });

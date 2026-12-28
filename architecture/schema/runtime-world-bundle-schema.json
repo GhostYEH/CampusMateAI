@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://world-contract.local/schema/runtime-world-bundle-schema.json",
+  "title": "RuntimeWorldBundle",
+  "description": "运行时世界交付包。编译器的唯一输出、Godot Runtime 的唯一输入。Runtime 不再直接猜测 world-spec.json 的文件形态：bundle 内携带已编译的 WorldSpec 快照、裁剪后的运行时资产清单、入口场景与室内场景映射。bundle 是不可变快照；WorldPatch 只在编译期应用，Runtime 只读。",
+  "type": "object",
+  "required": [
+    "bundleVersion", "worldId", "courseId", "chapterId", "worldRevision",
+    "schemaVersion", "worldSpec", "assetManifest", "entryScene",
+    "interiorSceneMap", "generatedAt", "specHash", "appliedPatches"
+  ],
+  "properties": {
+    "$schema": { "type": "string", "format": "uri-reference" },
+    "bundleVersion": {
+      "type": "string",
+      "const": "runtime-world-bundle/1.0",
+      "description": "交付包格式版本。不随世界内容变化；格式破坏性变更才升版。"
+    },
+    "worldId": { "$ref": "schema-common.json#/$defs/worldId" },
+    "courseId": { "$ref": "schema-common.json#/$defs/id" },
+    "chapterId": { "$ref": "schema-common.json#/$defs/id" },
+    "worldRevision": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "来自 worldSpec.revision。v1 世界编译时补 0。"
+    },
+    "schemaVersion": {
+      "$ref": "schema-common.json#/$defs/schemaVersion",
+      "description": "worldSpec.schemaVersion 的副本，便于 Runtime 在选择解析路径时不解析整份 spec。"
+    },
+    "worldSpec": { "$ref": "world-spec-schema.json" },
+    "assetManifest": { "$ref": "#/$defs/RuntimeAssetManifest" },
+    "entryScene": { "$ref": "#/$defs/EntryScene" },
+    "interiorSceneMap": {
+      "type": "object",
+      "description": "interiorId → Runtime 场景键。所有室内共用一个通用场景时，全部映射到同一个 sceneKey。",
+      "patternProperties": {
+        "^[a-z][a-z0-9]*(?:[.-][a-z0-9][a-z0-9-]*)+$": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "sceneKeys": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "本世界允许的运行时场景键全集，供 Runtime 断言使用。"
+    },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "specHash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "对规范化后的 worldSpec 求 SHA-256。Runtime 与测试用它对账。"
+    },
+    "appliedPatches": {
+      "type": "array",
+      "items": { "$ref": "world-state-schema.json#/$defs/PatchApplication" },
+      "description": "编译本快照时按序应用过的补丁。空数组表示无补丁。"
+    },
+    "sourceRefs": { "$ref": "#/$defs/SourceRefs" },
+    "provenance": { "$ref": "schema-common.json#/$defs/provenance" },
+    "extensions": { "$ref": "schema-common.json#/$defs/extensions" }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "RuntimeAssetManifest": {
+      "type": "object",
+      "description": "运行时资产清单：Asset Database 导出器从 asset-index.json 裁剪而来，只含本世界实际引用的资产。",
+      "required": ["manifestVersion", "generatedAt", "assets"],
+      "properties": {
+        "manifestVersion": { "type": "string", "const": "runtime-asset-manifest/1.0" },
+        "generatedAt": { "type": "string", "format": "date-time" },
+        "sourceIndex": { "type": "string", "description": "来源 asset-index.json 的相对路径或 hash。" },
+        "styleProfile": { "oneOf": [{ "type": "object", "additionalProperties": true }, { "type": "string", "description": "样式配置文件引用路径（兼容编译器透传的字符串形态）" }] },
+        "counts": { "type": "object", "additionalProperties": true },
+        "assets": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/RuntimeAssetRecord" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "RuntimeAssetRecord": {
+      "type": "object",
+      "description": "运行时资产记录。id 为稳定 assetId（点号），slug 为磁盘文件名（连字符）。Runtime 只允许用 slug 拼 res://assets/models/<slug>.glb。",
+      "required": ["id", "slug", "name", "category", "files", "dimensions", "runtime"],
+      "properties": {
+        "id": { "$ref": "schema-common.json#/$defs/assetId" },
+        "slug": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "description": "运行时文件名（不含扩展名）。由导出器从 assetId 规范化生成，保证与 godot-client/assets/models 中文件一致。"
+        },
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "group": { "type": "string" },
+        "slot": { "type": "string" },
+        "purpose": { "type": "string" },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "license": { "type": "object", "additionalProperties": true },
+        "files": {
+          "type": "object",
+          "required": ["glb"],
+          "properties": {
+            "glb": {
+            "type": "string",
+            "oneOf": [
+              { "pattern": "^models/[a-z0-9][a-z0-9-]*\\.glb$", "description": "运行时规范路径 models/<slug>.glb。" },
+              { "pattern": "^(approved|assets/approved)/.+\\.glb$", "description": "过渡期旧源仓库引用；导出器重写为 models/<slug>.glb 后移除。" }
+            ],
+            "description": "GLB 路径。规范形式为 models/<slug>.glb，basename 必须等于 slug；旧 approved/ 引用仅作过渡兼容，校验器以 ASSET-004 告警、basename 不符以 ASSET-005 报错。"
+          },
+            "preview": { "type": "string" },
+            "thumbnail": { "type": "string" }
+          },
+          "additionalProperties": true
+        },
+        "dimensions": {
+          "type": "object",
+          "required": ["size"],
+          "properties": {
+            "unit": { "type": "string" },
+            "size": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": { "type": "number", "minimum": 0, "description": "允许 0 厚度的扁平标记/贴片" }
+            }
+          },
+          "additionalProperties": true
+        },
+        "runtime": {
+          "type": "object",
+          "required": ["yawDeg"],
+          "properties": {
+            "scale": { "type": "number", "exclusiveMinimum": 0 },
+            "yawDeg": { "type": "number" },
+            "doubleSided": { "type": "boolean" },
+            "collision": {
+            "oneOf": [
+              { "type": "string", "description": "旧版碰撞体标识，继续兼容。" },
+              {
+                "type": "object",
+                "description": "结构化碰撞体；保留类型与包围尺寸，不丢信息。",
+                "properties": {
+                  "type": { "type": "string", "minLength": 1 },
+                  "size": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": { "type": "number", "minimum": 0 }
+                  }
+                },
+                "additionalProperties": true
+              }
+            ]
+          },
+            "upAxis": { "type": "string" },
+            "forwardAxis": { "type": "string" },
+            "origin": { "type": "string" }
+          },
+          "additionalProperties": true
+        },
+        "sourceAssetId": {
+          "$ref": "schema-common.json#/$defs/assetId",
+          "description": "历史来源 assetId；当前 id 由旧 ID 迁移而来时登记，兼容历史连字符 ID 与未来点号 ID。"
+        },
+        "aliases": {
+          "type": "array",
+          "items": { "$ref": "schema-common.json#/$defs/assetId" },
+          "description": "可识别的历史/别名 assetId；用于兼容 ID 迁移，不要求资产重命名。"
+        },
+        "semanticTags": { "type": "array", "items": { "type": "string" } },
+        "compositionSlots": { "type": "array", "items": { "type": "string" } },
+        "performance": { "type": "object", "additionalProperties": true }
+      },
+      "additionalProperties": true
+    },
+    "EntryScene": {
+      "type": "object",
+      "description": "入口场景：Runtime 启动时进入的 sceneKey 与出生点。",
+      "required": ["sceneKey", "spawnId"],
+      "properties": {
+        "sceneKey": { "type": "string", "minLength": 1 },
+        "spawnId": { "$ref": "schema-common.json#/$defs/id" },
+        "position": { "$ref": "schema-common.json#/$defs/vec3" },
+        "facing": { "$ref": "schema-common.json#/$defs/facing" }
+      },
+      "additionalProperties": false
+    },
+    "SourceRefs": {
+      "type": "object",
+      "description": "生成链溯源。不得内嵌完整教学设计正文，只登记 ID 与文件引用。",
+      "properties": {
+        "learningDesignId": { "type": "string" },
+        "gameDesignId": { "type": "string" },
+        "worldBriefId": { "type": "string" },
+        "assetIndexVersion": { "type": "string" },
+        "generatorVersion": { "type": "string" },
+        "llmModel": { "type": "string" },
+        "llmCalls": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": true
+    }
+  }
+}

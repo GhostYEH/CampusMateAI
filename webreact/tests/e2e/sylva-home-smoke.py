@@ -141,7 +141,7 @@ def run():
         page.locator('.heyu-guide[data-state="fly"]').wait_for()
         page.locator('.heyu-guide[data-flight="true"]').wait_for()
         assert not page.locator(".heyu-trigger").is_visible()
-        check_trip("/classroom/library")
+        check_trip("/classroom")
 
         # Redirect a flying guide, then recall it. The dock and the world
         # must not both show a portrait or retain a hidden click target.
@@ -190,7 +190,7 @@ def run():
         assert position() == paused
         page.keyboard.press("Escape")
         campus_map.wait_for(state="hidden")
-        check_trip("/classroom/library")
+        check_trip("/classroom")
         for place, route in [("lab", "/learning-state"), ("community", "/community"),
                              ("innovation", "/counselor"), ("study", "/study"), ("profile", "/profile")]:
             home()

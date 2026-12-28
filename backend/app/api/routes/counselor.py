@@ -38,7 +38,6 @@ from __future__ import annotations
 import json
 import html
 import re
-import uuid
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from typing import Annotated, Any, AsyncIterator, Dict, List, Optional, Tuple
@@ -50,31 +49,15 @@ from fastapi.responses import StreamingResponse
 from ...core.logging import logger
 from ...models.multi_role import UserRow
 from ...models.personal_task import PersonalTaskRow
-from ...schemas.chat import ChatFinalMeta, ChatRequest, SuggestedAction
-from ...schemas.magicclass import MODE_INTENT_LABELS
+from ...schemas.chat import ChatFinalMeta, ChatRequest
 from ...services.container import ServiceContainer, get_container
 from ...services.course_access import can_view_course
 from ...services.emotion_context import EmotionContextBuilder
-from ...services.magicclass.fusion_client import MagicClassFusionClient
-from ...services.magicclass.fusion_errors import FusionInvalidRequest
 from ..deps import current_user_optional, limit_anonymous_chat
 from starlette.concurrency import run_in_threadpool
 
 router = APIRouter(tags=["AI 助手"])
 _emotion_context_builder = EmotionContextBuilder()
-
-
-def _container() -> ServiceContainer:
-    return get_container()
-
-
-def _workspace_client(container: ServiceContainer = Depends(_container)) -> MagicClassFusionClient:
-    settings = container.settings
-    return MagicClassFusionClient(
-        base_url=settings.magicclass_service_url,
-        secret=settings.magicclass_internal_secret,
-        timeout_seconds=settings.magicclass_service_timeout_seconds,
-    )
 
 
 def _build_attachment_hint(attachment: Any) -> str:
@@ -181,8 +164,8 @@ def _collect_teaching_context(
             if not can_view_course(container, user, c):
                 warnings.append(f"无权访问课程 {c.name},已忽略")
             else:
-                # 富课程上下文：章节/作业/互动课堂存在状态(权限内、后端重查)
-                from ...services.magicclass.course_context import build_cpm_course_block
+                # 富课程上下文：章节、作业与考试(权限内、后端重查)
+                from ...services.course_context import build_cpm_course_block
                 try:
                     block = build_cpm_course_block(container, user, c)
                 except Exception as exc:  # noqa: BLE001
@@ -580,83 +563,6 @@ def _build_context_warnings(
     return warnings
 
 
-# ===== 互动课堂提案（CPM → 受管 Agent Runtime）=====
-
-# 学生措辞 → 生成意图的确定性映射。未命中时用 adaptive（由后端按真实上下文决定）。
-_INTENT_KEYWORDS = (
-    (("实验", "模拟", "动手"), "simulation"),
-    (("思维导图", "知识结构", "梳理"), "mindmap"),
-    (("编程", "代码", "写代码"), "coding"),
-    (("复习", "考试", "考前提"), "review"),
-    (("自测", "练习", "测验", "做题", "刷题"), "quiz"),
-    (("3d", "三维", "可视化"), "visualization"),
-    (("项目", "pbl"), "pbl"),
-    (("讲讲", "讲解", "什么意思", "原理", "为什么"), "explain"),
-)
-
-
-def _infer_classroom_mode(message: str) -> str:
-    text = (message or "").strip().lower()
-    for keywords, mode in _INTENT_KEYWORDS:
-        if any(keyword in text for keyword in keywords):
-            return mode
-    return "adaptive"
-
-
-async def build_interactive_classroom_action(
-    container: ServiceContainer,
-    user: Optional[UserRow],
-    course_id: Optional[str],
-    message: str,
-):
-    """只读地提出一个互动课堂建议。**不创建任何 magicclass 任务**。
-
-    CPM 只负责理解意图与提建议；真正的生成必须由学生确认后走
-    `POST /api/v1/agent-jobs`（受管 Handler + 审批门 + 幂等 + 审计），
-    counselor 与 LLM 都不允许直接调用 magicclassClient。
-    """
-    if not course_id or user is None or getattr(user, "role", "") != "student":
-        return None
-    service = getattr(container, "magicclass_classroom_service", None)
-    if service is None:
-        return None
-    from ...services.magicclass.course_context import assert_course_access
-
-    try:
-        course = assert_course_access(container, user, course_id)
-    except Exception:  # noqa: BLE001 - 无权限/课程不存在时不提建议，也不暴露原因
-        return None
-    try:
-        status = await service.status()
-    except Exception:  # noqa: BLE001
-        return None
-
-    mode = _infer_classroom_mode(message)
-    label = MODE_INTENT_LABELS.get(mode, mode)
-    return SuggestedAction(
-        id="interactive-classroom",
-        label=f"生成一节「{label}」互动课堂",
-        type="interactiveClassroomProposal",
-        data={
-            # 每次提案的**唯一身份**。`id` 是常量（同类提案共用），无法区分"同一门课
-            # 的第二个提案"，客户端因此会把第二个提案误当成第一个（复用旧 job /
-            # 旧幂等键 / 旧深链）。nonce 由服务端下发，客户端只做透传与隔离。
-            "proposal_id": f"icp_{uuid.uuid4().hex[:16]}",
-            "course_id": course_id,
-            "course_name": course.name,
-            "mode": mode,
-            "mode_label": label,
-            "intent_note": (
-                "内容形态只是生成意图，最终包含哪些形式由生成器根据课程内容决定。"
-            ),
-            "available": bool(status.get("enabled")),
-            "reason": status.get("reason"),
-            "requires_confirmation": True,
-            "job_kind": "interactive_classroom",
-        },
-    )
-
-
 @router.post(
     "/counselor/chat",
     summary="AI 校园助手问答",
@@ -687,27 +593,14 @@ async def chat(
         ),
     ],
     user: Optional[UserRow] = Depends(current_user_optional),
-    workspace_client: MagicClassFusionClient = Depends(_workspace_client),
 ):
     """AI 校园助手问答，两条别名路径（/counselor/chat 与 /assistant/chat）共用实现。
 
     - 匿名访问按来源地址限流，两条路径共享计数，每 60 秒最多 10 次，超限返回 429（RATE_LIMITED）。
-    - course_id/class_id/workspace_id 等上下文需有效登录并通过权限校验，越权或不存在时忽略并生成 warning。
+    - course_id/class_id 等上下文需有效登录并通过权限校验，越权或不存在时忽略并生成 warning。
     - stream=true 返回 SSE（sources/chunk/done 事件），stream=false 返回 ChatFinalMeta。
     """
     container = get_container()
-    # A quick question launched from /courses is a real native workspace
-    # session, not only a course query-string hint. Validate the workspace at
-    # the same boundary as the native workspace routes before starting SSE.
-    if req.workspace_id:
-        if user is None or not req.course_id:
-            raise FusionInvalidRequest("workspace_id 必须与已登录用户的 course_id 一起提供")
-        course = await run_in_threadpool(container.course_repository.get_course, req.course_id)
-        if course is None or not await run_in_threadpool(can_view_course, container, user, course):
-            raise FusionInvalidRequest("无法把快速询问绑定到该课程")
-        await workspace_client.get_workspace(
-            user_id=str(user.id), course_id=req.course_id, workspace_id=req.workspace_id
-        )
     # 解析多角色上下文(忽略+warning 模式,不抛异常)
     context_block, ctx_used, ctx_warnings = await run_in_threadpool(
         _collect_teaching_context, container, user, req
@@ -720,8 +613,6 @@ async def chat(
 
     # 构造 context_used(新结构: count + accepted + ignored + self_report_present)
     context_used = _build_context_used(req, ctx_used, sanitized_tasks)
-    if req.workspace_id:
-        context_used["workspace_id"] = req.workspace_id
     context_used["learner_state_used"] = learner_state_count > 0
     context_used["learner_state_snapshot_count"] = learner_state_count
     context_used["learner_forecast_used"] = "[未来七天预测摘要]" in learner_state_context
@@ -755,10 +646,6 @@ async def chat(
         item for item in [tasks_hint, learner_state_context, extra_hints] if item
     )
 
-    # 互动课堂提案：只读、不创建任务；真正的生成必须由学生确认后走 /agent-jobs。
-    classroom_action = await build_interactive_classroom_action(
-        container, user, req.course_id, req.message
-    )
     if req.stream:
         return StreamingResponse(
             _stream(
@@ -769,7 +656,6 @@ async def chat(
                 context_used,
                 all_ctx_warnings,
                 expression_hint,
-                classroom_action,
             ),
             media_type="text/event-stream",
             headers={
@@ -785,8 +671,6 @@ async def chat(
         expression_hint,
     ):
         final = ev
-    if final is not None and classroom_action is not None:
-        final.suggested_actions = [*final.suggested_actions, classroom_action]
     if final is None:
         final = ChatFinalMeta(
             answer="生成失败,请重试。",
@@ -849,7 +733,6 @@ async def _stream(
     context_used: Dict[str, Any],
     context_warnings: List[str],
     expression_hint: Optional[str] = None,
-    classroom_action=None,
 ) -> AsyncIterator[bytes]:
     """SSE 流式输出。
 
@@ -916,8 +799,7 @@ async def _stream(
             "evidence_level": last_ev.evidence_level,
             "needs_human_confirmation": last_ev.needs_human_confirmation,
             "suggested_actions": [
-                *[a.model_dump(mode="json") for a in last_ev.suggested_actions],
-                *([classroom_action.model_dump(mode="json")] if classroom_action else []),
+                a.model_dump(mode="json") for a in last_ev.suggested_actions
             ],
             "conversation_id": last_ev.conversation_id,
             "mode": last_ev.mode,

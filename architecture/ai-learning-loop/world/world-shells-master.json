@@ -1,0 +1,269 @@
+{
+  "familyId": "master.campus",
+  "label": "河湾学院·全场景预制地图",
+  "description": "一张覆盖全部建筑类型的预制校园：外环八座院系楼、内环四座研习馆和中央钟塔，外环环路与内环连廊固定。每门课只开放主线用到的三处场所，其余建筑保留外观但锁门。",
+  "roadKit": "campus",
+  "sites": [
+    {
+      "siteId": "gate",
+      "role": "extra",
+      "kit": "pavilion",
+      "entrance": "north",
+      "grid": [
+        0,
+        -3
+      ],
+      "name": "南门导览亭",
+      "enterable": false
+    },
+    {
+      "siteId": "workshop-south",
+      "role": "extra",
+      "kit": "workshop",
+      "entrance": "west",
+      "grid": [
+        3,
+        -3
+      ],
+      "name": "南工坊",
+      "enterable": true
+    },
+    {
+      "siteId": "lab-east",
+      "role": "extra",
+      "kit": "lab",
+      "entrance": "west",
+      "grid": [
+        3,
+        0
+      ],
+      "name": "东实验楼",
+      "enterable": true
+    },
+    {
+      "siteId": "studio-northeast",
+      "role": "extra",
+      "kit": "studio",
+      "entrance": "south",
+      "grid": [
+        3,
+        3
+      ],
+      "name": "东北研习馆",
+      "enterable": true
+    },
+    {
+      "siteId": "review",
+      "role": "extra",
+      "kit": "pavilion",
+      "entrance": "south",
+      "grid": [
+        0,
+        3
+      ],
+      "name": "北庭讨论亭",
+      "enterable": false
+    },
+    {
+      "siteId": "archive-northwest",
+      "role": "extra",
+      "kit": "archive",
+      "entrance": "east",
+      "grid": [
+        -3,
+        3
+      ],
+      "name": "西北档案楼",
+      "enterable": true
+    },
+    {
+      "siteId": "studio-west",
+      "role": "extra",
+      "kit": "studio",
+      "entrance": "east",
+      "grid": [
+        -3,
+        0
+      ],
+      "name": "西研习馆",
+      "enterable": true
+    },
+    {
+      "siteId": "workshop-southwest",
+      "role": "extra",
+      "kit": "workshop",
+      "entrance": "east",
+      "grid": [
+        -3,
+        -3
+      ],
+      "name": "西南工坊",
+      "enterable": true
+    },
+    {
+      "siteId": "lab-inner",
+      "role": "extra",
+      "kit": "lab",
+      "entrance": "east",
+      "grid": [
+        -1,
+        -1
+      ],
+      "name": "中央实验楼",
+      "enterable": true
+    },
+    {
+      "siteId": "archive-inner",
+      "role": "extra",
+      "kit": "archive",
+      "entrance": "west",
+      "grid": [
+        1,
+        -1
+      ],
+      "name": "中央档案室",
+      "enterable": true
+    },
+    {
+      "siteId": "studio-inner",
+      "role": "extra",
+      "kit": "studio",
+      "entrance": "east",
+      "grid": [
+        -1,
+        1
+      ],
+      "name": "中央研习馆",
+      "enterable": true
+    },
+    {
+      "siteId": "pavilion-inner",
+      "role": "extra",
+      "kit": "pavilion",
+      "entrance": "west",
+      "grid": [
+        1,
+        1
+      ],
+      "name": "中央导览亭",
+      "enterable": false
+    },
+    {
+      "siteId": "tower",
+      "role": "extra",
+      "kit": "tower",
+      "entrance": "south",
+      "grid": [
+        0,
+        0
+      ],
+      "name": "学院钟塔",
+      "enterable": false
+    }
+  ],
+  "links": [
+    [
+      "gate",
+      "workshop-south"
+    ],
+    [
+      "workshop-south",
+      "lab-east"
+    ],
+    [
+      "lab-east",
+      "studio-northeast"
+    ],
+    [
+      "studio-northeast",
+      "review"
+    ],
+    [
+      "review",
+      "archive-northwest"
+    ],
+    [
+      "archive-northwest",
+      "studio-west"
+    ],
+    [
+      "studio-west",
+      "workshop-southwest"
+    ],
+    [
+      "workshop-southwest",
+      "gate"
+    ],
+    [
+      "lab-inner",
+      "archive-inner"
+    ],
+    [
+      "archive-inner",
+      "pavilion-inner"
+    ],
+    [
+      "pavilion-inner",
+      "studio-inner"
+    ],
+    [
+      "studio-inner",
+      "lab-inner"
+    ],
+    [
+      "lab-inner",
+      "lab-east"
+    ],
+    [
+      "archive-inner",
+      "archive-northwest"
+    ],
+    [
+      "studio-inner",
+      "studio-west"
+    ],
+    [
+      "pavilion-inner",
+      "gate"
+    ],
+    [
+      "pavilion-inner",
+      "tower"
+    ]
+  ],
+  "variants": [
+    {
+      "shellId": "shell.master.lab",
+      "label": "全场景·实验园区",
+      "description": "同一条外环线，主线开放南门导览亭 → 东实验楼 → 北庭讨论亭；其余实验室、工坊、档案楼锁门。",
+      "entrySite": "gate",
+      "practiceSite": "lab-east",
+      "reviewSite": "review"
+    },
+    {
+      "shellId": "shell.master.archive",
+      "label": "全场景·档案院落",
+      "description": "同一条外环线，主线开放南门导览亭 → 西北档案楼 → 北庭讨论亭；其余建筑锁门。",
+      "entrySite": "gate",
+      "practiceSite": "archive-northwest",
+      "reviewSite": "review"
+    },
+    {
+      "shellId": "shell.master.workshop",
+      "label": "全场景·工坊",
+      "description": "同一条外环线，主线开放南门导览亭 → 南工坊 → 北庭讨论亭；其余建筑锁门。",
+      "entrySite": "gate",
+      "practiceSite": "workshop-south",
+      "reviewSite": "review"
+    },
+    {
+      "shellId": "shell.master.general",
+      "label": "全场景·通用",
+      "description": "同一条外环线，主线开放南门导览亭 → 中央研习馆 → 北庭讨论亭；其余建筑锁门。",
+      "entrySite": "gate",
+      "practiceSite": "studio-inner",
+      "reviewSite": "review"
+    }
+  ],
+  "rationale": "所有课程共用同一张校园总图；主线只开放实际用到的三处场所，其余建筑保留为后续章节或支线的预制空间。"
+}

@@ -1,0 +1,204 @@
+{
+  "startedAt": "2026-12-06T04:31:33.938Z",
+  "finishedAt": "2026-12-06T04:31:34.571Z",
+  "port": 8792,
+  "appDir": "G:\\组件测试\\world-design-app",
+  "savesRoot": "data/saves",
+  "summary": {
+    "PASS": 10,
+    "PARTIAL": 0,
+    "FAIL": 0
+  },
+  "cases": [
+    {
+      "id": "worlds-list",
+      "title": "GET /api/worlds 返回两个 bundle 世界",
+      "status": "PASS",
+      "expected": [
+        "world.photosynthesis-001",
+        "world.rank-basin"
+      ],
+      "actual": {
+        "status": 200,
+        "ids": [
+          "world.rank-basin",
+          "world.photosynthesis-001",
+          "world.physics.mechanics",
+          "world.template.academy",
+          "world.template.laboratory",
+          "world.template.workshop",
+          "world.template.historic",
+          "world.template.nature",
+          "world.template.nexus"
+        ]
+      }
+    },
+    {
+      "id": "create-a",
+      "title": "POST /api/saves 创建 photosynthesis 存档",
+      "status": "PASS",
+      "expected": 201,
+      "actual": {
+        "status": 201,
+        "saveId": "save.test.photosynthesis.001",
+        "checksum": "sha256:4c7d34eb88e0de5d57ec9dbdc24f6f797140c1903c02d220c5346168a1dda7cd"
+      }
+    },
+    {
+      "id": "create-b",
+      "title": "POST /api/saves 创建 rank-basin 存档",
+      "status": "PASS",
+      "expected": 201,
+      "actual": {
+        "status": 201,
+        "saveId": "save.test.rank-basin.001",
+        "checksum": "sha256:30fd0d8a19b35f6492d8c6487100bc4db8183ac7ddb4404636cf23008c1e4698"
+      }
+    },
+    {
+      "id": "isolation-cross-read",
+      "title": "跨世界按 worldId 读取对方存档必须 404",
+      "status": "PASS",
+      "expected": 404,
+      "actual": {
+        "aAsB": 404,
+        "bAsA": 404
+      }
+    },
+    {
+      "id": "put-overwrite",
+      "title": "PUT /api/saves/:saveId 覆盖保存并读回新位置",
+      "status": "PASS",
+      "expected": {
+        "status": 200,
+        "position": [
+          1,
+          2,
+          3
+        ]
+      },
+      "actual": {
+        "status": 200,
+        "position": [
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "invalid-body-400",
+      "title": "缺字段 / worldRevision 非整数返回 400 与字段级错误",
+      "status": "PASS",
+      "expected": {
+        "status": 400,
+        "fields": [
+          "required",
+          "worldRevision"
+        ]
+      },
+      "actual": {
+        "emptyStatus": 400,
+        "emptyFieldCount": 19,
+        "revStatus": 400,
+        "revErrors": [
+          "worldRevision"
+        ]
+      }
+    },
+    {
+      "id": "restart-readback",
+      "title": "重启子进程后两份存档从磁盘读回且状态保留",
+      "status": "PASS",
+      "expected": {
+        "aPosition": [
+          1,
+          2,
+          3
+        ],
+        "bPosition": [
+          4,
+          0,
+          12
+        ]
+      },
+      "actual": {
+        "a": {
+          "status": 200,
+          "position": [
+            1,
+            2,
+            3
+          ]
+        },
+        "b": {
+          "status": 200,
+          "position": [
+            4,
+            0,
+            12
+          ]
+        }
+      }
+    },
+    {
+      "id": "projection-roundtrip",
+      "title": "读回主合同状态与提交内容 round-trip 等价（时间戳除外）",
+      "status": "PASS",
+      "expected": "deep-equal",
+      "actual": {
+        "status": 200,
+        "equal": true
+      }
+    },
+    {
+      "id": "revision-conflict-409",
+      "title": "worldRevision 落后 bundle 时 GET 返回 409（currentRevision/requiredMigration）",
+      "status": "PASS",
+      "expected": {
+        "status": 409,
+        "currentRevision": 2,
+        "requiredMigration": true
+      },
+      "actual": {
+        "createStatus": 201,
+        "getStatus": 409,
+        "details": {
+          "currentRevision": 2,
+          "storedRevision": 0,
+          "requiredMigration": true,
+          "worldId": "world.photosynthesis-001"
+        }
+      }
+    },
+    {
+      "id": "migrate-backup",
+      "title": "migrate 非破坏性升级、备份原文件、对齐到当前修订",
+      "status": "PASS",
+      "expected": {
+        "migrated": true,
+        "toRevision": 2,
+        "backupExists": true,
+        "afterRevision": 2
+      },
+      "actual": {
+        "migrateStatus": 200,
+        "migrated": true,
+        "fromRevision": 0,
+        "toRevision": 2,
+        "backupPath": "world.photosynthesis-001/backups/save.test.migrate.001.2026-12-06T04-31-34-549Z.json",
+        "backupExists": true,
+        "afterStatus": 200,
+        "afterRevision": 2
+      }
+    }
+  ],
+  "serverLog": {
+    "stdout": [
+      "\n",
+      "  World Design Studio\n  → http://127.0.0.1:8792\n  模型：deepseek-v4.1-flash\n  上游：http://127.0.0.1:3010/v1\n  密钥：已配置\n",
+      "\n"
+    ],
+    "stderr": []
+  }
+}

@@ -1,0 +1,255 @@
+{
+  "contract": "world-state",
+  "stateVersion": "1.0",
+  "identity": {
+    "userId": "usr_demo-7f3c9a2e",
+    "courseId": "course.linear-algebra",
+    "worldId": "world.rank-basin",
+    "chapterId": "chapter.01.rank-basin",
+    "sessionId": "ses_01JQ8Z3K4M5N6P7Q8R9S0T1V2W"
+  },
+  "world": {
+    "worldVersion": "1.0.0",
+    "specHash": "sha256:2da170f8f685be7c8afc6a29332b96627f95a159f381140b498d306dea092094",
+    "specSchemaVersion": "world-spec/1.0"
+  },
+  "revision": 42,
+  "parentRevision": 41,
+  "createdAt": "2026-12-05T21:10:00.000Z",
+  "updatedAt": "2026-12-06T09:41:18.000Z",
+  "checksum": "sha256:8d2f4a0c6e8b1d3f5a7c9e0b2d4f6a8c0e2b4d6f8a0c2e4b6d8f0a2c4e6b8d0f",
+  "save": {
+    "lastReason": "quest_complete",
+    "lastSavedAt": "2026-12-06T09:41:18.000Z",
+    "source": "client",
+    "clientSeq": 118,
+    "snapshotId": "snap_01JQ8Z5A7B9C1D3E5F7G9H1J2K",
+    "journalOffset": 375
+  },
+  "player": {
+    "sceneId": "interior.pivot-gallery",
+    "regionId": null,
+    "interiorId": "interior.pivot-gallery",
+    "position": [
+      4.5,
+      0,
+      1.2
+    ],
+    "facing": [
+      -1,
+      0,
+      0
+    ],
+    "cameraMode": "isometric",
+    "lastSafeAnchorId": "spawn.pivot.interior",
+    "returnAnchor": {
+      "sceneId": "region.pivot-gallery",
+      "position": [
+        -22,
+        0.3,
+        6
+      ],
+      "facing": [
+        1,
+        0,
+        0
+      ]
+    },
+    "relocation": null
+  },
+  "chapters": [
+    {
+      "chapterId": "chapter.01.rank-basin",
+      "status": "active",
+      "progress": 0.62,
+      "unlockedAt": "2026-12-05T21:10:00.000Z"
+    }
+  ],
+  "buildings": [
+    {
+      "buildingId": "building.dock-kiosk",
+      "unlocked": true,
+      "visited": true,
+      "doorState": "open",
+      "firstVisitedAt": "2026-12-05T21:10:30.000Z"
+    },
+    {
+      "buildingId": "building.pivot-gallery",
+      "unlocked": true,
+      "visited": true,
+      "doorState": "open",
+      "firstVisitedAt": "2026-12-05T21:16:00.000Z"
+    }
+  ],
+  "npcs": [
+    {
+      "npcId": "npc.alan",
+      "status": "active",
+      "dialogueFlags": {
+        "intro": true,
+        "map": true,
+        "badge": true
+      },
+      "disposition": 10,
+      "lastTalkedAt": "2026-12-05T21:15:20.000Z"
+    },
+    {
+      "npcId": "npc.cheng",
+      "status": "active",
+      "dialogueFlags": {
+        "rank-brief": true,
+        "submit-hint": true
+      },
+      "disposition": 6,
+      "lastTalkedAt": "2026-12-05T22:02:00.000Z"
+    }
+  ],
+  "quests": [
+    {
+      "questId": "quest.00.dock-briefing",
+      "status": "completed",
+      "objectives": {
+        "talk_alan": true,
+        "inspect_map": true
+      },
+      "progress": 1,
+      "acceptedAt": "2026-12-05T21:10:20.000Z",
+      "completedAt": "2026-12-05T21:15:30.000Z",
+      "evidenceIds": [],
+      "updatedAt": "2026-12-05T21:15:30.000Z"
+    },
+    {
+      "questId": "quest.01.pivot-record",
+      "status": "active",
+      "objectives": {
+        "rowop": true,
+        "matrix": true,
+        "submit": false
+      },
+      "progress": 0.9,
+      "acceptedAt": "2026-12-05T21:16:10.000Z",
+      "evidenceIds": [
+        "ev.rank-record"
+      ],
+      "updatedAt": "2026-12-06T09:41:18.000Z"
+    }
+  ],
+  "activities": [
+    {
+      "activityId": "act.01.row-op-sort",
+      "status": "completed",
+      "attempts": 1,
+      "completedAt": "2026-12-05T21:30:00.000Z",
+      "resultSummary": {
+        "result": "completed",
+        "score": 1,
+        "correct": 6,
+        "incorrect": 1,
+        "hintsUsed": 0
+      }
+    },
+    {
+      "activityId": "act.02.echelon-console",
+      "status": "completed",
+      "attempts": 2,
+      "completedAt": "2026-12-06T09:41:18.000Z",
+      "lastAttemptId": "att_01JQ8Z6B9C1D3E5F7G9H1J2K3M",
+      "learningEventId": "lev_01JQ8Z6C1D3E5F7G9H1J2K3M4N",
+      "resultSummary": {
+        "result": "completed",
+        "score": 1,
+        "correct": 8,
+        "incorrect": 3,
+        "hintsUsed": 2
+      }
+    }
+  ],
+  "inventory": {
+    "items": [
+      {
+        "itemId": "item.inspector-badge",
+        "count": 1,
+        "acquiredAt": "2026-12-05T21:15:30.000Z",
+        "source": "quest.00.dock-briefing",
+        "consumed": false
+      },
+      {
+        "itemId": "item.rank-record",
+        "count": 1,
+        "acquiredAt": "2026-12-06T09:41:18.000Z",
+        "source": "act.02.echelon-console",
+        "consumed": false
+      }
+    ],
+    "rewards": [
+      {
+        "rewardId": "reward.01.badge",
+        "type": "item",
+        "value": "item.inspector-badge",
+        "grantedAt": "2026-12-05T21:15:30.000Z",
+        "source": "quest.00.dock-briefing",
+        "claimed": true
+      }
+    ]
+  },
+  "evidenceRefs": [
+    {
+      "evidenceId": "ev.rank-record",
+      "activityId": "act.02.echelon-console",
+      "questId": "quest.01.pivot-record",
+      "learningEventId": "lev_01JQ8Z6C1D3E5F7G9H1J2K3M4N",
+      "summary": "r(A)=3，主元列 1/2/3，最终行阶梯形已复核",
+      "createdAt": "2026-12-06T09:41:18.000Z"
+    }
+  ],
+  "worldEvents": [
+    {
+      "eventId": "evt_01JQ8Z6D3E5F7G9H1J2K3M4N5P",
+      "seq": 374,
+      "type": "quest.status_changed",
+      "at": "2026-12-06T09:41:10.000Z",
+      "sessionId": "ses_01JQ8Z3K4M5N6P7Q8R9S0T1V2W",
+      "payload": {
+        "questId": "quest.01.pivot-record",
+        "from": "active",
+        "to": "active",
+        "objective": "matrix"
+      }
+    },
+    {
+      "eventId": "evt_01JQ8Z6E5F7G9H1J2K3M4N5P6Q",
+      "seq": 375,
+      "type": "activity.completed",
+      "at": "2026-12-06T09:41:18.000Z",
+      "sessionId": "ses_01JQ8Z3K4M5N6P7Q8R9S0T1V2W",
+      "payload": {
+        "activityId": "act.02.echelon-console",
+        "learningEventId": "lev_01JQ8Z6C1D3E5F7G9H1J2K3M4N",
+        "result": "completed"
+      }
+    }
+  ],
+  "learningLinks": {
+    "lastSyncedRevision": 42,
+    "lastLearningRevision": 17,
+    "pendingEventIds": [],
+    "linkedQuestIds": [
+      "quest.00.dock-briefing",
+      "quest.01.pivot-record"
+    ],
+    "linkedActivityIds": [
+      "act.01.row-op-sort",
+      "act.02.echelon-console"
+    ]
+  },
+  "flags": {
+    "world.null-tide-cleared": false,
+    "ui.map-opened": true
+  },
+  "stats": {
+    "playTimeSeconds": 1840,
+    "saveCount": 118,
+    "sessionCount": 3,
+    "lastPlayedAt": "2026-12-06T09:41:18.000Z"
+  }
+}

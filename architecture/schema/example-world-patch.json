@@ -1,0 +1,159 @@
+{
+  "$schema": "https://world-contract.local/schema/world-state-schema.json#/$defs/WorldPatch",
+  "patchId": "patch.002.calvin-chamber",
+  "worldId": "world.photosynthesis-001",
+  "chapterId": "chap.calvin-cycle",
+  "baseRevision": 2,
+  "targetRevision": 3,
+  "schemaVersion": "world-spec/2.0",
+  "description": "为卡尔文循环新增东侧实验 chamber、连接支路与入门活动；不重生成日光花园与叶绿体实验站。",
+  "operations": [
+    {
+      "op": "add",
+      "entityType": "region",
+      "entityId": "region.calvin-chamber",
+      "value": {
+        "regionId": "region.calvin-chamber",
+        "name": "卡尔文实验舱",
+        "englishName": "Calvin Chamber",
+        "type": "laboratory",
+        "chapterId": "chap.calvin-cycle",
+        "mapColor": "#E8E0F0",
+        "mapLabel": [22, -10],
+        "theme": "东侧独立实验舱，青绿玻璃与紫色遮光帘。",
+        "teachingPurpose": "承载卡尔文循环的碳固定与能量消耗。",
+        "gamePurpose": "后续章节入口；本期只开放外壳与入门对话。",
+        "bounds": { "x": [16, 28], "y": [0, 7], "z": [-18, -4] },
+        "polygon": [
+          [16, -18],
+          [28, -18],
+          [28, -4],
+          [16, -4]
+        ],
+        "buildings": [],
+        "npcs": [],
+        "interactables": [],
+        "quests": ["quest.02.calvin"],
+        "entryCondition": "完成光反应分拣后开放。",
+        "exitCondition": "完成碳固定入门对话。",
+        "unlockCondition": {
+          "type": "quest-completed",
+          "questId": "quest.01.light-reaction"
+        },
+        "connections": [
+          {
+            "to": "region.chloroplast-lab",
+            "via": "path.calvin-branch",
+            "type": "walk",
+            "direction": "bidirectional",
+            "lengthMeters": 14
+          }
+        ],
+        "revision": { "introducedIn": 3, "stability": "experimental" }
+      },
+      "reason": "新增章节区域，保留原有世界。"
+    },
+    {
+      "op": "add",
+      "entityType": "path",
+      "entityId": "path.calvin-branch",
+      "value": {
+        "pathId": "path.calvin-branch",
+        "name": "实验舱支路",
+        "kind": "secondary",
+        "width": 4,
+        "surface": "stone",
+        "points": [
+          [14, -6],
+          [16, -6],
+          [20, -6],
+          [24, -6]
+        ],
+        "from": "region.chloroplast-lab",
+        "to": "region.calvin-chamber",
+        "bidirectional": true,
+        "traversal": "walk",
+        "maxSlopeDeg": 6,
+        "revision": { "introducedIn": 3, "stability": "experimental" }
+      },
+      "reason": "连接新增区域与既有实验站。"
+    },
+    {
+      "op": "add",
+      "entityType": "activity",
+      "entityId": "act.02.calvin",
+      "value": {
+        "activityId": "act.02.calvin",
+        "title": "卡尔文循环入门",
+        "type": "dialogue",
+        "mode": "exploration",
+        "chapterId": "chap.calvin-cycle",
+        "regionId": "region.calvin-chamber",
+        "npcId": "npc.mentor",
+        "objectiveIds": [],
+        "gameDesignTaskIds": [],
+        "required": false,
+        "interaction": {
+          "type": "dialogue",
+          "actions": ["talk"],
+          "validator": "dialogue.flags"
+        },
+        "assessmentId": null,
+        "note": "章节导入对话，不产生学习证据。",
+        "revision": { "introducedIn": 3, "stability": "experimental" }
+      },
+      "reason": "为新章节提供入门活动。"
+    },
+    {
+      "op": "add",
+      "entityType": "quest",
+      "entityId": "quest.02.calvin",
+      "value": {
+        "questId": "quest.02.calvin",
+        "title": "卡尔文循环：碳固定",
+        "type": "main",
+        "chapterId": "chap.calvin-cycle",
+        "giver": "npc.mentor",
+        "regionId": "region.calvin-chamber",
+        "prerequisites": ["quest.01.light-reaction"],
+        "objectiveIds": [],
+        "activityIds": ["act.02.calvin"],
+        "evidenceIds": [],
+        "completion": "完成卡尔文循环入门对话。",
+        "rewards": { "unlockRegions": [], "unlockQuests": [], "items": [] },
+        "mapBadge": [22, -10],
+        "unlockCondition": {
+          "type": "quest-completed",
+          "questId": "quest.01.light-reaction"
+        },
+        "repeatable": false,
+        "order": 1,
+        "revision": { "introducedIn": 3, "stability": "experimental" }
+      },
+      "reason": "新章节主线任务。"
+    },
+    {
+      "op": "update",
+      "entityType": "chapter",
+      "entityId": "chap.calvin-cycle",
+      "value": { "status": "draft", "addedInRevision": 2 },
+      "reason": "章节从 planned 进入 draft。"
+    }
+  ],
+  "provenance": {
+    "generatedBy": "agent.world-design",
+    "generatorVersion": "2.0.0",
+    "generatedAt": "2026-12-06T10:20:00+08:00",
+    "sourceInputs": ["ld.demo.calvin", "world.photosynthesis-001@2"],
+    "model": "demo",
+    "confidence": 0.85,
+    "notes": "示例增量补丁：只追加，不删除，不覆盖已有 ID。"
+  },
+  "quality": {
+    "status": "review",
+    "errors": [],
+    "warnings": ["实验舱尚未配置独立导航面，运行时先用区域 bounds 占位。"],
+    "checkedAt": "2026-12-06T10:20:00+08:00",
+    "rulesVersion": "1.0.0"
+  }
+}

@@ -1,0 +1,814 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "planVersion",
+    "title",
+    "subject",
+    "subjectArea",
+    "bigIdea",
+    "essentialQuestions",
+    "primaryMethodId",
+    "methodRationale",
+    "difficulty",
+    "learningScope",
+    "prerequisiteGaps",
+    "knowledgePoints",
+    "goals",
+    "lessonFlow",
+    "timeBudget",
+    "warnings"
+  ],
+  "properties": {
+    "planVersion": {
+      "type": "integer",
+      "const": 2
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "subject": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "subjectArea": {
+      "type": "string",
+      "enum": [
+        "mathematics",
+        "natural-science",
+        "engineering",
+        "computer-science",
+        "medicine-health",
+        "business-economics",
+        "law-politics",
+        "humanities-history",
+        "language-literature",
+        "arts-design",
+        "education-psychology",
+        "vocational-technical",
+        "interdisciplinary",
+        "other"
+      ]
+    },
+    "bigIdea": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600
+    },
+    "essentialQuestions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      },
+      "minItems": 2,
+      "maxItems": 6
+    },
+    "primaryMethodId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9-]+)+$",
+      "maxLength": 120
+    },
+    "methodRationale": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600
+    },
+    "difficulty": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "learningScope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "includes",
+        "excludes"
+      ],
+      "properties": {
+        "includes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "minItems": 1,
+          "maxItems": 8
+        },
+        "excludes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "minItems": 0,
+          "maxItems": 8
+        }
+      }
+    },
+    "prerequisiteGaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "description",
+          "neededFor",
+          "suggestion"
+        ],
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "neededFor": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9-]+)+$",
+            "maxLength": 120
+          },
+          "suggestion": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          }
+        }
+      },
+      "minItems": 0,
+      "maxItems": 6
+    },
+    "knowledgePoints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "type",
+          "difficulty",
+          "why",
+          "prerequisites",
+          "evidence",
+          "content",
+          "keyConcepts",
+          "formulas",
+          "rules",
+          "relationships",
+          "sourceRefs"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9-]+)+$",
+            "maxLength": 120
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "structure",
+              "process",
+              "relation",
+              "parameter",
+              "procedure",
+              "memory",
+              "argument",
+              "affect",
+              "metacognition"
+            ]
+          },
+          "difficulty": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 600
+          },
+          "prerequisites": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9-]+)+$",
+              "maxLength": 120
+            },
+            "minItems": 0,
+            "maxItems": 8
+          },
+          "evidence": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "content": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "coreClaim",
+              "workedExample",
+              "boundaryCase",
+              "explanation"
+            ],
+            "properties": {
+              "coreClaim": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "workedExample": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 700
+              },
+              "boundaryCase": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
+              },
+              "explanation": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 600
+              }
+            }
+          },
+          "keyConcepts": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "minItems": 2,
+            "maxItems": 6
+          },
+          "formulas": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "expression",
+                "meaning",
+                "conditions"
+              ],
+              "properties": {
+                "expression": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "meaning": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240
+                },
+                "conditions": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 240
+                }
+              }
+            },
+            "minItems": 0,
+            "maxItems": 4
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "minItems": 0,
+            "maxItems": 4
+          },
+          "relationships": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "targetId",
+                "type",
+                "description"
+              ],
+              "properties": {
+                "targetId": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9-]+)+$",
+                  "maxLength": 120
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "prerequisite",
+                    "part-of",
+                    "contrast",
+                    "application",
+                    "representation",
+                    "cause-effect"
+                  ]
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 260
+                }
+              }
+            },
+            "minItems": 0,
+            "maxItems": 6
+          },
+          "sourceRefs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 180
+            },
+            "minItems": 0,
+            "maxItems": 4
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 10
+    },
+    "goals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "objective",
+          "methodId",
+          "knowledgePointIds",
+          "learnerAction",
+          "evidence",
+          "transfer",
+          "format",
+          "misconceptions",
+          "worldAffordance",
+          "evidenceRubric",
+          "hintLadder",
+          "failureModes",
+          "cognitiveLevel",
+          "difficulty",
+          "prerequisites",
+          "assessmentType"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9-]+)+$",
+            "maxLength": 120
+          },
+          "objective": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "methodId": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9-]+)+$",
+            "maxLength": 120
+          },
+          "knowledgePointIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9-]+)+$",
+              "maxLength": 120
+            },
+            "minItems": 1,
+            "maxItems": 3
+          },
+          "learnerAction": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 600
+          },
+          "evidence": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 700
+          },
+          "transfer": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "route",
+              "branch",
+              "cpu-datapath",
+              "sequence",
+              "sort",
+              "build",
+              "tune",
+              "investigate",
+              "dialogue",
+              "diagnose",
+              "compare",
+              "predict",
+              "teach-back",
+              "project",
+              "quiz",
+              "discussion",
+              "experiment",
+              "practice"
+            ]
+          },
+          "misconceptions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "statement",
+                "symptom",
+                "probe",
+                "remediation",
+                "cause",
+                "knowledgePointId"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9-]+)+$",
+                  "maxLength": 120
+                },
+                "statement": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                "symptom": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                "probe": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                "remediation": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                },
+                "cause": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 320
+                },
+                "knowledgePointId": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9-]+)+$",
+                  "maxLength": 120
+                }
+              }
+            },
+            "minItems": 2,
+            "maxItems": 3
+          },
+          "worldAffordance": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "manipulable",
+              "observable",
+              "invariant",
+              "primitive",
+              "grammar"
+            ],
+            "properties": {
+              "manipulable": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "observable": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "invariant": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "primitive": {
+                "type": "string",
+                "enum": [
+                  "observe",
+                  "orbit",
+                  "zoom",
+                  "inspect",
+                  "highlight",
+                  "annotate",
+                  "compare",
+                  "sort",
+                  "classify",
+                  "assemble",
+                  "disassemble",
+                  "connect",
+                  "route",
+                  "trace",
+                  "set-parameter",
+                  "predict",
+                  "run",
+                  "step-through",
+                  "code-edit-run",
+                  "quiz-gate",
+                  "dialogue-choice",
+                  "collect",
+                  "build",
+                  "repair",
+                  "match",
+                  "order",
+                  "measure",
+                  "teach-back",
+                  "reflect",
+                  "navigate"
+                ]
+              },
+              "grammar": {
+                "type": "string",
+                "enum": [
+                  "archipelago",
+                  "district",
+                  "museum",
+                  "workshop",
+                  "laboratory",
+                  "training-ground",
+                  "job-site",
+                  "archive",
+                  "debate-hall",
+                  "studio",
+                  "observatory",
+                  "memory-palace",
+                  "spiral-tower",
+                  "bazaar",
+                  "theater"
+                ]
+              }
+            }
+          },
+          "evidenceRubric": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "level",
+                "descriptor"
+              ],
+              "properties": {
+                "level": {
+                  "type": "string",
+                  "enum": [
+                    "meets",
+                    "approaching",
+                    "needs-support"
+                  ]
+                },
+                "descriptor": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400
+                }
+              }
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "hintLadder": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "minItems": 2,
+            "maxItems": 4
+          },
+          "failureModes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "symptom",
+                "misconceptionId",
+                "nextMove"
+              ],
+              "properties": {
+                "symptom": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                "misconceptionId": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9-]+)+$",
+                  "maxLength": 120
+                },
+                "nextMove": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                }
+              }
+            },
+            "minItems": 1,
+            "maxItems": 3
+          },
+          "cognitiveLevel": {
+            "type": "string",
+            "enum": [
+              "remember",
+              "understand",
+              "apply",
+              "analyze",
+              "evaluate",
+              "create"
+            ]
+          },
+          "difficulty": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "prerequisites": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9-]+)+$",
+              "maxLength": 120
+            },
+            "minItems": 0,
+            "maxItems": 4
+          },
+          "assessmentType": {
+            "type": "string",
+            "enum": [
+              "diagnostic",
+              "formative-inline",
+              "gate-check",
+              "quiz",
+              "performance-task",
+              "transfer-task",
+              "teach-back",
+              "project",
+              "reflection",
+              "self-assessment"
+            ]
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 6
+    },
+    "lessonFlow": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "phase",
+          "minutes",
+          "title",
+          "teacherMove",
+          "studentMove",
+          "artifact",
+          "checkpoint",
+          "goalIds"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9-]+)+$",
+            "maxLength": 120
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "launch",
+              "model",
+              "practice",
+              "feedback",
+              "transfer",
+              "consolidate"
+            ]
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 90
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "teacherMove": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "studentMove": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "artifact": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "checkpoint": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "goalIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9-]+)+$",
+              "maxLength": 120
+            },
+            "minItems": 1,
+            "maxItems": 6
+          }
+        }
+      },
+      "minItems": 3,
+      "maxItems": 8
+    },
+    "timeBudget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "intro",
+        "practice",
+        "feedback",
+        "transfer"
+      ],
+      "properties": {
+        "intro": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 600
+        },
+        "practice": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 600
+        },
+        "feedback": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 600
+        },
+        "transfer": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 600
+        }
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      },
+      "minItems": 0,
+      "maxItems": 8
+    }
+  }
+}

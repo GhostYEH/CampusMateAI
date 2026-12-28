@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SceneDesignDraft",
+  "type": "object",
+  "properties": {
+    "focal": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "matrix-board",
+            "equation-board",
+            "table-board",
+            "diagram-board",
+            "artifact-model",
+            "apparatus"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "subtitle": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 180
+        },
+        "placement": {
+          "type": "string",
+          "enum": [
+            "back",
+            "left",
+            "right",
+            "front"
+          ]
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 300
+        }
+      },
+      "required": [
+        "kind",
+        "title",
+        "subtitle",
+        "placement",
+        "data",
+        "rationale"
+      ],
+      "additionalProperties": false
+    },
+    "props": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "board",
+              "label",
+              "console",
+              "specimen",
+              "diagram"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "placement": {
+            "type": "string",
+            "enum": [
+              "back",
+              "left",
+              "right",
+              "front"
+            ]
+          },
+          "rationale": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "body",
+          "placement"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0,
+      "maxItems": 4
+    },
+    "assetChoices": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "entityId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 140
+          },
+          "assetId": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 100
+          },
+          "rationale": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "entityId",
+          "assetId"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0,
+      "maxItems": 40
+    },
+    "layoutNotes": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 500
+    }
+  },
+  "required": [
+    "focal",
+    "props"
+  ],
+  "additionalProperties": false
+}

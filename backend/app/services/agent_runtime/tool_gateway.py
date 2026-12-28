@@ -343,7 +343,7 @@ class ToolInvocationGateway:
         复核**不只是看状态**，还必须确认这张审批确实是为"这次工具调用 + 这组参数"
         签发的：
         - 用户必须一致；
-        - `tool_name` 必须一致（互动课堂的批准不能授权别的工具，反之亦然）；
+        - `tool_name` 必须一致（一项工具的审批不能授权其他工具）；
         - `request_hash` 必须一致（course_id / mode / 任何参数改了都必须重新审批）；
         - 由 Gateway 创建的审批（带 `call_id`）还绑定到具体 Run 与具体工具调用。
 

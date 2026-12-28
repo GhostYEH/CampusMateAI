@@ -1,0 +1,150 @@
+{
+  "contract": "learning-design",
+  "designId": "ld-6a32d03cd49c",
+  "basicInformation": {
+    "subject": "语言文学",
+    "subjectArea": "literature",
+    "topic": "词义修辞与散文叙事",
+    "targetAudience": "高中学习者",
+    "audienceCode": "general",
+    "difficulty": 3,
+    "estimatedDuration": 45,
+    "language": "zh-CN"
+  },
+  "learningObjectives": [
+    {
+      "objectiveId": "goal.lit.1",
+      "description": "能辨识常见修辞手法并分析其表达效果",
+      "cognitiveLevel": "understand",
+      "expectedEvidence": "提交与「能辨识常见修辞手法并分析其表达效果」对应的可观察证据并通过探针判定。",
+      "difficulty": 3,
+      "knowledgePointIds": [
+        "kp.lit.rhetoric"
+      ],
+      "prerequisites": []
+    },
+    {
+      "objectiveId": "goal.lit.2",
+      "description": "能梳理散文的叙事线索与结构安排",
+      "cognitiveLevel": "analyze",
+      "expectedEvidence": "提交与「能梳理散文的叙事线索与结构安排」对应的可观察证据并通过探针判定。",
+      "difficulty": 3,
+      "knowledgePointIds": [
+        "kp.lit.narrative",
+        "kp.lit.school"
+      ],
+      "prerequisites": []
+    },
+    {
+      "objectiveId": "goal.lit.3",
+      "description": "能就文本观点撰写有依据的评述",
+      "cognitiveLevel": "evaluate",
+      "expectedEvidence": "提交与「能就文本观点撰写有依据的评述」对应的可观察证据并通过探针判定。",
+      "difficulty": 3,
+      "knowledgePointIds": [
+        "kp.lit.argument"
+      ],
+      "prerequisites": []
+    }
+  ],
+  "knowledgeStructure": [
+    {
+      "knowledgePointId": "kp.lit.rhetoric",
+      "title": "词义辨析与修辞手法",
+      "type": "memory",
+      "difficulty": 2,
+      "keyConcepts": [
+        "词义辨析与修辞手法"
+      ],
+      "sourceRefs": []
+    },
+    {
+      "knowledgePointId": "kp.lit.narrative",
+      "title": "散文叙事结构",
+      "type": "structure",
+      "difficulty": 2,
+      "keyConcepts": [
+        "散文叙事结构"
+      ],
+      "sourceRefs": []
+    },
+    {
+      "knowledgePointId": "kp.lit.school",
+      "title": "主要文学流派",
+      "type": "memory",
+      "difficulty": 2,
+      "keyConcepts": [
+        "主要文学流派"
+      ],
+      "sourceRefs": []
+    },
+    {
+      "knowledgePointId": "kp.lit.argument",
+      "title": "议论文论证方法",
+      "type": "argument",
+      "difficulty": 2,
+      "keyConcepts": [
+        "议论文论证方法"
+      ],
+      "sourceRefs": []
+    }
+  ],
+  "assessmentDesign": [
+    {
+      "assessmentId": "ab.goal.lit.1",
+      "objectiveId": "goal.lit.1",
+      "assessmentType": "performance-task",
+      "expectedResult": "依据「能辨识常见修辞手法并分析其表达效果」提交证据，达到通过标准。",
+      "evaluationCriteria": [
+        {
+          "level": "meets",
+          "criterion": "能辨识常见修辞手法并分析其表达效果"
+        }
+      ],
+      "knowledgePointIds": [
+        "kp.lit.rhetoric"
+      ]
+    },
+    {
+      "assessmentId": "ab.goal.lit.2",
+      "objectiveId": "goal.lit.2",
+      "assessmentType": "performance-task",
+      "expectedResult": "依据「能梳理散文的叙事线索与结构安排」提交证据，达到通过标准。",
+      "evaluationCriteria": [
+        {
+          "level": "meets",
+          "criterion": "能梳理散文的叙事线索与结构安排"
+        }
+      ],
+      "knowledgePointIds": [
+        "kp.lit.narrative",
+        "kp.lit.school"
+      ]
+    },
+    {
+      "assessmentId": "ab.goal.lit.3",
+      "objectiveId": "goal.lit.3",
+      "assessmentType": "performance-task",
+      "expectedResult": "依据「能就文本观点撰写有依据的评述」提交证据，达到通过标准。",
+      "evaluationCriteria": [
+        {
+          "level": "meets",
+          "criterion": "能就文本观点撰写有依据的评述"
+        }
+      ],
+      "knowledgePointIds": [
+        "kp.lit.argument"
+      ]
+    }
+  ],
+  "quality": {
+    "ok": true,
+    "status": "review",
+    "errors": [],
+    "warnings": []
+  },
+  "provenance": {
+    "deterministic": true,
+    "llmUsed": false
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "schemaVersion": "course-spec/1.0",
+  "courseId": "course.biology.ecosystem",
+  "courseName": "生态系统野外观测",
+  "subject": "生物",
+  "subjectArea": "biology",
+  "educationLevel": "undergraduate",
+  "description": "在野外样方观测中记录种群与群落数据，理解能量流动、演替与栖息地关系。",
+  "language": "zh-CN",
+  "chapters": [
+    {
+      "chapterId": "chap.bio.ecosystem.field",
+      "index": 1,
+      "title": "种群、群落与栖息地观测",
+      "summary": "在野外样方观测中记录种群与群落数据，理解能量流动、演替与栖息地关系。",
+      "topics": [
+        "种群数量与样方观测",
+        "食物链与能量流动",
+        "群落演替",
+        "生物栖息地环境"
+      ],
+      "learningObjectives": [
+        {
+          "objectiveId": "goal.bio.1",
+          "statement": "能完成样方观测记录并估算种群密度",
+          "cognitiveLevel": "apply"
+        },
+        {
+          "objectiveId": "goal.bio.2",
+          "statement": "能解释食物链中能量流动的方向与损耗",
+          "cognitiveLevel": "understand"
+        },
+        {
+          "objectiveId": "goal.bio.3",
+          "statement": "能判断群落演替阶段并联系栖息地条件",
+          "cognitiveLevel": "analyze"
+        }
+      ],
+      "prerequisites": [],
+      "difficulty": 2,
+      "assessmentRequirements": [
+        "章节目标对应的探针判定"
+      ],
+      "sourceReferences": []
+    }
+  ],
+  "topics": [
+    {
+      "knowledgePointId": "kp.bio.population",
+      "title": "种群数量与样方观测",
+      "chapterId": "chap.bio.ecosystem.field",
+      "cognitiveLevel": "understand",
+      "kind": "experiment",
+      "sourceReferences": []
+    },
+    {
+      "knowledgePointId": "kp.bio.energy",
+      "title": "食物链与能量流动",
+      "chapterId": "chap.bio.ecosystem.field",
+      "cognitiveLevel": "understand",
+      "kind": "concept",
+      "sourceReferences": []
+    },
+    {
+      "knowledgePointId": "kp.bio.succession",
+      "title": "群落演替",
+      "chapterId": "chap.bio.ecosystem.field",
+      "cognitiveLevel": "understand",
+      "kind": "concept",
+      "sourceReferences": []
+    },
+    {
+      "knowledgePointId": "kp.bio.habitat",
+      "title": "生物栖息地环境",
+      "chapterId": "chap.bio.ecosystem.field",
+      "cognitiveLevel": "understand",
+      "kind": "concept",
+      "sourceReferences": []
+    }
+  ],
+  "learningObjectives": [
+    {
+      "objectiveId": "goal.bio.1",
+      "statement": "能完成样方观测记录并估算种群密度",
+      "cognitiveLevel": "apply",
+      "knowledgePointIds": [
+        "kp.bio.population"
+      ]
+    },
+    {
+      "objectiveId": "goal.bio.2",
+      "statement": "能解释食物链中能量流动的方向与损耗",
+      "cognitiveLevel": "understand",
+      "knowledgePointIds": [
+        "kp.bio.energy"
+      ]
+    },
+    {
+      "objectiveId": "goal.bio.3",
+      "statement": "能判断群落演替阶段并联系栖息地条件",
+      "cognitiveLevel": "analyze",
+      "knowledgePointIds": [
+        "kp.bio.succession",
+        "kp.bio.habitat"
+      ]
+    }
+  ],
+  "prerequisites": [],
+  "difficulty": 2,
+  "assessmentRequirements": [],
+  "sourceReferences": [],
+  "missingInformation": [],
+  "parseMetadata": {
+    "inputMode": "fixture",
+    "documents": [],
+    "deterministic": true,
+    "llmUsed": false,
+    "warnings": []
+  }
+}

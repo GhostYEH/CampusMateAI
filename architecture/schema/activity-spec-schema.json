@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://world-contract.local/schema/activity-spec-schema.json",
+  "title": "ActivitySpec",
+  "description": "互动活动合同。活动是“学生做什么、交什么证据”的最小单元；只引用校验器 ID，不内嵌代码。文件内同时定义 InteractableSpec。",
+  "type": "object",
+  "required": ["activityId", "title", "type", "regionId"],
+  "properties": {
+    "activityId": { "$ref": "schema-common.json#/$defs/id" },
+    "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "type": {
+      "type": "string",
+      "enum": ["dialogue", "classification", "simulation", "matching", "inspection", "challenge", "exploration", "practice", "quiz", "puzzle", "construction", "diagnosis", "project", "custom"],
+      "description": "活动类型。"
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["exploration", "challenge", "simulation", "guided", "assessment", "sandbox", "custom"],
+      "description": "活动模式。exploration 探索；challenge 挑战；assessment 评估。"
+    },
+    "chapterId": { "$ref": "schema-common.json#/$defs/id" },
+    "regionId": { "$ref": "schema-common.json#/$defs/id", "description": "活动所在区域或室内 ID。" },
+    "npcId": { "$ref": "schema-common.json#/$defs/id" },
+    "interactableId": { "$ref": "schema-common.json#/$defs/id" },
+    "objectiveIds": { "type": "array", "items": { "$ref": "schema-common.json#/$defs/id" } },
+    "knowledgePointIds": { "type": "array", "items": { "$ref": "schema-common.json#/$defs/id" } },
+    "gameDesignTaskIds": { "type": "array", "items": { "$ref": "schema-common.json#/$defs/id" }, "description": "对应 Game Design task.* 的引用；不复制任务正文。" },
+    "required": { "type": "boolean", "default": true, "description": "是否为主线必修；false 表示可选 enrichment。" },
+    "interaction": { "$ref": "#/$defs/InteractionContract" },
+    "assessmentId": {
+      "oneOf": [{ "type": "null" }, { "$ref": "schema-common.json#/$defs/id" }],
+      "description": "绑定评估 ID；不产生学习证据的活动为 null。"
+    },
+    "execution": { "$ref": "#/$defs/ExecutionStatus" },
+    "note": { "type": "string" },
+    "revision": { "$ref": "schema-common.json#/$defs/revision" },
+    "extensions": { "$ref": "schema-common.json#/$defs/extensions" }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "InteractionContract": {
+      "type": "object",
+      "description": "机器可读交互合同。validator 只写注册表中的 ID，运行时据此执行；未注册只能标 planned。",
+      "required": ["type"],
+      "properties": {
+        "type": { "type": "string", "description": "交互类型，例如 dialogue、sort、console、inspect、insert。" },
+        "actions": { "type": "array", "items": { "type": "string" }, "description": "学生可执行的动作列表。" },
+        "validator": { "type": "string", "pattern": "^[a-z][a-z0-9-]*(?:\\.[a-z0-9][a-z0-9-]*)+$", "description": "校验器注册 ID，例如 matrix.row-echelon。不是代码路径。" },
+        "inputSchema": { "description": "输入载荷的结构名或内联 JSON Schema，不写文件路径。", "type": ["string", "object"] },
+        "params": { "type": "object", "description": "校验器参数；具体字段由校验器注册表定义。", "additionalProperties": true },
+        "maxAttempts": { "type": "integer", "minimum": 1, "maximum": 20 },
+        "timeLimitSeconds": { "type": "integer", "minimum": 10 },
+        "hintLadder": { "type": "array", "items": { "type": "string" }, "description": "分层提示正文，从最轻到最具体。" },
+        "successFeedback": { "type": "string" },
+        "failureFeedback": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "ExecutionStatus": {
+      "type": "object",
+      "description": "执行诚实状态。只有注册表存在且运行时已接入才能标 available。",
+      "required": ["status"],
+      "properties": {
+        "status": { "type": "string", "enum": ["available", "planned", "unsupported"] },
+        "validatorId": { "type": "string" },
+        "runtime": { "type": "string", "description": "运行时实现名，例如 godot.matrix-console；不是节点路径。" },
+        "notes": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "InteractableSpec": {
+      "type": "object",
+      "description": "可交互物。位置、资产与活动绑定；状态只声明当前可用性，不保存玩家进度。",
+      "required": ["interactableId", "name", "kind", "location"],
+      "properties": {
+        "interactableId": { "$ref": "schema-common.json#/$defs/id" },
+        "name": { "type": "string", "minLength": 1 },
+        "kind": { "type": "string", "description": "交互物类型，例如 quest-board、matrix-console、locked-gate。" },
+        "location": {
+          "type": "object",
+          "required": ["scene", "position"],
+          "properties": {
+            "scene": { "$ref": "schema-common.json#/$defs/id" },
+            "position": { "$ref": "schema-common.json#/$defs/vec3" },
+            "facing": { "$ref": "schema-common.json#/$defs/facing" }
+          },
+          "additionalProperties": false
+        },
+        "assetRefs": { "type": "array", "items": { "$ref": "schema-common.json#/$defs/assetRef" } },
+        "interaction": {
+          "description": "交互动作或完整交互合同。",
+          "oneOf": [
+            { "type": "string" },
+            { "$ref": "#/$defs/InteractionContract" }
+          ]
+        },
+        "activityId": {
+          "oneOf": [{ "type": "null" }, { "$ref": "schema-common.json#/$defs/id" }],
+          "description": "绑定的活动 ID；纯装饰或未绑定交互物为 null。"
+        },
+        "state": {
+          "type": "string",
+          "default": "available",
+          "description": "当前可用性。推荐 available / locked / consumed / hidden / deprecated；v1 兼容 locked-until-<questId> 这类条件态。"
+        },
+        "prompt": { "type": "string", "description": "交互提示文案。" },
+        "highlight": { "type": "boolean", "default": true },
+        "chapterId": { "$ref": "schema-common.json#/$defs/id" },
+        "revision": { "$ref": "schema-common.json#/$defs/revision" },
+        "extensions": { "$ref": "schema-common.json#/$defs/extensions" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

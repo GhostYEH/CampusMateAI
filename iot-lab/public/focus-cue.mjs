@@ -1,3 +1,5 @@
+import {liveView} from './live-view.mjs'
+
 const hosts = new Set(['http://127.0.0.1:5174', 'http://localhost:5174'])
 const amber = Array(16).fill('mid')
 const brief = value => String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, 120)
@@ -8,7 +10,7 @@ export function connectFocusCue(session, devices, win = window) {
   if (win === win.parent) return {sync() {}, input() {}, clear() {}}
   const el = id => win.document.getElementById(id)
   const occupied = () => el('diagnostic').open || el('measurement').open
-  let origin, last, timeout, litFrame, activity = 0
+  let origin, last, lessonLast, timeout, litFrame, activity = 0, liveRequested = false
 
   function state() {
     const {usb, radio, board} = devices()
@@ -48,11 +50,21 @@ export function connectFocusCue(session, devices, win = window) {
     const key = JSON.stringify(next)
     if (force || key !== last) win.parent.postMessage(next, origin)
     last = key
+    if (liveRequested) {
+      const lesson = liveView(session)
+      const lessonKey = JSON.stringify(lesson)
+      if (force || lessonKey !== lessonLast) {
+        win.parent.postMessage({ type: 'hewan:lesson', lesson: lesson ?? null }, origin)
+        lessonLast = lessonKey
+      }
+    }
   }
 
   function receive({source, origin: from, data}) {
     if (source !== win.parent || !hosts.has(from) || !data) return
     if (data.type === 'hewan:connect') {
+      // The reminder toolbar also sends a plain connect on load and recovery.
+      if (origin !== from || typeof data.live === 'boolean') liveRequested = data.live === true
       if (!origin) win.setInterval(() => sync(true), 1000)
       origin = from
       sync(true)

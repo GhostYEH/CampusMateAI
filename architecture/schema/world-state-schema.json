@@ -1,0 +1,284 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://world-contract.local/schema/world-state-schema.json",
+  "title": "WorldState",
+  "description": "存档与世界状态合同。WorldState 只保存玩家进度、任务/活动/评估状态与学习进度；世界定义仍以 WorldSpec 为唯一事实源。文件内同时定义 WorldPatch 与 SaveEnvelope。",
+  "type": "object",
+  "required": [
+    "schemaVersion", "worldId", "worldVersion", "worldRevision", "stateVersion",
+    "saveId", "createdAt", "updatedAt", "player", "quests", "regions",
+    "activities", "assessments", "evidence", "flags", "learning", "appliedPatches"
+  ],
+  "properties": {
+    "$schema": { "type": "string", "format": "uri-reference" },
+    "schemaVersion": { "$ref": "schema-common.json#/$defs/worldStateSchemaVersion" },
+    "worldId": { "$ref": "schema-common.json#/$defs/worldId" },
+    "worldVersion": { "$ref": "schema-common.json#/$defs/version" },
+    "worldRevision": { "type": "integer", "minimum": 0, "description": "存档对应的 WorldSpec revision。加载时若小于当前 revision，必须走迁移。" },
+    "stateVersion": { "$ref": "schema-common.json#/$defs/version" },
+    "saveId": { "type": "string", "minLength": 3, "maxLength": 120, "description": "存档 ID。同一世界可有多个存档；不同世界不得共享 saveId 命名空间。" },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "player": { "$ref": "#/$defs/PlayerState" },
+    "quests": {
+      "type": "object",
+      "patternProperties": {
+        "^[a-z][a-z0-9]*(?:[.-][a-z0-9][a-z0-9-]*)+$": { "$ref": "#/$defs/QuestState" }
+      },
+      "additionalProperties": false
+    },
+    "regions": {
+      "type": "object",
+      "patternProperties": {
+        "^[a-z][a-z0-9]*(?:[.-][a-z0-9][a-z0-9-]*)+$": { "$ref": "#/$defs/RegionState" }
+      },
+      "additionalProperties": false
+    },
+    "activities": {
+      "type": "object",
+      "patternProperties": {
+        "^[a-z][a-z0-9]*(?:[.-][a-z0-9][a-z0-9-]*)+$": { "$ref": "#/$defs/ActivityState" }
+      },
+      "additionalProperties": false
+    },
+    "assessments": {
+      "type": "object",
+      "patternProperties": {
+        "^[a-z][a-z0-9]*(?:[.-][a-z0-9][a-z0-9-]*)+$": { "$ref": "#/$defs/AssessmentState" }
+      },
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "object",
+      "patternProperties": {
+        "^[a-z][a-z0-9]*(?:[.-][a-z0-9][a-z0-9-]*)+$": { "$ref": "#/$defs/EvidenceState" }
+      },
+      "additionalProperties": false
+    },
+    "flags": {
+      "type": "object",
+      "description": "世界级标记。键为命名空间字符串，值为布尔/数字/字符串。",
+      "additionalProperties": { "type": ["boolean", "number", "string"] }
+    },
+    "learning": { "$ref": "#/$defs/LearningProgress" },
+    "appliedPatches": { "type": "array", "items": { "$ref": "#/$defs/PatchApplication" } },
+    "extensions": { "$ref": "schema-common.json#/$defs/extensions" }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "PlayerState": {
+      "type": "object",
+      "description": "玩家运行时状态。位置保存为当前场景局部坐标；scene 决定用哪套 bounds 校验。",
+      "required": ["scene", "position"],
+      "properties": {
+        "spawnPointId": { "$ref": "schema-common.json#/$defs/id" },
+        "scene": { "$ref": "schema-common.json#/$defs/id" },
+        "position": { "$ref": "schema-common.json#/$defs/vec3" },
+        "facing": { "$ref": "schema-common.json#/$defs/facing" },
+        "inventory": { "type": "array", "items": { "$ref": "schema-common.json#/$defs/id" } },
+        "badges": { "type": "array", "items": { "$ref": "schema-common.json#/$defs/id" } },
+        "playtimeSeconds": { "type": "number", "minimum": 0 },
+        "checkpointId": { "$ref": "schema-common.json#/$defs/id" }
+      },
+      "additionalProperties": false
+    },
+    "QuestState": {
+      "type": "object",
+      "description": "任务状态。objectiveStates 的键是 objectiveId。",
+      "required": ["status"],
+      "properties": {
+        "status": { "type": "string", "enum": ["locked", "available", "active", "completed", "failed"] },
+        "objectiveStates": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["status"],
+            "properties": {
+              "status": { "type": "string", "enum": ["locked", "active", "completed"] },
+              "progress": { "type": "number", "minimum": 0, "maximum": 1 }
+            },
+            "additionalProperties": false
+          }
+        },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "completedAt": { "type": "string", "format": "date-time" },
+        "attempts": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "RegionState": {
+      "type": "object",
+      "description": "区域解锁与到访状态。",
+      "required": ["unlocked", "visited"],
+      "properties": {
+        "unlocked": { "type": "boolean" },
+        "visited": { "type": "boolean" },
+        "visitCount": { "type": "integer", "minimum": 0 },
+        "firstVisitedAt": { "type": "string", "format": "date-time" },
+        "lastVisitedAt": { "type": "string", "format": "date-time" }
+      },
+      "additionalProperties": false
+    },
+    "ActivityState": {
+      "type": "object",
+      "required": ["status"],
+      "properties": {
+        "status": { "type": "string", "enum": ["locked", "available", "in-progress", "completed", "failed"] },
+        "attempts": { "type": "integer", "minimum": 0 },
+        "bestScore": { "type": "number", "minimum": 0 },
+        "lastAttemptAt": { "type": "string", "format": "date-time" },
+        "evidenceIds": { "type": "array", "items": { "$ref": "schema-common.json#/$defs/id" } }
+      },
+      "additionalProperties": false
+    },
+    "AssessmentState": {
+      "type": "object",
+      "required": ["status"],
+      "properties": {
+        "status": { "type": "string", "enum": ["not-started", "in-progress", "passed", "failed", "review"] },
+        "score": { "type": "number", "minimum": 0 },
+        "maxScore": { "type": "number", "minimum": 0 },
+        "attempts": { "type": "integer", "minimum": 0 },
+        "lastAttemptAt": { "type": "string", "format": "date-time" },
+        "evidenceIds": { "type": "array", "items": { "$ref": "schema-common.json#/$defs/id" } },
+        "feedback": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "EvidenceState": {
+      "type": "object",
+      "required": ["collected"],
+      "properties": {
+        "collected": { "type": "boolean" },
+        "collectedAt": { "type": "string", "format": "date-time" },
+        "payload": { "description": "证据载荷；结构由 EvidenceSpec.artifactSchema 定义。", "type": ["object", "array", "string", "number", "boolean", "null"] },
+        "valid": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "LearningProgress": {
+      "type": "object",
+      "description": "学习进度。按目标与知识点聚合，不复制教学正文。",
+      "required": ["objectives", "summary"],
+      "properties": {
+        "courseId": { "$ref": "schema-common.json#/$defs/id" },
+        "chapterId": { "$ref": "schema-common.json#/$defs/id" },
+        "objectives": { "type": "array", "items": { "$ref": "#/$defs/ObjectiveProgress" } },
+        "knowledgePoints": {
+          "type": "object",
+          "patternProperties": {
+            "^[a-z][a-z0-9]*(?:[.-][a-z0-9][a-z0-9-]*)+$": { "$ref": "#/$defs/KnowledgePointProgress" }
+          },
+          "additionalProperties": false
+        },
+        "summary": { "$ref": "#/$defs/LearningSummary" },
+        "lastUpdatedAt": { "type": "string", "format": "date-time" }
+      },
+      "additionalProperties": false
+    },
+    "ObjectiveProgress": {
+      "type": "object",
+      "required": ["objectiveId", "status"],
+      "properties": {
+        "objectiveId": { "$ref": "schema-common.json#/$defs/id" },
+        "status": { "type": "string", "enum": ["not-started", "learning", "passed", "needs-review"] },
+        "mastery": { "type": "number", "minimum": 0, "maximum": 1 },
+        "knowledgePoints": { "type": "array", "items": { "$ref": "#/$defs/KnowledgePointProgress" } },
+        "evidenceIds": { "type": "array", "items": { "$ref": "schema-common.json#/$defs/id" } },
+        "attempts": { "type": "integer", "minimum": 0 },
+        "lastPracticedAt": { "type": "string", "format": "date-time" }
+      },
+      "additionalProperties": false
+    },
+    "KnowledgePointProgress": {
+      "type": "object",
+      "required": ["knowledgePointId", "status"],
+      "properties": {
+        "knowledgePointId": { "$ref": "schema-common.json#/$defs/id" },
+        "status": { "type": "string", "enum": ["not-started", "learning", "mastered", "needs-review"] },
+        "mastery": { "type": "number", "minimum": 0, "maximum": 1 },
+        "attempts": { "type": "integer", "minimum": 0 },
+        "evidenceIds": { "type": "array", "items": { "$ref": "schema-common.json#/$defs/id" } },
+        "lastPracticedAt": { "type": "string", "format": "date-time" }
+      },
+      "additionalProperties": false
+    },
+    "LearningSummary": {
+      "type": "object",
+      "properties": {
+        "objectivesTotal": { "type": "integer", "minimum": 0 },
+        "objectivesPassed": { "type": "integer", "minimum": 0 },
+        "knowledgePointsTotal": { "type": "integer", "minimum": 0 },
+        "knowledgePointsMastered": { "type": "integer", "minimum": 0 },
+        "overallMastery": { "type": "number", "minimum": 0, "maximum": 1 },
+        "timeOnTaskSeconds": { "type": "number", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "PatchApplication": {
+      "type": "object",
+      "required": ["patchId", "revision", "appliedAt"],
+      "properties": {
+        "patchId": { "$ref": "schema-common.json#/$defs/id" },
+        "revision": { "type": "integer", "minimum": 0 },
+        "appliedAt": { "type": "string", "format": "date-time" },
+        "checksum": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "WorldPatch": {
+      "type": "object",
+      "description": "增量世界补丁。只允许新增、更新、解锁、弃用；不得删除实体或复用 ID。构建时按 baseRevision 顺序应用，编译为 WorldSpec 快照。",
+      "required": ["patchId", "worldId", "baseRevision", "targetRevision", "schemaVersion", "operations", "provenance"],
+      "properties": {
+        "$schema": { "type": "string", "format": "uri-reference" },
+        "patchId": { "$ref": "schema-common.json#/$defs/id" },
+        "worldId": { "$ref": "schema-common.json#/$defs/worldId" },
+        "chapterId": { "$ref": "schema-common.json#/$defs/id" },
+        "baseRevision": { "type": "integer", "minimum": 0 },
+        "targetRevision": { "type": "integer", "minimum": 1 },
+        "schemaVersion": { "$ref": "schema-common.json#/$defs/schemaVersion" },
+        "description": { "type": "string" },
+        "operations": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/PatchOperation" } },
+        "provenance": { "$ref": "schema-common.json#/$defs/provenance" },
+        "quality": { "$ref": "schema-common.json#/$defs/quality" },
+        "extensions": { "$ref": "schema-common.json#/$defs/extensions" }
+      },
+      "additionalProperties": false
+    },
+    "PatchOperation": {
+      "type": "object",
+      "description": "单条补丁操作。add 必须带 value；update 必须带 value 或 path+value；unlock 必须带 condition；deprecate 必须带 replacedBy。",
+      "required": ["op", "entityType", "entityId"],
+      "properties": {
+        "op": { "type": "string", "enum": ["add", "update", "unlock", "deprecate", "replace"] },
+        "entityType": {
+          "type": "string",
+          "enum": ["region", "terrain", "path", "building", "interior", "landmark", "npc", "dialogue", "quest", "activity", "interactable", "assessment", "assetReference", "spawnPoint", "portal", "navigation", "learningMapping", "chapter", "custom"]
+        },
+        "entityId": { "$ref": "schema-common.json#/$defs/id" },
+        "value": { "description": "新增或更新后的实体/字段值。", "type": ["object", "array", "string", "number", "boolean", "null"] },
+        "path": { "type": "string", "description": "JSON Pointer，仅用于 update 局部字段。" },
+        "condition": { "$ref": "schema-common.json#/$defs/condition" },
+        "replacedBy": { "$ref": "schema-common.json#/$defs/id" },
+        "reason": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "SaveEnvelope": {
+      "type": "object",
+      "description": "存档信封。用于跨世界隔离与校验，不替代 WorldState。",
+      "required": ["saveId", "worldId", "state", "createdAt", "updatedAt"],
+      "properties": {
+        "saveId": { "type": "string", "minLength": 3 },
+        "worldId": { "$ref": "schema-common.json#/$defs/worldId" },
+        "state": { "$ref": "#" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "checksum": { "type": "string" },
+        "runtime": { "type": "string" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

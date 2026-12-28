@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>河湾学苑 · 物联网实验室</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="/lab.css">
+<script src="/mqtt.min.js"></script><script type="module" src="/app.mjs"></script>
+</head>
+<body>
+<header>
+ <div class="brand"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#13665d"/><path d="M7 25 Q13 19 20 25 T33 25 M7 30 Q13 24 20 30 T33 30 M10 20 L16 10 L20 16 L24 9 L31 20" stroke="#f6e8be" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+ <div><strong>河湾学苑</strong><span>物联网实验室</span></div></div>
+ <div class="status"><span id="network">MQTT 连接中</span><span id="engine">场景加载中</span></div>
+</header>
+<aside id="heyu" class="heyu-companion" data-open="false" aria-label="河羽课堂助手">
+ <div id="heyuBubble" class="heyu-bubble" role="status" aria-live="polite">你好，我是河羽。今天一起把课题接到真实设备上。</div>
+ <button id="heyuTrigger" class="heyu-trigger" type="button" aria-expanded="false" aria-controls="heyuBubble" title="和河羽聊聊">
+  <img src="/assets/campus/heyu/Heyu.svg" alt="河羽，小小的校园向导" draggable="false"><span>河羽助手</span>
+ </button>
+</aside>
+<main>
+ <div class="bar">
+   <div class="courses"><label for="course">课程</label><select id="course" aria-label="选择课程"></select>
+    <button id="local">读取本机课程</button><button id="import">导入课程包</button><input type="file" id="file" accept=".json" hidden></div>
+   <button id="timing" disabled>按键测时出题</button>
+   <button id="diagnostics" hidden>设备检查</button>
+   <button id="radio" hidden>连接无线台</button>
+   <button id="serial">连接 USB 设备</button>
+ </div>
+ <div id="notice" role="status" hidden></div>
+ <div id="fault" role="alert" hidden><span id="reason"></span> <button id="reload">重新载入</button></div>
+ <div class="layout">
+ <section class="left">
+   <div class="world">
+     <iframe title="河湾学苑三维课堂" id="game" tabindex="-1" allow="autoplay" inert></iframe>
+     <div class="caption"><span id="day">群岛</span> · Godot 课堂</div>
+     <button id="expand" aria-label="放大课堂" aria-pressed="false">放大课堂</button>
+   </div>
+   <section class="sensor">
+     <div><b>环境节点</b><small id="source">模拟光照 · 相对值</small></div>
+     <button id="dark">夜晚</button><input type="range" min="0" max="100" step="1" value="75" aria-label="光照强度" id="light"><button id="bright">白天</button>
+     <output id="level">75%</output>
+   </section>
+   <section class="record">
+     <div><b>本题记录</b><small id="counter">等待首次操作</small></div>
+     <div class="recordActions"><button id="showReview" disabled>回看过程</button><button id="save" disabled>导出本题记录</button></div>
+   </section>
+ </section>
+ <section class="device">
+   <div class="top"><div><small>NODE 01 &nbsp; / &nbsp; <span id="deviceMode">虚拟设备</span></small><h1>通用交互台</h1></div>
+     <button id="reset">重置本题</button></div>
+   <div class="panel">
+     <div id="circle" role="img" aria-label="16 颗反馈灯"><span id="mid">···</span></div>
+     <div><small id="mode">等待下发</small><b id="prog">等待游戏就绪</b><small id="range">请稍候</small></div>
+   </div>
+   <div id="prompt" hidden></div>
+   <div id="head">正在载入河湾群岛…</div>
+   <div id="choices"></div>
+   <div id="dial"><button id="prev" aria-label="逆时针">↶</button><button id="push">按下旋钮</button><button id="next" aria-label="顺时针">↷</button></div>
+   <section id="board" hidden>
+    <div class="pcb"><b>ESP32-S3 固件仿真</b><span id="signal">等待上报</span></div>
+    <div id="pixels" aria-label="板端实际回传的 16 颗仿真灯"></div>
+    <small id="path">上方旋钮经 GPIO 4 / 5 / 6 输入，灯色由板端回传。</small>
+    <div class="analog"><label for="adc">光敏 AO</label><input type="range" id="adc" min="0" max="100" value="75" step="1"><output id="adcValue">75%</output></div>
+    <button id="power" disabled>模拟掉线</button>
+   </section>
+   <div id="detail"></div>
+   <div id="feedback" aria-live="polite">点击选项，或用 ← → 选中后按回车。</div>
+ </section>
+ </div>
+ <details id="wire"><summary>通信记录 <span id="last"></span></summary><ol id="log"></ol></details>
+ <details><summary>怎么体验不同学科？</summary><div class="guide">
+   <p>上方切换课程。右侧同一个旋钮会变成区间选择器、史料配对器、实验控制器或节奏按键。按亮的选项就是当前旋钮所指的位置。完成操作后，选择「提交判定」。</p>
+   <p>二分查找有 15 个编号。第 1 颗灯从正上方开始，顺时针排列，黄色表示中点，第 16 颗留空。历史和地理课用灯环表示进度，可用「撤回上一步」修改。环境节点低于 30% 入夜，高于 55% 恢复白天。</p>
+   <p>带探究环节的课要先选条件并预测，看到结果后再换一组。完成规定组数即可进入现场任务。切课和重置都会清空本题，想保留过程请先点「导出本题记录」。导出 JSON 包含本题操作、来源、模型读数和判分结果，仅保存在本机。</p>
+   <p>在河湾学苑生成课程后，用「读取本机课程」刷新列表，或用「导入课程包」选择 bundle.json 或单个活动 JSON。切换课程会重置本题。实验数据来自游戏模型。USB 模式需要选择运行配套程序的串口。单独启用无线服务时可用「连接无线台」。</p>
+ </div></details>
+</main>
+<dialog id="diagnostic" aria-labelledby="diagTitle">
+  <div class="timeMeta"><span id="diagMode"></span><span id="diagCount"></span></div>
+  <h2 id="diagTitle">交互台检查</h2>
+  <ol id="diagList"></ol>
+  <div id="diagPixels" aria-label="预期灯色，依照灯带输入方向排列"></div>
+  <p id="diagPrompt" role="status"></p>
+  <button id="diagConfirm" hidden>实物灯色与顺序一致</button>
+  <small id="diagNote"></small>
+  <div class="timeActions">
+    <button id="diagClose">返回课堂</button>
+    <button id="diagRepeat">重新检查</button>
+    <button id="diagExport" disabled>导出检查记录</button>
+  </div>
+</dialog>
+<dialog id="review" aria-labelledby="reviewTitle">
+  <div class="reviewTop"><h2 id="reviewTitle"></h2><button id="reviewClose">关闭</button></div>
+  <div id="reviewBody"></div>
+  <button id="reviewSave">导出这份记录</button>
+</dialog>
+<dialog id="measurement" aria-labelledby="timeTitle">
+  <div class="timeMeta"><span id="timeSource"></span><span id="sampleCount">0 / 5</span></div>
+  <select id="sampleMode" aria-label="计时活动">
+    <option value="half">数学 · 半秒挑战</option>
+    <option value="pendulum">物理 · 单摆两次往返</option>
+    <option value="reading">语文 · 朗读与停顿</option>
+    <option value="custom">本课 · 自定义两组对照</option>
+  </select>
+  <h2 id="timeTitle">不用看表，你能按出半秒吗？</h2>
+  <section id="pairPlan" hidden>
+    <small id="linkTitle"></small>
+    <p id="taskGuide"></p>
+    <div class="conditions">
+      <label>甲组条件<input id="conditionA" maxlength="16" placeholder="如 按顺序查找"></label>
+      <label>乙组条件<input id="conditionB" maxlength="16" placeholder="如 二分查找"></label>
+    </div>
+    <label for="hypothesis">你的预测</label>
+    <select id="hypothesis">
+      <option value="">选择两组中位数的关系</option>
+      <option value="A">甲组更长</option>
+      <option value="B">乙组更长</option>
+      <option value="equal">两组相等</option>
+    </select>
+    <p id="planError" role="alert"></p>
+    <button id="beginPair">记下预测，开始计时</button>
+  </section>
+  <section id="capture">
+  <p id="method"></p>
+  <div class="chartKey" id="chartKey">目标线 500 毫秒 · 绿色表示相差不超过 50 毫秒</div>
+  <ol id="bars" aria-label="按压时长"></ol>
+  <button id="hold">按住这里，再松开</button>
+  <p hidden id="physical">请按住实物旋钮，再松开</p>
+  <p id="sampleStatus" role="status"></p>
+  </section>
+  <p class="explain">每次按压需在 80 到 5000 毫秒之间。生成后将切换到新题并清空上一题的进度。取消可返回原题。</p>
+  <div class="timeActions">
+    <button id="cancelSample">取消</button>
+    <button id="repeatSample">重新采集</button>
+    <button id="createMath" disabled>用这组数据出题</button>
+  </div>
+</dialog>
+</body></html>

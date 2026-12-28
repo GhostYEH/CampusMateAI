@@ -22,7 +22,7 @@ python scripts/build_native.py --only asr # 只构建一个单元，跳过跨单
 
 扩展生成在 `app/utils/`，脚本在临时目录先加载新文件，再原子替换正在使用的扩展。`build_text_native.py` 仅为兼容旧入口保留，内部调用统一脚本。
 
-`start_backend.bat` 和 `scripts/magicclass-local.mjs` 只构建并检查当前启用的扩展。设置某个单元为 `original` 后，即使该原生库缺失或损坏，也能用 Python 启动该单元。显式使用 `--only` 可以单独重建回退中的扩展。Docker 在固定 Rust 1.100.0 阶段编译三个 crate，运行镜像只复制 `.so`，构建时执行文本、检索、ASR 和文档分块测试。
+`start_backend.bat` 和 `scripts/start-local.mjs` 只构建并检查当前启用的扩展。设置某个单元为 `original` 后，即使该原生库缺失或损坏，也能用 Python 启动该单元。显式使用 `--only` 可以单独重建回退中的扩展。Docker 在固定 Rust 1.100.0 阶段编译三个 crate，运行镜像只复制 `.so`，构建时执行文本、检索、ASR 和文档分块测试。
 
 运行模式通过启动进程的环境变量控制：
 

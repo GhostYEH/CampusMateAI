@@ -1,0 +1,403 @@
+import {connectFocusCue} from './focus-cue.mjs'
+import {diagnostics} from './diagnostics.mjs'
+import { LabSession } from './session.mjs'
+import { importActivities } from './import.mjs'
+import { mountBoard } from './board.mjs'
+import { connectWiFi } from './radio.mjs'
+import { connectUSB } from './serial.mjs'
+import { timingDialog } from './timing.mjs'
+import { reviewLesson } from './review.mjs'
+const $=id=>document.getElementById(id)
+const show=(id,value)=>$(id).textContent=value
+let heyuTimer
+function guideMessage(message,mood='idle'){
+  const root=$('heyu')
+  const bubble=$('heyuBubble')
+  if(!root||!bubble)return
+  bubble.textContent=message
+  root.dataset.mood=mood
+  clearTimeout(heyuTimer)
+  if(mood!=='idle') heyuTimer=setTimeout(()=>{root.dataset.mood='idle'},4200)
+}
+function notice(msg='') {
+  show('notice',msg)
+  $('notice').hidden=!msg
+  $('notice').classList.toggle('error',!!msg&&!/^(本地读取|已在本页导入)/.test(msg))
+  if(msg)guideMessage(msg,/失败|错误|断开|未连接/.test(msg)?'alert':'info')
+}
+function fault(msg) {
+  show('reason',msg)
+  $('fault').hidden=!msg
+}
+$('reload').onclick=()=>location.reload()
+function expand(on) {
+  document.body.classList.toggle('expanded',on)
+  const label=on?'返回交互台':'放大课堂'
+  show('expand',label)
+  $('expand').setAttribute('aria-label',label)
+  $('expand').setAttribute('aria-pressed',String(on))
+}
+$('expand').onclick=()=>expand(!document.body.classList.contains('expanded'))
+$('heyuTrigger').onclick=()=>{
+  const root=$('heyu')
+  const open=root.dataset.open==='true'
+  root.dataset.open=String(!open)
+  $('heyuTrigger').setAttribute('aria-expanded',String(!open))
+  if(!open)guideMessage('我会陪你观察场景、灯环和设备回传。遇到问题就点我。','welcome')
+}
+function log(msg) {
+  const li=document.createElement('li')
+  li.textContent=new Date().toTimeString().slice(0,8)+'  '+msg
+  $('log').prepend(li)
+  if($('log').children.length>30) $('log').lastChild.remove()
+  show('last',msg)
+}
+const courses=await fetch('/api/courses').then(r=>{
+  if(!r.ok)throw Error('加载课程失败')
+  return r.json()
+}).catch(()=>{fault('课程加载失败，请确认本地服务正在运行。');return []})
+if(!window.mqtt)fault('缺少通信组件。请重新启动实验室。')
+const baseCount=courses.length
+const manual=[]
+function listCourses() {
+  $('course').replaceChildren(...courses.map((c,i)=>new Option(c.title,i)))
+}
+listCourses()
+let cursor=0,screen=null,usb=null,radio=null,board=null,hasSensor=false
+const room='hewan/'+crypto.randomUUID()+'/'
+const active=new Set()
+function counts() {
+  const r=session.record
+  show('counter','已确认 '+r.total+' 次操作 · 串口 '+r.usb+' 次'+(r.firmware?' · 固件仿真 '+r.firmware+' 次':'')+(r.wireless?' · 独立节点 '+r.wireless+' 次':'')+' · 光照 '+r.samples+' 条')
+  $('showReview').disabled=$('save').disabled=!(r.total||r.samples||r.timing)||session.waiting||!!session.frame?.busy
+}
+const session=new LabSession({send,display,sky:night=>{show('day',night?'夜晚':'白天');counts()},log,notice,change:enable})
+function activeDevice(){
+    if(usb&&!usb.hasTiming||radio?.connected&&!radio.hasTiming){
+      notice('设备未声明计时能力。请更新配套固件，或断开设备使用网页计时。')
+      return null
+    }
+    if(board){
+      if(!board.ready||!radio?.connected){notice('仿真板尚未接入，请等待握手完成。');return null}
+      return {source:'firmware',send:key=>board.input(key),pixels:()=>board.pixels}
+    }
+    return {source:usb?'USB':radio?.connected?'MQTT':'virtual'}
+}
+function showOnBoard(view){
+    if(usb)usb.render(view,0)
+    if(radio?.connected)radio.render(view,0)
+}
+const focusCue=connectFocusCue(session,()=>({usb,radio,board,cursor}))
+const inspection=diagnostics({
+  device:activeDevice,display:showOnBoard,restore:reflect,notify:notice,
+  save:data=>saveEvidence(data,'河湾设备检查')
+})
+const clock=timingDialog({
+  lesson:()=>session.activity.timing?.lesson||session.activity.title,
+  device:activeDevice,display:showOnBoard,
+  restore:reflect,
+  create:lesson=>{
+    const old=courses.findIndex(c=>c.timing&&c.timing.kind===lesson.timing.kind)
+    if(old>=0){
+      manual[manual.indexOf(courses[old])]=lesson
+      courses[old]=lesson
+    }else{
+      manual.push(lesson)
+      courses.push(lesson)
+    }
+    listCourses()
+    $('course').value=String(courses.indexOf(lesson))
+    notice()
+    loadCourse()
+  },
+  notify:notice,log
+})
+$('showReview').onclick=()=>reviewLesson(session.record.export(),saveEvidence)
+$('save').onclick=()=>saveEvidence(session.record.export())
+function saveEvidence(evidence,title='河湾课堂记录'){
+  const file=new Blob([JSON.stringify(evidence,null,2)],{type:'application/json;charset=utf-8'})
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(file)
+  link.download=title+'-'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+(evidence.revision?'-'+evidence.revision:'')+'.json'
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+}
+function client(name,topic) {
+  const c=mqtt.connect('ws://'+location.host+'/mqtt',{clientId:name+crypto.randomUUID().slice(0,12),
+    reconnectPeriod:1400,clean:true,queueQoSZero:false,resubscribe:false})
+  c.on('connect',()=>c.subscribe(room+topic,{qos:1},(e,grants)=>{
+    if(e||grants?.some(g=>g.qos>2)) return notice('订阅失败，请刷新重试。')
+    active.add(name)
+    updateNetwork()
+  }))
+  c.on('error',()=>log('连接中断 · '+name))
+  c.on('close',()=>{active.delete(name);updateNetwork()})
+  c.on('message',(t,b)=>{
+    if(!t.startsWith(room))return
+    let packet
+    try {packet=JSON.parse(b.toString())}catch{return}
+    session.receive(t.slice(room.length),packet)
+  })
+  return c
+}
+const game=client('game','event/+')
+const dial=client('dial','binding/dial')
+const light=client('light','binding/light')
+function send(path,data) {
+  const c=path==='event/dial'?dial:path==='event/light'?light:game
+  if(c.connected) c.publish(room+path,JSON.stringify(data),{qos:1,retain:false})
+}
+function updateNetwork() {
+  const online=active.size===3
+  if(!online)inspection.abort()
+  if(!online)clock.abort('课堂通信已断开。恢复后请重新采一组。')
+  show('network',online?'MQTT 已连接':'MQTT '+active.size+'/3')
+  $('network').classList.toggle('up',online)
+  session.network(online)
+  guideMessage(online?'通信链路已接通。可以开始操作旋钮和灯环了。':'我正在等课堂通信恢复，先别急着提交。',online?'ready':'alert')
+}
+function enable() {
+  counts()
+  focusCue.sync()
+  const blocked=!session.canAct
+  for(const btn of document.querySelectorAll('#choices button,#dial button')) btn.disabled=blocked
+  $('diagnostics').hidden=!(usb||radio?.connected)
+  $('diagnostics').disabled=blocked||$('local').disabled
+  $('reset').disabled=!session.ready
+  $('timing').disabled=blocked||$('local').disabled||$('serial').disabled&&!radio
+  for(const el of [$('light'),$('dark'),$('bright')]) el.disabled=!session.online||!session.ready||hasSensor
+  if(session.ready&&!session.screen){
+    if(screen){
+      screen=null
+      radio?.render(null,0)
+      cursor=0
+      $('choices').replaceChildren()
+      show('head','正在切换课程…')
+      show('feedback','等待游戏面板')
+      show('detail','')
+      $('prompt').hidden=true
+      show('mode','等待下发')
+      show('prog','正在切换')
+      show('mid','···')
+      $('circle').querySelectorAll('i').forEach(el=>el.remove())
+    }
+    show('engine','正在同步')
+    $('engine').classList.remove('up')
+  }
+}
+function loadCourse(){
+  focusCue.clear()
+  const course=courses[Number($('course').value)]
+  session.load(course)
+  if(course?.title)guideMessage('已切换到“'+course.title+'”。先读一遍任务，再让设备帮你验证。','info')
+}
+loadCourse()
+window.hewangLab=session.bridge
+window.hewangLab.failed=msg=>fault(String(msg||'三维课堂加载失败。'))
+$('game').src='/play/index.html?world=world.shell.hewang'
+setInterval(()=>session.tick(),650)
+setTimeout(()=>{if(!session.ready)notice('场景加载时间较长。请确认浏览器已开启硬件加速，必要时刷新页面。')},60000)
+function display(packet) {
+  fault('')
+  if(/^(设备响应较慢|场景加载时间较长)/.test($('notice').textContent))notice()
+  show('engine','Godot 已就绪')
+  $('engine').classList.add('up')
+  cursor=screen && JSON.stringify(screen.buttons)===JSON.stringify(packet.buttons)?cursor:0
+  screen=packet
+  $('choices').replaceChildren()
+  for(const [i,opt] of screen.buttons.entries()){
+    const btn=document.createElement('button')
+    const tag=document.createElement('em')
+    tag.textContent=opt.on?'✓':String(i+1).padStart(2,'0')
+    btn.append(tag,document.createTextNode(opt.label))
+    btn.className=(opt.on?'picked ':'')+opt.act
+    btn.onclick=e=>{if(e.detail<2)choose(i)}
+    $('choices').append(btn)
+  }
+  $('circle').querySelectorAll('i').forEach(el=>el.remove())
+  screen.leds.forEach((color,i)=>{
+    const el=document.createElement('i')
+    el.className=color
+    el.style.transform='translate(-50%,-50%) rotate('+i*22.5+'deg) translateY(-38px)'
+    $('circle').append(el)
+  })
+  show('mid',screen.ok===true?'✓':screen.ok===false?'×':screen.span?.[2]??'·')
+  show('mode',screen.mode)
+  const params=session.activity.interaction.params
+  const helper=screen.stage==='explore'?params.exploration.context:params.prompt
+  const context=screen.stage==='explore'&&params.exploration.kind==='logic'?
+    helper+'  P 表示'+params.exploration.p+'，Q 表示'+params.exploration.q+'。':helper
+  show('prompt',context)
+  $('prompt').hidden=packet.ok===true||!helper||screen.head===context
+  show('head',screen.head)
+  show('prog',screen.progress)
+  show('range',screen.span?'区间 '+screen.span[0]+' – '+screen.span[1]+'  ·  黄灯为中点':screen.ok===true?'已通过':screen.ok===false?'需要调整':'旋钮选择 · 按下确认')
+  show('detail',screen.detail===helper?'':screen.detail)
+  show('feedback',[screen.feedback,screen.score].filter(Boolean).join('\n')||'点击选项，或用 ← → 选中后按回车。')
+  $('feedback').className=screen.ok===true?'good':screen.ok===false||screen.feedback.startsWith('再想')?'warn':''
+  guideMessage(screen.ok===true?'完成得很好。把这次结果和灯环状态一起记下来吧。':screen.ok===false?'再观察一次中点和区间，河羽陪你重新试。':'先看灯环颜色，再用旋钮选中答案。',screen.ok===true?'success':screen.ok===false?'alert':'info')
+  log('↓ binding/dial · v'+packet.rev+' #'+packet.seq+' · '+screen.mode+' · '+screen.progress+(screen.ok===true?' · 通过':''))
+  reflect()
+}
+function reflect() {
+  if(clock.active||inspection.active)return
+  Array.from($('choices').children).forEach((btn,i)=>btn.classList.toggle('focus',i===cursor))
+  if(usb && screen) usb.render(screen,cursor)
+  if(radio && screen) radio.render(screen,cursor)
+}
+function spin(dir) {
+  if(inspection.active||clock.active||$('review').open||$('push').disabled)return
+  cursor=(cursor+dir+screen.buttons.length)%screen.buttons.length
+  focusCue.input()
+  reflect()
+}
+function choose(index,physical=false) {
+  if(inspection.active||clock.active||$('review').open)return
+  if(session.canAct)focusCue.input()
+  session.choose(index,physical)
+}
+function pressOnDevice(source){
+  if(inspection.active)return inspection.press()
+  if(!clock.press())choose(cursor,source)
+}
+const turnOnDevice=d=>inspection.active?inspection.spin(d):spin(d)
+const durationOnDevice=ms=>inspection.active?inspection.duration(ms):clock.duration(ms)
+function setLight(value,physical=false) {
+  $('light').value=value
+  show('level',value+'%')
+  session.light(value,physical)
+}
+$('course').onchange=()=>{notice();loadCourse()}
+$('reset').onclick=()=>{notice();loadCourse()}
+function dialInput(key) {
+  if(!session.canAct)return
+  if(board?.input(key))return
+  if(key==='P')choose(cursor)
+  else spin(key==='L'?-1:1)
+}
+$('prev').onclick=()=>dialInput('L')
+$('next').onclick=()=>dialInput('R')
+$('push').onclick=e=>{if(e.detail<2)dialInput('P')}
+$('light').oninput=e=>setLight(+e.target.value)
+$('dark').onclick=()=>setLight(15)
+$('bright').onclick=()=>setLight(80)
+window.addEventListener('keydown',e=>{
+  if(inspection.active||clock.active||$('review').open)return
+  if(e.key==='Escape')expand(false)
+  if(document.body.classList.contains('expanded'))return
+  if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,select,summary'))return
+  if(['ArrowLeft','ArrowRight','Enter'].includes(e.key)) {
+    if(e.key==='Enter'&&e.repeat){e.preventDefault();return}
+    if(e.key==='Enter'&&e.target.closest('button'))return
+    e.preventDefault()
+    if(e.key==='Enter')dialInput('P')
+    else {
+      if(e.target.closest('button'))e.target.blur()
+      dialInput(e.key==='ArrowLeft'?'L':'R')
+    }
+  }
+})
+$('local').onclick=async()=>{
+  $('local').disabled=true
+  enable()
+  try {
+    const {groups,skipped}=await fetch('/api/local-courses',{headers:{'X-Lab-Action':'read'}}).then(r=>r.json())
+    if(!groups.length)return notice('本机暂时没有兼容的课程，可先试用示例或导入课程包。')
+    const found=groups.flatMap((g,i)=>g.items.map(a=>({...a,title:'本机 '+(i+1)+' · '+a.title})))
+    courses.splice(baseCount,Infinity,...manual,...found)
+    listCourses()
+    $('course').value=String(baseCount+manual.length)
+    loadCourse()
+    notice('本地读取 '+groups.length+' 个课程包，共 '+found.length+' 个活动。最新生成的排在前面。'+(skipped?'已跳过 '+skipped+' 个不兼容活动。':''))
+  } catch {notice('本机课程读取失败，请重试。')}
+  finally {$('local').disabled=false;enable()}
+}
+$('import').onclick=()=>$('file').click()
+$('file').onchange=async e=>{
+  const file=e.target.files[0]
+  if(!file)return
+  try {
+    if(file.size>12e6)throw Error('请使用 12 MB 以内的 JSON 课程包。')
+    const {result,skipped,reasons}=importActivities(JSON.parse((await file.text()).replace(/^\uFEFF/,'')))
+    if(!result.length)throw Error('未找到兼容的课堂活动。'+(Object.keys(reasons)[0]||'请检查课堂绑定')+'。当前题目保持不变。')
+    if(courses.length+result.length>3000)throw Error('本页活动过多，请刷新后只导入需要的课包。')
+    const start=courses.length
+    manual.push(...result)
+    courses.push(...result)
+    listCourses()
+    $('course').value=String(start)
+    loadCourse()
+    notice('已在本页导入 '+result.length+' 个活动，跳过 '+skipped+' 个不兼容活动。')
+  } catch(err){notice(err instanceof SyntaxError?'文件不是有效的 JSON。':err.message)}
+  finally {e.target.value=''}
+}
+function serialState(link) {
+  inspection.abort()
+  clock.abort('串口设备已变化。请重新采一组。')
+  usb=link
+  $('radio').disabled=!!link
+  show('serial',usb?'断开 USB':'连接 USB 设备')
+  show('deviceMode',usb?'USB 交互台':'虚拟设备')
+  sensorState(!!link?.hasLight)
+  reflect()
+}
+function sensorState(connected) {
+  hasSensor=connected
+  show('source',connected?(board?'固件仿真光敏':radio?'独立节点光敏':'USB 光敏')+' · 相对值':'模拟光照 · 相对值')
+  enable()
+}
+$('serial').onclick=async()=>{
+  if(!navigator.serial)return notice('当前浏览器不支持 Web Serial。请在电脑上用 Chrome 或 Edge 打开本页。')
+  $('serial').disabled=true
+  $('radio').disabled=true
+  try{
+    if(usb){await usb.close();return}
+    const link=await connectUSB({
+      spin:turnOnDevice,press:()=>pressOnDevice(true),duration:durationOnDevice,
+      sensor:v=>{inspection.abort();clock.abort('开发板已重新启动。请重新采一组。');sensorState(v)},
+      light:v=>{if(!hasSensor)sensorState(true);setLight(v,true)},
+      closed:msg=>{serialState(null);notice(msg)}
+    })
+    serialState(link)
+    notice()
+  }catch(err){if(err.name!=='NotFoundError')notice('设备未连接。'+err.message)}
+  finally{$('serial').disabled=false;$('radio').disabled=!!usb;enable()}
+}
+fetch('/api/lab').then(r=>r.json()).then(info=>{
+  $('radio').hidden=!info.wireless
+  if(info.simulation)board=mountBoard({notice,attach:()=>$('radio').click(),detach:()=>closeRadio(),ticket:()=>radio?.ticket})
+}).catch(()=>notice('设备模式读取失败。请确认本机服务正常后刷新。'))
+function closeRadio(message=''){
+  inspection.abort()
+  clock.abort('节点已断开。请重新采一组。')
+  radio?.close()
+  radio=null
+  show('radio','连接无线台')
+  $('serial').disabled=false
+  show('deviceMode','虚拟设备')
+  sensorState(false)
+  notice(message)
+}
+$('radio').onclick=()=>{
+  if(radio)return closeRadio()
+  if(usb)return
+  show('radio','断开无线台')
+  $('serial').disabled=true
+  show('deviceMode','等待节点 · 虚拟设备')
+  notice()
+  radio=connectWiFi({
+    spin:turnOnDevice,press:()=>pressOnDevice(board?'firmware':'MQTT'),
+    duration:durationOnDevice,light:v=>setLight(v,board?'firmware':'MQTT'),
+    status:(linked,light,reason)=>{
+      inspection.abort()
+      clock.abort('节点连接状态变化。请重新采一组。')
+      show('deviceMode',linked?(board?'固件仿真 · MQTT':'独立 MQTT 节点'):'等待节点 · 虚拟设备')
+      log(linked?'独立 MQTT 节点已连接':'独立节点已断开')
+      sensorState(linked&&light)
+      notice(reason)
+    },
+    closed:closeRadio
+  })
+  reflect()
+}
+enable()

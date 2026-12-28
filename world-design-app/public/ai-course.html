@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="给出一个问题，在河湾学苑结识伙伴、寻找线索、实地验证。"
+    />
+    <title>AI 课程生成 · World Design Studio</title>
+    <link rel="stylesheet" href="./ai-course.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="page-header">
+        <div class="header-title">
+          <h1>河湾学苑 · 设计探索任务</h1>
+          <p>给出课题或讲义。导师会在群岛上提出问题、提供线索，等你带着发现回来。</p>
+        </div>
+        <div class="header-status" id="health-badge" data-state="checking">
+          <span class="dot"></span>
+          <span id="health-text">检查服务…</span>
+        </div>
+      </header>
+
+      <main class="page-main">
+        <section class="card form-card" aria-labelledby="form-title">
+          <h2 id="form-title">这次想探究什么？</h2>
+
+          <form id="course-form" novalidate>
+            <label class="field">
+              <span>学习主题 <small>上传资料时可留空</small></span>
+              <input
+                type="text"
+                id="course-name"
+                maxlength="120"
+                placeholder="例如：摆长如何影响单摆周期"
+                autocomplete="off"
+              />
+            </label>
+
+            <div class="field pathway">
+              <span>探索目标 <small>9 类 · 36 个细分目标</small></span>
+              <div class="path-choice">
+                <select id="lesson-family" aria-label="探索方式"><option value="">自动识别</option></select>
+                <select id="lesson-path" aria-label="细分目标" disabled><option value="">跟随大类</option></select>
+              </div>
+              <p id="path-guide" aria-live="polite">输入主题后由教学团队选择，也可以指定要练的能力。</p>
+            </div>
+            <div class="field pathway">
+              <span>学科专题 <small id="specialty-count"></small></span>
+              <div class="path-choice">
+                <select id="specialty-discipline" aria-label="学科大类"><option value="">自动识别</option></select>
+                <select id="specialty-topic" aria-label="学科专题" disabled><option value="">跟随课题</option></select>
+              </div>
+              <p id="specialty-guide" aria-live="polite">专题会决定优先拜访的 NPC、设施和现场玩法。</p>
+            </div>
+            <label class="field">
+              <span>学习阶段 <small>影响讲解语气和挑战长度</small></span>
+              <select id="education-level">
+                <option value="">自动判断</option>
+                <option value="primary">小学</option>
+                <option value="junior">初中</option>
+                <option value="senior">高中</option>
+                <option value="undergraduate">本科</option>
+                <option value="graduate">研究生</option>
+                <option value="vocational">职业教育</option>
+                <option value="general">通用学习</option>
+              </select>
+            </label>
+            <div class="field">
+              <span>课程资料文件 <small>选填</small></span>
+              <div
+                class="dropzone"
+                id="dropzone"
+                tabindex="0"
+                role="button"
+                aria-label="选择或拖拽上传课程资料文件"
+              >
+                <input type="file" id="file-input" class="visually-hidden" accept=".md,.txt,.json,.csv,.pdf,.docx,.pptx" />
+                <p class="dropzone-main">点击选择文件，或将文件拖拽到此处</p>
+                <p class="dropzone-hint">支持 .md / .txt / .json / .csv / .pdf / .docx / .pptx</p>
+                <p class="dropzone-pptx">
+                  注意：.pptx 仅抽取基础文本，版式、表格、图表与备注会丢失。
+                </p>
+              </div>
+              <div class="file-chip" id="file-chip" hidden>
+                <span class="file-chip-name" id="file-chip-name"></span>
+                <button type="button" class="file-chip-remove" id="file-chip-remove" aria-label="移除文件">×</button>
+              </div>
+            </div>
+
+            <fieldset class="field mode-field">
+              <legend>生成模式</legend>
+              <label class="mode-option">
+                <input type="radio" name="mode" value="deterministic" />
+                <span>
+                  <strong>离线</strong>
+                  <small>可使用讲义或内置主题。河湾学苑支持单摆、滑动摩擦、欧姆定律、二分查找、一次函数、二次函数、矩阵的秩、算术平均数、杠杆平衡、日影观测、英语问路和四拍节奏。</small>
+                </span>
+              </label>
+              <label class="mode-option">
+                <input type="radio" name="mode" value="hybrid" />
+                <span>
+                  <strong>混合</strong>
+                  <small>模型分工备课，单个环节失败时用已有材料补齐。新课题需要模型连接。</small>
+                </span>
+              </label>
+              <label class="mode-option">
+                <input type="radio" name="mode" value="ai" checked />
+                <span>
+                  <strong>AI 增强</strong>
+                  <small>河湾学苑由本机 AI 分工备课。必需环节未通过时停止发布，保留失败原因。</small>
+                </span>
+              </label>
+              <div id="mode-note" aria-live="polite"></div>
+            </fieldset>
+
+            <div class="course-prefs">
+            <label class="field">
+              <span>预计时长</span>
+              <select id="course-duration">
+                <option value="">自动</option>
+                <option value="15">15 分钟</option>
+                <option value="20">20 分钟</option>
+                <option value="45">45 分钟</option>
+                <option value="60">60 分钟</option>
+                <option value="90">90 分钟</option>
+                <option value="120">120 分钟</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>教学骨架</span>
+              <select id="template-select">
+                <option value="auto">自动匹配</option>
+              </select>
+            </label>
+            </div>
+
+            <label class="field">
+              <span>世界布局 <small>每门新主题课独立保存</small></span>
+              <select id="world-shell-select">
+                <option value="shell.hewang" selected>河湾学苑 · 向岛上的伙伴提问</option>
+                <option value="master">全场景预制校园（按课程开放三处）</option>
+                <option value="fixed">轻量固定世界（三场所）</option>
+                <option value="random">每课单独设计地图</option>
+              </select>
+            </label>
+
+            <div class="form-actions">
+              <button type="submit" class="primary-btn" id="generate-btn">安排探索任务</button>
+              <a class="ghost-link" href="./index.html">返回工作台</a>
+            </div>
+            <p class="form-note" id="form-note" role="status"></p>
+          </form>
+        </section>
+
+        <section class="card status-card" aria-labelledby="status-title">
+          <section class="route-preview" id="route-preview" hidden aria-live="polite"></section>
+          <h2 id="status-title">选一个课题试试</h2>
+          <div class="status-empty" id="status-empty">
+            <a class="world-gate-link" href="/play/index.html?world=world.shell.hewang"><span><small>河湾学苑</small>
+              <b>先去岛上逛逛</b><span>找引导员阿禾说说你想学什么，或自行探索。</span></span>
+              <strong>进入世界 ↗</strong></a>
+            <div id="topic-samples">
+              <button type="button" data-topic="四拍节奏的听辨与复现"><small>音乐　·　露天剧场</small><b>听鼓点，找出停顿</b>跟着光点听一小节，排出鼓点，试听自己的节奏。</button>
+              <button type="button" data-topic="太阳高度角如何改变一米竖杆的影长"><small>天文　·　日影观测</small><b>为什么正午的影子短</b>调节太阳高度角，对照影尖位置和三组读数。</button>
+              <button type="button" data-topic="初中英语，在港口向路人问路并确认路线"><small>英语　·　港口对话</small><b>帮旅人确认路线</b>听清地标和转向，信息不全时再追问一句。</button>
+              <button type="button" data-topic="摆长如何影响单摆周期"><small>物理　·　模拟实验</small><b>摆长如何影响单摆周期</b>做出预测，比较三组周期，再自由调节摆长。</button>
+              <button type="button" data-topic="二分查找的适用条件与区间更新"><small>算法　·　逐步推演</small><b>二分查找的区间更新</b>在有序数列中寻找目标，逐轮排除候选值。</button>
+              <button type="button" data-topic="历史课如何用不同史料交叉验证一件事"><small>历史　·　证据对照</small><b>如何交叉验证两份史料</b>比较材料来源和叙述差异，判断依据是否充分。</button>
+              <button type="button" data-topic="初中语文：用具体例句区分比喻和拟人"><small>语文　·　案例挑战</small><b>比喻与拟人的区别</b>给例句分类，判断修辞手法，回到导师身边说明原因。</button>
+            </div>
+            <p>也可以点选课题，生成后直接进入世界。T 找导师，E 交谈，M 查看设施。</p>
+            <div id="recent-studios"></div>
+          </div>
+
+          <div class="status-body" id="status-body" hidden>
+            <div class="status-meta">
+              <span class="meta-item">任务 ID：<code id="job-id">—</code></span>
+              <span class="meta-item">当前阶段：<span id="job-stage">—</span></span>
+              <span class="meta-item">已用时：<span id="job-elapsed">—</span></span>
+            </div>
+            <div class="stage-grid" id="stage-grid" aria-label="流水线阶段"></div>
+            <div id="agent-list" aria-live="polite"></div>
+          </div>
+
+          <div class="result-card" id="result-card" hidden></div>
+          <div class="failed-card" id="failed-card" hidden></div>
+        </section>
+      </main>
+
+      <section class="card worlds-card" aria-labelledby="worlds-title">
+        <div class="worlds-head">
+          <h2 id="worlds-title">已发布世界</h2>
+          <button type="button" class="ghost-btn" id="refresh-worlds">刷新列表</button>
+        </div>
+        <div class="worlds-table-wrap">
+          <table class="worlds-table">
+            <thead>
+              <tr>
+                <th>世界</th>
+                <th>课程</th>
+                <th>版本</th>
+                <th>模式</th>
+                <th>素材数</th>
+                <th>发布时间</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="worlds-tbody">
+              <tr><td colspan="7" class="worlds-empty">加载中…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="./ai-course.js"></script>
+  </body>
+</html>

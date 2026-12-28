@@ -1,0 +1,19 @@
+ASSET LICENSE RECORD
+=====================
+
+Asset:    Pedestal
+Author:   Quaternius
+Pack:     Quaternius Low Poly Buildings
+Source:   Poly Pizza
+Page:     https://poly.pizza/m/wUeoDKnFBF
+Model:    https://static.poly.pizza/cc5afa7b-86ed-44d0-9521-709ade03fda3.glb
+License:  Creative Commons Zero 1.0 Universal (Public Domain Dedication)
+License:  https://creativecommons.org/publicdomain/zero/1.0/
+Captured: 2026-12-06
+
+The Poly Pizza model page was captured as page.html; the parsed metadata is in
+meta.json. Both are retained in this folder as license/provenance evidence.
+
+This model was imported into Blender-free tooling (trimesh), re-scaled,
+re-oriented, re-materialed and re-exported as a self-contained GLB for the
+project. The original license continues to apply to the derivative.

@@ -1,0 +1,45 @@
+{
+  "templateId": "tpl.laboratory",
+  "version": "1.0.0",
+  "title": "力场实验场",
+  "englishTitle": "Force Field Laboratory",
+  "subtitle": "一座线性展开的实验场：南门计量、中央矢量广场、两侧实验楼、北侧测试轨道、深处力场核心。",
+  "theme": "灰钢与青绿玻璃的实验场；管线、测试台、轨道的工业盆地。",
+  "grammar": "grammar.laboratory",
+  "biome": "biome.industrial-basin",
+  "subjectAreas": [
+    "natural-science",
+    "medicine-health",
+    "engineering",
+    "interdisciplinary"
+  ],
+  "colors": {
+    "skyTop": "#6C7F80",
+    "skyHorizon": "#DDE4DD",
+    "ground": "#B8C0B4",
+    "path": "#D8D3C4",
+    "structure": "#DDE2DC",
+    "accent": "#2F7F78",
+    "gold": "#C98A3A",
+    "regionDefault": "#C9D0C6"
+  },
+  "counts": {
+    "regions": 7,
+    "buildings": 4,
+    "interiors": 2,
+    "npcs": 5,
+    "knowledgeSlots": 4,
+    "paths": 6,
+    "interactables": 7
+  },
+  "playableLoop": [
+    "与引导员对话",
+    "查看地图碑",
+    "进入至少一座建筑",
+    "点亮三处教学知识槽",
+    "在终审终端完成模板校准"
+  ],
+  "specPath": "res://data/templates/tpl.laboratory.json",
+  "entryScene": "res://scenes/template/TemplateWorld.tscn",
+  "baseWorld": true
+}

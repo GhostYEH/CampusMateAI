@@ -1,0 +1,150 @@
+{
+  "contract": "learning-design",
+  "designId": "ld-83ef354ded75",
+  "basicInformation": {
+    "subject": "化学",
+    "subjectArea": "chemistry",
+    "topic": "化学键与官能团反应",
+    "targetAudience": "本科学习者",
+    "audienceCode": "general",
+    "difficulty": 3,
+    "estimatedDuration": 45,
+    "language": "zh-CN"
+  },
+  "learningObjectives": [
+    {
+      "objectiveId": "goal.organic.1",
+      "description": "能区分 sp3/sp2/sp 杂化并预测分子构型",
+      "cognitiveLevel": "understand",
+      "expectedEvidence": "提交与「能区分 sp3/sp2/sp 杂化并预测分子构型」对应的可观察证据并通过探针判定。",
+      "difficulty": 3,
+      "knowledgePointIds": [
+        "kp.organic.hybrid"
+      ],
+      "prerequisites": []
+    },
+    {
+      "objectiveId": "goal.organic.2",
+      "description": "能根据官能团判断可能的反应类型并写出反应方程式",
+      "cognitiveLevel": "apply",
+      "expectedEvidence": "提交与「能根据官能团判断可能的反应类型并写出反应方程式」对应的可观察证据并通过探针判定。",
+      "difficulty": 3,
+      "knowledgePointIds": [
+        "kp.organic.group",
+        "kp.organic.sn"
+      ],
+      "prerequisites": []
+    },
+    {
+      "objectiveId": "goal.organic.3",
+      "description": "能辨认构造异构与立体异构并说明差异",
+      "cognitiveLevel": "analyze",
+      "expectedEvidence": "提交与「能辨认构造异构与立体异构并说明差异」对应的可观察证据并通过探针判定。",
+      "difficulty": 3,
+      "knowledgePointIds": [
+        "kp.organic.isomer"
+      ],
+      "prerequisites": []
+    }
+  ],
+  "knowledgeStructure": [
+    {
+      "knowledgePointId": "kp.organic.hybrid",
+      "title": "杂化轨道与分子构型",
+      "type": "structure",
+      "difficulty": 2,
+      "keyConcepts": [
+        "杂化轨道与分子构型"
+      ],
+      "sourceRefs": []
+    },
+    {
+      "knowledgePointId": "kp.organic.group",
+      "title": "官能团与反应类型",
+      "type": "relation",
+      "difficulty": 2,
+      "keyConcepts": [
+        "官能团与反应类型"
+      ],
+      "sourceRefs": []
+    },
+    {
+      "knowledgePointId": "kp.organic.sn",
+      "title": "亲核取代反应",
+      "type": "procedure",
+      "difficulty": 2,
+      "keyConcepts": [
+        "亲核取代反应"
+      ],
+      "sourceRefs": []
+    },
+    {
+      "knowledgePointId": "kp.organic.isomer",
+      "title": "同分异构现象",
+      "type": "structure",
+      "difficulty": 2,
+      "keyConcepts": [
+        "同分异构现象"
+      ],
+      "sourceRefs": []
+    }
+  ],
+  "assessmentDesign": [
+    {
+      "assessmentId": "ab.goal.organic.1",
+      "objectiveId": "goal.organic.1",
+      "assessmentType": "performance-task",
+      "expectedResult": "依据「能区分 sp3/sp2/sp 杂化并预测分子构型」提交证据，达到通过标准。",
+      "evaluationCriteria": [
+        {
+          "level": "meets",
+          "criterion": "能区分 sp3/sp2/sp 杂化并预测分子构型"
+        }
+      ],
+      "knowledgePointIds": [
+        "kp.organic.hybrid"
+      ]
+    },
+    {
+      "assessmentId": "ab.goal.organic.2",
+      "objectiveId": "goal.organic.2",
+      "assessmentType": "performance-task",
+      "expectedResult": "依据「能根据官能团判断可能的反应类型并写出反应方程式」提交证据，达到通过标准。",
+      "evaluationCriteria": [
+        {
+          "level": "meets",
+          "criterion": "能根据官能团判断可能的反应类型并写出反应方程式"
+        }
+      ],
+      "knowledgePointIds": [
+        "kp.organic.group",
+        "kp.organic.sn"
+      ]
+    },
+    {
+      "assessmentId": "ab.goal.organic.3",
+      "objectiveId": "goal.organic.3",
+      "assessmentType": "performance-task",
+      "expectedResult": "依据「能辨认构造异构与立体异构并说明差异」提交证据，达到通过标准。",
+      "evaluationCriteria": [
+        {
+          "level": "meets",
+          "criterion": "能辨认构造异构与立体异构并说明差异"
+        }
+      ],
+      "knowledgePointIds": [
+        "kp.organic.isomer"
+      ]
+    }
+  ],
+  "quality": {
+    "ok": true,
+    "status": "review",
+    "errors": [],
+    "warnings": []
+  },
+  "provenance": {
+    "deterministic": true,
+    "llmUsed": false
+  }
+}

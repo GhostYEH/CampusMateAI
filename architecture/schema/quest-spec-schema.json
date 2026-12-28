@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://world-contract.local/schema/quest-spec-schema.json",
+  "title": "QuestSpec",
+  "description": "任务合同。任务只声明目标、活动、证据与解锁关系；任务正文与教学目标仍由 Learning Design / Game Design 拥有，这里只做引用与编排。",
+  "type": "object",
+  "required": ["questId", "title", "type"],
+  "properties": {
+    "questId": { "$ref": "schema-common.json#/$defs/id" },
+    "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "type": {
+      "type": "string",
+      "enum": ["main", "side", "optional", "tutorial", "daily", "challenge", "custom"],
+      "description": "任务类型。main 主线；side 支线；optional 可选；tutorial 教学。"
+    },
+    "chapterId": { "$ref": "schema-common.json#/$defs/id" },
+    "giver": { "$ref": "schema-common.json#/$defs/id", "description": "发布任务的 NPC ID。" },
+    "regionId": { "$ref": "schema-common.json#/$defs/id", "description": "接取或主要发生的区域 ID。" },
+    "prerequisites": {
+      "type": "array",
+      "items": { "$ref": "schema-common.json#/$defs/condition" },
+      "description": "前置条件。v1 常写任务 ID 字符串；新内容推荐条件对象。必须无环。"
+    },
+    "prerequisiteQuestIds": {
+      "type": "array",
+      "items": { "$ref": "schema-common.json#/$defs/id" },
+      "description": "显式前置任务 ID，便于验证器构建 DAG。"
+    },
+    "objectiveIds": {
+      "type": "array",
+      "items": { "$ref": "schema-common.json#/$defs/id" },
+      "description": "关联的学习目标 ID，例如 goal.1；允许引用 Learning Design 外部 ID。"
+    },
+    "objectives": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/ObjectiveSpec" },
+      "description": "任务内目标明细。可省略，仅用 objectiveIds 引用外部目标。"
+    },
+    "activityIds": {
+      "type": "array",
+      "items": { "$ref": "schema-common.json#/$defs/id" },
+      "description": "完成任务所需活动 ID。"
+    },
+    "evidenceIds": {
+      "type": "array",
+      "items": { "$ref": "schema-common.json#/$defs/id" },
+      "description": "完成任务产出的证据 ID。"
+    },
+    "evidence": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/EvidenceSpec" },
+      "description": "证据明细。可省略，仅用 evidenceIds 引用评估合同。"
+    },
+    "completion": { "type": "string", "description": "完成条件的自然语言说明。机器判定请用 unlockCondition 或 assessment。" },
+    "rewards": { "$ref": "#/$defs/RewardSpec" },
+    "mapBadge": { "$ref": "schema-common.json#/$defs/vec2", "description": "地图任务标记落点 [x,z]。" },
+    "unlockCondition": { "$ref": "schema-common.json#/$defs/condition", "description": "任务可接取条件。未设置时由 prerequisites 推导。" },
+    "failCondition": { "$ref": "schema-common.json#/$defs/condition" },
+    "repeatable": { "type": "boolean", "default": false },
+    "order": { "type": "integer", "minimum": 0, "description": "同章节内的推荐顺序；不替代 prerequisites。" },
+    "revision": { "$ref": "schema-common.json#/$defs/revision" },
+    "extensions": { "$ref": "schema-common.json#/$defs/extensions" }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "ObjectiveSpec": {
+      "type": "object",
+      "description": "任务内目标。objectiveId 可引用外部 goal.*，也可在本任务内新建。",
+      "required": ["objectiveId", "title"],
+      "properties": {
+        "objectiveId": { "$ref": "schema-common.json#/$defs/id" },
+        "title": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" },
+        "type": {
+          "type": "string",
+          "enum": ["knowledge", "practice", "diagnose", "project", "exploration", "conversation", "assessment", "custom"],
+          "description": "目标类型。"
+        },
+        "knowledgePointIds": { "type": "array", "items": { "$ref": "schema-common.json#/$defs/id" } },
+        "activityIds": { "type": "array", "items": { "$ref": "schema-common.json#/$defs/id" } },
+        "assessmentId": { "$ref": "schema-common.json#/$defs/id" },
+        "required": { "type": "boolean", "default": true },
+        "order": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "EvidenceSpec": {
+      "type": "object",
+      "description": "学习证据。证据是评估的输入，不是分数本身。",
+      "required": ["evidenceId", "title", "type"],
+      "properties": {
+        "evidenceId": { "$ref": "schema-common.json#/$defs/id" },
+        "title": { "type": "string", "minLength": 1 },
+        "type": {
+          "type": "string",
+          "enum": ["artifact", "record", "answer", "observation", "project", "quiz", "report", "custom"],
+          "description": "证据形态。artifact 作品；record 过程记录；answer 单题作答；report 报告。"
+        },
+        "producedByActivityId": { "$ref": "schema-common.json#/$defs/id" },
+        "assessmentId": { "$ref": "schema-common.json#/$defs/id" },
+        "required": { "type": "boolean", "default": true },
+        "artifactSchema": { "type": "string", "description": "证据载荷的结构名或 Schema 引用，不写文件路径。" },
+        "description": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "RewardSpec": {
+      "type": "object",
+      "description": "任务奖励。只声明解锁与物品，不写数值公式或引擎事件。",
+      "properties": {
+        "unlockRegions": { "type": "array", "items": { "$ref": "schema-common.json#/$defs/id" } },
+        "unlockQuests": { "type": "array", "items": { "$ref": "schema-common.json#/$defs/id" } },
+        "unlockDialogue": { "type": "array", "items": { "$ref": "schema-common.json#/$defs/id" } },
+        "items": { "type": "array", "items": { "$ref": "schema-common.json#/$defs/id" } },
+        "completeWorld": { "type": "boolean", "default": false },
+        "experience": { "type": "number", "minimum": 0 },
+        "flags": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    }
+  }
+}

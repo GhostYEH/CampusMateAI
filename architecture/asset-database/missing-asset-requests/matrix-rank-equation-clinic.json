@@ -1,0 +1,239 @@
+{
+  "schemaVersion": "1.0.0",
+  "createdAt": "2026-12-06T00:00:00+08:00",
+  "requestedBy": "Agent 03 · Asset Database",
+  "course": "大学线性代数 · 矩阵的秩",
+  "scene": "24×18 m 增广矩阵诊断室 / 可逆性观测台",
+  "policy": "semantic-neighbor → modular-composition → procedural → MAR",
+  "sourceQuery": "architecture/asset-database/queries/matrix-rank-equation-clinic.json",
+  "lineage": "基于 WorldDesign-矩阵的秩/MissingAssets.json 的 26 条旧请求，已比对 138 件库：草地、路径、水、树、岩石、断崖已被新库满足；6 个通用角色可覆盖部分角色位，但命名 NPC 的专属造型仍未满足；矩阵专用设备、屋顶、标牌、天空盒、音频、VFX、UI 仍缺。",
+  "requests": [
+    {
+      "requestId": "MAR-MATRIX-PROP-001",
+      "workingName": "矩阵整备台（3×4 全息矩阵面板）",
+      "category": "equipment",
+      "subcategory": "matrix-console",
+      "semanticTags": ["矩阵", "演示台", "全息", "3x4", "主元", "matrix", "console", "holographic", "pivot"],
+      "dimensions": {"width": 2.4, "height": 1.2, "depth": 0.8, "unit": "m"},
+      "pivot": "bottom-center",
+      "forwardAxis": "+Z",
+      "visualStyle": "polished-stylized",
+      "polyBudget": 800,
+      "textureBudget": 1024,
+      "collision": "proxy-valid",
+      "lod": "lod1",
+      "animation": "static",
+      "licenseRequirement": "CC0-1.0 或书面商用许可",
+      "priority": "P0",
+      "blocking": true,
+      "lineageRequestId": "edu.matrix-console-01",
+      "whyExistingFails": [
+        "int.holographic-projector-01 只有通用底座，没有 3×4 矩阵网格",
+        "eq.control-console-01 是控制台，没有全息矩阵显示",
+        "全库无“矩阵/主元”标签"
+      ],
+      "nearestExisting": [
+        {"assetId": "int.holographic-projector-01", "reason": "全息投影台，可作底座", "score": 100},
+        {"assetId": "eq.control-console-01", "reason": "控制台，可作操作面", "score": 120}
+      ],
+      "fallbackTried": ["semantic-neighbor", "modular-composition", "procedural"],
+      "proceduralFallback": "int.holographic-projector-01 + SubViewport 矩阵 UI；灰盒可用",
+      "acceptanceCriteria": [
+        "3×4 矩阵网格，主元可高亮",
+        "行变换按钮/旋钮可映射到课程事件",
+        "2.4×1.2×0.8 m，底部中心原点，+Z 朝向",
+        "≤800 tris，1024² 贴图"
+      ],
+      "notes": "矩阵的秩场景 2 核心交互设备；优先级 P0。"
+    },
+    {
+      "requestId": "MAR-MATRIX-PROP-002",
+      "workingName": "增广矩阵诊断台（[A|b] 分栏）",
+      "category": "equipment",
+      "subcategory": "augmented-console",
+      "semanticTags": ["增广矩阵", "诊断台", "A|b", "分栏", "参数", "augmented matrix", "diagnostic", "console"],
+      "dimensions": {"width": 2.4, "height": 1.2, "depth": 0.8, "unit": "m"},
+      "pivot": "bottom-center",
+      "forwardAxis": "+Z",
+      "visualStyle": "polished-stylized",
+      "polyBudget": 900,
+      "textureBudget": 1024,
+      "collision": "proxy-valid",
+      "lod": "lod1",
+      "animation": "static",
+      "licenseRequirement": "CC0-1.0 或书面商用许可",
+      "priority": "P0",
+      "blocking": true,
+      "lineageRequestId": "edu.augmented-console-01",
+      "whyExistingFails": [
+        "矩阵整备台未交付，无法复用",
+        "现有控制台无 A|b 分栏与参数 a 表盘",
+        "没有“解类型灯”交互件"
+      ],
+      "nearestExisting": [
+        {"assetId": "int.holographic-projector-01", "reason": "全息底座，可承载分栏 UI", "score": 100},
+        {"assetId": "eq.control-console-01", "reason": "控制台，可作操作面", "score": 120}
+      ],
+      "fallbackTried": ["semantic-neighbor", "modular-composition", "procedural"],
+      "proceduralFallback": "投影台 + SubViewport 双栏 UI + 参数旋钮；灰盒可用",
+      "acceptanceCriteria": [
+        "A | b 竖向分隔线",
+        "参数 a 旋钮可调，解类型灯 3 态",
+        "2.4×1.2×0.8 m，底部中心原点，+Z 朝向",
+        "≤900 tris，1024² 贴图"
+      ],
+      "notes": "与矩阵整备台共用底座，可做成同一资产的两个面板变体。"
+    },
+    {
+      "requestId": "MAR-MATRIX-PROP-003",
+      "workingName": "可逆性棱镜（3 层光路）",
+      "category": "equipment",
+      "subcategory": "invertibility-prism",
+      "semanticTags": ["可逆性", "棱镜", "光路", "核", "零空间", "invertibility", "prism", "kernel", "null space"],
+      "dimensions": {"width": 3.0, "height": 3.0, "depth": 3.0, "unit": "m"},
+      "pivot": "bottom-center",
+      "forwardAxis": "+Z",
+      "visualStyle": "polished-stylized",
+      "polyBudget": 700,
+      "textureBudget": 1024,
+      "collision": "proxy-valid",
+      "lod": "lod1",
+      "animation": "static",
+      "licenseRequirement": "CC0-1.0 或书面商用许可",
+      "priority": "P1",
+      "blocking": false,
+      "lineageRequestId": "edu.invertibility-prism-01",
+      "whyExistingFails": [
+        "全库无棱镜/光路资产",
+        "eq.lab-equipment-01 是扫描门，不能表达 3 层主元光路",
+        "没有核/零空间的可视化载体"
+      ],
+      "nearestExisting": [
+        {"assetId": "int.holographic-projector-01", "reason": "可投影光路，但无棱镜体", "score": 100},
+        {"assetId": "eq.lab-equipment-01", "reason": "立式设备，尺度接近", "score": 55.33}
+      ],
+      "fallbackTried": ["semantic-neighbor", "modular-composition", "procedural"],
+      "proceduralFallback": "CylinderMesh 三层 + 半透明光柱 + 粒子；灰盒可用",
+      "acceptanceCriteria": [
+        "3 层光路对应 3 个主元",
+        "底部有 kernel well 凹槽",
+        "3×3×3 m，底部中心原点，+Z 朝向",
+        "≤700 tris，1024² 贴图",
+        "透明层 ≤2，避免 overdraw"
+      ],
+      "notes": "可逆性观测台的核心展件；P1 可先用程序化光柱。"
+    },
+    {
+      "requestId": "MAR-MATRIX-DISPLAY-004",
+      "workingName": "主元墙（三联同步面板）",
+      "category": "equipment",
+      "subcategory": "pivot-wall",
+      "semanticTags": ["主元墙", "行阶梯形", "主元列", "三联屏", "pivot wall", "row echelon", "synchronized panels"],
+      "dimensions": {"width": 4.0, "height": 2.4, "depth": 0.3, "unit": "m"},
+      "pivot": "bottom-center",
+      "forwardAxis": "+Z",
+      "visualStyle": "polished-stylized",
+      "polyBudget": 400,
+      "textureBudget": 1024,
+      "collision": "proxy-valid",
+      "lod": "lod1",
+      "animation": "static",
+      "licenseRequirement": "CC0-1.0 或书面商用许可",
+      "priority": "P1",
+      "blocking": false,
+      "lineageRequestId": "edu.pivot-wall-01",
+      "whyExistingFails": [
+        "eq.display-screen-01 是单屏，不能三联同步",
+        "eq-display-wall 是展示墙，没有行阶梯形/主元列语义",
+        "全库无“主元墙”标签"
+      ],
+      "nearestExisting": [
+        {"assetId": "eq.display-screen-01", "reason": "单屏，可临时替代", "score": 120},
+        {"assetId": "eq-display-wall", "reason": "展示墙，尺度接近", "score": 86}
+      ],
+      "fallbackTried": ["semantic-neighbor", "modular-composition", "procedural"],
+      "proceduralFallback": "3 个 QuadMesh + SubViewport 同步；灰盒可用",
+      "acceptanceCriteria": [
+        "三联面板同步显示行阶梯形、主元列号、原矩阵列",
+        "4×2.4×0.3 m，底部中心原点，+Z 朝向",
+        "≤400 tris，1024² 贴图"
+      ],
+      "notes": "主元展厅/诊断室共用；也可用 3 个 eq.display-screen-01 拼，但同步逻辑要自写。"
+    },
+    {
+      "requestId": "MAR-MATRIX-ENV-005",
+      "workingName": "模块化平屋顶 + 玻璃采光顶",
+      "category": "structure",
+      "subcategory": "roof",
+      "semanticTags": ["屋顶", "平屋顶", "玻璃顶", "采光顶", "roof", "flat roof", "glass roof", "skylight"],
+      "dimensions": {"width": 2.0, "height": 0.2, "depth": 2.0, "unit": "m"},
+      "pivot": "bottom-center",
+      "forwardAxis": "+Z",
+      "visualStyle": "polished-stylized",
+      "polyBudget": 120,
+      "textureBudget": 512,
+      "collision": "not-required",
+      "lod": "lod1",
+      "animation": "static",
+      "licenseRequirement": "CC0-1.0 或书面商用许可",
+      "priority": "P1",
+      "blocking": false,
+      "lineageRequestId": "env.roof-flat-01 / env.roof-glass-01",
+      "whyExistingFails": [
+        "Kenney Building Kit 没有屋顶模块，三座建筑会露天",
+        "env.platform-02 是 1.2×1.2 m 加高平台，不是屋顶",
+        "玻璃顶需要 mullion 与 alpha，现有无对应资产"
+      ],
+      "nearestExisting": [
+        {"assetId": "env.platform-02", "reason": "平板尺度接近，可临时盖顶", "score": 32},
+        {"assetId": "arch.laboratory-01", "reason": "预制体自带屋顶，但不可拆成模块", "score": 114}
+      ],
+      "fallbackTried": ["semantic-neighbor", "modular-composition", "procedural"],
+      "proceduralFallback": "PlaneMesh 2×2 m + 半透明材质；灰盒可用",
+      "acceptanceCriteria": [
+        "2×2 m 模块，可平铺",
+        "平屋顶/玻璃顶两个变体；玻璃 alpha 0.55",
+        "≤120 tris，512² 贴图",
+        "不参与碰撞"
+      ],
+      "notes": "拆成两个 requestId 也可以；当前合并为一项，交付时至少给平屋顶。"
+    },
+    {
+      "requestId": "MAR-MATRIX-DISPLAY-006",
+      "workingName": "铜框象牙标牌（0.8/1.6 m）",
+      "category": "decoration",
+      "subcategory": "signage",
+      "semanticTags": ["标牌", "路标", "建筑名牌", "铜框", "signage", "wayfinding", "plaque"],
+      "dimensions": {"width": 1.6, "height": 0.4, "depth": 0.08, "unit": "m"},
+      "pivot": "bottom-center",
+      "forwardAxis": "+Z",
+      "visualStyle": "polished-stylized",
+      "polyBudget": 80,
+      "textureBudget": 512,
+      "collision": "not-required",
+      "lod": "lod1",
+      "animation": "static",
+      "licenseRequirement": "CC0-1.0 或书面商用许可",
+      "priority": "P2",
+      "blocking": false,
+      "lineageRequestId": "env.signage-01",
+      "whyExistingFails": [
+        "全库无标牌/路标资产",
+        "Label3D 在小尺寸下不够精致",
+        "eq.display-screen-01 是屏幕，不是标牌"
+      ],
+      "nearestExisting": [
+        {"assetId": "eq.display-screen-01", "reason": "可显示文字，但语义是屏", "score": 32},
+        {"assetId": "int.task-marker-01", "reason": "任务标记，不是标牌", "score": 32}
+      ],
+      "fallbackTried": ["semantic-neighbor", "modular-composition", "procedural"],
+      "proceduralFallback": "BoxMesh 铜框 + QuadMesh 象牙面 + Label3D；灰盒可用",
+      "acceptanceCriteria": [
+        "0.8 m 与 1.6 m 两种宽度",
+        "铜框 + 象牙面 + 青绿字",
+        "≤80 tris，512² 贴图"
+      ],
+      "notes": "P2；课程先可用 Label3D，不必阻塞。"
+    }
+  ]
+}

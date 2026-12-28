@@ -1,0 +1,303 @@
+{
+  "buildings": {
+    "lab": {
+      "asset": "arch.laboratory-01",
+      "footprint": [
+        10,
+        8
+      ],
+      "height": 6,
+      "uses": [
+        "实验仪器",
+        "对照测量"
+      ],
+      "floor": "#afc2bb",
+      "wall": "#cbd6d2",
+      "furniture": [
+        [
+          "furn.workbench-01",
+          [
+            0,
+            0,
+            -2.25
+          ]
+        ],
+        [
+          "eq.lab-equipment-01",
+          [
+            -3.8,
+            0,
+            -2.8
+          ]
+        ],
+        [
+          "eq.display-screen-01",
+          [
+            0,
+            0,
+            -5.15
+          ]
+        ],
+        [
+          "furn.storage-cart-01",
+          [
+            4.8,
+            0,
+            -3.6
+          ]
+        ],
+        [
+          "eq.control-console-01",
+          [
+            3.8,
+            0,
+            0.4
+          ]
+        ]
+      ]
+    },
+    "workshop": {
+      "asset": "arch.workshop-01",
+      "footprint": [
+        11,
+        8
+      ],
+      "height": 5.5,
+      "uses": [
+        "工序实操",
+        "装配",
+        "样品处理"
+      ],
+      "floor": "#b9ad94",
+      "wall": "#cdbda3",
+      "furniture": [
+        [
+          "furn.workbench-01",
+          [
+            0,
+            0,
+            -2.25
+          ]
+        ],
+        [
+          "eq.control-console-01",
+          [
+            -4.4,
+            0,
+            -3.6
+          ]
+        ],
+        [
+          "furn.storage-cart-01",
+          [
+            4.1,
+            0,
+            -3.6
+          ]
+        ],
+        [
+          "furn.workbench-01",
+          [
+            1.8,
+            0,
+            -5
+          ]
+        ]
+      ]
+    },
+    "archive": {
+      "asset": "arch.library-01",
+      "footprint": [
+        11,
+        7
+      ],
+      "height": 6.5,
+      "uses": [
+        "史料阅读",
+        "证据分类",
+        "文献对比"
+      ],
+      "floor": "#ad9574",
+      "wall": "#ddccaa",
+      "furniture": [
+        [
+          "furn.desk-01",
+          [
+            0,
+            0,
+            -2.15
+          ]
+        ],
+        [
+          "furn.bookshelf-01",
+          [
+            -4.7,
+            0,
+            -5.1
+          ]
+        ],
+        [
+          "furn.bookshelf-01",
+          [
+            -1.6,
+            0,
+            -5.1
+          ]
+        ],
+        [
+          "furn.bookshelf-01",
+          [
+            1.5,
+            0,
+            -5.1
+          ]
+        ],
+        [
+          "furn.display-case-01",
+          [
+            4.6,
+            0,
+            -3.6
+          ]
+        ],
+        [
+          "furn.desk-01",
+          [
+            -3.6,
+            0,
+            1.0
+          ]
+        ],
+        [
+          "furn.chair-01",
+          [
+            -3.6,
+            0,
+            2.0
+          ]
+        ]
+      ]
+    },
+    "studio": {
+      "asset": "arch.research-center-01",
+      "footprint": [
+        9,
+        8
+      ],
+      "height": 5.5,
+      "uses": [
+        "研讨",
+        "计算",
+        "结果展示"
+      ],
+      "floor": "#b4bcca",
+      "wall": "#cbd4dd",
+      "furniture": [
+        [
+          "furn.desk-01",
+          [
+            0,
+            0,
+            -2.15
+          ]
+        ],
+        [
+          "eq.computer-terminal-01",
+          [
+            -3.6,
+            0,
+            -2.7
+          ]
+        ],
+        [
+          "eq-data-screen",
+          [
+            0,
+            0,
+            -5.1
+          ]
+        ],
+        [
+          "furn.chair-01",
+          [
+            3.45,
+            0,
+            -1.6
+          ]
+        ]
+      ]
+    },
+    "pavilion": {
+      "asset": "arch.house-01",
+      "footprint": [
+        7,
+        6
+      ],
+      "height": 4.5,
+      "uses": [
+        "报到",
+        "导师讲解",
+        "回顾"
+      ],
+      "floor": "#bfb091",
+      "wall": "#dbcab2",
+      "furniture": [
+        [
+          "furn.desk-01",
+          [
+            0,
+            0,
+            -2.15
+          ]
+        ],
+        [
+          "furn.chair-01",
+          [
+            -2.55,
+            0,
+            -2.8
+          ]
+        ],
+        [
+          "deco.plant-01",
+          [
+            3.6,
+            0,
+            -4.1
+          ]
+        ]
+      ]
+    },
+    "tower": {
+      "asset": "arch.tower-01",
+      "footprint": [
+        6.2,
+        6.5
+      ],
+      "height": 8.5,
+      "uses": [
+        "地标",
+        "观景",
+        "主线终点"
+      ],
+      "floor": "#b8b1a4",
+      "wall": "#d8cfbf",
+      "furniture": []
+    }
+  },
+  "roads": {
+    "garden": {
+      "label": "步行园路",
+      "straight": "nat.path-straight",
+      "corner": "nat.path-corner",
+      "junction": "nat.path-cross"
+    },
+    "campus": {
+      "label": "铺装校园路",
+      "straight": "road-straight",
+      "corner": "road-bend",
+      "junction": "road-cross",
+      "axisOffset": 90
+    }
+  }
+}

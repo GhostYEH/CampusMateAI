@@ -4,7 +4,7 @@
 
 [文档导航](README.md)
 
-作业复习列表使用 getTasks 不传 status，分页筛选已截止的学习通作业（包含未提交）；生成返回 quiz 模式。作业详情面板读取内容快照中的 `wrong_count/graded_count/results_available/results_complete`，全部题目复习保留原题重做，错题复习以 `scope=wrong` 只生成变式。主课堂和旧播放器按 learningProfile=assignment_review 提供自由选题、递进提示和按需解析。完整契约见[作业自主练习](09-integrations.md#assignment-review-flow)。
+作业详情读取 [作业快照](09-integrations.md#assignment-review-flow)。题目与批改结果使用本人授权同步的记录。
 
 ## Web 路由
 
@@ -14,12 +14,9 @@
 | `/` | <Navigate to="/home" replace /> |
 | `/home` | <Page name="HomePage" /> |
 | `/courses` | <Page name="CoursesPage" /> |
-| `/courses/:courseId/classroom` | <Page name="MagicClassClassroomEntryPage" /> |
-| `/courses/:courseId/magicclass-preview` | <Page name="MagicClassGenerationPreviewPage" /> |
-| `/courses/:courseId/workspaces/:workspaceId` | <Page name="MagicClassWorkbenchPage" /> |
-| `/courses/:courseId/workspaces/:workspaceId/legacy` | <Page name="MagicClassWorkspacePage" /> |
+| `/courses/:courseId/classroom` | HewanClassroomPage |
 | `/courses/:courseId` | <Page name="CourseDetailPage" /> |
-| `/learning-space` | <Page name="LearningSpacePage" /> |
+| `/classroom` | HewanClassroomPage |
 | `/tasks` | <Page name="TasksPage" /> |
 | `/tasks/:kind/:id` | <Page name="TaskDetailPage" /> |
 | `/community` | <Page name="CommunityPage" /> |
@@ -100,151 +97,98 @@
 | [webreact/src/data/agentRuntimeApi.js:188](../../webreact/src/data/agentRuntimeApi.js) | createCourseResearchRun | POST | `/course-research/runs` | [期末复习与课程研究](13-workflows.md) |
 | [webreact/src/data/agentRuntimeApi.js:194](../../webreact/src/data/agentRuntimeApi.js) | cancelCourseResearchRun | POST | `/course-research/runs/{runId}/cancel` | [期末复习与课程研究](13-workflows.md) |
 | [webreact/src/data/agentRuntimeApi.js:198](../../webreact/src/data/agentRuntimeApi.js) | getCourseResearchArtifacts | GET | `/course-research/runs/{runId}/artifacts` | [期末复习与课程研究](13-workflows.md) |
-| [webreact/src/data/api.js:11](../../webreact/src/data/api.js) | getDashboard | GET | `/dashboard/student` | [首页、今日待办、横幅与壁纸](02-home.md) |
-| [webreact/src/data/api.js:16](../../webreact/src/data/api.js) | getTodayAgenda | GET | `/agenda/today` | [首页、今日待办、横幅与壁纸](02-home.md) |
-| [webreact/src/data/api.js:17](../../webreact/src/data/api.js) | getCourses | GET | `/courses` | [课程、班级、公告、作业与提交](03-courses.md) |
-| [webreact/src/data/api.js:20](../../webreact/src/data/api.js) | getCourse | GET | `/courses/{courseId}` | [课程、班级、公告、作业与提交](03-courses.md) |
-| [webreact/src/data/api.js:22](../../webreact/src/data/api.js) | getCourseDetail | GET | `/courses/{courseId}` | [课程、班级、公告、作业与提交](03-courses.md) |
-| [webreact/src/data/api.js:22](../../webreact/src/data/api.js) | getCourseDetail | GET | `/courses/{courseId}/content-summary` | [课程、班级、公告、作业与提交](03-courses.md) |
-| [webreact/src/data/api.js:22](../../webreact/src/data/api.js) | getCourseDetail | GET | `/courses/{courseId}/content` | [课程、班级、公告、作业与提交](03-courses.md) |
-| [webreact/src/data/api.js:22](../../webreact/src/data/api.js) | getCourseDetail | GET | `/classes/{item.id}/assignments` | [课程、班级、公告、作业与提交](03-courses.md) |
-| [webreact/src/data/api.js:22](../../webreact/src/data/api.js) | getCourseDetail | GET | `/classes/{item.id}/announcements` | [课程、班级、公告、作业与提交](03-courses.md) |
-| [webreact/src/data/api.js:40](../../webreact/src/data/api.js) | syncCourse | POST | `/courses/{courseId}/sync` | [课程、班级、公告、作业与提交](03-courses.md) |
-| [webreact/src/data/api.js:45](../../webreact/src/data/api.js) | getCourseKnowledgeGraph | GET | `/courses/{courseId}/knowledge-graph` | [课程、班级、公告、作业与提交](03-courses.md) |
-| [webreact/src/data/api.js:48](../../webreact/src/data/api.js) | openCourseResource | GET | `/courses/{courseId}/resources/{itemId}/open` | [课程、班级、公告、作业与提交](03-courses.md) |
-| [webreact/src/data/api.js:59](../../webreact/src/data/api.js) | downloadCourseResource | GET | `/courses/{courseId}/resources/{itemId}/download` | [课程、班级、公告、作业与提交](03-courses.md) |
-| [webreact/src/data/api.js:64](../../webreact/src/data/api.js) | getAssignments | GET | `/student/assignments` | [课程、班级、公告、作业与提交](03-courses.md) |
-| [webreact/src/data/api.js:65](../../webreact/src/data/api.js) | getTasks | GET | `/tasks` | [个人待办、通知提取与通知事务](04-tasks-notices.md) |
-| [webreact/src/data/api.js:67](../../webreact/src/data/api.js) | getNotices | GET | `/notices` | [个人待办、通知提取与通知事务](04-tasks-notices.md) |
-| [webreact/src/data/api.js:68](../../webreact/src/data/api.js) | getTask | GET | `/tasks/{id}` | [个人待办、通知提取与通知事务](04-tasks-notices.md) |
-| [webreact/src/data/api.js:69](../../webreact/src/data/api.js) | createTask | POST | `/tasks` | [个人待办、通知提取与通知事务](04-tasks-notices.md) |
-| [webreact/src/data/api.js:70](../../webreact/src/data/api.js) | analyzeTaskImport | POST | `/tasks/import/analyze` | [个人待办、通知提取与通知事务](04-tasks-notices.md) |
-| [webreact/src/data/api.js:71](../../webreact/src/data/api.js) | commitTaskImport | POST | `/tasks/import/commit` | [个人待办、通知提取与通知事务](04-tasks-notices.md) |
-| [webreact/src/data/api.js:72](../../webreact/src/data/api.js) | updateTask | PATCH | `/tasks/{id}` | [个人待办、通知提取与通知事务](04-tasks-notices.md) |
-| [webreact/src/data/api.js:73](../../webreact/src/data/api.js) | completeTask | POST | `/tasks/{id}/complete` | [个人待办、通知提取与通知事务](04-tasks-notices.md) |
-| [webreact/src/data/api.js:73](../../webreact/src/data/api.js) | completeTask | POST | `/tasks/{id}/restore` | [个人待办、通知提取与通知事务](04-tasks-notices.md) |
-| [webreact/src/data/api.js:74](../../webreact/src/data/api.js) | deleteTask | DELETE | `/tasks/{id}` | [个人待办、通知提取与通知事务](04-tasks-notices.md) |
-| [webreact/src/data/api.js:75](../../webreact/src/data/api.js) | getAssignment | GET | `/assignments/{id}` | [课程、班级、公告、作业与提交](03-courses.md) |
-| [webreact/src/data/api.js:76](../../webreact/src/data/api.js) | getSubmission | GET | `/assignments/{id}/my-submission` | [课程、班级、公告、作业与提交](03-courses.md) |
-| [webreact/src/data/api.js:77](../../webreact/src/data/api.js) | saveSubmission | POST | `/assignments/{id}/submissions` | [课程、班级、公告、作业与提交](03-courses.md) |
-| [webreact/src/data/api.js:78](../../webreact/src/data/api.js) | submitSubmission | POST | `/submissions/{id}/submit` | [课程、班级、公告、作业与提交](03-courses.md) |
-| [webreact/src/data/api.js:81](../../webreact/src/data/api.js) | getAnnouncement | GET | `/announcements/{id}` | [课程、班级、公告、作业与提交](03-courses.md) |
-| [webreact/src/data/api.js:82](../../webreact/src/data/api.js) | markAnnouncementRead | POST | `/announcements/{id}/read` | [课程、班级、公告、作业与提交](03-courses.md) |
-| [webreact/src/data/api.js:83](../../webreact/src/data/api.js) | getProfile | GET | `/auth/me` | [认证、账号与扫码登录](01-auth.md) |
-| [webreact/src/data/api.js:84](../../webreact/src/data/api.js) | updateProfile | PATCH | `/auth/me` | [认证](01-auth.md) |
-| [webreact/src/data/api.js:89](../../webreact/src/data/api.js) | getStudySessions | GET | `/study/sessions` | [专注学习、签到与专注 AI](05-study.md) |
-| [webreact/src/data/api.js:90](../../webreact/src/data/api.js) | getActiveStudySession | GET | `/study/sessions/active` | [专注学习、签到与专注 AI](05-study.md) |
-| [webreact/src/data/api.js:91](../../webreact/src/data/api.js) | getDailyStudyGoal | GET | `/study/goals/daily` | [专注学习、签到与专注 AI](05-study.md) |
-| [webreact/src/data/api.js:92](../../webreact/src/data/api.js) | updateDailyStudyGoal | PUT | `/study/goals/daily` | [专注学习、签到与专注 AI](05-study.md) |
-| [webreact/src/data/api.js:93](../../webreact/src/data/api.js) | startStudySession | POST | `/study/sessions` | [专注学习、签到与专注 AI](05-study.md) |
-| [webreact/src/data/api.js:94](../../webreact/src/data/api.js) | pauseStudySession | POST | `/study/sessions/{id}/pause` | [专注学习、签到与专注 AI](05-study.md) |
-| [webreact/src/data/api.js:95](../../webreact/src/data/api.js) | resumeStudySession | POST | `/study/sessions/{id}/resume` | [专注学习、签到与专注 AI](05-study.md) |
-| [webreact/src/data/api.js:96](../../webreact/src/data/api.js) | finishStudySession | POST | `/study/sessions/{id}/finish` | [专注学习、签到与专注 AI](05-study.md) |
-| [webreact/src/data/api.js:97](../../webreact/src/data/api.js) | breakdownStudyTask | POST | `/study/task-breakdown` | [专注学习、签到与专注 AI](05-study.md) |
-| [webreact/src/data/api.js:106](../../webreact/src/data/api.js) | getStudyCheckins | GET | `/study/checkins` | [专注学习、签到与专注 AI](05-study.md) |
-| [webreact/src/data/api.js:110](../../webreact/src/data/api.js) | createStudyCheckin | POST | `/study/checkins` | [专注学习、签到与专注 AI](05-study.md) |
-| [webreact/src/data/api.js:118](../../webreact/src/data/api.js) | getKnowledgeDocuments | GET | `/knowledge/documents` | [AI 对话、语音与知识库](10-assistant-knowledge.md) |
-| [webreact/src/data/api.js:120](../../webreact/src/data/api.js) | getExams | GET | `/student/exams` | [个人考试安排](07-exams.md) |
-| [webreact/src/data/api.js:121](../../webreact/src/data/api.js) | saveExam | PATCH | `/student/exams/{id}` | [个人考试安排](07-exams.md) |
-| [webreact/src/data/api.js:121](../../webreact/src/data/api.js) | saveExam | POST | `/student/exams` | [个人考试安排](07-exams.md) |
-| [webreact/src/data/api.js:122](../../webreact/src/data/api.js) | deleteExam | DELETE | `/student/exams/{id}` | [个人考试安排](07-exams.md) |
-| [webreact/src/data/api.js:123](../../webreact/src/data/api.js) | getUniversities | GET | `/universities` | [学校、个人文件与收藏](06-profile.md) |
-| [webreact/src/data/api.js:124](../../webreact/src/data/api.js) | selectUniversity | PUT | `/profile/university` | [学校、个人文件与收藏](06-profile.md) |
-| [webreact/src/data/api.js:126](../../webreact/src/data/api.js) | getCommunityPosts | GET | `/community/posts` | [校园社区与内容管理](08-community.md) |
-| [webreact/src/data/api.js:127](../../webreact/src/data/api.js) | getCommunityCategories | GET | `/community/posts/categories` | [校园社区与内容管理](08-community.md) |
-| [webreact/src/data/api.js:128](../../webreact/src/data/api.js) | getCommunityPost | GET | `/community/posts/{id}` | [校园社区与内容管理](08-community.md) |
-| [webreact/src/data/api.js:129](../../webreact/src/data/api.js) | createCommunityPost | POST | `/community/posts` | [校园社区与内容管理](08-community.md) |
-| [webreact/src/data/api.js:130](../../webreact/src/data/api.js) | updateCommunityPost | PUT | `/community/posts/{id}` | [校园社区与内容管理](08-community.md) |
-| [webreact/src/data/api.js:131](../../webreact/src/data/api.js) | deleteCommunityPost | DELETE | `/community/posts/{id}` | [校园社区与内容管理](08-community.md) |
-| [webreact/src/data/api.js:132](../../webreact/src/data/api.js) | likePost | POST | `/community/posts/{id}/like` | [校园社区与内容管理](08-community.md) |
-| [webreact/src/data/api.js:133](../../webreact/src/data/api.js) | unlikePost | DELETE | `/community/posts/{id}/like` | [校园社区与内容管理](08-community.md) |
-| [webreact/src/data/api.js:134](../../webreact/src/data/api.js) | favoritePost | POST | `/community/posts/{id}/favorite` | [校园社区与内容管理](08-community.md) |
-| [webreact/src/data/api.js:135](../../webreact/src/data/api.js) | unfavoritePost | DELETE | `/community/posts/{id}/favorite` | [校园社区与内容管理](08-community.md) |
-| [webreact/src/data/api.js:136](../../webreact/src/data/api.js) | getComments | GET | `/community/posts/{id}/comments` | [校园社区与内容管理](08-community.md) |
-| [webreact/src/data/api.js:137](../../webreact/src/data/api.js) | createComment | POST | `/community/posts/{id}/comments` | [校园社区与内容管理](08-community.md) |
-| [webreact/src/data/api.js:138](../../webreact/src/data/api.js) | uploadCommunityImage | POST | `/community/upload-image` | [校园社区与内容管理](08-community.md) |
-| [webreact/src/data/api.js:152](../../webreact/src/data/api.js) | getAcademicStatus | GET | `/academic/status` | [学习通、教务连接与兼容接口](09-integrations.md) |
-| [webreact/src/data/api.js:153](../../webreact/src/data/api.js) | getAcademicProviders | GET | `/academic/providers` | [学习通、教务连接与兼容接口](09-integrations.md) |
-| [webreact/src/data/api.js:154](../../webreact/src/data/api.js) | getEduBinding | GET | `/edu/binding` | [学习通、教务连接与兼容接口](09-integrations.md) |
-| [webreact/src/data/api.js:155](../../webreact/src/data/api.js) | bindEdu | POST | `/edu/bind` | [学习通、教务连接与兼容接口](09-integrations.md) |
-| [webreact/src/data/api.js:156](../../webreact/src/data/api.js) | unbindEdu | DELETE | `/edu/binding` | [学习通、教务连接与兼容接口](09-integrations.md) |
-| [webreact/src/data/api.js:157](../../webreact/src/data/api.js) | syncEdu | POST | `/edu/sync/schedule` | [学习通、教务连接与兼容接口](09-integrations.md) |
-| [webreact/src/data/api.js:157](../../webreact/src/data/api.js) | syncEdu | POST | `/edu/sync/grade` | [学习通、教务连接与兼容接口](09-integrations.md) |
-| [webreact/src/data/api.js:157](../../webreact/src/data/api.js) | syncEdu | POST | `/edu/sync/exam` | [学习通、教务连接与兼容接口](09-integrations.md) |
-| [webreact/src/data/api.js:158](../../webreact/src/data/api.js) | getEduSyncRecords | GET | `/edu/sync/records` | [学习通、教务连接与兼容接口](09-integrations.md) |
-| [webreact/src/data/api.js:160](../../webreact/src/data/api.js) | probeEduPortal | POST | `/edu/discovery/probe` | [学习通、教务连接与兼容接口](09-integrations.md) |
-| [webreact/src/data/api.js:161](../../webreact/src/data/api.js) | createEduConnection | POST | `/edu/connections/from-url` | [学习通、教务连接与兼容接口](09-integrations.md) |
-| [webreact/src/data/api.js:162](../../webreact/src/data/api.js) | getEduConnection | GET | `/edu/connections/{id}` | [学习通、教务连接与兼容接口](09-integrations.md) |
-| [webreact/src/data/api.js:163](../../webreact/src/data/api.js) | continueEduConnection | POST | `/edu/connections/{id}/continue` | [学习通、教务连接与兼容接口](09-integrations.md) |
-| [webreact/src/data/api.js:165](../../webreact/src/data/api.js) | preLoginEdu | POST | `/edu/connections/{id}/pre-login` | [学习通、教务连接与兼容接口](09-integrations.md) |
-| [webreact/src/data/api.js:166](../../webreact/src/data/api.js) | getScheduleItems | GET | `/edu/schedule/items` | [学习通、教务连接与兼容接口](09-integrations.md) |
-| [webreact/src/data/api.js:167](../../webreact/src/data/api.js) | getGradeItems | GET | `/edu/grade/items` | [学习通、教务连接与兼容接口](09-integrations.md) |
-| [webreact/src/data/api.js:168](../../webreact/src/data/api.js) | getExamItems | GET | `/edu/exam/items` | [学习通、教务连接与兼容接口](09-integrations.md) |
-| [webreact/src/data/api.js:170](../../webreact/src/data/api.js) | getChaoxingStatus | GET | `/chaoxing/status` | [学习通、教务连接与兼容接口](09-integrations.md) |
-| [webreact/src/data/api.js:171](../../webreact/src/data/api.js) | loginChaoxing | POST | `/chaoxing/login` | [学习通、教务连接与兼容接口](09-integrations.md) |
-| [webreact/src/data/api.js:174](../../webreact/src/data/api.js) | syncChaoxing | POST | `/chaoxing/sync` | [学习通、教务连接与兼容接口](09-integrations.md) |
-| [webreact/src/data/api.js:175](../../webreact/src/data/api.js) | disconnectChaoxing | POST | `/chaoxing/disconnect` | [学习通、教务连接与兼容接口](09-integrations.md) |
-| [webreact/src/data/api.js:176](../../webreact/src/data/api.js) | getChaoxingAssignmentContent | GET | `/chaoxing/assignments/{task_id}/content` | [学习通、教务连接与兼容接口](09-integrations.md) |
-| [webreact/src/data/api.js:177](../../webreact/src/data/api.js) | generateChaoxingAssignmentClassroom | POST | `/chaoxing/assignments/{task_id}/classroom` | [学习通、教务连接与兼容接口](09-integrations.md) |
-| [webreact/src/data/api.js:186](../../webreact/src/data/api.js) | getInteractiveClassroomStatus | GET | `/courses/{courseId}/interactive-classroom/status` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:195](../../webreact/src/data/api.js) | getInteractiveClassroomPlan | GET | `/courses/{courseId}/interactive-classroom/plan` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:218](../../webreact/src/data/api.js) | generateInteractiveClassroom | POST | `/courses/{courseId}/interactive-classroom/generate` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:223](../../webreact/src/data/api.js) | getInteractiveClassroomComposition | GET | `/courses/{courseId}/interactive-classroom/{sessionId}/composition` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:228](../../webreact/src/data/api.js) | getInteractiveClassroomJob | GET | `/courses/{courseId}/interactive-classroom/jobs/{sessionId}` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:233](../../webreact/src/data/api.js) | listInteractiveClassrooms | GET | `/courses/{courseId}/interactive-classroom` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:242](../../webreact/src/data/api.js) | getMagicClassFusionStatus | GET | `/magicclass/fusion/status` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:250](../../webreact/src/data/api.js) | getMagicClassRecent | GET | `/magicclass/fusion/recent` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:254](../../webreact/src/data/api.js) | getMagicClassProviderStatus | GET | `/magicclass/fusion/providers` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:264](../../webreact/src/data/api.js) | getMagicClassCourseContext | GET | `/courses/{courseId}/magicclass-context` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:280](../../webreact/src/data/api.js) | listMagicClassWorkspaces | GET | `/courses/{courseId}/workspaces` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:288](../../webreact/src/data/api.js) | createMagicClassWorkspace | POST | `/courses/{courseId}/workspaces` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:298](../../webreact/src/data/api.js) | getMagicClassWorkspace | GET | `/courses/{courseId}/workspaces/{workspaceId}` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:309](../../webreact/src/data/api.js) | updateMagicClassWorkspace | PATCH | `/courses/{courseId}/workspaces/{workspaceId}` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:321](../../webreact/src/data/api.js) | deleteMagicClassWorkspace | DELETE | `/courses/{courseId}/workspaces/{workspaceId}` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:329](../../webreact/src/data/api.js) | listMagicClassStages | GET | `/courses/{courseId}/workspaces/{workspaceId}/stages` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:337](../../webreact/src/data/api.js) | getMagicClassStage | GET | `/courses/{courseId}/workspaces/{workspaceId}/stages/{stageId}` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:341](../../webreact/src/data/api.js) | createMagicClassStage | POST | `/courses/{courseId}/workspaces/{workspaceId}/stages` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:351](../../webreact/src/data/api.js) | replaceMagicClassStage | PUT | `/courses/{courseId}/workspaces/{workspaceId}/stages/{stageId}` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:362](../../webreact/src/data/api.js) | generateMagicClassStage | POST | `/courses/{courseId}/workspaces/{workspaceId}/generate` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:371](../../webreact/src/data/api.js) | generateMagicClassHome | POST | `/courses/{courseId}/home-generate` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:379](../../webreact/src/data/api.js) | getMagicClassJob | GET | `/courses/{courseId}/jobs/{jobId}` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:383](../../webreact/src/data/api.js) | cancelMagicClassJob | POST | `/courses/{courseId}/jobs/{jobId}/cancel` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:387](../../webreact/src/data/api.js) | retryMagicClassJob | POST | `/courses/{courseId}/jobs/{jobId}/retry` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:391](../../webreact/src/data/api.js) | synthesizeMagicClassTts | POST | `/courses/{courseId}/tts` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:399](../../webreact/src/data/api.js) | runMagicClassDiscussion | POST | `/courses/{courseId}/discussion` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:414](../../webreact/src/data/api.js) | getMagicClassSceneNarration | GET | `/courses/{courseId}/workspaces/{workspaceId}/stages/{stageId}/scenes/{sceneId}/narration` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:427](../../webreact/src/data/api.js) | synthesizeMagicClassSceneNarration | POST | `/courses/{courseId}/workspaces/{workspaceId}/stages/{stageId}/scenes/{sceneId}/narration` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:436](../../webreact/src/data/api.js) | getMagicClassArtifact | GET | `/courses/{courseId}/artifacts/{artifactId}` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:445](../../webreact/src/data/api.js) | enqueueMagicClassStageVideo | POST | `/courses/{courseId}/workspaces/{workspaceId}/stages/{stageId}/export/video` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:453](../../webreact/src/data/api.js) | addMagicClassWhiteboard | POST | `/courses/{courseId}/workspaces/{workspaceId}/stages/{stageId}/whiteboard` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:466](../../webreact/src/data/api.js) | listMagicClassFolders | GET | `/courses/{courseId}/folders` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:474](../../webreact/src/data/api.js) | createMagicClassFolder | POST | `/courses/{courseId}/folders` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:486](../../webreact/src/data/api.js) | updateMagicClassFolder | PATCH | `/courses/{courseId}/folders/{folderId}` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:497](../../webreact/src/data/api.js) | deleteMagicClassFolder | DELETE | `/courses/{courseId}/folders/{folderId}` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:505](../../webreact/src/data/api.js) | searchMagicClassContent | GET | `/courses/{courseId}/search` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:519](../../webreact/src/data/api.js) | listMagicClassMaterials | GET | `/courses/{courseId}/materials` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:527](../../webreact/src/data/api.js) | uploadMagicClassMaterial | POST | `/courses/{courseId}/materials` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:538](../../webreact/src/data/api.js) | getMagicClassMaterial | GET | `/courses/{courseId}/materials/{materialId}` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:542](../../webreact/src/data/api.js) | deleteMagicClassMaterial | DELETE | `/courses/{courseId}/materials/{materialId}` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:551](../../webreact/src/data/api.js) | resolveMagicClassMaterials | POST | `/courses/{courseId}/materials/resolve` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:572](../../webreact/src/data/api.js) | exportMagicClassStage | GET | `/courses/{courseId}/workspaces/{workspaceId}/stages/{stageId}/export` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:580](../../webreact/src/data/api.js) | exportMagicClassStageFormat | GET | `/courses/{courseId}/workspaces/{workspaceId}/stages/{stageId}/export/{format}` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:588](../../webreact/src/data/api.js) | importMagicClassStage | POST | `/courses/{courseId}/workspaces/{workspaceId}/import` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:598](../../webreact/src/data/api.js) | importMagicClassPptx | POST | `/courses/{courseId}/workspaces/{workspaceId}/import/pptx` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:614](../../webreact/src/data/api.js) | getMagicClassStageOutline | GET | `/courses/{courseId}/workspaces/{workspaceId}/stages/{stageId}/outline` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:621](../../webreact/src/data/api.js) | getMagicClassStagePlayback | GET | `/courses/{courseId}/workspaces/{workspaceId}/stages/{stageId}/playback` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:629](../../webreact/src/data/api.js) | getMagicClassStageScene | GET | `/courses/{courseId}/workspaces/{workspaceId}/stages/{stageId}/scenes/{sceneId}` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:637](../../webreact/src/data/api.js) | getMagicClassQuizAttempt | GET | `/courses/{courseId}/workspaces/{workspaceId}/stages/{stageId}/scenes/{sceneId}/quiz-attempt` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:641](../../webreact/src/data/api.js) | saveMagicClassQuizAttempt | POST | `/courses/{courseId}/workspaces/{workspaceId}/stages/{stageId}/scenes/{sceneId}/quiz-attempt` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:645](../../webreact/src/data/api.js) | applyMagicClassStageCommands | POST | `/courses/{courseId}/workspaces/{workspaceId}/stages/{stageId}/commands` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:656](../../webreact/src/data/api.js) | retryInteractiveClassroom | POST | `/courses/{courseId}/interactive-classroom/{sessionId}/retry` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/data/api.js:661](../../webreact/src/data/api.js) | createAgentJob | POST | `/agent-jobs` | [Agent 运行时、审批、记忆、产物](12-agents.md) |
-| [webreact/src/data/api.js:666](../../webreact/src/data/api.js) | getAgentJob | GET | `/agent-jobs/{jobId}` | [Agent 运行时、审批、记忆、产物](12-agents.md) |
-| [webreact/src/data/api.js:671](../../webreact/src/data/api.js) | decideAgentApproval | POST | `/agent-approvals/{approvalId}/decision` | [Agent 运行时、审批、记忆、产物](12-agents.md) |
-| [webreact/src/data/api.js:680](../../webreact/src/data/api.js) | chatStream | POST | `/counselor/chat` | [AI 对话、语音与知识库](10-assistant-knowledge.md) |
-| [webreact/src/data/api.js:739](../../webreact/src/data/api.js) | streamAssistantSpeech | POST | `/assistant/tts` | [AI 对话、语音与知识库](10-assistant-knowledge.md) |
-| [webreact/src/data/api.js:751](../../webreact/src/data/api.js) | extractNotice | POST | `/notices/extract-multi` | [个人待办、通知提取与通知事务](04-tasks-notices.md) |
-| [webreact/src/data/api.js:753](../../webreact/src/data/api.js) | downloadAssignmentAttachment | GET | `/assignments/{assignmentId}/attachments/{attachmentId}` | [课程、班级、公告、作业与提交](03-courses.md) |
+| [webreact/src/data/api.js:10](../../webreact/src/data/api.js) | getDashboard | GET | `/dashboard/student` | [首页、今日待办、横幅与壁纸](02-home.md) |
+| [webreact/src/data/api.js:15](../../webreact/src/data/api.js) | getTodayAgenda | GET | `/agenda/today` | [首页、今日待办、横幅与壁纸](02-home.md) |
+| [webreact/src/data/api.js:16](../../webreact/src/data/api.js) | getCourses | GET | `/courses` | [课程、班级、公告、作业与提交](03-courses.md) |
+| [webreact/src/data/api.js:19](../../webreact/src/data/api.js) | getCourse | GET | `/courses/{courseId}` | [课程、班级、公告、作业与提交](03-courses.md) |
+| [webreact/src/data/api.js:21](../../webreact/src/data/api.js) | getCourseDetail | GET | `/courses/{courseId}` | [课程、班级、公告、作业与提交](03-courses.md) |
+| [webreact/src/data/api.js:21](../../webreact/src/data/api.js) | getCourseDetail | GET | `/courses/{courseId}/content-summary` | [课程、班级、公告、作业与提交](03-courses.md) |
+| [webreact/src/data/api.js:21](../../webreact/src/data/api.js) | getCourseDetail | GET | `/courses/{courseId}/content` | [课程、班级、公告、作业与提交](03-courses.md) |
+| [webreact/src/data/api.js:21](../../webreact/src/data/api.js) | getCourseDetail | GET | `/classes/{item.id}/assignments` | [课程、班级、公告、作业与提交](03-courses.md) |
+| [webreact/src/data/api.js:21](../../webreact/src/data/api.js) | getCourseDetail | GET | `/classes/{item.id}/announcements` | [课程、班级、公告、作业与提交](03-courses.md) |
+| [webreact/src/data/api.js:39](../../webreact/src/data/api.js) | syncCourse | POST | `/courses/{courseId}/sync` | [课程、班级、公告、作业与提交](03-courses.md) |
+| [webreact/src/data/api.js:44](../../webreact/src/data/api.js) | getCourseKnowledgeGraph | GET | `/courses/{courseId}/knowledge-graph` | [课程、班级、公告、作业与提交](03-courses.md) |
+| [webreact/src/data/api.js:47](../../webreact/src/data/api.js) | openCourseResource | GET | `/courses/{courseId}/resources/{itemId}/open` | [课程、班级、公告、作业与提交](03-courses.md) |
+| [webreact/src/data/api.js:58](../../webreact/src/data/api.js) | downloadCourseResource | GET | `/courses/{courseId}/resources/{itemId}/download` | [课程、班级、公告、作业与提交](03-courses.md) |
+| [webreact/src/data/api.js:63](../../webreact/src/data/api.js) | getAssignments | GET | `/student/assignments` | [课程、班级、公告、作业与提交](03-courses.md) |
+| [webreact/src/data/api.js:64](../../webreact/src/data/api.js) | getTasks | GET | `/tasks` | [个人待办、通知提取与通知事务](04-tasks-notices.md) |
+| [webreact/src/data/api.js:66](../../webreact/src/data/api.js) | getNotices | GET | `/notices` | [个人待办、通知提取与通知事务](04-tasks-notices.md) |
+| [webreact/src/data/api.js:67](../../webreact/src/data/api.js) | getTask | GET | `/tasks/{id}` | [个人待办、通知提取与通知事务](04-tasks-notices.md) |
+| [webreact/src/data/api.js:68](../../webreact/src/data/api.js) | createTask | POST | `/tasks` | [个人待办、通知提取与通知事务](04-tasks-notices.md) |
+| [webreact/src/data/api.js:69](../../webreact/src/data/api.js) | analyzeTaskImport | POST | `/tasks/import/analyze` | [个人待办、通知提取与通知事务](04-tasks-notices.md) |
+| [webreact/src/data/api.js:70](../../webreact/src/data/api.js) | commitTaskImport | POST | `/tasks/import/commit` | [个人待办、通知提取与通知事务](04-tasks-notices.md) |
+| [webreact/src/data/api.js:71](../../webreact/src/data/api.js) | updateTask | PATCH | `/tasks/{id}` | [个人待办、通知提取与通知事务](04-tasks-notices.md) |
+| [webreact/src/data/api.js:72](../../webreact/src/data/api.js) | completeTask | POST | `/tasks/{id}/complete` | [个人待办、通知提取与通知事务](04-tasks-notices.md) |
+| [webreact/src/data/api.js:72](../../webreact/src/data/api.js) | completeTask | POST | `/tasks/{id}/restore` | [个人待办、通知提取与通知事务](04-tasks-notices.md) |
+| [webreact/src/data/api.js:73](../../webreact/src/data/api.js) | deleteTask | DELETE | `/tasks/{id}` | [个人待办、通知提取与通知事务](04-tasks-notices.md) |
+| [webreact/src/data/api.js:74](../../webreact/src/data/api.js) | getAssignment | GET | `/assignments/{id}` | [课程、班级、公告、作业与提交](03-courses.md) |
+| [webreact/src/data/api.js:75](../../webreact/src/data/api.js) | getSubmission | GET | `/assignments/{id}/my-submission` | [课程、班级、公告、作业与提交](03-courses.md) |
+| [webreact/src/data/api.js:76](../../webreact/src/data/api.js) | saveSubmission | POST | `/assignments/{id}/submissions` | [课程、班级、公告、作业与提交](03-courses.md) |
+| [webreact/src/data/api.js:77](../../webreact/src/data/api.js) | submitSubmission | POST | `/submissions/{id}/submit` | [课程、班级、公告、作业与提交](03-courses.md) |
+| [webreact/src/data/api.js:80](../../webreact/src/data/api.js) | getAnnouncement | GET | `/announcements/{id}` | [课程、班级、公告、作业与提交](03-courses.md) |
+| [webreact/src/data/api.js:81](../../webreact/src/data/api.js) | markAnnouncementRead | POST | `/announcements/{id}/read` | [课程、班级、公告、作业与提交](03-courses.md) |
+| [webreact/src/data/api.js:82](../../webreact/src/data/api.js) | getProfile | GET | `/auth/me` | [认证、账号与扫码登录](01-auth.md) |
+| [webreact/src/data/api.js:83](../../webreact/src/data/api.js) | updateProfile | PATCH | `/auth/me` | [认证](01-auth.md) |
+| [webreact/src/data/api.js:88](../../webreact/src/data/api.js) | getStudySessions | GET | `/study/sessions` | [专注学习、签到与专注 AI](05-study.md) |
+| [webreact/src/data/api.js:89](../../webreact/src/data/api.js) | getActiveStudySession | GET | `/study/sessions/active` | [专注学习、签到与专注 AI](05-study.md) |
+| [webreact/src/data/api.js:90](../../webreact/src/data/api.js) | getDailyStudyGoal | GET | `/study/goals/daily` | [专注学习、签到与专注 AI](05-study.md) |
+| [webreact/src/data/api.js:91](../../webreact/src/data/api.js) | updateDailyStudyGoal | PUT | `/study/goals/daily` | [专注学习、签到与专注 AI](05-study.md) |
+| [webreact/src/data/api.js:92](../../webreact/src/data/api.js) | startStudySession | POST | `/study/sessions` | [专注学习、签到与专注 AI](05-study.md) |
+| [webreact/src/data/api.js:93](../../webreact/src/data/api.js) | pauseStudySession | POST | `/study/sessions/{id}/pause` | [专注学习、签到与专注 AI](05-study.md) |
+| [webreact/src/data/api.js:94](../../webreact/src/data/api.js) | resumeStudySession | POST | `/study/sessions/{id}/resume` | [专注学习、签到与专注 AI](05-study.md) |
+| [webreact/src/data/api.js:95](../../webreact/src/data/api.js) | finishStudySession | POST | `/study/sessions/{id}/finish` | [专注学习、签到与专注 AI](05-study.md) |
+| [webreact/src/data/api.js:96](../../webreact/src/data/api.js) | breakdownStudyTask | POST | `/study/task-breakdown` | [专注学习、签到与专注 AI](05-study.md) |
+| [webreact/src/data/api.js:105](../../webreact/src/data/api.js) | getStudyCheckins | GET | `/study/checkins` | [专注学习、签到与专注 AI](05-study.md) |
+| [webreact/src/data/api.js:109](../../webreact/src/data/api.js) | createStudyCheckin | POST | `/study/checkins` | [专注学习、签到与专注 AI](05-study.md) |
+| [webreact/src/data/api.js:117](../../webreact/src/data/api.js) | getKnowledgeDocuments | GET | `/knowledge/documents` | [AI 对话、语音与知识库](10-assistant-knowledge.md) |
+| [webreact/src/data/api.js:119](../../webreact/src/data/api.js) | getExams | GET | `/student/exams` | [个人考试安排](07-exams.md) |
+| [webreact/src/data/api.js:120](../../webreact/src/data/api.js) | saveExam | PATCH | `/student/exams/{id}` | [个人考试安排](07-exams.md) |
+| [webreact/src/data/api.js:120](../../webreact/src/data/api.js) | saveExam | POST | `/student/exams` | [个人考试安排](07-exams.md) |
+| [webreact/src/data/api.js:121](../../webreact/src/data/api.js) | deleteExam | DELETE | `/student/exams/{id}` | [个人考试安排](07-exams.md) |
+| [webreact/src/data/api.js:122](../../webreact/src/data/api.js) | getUniversities | GET | `/universities` | [学校、个人文件与收藏](06-profile.md) |
+| [webreact/src/data/api.js:123](../../webreact/src/data/api.js) | selectUniversity | PUT | `/profile/university` | [学校、个人文件与收藏](06-profile.md) |
+| [webreact/src/data/api.js:125](../../webreact/src/data/api.js) | getCommunityPosts | GET | `/community/posts` | [校园社区与内容管理](08-community.md) |
+| [webreact/src/data/api.js:126](../../webreact/src/data/api.js) | getCommunityCategories | GET | `/community/posts/categories` | [校园社区与内容管理](08-community.md) |
+| [webreact/src/data/api.js:127](../../webreact/src/data/api.js) | getCommunityPost | GET | `/community/posts/{id}` | [校园社区与内容管理](08-community.md) |
+| [webreact/src/data/api.js:128](../../webreact/src/data/api.js) | createCommunityPost | POST | `/community/posts` | [校园社区与内容管理](08-community.md) |
+| [webreact/src/data/api.js:129](../../webreact/src/data/api.js) | updateCommunityPost | PUT | `/community/posts/{id}` | [校园社区与内容管理](08-community.md) |
+| [webreact/src/data/api.js:130](../../webreact/src/data/api.js) | deleteCommunityPost | DELETE | `/community/posts/{id}` | [校园社区与内容管理](08-community.md) |
+| [webreact/src/data/api.js:131](../../webreact/src/data/api.js) | likePost | POST | `/community/posts/{id}/like` | [校园社区与内容管理](08-community.md) |
+| [webreact/src/data/api.js:132](../../webreact/src/data/api.js) | unlikePost | DELETE | `/community/posts/{id}/like` | [校园社区与内容管理](08-community.md) |
+| [webreact/src/data/api.js:133](../../webreact/src/data/api.js) | favoritePost | POST | `/community/posts/{id}/favorite` | [校园社区与内容管理](08-community.md) |
+| [webreact/src/data/api.js:134](../../webreact/src/data/api.js) | unfavoritePost | DELETE | `/community/posts/{id}/favorite` | [校园社区与内容管理](08-community.md) |
+| [webreact/src/data/api.js:135](../../webreact/src/data/api.js) | getComments | GET | `/community/posts/{id}/comments` | [校园社区与内容管理](08-community.md) |
+| [webreact/src/data/api.js:136](../../webreact/src/data/api.js) | createComment | POST | `/community/posts/{id}/comments` | [校园社区与内容管理](08-community.md) |
+| [webreact/src/data/api.js:137](../../webreact/src/data/api.js) | uploadCommunityImage | POST | `/community/upload-image` | [校园社区与内容管理](08-community.md) |
+| [webreact/src/data/api.js:151](../../webreact/src/data/api.js) | getAcademicStatus | GET | `/academic/status` | [学习通、教务连接与兼容接口](09-integrations.md) |
+| [webreact/src/data/api.js:152](../../webreact/src/data/api.js) | getAcademicProviders | GET | `/academic/providers` | [学习通、教务连接与兼容接口](09-integrations.md) |
+| [webreact/src/data/api.js:153](../../webreact/src/data/api.js) | getEduBinding | GET | `/edu/binding` | [学习通、教务连接与兼容接口](09-integrations.md) |
+| [webreact/src/data/api.js:154](../../webreact/src/data/api.js) | bindEdu | POST | `/edu/bind` | [学习通、教务连接与兼容接口](09-integrations.md) |
+| [webreact/src/data/api.js:155](../../webreact/src/data/api.js) | unbindEdu | DELETE | `/edu/binding` | [学习通、教务连接与兼容接口](09-integrations.md) |
+| [webreact/src/data/api.js:156](../../webreact/src/data/api.js) | syncEdu | POST | `/edu/sync/schedule` | [学习通、教务连接与兼容接口](09-integrations.md) |
+| [webreact/src/data/api.js:156](../../webreact/src/data/api.js) | syncEdu | POST | `/edu/sync/grade` | [学习通、教务连接与兼容接口](09-integrations.md) |
+| [webreact/src/data/api.js:156](../../webreact/src/data/api.js) | syncEdu | POST | `/edu/sync/exam` | [学习通、教务连接与兼容接口](09-integrations.md) |
+| [webreact/src/data/api.js:157](../../webreact/src/data/api.js) | getEduSyncRecords | GET | `/edu/sync/records` | [学习通、教务连接与兼容接口](09-integrations.md) |
+| [webreact/src/data/api.js:159](../../webreact/src/data/api.js) | probeEduPortal | POST | `/edu/discovery/probe` | [学习通、教务连接与兼容接口](09-integrations.md) |
+| [webreact/src/data/api.js:160](../../webreact/src/data/api.js) | createEduConnection | POST | `/edu/connections/from-url` | [学习通、教务连接与兼容接口](09-integrations.md) |
+| [webreact/src/data/api.js:161](../../webreact/src/data/api.js) | getEduConnection | GET | `/edu/connections/{id}` | [学习通、教务连接与兼容接口](09-integrations.md) |
+| [webreact/src/data/api.js:162](../../webreact/src/data/api.js) | continueEduConnection | POST | `/edu/connections/{id}/continue` | [学习通、教务连接与兼容接口](09-integrations.md) |
+| [webreact/src/data/api.js:164](../../webreact/src/data/api.js) | preLoginEdu | POST | `/edu/connections/{id}/pre-login` | [学习通、教务连接与兼容接口](09-integrations.md) |
+| [webreact/src/data/api.js:165](../../webreact/src/data/api.js) | getScheduleItems | GET | `/edu/schedule/items` | [学习通、教务连接与兼容接口](09-integrations.md) |
+| [webreact/src/data/api.js:166](../../webreact/src/data/api.js) | getGradeItems | GET | `/edu/grade/items` | [学习通、教务连接与兼容接口](09-integrations.md) |
+| [webreact/src/data/api.js:167](../../webreact/src/data/api.js) | getExamItems | GET | `/edu/exam/items` | [学习通、教务连接与兼容接口](09-integrations.md) |
+| [webreact/src/data/api.js:169](../../webreact/src/data/api.js) | getChaoxingStatus | GET | `/chaoxing/status` | [学习通、教务连接与兼容接口](09-integrations.md) |
+| [webreact/src/data/api.js:170](../../webreact/src/data/api.js) | loginChaoxing | POST | `/chaoxing/login` | [学习通、教务连接与兼容接口](09-integrations.md) |
+| [webreact/src/data/api.js:173](../../webreact/src/data/api.js) | syncChaoxing | POST | `/chaoxing/sync` | [学习通、教务连接与兼容接口](09-integrations.md) |
+| [webreact/src/data/api.js:174](../../webreact/src/data/api.js) | disconnectChaoxing | POST | `/chaoxing/disconnect` | [学习通、教务连接与兼容接口](09-integrations.md) |
+| [webreact/src/data/api.js:175](../../webreact/src/data/api.js) | getChaoxingAssignmentContent | GET | `/chaoxing/assignments/{task_id}/content` | [学习通、教务连接与兼容接口](09-integrations.md) |
+| [webreact/src/data/api.js:177](../../webreact/src/data/api.js) | createAgentJob | POST | `/agent-jobs` | [Agent 运行时、审批、记忆、产物](12-agents.md) |
+| [webreact/src/data/api.js:182](../../webreact/src/data/api.js) | getAgentJob | GET | `/agent-jobs/{jobId}` | [Agent 运行时、审批、记忆、产物](12-agents.md) |
+| [webreact/src/data/api.js:187](../../webreact/src/data/api.js) | decideAgentApproval | POST | `/agent-approvals/{approvalId}/decision` | [Agent 运行时、审批、记忆、产物](12-agents.md) |
+| [webreact/src/data/api.js:196](../../webreact/src/data/api.js) | chatStream | POST | `/counselor/chat` | [AI 对话、语音与知识库](10-assistant-knowledge.md) |
+| [webreact/src/data/api.js:254](../../webreact/src/data/api.js) | streamAssistantSpeech | POST | `/assistant/tts` | [AI 对话、语音与知识库](10-assistant-knowledge.md) |
+| [webreact/src/data/api.js:266](../../webreact/src/data/api.js) | extractNotice | POST | `/notices/extract-multi` | [个人待办、通知提取与通知事务](04-tasks-notices.md) |
+| [webreact/src/data/api.js:268](../../webreact/src/data/api.js) | downloadAssignmentAttachment | GET | `/assignments/{assignmentId}/attachments/{attachmentId}` | [课程、班级、公告、作业与提交](03-courses.md) |
 | [webreact/src/data/http/authEndpoints.js:5](../../webreact/src/data/http/authEndpoints.js) | probeBackend | GET | `/health` | [首页、今日待办、横幅与壁纸](02-home.md) |
 | [webreact/src/data/http/authEndpoints.js:9](../../webreact/src/data/http/authEndpoints.js) | login | POST | `/auth/login` | [认证、账号与扫码登录](01-auth.md) |
 | [webreact/src/data/http/authEndpoints.js:9](../../webreact/src/data/http/authEndpoints.js) | login | GET | `/auth/me` | [认证、账号与扫码登录](01-auth.md) |
@@ -286,8 +230,6 @@
 | [webreact/src/data/learnerStateApi.js:195](../../webreact/src/data/learnerStateApi.js) | updateStudentGoal | PATCH | `/student-goals/{goalId}` | [学习状态、预测、模拟、目标与自适应计划](11-learner.md) |
 | [webreact/src/data/learnerStateApi.js:199](../../webreact/src/data/learnerStateApi.js) | recordGoalProgress | POST | `/student-goals/{goalId}/progress` | [学习状态、预测、模拟、目标与自适应计划](11-learner.md) |
 | [webreact/src/data/learnerStateApi.js:203](../../webreact/src/data/learnerStateApi.js) | archiveStudentGoal | POST | `/student-goals/{goalId}/archive` | [学习状态、预测、模拟、目标与自适应计划](11-learner.md) |
-| [webreact/src/data/learningSpaceApi.js:11](../../webreact/src/data/learningSpaceApi.js) | getLearningSpaceStatus | GET | `/magicclass/learning-space/status` | [课程互动课堂、受管工作台与学习空间入口](14-magicclass.md) |
-| [webreact/src/magicclass/scene/quiz-view.jsx:121](../../webreact/src/magicclass/scene/quiz-view.jsx) | gradeShortAnswerQuestion | POST | `/api/quiz-grade` | 未匹配，见下一节 |
 
 ## 无对应注册路由的调用与核对边界
 
@@ -303,15 +245,14 @@
 | GET | `/activities/{id}/registration` | getActivityRegistration | 旧活动封装；后端未注册活动接口 |
 | POST | `/activities/{id}/registration` | registerActivity | 旧活动封装；后端未注册活动接口 |
 | DELETE | `/activities/{id}/registration` | cancelActivityRegistration | 旧活动封装；后端未注册活动接口 |
-| POST | `/api/quiz-grade` | gradeShortAnswerQuestion | magicclass 源码保留的独立上游路径；不是本站 /api/v1 接口，本站测验使用[课程场景 quiz-attempt 契约](14-magicclass.md) |
 
-覆盖方式：356 个后端操作均单独列入模块手册；没有 Web 封装的接口也保留。调用清单通过字面量 HTTP 调用及 _get/_post/_put/_patch 封装核对，动态 fetch 的聊天、Agent SSE、音频请求由协议文档补充。独立学习空间在 iframe 内发往自己的 Origin，见 [学习空间 API](learning-space.md)，不能拼接本站 /api/v1。
+覆盖方式：280 个后端操作均在模块手册中列出。下表以外的动态 fetch、SSE、语音与 WebSocket 调用见[接入约定](integration.md)。
 
 `POST /assistant/asr`（本地语音识别）当前没有 Web 封装；Web、HarmonyOS、微信小程序待适配。Android 与 iOS 已接入，均未完成真机录音验收，详见[语音输入契约](10-assistant-knowledge.md#post-apiv1assistantasr)。
 
 ## 动态地址与流式调用补充
 
-在线课堂首页和学习空间侧栏的“已截止作业”使用既有 `getTasks({page,page_size:200})` 不传 status，按 has_more 读取所有页后筛选 source=chaoxing、有效 deadline 已到期的 pending/completed；作业详情面板读取 `getChaoxingAssignmentContent`，有错题时额外提供“生成错题讲解（只出变式）”，以 `scope=wrong` 复用同一 `generateChaoxingAssignmentClassroom`。题目未就绪时调用一次 `syncChaoxing`，已有失败/取消任务通过 `retryMagicClassJob` 恢复，再用 `getMagicClassJob` 轮询，completed 后跳转工作台播放。编排在 [assignmentReviewModel.js](../../webreact/src/features/magicclass/assignmentReviewModel.js)，展示在 [SubmittedAssignmentReviews.jsx](../../webreact/src/components/SubmittedAssignmentReviews.jsx) 和 [ChaoxingAssignmentPanel.jsx](../../webreact/src/components/ChaoxingAssignmentPanel.jsx)；后端协议与错误恢复见[作业复习接入](09-integrations.md#assignment-review-flow)。这是已有接口的组合调用，不是新增独立学习空间 iframe API。
+[学习通作业面板](../../webreact/src/components/ChaoxingAssignmentPanel.jsx) 使用 getChaoxingAssignmentContent 读取题干、选项与已批改数量。点击同步触发 syncChaoxing 并重新读取快照。
 
 以下请求的地址由返回字段或局部变量构造，不能仅靠字面量列表覆盖。
 
@@ -329,6 +270,6 @@
 
 2026-10-08 新增设备及学习偏好接口本轮未开发 Web 封装，客户端适配待后续任务；完整契约见[设备](15-devices.md)及[学习状态](11-learner.md)。
 
-2026-10-15 新增原生讨论课堂与多人 RTC 三个接口目前由 Android LearningRoomApi 调用，Web 未接入音视频；不向 Web 虚构调用位置。完整协议见 [14-magicclass.md](14-magicclass.md#classroom-rtc)。
+Android 使用 LearningRoomApi 接入[协作讨论与音视频](14-collaboration.md)。
 
-自定义主题课堂 `/api/v1/self-classroom/*` 当前由 Android 接入，Web 暂无调用封装；其五个操作见 [课堂模块](14-magicclass.md#self-classroom)。新增的 CourseOut.starts_at/ends_at 与 PersonalTaskOut.remote_submitted_at 均为可空字段，现有 Web 调用兼容；移动端构建和真机流程需单独验证。
+`/classroom` 和 `/courses/:courseId/classroom` 共用 `HewanClassroomPage`。`webreact/src/data/hewanLive.js` 的 `connectHewan` 负责 [WS /api/v1/hewan/live](hewan-live.md) 首帧认证、心跳与重连。`webreact/src/features/hewan/HewanLivePanel.jsx` 处理 UID 审批、成员和讨论，`SharedLesson.jsx` 显示同步题面与投票。`VirtualClassmates.jsx` 只在本机处理互动与笔记。

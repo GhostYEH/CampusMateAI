@@ -1,0 +1,115 @@
+{
+  "contractSetVersion": "world-contract/1.0.0",
+  "frozenAt": "2026-12-06T10:44:18+08:00",
+  "authorityRoot": "architecture/schema",
+  "authorityRule": "本清单列出的文件是唯一权威定义。其他目录（尤其 architecture/persistence）只能作为存储投影或运行时投影存在，不得另立同名字段合同。",
+  "entries": [
+    {
+      "contract": "WorldSpec",
+      "schemaVersion": "world-spec/1.0",
+      "file": "world-spec-schema.json",
+      "status": "readonly-compat",
+      "note": "rank-basin 等历史世界保持字节不变，只读加载；编译器在生成 bundle 时补 revision=0 并输出 2.0 视图。"
+    },
+    {
+      "contract": "WorldSpec",
+      "schemaVersion": "world-spec/2.0",
+      "file": "world-spec-schema.json",
+      "status": "authoritative",
+      "note": "所有新生成世界必须为 2.0，且必须带 courseId/chapterId/chapters/expansion/revision/worldTheme/worldPremise。"
+    },
+    {
+      "contract": "RuntimeWorldBundle",
+      "file": "runtime-world-bundle-schema.json",
+      "status": "authoritative",
+      "note": "编译器唯一输出、Runtime 唯一输入。"
+    },
+    {
+      "contract": "WorldState",
+      "file": "world-state-schema.json",
+      "pointer": "#",
+      "status": "authoritative"
+    },
+    {
+      "contract": "WorldPatch",
+      "file": "world-state-schema.json",
+      "pointer": "#/$defs/WorldPatch",
+      "status": "authoritative",
+      "note": "只在编译期应用；Runtime 不消费补丁。"
+    },
+    {
+      "contract": "PatchApplication",
+      "file": "world-state-schema.json",
+      "pointer": "#/$defs/PatchApplication",
+      "status": "authoritative"
+    },
+    {
+      "contract": "LearningProgress",
+      "file": "world-state-schema.json",
+      "pointer": "#/$defs/LearningProgress",
+      "status": "authoritative",
+      "note": "存档内嵌的学习进度权威定义。Persistence 的 learning-progress-schema.json 必须映射到它。"
+    },
+    {
+      "contract": "SaveEnvelope",
+      "file": "world-state-schema.json",
+      "pointer": "#/$defs/SaveEnvelope",
+      "status": "authoritative"
+    },
+    {
+      "contract": "AssetReference",
+      "file": "world-spec-schema.json",
+      "pointer": "#/$defs/AssetReference",
+      "status": "authoritative",
+      "note": "WorldSpec 只登记 assetId/用途；文件路径由 RuntimeAssetManifest 拥有。"
+    },
+    {
+      "contract": "RuntimeAssetManifest",
+      "file": "runtime-world-bundle-schema.json",
+      "pointer": "#/$defs/RuntimeAssetManifest",
+      "status": "authoritative"
+    },
+    {
+      "contract": "RuntimeAssetRecord",
+      "file": "runtime-world-bundle-schema.json",
+      "pointer": "#/$defs/RuntimeAssetRecord",
+      "status": "authoritative",
+      "note": "assetId(点号) + slug(连字符) 双字段，消除 138 条索引与 54 条 manifest 的二义性。"
+    },
+    {
+      "contract": "AssetIndexRecord",
+      "file": "../asset-database/asset-database-schema.json",
+      "status": "upstream-source",
+      "note": "语义与文件真相来源；由导出器裁剪为 RuntimeAssetManifest。"
+    },
+    {
+      "contract": "PersistenceWorldStateProjection",
+      "file": "../persistence/world-state-schema.json",
+      "status": "projection",
+      "mapsTo": "world-state-schema.json#",
+      "note": "存储投影。新增字段不得进入存档主合同，必须先在本清单升级权威定义。"
+    },
+    {
+      "contract": "PersistenceLearningProgressProjection",
+      "file": "../persistence/learning-progress-schema.json",
+      "status": "projection",
+      "mapsTo": "world-state-schema.json#/$defs/LearningProgress",
+      "note": "学习账本投影；masteryModel/attempts/errors/hints 等通过 projection 字段承载。"
+    }
+  ],
+  "versionPolicy": {
+    "worldSpec": {
+      "1.0": "只读兼容，不新增字段，不改字节",
+      "2.0": "唯一可写版本"
+    },
+    "bundle": "runtime-world-bundle/1.0，格式破坏性变更才升版",
+    "worldState": "bundle 内 worldRevision 单调递增；存档 worldRevision 小于当前值时走迁移",
+    "revision": "WorldPatch baseRevision → targetRevision = base+1，禁止跳号与回退"
+  },
+  "identity": {
+    "userId": "本地默认 local-user；预留远端",
+    "courseId": "与 worldId 一一对应",
+    "chapterId": "属于 worldId，同一世界可多章节",
+    "saveId": "属于 (worldId, userId)，不同世界不共享命名空间"
+  }
+}

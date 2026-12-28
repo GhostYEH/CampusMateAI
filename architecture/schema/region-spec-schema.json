@@ -1,0 +1,493 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://world-contract.local/schema/region-spec-schema.json",
+  "title": "RegionSpec",
+  "description": "室外区域合同。一个区域是一个连续可行走、可被地图与小地图识别的空间单元；它不承载教学正文，只声明空间边界、连接和归属实体。文件内同时定义 TerrainSpec 与 PathSpec。",
+  "type": "object",
+  "required": [
+    "regionId",
+    "name",
+    "type",
+    "bounds"
+  ],
+  "properties": {
+    "regionId": {
+      "$ref": "schema-common.json#/$defs/id",
+      "description": "区域唯一 ID，推荐 region.<slug>。"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "description": "面向玩家的区域名。"
+    },
+    "englishName": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "英文名或本地化键。"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "story",
+        "hub",
+        "teaching",
+        "laboratory",
+        "exploration",
+        "challenge",
+        "transition",
+        "service",
+        "social",
+        "tutorial",
+        "wilderness",
+        "dungeon",
+        "custom"
+      ],
+      "description": "区域功能类型。story 叙事/出生；hub 交通枢纽；teaching 教学；laboratory 实验；exploration 探索；challenge 挑战；transition 过渡；custom 自定义。"
+    },
+    "chapterId": {
+      "$ref": "schema-common.json#/$defs/id",
+      "description": "该区域所属章节。用于同课程多章节扩展与卸载。"
+    },
+    "mapColor": {
+      "$ref": "schema-common.json#/$defs/color",
+      "description": "世界地图填色。"
+    },
+    "mapLabel": {
+      "$ref": "schema-common.json#/$defs/vec2",
+      "description": "地图标签落点 [x,z]。"
+    },
+    "theme": {
+      "type": "string",
+      "description": "空间主题与材质氛围。"
+    },
+    "teachingPurpose": {
+      "type": "string",
+      "description": "本区域承载的教学目的；不写教学目标正文，只写用途。"
+    },
+    "gamePurpose": {
+      "type": "string",
+      "description": "本区域的玩法目的，例如出生点、交通枢纽、任务入口。"
+    },
+    "bounds": {
+      "$ref": "schema-common.json#/$defs/bounds",
+      "description": "区域 AABB。x/z 必填；y 可写地面到天际线范围。"
+    },
+    "polygon": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "$ref": "schema-common.json#/$defs/vec2"
+      },
+      "description": "区域平面轮廓 [x,z]，按顺序闭合。简单多边形，不允许自交；用于地图与小地图。"
+    },
+    "buildings": {
+      "type": "array",
+      "items": {
+        "$ref": "schema-common.json#/$defs/id"
+      },
+      "description": "位于本区域的建筑 ID 列表。"
+    },
+    "npcs": {
+      "type": "array",
+      "items": {
+        "$ref": "schema-common.json#/$defs/id"
+      },
+      "description": "常驻或巡逻到本区域的 NPC ID 列表。"
+    },
+    "interactables": {
+      "type": "array",
+      "items": {
+        "$ref": "schema-common.json#/$defs/id"
+      },
+      "description": "本区域可交互物 ID 列表。"
+    },
+    "quests": {
+      "type": "array",
+      "items": {
+        "$ref": "schema-common.json#/$defs/id"
+      },
+      "description": "在本区域接取或推进的任务 ID 列表。"
+    },
+    "entryCondition": {
+      "type": "string",
+      "description": "进入条件的自然语言说明；机器判定请用 unlockCondition。"
+    },
+    "exitCondition": {
+      "type": "string",
+      "description": "离开条件的自然语言说明。"
+    },
+    "unlockCondition": {
+      "$ref": "schema-common.json#/$defs/condition",
+      "description": "机器可判定的解锁条件。未设置表示默认解锁。"
+    },
+    "connections": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/RegionConnection"
+      },
+      "description": "本区域到其他区域或室内的连接。必须与 paths / portals 双向对账。"
+    },
+    "revision": {
+      "$ref": "schema-common.json#/$defs/revision"
+    },
+    "extensions": {
+      "$ref": "schema-common.json#/$defs/extensions"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "RegionConnection": {
+      "type": "object",
+      "description": "区域连接。via 必须指向已存在的 PathSpec 或 PortalSpec；type 必须与 via 的类型一致。",
+      "required": [
+        "to",
+        "via",
+        "type"
+      ],
+      "properties": {
+        "to": {
+          "$ref": "schema-common.json#/$defs/id",
+          "description": "目标区域或室内 ID。"
+        },
+        "via": {
+          "$ref": "schema-common.json#/$defs/id",
+          "description": "连接载体 ID：path.* 或 portal.*。"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "walk",
+            "path",
+            "bridge",
+            "stairs",
+            "portal",
+            "elevator",
+            "door",
+            "teleport",
+            "custom"
+          ],
+          "description": "移动方式。"
+        },
+        "direction": {
+          "type": "string",
+          "enum": [
+            "north",
+            "south",
+            "east",
+            "west",
+            "bidirectional"
+          ],
+          "description": "连接方向；缺省 bidirectional。"
+        },
+        "bidirectional": {
+          "type": "boolean",
+          "default": true
+        },
+        "lengthMeters": {
+          "type": "number",
+          "minimum": 0,
+          "description": "步行长度，用于地图与时间预算。"
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "TerrainSpec": {
+      "type": "object",
+      "description": "地形合同。只描述高度、表面、可行走层与阻挡体，不描述网格生成算法。",
+      "required": [
+        "base"
+      ],
+      "properties": {
+        "base": {
+          "$ref": "#/$defs/TerrainBase"
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TerrainLayer"
+          },
+          "description": "台地、广场、水面等水平面层。"
+        },
+        "ramps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TerrainRamp"
+          },
+          "description": "坡道与台阶。"
+        },
+        "cliffs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TerrainCliff"
+          },
+          "description": "不可行走的陡坎与挡土墙。"
+        },
+        "revision": {
+          "$ref": "schema-common.json#/$defs/revision"
+        },
+        "extensions": {
+          "$ref": "schema-common.json#/$defs/extensions"
+        }
+      },
+      "additionalProperties": false
+    },
+    "TerrainBase": {
+      "type": "object",
+      "description": "世界基面。所有室外区域的默认地面高度。",
+      "required": [
+        "id",
+        "name",
+        "y"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "schema-common.json#/$defs/id"
+        },
+        "name": {
+          "type": "string"
+        },
+        "y": {
+          "type": "number",
+          "description": "基面高度，单位米。"
+        },
+        "material": {
+          "type": "string",
+          "description": "材质语义名，例如 ivory-grass；不是贴图路径。"
+        },
+        "color": {
+          "$ref": "schema-common.json#/$defs/color"
+        },
+        "heightmap": {
+          "$ref": "#/$defs/HeightmapRef"
+        },
+        "size": {
+          "$ref": "schema-common.json#/$defs/vec2",
+          "description": "基面尺寸 [x,z]；缺省使用 worldScale.bounds。"
+        }
+      },
+      "additionalProperties": false
+    },
+    "TerrainLayer": {
+      "type": "object",
+      "description": "抬升或下凹的水平地层，例如广场台地、水面、高台。",
+      "required": [
+        "id",
+        "name",
+        "y",
+        "bounds"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "schema-common.json#/$defs/id"
+        },
+        "name": {
+          "type": "string"
+        },
+        "y": {
+          "type": "number"
+        },
+        "bounds": {
+          "$ref": "schema-common.json#/$defs/bounds"
+        },
+        "surface": {
+          "type": "string",
+          "description": "表面语义，例如 stone-tile、grass、water。"
+        },
+        "color": {
+          "$ref": "schema-common.json#/$defs/color"
+        },
+        "collision": {
+          "type": "boolean",
+          "default": true,
+          "description": "是否参与碰撞与导航。水面通常 false。"
+        },
+        "heightmap": {
+          "$ref": "#/$defs/HeightmapRef"
+        }
+      },
+      "additionalProperties": false
+    },
+    "TerrainRamp": {
+      "type": "object",
+      "description": "坡道或台阶。fromY/toY 必须与相邻地层高度衔接。",
+      "required": [
+        "id",
+        "fromY",
+        "toY",
+        "bounds"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "schema-common.json#/$defs/id"
+        },
+        "fromY": {
+          "type": "number"
+        },
+        "toY": {
+          "type": "number"
+        },
+        "bounds": {
+          "$ref": "schema-common.json#/$defs/bounds"
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0.1
+        },
+        "material": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "TerrainCliff": {
+      "type": "object",
+      "description": "不可行走的陡坎、挡土墙或悬崖。",
+      "required": [
+        "id",
+        "bounds"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "schema-common.json#/$defs/id"
+        },
+        "bounds": {
+          "$ref": "schema-common.json#/$defs/bounds"
+        },
+        "material": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "HeightmapRef": {
+      "type": "object",
+      "description": "高度图引用。只允许 assetId，不允许文件路径。",
+      "required": [
+        "assetId"
+      ],
+      "properties": {
+        "assetId": {
+          "$ref": "schema-common.json#/$defs/assetId"
+        },
+        "minY": {
+          "type": "number"
+        },
+        "maxY": {
+          "type": "number"
+        },
+        "resolution": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "integer",
+            "minimum": 2
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "PathSpec": {
+      "type": "object",
+      "description": "道路、桥、台阶与室内连接线。points 是 XZ 折线；宽度与净空由验证器检查。",
+      "required": [
+        "pathId",
+        "name",
+        "kind",
+        "width",
+        "points",
+        "from",
+        "to"
+      ],
+      "properties": {
+        "pathId": {
+          "$ref": "schema-common.json#/$defs/id",
+          "description": "路径唯一 ID，推荐 path.<slug>。"
+        },
+        "name": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "main",
+            "secondary",
+            "bridge",
+            "stairs",
+            "garden",
+            "service",
+            "interior",
+            "custom"
+          ],
+          "description": "路径类型。main 主路；secondary 支路；bridge 桥；stairs 台阶；garden 花园小径。"
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0.1,
+          "description": "通行宽度，单位米。主路建议 >= 6，支路 >= 4，小径 >= 2。"
+        },
+        "surface": {
+          "type": "string",
+          "description": "路面语义，例如 stone、wood、grass。"
+        },
+        "points": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "schema-common.json#/$defs/vec2"
+          },
+          "description": "XZ 折线点。相邻点距离必须 > 0；不得穿越建筑 footprint。"
+        },
+        "from": {
+          "$ref": "schema-common.json#/$defs/id",
+          "description": "起点场景 ID：region.* 或 interior.*。"
+        },
+        "to": {
+          "$ref": "schema-common.json#/$defs/id",
+          "description": "终点场景 ID：region.* 或 interior.*。"
+        },
+        "bidirectional": {
+          "type": "boolean",
+          "default": true
+        },
+        "traversal": {
+          "type": "string",
+          "enum": [
+            "walk",
+            "bridge",
+            "stairs",
+            "ramp",
+            "swim",
+            "custom"
+          ],
+          "description": "通行方式。"
+        },
+        "grade": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "坡度比例，例如 0.08 表示 8%。"
+        },
+        "maxSlopeDeg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 90
+        },
+        "chapterId": {
+          "$ref": "schema-common.json#/$defs/id"
+        },
+        "revision": {
+          "$ref": "schema-common.json#/$defs/revision"
+        },
+        "extensions": {
+          "$ref": "schema-common.json#/$defs/extensions"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

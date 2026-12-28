@@ -1,0 +1,120 @@
+{
+  "schemaVersion": "course-spec/1.0",
+  "courseId": "course.cs.algorithms",
+  "courseName": "算法与数据结构",
+  "subject": "计算机科学",
+  "subjectArea": "computer-science",
+  "educationLevel": "undergraduate",
+  "description": "分析排序与图算法的复杂度，掌握递归分治思想与哈希索引的结构原理。",
+  "language": "zh-CN",
+  "chapters": [
+    {
+      "chapterId": "chap.cs.algo.core",
+      "index": 1,
+      "title": "复杂度、图遍历与分治",
+      "summary": "分析排序与图算法的复杂度，掌握递归分治思想与哈希索引的结构原理。",
+      "topics": [
+        "排序算法与复杂度",
+        "图的遍历（BFS/DFS）",
+        "递归与分治",
+        "哈希与索引结构"
+      ],
+      "learningObjectives": [
+        {
+          "objectiveId": "goal.cs.1",
+          "statement": "能比较排序算法的时间/空间复杂度并选择合适算法",
+          "cognitiveLevel": "analyze"
+        },
+        {
+          "objectiveId": "goal.cs.2",
+          "statement": "能用 BFS/DFS 遍历图并描述访问顺序",
+          "cognitiveLevel": "apply"
+        },
+        {
+          "objectiveId": "goal.cs.3",
+          "statement": "能用分治思想分解问题并说明哈希索引原理",
+          "cognitiveLevel": "create"
+        }
+      ],
+      "prerequisites": [],
+      "difficulty": 2,
+      "assessmentRequirements": [
+        "章节目标对应的探针判定"
+      ],
+      "sourceReferences": []
+    }
+  ],
+  "topics": [
+    {
+      "knowledgePointId": "kp.cs.sort",
+      "title": "排序算法与复杂度",
+      "chapterId": "chap.cs.algo.core",
+      "cognitiveLevel": "understand",
+      "kind": "concept",
+      "sourceReferences": []
+    },
+    {
+      "knowledgePointId": "kp.cs.graph",
+      "title": "图的遍历（BFS/DFS）",
+      "chapterId": "chap.cs.algo.core",
+      "cognitiveLevel": "understand",
+      "kind": "concept",
+      "sourceReferences": []
+    },
+    {
+      "knowledgePointId": "kp.cs.divide",
+      "title": "递归与分治",
+      "chapterId": "chap.cs.algo.core",
+      "cognitiveLevel": "understand",
+      "kind": "concept",
+      "sourceReferences": []
+    },
+    {
+      "knowledgePointId": "kp.cs.hash",
+      "title": "哈希与索引结构",
+      "chapterId": "chap.cs.algo.core",
+      "cognitiveLevel": "understand",
+      "kind": "concept",
+      "sourceReferences": []
+    }
+  ],
+  "learningObjectives": [
+    {
+      "objectiveId": "goal.cs.1",
+      "statement": "能比较排序算法的时间/空间复杂度并选择合适算法",
+      "cognitiveLevel": "analyze",
+      "knowledgePointIds": [
+        "kp.cs.sort"
+      ]
+    },
+    {
+      "objectiveId": "goal.cs.2",
+      "statement": "能用 BFS/DFS 遍历图并描述访问顺序",
+      "cognitiveLevel": "apply",
+      "knowledgePointIds": [
+        "kp.cs.graph"
+      ]
+    },
+    {
+      "objectiveId": "goal.cs.3",
+      "statement": "能用分治思想分解问题并说明哈希索引原理",
+      "cognitiveLevel": "create",
+      "knowledgePointIds": [
+        "kp.cs.divide",
+        "kp.cs.hash"
+      ]
+    }
+  ],
+  "prerequisites": [],
+  "difficulty": 2,
+  "assessmentRequirements": [],
+  "sourceReferences": [],
+  "missingInformation": [],
+  "parseMetadata": {
+    "inputMode": "fixture",
+    "documents": [],
+    "deterministic": true,
+    "llmUsed": false,
+    "warnings": []
+  }
+}

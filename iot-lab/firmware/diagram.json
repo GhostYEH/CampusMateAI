@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "author": "Hewan Lab",
+  "editor": "wokwi",
+  "parts": [
+    {"type":"board-esp32-s3-devkitc-1","id":"esp","top":0,"left":0,"attrs":{"env":"micropython-20231227-v1.22.0","flashSize":"8"}},
+    {"type":"wokwi-ky-040","id":"dial","top":0,"left":-238,"attrs":{}},
+    {"type":"wokwi-led-ring","id":"ring","top":-72,"left":245,"attrs":{"pixels":"16"}},
+    {"type":"wokwi-photoresistor-sensor","id":"light","top":186,"left":-238,"attrs":{"lux":"500"}}
+  ],
+  "connections": [
+    ["esp:TX","$serialMonitor:RX","",[]],
+    ["esp:RX","$serialMonitor:TX","",[]],
+    ["esp:3V3.1","dial:VCC","red",["h-34","v0"]],
+    ["esp:GND.1","dial:GND","black",["h18","v-24"]],
+    ["esp:4","dial:CLK","green",[]],
+    ["esp:5","dial:DT","blue",[]],
+    ["esp:6","dial:SW","orange",[]],
+    ["esp:7","ring:DIN","purple",["h-18","v-96"]],
+    ["esp:5V","ring:VCC","red",["h-24","v68"]],
+    ["esp:GND.1","ring:GND","black",[]],
+    ["esp:3V3.1","light:VCC","red",["h-49","v138"]],
+    ["esp:GND.1","light:GND","black",["h10","v253"]],
+    ["esp:1","light:AO","green",[]]
+  ],
+  "dependencies": {}
+}

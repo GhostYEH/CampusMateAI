@@ -51,7 +51,7 @@ def test_markdown_covers_all_http_operations_models_and_schema_links():
         assert referenced <= anchors, f"{document.name}: missing schema anchors: {referenced - anchors}"
 
 
-def test_documented_counts_websockets_and_learning_space_handlers_match_sources():
+def test_documented_counts_and_websockets_match_sources():
     api_docs = docs.SNAPSHOT.parent
     saved = json.loads(docs.SNAPSHOT.read_text(encoding="utf-8"))
     methods = {"get", "post", "put", "patch", "delete", "head", "options", "trace"}
@@ -67,25 +67,6 @@ def test_documented_counts_websockets_and_learning_space_handlers_match_sources(
     web_map = (api_docs / "web-map.md").read_text(encoding="utf-8")
     count = re.search(r"覆盖方式：(\d+) 个后端操作", web_map)
     assert count is not None and int(count[1]) == operation_count
-
-    route_root = docs.ROOT / "magicclass-app" / "app" / "api"
-    expected = set()
-    for route in route_root.rglob("route.ts"):
-        path = "/api/" + route.parent.relative_to(route_root).as_posix()
-        path = re.sub(r"\[([^]]+)\]", r"{\1}", path)
-        source = route.read_text(encoding="utf-8")
-        handlers = re.findall(
-            r"export\s+(?:async\s+)?function\s+(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS|TRACE)\b"
-            r"|export\s+const\s+(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS|TRACE)\b", source,
-        )
-        expected.update((function or constant, path) for function, constant in handlers)
-    assert expected, "No independent learning-space handlers found"
-    source = (api_docs / "learning-space.md").read_text(encoding="utf-8")
-    rows = set(re.findall(r"^\| (GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS|TRACE) \| `([^`]+)` \|", source, re.MULTILINE))
-    sections = set(re.findall(r"^### `(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS|TRACE) (/api/[^`]+)`", source, re.MULTILINE))
-    assert rows == sections == expected, f"Missing/stale learning-space documentation: {(rows ^ expected) | (sections ^ expected)}"
-    count = re.search(r"(\d+) 个显式 HTTP handler", readme)
-    assert count is not None and int(count[1]) == len(expected)
 
 
 def _assert_field_table_matches_schema(source, schema, context):

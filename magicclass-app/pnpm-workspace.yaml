@@ -1,4 +1,0 @@
-packages:
-  - "packages/*"
-  - "packages/@magicclass/*"
-  - "!packages/docs" # standalone docs sub-app: own lockfile, build, deploy

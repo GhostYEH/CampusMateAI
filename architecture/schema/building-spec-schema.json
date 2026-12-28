@@ -1,0 +1,390 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://world-contract.local/schema/building-spec-schema.json",
+  "title": "BuildingSpec",
+  "description": "建筑与室内合同。BuildingSpec 只描述外壳、占地与入口；InteriorSpec 描述独立室内场景；PortalSpec 负责室外与室内之间的双向绑定。三者的坐标与引用必须互相对账。",
+  "type": "object",
+  "required": [
+    "buildingId",
+    "name",
+    "footprint",
+    "height"
+  ],
+  "properties": {
+    "buildingId": {
+      "$ref": "schema-common.json#/$defs/id"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "theme": {
+      "type": "string",
+      "description": "建筑外观与材料语义。"
+    },
+    "footprint": {
+      "$ref": "schema-common.json#/$defs/bounds3",
+      "description": "建筑占地 AABB。y[0] 为地面高度，y[1] 为屋顶高度；不得与主路净空冲突。"
+    },
+    "height": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "屋顶相对世界 Y=0 的高度，单位米；应与 footprint.y[1] 一致。兼容 world-spec/1.0 也接受等于 footprint.y 跨度。"
+    },
+    "entrance": {
+      "type": "object",
+      "description": "入口点。位置必须落在 footprint 边界上，facing 指向室外。",
+      "required": [
+        "position",
+        "facing"
+      ],
+      "properties": {
+        "position": {
+          "$ref": "schema-common.json#/$defs/vec3"
+        },
+        "facing": {
+          "$ref": "schema-common.json#/$defs/facing"
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0.8
+        }
+      },
+      "additionalProperties": false
+    },
+    "interiorId": {
+      "description": "对应室内 ID；无室内为 null。若设置，InteriorSpec.parentBuilding 必须反向指向本建筑。",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "schema-common.json#/$defs/id"
+        }
+      ]
+    },
+    "mapColor": {
+      "$ref": "schema-common.json#/$defs/color"
+    },
+    "assetRefs": {
+      "type": "array",
+      "items": {
+        "$ref": "schema-common.json#/$defs/assetRef"
+      },
+      "description": "建筑外壳使用的资产引用。只能写 assetId，不得写模型路径。"
+    },
+    "floors": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+    },
+    "collision": {
+      "type": "string",
+      "enum": [
+        "solid",
+        "shell",
+        "none",
+        "custom"
+      ],
+      "default": "solid",
+      "description": "碰撞策略。solid 全实体；shell 只碰撞外壳；none 不碰撞。"
+    },
+    "chapterId": {
+      "$ref": "schema-common.json#/$defs/id"
+    },
+    "revision": {
+      "$ref": "schema-common.json#/$defs/revision"
+    },
+    "extensions": {
+      "$ref": "schema-common.json#/$defs/extensions"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "InteriorSpec": {
+      "type": "object",
+      "description": "独立室内场景。坐标是场景局部坐标：原点在室内地面中心，Y=0 为地面，轴方向与世界一致。进出通过 PortalSpec 绑定。",
+      "required": [
+        "interiorId",
+        "name",
+        "parentBuilding",
+        "bounds",
+        "spawn",
+        "exitPortal"
+      ],
+      "properties": {
+        "interiorId": {
+          "$ref": "schema-common.json#/$defs/id"
+        },
+        "name": {
+          "type": "string"
+        },
+        "parentBuilding": {
+          "$ref": "schema-common.json#/$defs/id",
+          "description": "所属建筑 ID。"
+        },
+        "sceneKey": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*(?:\\.[a-z0-9][a-z0-9-]*)*$",
+          "description": "引擎无关的场景键，例如 interior.pivot-gallery。运行时把它映射到自己的场景资源。"
+        },
+        "scenePath": {
+          "type": "string",
+          "description": "兼容字段：引擎场景路径，例如 res://scenes/interiors/PivotGallery.tscn。新内容应改用 sceneKey，并把引擎路径放进 extensions。<runtime>.scenePath。"
+        },
+        "bounds": {
+          "$ref": "schema-common.json#/$defs/bounds",
+          "description": "室内局部 AABB。"
+        },
+        "spawn": {
+          "$ref": "schema-common.json#/$defs/vec3",
+          "description": "进入室内后的默认出生点，局部坐标。"
+        },
+        "exitPortal": {
+          "$ref": "schema-common.json#/$defs/id",
+          "description": "室内出口传送门 ID。"
+        },
+        "localOrigin": {
+          "type": "object",
+          "description": "室内局部坐标原点在父建筑世界坐标中的锚点。缺省为建筑入口内侧地面。",
+          "properties": {
+            "position": {
+              "$ref": "schema-common.json#/$defs/vec3"
+            },
+            "yawDeg": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            }
+          },
+          "additionalProperties": false
+        },
+        "worldAnchor": {
+          "type": "object",
+          "description": "室内出口在室外世界中的对应锚点，用于无传送门时的视觉衔接。",
+          "properties": {
+            "scene": {
+              "$ref": "schema-common.json#/$defs/id"
+            },
+            "position": {
+              "$ref": "schema-common.json#/$defs/vec3"
+            },
+            "yawDeg": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            }
+          },
+          "additionalProperties": false
+        },
+        "zones": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/InteriorZone"
+          }
+        },
+        "layoutObjects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LayoutObject"
+          }
+        },
+        "npcs": {
+          "type": "array",
+          "items": {
+            "$ref": "schema-common.json#/$defs/id"
+          }
+        },
+        "interactables": {
+          "type": "array",
+          "items": {
+            "$ref": "schema-common.json#/$defs/id"
+          }
+        },
+        "quests": {
+          "type": "array",
+          "items": {
+            "$ref": "schema-common.json#/$defs/id"
+          }
+        },
+        "assetRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "schema-common.json#/$defs/assetRef"
+          }
+        },
+        "revision": {
+          "$ref": "schema-common.json#/$defs/revision"
+        },
+        "extensions": {
+          "$ref": "schema-common.json#/$defs/extensions"
+        }
+      },
+      "additionalProperties": false
+    },
+    "InteriorZone": {
+      "type": "object",
+      "description": "室内功能分区。用于布局、任务绑定与 UI 提示，不参与碰撞。",
+      "required": [
+        "zoneId",
+        "name",
+        "bounds"
+      ],
+      "properties": {
+        "zoneId": {
+          "$ref": "schema-common.json#/$defs/id"
+        },
+        "name": {
+          "type": "string"
+        },
+        "bounds": {
+          "$ref": "schema-common.json#/$defs/bounds"
+        },
+        "type": {
+          "type": "string",
+          "description": "分区类型，例如 entry、experiment、display、archive。"
+        }
+      },
+      "additionalProperties": false
+    },
+    "LayoutObject": {
+      "type": "object",
+      "description": "室内布局对象。rect 为 [x1,x2,z1,z2] 的俯视矩形；position 为对象落点；assetId 可省略（纯功能区）。",
+      "required": [
+        "id",
+        "label",
+        "kind"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "schema-common.json#/$defs/id"
+        },
+        "label": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "description": "对象类型，例如 door、zone、table、console、display、furniture、npc。"
+        },
+        "rect": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "number"
+          },
+          "description": "[x1,x2,z1,z2]，单位米。"
+        },
+        "position": {
+          "$ref": "schema-common.json#/$defs/vec2",
+          "description": "对象中心 [x,z]。"
+        },
+        "assetId": {
+          "$ref": "schema-common.json#/$defs/assetId"
+        },
+        "npcId": {
+          "$ref": "schema-common.json#/$defs/id"
+        },
+        "rotationDeg": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360
+        },
+        "scale": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 4,
+          "default": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "PortalSpec": {
+      "type": "object",
+      "description": "场景传送门。from 与 to 必须互相注册；exitPortalId 必须回指对方。传送门只切换场景与出生点，不承载任务状态；任务状态由 WorldState 保存。",
+      "required": [
+        "portalId",
+        "name",
+        "from",
+        "to",
+        "trigger"
+      ],
+      "properties": {
+        "portalId": {
+          "$ref": "schema-common.json#/$defs/id"
+        },
+        "name": {
+          "type": "string"
+        },
+        "from": {
+          "$ref": "#/$defs/PortalEndpoint"
+        },
+        "to": {
+          "$ref": "#/$defs/PortalEndpoint"
+        },
+        "trigger": {
+          "type": "string",
+          "enum": [
+            "interact",
+            "enter",
+            "auto",
+            "script",
+            "custom"
+          ],
+          "description": "触发方式。interact 需要玩家操作；enter 进入触发区即传送。"
+        },
+        "interactionText": {
+          "type": "string"
+        },
+        "fadeSeconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3,
+          "default": 0.3
+        },
+        "exitPortalId": {
+          "$ref": "schema-common.json#/$defs/id",
+          "description": "反向传送门 ID。"
+        },
+        "lockedBy": {
+          "$ref": "schema-common.json#/$defs/condition"
+        },
+        "chapterId": {
+          "$ref": "schema-common.json#/$defs/id"
+        },
+        "revision": {
+          "$ref": "schema-common.json#/$defs/revision"
+        },
+        "extensions": {
+          "$ref": "schema-common.json#/$defs/extensions"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PortalEndpoint": {
+      "type": "object",
+      "description": "传送门端点。scene 必须是已存在的 region 或 interior；position 必须落在该场景 bounds 内。",
+      "required": [
+        "scene",
+        "position"
+      ],
+      "properties": {
+        "scene": {
+          "$ref": "schema-common.json#/$defs/id"
+        },
+        "position": {
+          "$ref": "schema-common.json#/$defs/vec3"
+        },
+        "spawn": {
+          "oneOf": [{ "type": "null" }, { "$ref": "schema-common.json#/$defs/id" }],
+          "description": "到达后使用的出生点 ID；若设置，position 应与该出生点一致。退出门可为 null。"
+        },
+        "facing": {
+          "$ref": "schema-common.json#/$defs/facing"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

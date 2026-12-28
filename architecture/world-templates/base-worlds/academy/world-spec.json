@@ -1,0 +1,4083 @@
+{
+  "schemaVersion": "world-spec/1.0",
+  "worldId": "world.template.academy",
+  "worldVersion": "1.0.0",
+  "title": "河湾学院",
+  "englishTitle": "Riverbend Academy",
+  "language": "zh-CN",
+  "worldTheme": "河湾学院 · 低饱和校园绿 + 象牙石回廊 + 青绿玻璃；一座围绕中央庭院组织教学设施的研究学院。",
+  "worldPremise": "河湾学院把知识保存在庭院、图书馆与研究中心的回廊里。你是新到任的课程编排员，需要先走通学院的基础空间，再把不同课程的知识点安置到合适的知识槽。",
+  "worldIdentity": "一座可步行、可进入两座建筑、可与五位角色交谈的校园型基础世界；三条教学支路分别承载记忆、实验与论辩三类知识槽。",
+  "mainStory": "学院正在为下一学期腾出新的教学空间。院长要求你先完成空间自检：找到引导员、查看地图碑、点亮三处知识槽，最后在学士塔完成模板校准。",
+  "playerRole": "课程编排员",
+  "mainConflict": "空置的教学空间无法直接开课，必须先被知识槽校准。",
+  "learningMotivation": "每点亮一处知识槽，学院回廊就恢复一段灯光。",
+  "tone": "温暖、明亮、略带学院的秩序感。",
+  "targetAudience": "本科与高中后段学习者；适合数学、语言、法律、商科、教育、人文等课程。",
+  "coordinateSystem": {
+    "engine": "Godot 4",
+    "renderer": "gl_compatibility",
+    "units": "meter",
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "handedness": "right-handed (Godot)",
+    "origin": "河湾学院南门出生点中心地面，Y=0",
+    "axes": {
+      "x": "+X 东，-X 西",
+      "z": "+Z 南，-Z 北",
+      "y": "+Y 上"
+    },
+    "assetConvention": "asset forward +Z, origin center-bottom, minY=0"
+  },
+  "worldScale": {
+    "bounds": {
+      "x": [
+        -56,
+        56
+      ],
+      "z": [
+        -56,
+        56
+      ],
+      "y": [
+        0,
+        12
+      ]
+    },
+    "size": {
+      "x": 112,
+      "z": 112,
+      "y": 12
+    },
+    "playableAreaSqM": 9100,
+    "outdoorRegionCount": 7,
+    "interiorCount": 2,
+    "buildingCount": 4,
+    "targetPlaytimeMinutes": 20,
+    "walkSpeed": 4.5,
+    "runSpeed": 6.2,
+    "fastTravel": false,
+    "rationale": "112×112 m 容纳 7 个区域、2 座可进入建筑与 1 条主环线；基础循环 20 分钟内完成，不把时间浪费在空跑。"
+  },
+  "mapTopology": {
+    "type": "hub-and-spoke-with-loop",
+    "description": "开放主地图（7 个室外区域）+ 2 个可进入室内场景；室内通过传送门切换，模板校准状态跨场景保留。",
+    "mainAxis": "南门草坪 → 中央庭院 → 图书馆前庭 → 研究中心前庭 → 露天讲堂 → 学士塔庭院 → 东侧扩建台地",
+    "branches": [
+      "中央枢纽 → 图书馆前庭",
+      "中央枢纽 → 研究中心前庭",
+      "中央枢纽 → 露天讲堂"
+    ],
+    "loops": [
+      "教学支路之间保留一条环路，避免回头路"
+    ],
+    "gates": [
+      "quest.arrival → 地图碑与两座建筑",
+      "quest.calibration → 三处教学槽 + 终审终端"
+    ],
+    "whyNotBigger": "模板只承担“空间自检 + 知识槽校准”；更大的地图属于具体课程生成阶段，由 WorldPatch 扩展。"
+  },
+  "regions": [
+    {
+      "regionId": "region.academy.south-gate",
+      "name": "南门草坪",
+      "type": "story",
+      "bounds": {
+        "x": [
+          -14,
+          14
+        ],
+        "z": [
+          34,
+          48
+        ],
+        "y": [
+          0.2,
+          12
+        ]
+      },
+      "polygon": [
+        [
+          -14,
+          34
+        ],
+        [
+          14,
+          34
+        ],
+        [
+          14,
+          48
+        ],
+        [
+          -14,
+          48
+        ]
+      ],
+      "elevation": 0.2,
+      "mapColor": "#CFE3B4",
+      "mapLabel": [
+        0,
+        36
+      ],
+      "teachingPurpose": "不承载新知识；完成移动、对话、地图三项操作。",
+      "gamePurpose": "出生点、任务板、引导 NPC。",
+      "buildings": [
+        "building.gate-kiosk"
+      ],
+      "npcs": [
+        "npc.greeter"
+      ],
+      "interactables": [
+        "int.academy.quest-board"
+      ],
+      "quests": [
+        "quest.academy.arrival"
+      ],
+      "landmarks": [],
+      "entryCondition": "新游戏开始。",
+      "exitCondition": "可随时离开。",
+      "connections": [
+        {
+          "to": "region.academy.central-quad",
+          "via": "path.main",
+          "type": "walk"
+        }
+      ],
+      "extensions": {
+        "key": "south-gate"
+      }
+    },
+    {
+      "regionId": "region.academy.central-quad",
+      "name": "中央庭院",
+      "type": "hub",
+      "bounds": {
+        "x": [
+          -18,
+          18
+        ],
+        "z": [
+          6,
+          32
+        ],
+        "y": [
+          0.2,
+          12
+        ]
+      },
+      "polygon": [
+        [
+          -18,
+          6
+        ],
+        [
+          18,
+          6
+        ],
+        [
+          18,
+          32
+        ],
+        [
+          -18,
+          32
+        ]
+      ],
+      "elevation": 0.2,
+      "mapColor": "#E9DFC4",
+      "mapLabel": [
+        0,
+        8
+      ],
+      "teachingPurpose": "方向枢纽；用方尖碑提示三条教学支路。",
+      "gamePurpose": "地图碑、引导员、主路分叉。",
+      "buildings": [],
+      "npcs": [
+        "npc.guide"
+      ],
+      "interactables": [
+        "int.academy.map-stele"
+      ],
+      "quests": [
+        "quest.academy.calibration"
+      ],
+      "landmarks": [],
+      "entryCondition": "从相邻区域步行进入。",
+      "exitCondition": "可随时离开。",
+      "connections": [
+        {
+          "to": "region.academy.south-gate",
+          "via": "path.main",
+          "type": "walk"
+        },
+        {
+          "to": "region.academy.bachelor-tower",
+          "via": "path.main",
+          "type": "walk"
+        },
+        {
+          "to": "region.academy.library-court",
+          "via": "path.library",
+          "type": "walk"
+        },
+        {
+          "to": "region.academy.research-court",
+          "via": "path.research",
+          "type": "walk"
+        },
+        {
+          "to": "region.academy.research-court",
+          "via": "path.ring",
+          "type": "walk"
+        },
+        {
+          "to": "region.academy.open-lecture",
+          "via": "path.ring",
+          "type": "walk"
+        },
+        {
+          "to": "region.academy.library-court",
+          "via": "path.ring",
+          "type": "walk"
+        },
+        {
+          "to": "region.academy.open-lecture",
+          "via": "path.lecture",
+          "type": "walk"
+        }
+      ],
+      "extensions": {
+        "key": "central-quad"
+      }
+    },
+    {
+      "regionId": "region.academy.library-court",
+      "name": "图书馆前庭",
+      "type": "teaching",
+      "bounds": {
+        "x": [
+          -50,
+          -22
+        ],
+        "z": [
+          -2,
+          22
+        ],
+        "y": [
+          0.2,
+          12
+        ]
+      },
+      "polygon": [
+        [
+          -50,
+          -2
+        ],
+        [
+          -22,
+          -2
+        ],
+        [
+          -22,
+          22
+        ],
+        [
+          -50,
+          22
+        ]
+      ],
+      "elevation": 0.2,
+      "mapColor": "#DCE6C6",
+      "mapLabel": [
+        0,
+        0
+      ],
+      "teachingPurpose": "承载记忆、论证、结构类知识槽。",
+      "gamePurpose": "图书馆入口、档案知识槽。",
+      "buildings": [
+        "building.library"
+      ],
+      "npcs": [],
+      "interactables": [
+        "int.academy.slot.slot-a"
+      ],
+      "quests": [],
+      "landmarks": [],
+      "entryCondition": "从相邻区域步行进入。",
+      "exitCondition": "可随时离开。",
+      "connections": [
+        {
+          "to": "region.academy.central-quad",
+          "via": "path.library",
+          "type": "walk"
+        },
+        {
+          "to": "region.academy.central-quad",
+          "via": "path.ring",
+          "type": "walk"
+        }
+      ],
+      "extensions": {
+        "key": "library-court"
+      }
+    },
+    {
+      "regionId": "region.academy.research-court",
+      "name": "研究中心前庭",
+      "type": "teaching",
+      "bounds": {
+        "x": [
+          22,
+          50
+        ],
+        "z": [
+          -2,
+          22
+        ],
+        "y": [
+          0.2,
+          12
+        ]
+      },
+      "polygon": [
+        [
+          22,
+          -2
+        ],
+        [
+          50,
+          -2
+        ],
+        [
+          50,
+          22
+        ],
+        [
+          22,
+          22
+        ]
+      ],
+      "elevation": 0.2,
+      "mapColor": "#D8E2D0",
+      "mapLabel": [
+        0,
+        0
+      ],
+      "teachingPurpose": "承载关系、参数、流程类知识槽。",
+      "gamePurpose": "研究中心入口、实验知识槽。",
+      "buildings": [
+        "building.research"
+      ],
+      "npcs": [],
+      "interactables": [
+        "int.academy.slot.slot-b"
+      ],
+      "quests": [],
+      "landmarks": [],
+      "entryCondition": "从相邻区域步行进入。",
+      "exitCondition": "可随时离开。",
+      "connections": [
+        {
+          "to": "region.academy.central-quad",
+          "via": "path.research",
+          "type": "walk"
+        },
+        {
+          "to": "region.academy.central-quad",
+          "via": "path.ring",
+          "type": "walk"
+        }
+      ],
+      "extensions": {
+        "key": "research-court"
+      }
+    },
+    {
+      "regionId": "region.academy.open-lecture",
+      "name": "露天讲堂",
+      "type": "teaching",
+      "bounds": {
+        "x": [
+          -18,
+          18
+        ],
+        "z": [
+          -22,
+          4
+        ],
+        "y": [
+          0.2,
+          12
+        ]
+      },
+      "polygon": [
+        [
+          -18,
+          -22
+        ],
+        [
+          18,
+          -22
+        ],
+        [
+          18,
+          4
+        ],
+        [
+          -18,
+          4
+        ]
+      ],
+      "elevation": 0.2,
+      "mapColor": "#E6DABE",
+      "mapLabel": [
+        0,
+        -20
+      ],
+      "teachingPurpose": "承载论辩、态度、反思类知识槽。",
+      "gamePurpose": "露天讲堂、论辩知识槽、NPC 活动区。",
+      "buildings": [],
+      "npcs": [],
+      "interactables": [
+        "int.academy.slot.slot-c"
+      ],
+      "quests": [],
+      "landmarks": [],
+      "entryCondition": "从相邻区域步行进入。",
+      "exitCondition": "可随时离开。",
+      "connections": [
+        {
+          "to": "region.academy.central-quad",
+          "via": "path.ring",
+          "type": "walk"
+        },
+        {
+          "to": "region.academy.central-quad",
+          "via": "path.lecture",
+          "type": "walk"
+        }
+      ],
+      "extensions": {
+        "key": "open-lecture"
+      }
+    },
+    {
+      "regionId": "region.academy.bachelor-tower",
+      "name": "学士塔庭院",
+      "type": "climax",
+      "bounds": {
+        "x": [
+          -16,
+          16
+        ],
+        "z": [
+          -48,
+          -24
+        ],
+        "y": [
+          0.2,
+          12
+        ]
+      },
+      "polygon": [
+        [
+          -16,
+          -48
+        ],
+        [
+          16,
+          -48
+        ],
+        [
+          16,
+          -24
+        ],
+        [
+          -16,
+          -24
+        ]
+      ],
+      "elevation": 0.2,
+      "mapColor": "#EDE2CC",
+      "mapLabel": [
+        0,
+        -46
+      ],
+      "teachingPurpose": "综合校准；要求前三槽全部点亮。",
+      "gamePurpose": "终审终端、钟塔地标。",
+      "buildings": [
+        "building.bachelor-tower"
+      ],
+      "npcs": [
+        "npc.keeper"
+      ],
+      "interactables": [
+        "int.academy.slot.slot-climax"
+      ],
+      "quests": [],
+      "landmarks": [],
+      "entryCondition": "从相邻区域步行进入。",
+      "exitCondition": "完成三处知识槽后激活终审。",
+      "connections": [
+        {
+          "to": "region.academy.central-quad",
+          "via": "path.main",
+          "type": "walk"
+        },
+        {
+          "to": "region.academy.east-extension",
+          "via": "path.extension",
+          "type": "walk"
+        }
+      ],
+      "extensions": {
+        "key": "bachelor-tower"
+      }
+    },
+    {
+      "regionId": "region.academy.east-extension",
+      "name": "东侧扩建台地",
+      "type": "extension",
+      "bounds": {
+        "x": [
+          34,
+          52
+        ],
+        "z": [
+          -44,
+          -28
+        ],
+        "y": [
+          0.2,
+          12
+        ]
+      },
+      "polygon": [
+        [
+          34,
+          -44
+        ],
+        [
+          52,
+          -44
+        ],
+        [
+          52,
+          -28
+        ],
+        [
+          34,
+          -28
+        ]
+      ],
+      "elevation": 0.2,
+      "mapColor": "#D8CFB9",
+      "mapLabel": [
+        0,
+        -42
+      ],
+      "teachingPurpose": "预留扩展地块；WorldPatch 新增区域从这里接入。",
+      "gamePurpose": "扩展标记、未来新教学簇。",
+      "buildings": [],
+      "npcs": [],
+      "interactables": [
+        "int.academy.extension-marker"
+      ],
+      "quests": [],
+      "landmarks": [],
+      "entryCondition": "从相邻区域步行进入。",
+      "exitCondition": "可随时离开。",
+      "connections": [
+        {
+          "to": "region.academy.bachelor-tower",
+          "via": "path.extension",
+          "type": "walk"
+        }
+      ],
+      "extensions": {
+        "key": "east-extension"
+      }
+    }
+  ],
+  "terrain": {
+    "base": {
+      "id": "terrain.base",
+      "name": "河湾学院基面",
+      "y": 0,
+      "material": "stone-grass",
+      "color": "#C9D6B4"
+    },
+    "layers": [
+      {
+        "id": "terrain.academy.south-gate",
+        "name": "南门草坪台地",
+        "y": 0.2,
+        "bounds": {
+          "x": [
+            -14,
+            14
+          ],
+          "z": [
+            34,
+            48
+          ],
+          "y": [
+            0.2,
+            0.2
+          ]
+        },
+        "surface": "stone-tile",
+        "color": "#CFE3B4"
+      },
+      {
+        "id": "terrain.academy.central-quad",
+        "name": "中央庭院台地",
+        "y": 0.2,
+        "bounds": {
+          "x": [
+            -18,
+            18
+          ],
+          "z": [
+            6,
+            32
+          ],
+          "y": [
+            0.2,
+            0.2
+          ]
+        },
+        "surface": "stone-tile",
+        "color": "#E9DFC4"
+      },
+      {
+        "id": "terrain.academy.library-court",
+        "name": "图书馆前庭台地",
+        "y": 0.2,
+        "bounds": {
+          "x": [
+            -50,
+            -22
+          ],
+          "z": [
+            -2,
+            22
+          ],
+          "y": [
+            0.2,
+            0.2
+          ]
+        },
+        "surface": "grass",
+        "color": "#DCE6C6"
+      },
+      {
+        "id": "terrain.academy.research-court",
+        "name": "研究中心前庭台地",
+        "y": 0.2,
+        "bounds": {
+          "x": [
+            22,
+            50
+          ],
+          "z": [
+            -2,
+            22
+          ],
+          "y": [
+            0.2,
+            0.2
+          ]
+        },
+        "surface": "grass",
+        "color": "#D8E2D0"
+      },
+      {
+        "id": "terrain.academy.open-lecture",
+        "name": "露天讲堂台地",
+        "y": 0.2,
+        "bounds": {
+          "x": [
+            -18,
+            18
+          ],
+          "z": [
+            -22,
+            4
+          ],
+          "y": [
+            0.2,
+            0.2
+          ]
+        },
+        "surface": "grass",
+        "color": "#E6DABE"
+      },
+      {
+        "id": "terrain.academy.bachelor-tower",
+        "name": "学士塔庭院台地",
+        "y": 0.2,
+        "bounds": {
+          "x": [
+            -16,
+            16
+          ],
+          "z": [
+            -48,
+            -24
+          ],
+          "y": [
+            0.2,
+            0.2
+          ]
+        },
+        "surface": "grass",
+        "color": "#EDE2CC"
+      },
+      {
+        "id": "terrain.academy.east-extension",
+        "name": "东侧扩建台地台地",
+        "y": 0.1,
+        "bounds": {
+          "x": [
+            34,
+            52
+          ],
+          "z": [
+            -44,
+            -28
+          ],
+          "y": [
+            0.1,
+            0.1
+          ]
+        },
+        "surface": "gravel",
+        "color": "#D8CFB9"
+      }
+    ]
+  },
+  "paths": [
+    {
+      "pathId": "path.main",
+      "name": "学院主轴",
+      "kind": "main",
+      "width": 7,
+      "points": [
+        [
+          0,
+          0.2,
+          48
+        ],
+        [
+          0,
+          0.2,
+          34
+        ],
+        [
+          0,
+          0.2,
+          6
+        ],
+        [
+          0,
+          0.2,
+          -24
+        ],
+        [
+          0,
+          0.2,
+          -31
+        ]
+      ],
+      "from": "region.academy.south-gate",
+      "to": "region.academy.bachelor-tower",
+      "surface": "stone-paved",
+      "extensions": {
+        "traffic": "player+npc"
+      }
+    },
+    {
+      "pathId": "path.library",
+      "name": "图书馆支路",
+      "kind": "secondary",
+      "width": 5,
+      "points": [
+        [
+          0,
+          0.2,
+          24
+        ],
+        [
+          -22,
+          0.2,
+          24
+        ],
+        [
+          -36,
+          0.2,
+          24
+        ],
+        [
+          -36,
+          0.2,
+          16
+        ]
+      ],
+      "from": "region.academy.central-quad",
+      "to": "region.academy.library-court",
+      "surface": "packed-earth",
+      "extensions": {
+        "traffic": "player"
+      }
+    },
+    {
+      "pathId": "path.research",
+      "name": "研究中心支路",
+      "kind": "secondary",
+      "width": 5,
+      "points": [
+        [
+          0,
+          0.2,
+          24
+        ],
+        [
+          22,
+          0.2,
+          24
+        ],
+        [
+          36,
+          0.2,
+          24
+        ],
+        [
+          36,
+          0.2,
+          16
+        ]
+      ],
+      "from": "region.academy.central-quad",
+      "to": "region.academy.research-court",
+      "surface": "packed-earth",
+      "extensions": {
+        "traffic": "player"
+      }
+    },
+    {
+      "pathId": "path.ring",
+      "name": "回廊环路",
+      "kind": "secondary",
+      "width": 4,
+      "points": [
+        [
+          18,
+          0.2,
+          10
+        ],
+        [
+          18,
+          0.2,
+          -14
+        ],
+        [
+          -18,
+          0.2,
+          -14
+        ],
+        [
+          -18,
+          0.2,
+          10
+        ]
+      ],
+      "from": "region.academy.research-court",
+      "to": "region.academy.library-court",
+      "surface": "packed-earth",
+      "extensions": {
+        "traffic": "player"
+      }
+    },
+    {
+      "pathId": "path.lecture",
+      "name": "讲堂小径",
+      "kind": "secondary",
+      "width": 4,
+      "points": [
+        [
+          -8,
+          0.2,
+          -4
+        ],
+        [
+          -12,
+          0.2,
+          -4
+        ]
+      ],
+      "from": "region.academy.central-quad",
+      "to": "region.academy.open-lecture",
+      "surface": "packed-earth",
+      "extensions": {
+        "traffic": "player"
+      }
+    },
+    {
+      "pathId": "path.extension",
+      "name": "扩建便道",
+      "kind": "service",
+      "width": 4,
+      "points": [
+        [
+          16,
+          0.2,
+          -30
+        ],
+        [
+          34,
+          0.2,
+          -32
+        ]
+      ],
+      "from": "region.academy.bachelor-tower",
+      "to": "region.academy.east-extension",
+      "surface": "packed-earth",
+      "extensions": {
+        "traffic": "player"
+      }
+    }
+  ],
+  "buildings": [
+    {
+      "buildingId": "building.library",
+      "name": "河湾图书馆",
+      "type": "enterable",
+      "footprint": {
+        "x": [
+          -43.05,
+          -28.95
+        ],
+        "z": [
+          4.75,
+          15.25
+        ],
+        "y": [
+          0,
+          6.1
+        ]
+      },
+      "height": 6.1,
+      "floors": 1,
+      "entrances": [
+        {
+          "id": "building.library.door",
+          "position": [
+            -36,
+            0.2,
+            15.6
+          ],
+          "facing": "south",
+          "width": 2.2
+        }
+      ],
+      "interiorId": "interior.academy.library-hall",
+      "theme": "两层石木图书馆；一层是开架阅览与珍本展示。",
+      "assetRefs": [
+        "arch.library-01"
+      ],
+      "extensions": {
+        "prefabAssetId": "arch.library-01",
+        "mapColor": "#FFF6E4",
+        "scaleMode": "fit-footprint"
+      }
+    },
+    {
+      "buildingId": "building.research",
+      "name": "课程研究中心",
+      "type": "enterable",
+      "footprint": {
+        "x": [
+          28.95,
+          43.05
+        ],
+        "z": [
+          4.75,
+          15.25
+        ],
+        "y": [
+          0,
+          8.4
+        ]
+      },
+      "height": 8.4,
+      "floors": 1,
+      "entrances": [
+        {
+          "id": "building.research.door",
+          "position": [
+            36,
+            0.2,
+            15.6
+          ],
+          "facing": "south",
+          "width": 2.2
+        }
+      ],
+      "interiorId": "interior.academy.research-hall",
+      "theme": "带玻璃中庭的研究中心；一层是课程分析厅。",
+      "assetRefs": [
+        "arch.research-center-01"
+      ],
+      "extensions": {
+        "prefabAssetId": "arch.research-center-01",
+        "mapColor": "#EAF2E8",
+        "scaleMode": "fit-footprint"
+      }
+    },
+    {
+      "buildingId": "building.gate-kiosk",
+      "name": "南门值守亭",
+      "type": "service",
+      "footprint": {
+        "x": [
+          -10.5,
+          -5.5
+        ],
+        "z": [
+          39,
+          43
+        ],
+        "y": [
+          0,
+          3.2
+        ]
+      },
+      "height": 3.2,
+      "floors": 1,
+      "entrances": [
+        {
+          "id": "building.gate-kiosk.door",
+          "position": [
+            -8,
+            0.2,
+            39
+          ],
+          "facing": "south",
+          "width": 2.2
+        }
+      ],
+      "interiorId": null,
+      "theme": "木质值守亭，挂学院徽记。",
+      "assetRefs": [
+        "env.wall-low-01",
+        "env.wall-01",
+        "env.door-01"
+      ],
+      "extensions": {
+        "prefabAssetId": null,
+        "mapColor": "#FFF0D6",
+        "scaleMode": "fit-footprint"
+      }
+    },
+    {
+      "buildingId": "building.bachelor-tower",
+      "name": "学士钟塔",
+      "type": "landmark-building",
+      "footprint": {
+        "x": [
+          -3.1,
+          3.1
+        ],
+        "z": [
+          -39.25,
+          -32.75
+        ],
+        "y": [
+          0,
+          8.5
+        ]
+      },
+      "height": 8.5,
+      "floors": 1,
+      "entrances": [
+        {
+          "id": "building.bachelor-tower.door",
+          "position": [
+            0,
+            0.2,
+            -32.6
+          ],
+          "facing": "south",
+          "width": 2.2
+        }
+      ],
+      "interiorId": null,
+      "theme": "学院最高的钟塔，塔前是终审庭院。",
+      "assetRefs": [
+        "arch.tower-01"
+      ],
+      "extensions": {
+        "prefabAssetId": "arch.tower-01",
+        "mapColor": "#EADFC8",
+        "scaleMode": "fit-footprint"
+      }
+    }
+  ],
+  "interiors": [
+    {
+      "interiorId": "interior.academy.library-hall",
+      "name": "河湾图书馆 · 一层",
+      "parentBuilding": "building.library",
+      "sceneKey": "interior.academy.library-hall",
+      "bounds": {
+        "x": [
+          -11,
+          11
+        ],
+        "z": [
+          -7,
+          7
+        ],
+        "y": [
+          0,
+          4.2
+        ]
+      },
+      "spawn": [
+        8.8,
+        0,
+        0
+      ],
+      "exitPortal": "portal.academy.library-hall.exit",
+      "zones": [
+        {
+          "id": "zone.library.entry",
+          "name": "入口区",
+          "bounds": {
+            "x": [
+              5,
+              11
+            ],
+            "z": [
+              -5,
+              5
+            ],
+            "y": [
+              0,
+              0
+            ]
+          },
+          "type": "entry"
+        },
+        {
+          "id": "zone.library.reading",
+          "name": "阅览区",
+          "bounds": {
+            "x": [
+              -7,
+              5
+            ],
+            "z": [
+              -5,
+              5
+            ],
+            "y": [
+              0,
+              0
+            ]
+          },
+          "type": "reading"
+        },
+        {
+          "id": "zone.library.archive",
+          "name": "珍本档案区",
+          "bounds": {
+            "x": [
+              -11,
+              -7
+            ],
+            "z": [
+              -5,
+              5
+            ],
+            "y": [
+              0,
+              0
+            ]
+          },
+          "type": "archive"
+        }
+      ],
+      "layoutObjects": [
+        {
+          "id": "obj.academy.library-hall.exit",
+          "label": "出口门",
+          "kind": "door",
+          "rect": [
+            9.399999999999999,
+            11,
+            -1.2,
+            1.2
+          ],
+          "position": [
+            10.2,
+            0
+          ],
+          "assetId": "env.door-01",
+          "rotationDeg": 90,
+          "scale": 1
+        },
+        {
+          "id": "obj.academy.library-hall.1",
+          "label": "入口门",
+          "kind": "furniture",
+          "position": [
+            10.2,
+            0
+          ],
+          "assetId": "env.door-01",
+          "rotationDeg": 90,
+          "scale": 1
+        },
+        {
+          "id": "obj.academy.library-hall.2",
+          "label": "书架 1",
+          "kind": "furniture",
+          "position": [
+            -8,
+            -5.6
+          ],
+          "assetId": "furn.bookshelf-01",
+          "rotationDeg": 180,
+          "scale": 1
+        },
+        {
+          "id": "obj.academy.library-hall.3",
+          "label": "书架 2",
+          "kind": "furniture",
+          "position": [
+            -4.5,
+            -5.6
+          ],
+          "assetId": "furn.bookshelf-01",
+          "rotationDeg": 180,
+          "scale": 1
+        },
+        {
+          "id": "obj.academy.library-hall.4",
+          "label": "书架 3",
+          "kind": "furniture",
+          "position": [
+            -1,
+            -5.6
+          ],
+          "assetId": "furn.bookshelf-01",
+          "rotationDeg": 180,
+          "scale": 1
+        },
+        {
+          "id": "obj.academy.library-hall.5",
+          "label": "书架 4",
+          "kind": "furniture",
+          "position": [
+            2.5,
+            -5.6
+          ],
+          "assetId": "furn.bookshelf-01",
+          "rotationDeg": 180,
+          "scale": 1
+        },
+        {
+          "id": "obj.academy.library-hall.6",
+          "label": "书架 5",
+          "kind": "furniture",
+          "position": [
+            6,
+            -5.6
+          ],
+          "assetId": "furn.bookshelf-01",
+          "rotationDeg": 180,
+          "scale": 1
+        },
+        {
+          "id": "obj.academy.library-hall.7",
+          "label": "阅览桌 A",
+          "kind": "furniture",
+          "position": [
+            -5,
+            1.8
+          ],
+          "assetId": "furn.desk-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.academy.library-hall.8",
+          "label": "阅览桌 B",
+          "kind": "furniture",
+          "position": [
+            0,
+            1.8
+          ],
+          "assetId": "furn.desk-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.academy.library-hall.9",
+          "label": "阅览桌 C",
+          "kind": "furniture",
+          "position": [
+            5,
+            1.8
+          ],
+          "assetId": "furn.desk-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.academy.library-hall.10",
+          "label": "木椅 A",
+          "kind": "furniture",
+          "position": [
+            -5,
+            3.4
+          ],
+          "assetId": "furn.chair-02",
+          "rotationDeg": 180,
+          "scale": 1
+        },
+        {
+          "id": "obj.academy.library-hall.11",
+          "label": "木椅 B",
+          "kind": "furniture",
+          "position": [
+            0,
+            3.4
+          ],
+          "assetId": "furn.chair-02",
+          "rotationDeg": 180,
+          "scale": 1
+        },
+        {
+          "id": "obj.academy.library-hall.12",
+          "label": "木椅 C",
+          "kind": "furniture",
+          "position": [
+            5,
+            3.4
+          ],
+          "assetId": "furn.chair-02",
+          "rotationDeg": 180,
+          "scale": 1
+        },
+        {
+          "id": "obj.academy.library-hall.13",
+          "label": "珍本展示柜",
+          "kind": "furniture",
+          "position": [
+            -8.5,
+            4.8
+          ],
+          "assetId": "furn.display-case-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.academy.library-hall.14",
+          "label": "台灯 A",
+          "kind": "furniture",
+          "position": [
+            -5,
+            1.2
+          ],
+          "assetId": "deco.desk-lamp-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.academy.library-hall.15",
+          "label": "台灯 B",
+          "kind": "furniture",
+          "position": [
+            0,
+            1.2
+          ],
+          "assetId": "deco.desk-lamp-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.academy.library-hall.16",
+          "label": "盆栽",
+          "kind": "furniture",
+          "position": [
+            8.6,
+            5.4
+          ],
+          "assetId": "deco.plant-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.academy.library-hall.17",
+          "label": "检索全息台",
+          "kind": "furniture",
+          "position": [
+            7.2,
+            -2.4
+          ],
+          "assetId": "int.holographic-projector-01",
+          "rotationDeg": 0,
+          "scale": 1
+        }
+      ],
+      "npcs": [
+        "npc.librarian"
+      ],
+      "interactables": [],
+      "quests": [
+        "quest.academy.arrival",
+        "quest.academy.calibration"
+      ],
+      "assetRefs": [
+        "env.door-01",
+        "furn.bookshelf-01",
+        "furn.desk-01",
+        "furn.chair-02",
+        "furn.display-case-01",
+        "deco.desk-lamp-01",
+        "deco.plant-01",
+        "int.holographic-projector-01"
+      ],
+      "extensions": {
+        "theme": "低饱和校园绿 + 象牙石回廊 + 青绿玻璃；一座围绕中央庭院组织教学设施的研究学院。",
+        "roomType": "library-hall",
+        "fogColor": "#F1E4CB"
+      }
+    },
+    {
+      "interiorId": "interior.academy.research-hall",
+      "name": "课程研究中心 · 分析厅",
+      "parentBuilding": "building.research",
+      "sceneKey": "interior.academy.research-hall",
+      "bounds": {
+        "x": [
+          -10,
+          10
+        ],
+        "z": [
+          -7,
+          7
+        ],
+        "y": [
+          0,
+          4.4
+        ]
+      },
+      "spawn": [
+        8.2,
+        0,
+        0
+      ],
+      "exitPortal": "portal.academy.research-hall.exit",
+      "zones": [
+        {
+          "id": "zone.research.entry",
+          "name": "入口区",
+          "bounds": {
+            "x": [
+              5,
+              10
+            ],
+            "z": [
+              -5,
+              5
+            ],
+            "y": [
+              0,
+              0
+            ]
+          },
+          "type": "entry"
+        },
+        {
+          "id": "zone.research.analysis",
+          "name": "课程分析区",
+          "bounds": {
+            "x": [
+              -6,
+              5
+            ],
+            "z": [
+              -5,
+              5
+            ],
+            "y": [
+              0,
+              0
+            ]
+          },
+          "type": "experiment"
+        },
+        {
+          "id": "zone.research.display",
+          "name": "成果展示区",
+          "bounds": {
+            "x": [
+              -10,
+              -6
+            ],
+            "z": [
+              -5,
+              5
+            ],
+            "y": [
+              0,
+              0
+            ]
+          },
+          "type": "display"
+        }
+      ],
+      "layoutObjects": [
+        {
+          "id": "obj.academy.research-hall.exit",
+          "label": "出口门",
+          "kind": "door",
+          "rect": [
+            8.799999999999999,
+            10.4,
+            -1.2,
+            1.2
+          ],
+          "position": [
+            9.6,
+            0
+          ],
+          "assetId": "env.door-02",
+          "rotationDeg": 90,
+          "scale": 1
+        },
+        {
+          "id": "obj.academy.research-hall.1",
+          "label": "入口门",
+          "kind": "furniture",
+          "position": [
+            9.6,
+            0
+          ],
+          "assetId": "env.door-02",
+          "rotationDeg": 90,
+          "scale": 1
+        },
+        {
+          "id": "obj.academy.research-hall.2",
+          "label": "实验台 A",
+          "kind": "furniture",
+          "position": [
+            -6.2,
+            -1.2
+          ],
+          "assetId": "furn.workbench-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.academy.research-hall.3",
+          "label": "实验台 B",
+          "kind": "furniture",
+          "position": [
+            0,
+            -1.2
+          ],
+          "assetId": "furn.workbench-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.academy.research-hall.4",
+          "label": "实验台 C",
+          "kind": "furniture",
+          "position": [
+            6.2,
+            -1.2
+          ],
+          "assetId": "furn.workbench-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.academy.research-hall.5",
+          "label": "分析台 A",
+          "kind": "furniture",
+          "position": [
+            -6.2,
+            3.8
+          ],
+          "assetId": "eq.lab-equipment-02",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.academy.research-hall.6",
+          "label": "分析台 B",
+          "kind": "furniture",
+          "position": [
+            6.2,
+            3.8
+          ],
+          "assetId": "eq.lab-equipment-02",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.academy.research-hall.7",
+          "label": "扫描门",
+          "kind": "furniture",
+          "position": [
+            -8.6,
+            -5.2
+          ],
+          "assetId": "eq.lab-equipment-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.academy.research-hall.8",
+          "label": "实验终端",
+          "kind": "furniture",
+          "position": [
+            0,
+            -5.2
+          ],
+          "assetId": "eq.computer-terminal-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.academy.research-hall.9",
+          "label": "数据屏 A",
+          "kind": "furniture",
+          "position": [
+            -2.4,
+            -6.7
+          ],
+          "assetId": "eq.display-screen-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.academy.research-hall.10",
+          "label": "数据屏 B",
+          "kind": "furniture",
+          "position": [
+            2.4,
+            -6.7
+          ],
+          "assetId": "eq.display-screen-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.academy.research-hall.11",
+          "label": "周转箱",
+          "kind": "furniture",
+          "position": [
+            8.4,
+            -4.8
+          ],
+          "assetId": "eq.storage-equipment-02",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.academy.research-hall.12",
+          "label": "储物罐",
+          "kind": "furniture",
+          "position": [
+            -8.6,
+            4.8
+          ],
+          "assetId": "eq.storage-equipment-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.academy.research-hall.13",
+          "label": "盆栽",
+          "kind": "furniture",
+          "position": [
+            8.4,
+            5.2
+          ],
+          "assetId": "deco.plant-01",
+          "rotationDeg": 0,
+          "scale": 1
+        },
+        {
+          "id": "obj.academy.research-hall.14",
+          "label": "样本基座",
+          "kind": "furniture",
+          "position": [
+            4.8,
+            -5.2
+          ],
+          "assetId": "int.interactive-pedestal-01",
+          "rotationDeg": 0,
+          "scale": 1
+        }
+      ],
+      "npcs": [
+        "npc.researcher"
+      ],
+      "interactables": [],
+      "quests": [
+        "quest.academy.arrival",
+        "quest.academy.calibration"
+      ],
+      "assetRefs": [
+        "env.door-02",
+        "furn.workbench-01",
+        "eq.lab-equipment-02",
+        "eq.lab-equipment-01",
+        "eq.computer-terminal-01",
+        "eq.display-screen-01",
+        "eq.storage-equipment-02",
+        "eq.storage-equipment-01",
+        "deco.plant-01",
+        "int.interactive-pedestal-01"
+      ],
+      "extensions": {
+        "theme": "低饱和校园绿 + 象牙石回廊 + 青绿玻璃；一座围绕中央庭院组织教学设施的研究学院。",
+        "roomType": "research-hall",
+        "fogColor": "#F1E4CB"
+      }
+    }
+  ],
+  "landmarks": [
+    {
+      "landmarkId": "landmark.academy.hub",
+      "name": "河湾学院中央地标",
+      "type": "concept",
+      "regionId": "region.academy.central-quad",
+      "position": [
+        0,
+        0.2,
+        14
+      ],
+      "assetRefs": [
+        "env.pillar-01",
+        "deco.prop-01"
+      ],
+      "narrativeMeaning": "模板方向枢纽；三条教学支路从脚下展开。"
+    },
+    {
+      "landmarkId": "landmark.academy.climax",
+      "name": "终审地标",
+      "type": "terminal",
+      "regionId": "region.academy.bachelor-tower",
+      "position": [
+        0,
+        0.2,
+        -26.5
+      ],
+      "assetRefs": [
+        "int.interactive-pedestal-01",
+        "deco.prop-01"
+      ],
+      "narrativeMeaning": "模板校准终端；三处知识槽全部点亮后响应。"
+    }
+  ],
+  "npcs": [
+    {
+      "npcId": "npc.greeter",
+      "name": "阿禾",
+      "title": "南门引导员",
+      "role": "quest-giver",
+      "sceneId": "region.academy.south-gate",
+      "position": [
+        0,
+        0,
+        43.5
+      ],
+      "facing": [
+        0,
+        0,
+        -1
+      ],
+      "appearance": {
+        "bodyColor": "#288278",
+        "accentColor": "#C67F2D",
+        "silhouette": "worker"
+      },
+      "dialogueTopics": [
+        "学院导览",
+        "地图碑",
+        "三处知识槽"
+      ],
+      "barks": [
+        "先看目标，再进建筑。",
+        "图书馆和研究中心都能进去。"
+      ],
+      "questIds": [
+        "quest.academy.arrival"
+      ],
+      "extensions": {
+        "characterAssetId": "char.student-01",
+        "intro": "欢迎来到河湾学院。先把南门到中央庭院走一遍，再去图书馆前庭看地图碑。"
+      }
+    },
+    {
+      "npcId": "npc.guide",
+      "name": "闻溪",
+      "title": "庭院导览",
+      "role": "guide",
+      "sceneId": "region.academy.central-quad",
+      "position": [
+        -6,
+        0,
+        26
+      ],
+      "facing": [
+        1,
+        0,
+        0
+      ],
+      "appearance": {
+        "bodyColor": "#3B7A64",
+        "accentColor": "#DEA552",
+        "silhouette": "guide"
+      },
+      "dialogueTopics": [
+        "三条支路",
+        "知识槽校准",
+        "学士塔"
+      ],
+      "barks": [
+        "知识槽会告诉你它接受什么类型的知识点。",
+        "三处都点亮后，学士塔才会解锁。"
+      ],
+      "questIds": [
+        "quest.academy.calibration"
+      ],
+      "extensions": {
+        "characterAssetId": "char.teacher-01",
+        "intro": "中央庭院向三条支路展开：西边图书馆偏记忆与论证，东边研究中心偏实验与参数，北边露天讲堂偏讨论与反思。"
+      }
+    },
+    {
+      "npcId": "npc.librarian",
+      "name": "书岚",
+      "title": "图书馆管理员",
+      "role": "teacher",
+      "sceneId": "interior.academy.library-hall",
+      "position": [
+        -2,
+        0,
+        -3.4
+      ],
+      "facing": [
+        0,
+        0,
+        1
+      ],
+      "appearance": {
+        "bodyColor": "#4B6E8A",
+        "accentColor": "#C67F2D",
+        "silhouette": "scholar"
+      },
+      "dialogueTopics": [
+        "记忆型知识",
+        "档案证据",
+        "珍本柜"
+      ],
+      "barks": [
+        "先分类，再记忆。",
+        "展柜里的东西都可以查看。"
+      ],
+      "questIds": [],
+      "extensions": {
+        "characterAssetId": "char.researcher-01",
+        "intro": "图书馆适合放术语、时间线、分类和需要证据回查的知识。珍本柜里是往届课程留下的样例。"
+      }
+    },
+    {
+      "npcId": "npc.researcher",
+      "name": "叶工",
+      "title": "课程研究员",
+      "role": "teacher",
+      "sceneId": "interior.academy.research-hall",
+      "position": [
+        3,
+        0,
+        3.6
+      ],
+      "facing": [
+        0,
+        0,
+        -1
+      ],
+      "appearance": {
+        "bodyColor": "#546E7A",
+        "accentColor": "#60A89D",
+        "silhouette": "scholar"
+      },
+      "dialogueTopics": [
+        "参数型知识",
+        "对照实验",
+        "分析台"
+      ],
+      "barks": [
+        "一次只改一个变量。",
+        "分析台会记录你的操作顺序。"
+      ],
+      "questIds": [],
+      "extensions": {
+        "characterAssetId": "char.researcher-01",
+        "intro": "研究中心负责关系、参数和流程。任何需要调变量、看结果的知识点，都应该先来这里做一次空间校准。"
+      }
+    },
+    {
+      "npcId": "npc.keeper",
+      "name": "塔叔",
+      "title": "学士塔看守",
+      "role": "guide",
+      "sceneId": "region.academy.bachelor-tower",
+      "position": [
+        3.5,
+        0,
+        -28
+      ],
+      "facing": [
+        0,
+        0,
+        1
+      ],
+      "appearance": {
+        "bodyColor": "#6E5A3E",
+        "accentColor": "#DEA552",
+        "silhouette": "guide"
+      },
+      "dialogueTopics": [
+        "终审终端",
+        "模板校准",
+        "学院下一章"
+      ],
+      "barks": [
+        "塔不认头衔，只认证据。",
+        "还差一处？回庭院看看导览。"
+      ],
+      "questIds": [
+        "quest.academy.calibration"
+      ],
+      "extensions": {
+        "characterAssetId": "char.npc-01",
+        "intro": "三处知识槽全亮，塔前的终审终端才会响应。校准完成后，学院就能接入下一门课程。"
+      }
+    }
+  ],
+  "quests": [
+    {
+      "questId": "quest.academy.arrival",
+      "title": "抵达与导览",
+      "type": "main",
+      "giver": "npc.greeter",
+      "regionId": "region.academy.south-gate",
+      "prerequisites": [],
+      "objectiveIds": [],
+      "activityIds": [
+        "act.academy.map",
+        "act.academy.slot-a"
+      ],
+      "evidenceIds": [],
+      "completion": "与引导员交谈，查看地图碑，进入任意一座可进入建筑。",
+      "rewards": {
+        "unlockRegions": [],
+        "unlockQuests": [
+          "quest.academy.calibration"
+        ],
+        "items": [
+          "item.template-badge"
+        ]
+      },
+      "mapBadge": [
+        -6,
+        31
+      ]
+    },
+    {
+      "questId": "quest.academy.calibration",
+      "title": "模板校准",
+      "type": "main",
+      "giver": "npc.guide",
+      "regionId": "region.academy.central-quad",
+      "prerequisites": [
+        "quest.academy.arrival"
+      ],
+      "objectiveIds": [],
+      "activityIds": [
+        "act.academy.slot-a",
+        "act.academy.slot-b",
+        "act.academy.slot-c",
+        "act.academy.slot-climax"
+      ],
+      "evidenceIds": [],
+      "completion": "点亮三处教学知识槽，再到终审终端完成模板校准。",
+      "rewards": {
+        "unlockRegions": [],
+        "unlockQuests": [],
+        "items": [
+          "item.template-calibrated"
+        ]
+      },
+      "mapBadge": [
+        0,
+        -26
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "activityId": "act.academy.map",
+      "title": "河湾学院基础循环",
+      "type": "dialogue",
+      "mode": "exploration",
+      "regionId": "region.academy.south-gate",
+      "npcId": "npc.greeter",
+      "interactableId": "int.academy.map-stele",
+      "objectiveIds": [],
+      "knowledgePointIds": [],
+      "gameDesignTaskIds": [],
+      "required": true,
+      "interaction": {
+        "type": "dialogue",
+        "actions": [
+          "talk",
+          "inspect-map",
+          "enter-building"
+        ],
+        "validator": "template.orientation"
+      },
+      "assessmentId": null,
+      "note": "模板基础循环：与引导员对话、查看地图碑、进入任一建筑。"
+    },
+    {
+      "activityId": "act.academy.extension",
+      "title": "扩展地块检查",
+      "type": "inspection",
+      "mode": "exploration",
+      "regionId": "region.academy.east-extension",
+      "interactableId": "int.academy.extension-marker",
+      "objectiveIds": [],
+      "knowledgePointIds": [],
+      "gameDesignTaskIds": [],
+      "required": false,
+      "interaction": {
+        "type": "inspection",
+        "actions": [
+          "inspect"
+        ],
+        "validator": "template.extension-marker"
+      },
+      "assessmentId": null,
+      "note": "展示 WorldPatch 可接入位置；不产生学习证据。"
+    },
+    {
+      "activityId": "act.academy.npc.greeter",
+      "title": "阿禾 · 南门引导员",
+      "type": "dialogue",
+      "mode": "exploration",
+      "regionId": "region.academy.south-gate",
+      "npcId": "npc.greeter",
+      "objectiveIds": [],
+      "knowledgePointIds": [],
+      "gameDesignTaskIds": [],
+      "required": true,
+      "interaction": {
+        "type": "dialogue",
+        "actions": [
+          "talk",
+          "ask-topic"
+        ],
+        "validator": "dialogue.flags"
+      },
+      "assessmentId": null,
+      "note": "欢迎来到河湾学院。先把南门到中央庭院走一遍，再去图书馆前庭看地图碑。"
+    },
+    {
+      "activityId": "act.academy.npc.guide",
+      "title": "闻溪 · 庭院导览",
+      "type": "dialogue",
+      "mode": "exploration",
+      "regionId": "region.academy.central-quad",
+      "npcId": "npc.guide",
+      "objectiveIds": [],
+      "knowledgePointIds": [],
+      "gameDesignTaskIds": [],
+      "required": true,
+      "interaction": {
+        "type": "dialogue",
+        "actions": [
+          "talk",
+          "ask-topic"
+        ],
+        "validator": "dialogue.flags"
+      },
+      "assessmentId": null,
+      "note": "中央庭院向三条支路展开：西边图书馆偏记忆与论证，东边研究中心偏实验与参数，北边露天讲堂偏讨论与反思。"
+    },
+    {
+      "activityId": "act.academy.npc.librarian",
+      "title": "书岚 · 图书馆管理员",
+      "type": "dialogue",
+      "mode": "exploration",
+      "regionId": "region.academy.library-court",
+      "npcId": "npc.librarian",
+      "objectiveIds": [],
+      "knowledgePointIds": [],
+      "gameDesignTaskIds": [],
+      "required": false,
+      "interaction": {
+        "type": "dialogue",
+        "actions": [
+          "talk",
+          "ask-topic"
+        ],
+        "validator": "dialogue.flags"
+      },
+      "assessmentId": null,
+      "note": "图书馆适合放术语、时间线、分类和需要证据回查的知识。珍本柜里是往届课程留下的样例。"
+    },
+    {
+      "activityId": "act.academy.npc.researcher",
+      "title": "叶工 · 课程研究员",
+      "type": "dialogue",
+      "mode": "exploration",
+      "regionId": "region.academy.research-court",
+      "npcId": "npc.researcher",
+      "objectiveIds": [],
+      "knowledgePointIds": [],
+      "gameDesignTaskIds": [],
+      "required": false,
+      "interaction": {
+        "type": "dialogue",
+        "actions": [
+          "talk",
+          "ask-topic"
+        ],
+        "validator": "dialogue.flags"
+      },
+      "assessmentId": null,
+      "note": "研究中心负责关系、参数和流程。任何需要调变量、看结果的知识点，都应该先来这里做一次空间校准。"
+    },
+    {
+      "activityId": "act.academy.npc.keeper",
+      "title": "塔叔 · 学士塔看守",
+      "type": "dialogue",
+      "mode": "exploration",
+      "regionId": "region.academy.bachelor-tower",
+      "npcId": "npc.keeper",
+      "objectiveIds": [],
+      "knowledgePointIds": [],
+      "gameDesignTaskIds": [],
+      "required": true,
+      "interaction": {
+        "type": "dialogue",
+        "actions": [
+          "talk",
+          "ask-topic"
+        ],
+        "validator": "dialogue.flags"
+      },
+      "assessmentId": null,
+      "note": "三处知识槽全亮，塔前的终审终端才会响应。校准完成后，学院就能接入下一门课程。"
+    },
+    {
+      "activityId": "act.academy.slot-a",
+      "title": "档案知识槽校准",
+      "type": "inspection",
+      "mode": "exploration",
+      "regionId": "region.academy.library-court",
+      "interactableId": "int.academy.slot.slot-a",
+      "objectiveIds": [],
+      "knowledgePointIds": [],
+      "gameDesignTaskIds": [],
+      "required": true,
+      "interaction": {
+        "type": "inspection",
+        "actions": [
+          "inspect",
+          "activate-slot"
+        ],
+        "validator": "template.slot-probe"
+      },
+      "assessmentId": null,
+      "note": "图书馆前庭最适合先接入哪类学习活动？"
+    },
+    {
+      "activityId": "act.academy.slot-b",
+      "title": "实验知识槽校准",
+      "type": "inspection",
+      "mode": "exploration",
+      "regionId": "region.academy.research-court",
+      "interactableId": "int.academy.slot.slot-b",
+      "objectiveIds": [],
+      "knowledgePointIds": [],
+      "gameDesignTaskIds": [],
+      "required": true,
+      "interaction": {
+        "type": "inspection",
+        "actions": [
+          "inspect",
+          "activate-slot"
+        ],
+        "validator": "template.slot-probe"
+      },
+      "assessmentId": null,
+      "note": "研究中心前庭最需要哪种空间能力？"
+    },
+    {
+      "activityId": "act.academy.slot-c",
+      "title": "论辩知识槽校准",
+      "type": "inspection",
+      "mode": "exploration",
+      "regionId": "region.academy.open-lecture",
+      "interactableId": "int.academy.slot.slot-c",
+      "objectiveIds": [],
+      "knowledgePointIds": [],
+      "gameDesignTaskIds": [],
+      "required": true,
+      "interaction": {
+        "type": "inspection",
+        "actions": [
+          "inspect",
+          "activate-slot"
+        ],
+        "validator": "template.slot-probe"
+      },
+      "assessmentId": null,
+      "note": "露天讲堂最适合承载什么？"
+    },
+    {
+      "activityId": "act.academy.slot-climax",
+      "title": "综合校准槽校准",
+      "type": "inspection",
+      "mode": "exploration",
+      "regionId": "region.academy.bachelor-tower",
+      "interactableId": "int.academy.slot.slot-climax",
+      "objectiveIds": [],
+      "knowledgePointIds": [],
+      "gameDesignTaskIds": [],
+      "required": false,
+      "interaction": {
+        "type": "inspection",
+        "actions": [
+          "inspect",
+          "activate-slot"
+        ],
+        "validator": "template.slot-probe"
+      },
+      "assessmentId": null,
+      "note": "终审槽在什么条件下开放？"
+    }
+  ],
+  "interactables": [
+    {
+      "interactableId": "int.academy.quest-board",
+      "name": "基础循环任务板",
+      "kind": "quest-board",
+      "location": {
+        "scene": "region.academy.south-gate",
+        "position": [
+          0,
+          0.2,
+          37
+        ]
+      },
+      "assetRefs": [
+        "eq.display-screen-01",
+        "env.pillar-01"
+      ],
+      "interaction": "inspect",
+      "activityId": "act.academy.map",
+      "state": "available",
+      "extensions": {
+        "purpose": "显示模板基础循环与当前进度"
+      }
+    },
+    {
+      "interactableId": "int.academy.map-stele",
+      "name": "模板地图碑",
+      "kind": "map-stele",
+      "location": {
+        "scene": "region.academy.central-quad",
+        "position": [
+          -6,
+          0.2,
+          29
+        ]
+      },
+      "assetRefs": [
+        "int.holographic-projector-01",
+        "env.pillar-01"
+      ],
+      "interaction": "inspect",
+      "activityId": "act.academy.map",
+      "state": "available",
+      "extensions": {
+        "purpose": "展示 7 个区域、2 座可进入建筑与 3 条知识支路"
+      }
+    },
+    {
+      "interactableId": "int.academy.extension-marker",
+      "name": "扩展地块标记",
+      "kind": "extension-marker",
+      "location": {
+        "scene": "region.academy.east-extension",
+        "position": [
+          43,
+          0.1,
+          -36
+        ]
+      },
+      "assetRefs": [
+        "env.pillar-01",
+        "deco.prop-01"
+      ],
+      "interaction": "inspect",
+      "activityId": "act.academy.extension",
+      "state": "available",
+      "extensions": {
+        "purpose": "WorldPatch 扩展入口；显示可新增区域/建筑/槽位"
+      }
+    },
+    {
+      "interactableId": "int.academy.slot.slot-a",
+      "name": "档案知识槽控制台",
+      "kind": "knowledge-slot-console",
+      "location": {
+        "scene": "region.academy.library-court",
+        "position": [
+          -30,
+          0.2,
+          20
+        ]
+      },
+      "assetRefs": [
+        "int.interactive-pedestal-01",
+        "eq.display-screen-01"
+      ],
+      "interaction": "inspect",
+      "activityId": "act.academy.slot-a",
+      "state": "available",
+      "extensions": {
+        "slotId": "slot.academy.a",
+        "probe": {
+          "prompt": "图书馆前庭最适合先接入哪类学习活动？",
+          "options": [
+            "查阅资料并整理证据",
+            "高温材料烧结",
+            "机械零件拆装"
+          ],
+          "answer": 0,
+          "success": "档案知识槽已点亮：这里接受可检索、可引用的知识。",
+          "failure": "再想想：图书馆的核心动作是查阅与证据整理。"
+        },
+        "unlockRule": "always"
+      }
+    },
+    {
+      "interactableId": "int.academy.slot.slot-b",
+      "name": "实验知识槽控制台",
+      "kind": "knowledge-slot-console",
+      "location": {
+        "scene": "region.academy.research-court",
+        "position": [
+          30,
+          0.2,
+          20
+        ]
+      },
+      "assetRefs": [
+        "int.interactive-pedestal-01",
+        "eq.display-screen-01"
+      ],
+      "interaction": "inspect",
+      "activityId": "act.academy.slot-b",
+      "state": "available",
+      "extensions": {
+        "slotId": "slot.academy.b",
+        "probe": {
+          "prompt": "研究中心前庭最需要哪种空间能力？",
+          "options": [
+            "调参数并对照结果",
+            "陈列历史旗帜",
+            "举办大型演出"
+          ],
+          "answer": 0,
+          "success": "实验知识槽已点亮：这里接受可调参、可复现的知识。",
+          "failure": "研究中心的关键是变量与对照，不是陈列。"
+        },
+        "unlockRule": "always"
+      }
+    },
+    {
+      "interactableId": "int.academy.slot.slot-c",
+      "name": "论辩知识槽控制台",
+      "kind": "knowledge-slot-console",
+      "location": {
+        "scene": "region.academy.open-lecture",
+        "position": [
+          0,
+          0.2,
+          -8
+        ]
+      },
+      "assetRefs": [
+        "int.interactive-pedestal-01",
+        "eq.display-screen-01"
+      ],
+      "interaction": "inspect",
+      "activityId": "act.academy.slot-c",
+      "state": "available",
+      "extensions": {
+        "slotId": "slot.academy.c",
+        "probe": {
+          "prompt": "露天讲堂最适合承载什么？",
+          "options": [
+            "提出主张并接受追问",
+            "存放易燃溶剂",
+            "进行精密焊接"
+          ],
+          "answer": 0,
+          "success": "论辩知识槽已点亮：这里接受可被追问的主张。",
+          "failure": "讲堂不是仓库，也不是车间；它接受主张与反驳。"
+        },
+        "unlockRule": "always"
+      }
+    },
+    {
+      "interactableId": "int.academy.slot.slot-climax",
+      "name": "综合校准槽控制台",
+      "kind": "knowledge-slot-console",
+      "location": {
+        "scene": "region.academy.bachelor-tower",
+        "position": [
+          0,
+          0.2,
+          -28
+        ]
+      },
+      "assetRefs": [
+        "int.interactive-pedestal-01",
+        "eq.display-screen-01"
+      ],
+      "interaction": "inspect",
+      "activityId": "act.academy.slot-climax",
+      "state": "locked",
+      "extensions": {
+        "slotId": "slot.academy.climax",
+        "probe": {
+          "prompt": "终审槽在什么条件下开放？",
+          "options": [
+            "三处教学知识槽全部点亮",
+            "与任意 NPC 对话一次",
+            "进入图书馆即可"
+          ],
+          "answer": 0,
+          "success": "模板校准完成：河湾学院已准备好接入第一门课程。",
+          "failure": "终审不是入口；先把三处教学槽点亮。"
+        },
+        "unlockRule": "all-3-slots-active"
+      }
+    }
+  ],
+  "spawnPoints": {
+    "spawn.player.start": {
+      "scene": "region.academy.south-gate",
+      "position": [
+        0,
+        0,
+        44
+      ],
+      "facing": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "spawn.player.respawn": {
+      "scene": "region.academy.south-gate",
+      "position": [
+        0,
+        0,
+        44
+      ],
+      "facing": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "spawn.academy.start": {
+      "scene": "region.academy.south-gate",
+      "position": [
+        0,
+        0,
+        44
+      ],
+      "facing": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "spawn.academy.respawn": {
+      "scene": "region.academy.south-gate",
+      "position": [
+        0,
+        0,
+        44
+      ],
+      "facing": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "spawn.academy.outdoor": {
+      "scene": "region.academy.south-gate",
+      "position": [
+        0,
+        0,
+        42
+      ],
+      "facing": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "spawn.academy.library-hall": {
+      "scene": "interior.academy.library-hall",
+      "position": [
+        8.8,
+        0,
+        0
+      ],
+      "facing": [
+        -1,
+        0,
+        0
+      ]
+    },
+    "spawn.academy.research-hall": {
+      "scene": "interior.academy.research-hall",
+      "position": [
+        8.2,
+        0,
+        0
+      ],
+      "facing": [
+        -1,
+        0,
+        0
+      ]
+    }
+  },
+  "portals": [
+    {
+      "portalId": "portal.academy.library.entry",
+      "name": "河湾图书馆入口",
+      "from": {
+        "scene": "region.academy.library-court",
+        "position": [
+          -36,
+          0.2,
+          15.6
+        ],
+        "facing": "north"
+      },
+      "to": {
+        "scene": "interior.academy.library-hall",
+        "spawn": "spawn.academy.library-hall",
+        "position": [
+          8.8,
+          0,
+          0
+        ]
+      },
+      "trigger": "interact",
+      "interactionText": "进入河湾图书馆",
+      "fadeSeconds": 0.3,
+      "exitPortalId": "portal.academy.library-hall.exit"
+    },
+    {
+      "portalId": "portal.academy.library-hall.exit",
+      "name": "河湾图书馆 · 一层出口",
+      "from": {
+        "scene": "interior.academy.library-hall",
+        "position": [
+          9.8,
+          0,
+          0
+        ],
+        "facing": "east"
+      },
+      "to": {
+        "scene": "region.academy.library-court",
+        "spawn": "spawn.academy.outdoor",
+        "position": [
+          -36,
+          0.2,
+          16.8
+        ]
+      },
+      "trigger": "interact",
+      "interactionText": "返回户外",
+      "fadeSeconds": 0.3,
+      "exitPortalId": "portal.academy.library.entry"
+    },
+    {
+      "portalId": "portal.academy.research.entry",
+      "name": "课程研究中心入口",
+      "from": {
+        "scene": "region.academy.research-court",
+        "position": [
+          36,
+          0.2,
+          15.6
+        ],
+        "facing": "north"
+      },
+      "to": {
+        "scene": "interior.academy.research-hall",
+        "spawn": "spawn.academy.research-hall",
+        "position": [
+          8.2,
+          0,
+          0
+        ]
+      },
+      "trigger": "interact",
+      "interactionText": "进入课程研究中心",
+      "fadeSeconds": 0.3,
+      "exitPortalId": "portal.academy.research-hall.exit"
+    },
+    {
+      "portalId": "portal.academy.research-hall.exit",
+      "name": "课程研究中心 · 分析厅出口",
+      "from": {
+        "scene": "interior.academy.research-hall",
+        "position": [
+          8.8,
+          0,
+          0
+        ],
+        "facing": "east"
+      },
+      "to": {
+        "scene": "region.academy.research-court",
+        "spawn": "spawn.academy.outdoor",
+        "position": [
+          36,
+          0.2,
+          16.8
+        ]
+      },
+      "trigger": "interact",
+      "interactionText": "返回户外",
+      "fadeSeconds": 0.3,
+      "exitPortalId": "portal.academy.research.entry"
+    }
+  ],
+  "navigation": {
+    "outdoor": {
+      "navId": "nav.academy.outdoor",
+      "scene": "res://scenes/template/TemplateWorld.tscn",
+      "bounds": {
+        "x": [
+          -56,
+          56
+        ],
+        "z": [
+          -56,
+          56
+        ]
+      },
+      "cellSize": 0.25,
+      "cellHeight": 0.2,
+      "agentRadius": 0.45,
+      "agentHeight": 1.8,
+      "stepHeight": 0.35,
+      "maxSlopeDeg": 30,
+      "walkable": [
+        "terrain.academy.south-gate",
+        "terrain.academy.central-quad",
+        "terrain.academy.library-court",
+        "terrain.academy.research-court",
+        "terrain.academy.open-lecture",
+        "terrain.academy.bachelor-tower",
+        "terrain.academy.east-extension",
+        "path.main",
+        "path.library",
+        "path.research",
+        "path.ring",
+        "path.lecture",
+        "path.extension"
+      ],
+      "blocked": [
+        "building.library",
+        "building.research",
+        "building.gate-kiosk",
+        "building.bachelor-tower"
+      ],
+      "bridges": [],
+      "bakeMode": "runtime-grid"
+    },
+    "interiors": [
+      {
+        "navId": "nav.academy.library-hall",
+        "scene": "res://scenes/template/TemplateInterior.tscn",
+        "bounds": {
+          "x": [
+            -11,
+            11
+          ],
+          "z": [
+            -7,
+            7
+          ]
+        },
+        "agentRadius": 0.4,
+        "stepHeight": 0.3,
+        "maxSlopeDeg": 30
+      },
+      {
+        "navId": "nav.academy.research-hall",
+        "scene": "res://scenes/template/TemplateInterior.tscn",
+        "bounds": {
+          "x": [
+            -10,
+            10
+          ],
+          "z": [
+            -7,
+            7
+          ]
+        },
+        "agentRadius": 0.4,
+        "stepHeight": 0.3,
+        "maxSlopeDeg": 30
+      }
+    ]
+  },
+  "assetReferences": [
+    {
+      "assetId": "arch.library-01",
+      "name": "图书馆 Library",
+      "category": "environment",
+      "usedIn": [
+        "building.library"
+      ],
+      "role": "building-prefab",
+      "estimatedCount": 1,
+      "placementRule": "按 footprint 缩放并贴合地面",
+      "required": true
+    },
+    {
+      "assetId": "arch.research-center-01",
+      "name": "研究中心 Research Center",
+      "category": "environment",
+      "usedIn": [
+        "building.research"
+      ],
+      "role": "building-prefab",
+      "estimatedCount": 1,
+      "placementRule": "按 footprint 缩放并贴合地面",
+      "required": true
+    },
+    {
+      "assetId": "arch.tower-01",
+      "name": "钟塔 Tower",
+      "category": "environment",
+      "usedIn": [
+        "building.bachelor-tower"
+      ],
+      "role": "building-prefab",
+      "estimatedCount": 1,
+      "placementRule": "按 footprint 缩放并贴合地面",
+      "required": true
+    },
+    {
+      "assetId": "char.npc-01",
+      "name": "通用NPC Generic NPC",
+      "category": "character",
+      "usedIn": [
+        "region.academy.bachelor-tower"
+      ],
+      "role": "npc-character",
+      "estimatedCount": 2,
+      "placementRule": "NPC 外观，按角色朝向站立",
+      "required": true
+    },
+    {
+      "assetId": "char.researcher-01",
+      "name": "研究员 Researcher",
+      "category": "character",
+      "usedIn": [
+        "interior.academy.library-hall",
+        "interior.academy.research-hall",
+        "region.academy.library-court",
+        "region.academy.research-court"
+      ],
+      "role": "npc-character",
+      "estimatedCount": 4,
+      "placementRule": "NPC 外观，按角色朝向站立",
+      "required": true
+    },
+    {
+      "assetId": "char.student-01",
+      "name": "学生 Student",
+      "category": "character",
+      "usedIn": [
+        "region.academy.south-gate"
+      ],
+      "role": "npc-character",
+      "estimatedCount": 2,
+      "placementRule": "NPC 外观，按角色朝向站立",
+      "required": true
+    },
+    {
+      "assetId": "char.teacher-01",
+      "name": "教师 Teacher",
+      "category": "character",
+      "usedIn": [
+        "region.academy.central-quad"
+      ],
+      "role": "npc-character",
+      "estimatedCount": 2,
+      "placementRule": "NPC 外观，按角色朝向站立",
+      "required": true
+    },
+    {
+      "assetId": "deco.desk-lamp-01",
+      "name": "圆罩台灯",
+      "category": "decoration",
+      "usedIn": [
+        "interior.academy.library-hall"
+      ],
+      "role": "interior-furniture",
+      "estimatedCount": 2,
+      "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+      "required": true
+    },
+    {
+      "assetId": "deco.plant-01",
+      "name": "盆栽",
+      "category": "decoration",
+      "usedIn": [
+        "interior.academy.library-hall",
+        "interior.academy.research-hall"
+      ],
+      "role": "interior-furniture",
+      "estimatedCount": 2,
+      "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+      "required": true
+    },
+    {
+      "assetId": "deco.prop-01",
+      "name": "方尖碑摆件",
+      "category": "decoration",
+      "usedIn": [
+        "region.academy.library-court",
+        "region.academy.research-court",
+        "region.academy.open-lecture",
+        "region.academy.bachelor-tower",
+        "region.academy.south-gate"
+      ],
+      "role": "interactable",
+      "estimatedCount": 5,
+      "placementRule": "交互物构件",
+      "required": true
+    },
+    {
+      "assetId": "env.door-01",
+      "name": "圆拱门",
+      "category": "environment",
+      "usedIn": [
+        "building.gate-kiosk",
+        "interior.academy.library-hall"
+      ],
+      "role": "interior-furniture",
+      "estimatedCount": 2,
+      "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+      "required": true
+    },
+    {
+      "assetId": "env.door-02",
+      "name": "方角门",
+      "category": "environment",
+      "usedIn": [
+        "interior.academy.research-hall"
+      ],
+      "role": "interior-furniture",
+      "estimatedCount": 1,
+      "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+      "required": true
+    },
+    {
+      "assetId": "env.pillar-01",
+      "name": "标准方柱",
+      "category": "environment",
+      "usedIn": [
+        "region.academy.south-gate"
+      ],
+      "role": "interactable",
+      "estimatedCount": 1,
+      "placementRule": "交互物构件",
+      "required": true
+    },
+    {
+      "assetId": "env.wall-01",
+      "name": "标准墙体 2×2.4 m",
+      "category": "environment",
+      "usedIn": [
+        "building.gate-kiosk"
+      ],
+      "role": "kiosk-parts",
+      "estimatedCount": 1,
+      "placementRule": "程序化岗亭构件",
+      "required": true
+    },
+    {
+      "assetId": "env.wall-low-01",
+      "name": "半高墙 1.2 m",
+      "category": "environment",
+      "usedIn": [
+        "building.gate-kiosk"
+      ],
+      "role": "kiosk-parts",
+      "estimatedCount": 1,
+      "placementRule": "程序化岗亭构件",
+      "required": true
+    },
+    {
+      "assetId": "eq.computer-terminal-01",
+      "name": "计算机终端",
+      "category": "equipment",
+      "usedIn": [
+        "interior.academy.research-hall"
+      ],
+      "role": "interior-furniture",
+      "estimatedCount": 1,
+      "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+      "required": true
+    },
+    {
+      "assetId": "eq.display-screen-01",
+      "name": "壁挂显示屏",
+      "category": "equipment",
+      "usedIn": [
+        "interior.academy.research-hall",
+        "region.academy.library-court",
+        "region.academy.research-court",
+        "region.academy.open-lecture",
+        "region.academy.bachelor-tower",
+        "region.academy.south-gate"
+      ],
+      "role": "interactable",
+      "estimatedCount": 7,
+      "placementRule": "交互物构件",
+      "required": true
+    },
+    {
+      "assetId": "eq.lab-equipment-01",
+      "name": "实验扫描门",
+      "category": "equipment",
+      "usedIn": [
+        "interior.academy.research-hall"
+      ],
+      "role": "interior-furniture",
+      "estimatedCount": 1,
+      "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+      "required": true
+    },
+    {
+      "assetId": "eq.lab-equipment-02",
+      "name": "实验分析台",
+      "category": "equipment",
+      "usedIn": [
+        "interior.academy.research-hall"
+      ],
+      "role": "interior-furniture",
+      "estimatedCount": 2,
+      "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+      "required": true
+    },
+    {
+      "assetId": "eq.storage-equipment-01",
+      "name": "高储物罐",
+      "category": "equipment",
+      "usedIn": [
+        "interior.academy.research-hall"
+      ],
+      "role": "interior-furniture",
+      "estimatedCount": 1,
+      "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+      "required": true
+    },
+    {
+      "assetId": "eq.storage-equipment-02",
+      "name": "周转箱",
+      "category": "equipment",
+      "usedIn": [
+        "interior.academy.research-hall"
+      ],
+      "role": "interior-furniture",
+      "estimatedCount": 1,
+      "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+      "required": true
+    },
+    {
+      "assetId": "furn.bookshelf-01",
+      "name": "开架书柜",
+      "category": "furniture",
+      "usedIn": [
+        "interior.academy.library-hall"
+      ],
+      "role": "interior-furniture",
+      "estimatedCount": 5,
+      "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+      "required": true
+    },
+    {
+      "assetId": "furn.chair-02",
+      "name": "木椅",
+      "category": "furniture",
+      "usedIn": [
+        "interior.academy.library-hall"
+      ],
+      "role": "interior-furniture",
+      "estimatedCount": 3,
+      "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+      "required": true
+    },
+    {
+      "assetId": "furn.desk-01",
+      "name": "办公桌",
+      "category": "furniture",
+      "usedIn": [
+        "interior.academy.library-hall"
+      ],
+      "role": "interior-furniture",
+      "estimatedCount": 3,
+      "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+      "required": true
+    },
+    {
+      "assetId": "furn.display-case-01",
+      "name": "玻璃展示台",
+      "category": "furniture",
+      "usedIn": [
+        "interior.academy.library-hall"
+      ],
+      "role": "interior-furniture",
+      "estimatedCount": 1,
+      "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+      "required": true
+    },
+    {
+      "assetId": "furn.workbench-01",
+      "name": "工坊工作台",
+      "category": "furniture",
+      "usedIn": [
+        "interior.academy.research-hall"
+      ],
+      "role": "interior-furniture",
+      "estimatedCount": 3,
+      "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+      "required": true
+    },
+    {
+      "assetId": "int.holographic-projector-01",
+      "name": "全息投影台",
+      "category": "interactive",
+      "usedIn": [
+        "interior.academy.library-hall",
+        "region.academy.south-gate"
+      ],
+      "role": "interactable",
+      "estimatedCount": 2,
+      "placementRule": "交互物构件",
+      "required": true
+    },
+    {
+      "assetId": "int.interactive-pedestal-01",
+      "name": "交互基座",
+      "category": "interactive",
+      "usedIn": [
+        "interior.academy.research-hall",
+        "region.academy.library-court",
+        "region.academy.research-court",
+        "region.academy.open-lecture",
+        "region.academy.bachelor-tower",
+        "region.academy.south-gate"
+      ],
+      "role": "interactable",
+      "estimatedCount": 6,
+      "placementRule": "交互物构件",
+      "required": true
+    },
+    {
+      "assetId": "nat-bridge-wood",
+      "name": "木桥",
+      "category": "nature",
+      "usedIn": [
+        "region.academy.open-lecture"
+      ],
+      "role": "scenery",
+      "estimatedCount": 1,
+      "placementRule": "避开道路与建筑入口，成组摆放",
+      "required": true
+    },
+    {
+      "assetId": "nat-bush",
+      "name": "灌木",
+      "category": "nature",
+      "usedIn": [
+        "region.academy.central-quad",
+        "region.academy.south-gate"
+      ],
+      "role": "scenery",
+      "estimatedCount": 3,
+      "placementRule": "避开道路与建筑入口，成组摆放",
+      "required": true
+    },
+    {
+      "assetId": "nat-bush-large",
+      "name": "大灌木",
+      "category": "nature",
+      "usedIn": [
+        "region.academy.central-quad"
+      ],
+      "role": "scenery",
+      "estimatedCount": 1,
+      "placementRule": "避开道路与建筑入口，成组摆放",
+      "required": true
+    },
+    {
+      "assetId": "nat-bush-small",
+      "name": "小灌木",
+      "category": "nature",
+      "usedIn": [
+        "region.academy.south-gate"
+      ],
+      "role": "scenery",
+      "estimatedCount": 1,
+      "placementRule": "避开道路与建筑入口，成组摆放",
+      "required": true
+    },
+    {
+      "assetId": "nat-fence",
+      "name": "木栅栏 2 m",
+      "category": "nature",
+      "usedIn": [
+        "region.academy.south-gate"
+      ],
+      "role": "scenery",
+      "estimatedCount": 2,
+      "placementRule": "避开道路与建筑入口，成组摆放",
+      "required": true
+    },
+    {
+      "assetId": "nat-flower-purple",
+      "name": "紫花",
+      "category": "nature",
+      "usedIn": [
+        "region.academy.south-gate"
+      ],
+      "role": "scenery",
+      "estimatedCount": 1,
+      "placementRule": "避开道路与建筑入口，成组摆放",
+      "required": true
+    },
+    {
+      "assetId": "nat-flower-red",
+      "name": "红花",
+      "category": "nature",
+      "usedIn": [
+        "region.academy.central-quad"
+      ],
+      "role": "scenery",
+      "estimatedCount": 1,
+      "placementRule": "避开道路与建筑入口，成组摆放",
+      "required": true
+    },
+    {
+      "assetId": "nat-flower-yellow",
+      "name": "黄花",
+      "category": "nature",
+      "usedIn": [
+        "region.academy.central-quad"
+      ],
+      "role": "scenery",
+      "estimatedCount": 1,
+      "placementRule": "避开道路与建筑入口，成组摆放",
+      "required": true
+    },
+    {
+      "assetId": "nat-grass-tuft",
+      "name": "草丛",
+      "category": "nature",
+      "usedIn": [
+        "region.academy.south-gate"
+      ],
+      "role": "scenery",
+      "estimatedCount": 1,
+      "placementRule": "避开道路与建筑入口，成组摆放",
+      "required": true
+    },
+    {
+      "assetId": "nat-rock-a",
+      "name": "大岩石 A",
+      "category": "nature",
+      "usedIn": [
+        "region.academy.south-gate"
+      ],
+      "role": "scenery",
+      "estimatedCount": 1,
+      "placementRule": "避开道路与建筑入口，成组摆放",
+      "required": true
+    },
+    {
+      "assetId": "nat-rock-b",
+      "name": "大岩石 B",
+      "category": "nature",
+      "usedIn": [
+        "region.academy.south-gate"
+      ],
+      "role": "scenery",
+      "estimatedCount": 1,
+      "placementRule": "避开道路与建筑入口，成组摆放",
+      "required": true
+    },
+    {
+      "assetId": "nat-tree-broad",
+      "name": "圆冠树",
+      "category": "nature",
+      "usedIn": [
+        "region.academy.central-quad",
+        "region.academy.south-gate"
+      ],
+      "role": "scenery",
+      "estimatedCount": 2,
+      "placementRule": "避开道路与建筑入口，成组摆放",
+      "required": true
+    },
+    {
+      "assetId": "nat-tree-oak",
+      "name": "橡树",
+      "category": "nature",
+      "usedIn": [
+        "region.academy.central-quad",
+        "region.academy.south-gate"
+      ],
+      "role": "scenery",
+      "estimatedCount": 2,
+      "placementRule": "避开道路与建筑入口，成组摆放",
+      "required": true
+    },
+    {
+      "assetId": "nat-tree-pine",
+      "name": "高松",
+      "category": "nature",
+      "usedIn": [
+        "region.academy.central-quad",
+        "region.academy.bachelor-tower"
+      ],
+      "role": "scenery",
+      "estimatedCount": 2,
+      "placementRule": "避开道路与建筑入口，成组摆放",
+      "required": true
+    },
+    {
+      "assetId": "nat-tree-pine-round",
+      "name": "圆冠松",
+      "category": "nature",
+      "usedIn": [
+        "region.academy.open-lecture",
+        "region.academy.bachelor-tower"
+      ],
+      "role": "scenery",
+      "estimatedCount": 2,
+      "placementRule": "避开道路与建筑入口，成组摆放",
+      "required": true
+    },
+    {
+      "assetId": "nat-tree-small",
+      "name": "小树",
+      "category": "nature",
+      "usedIn": [
+        "region.academy.south-gate"
+      ],
+      "role": "scenery",
+      "estimatedCount": 2,
+      "placementRule": "避开道路与建筑入口，成组摆放",
+      "required": true
+    }
+  ],
+  "missingAssets": [],
+  "learningMappings": [],
+  "knowledgePointCoverage": [],
+  "assessmentPlan": [],
+  "telemetry": [
+    {
+      "event": "world.enter",
+      "payload": [
+        "worldId",
+        "sessionId",
+        "timestamp"
+      ]
+    },
+    {
+      "event": "region.enter",
+      "payload": [
+        "regionId",
+        "fromRegionId",
+        "timestamp"
+      ]
+    },
+    {
+      "event": "npc.talk",
+      "payload": [
+        "npcId",
+        "dialogueNode",
+        "timestamp"
+      ]
+    },
+    {
+      "event": "slot.activate",
+      "payload": [
+        "slotId",
+        "slotKind",
+        "correct",
+        "attempt",
+        "timestamp"
+      ]
+    },
+    {
+      "event": "portal.enter",
+      "payload": [
+        "portalId",
+        "fromScene",
+        "toScene",
+        "timestamp"
+      ]
+    },
+    {
+      "event": "template.calibrated",
+      "payload": [
+        "templateId",
+        "activeSlotCount",
+        "timestamp"
+      ]
+    }
+  ],
+  "performanceBudget": {
+    "renderer": "gl_compatibility",
+    "platform": "web",
+    "targetFps": 60,
+    "minFps": 30,
+    "resolution": {
+      "design": "1280×720",
+      "max": "1920×1080"
+    },
+    "drawCalls": {
+      "outdoorMax": 160,
+      "interiorMax": 100,
+      "visibleMax": 220
+    },
+    "triangles": {
+      "visibleMax": 150000,
+      "totalSceneMax": 350000
+    },
+    "textures": {
+      "maxSize": 1024,
+      "memoryMB": 40
+    },
+    "memory": {
+      "totalMB": 220,
+      "glbMB": 40
+    },
+    "shadows": {
+      "enabled": true,
+      "mapSize": 1024,
+      "maxDistance": 40,
+      "casters": [
+        "directional-key"
+      ],
+      "smallProps": false,
+      "npcBlobShadow": true
+    },
+    "antiAliasing": {
+      "msaa": "disabled",
+      "screenSpace": "fxaa"
+    },
+    "postProcessing": {
+      "ssao": false,
+      "ssr": false,
+      "volumetricFog": false,
+      "bloom": "low",
+      "dof": "fake-depth-only"
+    },
+    "loading": {
+      "preload": [
+        "region.academy.south-gate",
+        "region.academy.central-quad"
+      ],
+      "threaded": [
+        "interior.academy.library-hall",
+        "interior.academy.research-hall"
+      ],
+      "unloadOnExit": true
+    },
+    "instancing": {
+      "multiMesh": [
+        "nat-tree-oak",
+        "nat-tree-broad",
+        "nat-tree-pine",
+        "nat-tree-pine-round",
+        "nat-tree-small",
+        "nat-bush-large",
+        "nat-bush",
+        "nat-bush-small"
+      ],
+      "mergeStatic": true
+    },
+    "ui": {
+      "label3d": "only interactables/NPC names",
+      "maxVisibleLabels": 12
+    }
+  },
+  "artDirection": {
+    "styleName": "Polished Stylized Isometric 2.5D",
+    "qualityTier": "Balanced Quality",
+    "camera": {
+      "projection": "orthogonal",
+      "azimuthDeg": 45,
+      "elevationDeg": 35.264,
+      "orthoSize": 24,
+      "followPlayer": true,
+      "rotate": false,
+      "offset": [
+        16,
+        16.8,
+        16
+      ],
+      "lookAtOffset": [
+        0,
+        0.8,
+        0
+      ],
+      "near": 0.1,
+      "far": 220
+    },
+    "palette": {
+      "skyTop": "#6E9C94",
+      "skyHorizon": "#F1E4CB",
+      "ground": "#C9D6B4",
+      "path": "#E8DDC4",
+      "structure": "#EADCC4",
+      "accent": "#288278",
+      "gold": "#C67F2D",
+      "regionDefault": "#E4D8BE"
+    },
+    "lighting": {
+      "key": "warm 0xFFF0D6, intensity 2.9, from (5,9,6)",
+      "fill": "cool 0xBFE4DD, intensity 0.55",
+      "rim": "#C67F2D intensity 0.5",
+      "background": "#F1E4CB",
+      "ground": "#C9D6B4",
+      "shadows": "PCFSoft, opacity 0.26"
+    },
+    "materials": {
+      "defaultMetallic": 0,
+      "defaultRoughness": 0.78,
+      "metalMetallic": 0.35,
+      "metalRoughness": 0.48,
+      "glassAlpha": 0.66,
+      "textureMaxSize": 1024
+    },
+    "iconography": {
+      "archive": "档案知识槽 · memory/argument/structure",
+      "experiment": "实验知识槽 · relation/parameter/process/procedure",
+      "discourse": "论辩知识槽 · argument/affect/metacognition",
+      "synthesis": "综合校准槽 · any"
+    }
+  },
+  "buildNotes": {
+    "godotVersion": "4.x",
+    "renderer": "gl_compatibility",
+    "webExport": true,
+    "sceneTree": {
+      "res://scenes/template/TemplateWorld.tscn": "数据驱动模板世界根场景",
+      "res://scripts/template/TemplateWorld.gd": "读取 WorldSpec 并构建户外/建筑/室内/NPC/交互",
+      "res://data/templates/index.json": "模板清单",
+      "res://data/templates/tpl.academy.json": "本模板的运行时 WorldSpec"
+    },
+    "implementationOrder": [
+      "1. 读取 WorldSpec 并构建地形、区域台地与道路。",
+      "2. 按 prefab 资产构建建筑与碰撞，入口放置传送门。",
+      "3. 构建室内房间、家具、NPC 与出口传送门。",
+      "4. 放置知识槽控制台、地图碑与终审终端。",
+      "5. 验证基础循环：对话 → 地图 → 进入建筑 → 激活三槽 → 终审。"
+    ],
+    "acceptanceTests": [
+      "从出生点沿主路可走到中央枢纽与终审区域，全程无卡点。",
+      "两座可进入建筑均可进入与返回，返回位置正确。",
+      "至少 5 名 NPC 可对话，至少 4 个知识槽可交互。",
+      "三处教学知识槽全部激活后，终审终端才可激活。",
+      "Web 1280×720 下基础循环可完成。"
+    ]
+  },
+  "provenance": {
+    "designedAt": "2026-12-06",
+    "designer": "Template System — base world builder",
+    "inputs": [
+      {
+        "type": "Template Definition",
+        "path": "architecture/world-templates/tools/academy.mjs",
+        "id": "tpl.academy",
+        "date": "2026-12-06",
+        "note": "模板空间与槽位定义"
+      },
+      {
+        "type": "Asset Index",
+        "path": "architecture/asset-database/asset-index.json",
+        "id": "asset-index",
+        "date": "2026-12-06",
+        "note": "138 个可用 GLB"
+      }
+    ],
+    "missingInputs": [],
+    "warnings": [
+      "基础世界不绑定具体课程；知识槽保持 empty，等待知识绑定器填充。"
+    ]
+  },
+  "reconciliation": [],
+  "extensions": {
+    "template": {
+      "templateId": "tpl.academy",
+      "prefix": "academy",
+      "version": "1.0.0",
+      "subjectAreas": [
+        "mathematics",
+        "language-literature",
+        "law-politics",
+        "business-economics",
+        "education-psychology",
+        "humanities-history",
+        "other"
+      ],
+      "grammar": "grammar.academy",
+      "biome": "biome.campus-green",
+      "playableLoop": [
+        "与引导员对话",
+        "查看地图碑",
+        "进入至少一座建筑",
+        "点亮三处教学知识槽",
+        "在终审终端完成模板校准"
+      ],
+      "baseWorld": true,
+      "courseContentBound": false
+    },
+    "knowledgeSlots": [
+      {
+        "key": "slot-a",
+        "slotId": "slot.academy.a",
+        "label": "档案知识槽",
+        "kind": "archive",
+        "accepts": [
+          "memory",
+          "argument",
+          "structure"
+        ],
+        "purpose": "承载术语、时间线、分类、证据链等记忆/论证型知识点。",
+        "regionId": "region.academy.library-court",
+        "position": [
+          -30,
+          0,
+          20
+        ],
+        "capacity": 2,
+        "interactionKind": "inspect-activate",
+        "consoleInteractableId": "int.academy.slot.slot-a",
+        "status": "empty",
+        "probe": {
+          "prompt": "图书馆前庭最适合先接入哪类学习活动？",
+          "options": [
+            "查阅资料并整理证据",
+            "高温材料烧结",
+            "机械零件拆装"
+          ],
+          "answer": 0,
+          "success": "档案知识槽已点亮：这里接受可检索、可引用的知识。",
+          "failure": "再想想：图书馆的核心动作是查阅与证据整理。"
+        },
+        "extensions": {
+          "templateId": "tpl.academy",
+          "bindingSchema": "knowledge-binding/1.0",
+          "acceptsRepresentations": [
+            "text",
+            "diagram",
+            "formula",
+            "timeline",
+            "code",
+            "case"
+          ],
+          "patchPolicy": "expand-region-first"
+        }
+      },
+      {
+        "key": "slot-b",
+        "slotId": "slot.academy.b",
+        "label": "实验知识槽",
+        "kind": "experiment",
+        "accepts": [
+          "relation",
+          "parameter",
+          "process",
+          "procedure"
+        ],
+        "purpose": "承载变量、映射、流程与可重复实验型知识点。",
+        "regionId": "region.academy.research-court",
+        "position": [
+          30,
+          0,
+          20
+        ],
+        "capacity": 2,
+        "interactionKind": "inspect-activate",
+        "consoleInteractableId": "int.academy.slot.slot-b",
+        "status": "empty",
+        "probe": {
+          "prompt": "研究中心前庭最需要哪种空间能力？",
+          "options": [
+            "调参数并对照结果",
+            "陈列历史旗帜",
+            "举办大型演出"
+          ],
+          "answer": 0,
+          "success": "实验知识槽已点亮：这里接受可调参、可复现的知识。",
+          "failure": "研究中心的关键是变量与对照，不是陈列。"
+        },
+        "extensions": {
+          "templateId": "tpl.academy",
+          "bindingSchema": "knowledge-binding/1.0",
+          "acceptsRepresentations": [
+            "text",
+            "diagram",
+            "formula",
+            "timeline",
+            "code",
+            "case"
+          ],
+          "patchPolicy": "expand-region-first"
+        }
+      },
+      {
+        "key": "slot-c",
+        "slotId": "slot.academy.c",
+        "label": "论辩知识槽",
+        "kind": "discourse",
+        "accepts": [
+          "argument",
+          "affect",
+          "metacognition"
+        ],
+        "purpose": "承载前提-推理-反驳、立场与反思型知识点。",
+        "regionId": "region.academy.open-lecture",
+        "position": [
+          0,
+          0,
+          -8
+        ],
+        "capacity": 2,
+        "interactionKind": "inspect-activate",
+        "consoleInteractableId": "int.academy.slot.slot-c",
+        "status": "empty",
+        "probe": {
+          "prompt": "露天讲堂最适合承载什么？",
+          "options": [
+            "提出主张并接受追问",
+            "存放易燃溶剂",
+            "进行精密焊接"
+          ],
+          "answer": 0,
+          "success": "论辩知识槽已点亮：这里接受可被追问的主张。",
+          "failure": "讲堂不是仓库，也不是车间；它接受主张与反驳。"
+        },
+        "extensions": {
+          "templateId": "tpl.academy",
+          "bindingSchema": "knowledge-binding/1.0",
+          "acceptsRepresentations": [
+            "text",
+            "diagram",
+            "formula",
+            "timeline",
+            "code",
+            "case"
+          ],
+          "patchPolicy": "expand-region-first"
+        }
+      },
+      {
+        "key": "slot-climax",
+        "slotId": "slot.academy.climax",
+        "label": "综合校准槽",
+        "kind": "synthesis",
+        "accepts": [
+          "any"
+        ],
+        "purpose": "章节终审；要求前三槽全部点亮后，综合调用三类知识。",
+        "regionId": "region.academy.bachelor-tower",
+        "position": [
+          0,
+          0,
+          -28
+        ],
+        "capacity": 1,
+        "interactionKind": "inspect-activate",
+        "consoleInteractableId": "int.academy.slot.slot-climax",
+        "status": "empty",
+        "probe": {
+          "prompt": "终审槽在什么条件下开放？",
+          "options": [
+            "三处教学知识槽全部点亮",
+            "与任意 NPC 对话一次",
+            "进入图书馆即可"
+          ],
+          "answer": 0,
+          "success": "模板校准完成：河湾学院已准备好接入第一门课程。",
+          "failure": "终审不是入口；先把三处教学槽点亮。"
+        },
+        "extensions": {
+          "templateId": "tpl.academy",
+          "bindingSchema": "knowledge-binding/1.0",
+          "acceptsRepresentations": [
+            "text",
+            "diagram",
+            "formula",
+            "timeline",
+            "code",
+            "case"
+          ],
+          "patchPolicy": "expand-region-first"
+        }
+      }
+    ],
+    "scenery": [
+      {
+        "asset": "nat-tree-oak",
+        "x": -14,
+        "z": 30,
+        "yaw": 15,
+        "scale": 1
+      },
+      {
+        "asset": "nat-tree-broad",
+        "x": 14,
+        "z": 30,
+        "yaw": -20,
+        "scale": 1
+      },
+      {
+        "asset": "nat-tree-pine",
+        "x": -16,
+        "z": 12,
+        "yaw": 0,
+        "scale": 1
+      },
+      {
+        "asset": "nat-tree-pine-round",
+        "x": 16,
+        "z": 4,
+        "yaw": 80,
+        "scale": 1
+      },
+      {
+        "asset": "nat-tree-small",
+        "x": -24,
+        "z": 26,
+        "yaw": 0,
+        "scale": 1
+      },
+      {
+        "asset": "nat-tree-small",
+        "x": 24,
+        "z": 26,
+        "yaw": 40,
+        "scale": 1
+      },
+      {
+        "asset": "nat-bush-large",
+        "x": -12,
+        "z": 22,
+        "yaw": 0,
+        "scale": 1
+      },
+      {
+        "asset": "nat-bush",
+        "x": 12,
+        "z": 22,
+        "yaw": 90,
+        "scale": 1
+      },
+      {
+        "asset": "nat-bush-small",
+        "x": -20,
+        "z": 32,
+        "yaw": 0,
+        "scale": 1
+      },
+      {
+        "asset": "nat-rock-a",
+        "x": 20,
+        "z": 34,
+        "yaw": 30,
+        "scale": 1
+      },
+      {
+        "asset": "nat-rock-b",
+        "x": -22,
+        "z": 34,
+        "yaw": -10,
+        "scale": 1
+      },
+      {
+        "asset": "nat-flower-red",
+        "x": -10,
+        "z": 28,
+        "yaw": 0,
+        "scale": 1
+      },
+      {
+        "asset": "nat-flower-yellow",
+        "x": 10,
+        "z": 28,
+        "yaw": 0,
+        "scale": 1
+      },
+      {
+        "asset": "nat-flower-purple",
+        "x": -8,
+        "z": 36,
+        "yaw": 0,
+        "scale": 1
+      },
+      {
+        "asset": "nat-grass-tuft",
+        "x": 8,
+        "z": 36,
+        "yaw": 0,
+        "scale": 1
+      },
+      {
+        "asset": "nat-tree-oak",
+        "x": -44,
+        "z": 24,
+        "yaw": 0,
+        "scale": 1
+      },
+      {
+        "asset": "nat-tree-broad",
+        "x": 44,
+        "z": 24,
+        "yaw": 0,
+        "scale": 1
+      },
+      {
+        "asset": "nat-bush",
+        "x": -44,
+        "z": -4,
+        "yaw": 0,
+        "scale": 1
+      },
+      {
+        "asset": "nat-bush",
+        "x": 44,
+        "z": -4,
+        "yaw": 0,
+        "scale": 1
+      },
+      {
+        "asset": "nat-tree-pine",
+        "x": -12,
+        "z": -40,
+        "yaw": 20,
+        "scale": 1
+      },
+      {
+        "asset": "nat-tree-pine-round",
+        "x": 12,
+        "z": -40,
+        "yaw": -20,
+        "scale": 1
+      },
+      {
+        "asset": "nat-fence",
+        "x": -20,
+        "z": 44,
+        "yaw": 90,
+        "scale": 1
+      },
+      {
+        "asset": "nat-fence",
+        "x": 20,
+        "z": 44,
+        "yaw": 90,
+        "scale": 1
+      },
+      {
+        "asset": "nat-bridge-wood",
+        "x": 0,
+        "z": -18,
+        "yaw": 0,
+        "scale": 1
+      }
+    ],
+    "decor": [
+      {
+        "kind": "torus",
+        "pos": [
+          0,
+          1,
+          20
+        ],
+        "size": [
+          2.6,
+          0.18
+        ],
+        "color": "#DEA552",
+        "rotY": 0,
+        "emissive": "#C67F2D"
+      },
+      {
+        "kind": "cylinder",
+        "pos": [
+          0,
+          0.5,
+          20
+        ],
+        "size": [
+          1.8,
+          1
+        ],
+        "color": "#EADCC4",
+        "rotY": 0,
+        "emissive": null
+      },
+      {
+        "kind": "box",
+        "pos": [
+          -6,
+          0.9,
+          30
+        ],
+        "size": [
+          1.2,
+          1.8,
+          1.2
+        ],
+        "color": "#288278",
+        "rotY": 0,
+        "emissive": null
+      },
+      {
+        "kind": "box",
+        "pos": [
+          6,
+          0.9,
+          30
+        ],
+        "size": [
+          1.2,
+          1.8,
+          1.2
+        ],
+        "color": "#288278",
+        "rotY": 0,
+        "emissive": null
+      }
+    ],
+    "map": {
+      "regions": [
+        {
+          "id": "terrain.academy.south-gate",
+          "name": "南门草坪",
+          "type": "story"
+        },
+        {
+          "id": "terrain.academy.central-quad",
+          "name": "中央庭院",
+          "type": "hub"
+        },
+        {
+          "id": "terrain.academy.library-court",
+          "name": "图书馆前庭",
+          "type": "teaching"
+        },
+        {
+          "id": "terrain.academy.research-court",
+          "name": "研究中心前庭",
+          "type": "teaching"
+        },
+        {
+          "id": "terrain.academy.open-lecture",
+          "name": "露天讲堂",
+          "type": "teaching"
+        },
+        {
+          "id": "terrain.academy.bachelor-tower",
+          "name": "学士塔庭院",
+          "type": "climax"
+        },
+        {
+          "id": "terrain.academy.east-extension",
+          "name": "东侧扩建台地",
+          "type": "extension"
+        }
+      ],
+      "palette": {
+        "skyTop": "#6E9C94",
+        "skyHorizon": "#F1E4CB",
+        "ground": "#C9D6B4",
+        "path": "#E8DDC4",
+        "structure": "#EADCC4",
+        "accent": "#288278",
+        "gold": "#C67F2D",
+        "regionDefault": "#E4D8BE"
+      },
+      "hubRegionId": "region.academy.central-quad",
+      "extensionRegionId": "region.academy.east-extension"
+    },
+    "extensionPolicy": {
+      "padRegionId": "region.academy.east-extension",
+      "allowedPatchOps": [
+        "add-region",
+        "add-building",
+        "expand-interior",
+        "add-knowledge-slot",
+        "add-npc"
+      ],
+      "maxNewRegions": 3,
+      "maxNewBuildings": 2,
+      "maxNewSlotsPerRegion": 2,
+      "requireAdjacency": true
+    }
+  }
+}

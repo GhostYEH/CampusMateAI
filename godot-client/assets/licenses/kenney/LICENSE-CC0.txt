@@ -1,0 +1,15 @@
+KENNEY ASSETS — CC0 1.0
+=======================
+
+All Kenney asset packs used by this library are released under the
+Creative Commons Zero 1.0 Universal (CC0 1.0) license.
+
+License: https://creativecommons.org/publicdomain/zero/1.0/
+Author:  Kenney — https://kenney.nl
+
+You can use, modify and redistribute these assets for personal,
+educational and commercial purposes. Credit is not required, but is
+appreciated ("Kenney" or "www.kenney.nl").
+
+The exact license text shipped with each pack is retained as
+licenses/kenney/<pack>-LICENSE.txt.

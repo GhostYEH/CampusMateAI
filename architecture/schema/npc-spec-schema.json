@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://world-contract.local/schema/npc-spec-schema.json",
+  "title": "NPCSpec",
+  "description": "人物与对话合同。NPC 只声明身份、站位、可交谈内容和对话引用；对话树独立为 DialogueSpec，运行时不得调用 LLM 临场生成。",
+  "type": "object",
+  "required": ["npcId", "name", "role", "location"],
+  "properties": {
+    "npcId": { "$ref": "schema-common.json#/$defs/id" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "englishName": { "type": "string", "maxLength": 80 },
+    "role": {
+      "type": "string",
+      "enum": ["quest-giver", "teacher", "researcher", "specialist", "companion", "guide", "merchant", "guard", "student", "narrator", "service", "custom"],
+      "description": "NPC 功能角色，不写性格标签。"
+    },
+    "title": { "type": "string", "description": "职位或称谓，例如“渡口引导员”。" },
+    "chapterId": { "$ref": "schema-common.json#/$defs/id" },
+    "location": {
+      "type": "object",
+      "description": "NPC 默认站位。scene 必须是已存在的 region 或 interior；position 必须在该场景 bounds 内。",
+      "required": ["scene", "position"],
+      "properties": {
+        "scene": { "$ref": "schema-common.json#/$defs/id" },
+        "position": { "$ref": "schema-common.json#/$defs/vec3" },
+        "facing": { "$ref": "schema-common.json#/$defs/facing" },
+        "anchorId": { "$ref": "schema-common.json#/$defs/id", "description": "可选锚点；用于室内布局对象或巡逻点。" }
+      },
+      "additionalProperties": false
+    },
+    "relatedObjectives": {
+      "type": "array",
+      "items": { "$ref": "schema-common.json#/$defs/id" },
+      "description": "关联的学习目标 ID，例如 goal.1。允许引用 Learning Design 的外部 ID。"
+    },
+    "dialogueTopics": { "type": "array", "items": { "type": "string" }, "description": "可交谈主题标签，用于 UI 与提示，不是对话正文。" },
+    "questIds": { "type": "array", "items": { "$ref": "schema-common.json#/$defs/id" } },
+    "interactionRules": {
+      "type": "object",
+      "description": "交互规则。dialogueTree 为 v1 兼容字段；新内容使用 dialogueId 或内联 dialogue。",
+      "required": ["interact"],
+      "properties": {
+        "interact": { "type": "string", "description": "交互动作，例如 talk、inspect、trade。" },
+        "range": { "type": "number", "exclusiveMinimum": 0, "maximum": 20, "default": 2.5, "description": "可交互半径，单位米。" },
+        "repeatable": { "type": "boolean", "default": true },
+        "firstTalkAuto": { "type": "boolean", "default": false, "description": "接近时是否自动触发首次对话。" },
+        "cooldownSeconds": { "type": "number", "minimum": 0 },
+        "dialogueId": { "$ref": "schema-common.json#/$defs/id" },
+        "dialogueTree": { "type": "string", "description": "兼容字段：v1 的对话文件路径。新内容必须改用 dialogueId，禁止在核心合同里写引擎路径。" },
+        "followsPlayer": { "type": "boolean", "default": false },
+        "hintLevels": { "type": "integer", "minimum": 0, "maximum": 5, "description": "可提供的分层提示级数。" },
+        "socratic": { "type": "boolean", "default": false, "description": "是否支持苏格拉底式追问。" },
+        "errorDiagnosis": { "type": "boolean", "default": false, "description": "是否能对学习者错误做诊断式反馈。" }
+      },
+      "additionalProperties": false
+    },
+    "characterAssetId": { "$ref": "schema-common.json#/$defs/assetId", "description": "角色模型资产 ID；占位时使用 procedural.*。" },
+    "characterAssetStatus": {
+      "type": "string",
+      "enum": ["approved", "placeholder", "missing", "procedural", "deprecated"],
+      "description": "角色资产状态。missing/placeholder 必须在 missingAssets 登记，不得伪造正式资产。"
+    },
+    "requestedCharacterAssetId": { "$ref": "schema-common.json#/$defs/assetId", "description": "缺失资产请求 ID，例如 char.npc-guide-01。" },
+    "placeholder": {
+      "type": "object",
+      "description": "程序化占位体参数。仅在正式角色资产缺失时使用。",
+      "properties": {
+        "shape": {
+          "type": "string",
+          "description": "占位体形状。推荐 capsule / sphere / box / cylinder / custom；v1 允许 sphere+rings 这类组合占位。"
+        },
+        "height": { "type": "number", "exclusiveMinimum": 0 },
+        "diameter": { "type": "number", "exclusiveMinimum": 0 },
+        "color": { "$ref": "schema-common.json#/$defs/color" },
+        "accent": { "$ref": "schema-common.json#/$defs/color" }
+      },
+      "additionalProperties": false
+    },
+    "dialogue": { "$ref": "#/$defs/DialogueSpec", "description": "内联对话树。与 dialogueId 二选一；内联适合短对话。" },
+    "schedule": { "type": "array", "items": { "$ref": "#/$defs/NPCScheduleEntry" }, "description": "可选日程。未设置表示常驻 location。" },
+    "barks": { "type": "array", "items": { "type": "string" }, "description": "短句环境语音，不承载教学目标。" },
+    "revision": { "$ref": "schema-common.json#/$defs/revision" },
+    "extensions": { "$ref": "schema-common.json#/$defs/extensions" }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "NPCScheduleEntry": {
+      "type": "object",
+      "description": "按游戏内小时切换站位。跨午夜用 startHour > endHour 表示。",
+      "required": ["scene", "position"],
+      "properties": {
+        "startHour": { "type": "number", "minimum": 0, "maximum": 24 },
+        "endHour": { "type": "number", "minimum": 0, "maximum": 24 },
+        "scene": { "$ref": "schema-common.json#/$defs/id" },
+        "position": { "$ref": "schema-common.json#/$defs/vec3" },
+        "facing": { "$ref": "schema-common.json#/$defs/facing" }
+      },
+      "additionalProperties": false
+    },
+    "DialogueSpec": {
+      "type": "object",
+      "description": "脚本化对话树。节点只含文本、分支、条件与效果；运行时不得临场生成正文。",
+      "required": ["dialogueId", "startNodeId", "nodes"],
+      "properties": {
+        "dialogueId": { "$ref": "schema-common.json#/$defs/id" },
+        "npcId": { "$ref": "schema-common.json#/$defs/id", "description": "所属 NPC；旁白对话可省略。" },
+        "startNodeId": { "$ref": "schema-common.json#/$defs/id" },
+        "nodes": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/DialogueNode" } },
+        "localization": {
+          "type": "object",
+          "description": "语言标签到文本表的映射；键为 BCP 47 语言标签。",
+          "additionalProperties": { "type": "object", "additionalProperties": { "type": "string" } }
+        },
+        "revision": { "$ref": "schema-common.json#/$defs/revision" },
+        "extensions": { "$ref": "schema-common.json#/$defs/extensions" }
+      },
+      "additionalProperties": false
+    },
+    "DialogueNode": {
+      "type": "object",
+      "description": "对话节点。next 与 choices 二选一；choices 非空时忽略 next。",
+      "required": ["nodeId", "text"],
+      "properties": {
+        "nodeId": { "$ref": "schema-common.json#/$defs/id" },
+        "speaker": { "type": "string", "description": "说话人显示名；缺省使用 NPC 名称。" },
+        "text": { "type": "string", "minLength": 1 },
+        "next": { "oneOf": [{ "type": "null" }, { "$ref": "schema-common.json#/$defs/id" }] },
+        "choices": { "type": "array", "items": { "$ref": "#/$defs/DialogueChoice" } },
+        "conditions": { "type": "array", "items": { "$ref": "schema-common.json#/$defs/condition" }, "description": "节点显示条件；不满足时跳过该节点。" },
+        "effects": { "type": "array", "items": { "$ref": "schema-common.json#/$defs/effect" } },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "voiceAssetId": { "$ref": "schema-common.json#/$defs/assetId" },
+        "portraitAssetId": { "$ref": "schema-common.json#/$defs/assetId" }
+      },
+      "additionalProperties": false
+    },
+    "DialogueChoice": {
+      "type": "object",
+      "description": "玩家可选分支。next 为目标节点；condition 不满足时隐藏或禁用。",
+      "required": ["choiceId", "text"],
+      "properties": {
+        "choiceId": { "$ref": "schema-common.json#/$defs/id" },
+        "text": { "type": "string", "minLength": 1 },
+        "next": { "$ref": "schema-common.json#/$defs/id" },
+        "condition": { "$ref": "schema-common.json#/$defs/condition" },
+        "effects": { "type": "array", "items": { "$ref": "schema-common.json#/$defs/effect" } },
+        "hintLevel": { "type": "integer", "minimum": 0, "maximum": 5, "description": "该选项提供的提示层级；0 表示直接回答。" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

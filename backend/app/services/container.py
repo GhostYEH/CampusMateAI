@@ -88,11 +88,6 @@ from ..services.agent_runtime.capability_registry import (
     build_capability_registry,
 )
 from ..services.agent_runtime.event_notifier import EventNotifier
-from ..services.agent_runtime.handlers.interactive_classroom import (
-    ContainerRef as InteractiveClassroomContainerRef,
-    InteractiveClassroomGenerateHandler,
-    build_interactive_classroom_tools,
-)
 from ..services.agent_runtime.handlers.final_review import (
     FinalReviewAdjustApplyHandler,
     FinalReviewPlanActivateHandler,
@@ -109,9 +104,6 @@ from ..services.final_review_service import FinalReviewService
 from ..services.course_research import CourseResearchPipeline
 from ..services.course_research.citation_verifier import CitationVerifier
 from ..services.course_research.source_fetcher import ControlledSourceFetcher
-from ..services.magicclass.classroom_service import MagicClassClassroomService
-from ..services.magicclass.result_store import MagicClassResultStore
-from ..services.magicclass.quiz_attempt_store import QuizAttemptStore
 from ..services.notice_workflow.interpreter import NoticeInterpreter
 from ..services.notice_workflow.workflow_service import NoticeWorkflowService
 from ..services.learning_planner_service import LearningPlannerService
@@ -236,10 +228,6 @@ class ServiceContainer:
     final_review_service: FinalReviewService
     course_research_repository: CourseResearchRepository
     course_research_pipeline: CourseResearchPipeline
-    # magic class 互动课堂适配层
-    magicclass_result_store: MagicClassResultStore
-    quiz_attempt_store: QuizAttemptStore
-    magicclass_classroom_service: MagicClassClassroomService
     notice_workflow_repository: NoticeWorkflowRepository
     notice_workflow_service: NoticeWorkflowService
     # QR 扫码登录与可信设备
@@ -260,17 +248,6 @@ class ServiceContainer:
 
 _container: Optional[ServiceContainer] = None
 _container_lock = RLock()
-
-
-def _magicclass_store_dir(settings: Settings) -> Path:
-    """magic class 课堂会话存储目录，紧随数据库文件目录，保证各环境隔离。"""
-    if settings.database_path is not None:
-        base = settings.database_path.parent
-    else:
-        base = Path(__file__).resolve().parents[2] / "data"
-    path = base / "magicclass_classrooms"
-    path.mkdir(parents=True, exist_ok=True)
-    return path
 
 
 def _build_container_inner(settings: Settings, db: Database) -> ServiceContainer:
@@ -491,11 +468,6 @@ def _build_container_inner(settings: Settings, db: Database) -> ServiceContainer
     agent_tool_registry = ToolRegistry()
     agent_tool_registry.register(build_plan_activate_tool(final_review_repository))
     agent_tool_registry.register(build_adjust_apply_tool(final_review_analyzer))
-    # 互动课堂：只读工具 + 一个必须审批的生成工具（会真实调用外部服务并产生费用）。
-    # 工具注册早于 ServiceContainer 构造，因此先用占位引用，容器建好后再绑定。
-    interactive_classroom_ref = InteractiveClassroomContainerRef()
-    for _tool in build_interactive_classroom_tools(interactive_classroom_ref):
-        agent_tool_registry.register(_tool)
     agent_handler_registry = JobHandlerRegistry(
         known_tool_names=(tool.tool_code for tool in agent_tool_registry.list_tools())
     )
@@ -535,9 +507,6 @@ def _build_container_inner(settings: Settings, db: Database) -> ServiceContainer
     # 注册完成后才冻结目录,保证运行期只读。
     agent_handler_registry.register(FinalReviewPlanActivateHandler(agent_tool_gateway))
     agent_handler_registry.register(FinalReviewAdjustApplyHandler(agent_tool_gateway))
-    agent_handler_registry.register(
-        InteractiveClassroomGenerateHandler(agent_tool_gateway)
-    )
     agent_handler_registry.freeze()
     # 能力目录在启动时一次性交叉校验 Agent/Role/Skill/Handler/Tool;
     # 清单损坏或已发布语义被改动时直接抛错,阻止 runtime 启动。
@@ -593,22 +562,6 @@ def _build_container_inner(settings: Settings, db: Database) -> ServiceContainer
         session_manager=session_manager,
         edu_repo=edu_repo,
         edu_data_repo=edu_data_repo,
-    )
-    magicclass_result_store = MagicClassResultStore(
-        _magicclass_store_dir(settings),
-        max_results=settings.magicclass_max_results_per_course,
-    )
-    quiz_attempt_store = QuizAttemptStore(
-        (
-            settings.database_path.parent
-            if settings.database_path is not None
-            else Path(__file__).resolve().parents[2] / "data"
-        )
-        / "magicclass_quiz_attempts"
-    )
-    magicclass_classroom_service = MagicClassClassroomService(
-        settings=settings,
-        store=magicclass_result_store,
     )
     container = ServiceContainer(
         settings=settings,
@@ -719,9 +672,6 @@ def _build_container_inner(settings: Settings, db: Database) -> ServiceContainer
             course_content_lookup=course_content_repository,
             retrieval_service=retrieval,
         ),
-        magicclass_result_store=magicclass_result_store,
-        quiz_attempt_store=quiz_attempt_store,
-        magicclass_classroom_service=magicclass_classroom_service,
         notice_workflow_repository=notice_workflow_repository,
         notice_workflow_service=NoticeWorkflowService(
             repository=notice_workflow_repository,
@@ -749,8 +699,6 @@ def _build_container_inner(settings: Settings, db: Database) -> ServiceContainer
         logger.warning(
             "retrieval_startup_rebuild_failed error_type={}", type(exc).__name__
         )
-    # 容器已构造完成：把延迟引用绑定到真实实例，互动课堂工具才能执行。
-    interactive_classroom_ref.bind(container)
     return container
 
 

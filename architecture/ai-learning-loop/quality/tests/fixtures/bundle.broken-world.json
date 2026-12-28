@@ -1,0 +1,7255 @@
+{
+  "bundleVersion": "runtime-world-bundle/1.0",
+  "worldId": "world.template.academy",
+  "courseId": "course.academy",
+  "chapterId": "chap.academy.base",
+  "worldRevision": 0,
+  "schemaVersion": "world-spec/1.0",
+  "worldSpec": {
+    "schemaVersion": "world-spec/1.0",
+    "worldId": "world.template.academy",
+    "worldVersion": "1.0.0",
+    "title": "河湾学院",
+    "englishTitle": "Riverbend Academy",
+    "language": "zh-CN",
+    "worldTheme": "河湾学院 · 低饱和校园绿 + 象牙石回廊 + 青绿玻璃；一座围绕中央庭院组织教学设施的研究学院。",
+    "worldPremise": "河湾学院把知识保存在庭院、图书馆与研究中心的回廊里。你是新到任的课程编排员，需要先走通学院的基础空间，再把不同课程的知识点安置到合适的知识槽。",
+    "worldIdentity": "一座可步行、可进入两座建筑、可与五位角色交谈的校园型基础世界；三条教学支路分别承载记忆、实验与论辩三类知识槽。",
+    "mainStory": "学院正在为下一学期腾出新的教学空间。院长要求你先完成空间自检：找到引导员、查看地图碑、点亮三处知识槽，最后在学士塔完成模板校准。",
+    "playerRole": "课程编排员",
+    "mainConflict": "空置的教学空间无法直接开课，必须先被知识槽校准。",
+    "learningMotivation": "每点亮一处知识槽，学院回廊就恢复一段灯光。",
+    "tone": "温暖、明亮、略带学院的秩序感。",
+    "targetAudience": "本科与高中后段学习者；适合数学、语言、法律、商科、教育、人文等课程。",
+    "coordinateSystem": {
+      "engine": "Godot 4",
+      "renderer": "gl_compatibility",
+      "units": "meter",
+      "upAxis": "Y",
+      "forwardAxis": "+Z",
+      "handedness": "right-handed (Godot)",
+      "origin": "河湾学院南门出生点中心地面，Y=0",
+      "axes": {
+        "x": "+X 东，-X 西",
+        "z": "+Z 南，-Z 北",
+        "y": "+Y 上"
+      },
+      "assetConvention": "asset forward +Z, origin center-bottom, minY=0"
+    },
+    "worldScale": {
+      "bounds": {
+        "x": [
+          -56,
+          56
+        ],
+        "z": [
+          -56,
+          56
+        ],
+        "y": [
+          0,
+          12
+        ]
+      },
+      "size": {
+        "x": 112,
+        "z": 112,
+        "y": 12
+      },
+      "playableAreaSqM": 9100,
+      "outdoorRegionCount": 7,
+      "interiorCount": 2,
+      "buildingCount": 4,
+      "targetPlaytimeMinutes": 20,
+      "walkSpeed": 4.5,
+      "runSpeed": 6.2,
+      "fastTravel": false,
+      "rationale": "112×112 m 容纳 7 个区域、2 座可进入建筑与 1 条主环线；基础循环 20 分钟内完成，不把时间浪费在空跑。"
+    },
+    "mapTopology": {
+      "type": "hub-and-spoke-with-loop",
+      "description": "开放主地图（7 个室外区域）+ 2 个可进入室内场景；室内通过传送门切换，模板校准状态跨场景保留。",
+      "mainAxis": "南门草坪 → 中央庭院 → 图书馆前庭 → 研究中心前庭 → 露天讲堂 → 学士塔庭院 → 东侧扩建台地",
+      "branches": [
+        "中央枢纽 → 图书馆前庭",
+        "中央枢纽 → 研究中心前庭",
+        "中央枢纽 → 露天讲堂"
+      ],
+      "loops": [
+        "教学支路之间保留一条环路，避免回头路"
+      ],
+      "gates": [
+        "quest.arrival → 地图碑与两座建筑",
+        "quest.calibration → 三处教学槽 + 终审终端"
+      ],
+      "whyNotBigger": "模板只承担“空间自检 + 知识槽校准”；更大的地图属于具体课程生成阶段，由 WorldPatch 扩展。"
+    },
+    "regions": [
+      {
+        "regionId": "region.academy.south-gate",
+        "name": "南门草坪",
+        "type": "story",
+        "bounds": {
+          "x": [
+            -14,
+            14
+          ],
+          "z": [
+            34,
+            48
+          ],
+          "y": [
+            0.2,
+            12
+          ]
+        },
+        "polygon": [
+          [
+            -14,
+            34
+          ],
+          [
+            14,
+            34
+          ],
+          [
+            14,
+            48
+          ],
+          [
+            -14,
+            48
+          ]
+        ],
+        "elevation": 0.2,
+        "mapColor": "#CFE3B4",
+        "mapLabel": [
+          0,
+          36
+        ],
+        "teachingPurpose": "不承载新知识；完成移动、对话、地图三项操作。",
+        "gamePurpose": "出生点、任务板、引导 NPC。",
+        "buildings": [
+          "building.gate-kiosk"
+        ],
+        "npcs": [
+          "npc.greeter"
+        ],
+        "interactables": [
+          "int.academy.quest-board"
+        ],
+        "quests": [
+          "quest.academy.arrival"
+        ],
+        "landmarks": [],
+        "entryCondition": "新游戏开始。",
+        "exitCondition": "可随时离开。",
+        "connections": [
+          {
+            "to": "region.ghost-nonexistent",
+            "via": "path.ghost",
+            "type": "walk"
+          }
+        ],
+        "extensions": {
+          "key": "south-gate"
+        }
+      },
+      {
+        "regionId": "region.academy.central-quad",
+        "name": "中央庭院",
+        "type": "hub",
+        "bounds": {
+          "x": [
+            -18,
+            18
+          ],
+          "z": [
+            6,
+            32
+          ],
+          "y": [
+            0.2,
+            12
+          ]
+        },
+        "polygon": [
+          [
+            -18,
+            6
+          ],
+          [
+            18,
+            6
+          ],
+          [
+            18,
+            32
+          ],
+          [
+            -18,
+            32
+          ]
+        ],
+        "elevation": 0.2,
+        "mapColor": "#E9DFC4",
+        "mapLabel": [
+          0,
+          8
+        ],
+        "teachingPurpose": "方向枢纽；用方尖碑提示三条教学支路。",
+        "gamePurpose": "地图碑、引导员、主路分叉。",
+        "buildings": [],
+        "npcs": [
+          "npc.guide"
+        ],
+        "interactables": [
+          "int.academy.map-stele"
+        ],
+        "quests": [
+          "quest.academy.calibration"
+        ],
+        "landmarks": [],
+        "entryCondition": "从相邻区域步行进入。",
+        "exitCondition": "可随时离开。",
+        "connections": [],
+        "extensions": {
+          "key": "central-quad"
+        }
+      },
+      {
+        "regionId": "region.academy.library-court",
+        "name": "图书馆前庭",
+        "type": "teaching",
+        "bounds": {
+          "x": [
+            -50,
+            -22
+          ],
+          "z": [
+            -2,
+            22
+          ],
+          "y": [
+            0.2,
+            12
+          ]
+        },
+        "polygon": [
+          [
+            -50,
+            -2
+          ],
+          [
+            -22,
+            -2
+          ],
+          [
+            -22,
+            22
+          ],
+          [
+            -50,
+            22
+          ]
+        ],
+        "elevation": 0.2,
+        "mapColor": "#DCE6C6",
+        "mapLabel": [
+          0,
+          0
+        ],
+        "teachingPurpose": "承载记忆、论证、结构类知识槽。",
+        "gamePurpose": "图书馆入口、档案知识槽。",
+        "buildings": [
+          "building.library"
+        ],
+        "npcs": [],
+        "interactables": [
+          "int.academy.slot.slot-a"
+        ],
+        "quests": [],
+        "landmarks": [],
+        "entryCondition": "从相邻区域步行进入。",
+        "exitCondition": "可随时离开。",
+        "connections": [],
+        "extensions": {
+          "key": "library-court"
+        }
+      },
+      {
+        "regionId": "region.academy.research-court",
+        "name": "研究中心前庭",
+        "type": "teaching",
+        "bounds": {
+          "x": [
+            22,
+            50
+          ],
+          "z": [
+            -2,
+            22
+          ],
+          "y": [
+            0.2,
+            12
+          ]
+        },
+        "polygon": [
+          [
+            22,
+            -2
+          ],
+          [
+            50,
+            -2
+          ],
+          [
+            50,
+            22
+          ],
+          [
+            22,
+            22
+          ]
+        ],
+        "elevation": 0.2,
+        "mapColor": "#D8E2D0",
+        "mapLabel": [
+          0,
+          0
+        ],
+        "teachingPurpose": "承载关系、参数、流程类知识槽。",
+        "gamePurpose": "研究中心入口、实验知识槽。",
+        "buildings": [
+          "building.research"
+        ],
+        "npcs": [],
+        "interactables": [
+          "int.academy.slot.slot-b"
+        ],
+        "quests": [],
+        "landmarks": [],
+        "entryCondition": "从相邻区域步行进入。",
+        "exitCondition": "可随时离开。",
+        "connections": [],
+        "extensions": {
+          "key": "research-court"
+        }
+      },
+      {
+        "regionId": "region.academy.open-lecture",
+        "name": "露天讲堂",
+        "type": "teaching",
+        "bounds": {
+          "x": [
+            -18,
+            18
+          ],
+          "z": [
+            -22,
+            4
+          ],
+          "y": [
+            0.2,
+            12
+          ]
+        },
+        "polygon": [
+          [
+            -18,
+            -22
+          ],
+          [
+            18,
+            -22
+          ],
+          [
+            18,
+            4
+          ],
+          [
+            -18,
+            4
+          ]
+        ],
+        "elevation": 0.2,
+        "mapColor": "#E6DABE",
+        "mapLabel": [
+          0,
+          -20
+        ],
+        "teachingPurpose": "承载论辩、态度、反思类知识槽。",
+        "gamePurpose": "露天讲堂、论辩知识槽、NPC 活动区。",
+        "buildings": [],
+        "npcs": [],
+        "interactables": [
+          "int.academy.slot.slot-c"
+        ],
+        "quests": [],
+        "landmarks": [],
+        "entryCondition": "从相邻区域步行进入。",
+        "exitCondition": "可随时离开。",
+        "connections": [],
+        "extensions": {
+          "key": "open-lecture"
+        }
+      },
+      {
+        "regionId": "region.academy.bachelor-tower",
+        "name": "学士塔庭院",
+        "type": "climax",
+        "bounds": {
+          "x": [
+            -16,
+            16
+          ],
+          "z": [
+            -48,
+            -24
+          ],
+          "y": [
+            0.2,
+            12
+          ]
+        },
+        "polygon": [
+          [
+            -16,
+            -48
+          ],
+          [
+            16,
+            -48
+          ],
+          [
+            16,
+            -24
+          ],
+          [
+            -16,
+            -24
+          ]
+        ],
+        "elevation": 0.2,
+        "mapColor": "#EDE2CC",
+        "mapLabel": [
+          0,
+          -46
+        ],
+        "teachingPurpose": "综合校准；要求前三槽全部点亮。",
+        "gamePurpose": "终审终端、钟塔地标。",
+        "buildings": [
+          "building.bachelor-tower"
+        ],
+        "npcs": [
+          "npc.keeper"
+        ],
+        "interactables": [
+          "int.academy.slot.slot-climax"
+        ],
+        "quests": [],
+        "landmarks": [],
+        "entryCondition": "从相邻区域步行进入。",
+        "exitCondition": "完成三处知识槽后激活终审。",
+        "connections": [],
+        "extensions": {
+          "key": "bachelor-tower"
+        }
+      },
+      {
+        "regionId": "region.academy.east-extension",
+        "name": "东侧扩建台地",
+        "type": "extension",
+        "bounds": {
+          "x": [
+            34,
+            52
+          ],
+          "z": [
+            -44,
+            -28
+          ],
+          "y": [
+            0.2,
+            12
+          ]
+        },
+        "polygon": [
+          [
+            34,
+            -44
+          ],
+          [
+            52,
+            -44
+          ],
+          [
+            52,
+            -28
+          ],
+          [
+            34,
+            -28
+          ]
+        ],
+        "elevation": 0.2,
+        "mapColor": "#D8CFB9",
+        "mapLabel": [
+          0,
+          -42
+        ],
+        "teachingPurpose": "预留扩展地块；WorldPatch 新增区域从这里接入。",
+        "gamePurpose": "扩展标记、未来新教学簇。",
+        "buildings": [],
+        "npcs": [],
+        "interactables": [
+          "int.academy.extension-marker"
+        ],
+        "quests": [],
+        "landmarks": [],
+        "entryCondition": "从相邻区域步行进入。",
+        "exitCondition": "可随时离开。",
+        "connections": [],
+        "extensions": {
+          "key": "east-extension"
+        }
+      }
+    ],
+    "terrain": {
+      "base": {
+        "id": "terrain.base",
+        "name": "河湾学院基面",
+        "y": 0,
+        "material": "stone-grass",
+        "color": "#C9D6B4"
+      },
+      "layers": [
+        {
+          "id": "terrain.academy.south-gate",
+          "name": "南门草坪台地",
+          "y": 0.2,
+          "bounds": {
+            "x": [
+              -14,
+              14
+            ],
+            "z": [
+              34,
+              48
+            ],
+            "y": [
+              0.2,
+              0.2
+            ]
+          },
+          "surface": "stone-tile",
+          "color": "#CFE3B4"
+        },
+        {
+          "id": "terrain.academy.central-quad",
+          "name": "中央庭院台地",
+          "y": 0.2,
+          "bounds": {
+            "x": [
+              -18,
+              18
+            ],
+            "z": [
+              6,
+              32
+            ],
+            "y": [
+              0.2,
+              0.2
+            ]
+          },
+          "surface": "stone-tile",
+          "color": "#E9DFC4"
+        },
+        {
+          "id": "terrain.academy.library-court",
+          "name": "图书馆前庭台地",
+          "y": 0.2,
+          "bounds": {
+            "x": [
+              -50,
+              -22
+            ],
+            "z": [
+              -2,
+              22
+            ],
+            "y": [
+              0.2,
+              0.2
+            ]
+          },
+          "surface": "grass",
+          "color": "#DCE6C6"
+        },
+        {
+          "id": "terrain.academy.research-court",
+          "name": "研究中心前庭台地",
+          "y": 0.2,
+          "bounds": {
+            "x": [
+              22,
+              50
+            ],
+            "z": [
+              -2,
+              22
+            ],
+            "y": [
+              0.2,
+              0.2
+            ]
+          },
+          "surface": "grass",
+          "color": "#D8E2D0"
+        },
+        {
+          "id": "terrain.academy.open-lecture",
+          "name": "露天讲堂台地",
+          "y": 0.2,
+          "bounds": {
+            "x": [
+              -18,
+              18
+            ],
+            "z": [
+              -22,
+              4
+            ],
+            "y": [
+              0.2,
+              0.2
+            ]
+          },
+          "surface": "grass",
+          "color": "#E6DABE"
+        },
+        {
+          "id": "terrain.academy.bachelor-tower",
+          "name": "学士塔庭院台地",
+          "y": 0.2,
+          "bounds": {
+            "x": [
+              -16,
+              16
+            ],
+            "z": [
+              -48,
+              -24
+            ],
+            "y": [
+              0.2,
+              0.2
+            ]
+          },
+          "surface": "grass",
+          "color": "#EDE2CC"
+        },
+        {
+          "id": "terrain.academy.east-extension",
+          "name": "东侧扩建台地台地",
+          "y": 0.1,
+          "bounds": {
+            "x": [
+              34,
+              52
+            ],
+            "z": [
+              -44,
+              -28
+            ],
+            "y": [
+              0.1,
+              0.1
+            ]
+          },
+          "surface": "gravel",
+          "color": "#D8CFB9"
+        }
+      ]
+    },
+    "paths": [],
+    "buildings": [
+      {
+        "buildingId": "building.library",
+        "name": "河湾图书馆",
+        "type": "enterable",
+        "footprint": {
+          "x": [
+            -43.05,
+            -28.95
+          ],
+          "z": [
+            4.75,
+            15.25
+          ],
+          "y": [
+            0,
+            6.1
+          ]
+        },
+        "height": 6.1,
+        "floors": 1,
+        "entrances": [
+          {
+            "id": "building.library.door",
+            "position": [
+              -36,
+              0.2,
+              15.6
+            ],
+            "facing": "south",
+            "width": 2.2
+          }
+        ],
+        "interiorId": "interior.academy.library-hall",
+        "theme": "两层石木图书馆；一层是开架阅览与珍本展示。",
+        "assetRefs": [
+          "arch.library-01"
+        ],
+        "extensions": {
+          "prefabAssetId": "arch.library-01",
+          "mapColor": "#FFF6E4",
+          "scaleMode": "fit-footprint"
+        }
+      },
+      {
+        "buildingId": "building.research",
+        "name": "课程研究中心",
+        "type": "enterable",
+        "footprint": {
+          "x": [
+            28.95,
+            43.05
+          ],
+          "z": [
+            4.75,
+            15.25
+          ],
+          "y": [
+            0,
+            8.4
+          ]
+        },
+        "height": 8.4,
+        "floors": 1,
+        "entrances": [
+          {
+            "id": "building.research.door",
+            "position": [
+              36,
+              0.2,
+              15.6
+            ],
+            "facing": "south",
+            "width": 2.2
+          }
+        ],
+        "interiorId": "interior.academy.research-hall",
+        "theme": "带玻璃中庭的研究中心；一层是课程分析厅。",
+        "assetRefs": [
+          "arch.research-center-01"
+        ],
+        "extensions": {
+          "prefabAssetId": "arch.research-center-01",
+          "mapColor": "#EAF2E8",
+          "scaleMode": "fit-footprint"
+        }
+      },
+      {
+        "buildingId": "building.gate-kiosk",
+        "name": "南门值守亭",
+        "type": "service",
+        "footprint": {
+          "x": [
+            -10.5,
+            -5.5
+          ],
+          "z": [
+            39,
+            43
+          ],
+          "y": [
+            0,
+            3.2
+          ]
+        },
+        "height": 3.2,
+        "floors": 1,
+        "entrances": [
+          {
+            "id": "building.gate-kiosk.door",
+            "position": [
+              -8,
+              0.2,
+              39
+            ],
+            "facing": "south",
+            "width": 2.2
+          }
+        ],
+        "interiorId": null,
+        "theme": "木质值守亭，挂学院徽记。",
+        "assetRefs": [
+          "env.wall-low-01",
+          "env.wall-01",
+          "env.door-01"
+        ],
+        "extensions": {
+          "prefabAssetId": null,
+          "mapColor": "#FFF0D6",
+          "scaleMode": "fit-footprint"
+        }
+      },
+      {
+        "buildingId": "building.bachelor-tower",
+        "name": "学士钟塔",
+        "type": "landmark-building",
+        "footprint": {
+          "x": [
+            -3.1,
+            3.1
+          ],
+          "z": [
+            -39.25,
+            -32.75
+          ],
+          "y": [
+            0,
+            8.5
+          ]
+        },
+        "height": 8.5,
+        "floors": 1,
+        "entrances": [
+          {
+            "id": "building.bachelor-tower.door",
+            "position": [
+              0,
+              0.2,
+              -32.6
+            ],
+            "facing": "south",
+            "width": 2.2
+          }
+        ],
+        "interiorId": null,
+        "theme": "学院最高的钟塔，塔前是终审庭院。",
+        "assetRefs": [
+          "arch.tower-01"
+        ],
+        "extensions": {
+          "prefabAssetId": "arch.tower-01",
+          "mapColor": "#EADFC8",
+          "scaleMode": "fit-footprint"
+        }
+      }
+    ],
+    "interiors": [
+      {
+        "interiorId": "interior.academy.library-hall",
+        "name": "河湾图书馆 · 一层",
+        "parentBuilding": "building.library",
+        "sceneKey": "interior.academy.library-hall",
+        "bounds": {
+          "x": [
+            -11,
+            11
+          ],
+          "z": [
+            -7,
+            7
+          ],
+          "y": [
+            0,
+            4.2
+          ]
+        },
+        "spawn": [
+          8.8,
+          0,
+          0
+        ],
+        "exitPortal": "portal.academy.library-hall.exit",
+        "zones": [
+          {
+            "id": "zone.library.entry",
+            "name": "入口区",
+            "bounds": {
+              "x": [
+                5,
+                11
+              ],
+              "z": [
+                -5,
+                5
+              ],
+              "y": [
+                0,
+                0
+              ]
+            },
+            "type": "entry"
+          },
+          {
+            "id": "zone.library.reading",
+            "name": "阅览区",
+            "bounds": {
+              "x": [
+                -7,
+                5
+              ],
+              "z": [
+                -5,
+                5
+              ],
+              "y": [
+                0,
+                0
+              ]
+            },
+            "type": "reading"
+          },
+          {
+            "id": "zone.library.archive",
+            "name": "珍本档案区",
+            "bounds": {
+              "x": [
+                -11,
+                -7
+              ],
+              "z": [
+                -5,
+                5
+              ],
+              "y": [
+                0,
+                0
+              ]
+            },
+            "type": "archive"
+          }
+        ],
+        "layoutObjects": [
+          {
+            "id": "obj.academy.library-hall.exit",
+            "label": "出口门",
+            "kind": "door",
+            "rect": [
+              9.399999999999999,
+              11,
+              -1.2,
+              1.2
+            ],
+            "position": [
+              10.2,
+              0
+            ],
+            "assetId": "env.door-01",
+            "rotationDeg": 90,
+            "scale": 1
+          },
+          {
+            "id": "obj.academy.library-hall.1",
+            "label": "入口门",
+            "kind": "furniture",
+            "position": [
+              10.2,
+              0
+            ],
+            "assetId": "env.door-01",
+            "rotationDeg": 90,
+            "scale": 1
+          },
+          {
+            "id": "obj.academy.library-hall.2",
+            "label": "书架 1",
+            "kind": "furniture",
+            "position": [
+              -8,
+              -5.6
+            ],
+            "assetId": "furn.bookshelf-01",
+            "rotationDeg": 180,
+            "scale": 1
+          },
+          {
+            "id": "obj.academy.library-hall.3",
+            "label": "书架 2",
+            "kind": "furniture",
+            "position": [
+              -4.5,
+              -5.6
+            ],
+            "assetId": "furn.bookshelf-01",
+            "rotationDeg": 180,
+            "scale": 1
+          },
+          {
+            "id": "obj.academy.library-hall.4",
+            "label": "书架 3",
+            "kind": "furniture",
+            "position": [
+              -1,
+              -5.6
+            ],
+            "assetId": "furn.bookshelf-01",
+            "rotationDeg": 180,
+            "scale": 1
+          },
+          {
+            "id": "obj.academy.library-hall.5",
+            "label": "书架 4",
+            "kind": "furniture",
+            "position": [
+              2.5,
+              -5.6
+            ],
+            "assetId": "furn.bookshelf-01",
+            "rotationDeg": 180,
+            "scale": 1
+          },
+          {
+            "id": "obj.academy.library-hall.6",
+            "label": "书架 5",
+            "kind": "furniture",
+            "position": [
+              6,
+              -5.6
+            ],
+            "assetId": "furn.bookshelf-01",
+            "rotationDeg": 180,
+            "scale": 1
+          },
+          {
+            "id": "obj.academy.library-hall.7",
+            "label": "阅览桌 A",
+            "kind": "furniture",
+            "position": [
+              -5,
+              1.8
+            ],
+            "assetId": "furn.desk-01",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.academy.library-hall.8",
+            "label": "阅览桌 B",
+            "kind": "furniture",
+            "position": [
+              0,
+              1.8
+            ],
+            "assetId": "furn.desk-01",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.academy.library-hall.9",
+            "label": "阅览桌 C",
+            "kind": "furniture",
+            "position": [
+              5,
+              1.8
+            ],
+            "assetId": "furn.desk-01",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.academy.library-hall.10",
+            "label": "木椅 A",
+            "kind": "furniture",
+            "position": [
+              -5,
+              3.4
+            ],
+            "assetId": "furn.chair-02",
+            "rotationDeg": 180,
+            "scale": 1
+          },
+          {
+            "id": "obj.academy.library-hall.11",
+            "label": "木椅 B",
+            "kind": "furniture",
+            "position": [
+              0,
+              3.4
+            ],
+            "assetId": "furn.chair-02",
+            "rotationDeg": 180,
+            "scale": 1
+          },
+          {
+            "id": "obj.academy.library-hall.12",
+            "label": "木椅 C",
+            "kind": "furniture",
+            "position": [
+              5,
+              3.4
+            ],
+            "assetId": "furn.chair-02",
+            "rotationDeg": 180,
+            "scale": 1
+          },
+          {
+            "id": "obj.academy.library-hall.13",
+            "label": "珍本展示柜",
+            "kind": "furniture",
+            "position": [
+              -8.5,
+              4.8
+            ],
+            "assetId": "furn.display-case-01",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.academy.library-hall.14",
+            "label": "台灯 A",
+            "kind": "furniture",
+            "position": [
+              -5,
+              1.2
+            ],
+            "assetId": "deco.desk-lamp-01",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.academy.library-hall.15",
+            "label": "台灯 B",
+            "kind": "furniture",
+            "position": [
+              0,
+              1.2
+            ],
+            "assetId": "deco.desk-lamp-01",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.academy.library-hall.16",
+            "label": "盆栽",
+            "kind": "furniture",
+            "position": [
+              8.6,
+              5.4
+            ],
+            "assetId": "deco.plant-01",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.academy.library-hall.17",
+            "label": "检索全息台",
+            "kind": "furniture",
+            "position": [
+              7.2,
+              -2.4
+            ],
+            "assetId": "int.holographic-projector-01",
+            "rotationDeg": 0,
+            "scale": 1
+          }
+        ],
+        "npcs": [
+          "npc.librarian"
+        ],
+        "interactables": [],
+        "quests": [
+          "quest.academy.arrival",
+          "quest.academy.calibration"
+        ],
+        "assetRefs": [
+          "env.door-01",
+          "furn.bookshelf-01",
+          "furn.desk-01",
+          "furn.chair-02",
+          "furn.display-case-01",
+          "deco.desk-lamp-01",
+          "deco.plant-01",
+          "int.holographic-projector-01"
+        ],
+        "extensions": {
+          "theme": "低饱和校园绿 + 象牙石回廊 + 青绿玻璃；一座围绕中央庭院组织教学设施的研究学院。",
+          "roomType": "library-hall",
+          "fogColor": "#F1E4CB"
+        }
+      },
+      {
+        "interiorId": "interior.academy.research-hall",
+        "name": "课程研究中心 · 分析厅",
+        "parentBuilding": "building.research",
+        "sceneKey": "interior.academy.research-hall",
+        "bounds": {
+          "x": [
+            -10,
+            10
+          ],
+          "z": [
+            -7,
+            7
+          ],
+          "y": [
+            0,
+            4.4
+          ]
+        },
+        "spawn": [
+          8.2,
+          0,
+          0
+        ],
+        "exitPortal": "portal.academy.research-hall.exit",
+        "zones": [
+          {
+            "id": "zone.research.entry",
+            "name": "入口区",
+            "bounds": {
+              "x": [
+                5,
+                10
+              ],
+              "z": [
+                -5,
+                5
+              ],
+              "y": [
+                0,
+                0
+              ]
+            },
+            "type": "entry"
+          },
+          {
+            "id": "zone.research.analysis",
+            "name": "课程分析区",
+            "bounds": {
+              "x": [
+                -6,
+                5
+              ],
+              "z": [
+                -5,
+                5
+              ],
+              "y": [
+                0,
+                0
+              ]
+            },
+            "type": "experiment"
+          },
+          {
+            "id": "zone.research.display",
+            "name": "成果展示区",
+            "bounds": {
+              "x": [
+                -10,
+                -6
+              ],
+              "z": [
+                -5,
+                5
+              ],
+              "y": [
+                0,
+                0
+              ]
+            },
+            "type": "display"
+          }
+        ],
+        "layoutObjects": [
+          {
+            "id": "obj.academy.research-hall.exit",
+            "label": "出口门",
+            "kind": "door",
+            "rect": [
+              8.799999999999999,
+              10.4,
+              -1.2,
+              1.2
+            ],
+            "position": [
+              9.6,
+              0
+            ],
+            "assetId": "env.door-02",
+            "rotationDeg": 90,
+            "scale": 1
+          },
+          {
+            "id": "obj.academy.research-hall.1",
+            "label": "入口门",
+            "kind": "furniture",
+            "position": [
+              9.6,
+              0
+            ],
+            "assetId": "env.door-02",
+            "rotationDeg": 90,
+            "scale": 1
+          },
+          {
+            "id": "obj.academy.research-hall.2",
+            "label": "实验台 A",
+            "kind": "furniture",
+            "position": [
+              -6.2,
+              -1.2
+            ],
+            "assetId": "furn.workbench-01",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.academy.research-hall.3",
+            "label": "实验台 B",
+            "kind": "furniture",
+            "position": [
+              0,
+              -1.2
+            ],
+            "assetId": "furn.workbench-01",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.academy.research-hall.4",
+            "label": "实验台 C",
+            "kind": "furniture",
+            "position": [
+              6.2,
+              -1.2
+            ],
+            "assetId": "furn.workbench-01",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.academy.research-hall.5",
+            "label": "分析台 A",
+            "kind": "furniture",
+            "position": [
+              -6.2,
+              3.8
+            ],
+            "assetId": "eq.lab-equipment-02",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.academy.research-hall.6",
+            "label": "分析台 B",
+            "kind": "furniture",
+            "position": [
+              6.2,
+              3.8
+            ],
+            "assetId": "eq.lab-equipment-02",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.academy.research-hall.7",
+            "label": "扫描门",
+            "kind": "furniture",
+            "position": [
+              -8.6,
+              -5.2
+            ],
+            "assetId": "eq.lab-equipment-01",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.academy.research-hall.8",
+            "label": "实验终端",
+            "kind": "furniture",
+            "position": [
+              0,
+              -5.2
+            ],
+            "assetId": "eq.computer-terminal-01",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.academy.research-hall.9",
+            "label": "数据屏 A",
+            "kind": "furniture",
+            "position": [
+              -2.4,
+              -6.7
+            ],
+            "assetId": "eq.display-screen-01",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.academy.research-hall.10",
+            "label": "数据屏 B",
+            "kind": "furniture",
+            "position": [
+              2.4,
+              -6.7
+            ],
+            "assetId": "eq.display-screen-01",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.academy.research-hall.11",
+            "label": "周转箱",
+            "kind": "furniture",
+            "position": [
+              8.4,
+              -4.8
+            ],
+            "assetId": "eq.storage-equipment-02",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.academy.research-hall.12",
+            "label": "储物罐",
+            "kind": "furniture",
+            "position": [
+              -8.6,
+              4.8
+            ],
+            "assetId": "eq.storage-equipment-01",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.academy.research-hall.13",
+            "label": "盆栽",
+            "kind": "furniture",
+            "position": [
+              8.4,
+              5.2
+            ],
+            "assetId": "deco.plant-01",
+            "rotationDeg": 0,
+            "scale": 1
+          },
+          {
+            "id": "obj.academy.research-hall.14",
+            "label": "样本基座",
+            "kind": "furniture",
+            "position": [
+              4.8,
+              -5.2
+            ],
+            "assetId": "int.interactive-pedestal-01",
+            "rotationDeg": 0,
+            "scale": 1
+          }
+        ],
+        "npcs": [
+          "npc.researcher"
+        ],
+        "interactables": [],
+        "quests": [
+          "quest.academy.arrival",
+          "quest.academy.calibration"
+        ],
+        "assetRefs": [
+          "env.door-02",
+          "furn.workbench-01",
+          "eq.lab-equipment-02",
+          "eq.lab-equipment-01",
+          "eq.computer-terminal-01",
+          "eq.display-screen-01",
+          "eq.storage-equipment-02",
+          "eq.storage-equipment-01",
+          "deco.plant-01",
+          "int.interactive-pedestal-01"
+        ],
+        "extensions": {
+          "theme": "低饱和校园绿 + 象牙石回廊 + 青绿玻璃；一座围绕中央庭院组织教学设施的研究学院。",
+          "roomType": "research-hall",
+          "fogColor": "#F1E4CB"
+        }
+      }
+    ],
+    "landmarks": [
+      {
+        "landmarkId": "landmark.academy.hub",
+        "name": "河湾学院中央地标",
+        "type": "concept",
+        "regionId": "region.academy.central-quad",
+        "position": [
+          0,
+          0.2,
+          14
+        ],
+        "assetRefs": [
+          "env.pillar-01",
+          "deco.prop-01"
+        ],
+        "narrativeMeaning": "模板方向枢纽；三条教学支路从脚下展开。"
+      },
+      {
+        "landmarkId": "landmark.academy.climax",
+        "name": "终审地标",
+        "type": "terminal",
+        "regionId": "region.academy.bachelor-tower",
+        "position": [
+          0,
+          0.2,
+          -26.5
+        ],
+        "assetRefs": [
+          "int.interactive-pedestal-01",
+          "deco.prop-01"
+        ],
+        "narrativeMeaning": "模板校准终端；三处知识槽全部点亮后响应。"
+      }
+    ],
+    "npcs": [
+      {
+        "npcId": "npc.greeter",
+        "name": "阿禾",
+        "title": "南门引导员",
+        "role": "quest-giver",
+        "sceneId": "region.academy.south-gate",
+        "position": [
+          0,
+          0,
+          43.5
+        ],
+        "facing": [
+          0,
+          0,
+          -1
+        ],
+        "appearance": {
+          "bodyColor": "#288278",
+          "accentColor": "#C67F2D",
+          "silhouette": "worker"
+        },
+        "dialogueTopics": [
+          "学院导览",
+          "地图碑",
+          "三处知识槽"
+        ],
+        "barks": [
+          "先看目标，再进建筑。",
+          "图书馆和研究中心都能进去。"
+        ],
+        "questIds": [
+          "quest.academy.arrival"
+        ],
+        "extensions": {
+          "characterAssetId": "char.student-01",
+          "intro": "欢迎来到河湾学院。先把南门到中央庭院走一遍，再去图书馆前庭看地图碑。"
+        }
+      },
+      {
+        "npcId": "npc.guide",
+        "name": "闻溪",
+        "title": "庭院导览",
+        "role": "guide",
+        "sceneId": "region.academy.central-quad",
+        "position": [
+          -6,
+          0,
+          26
+        ],
+        "facing": [
+          1,
+          0,
+          0
+        ],
+        "appearance": {
+          "bodyColor": "#3B7A64",
+          "accentColor": "#DEA552",
+          "silhouette": "guide"
+        },
+        "dialogueTopics": [
+          "三条支路",
+          "知识槽校准",
+          "学士塔"
+        ],
+        "barks": [
+          "知识槽会告诉你它接受什么类型的知识点。",
+          "三处都点亮后，学士塔才会解锁。"
+        ],
+        "questIds": [
+          "quest.academy.calibration"
+        ],
+        "extensions": {
+          "characterAssetId": "char.teacher-01",
+          "intro": "中央庭院向三条支路展开：西边图书馆偏记忆与论证，东边研究中心偏实验与参数，北边露天讲堂偏讨论与反思。"
+        }
+      },
+      {
+        "npcId": "npc.librarian",
+        "name": "书岚",
+        "title": "图书馆管理员",
+        "role": "teacher",
+        "sceneId": "interior.academy.library-hall",
+        "position": [
+          -2,
+          0,
+          -3.4
+        ],
+        "facing": [
+          0,
+          0,
+          1
+        ],
+        "appearance": {
+          "bodyColor": "#4B6E8A",
+          "accentColor": "#C67F2D",
+          "silhouette": "scholar"
+        },
+        "dialogueTopics": [
+          "记忆型知识",
+          "档案证据",
+          "珍本柜"
+        ],
+        "barks": [
+          "先分类，再记忆。",
+          "展柜里的东西都可以查看。"
+        ],
+        "questIds": [],
+        "extensions": {
+          "characterAssetId": "char.researcher-01",
+          "intro": "图书馆适合放术语、时间线、分类和需要证据回查的知识。珍本柜里是往届课程留下的样例。"
+        }
+      },
+      {
+        "npcId": "npc.researcher",
+        "name": "叶工",
+        "title": "课程研究员",
+        "role": "teacher",
+        "sceneId": "interior.academy.research-hall",
+        "position": [
+          3,
+          0,
+          3.6
+        ],
+        "facing": [
+          0,
+          0,
+          -1
+        ],
+        "appearance": {
+          "bodyColor": "#546E7A",
+          "accentColor": "#60A89D",
+          "silhouette": "scholar"
+        },
+        "dialogueTopics": [
+          "参数型知识",
+          "对照实验",
+          "分析台"
+        ],
+        "barks": [
+          "一次只改一个变量。",
+          "分析台会记录你的操作顺序。"
+        ],
+        "questIds": [],
+        "extensions": {
+          "characterAssetId": "char.researcher-01",
+          "intro": "研究中心负责关系、参数和流程。任何需要调变量、看结果的知识点，都应该先来这里做一次空间校准。"
+        }
+      },
+      {
+        "npcId": "npc.keeper",
+        "name": "塔叔",
+        "title": "学士塔看守",
+        "role": "guide",
+        "sceneId": "region.academy.bachelor-tower",
+        "position": [
+          3.5,
+          0,
+          -28
+        ],
+        "facing": [
+          0,
+          0,
+          1
+        ],
+        "appearance": {
+          "bodyColor": "#6E5A3E",
+          "accentColor": "#DEA552",
+          "silhouette": "guide"
+        },
+        "dialogueTopics": [
+          "终审终端",
+          "模板校准",
+          "学院下一章"
+        ],
+        "barks": [
+          "塔不认头衔，只认证据。",
+          "还差一处？回庭院看看导览。"
+        ],
+        "questIds": [
+          "quest.academy.calibration"
+        ],
+        "extensions": {
+          "characterAssetId": "char.npc-01",
+          "intro": "三处知识槽全亮，塔前的终审终端才会响应。校准完成后，学院就能接入下一门课程。"
+        }
+      }
+    ],
+    "quests": [
+      {
+        "questId": "quest.academy.arrival",
+        "title": "抵达与导览",
+        "type": "main",
+        "giver": "npc.greeter",
+        "regionId": "region.academy.south-gate",
+        "prerequisites": [],
+        "objectiveIds": [
+          "obj.act.academy.map",
+          "obj.act.academy.slot-a"
+        ],
+        "activityIds": [
+          "act.academy.map",
+          "act.academy.slot-a"
+        ],
+        "evidenceIds": [],
+        "completion": "与引导员交谈，查看地图碑，进入任意一座可进入建筑。",
+        "rewards": {
+          "unlockRegions": [],
+          "unlockQuests": [
+            "quest.academy.calibration"
+          ],
+          "items": [
+            "item.template-badge"
+          ]
+        },
+        "mapBadge": [
+          -6,
+          31
+        ],
+        "objectives": [
+          {
+            "objectiveId": "obj.act.academy.map",
+            "title": "河湾学院基础循环",
+            "description": "河湾学院基础循环",
+            "type": "apply",
+            "knowledgePointIds": [],
+            "activityIds": [
+              "act.academy.map"
+            ],
+            "assessmentId": null,
+            "required": true,
+            "order": 0
+          },
+          {
+            "objectiveId": "obj.act.academy.slot-a",
+            "title": "档案知识槽校准",
+            "description": "档案知识槽校准",
+            "type": "apply",
+            "knowledgePointIds": [],
+            "activityIds": [
+              "act.academy.slot-a"
+            ],
+            "assessmentId": null,
+            "required": true,
+            "order": 1
+          }
+        ]
+      },
+      {
+        "questId": "quest.academy.calibration",
+        "title": "模板校准",
+        "type": "main",
+        "giver": "npc.guide",
+        "regionId": "region.academy.central-quad",
+        "prerequisites": [
+          "quest.academy.arrival"
+        ],
+        "objectiveIds": [
+          "obj.act.academy.slot-a",
+          "obj.act.academy.slot-b",
+          "obj.act.academy.slot-c",
+          "obj.act.academy.slot-climax"
+        ],
+        "activityIds": [
+          "act.academy.slot-a",
+          "act.academy.slot-b",
+          "act.academy.slot-c",
+          "act.academy.slot-climax"
+        ],
+        "evidenceIds": [],
+        "completion": "点亮三处教学知识槽，再到终审终端完成模板校准。",
+        "rewards": {
+          "unlockRegions": [],
+          "unlockQuests": [],
+          "items": [
+            "item.template-calibrated"
+          ]
+        },
+        "mapBadge": [
+          0,
+          -26
+        ],
+        "objectives": [
+          {
+            "objectiveId": "obj.act.academy.slot-a",
+            "title": "档案知识槽校准",
+            "description": "档案知识槽校准",
+            "type": "apply",
+            "knowledgePointIds": [],
+            "activityIds": [
+              "act.academy.slot-a"
+            ],
+            "assessmentId": null,
+            "required": true,
+            "order": 0
+          },
+          {
+            "objectiveId": "obj.act.academy.slot-b",
+            "title": "实验知识槽校准",
+            "description": "实验知识槽校准",
+            "type": "apply",
+            "knowledgePointIds": [],
+            "activityIds": [
+              "act.academy.slot-b"
+            ],
+            "assessmentId": null,
+            "required": true,
+            "order": 1
+          },
+          {
+            "objectiveId": "obj.act.academy.slot-c",
+            "title": "论辩知识槽校准",
+            "description": "论辩知识槽校准",
+            "type": "apply",
+            "knowledgePointIds": [],
+            "activityIds": [
+              "act.academy.slot-c"
+            ],
+            "assessmentId": null,
+            "required": true,
+            "order": 2
+          },
+          {
+            "objectiveId": "obj.act.academy.slot-climax",
+            "title": "综合校准槽校准",
+            "description": "综合校准槽校准",
+            "type": "apply",
+            "knowledgePointIds": [],
+            "activityIds": [
+              "act.academy.slot-climax"
+            ],
+            "assessmentId": null,
+            "required": true,
+            "order": 3
+          }
+        ]
+      }
+    ],
+    "activities": [
+      {
+        "activityId": "act.academy.map",
+        "title": "河湾学院基础循环",
+        "type": "dialogue",
+        "mode": "exploration",
+        "regionId": "region.academy.south-gate",
+        "npcId": "npc.greeter",
+        "interactableId": "int.academy.map-stele",
+        "objectiveIds": [],
+        "knowledgePointIds": [],
+        "gameDesignTaskIds": [],
+        "required": true,
+        "interaction": {
+          "type": "dialogue",
+          "actions": [
+            "talk",
+            "inspect-map",
+            "enter-building"
+          ],
+          "validator": "template.orientation"
+        },
+        "assessmentId": null,
+        "note": "模板基础循环：与引导员对话、查看地图碑、进入任一建筑。"
+      },
+      {
+        "activityId": "act.academy.extension",
+        "title": "扩展地块检查",
+        "type": "inspection",
+        "mode": "exploration",
+        "regionId": "region.academy.east-extension",
+        "interactableId": "int.academy.extension-marker",
+        "objectiveIds": [],
+        "knowledgePointIds": [],
+        "gameDesignTaskIds": [],
+        "required": false,
+        "interaction": {
+          "type": "inspection",
+          "actions": [
+            "inspect"
+          ],
+          "validator": "template.extension-marker"
+        },
+        "assessmentId": null,
+        "note": "展示 WorldPatch 可接入位置；不产生学习证据。"
+      },
+      {
+        "activityId": "act.academy.npc.greeter",
+        "title": "阿禾 · 南门引导员",
+        "type": "dialogue",
+        "mode": "exploration",
+        "regionId": "region.academy.south-gate",
+        "npcId": "npc.greeter",
+        "objectiveIds": [],
+        "knowledgePointIds": [],
+        "gameDesignTaskIds": [],
+        "required": true,
+        "interaction": {
+          "type": "dialogue",
+          "actions": [
+            "talk",
+            "ask-topic"
+          ],
+          "validator": "dialogue.flags"
+        },
+        "assessmentId": null,
+        "note": "欢迎来到河湾学院。先把南门到中央庭院走一遍，再去图书馆前庭看地图碑。"
+      },
+      {
+        "activityId": "act.academy.npc.guide",
+        "title": "闻溪 · 庭院导览",
+        "type": "dialogue",
+        "mode": "exploration",
+        "regionId": "region.academy.central-quad",
+        "npcId": "npc.guide",
+        "objectiveIds": [],
+        "knowledgePointIds": [],
+        "gameDesignTaskIds": [],
+        "required": true,
+        "interaction": {
+          "type": "dialogue",
+          "actions": [
+            "talk",
+            "ask-topic"
+          ],
+          "validator": "dialogue.flags"
+        },
+        "assessmentId": null,
+        "note": "中央庭院向三条支路展开：西边图书馆偏记忆与论证，东边研究中心偏实验与参数，北边露天讲堂偏讨论与反思。"
+      },
+      {
+        "activityId": "act.academy.npc.librarian",
+        "title": "书岚 · 图书馆管理员",
+        "type": "dialogue",
+        "mode": "exploration",
+        "regionId": "region.academy.library-court",
+        "npcId": "npc.librarian",
+        "objectiveIds": [],
+        "knowledgePointIds": [],
+        "gameDesignTaskIds": [],
+        "required": false,
+        "interaction": {
+          "type": "dialogue",
+          "actions": [
+            "talk",
+            "ask-topic"
+          ],
+          "validator": "dialogue.flags"
+        },
+        "assessmentId": null,
+        "note": "图书馆适合放术语、时间线、分类和需要证据回查的知识。珍本柜里是往届课程留下的样例。"
+      },
+      {
+        "activityId": "act.academy.npc.researcher",
+        "title": "叶工 · 课程研究员",
+        "type": "dialogue",
+        "mode": "exploration",
+        "regionId": "region.academy.research-court",
+        "npcId": "npc.researcher",
+        "objectiveIds": [],
+        "knowledgePointIds": [],
+        "gameDesignTaskIds": [],
+        "required": false,
+        "interaction": {
+          "type": "dialogue",
+          "actions": [
+            "talk",
+            "ask-topic"
+          ],
+          "validator": "dialogue.flags"
+        },
+        "assessmentId": null,
+        "note": "研究中心负责关系、参数和流程。任何需要调变量、看结果的知识点，都应该先来这里做一次空间校准。"
+      },
+      {
+        "activityId": "act.academy.npc.keeper",
+        "title": "塔叔 · 学士塔看守",
+        "type": "dialogue",
+        "mode": "exploration",
+        "regionId": "region.academy.bachelor-tower",
+        "npcId": "npc.keeper",
+        "objectiveIds": [],
+        "knowledgePointIds": [],
+        "gameDesignTaskIds": [],
+        "required": true,
+        "interaction": {
+          "type": "dialogue",
+          "actions": [
+            "talk",
+            "ask-topic"
+          ],
+          "validator": "dialogue.flags"
+        },
+        "assessmentId": null,
+        "note": "三处知识槽全亮，塔前的终审终端才会响应。校准完成后，学院就能接入下一门课程。"
+      },
+      {
+        "activityId": "act.academy.slot-a",
+        "title": "档案知识槽校准",
+        "type": "inspection",
+        "mode": "exploration",
+        "regionId": "region.academy.library-court",
+        "interactableId": "int.academy.slot.slot-a",
+        "objectiveIds": [
+          "obj.act.academy.slot-a"
+        ],
+        "knowledgePointIds": [
+          "kp.force-motion-relation"
+        ],
+        "gameDesignTaskIds": [],
+        "required": true,
+        "interaction": {
+          "type": "inspection",
+          "actions": [
+            "inspect",
+            "activate-slot"
+          ],
+          "validator": "template.slot-probe"
+        },
+        "assessmentId": "assess.obj-act-academy-slot-a",
+        "note": "图书馆前庭最适合先接入哪类学习活动？"
+      },
+      {
+        "activityId": "act.academy.slot-b",
+        "title": "实验知识槽校准",
+        "type": "inspection",
+        "mode": "exploration",
+        "regionId": "region.academy.research-court",
+        "interactableId": "int.academy.slot.slot-b",
+        "objectiveIds": [
+          "obj.act.academy.slot-b"
+        ],
+        "knowledgePointIds": [
+          "kp.net-force-fbd"
+        ],
+        "gameDesignTaskIds": [],
+        "required": true,
+        "interaction": {
+          "type": "inspection",
+          "actions": [
+            "inspect",
+            "activate-slot"
+          ],
+          "validator": "template.slot-probe"
+        },
+        "assessmentId": "assess.obj-act-academy-slot-b",
+        "note": "研究中心前庭最需要哪种空间能力？"
+      },
+      {
+        "activityId": "act.academy.slot-c",
+        "title": "论辩知识槽校准",
+        "type": "inspection",
+        "mode": "exploration",
+        "regionId": "region.academy.open-lecture",
+        "interactableId": "int.academy.slot.slot-c",
+        "objectiveIds": [
+          "obj.act.academy.slot-c"
+        ],
+        "knowledgePointIds": [
+          "kp.newton-second-law"
+        ],
+        "gameDesignTaskIds": [],
+        "required": true,
+        "interaction": {
+          "type": "inspection",
+          "actions": [
+            "inspect",
+            "activate-slot"
+          ],
+          "validator": "template.slot-probe"
+        },
+        "assessmentId": "assess.obj-act-academy-slot-c",
+        "note": "露天讲堂最适合承载什么？"
+      },
+      {
+        "activityId": "act.academy.slot-climax",
+        "title": "综合校准槽校准",
+        "type": "inspection",
+        "mode": "exploration",
+        "regionId": "region.academy.bachelor-tower",
+        "interactableId": "int.academy.slot.slot-climax",
+        "objectiveIds": [
+          "obj.act.academy.slot-climax"
+        ],
+        "knowledgePointIds": [
+          "kp.interaction-pairs",
+          "kp.third-law",
+          "kp.system-modeling"
+        ],
+        "gameDesignTaskIds": [],
+        "required": false,
+        "interaction": {
+          "type": "inspection",
+          "actions": [
+            "inspect",
+            "activate-slot"
+          ],
+          "validator": "template.slot-probe"
+        },
+        "assessmentId": "assess.obj-act-academy-slot-climax",
+        "note": "终审槽在什么条件下开放？"
+      }
+    ],
+    "interactables": [
+      {
+        "interactableId": "int.academy.quest-board",
+        "name": "基础循环任务板",
+        "kind": "quest-board",
+        "location": {
+          "scene": "region.academy.south-gate",
+          "position": [
+            0,
+            0.2,
+            37
+          ]
+        },
+        "assetRefs": [
+          "eq.display-screen-01",
+          "env.pillar-01"
+        ],
+        "interaction": "inspect",
+        "activityId": "act.academy.map",
+        "state": "available",
+        "extensions": {
+          "purpose": "显示模板基础循环与当前进度"
+        }
+      },
+      {
+        "interactableId": "int.academy.map-stele",
+        "name": "模板地图碑",
+        "kind": "map-stele",
+        "location": {
+          "scene": "region.academy.central-quad",
+          "position": [
+            -6,
+            0.2,
+            29
+          ]
+        },
+        "assetRefs": [
+          "int.holographic-projector-01",
+          "env.pillar-01"
+        ],
+        "interaction": "inspect",
+        "activityId": "act.academy.map",
+        "state": "available",
+        "extensions": {
+          "purpose": "展示 7 个区域、2 座可进入建筑与 3 条知识支路"
+        }
+      },
+      {
+        "interactableId": "int.academy.extension-marker",
+        "name": "扩展地块标记",
+        "kind": "extension-marker",
+        "location": {
+          "scene": "region.academy.east-extension",
+          "position": [
+            43,
+            0.1,
+            -36
+          ]
+        },
+        "assetRefs": [
+          "env.pillar-01",
+          "deco.prop-01"
+        ],
+        "interaction": "inspect",
+        "activityId": "act.academy.extension",
+        "state": "available",
+        "extensions": {
+          "purpose": "WorldPatch 扩展入口；显示可新增区域/建筑/槽位"
+        }
+      },
+      {
+        "interactableId": "int.academy.slot.slot-a",
+        "name": "档案知识槽控制台",
+        "kind": "knowledge-slot-console",
+        "location": {
+          "scene": "region.academy.library-court",
+          "position": [
+            -30,
+            0.2,
+            20
+          ]
+        },
+        "assetRefs": [
+          "int.interactive-pedestal-01",
+          "eq.display-screen-01"
+        ],
+        "interaction": "inspect",
+        "activityId": "act.academy.slot-a",
+        "state": "available",
+        "extensions": {
+          "slotId": "slot.academy.a",
+          "probe": {
+            "prompt": "图书馆前庭最适合先接入哪类学习活动？",
+            "options": [
+              "查阅资料并整理证据",
+              "高温材料烧结",
+              "机械零件拆装"
+            ],
+            "answer": 0,
+            "success": "档案知识槽已点亮：这里接受可检索、可引用的知识。",
+            "failure": "再想想：图书馆的核心动作是查阅与证据整理。"
+          },
+          "unlockRule": "always"
+        }
+      },
+      {
+        "interactableId": "int.academy.slot.slot-b",
+        "name": "实验知识槽控制台",
+        "kind": "knowledge-slot-console",
+        "location": {
+          "scene": "region.academy.research-court",
+          "position": [
+            30,
+            0.2,
+            20
+          ]
+        },
+        "assetRefs": [
+          "int.interactive-pedestal-01",
+          "eq.display-screen-01"
+        ],
+        "interaction": "inspect",
+        "activityId": "act.academy.slot-b",
+        "state": "available",
+        "extensions": {
+          "slotId": "slot.academy.b",
+          "probe": {
+            "prompt": "研究中心前庭最需要哪种空间能力？",
+            "options": [
+              "调参数并对照结果",
+              "陈列历史旗帜",
+              "举办大型演出"
+            ],
+            "answer": 0,
+            "success": "实验知识槽已点亮：这里接受可调参、可复现的知识。",
+            "failure": "研究中心的关键是变量与对照，不是陈列。"
+          },
+          "unlockRule": "always"
+        }
+      },
+      {
+        "interactableId": "int.academy.slot.slot-c",
+        "name": "论辩知识槽控制台",
+        "kind": "knowledge-slot-console",
+        "location": {
+          "scene": "region.academy.open-lecture",
+          "position": [
+            0,
+            0.2,
+            -8
+          ]
+        },
+        "assetRefs": [
+          "int.interactive-pedestal-01",
+          "eq.display-screen-01"
+        ],
+        "interaction": "inspect",
+        "activityId": "act.academy.slot-c",
+        "state": "available",
+        "extensions": {
+          "slotId": "slot.academy.c",
+          "probe": {
+            "prompt": "露天讲堂最适合承载什么？",
+            "options": [
+              "提出主张并接受追问",
+              "存放易燃溶剂",
+              "进行精密焊接"
+            ],
+            "answer": 0,
+            "success": "论辩知识槽已点亮：这里接受可被追问的主张。",
+            "failure": "讲堂不是仓库，也不是车间；它接受主张与反驳。"
+          },
+          "unlockRule": "always"
+        }
+      },
+      {
+        "interactableId": "int.academy.slot.slot-climax",
+        "name": "综合校准槽控制台",
+        "kind": "knowledge-slot-console",
+        "location": {
+          "scene": "region.academy.bachelor-tower",
+          "position": [
+            0,
+            0.2,
+            -28
+          ]
+        },
+        "assetRefs": [
+          "int.interactive-pedestal-01",
+          "eq.display-screen-01"
+        ],
+        "interaction": "inspect",
+        "activityId": "act.academy.slot-climax",
+        "state": "locked",
+        "extensions": {
+          "slotId": "slot.academy.climax",
+          "probe": {
+            "prompt": "终审槽在什么条件下开放？",
+            "options": [
+              "三处教学知识槽全部点亮",
+              "与任意 NPC 对话一次",
+              "进入图书馆即可"
+            ],
+            "answer": 0,
+            "success": "模板校准完成：河湾学院已准备好接入第一门课程。",
+            "failure": "终审不是入口；先把三处教学槽点亮。"
+          },
+          "unlockRule": "all-3-slots-active"
+        }
+      }
+    ],
+    "spawnPoints": {
+      "spawn.player.start": {
+        "scene": "region.academy.south-gate",
+        "position": [
+          0,
+          0,
+          44
+        ],
+        "facing": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "spawn.player.respawn": {
+        "scene": "region.academy.south-gate",
+        "position": [
+          0,
+          0,
+          44
+        ],
+        "facing": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "spawn.academy.start": {
+        "scene": "region.academy.south-gate",
+        "position": [
+          0,
+          0,
+          44
+        ],
+        "facing": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "spawn.academy.respawn": {
+        "scene": "region.academy.south-gate",
+        "position": [
+          0,
+          0,
+          44
+        ],
+        "facing": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "spawn.academy.outdoor": {
+        "scene": "region.academy.south-gate",
+        "position": [
+          0,
+          0,
+          42
+        ],
+        "facing": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "spawn.academy.library-hall": {
+        "scene": "interior.academy.library-hall",
+        "position": [
+          8.8,
+          0,
+          0
+        ],
+        "facing": [
+          -1,
+          0,
+          0
+        ]
+      },
+      "spawn.academy.research-hall": {
+        "scene": "interior.academy.research-hall",
+        "position": [
+          8.2,
+          0,
+          0
+        ],
+        "facing": [
+          -1,
+          0,
+          0
+        ]
+      }
+    },
+    "portals": [
+      {
+        "portalId": "portal.academy.library.entry",
+        "name": "河湾图书馆入口",
+        "from": {
+          "scene": "region.academy.library-court",
+          "position": [
+            -36,
+            0.2,
+            15.6
+          ],
+          "facing": "north"
+        },
+        "to": {
+          "scene": "interior.academy.library-hall",
+          "spawn": "spawn.academy.library-hall",
+          "position": [
+            8.8,
+            0,
+            0
+          ]
+        },
+        "trigger": "interact",
+        "interactionText": "进入河湾图书馆",
+        "fadeSeconds": 0.3,
+        "exitPortalId": "portal.academy.library-hall.exit"
+      },
+      {
+        "portalId": "portal.academy.library-hall.exit",
+        "name": "河湾图书馆 · 一层出口",
+        "from": {
+          "scene": "interior.academy.library-hall",
+          "position": [
+            9.8,
+            0,
+            0
+          ],
+          "facing": "east"
+        },
+        "to": {
+          "scene": "region.academy.library-court",
+          "spawn": "spawn.academy.outdoor",
+          "position": [
+            -36,
+            0.2,
+            16.8
+          ]
+        },
+        "trigger": "interact",
+        "interactionText": "返回户外",
+        "fadeSeconds": 0.3,
+        "exitPortalId": "portal.academy.library.entry"
+      },
+      {
+        "portalId": "portal.academy.research.entry",
+        "name": "课程研究中心入口",
+        "from": {
+          "scene": "region.academy.research-court",
+          "position": [
+            36,
+            0.2,
+            15.6
+          ],
+          "facing": "north"
+        },
+        "to": {
+          "scene": "interior.academy.research-hall",
+          "spawn": "spawn.academy.research-hall",
+          "position": [
+            8.2,
+            0,
+            0
+          ]
+        },
+        "trigger": "interact",
+        "interactionText": "进入课程研究中心",
+        "fadeSeconds": 0.3,
+        "exitPortalId": "portal.academy.research-hall.exit"
+      },
+      {
+        "portalId": "portal.academy.research-hall.exit",
+        "name": "课程研究中心 · 分析厅出口",
+        "from": {
+          "scene": "interior.academy.research-hall",
+          "position": [
+            8.8,
+            0,
+            0
+          ],
+          "facing": "east"
+        },
+        "to": {
+          "scene": "region.academy.research-court",
+          "spawn": "spawn.academy.outdoor",
+          "position": [
+            36,
+            0.2,
+            16.8
+          ]
+        },
+        "trigger": "interact",
+        "interactionText": "返回户外",
+        "fadeSeconds": 0.3,
+        "exitPortalId": "portal.academy.research.entry"
+      }
+    ],
+    "navigation": {
+      "outdoor": {
+        "navId": "nav.academy.outdoor",
+        "scene": "res://scenes/template/TemplateWorld.tscn",
+        "bounds": {
+          "x": [
+            -56,
+            56
+          ],
+          "z": [
+            -56,
+            56
+          ]
+        },
+        "cellSize": 0.25,
+        "cellHeight": 0.2,
+        "agentRadius": 0.45,
+        "agentHeight": 1.8,
+        "stepHeight": 0.35,
+        "maxSlopeDeg": 30,
+        "walkable": [
+          "terrain.academy.south-gate",
+          "terrain.academy.central-quad",
+          "terrain.academy.library-court",
+          "terrain.academy.research-court",
+          "terrain.academy.open-lecture",
+          "terrain.academy.bachelor-tower",
+          "terrain.academy.east-extension",
+          "path.main",
+          "path.library",
+          "path.research",
+          "path.ring",
+          "path.lecture",
+          "path.extension"
+        ],
+        "blocked": [
+          "building.library",
+          "building.research",
+          "building.gate-kiosk",
+          "building.bachelor-tower"
+        ],
+        "bridges": [],
+        "bakeMode": "runtime-grid"
+      },
+      "interiors": [
+        {
+          "navId": "nav.academy.library-hall",
+          "scene": "res://scenes/template/TemplateInterior.tscn",
+          "bounds": {
+            "x": [
+              -11,
+              11
+            ],
+            "z": [
+              -7,
+              7
+            ]
+          },
+          "agentRadius": 0.4,
+          "stepHeight": 0.3,
+          "maxSlopeDeg": 30
+        },
+        {
+          "navId": "nav.academy.research-hall",
+          "scene": "res://scenes/template/TemplateInterior.tscn",
+          "bounds": {
+            "x": [
+              -10,
+              10
+            ],
+            "z": [
+              -7,
+              7
+            ]
+          },
+          "agentRadius": 0.4,
+          "stepHeight": 0.3,
+          "maxSlopeDeg": 30
+        }
+      ]
+    },
+    "assetReferences": [
+      {
+        "assetId": "arch.library-01",
+        "name": "图书馆 Library",
+        "category": "environment",
+        "usedIn": [
+          "building.library"
+        ],
+        "role": "building-prefab",
+        "estimatedCount": 1,
+        "placementRule": "按 footprint 缩放并贴合地面",
+        "required": true
+      },
+      {
+        "assetId": "arch.research-center-01",
+        "name": "研究中心 Research Center",
+        "category": "environment",
+        "usedIn": [
+          "building.research"
+        ],
+        "role": "building-prefab",
+        "estimatedCount": 1,
+        "placementRule": "按 footprint 缩放并贴合地面",
+        "required": true
+      },
+      {
+        "assetId": "arch.tower-01",
+        "name": "钟塔 Tower",
+        "category": "environment",
+        "usedIn": [
+          "building.bachelor-tower"
+        ],
+        "role": "building-prefab",
+        "estimatedCount": 1,
+        "placementRule": "按 footprint 缩放并贴合地面",
+        "required": true
+      },
+      {
+        "assetId": "char.npc-01",
+        "name": "通用NPC Generic NPC",
+        "category": "character",
+        "usedIn": [
+          "region.academy.bachelor-tower"
+        ],
+        "role": "npc-character",
+        "estimatedCount": 2,
+        "placementRule": "NPC 外观，按角色朝向站立",
+        "required": true
+      },
+      {
+        "assetId": "char.researcher-01",
+        "name": "研究员 Researcher",
+        "category": "character",
+        "usedIn": [
+          "interior.academy.library-hall",
+          "interior.academy.research-hall",
+          "region.academy.library-court",
+          "region.academy.research-court"
+        ],
+        "role": "npc-character",
+        "estimatedCount": 4,
+        "placementRule": "NPC 外观，按角色朝向站立",
+        "required": true
+      },
+      {
+        "assetId": "char.student-01",
+        "name": "学生 Student",
+        "category": "character",
+        "usedIn": [
+          "region.academy.south-gate"
+        ],
+        "role": "npc-character",
+        "estimatedCount": 2,
+        "placementRule": "NPC 外观，按角色朝向站立",
+        "required": true
+      },
+      {
+        "assetId": "char.teacher-01",
+        "name": "教师 Teacher",
+        "category": "character",
+        "usedIn": [
+          "region.academy.central-quad"
+        ],
+        "role": "npc-character",
+        "estimatedCount": 2,
+        "placementRule": "NPC 外观，按角色朝向站立",
+        "required": true
+      },
+      {
+        "assetId": "deco.desk-lamp-01",
+        "name": "圆罩台灯",
+        "category": "decoration",
+        "usedIn": [
+          "interior.academy.library-hall"
+        ],
+        "role": "interior-furniture",
+        "estimatedCount": 2,
+        "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+        "required": true
+      },
+      {
+        "assetId": "deco.plant-01",
+        "name": "盆栽",
+        "category": "decoration",
+        "usedIn": [
+          "interior.academy.library-hall",
+          "interior.academy.research-hall"
+        ],
+        "role": "interior-furniture",
+        "estimatedCount": 2,
+        "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+        "required": true
+      },
+      {
+        "assetId": "deco.prop-01",
+        "name": "方尖碑摆件",
+        "category": "decoration",
+        "usedIn": [
+          "region.academy.library-court",
+          "region.academy.research-court",
+          "region.academy.open-lecture",
+          "region.academy.bachelor-tower",
+          "region.academy.south-gate"
+        ],
+        "role": "interactable",
+        "estimatedCount": 5,
+        "placementRule": "交互物构件",
+        "required": true
+      },
+      {
+        "assetId": "env.door-01",
+        "name": "圆拱门",
+        "category": "environment",
+        "usedIn": [
+          "building.gate-kiosk",
+          "interior.academy.library-hall"
+        ],
+        "role": "interior-furniture",
+        "estimatedCount": 2,
+        "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+        "required": true
+      },
+      {
+        "assetId": "env.door-02",
+        "name": "方角门",
+        "category": "environment",
+        "usedIn": [
+          "interior.academy.research-hall"
+        ],
+        "role": "interior-furniture",
+        "estimatedCount": 1,
+        "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+        "required": true
+      },
+      {
+        "assetId": "env.pillar-01",
+        "name": "标准方柱",
+        "category": "environment",
+        "usedIn": [
+          "region.academy.south-gate"
+        ],
+        "role": "interactable",
+        "estimatedCount": 1,
+        "placementRule": "交互物构件",
+        "required": true
+      },
+      {
+        "assetId": "env.wall-01",
+        "name": "标准墙体 2×2.4 m",
+        "category": "environment",
+        "usedIn": [
+          "building.gate-kiosk"
+        ],
+        "role": "kiosk-parts",
+        "estimatedCount": 1,
+        "placementRule": "程序化岗亭构件",
+        "required": true
+      },
+      {
+        "assetId": "env.wall-low-01",
+        "name": "半高墙 1.2 m",
+        "category": "environment",
+        "usedIn": [
+          "building.gate-kiosk"
+        ],
+        "role": "kiosk-parts",
+        "estimatedCount": 1,
+        "placementRule": "程序化岗亭构件",
+        "required": true
+      },
+      {
+        "assetId": "eq.computer-terminal-01",
+        "name": "计算机终端",
+        "category": "equipment",
+        "usedIn": [
+          "interior.academy.research-hall"
+        ],
+        "role": "interior-furniture",
+        "estimatedCount": 1,
+        "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+        "required": true
+      },
+      {
+        "assetId": "eq.display-screen-01",
+        "name": "壁挂显示屏",
+        "category": "equipment",
+        "usedIn": [
+          "interior.academy.research-hall",
+          "region.academy.library-court",
+          "region.academy.research-court",
+          "region.academy.open-lecture",
+          "region.academy.bachelor-tower",
+          "region.academy.south-gate"
+        ],
+        "role": "interactable",
+        "estimatedCount": 7,
+        "placementRule": "交互物构件",
+        "required": true
+      },
+      {
+        "assetId": "eq.lab-equipment-01",
+        "name": "实验扫描门",
+        "category": "equipment",
+        "usedIn": [
+          "interior.academy.research-hall"
+        ],
+        "role": "interior-furniture",
+        "estimatedCount": 1,
+        "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+        "required": true
+      },
+      {
+        "assetId": "eq.lab-equipment-02",
+        "name": "实验分析台",
+        "category": "equipment",
+        "usedIn": [
+          "interior.academy.research-hall"
+        ],
+        "role": "interior-furniture",
+        "estimatedCount": 2,
+        "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+        "required": true
+      },
+      {
+        "assetId": "eq.storage-equipment-01",
+        "name": "高储物罐",
+        "category": "equipment",
+        "usedIn": [
+          "interior.academy.research-hall"
+        ],
+        "role": "interior-furniture",
+        "estimatedCount": 1,
+        "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+        "required": true
+      },
+      {
+        "assetId": "eq.storage-equipment-02",
+        "name": "周转箱",
+        "category": "equipment",
+        "usedIn": [
+          "interior.academy.research-hall"
+        ],
+        "role": "interior-furniture",
+        "estimatedCount": 1,
+        "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+        "required": true
+      },
+      {
+        "assetId": "furn.bookshelf-01",
+        "name": "开架书柜",
+        "category": "furniture",
+        "usedIn": [
+          "interior.academy.library-hall"
+        ],
+        "role": "interior-furniture",
+        "estimatedCount": 5,
+        "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+        "required": true
+      },
+      {
+        "assetId": "furn.chair-02",
+        "name": "木椅",
+        "category": "furniture",
+        "usedIn": [
+          "interior.academy.library-hall"
+        ],
+        "role": "interior-furniture",
+        "estimatedCount": 3,
+        "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+        "required": true
+      },
+      {
+        "assetId": "furn.desk-01",
+        "name": "办公桌",
+        "category": "furniture",
+        "usedIn": [
+          "interior.academy.library-hall"
+        ],
+        "role": "interior-furniture",
+        "estimatedCount": 3,
+        "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+        "required": true
+      },
+      {
+        "assetId": "furn.display-case-01",
+        "name": "玻璃展示台",
+        "category": "furniture",
+        "usedIn": [
+          "interior.academy.library-hall"
+        ],
+        "role": "interior-furniture",
+        "estimatedCount": 1,
+        "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+        "required": true
+      },
+      {
+        "assetId": "furn.workbench-01",
+        "name": "工坊工作台",
+        "category": "furniture",
+        "usedIn": [
+          "interior.academy.research-hall"
+        ],
+        "role": "interior-furniture",
+        "estimatedCount": 3,
+        "placementRule": "沿墙/工位摆放，保留 1.2m 通行带",
+        "required": true
+      },
+      {
+        "assetId": "int.holographic-projector-01",
+        "name": "全息投影台",
+        "category": "interactive",
+        "usedIn": [
+          "interior.academy.library-hall",
+          "region.academy.south-gate"
+        ],
+        "role": "interactable",
+        "estimatedCount": 2,
+        "placementRule": "交互物构件",
+        "required": true
+      },
+      {
+        "assetId": "int.interactive-pedestal-01",
+        "name": "交互基座",
+        "category": "interactive",
+        "usedIn": [
+          "interior.academy.research-hall",
+          "region.academy.library-court",
+          "region.academy.research-court",
+          "region.academy.open-lecture",
+          "region.academy.bachelor-tower",
+          "region.academy.south-gate"
+        ],
+        "role": "interactable",
+        "estimatedCount": 6,
+        "placementRule": "交互物构件",
+        "required": true
+      },
+      {
+        "assetId": "nat-bridge-wood",
+        "name": "木桥",
+        "category": "nature",
+        "usedIn": [
+          "region.academy.open-lecture"
+        ],
+        "role": "scenery",
+        "estimatedCount": 1,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      },
+      {
+        "assetId": "nat-bush",
+        "name": "灌木",
+        "category": "nature",
+        "usedIn": [
+          "region.academy.central-quad",
+          "region.academy.south-gate"
+        ],
+        "role": "scenery",
+        "estimatedCount": 3,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      },
+      {
+        "assetId": "nat-bush-large",
+        "name": "大灌木",
+        "category": "nature",
+        "usedIn": [
+          "region.academy.central-quad"
+        ],
+        "role": "scenery",
+        "estimatedCount": 1,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      },
+      {
+        "assetId": "nat-bush-small",
+        "name": "小灌木",
+        "category": "nature",
+        "usedIn": [
+          "region.academy.south-gate"
+        ],
+        "role": "scenery",
+        "estimatedCount": 1,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      },
+      {
+        "assetId": "nat-fence",
+        "name": "木栅栏 2 m",
+        "category": "nature",
+        "usedIn": [
+          "region.academy.south-gate"
+        ],
+        "role": "scenery",
+        "estimatedCount": 2,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      },
+      {
+        "assetId": "nat-flower-purple",
+        "name": "紫花",
+        "category": "nature",
+        "usedIn": [
+          "region.academy.south-gate"
+        ],
+        "role": "scenery",
+        "estimatedCount": 1,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      },
+      {
+        "assetId": "nat-flower-red",
+        "name": "红花",
+        "category": "nature",
+        "usedIn": [
+          "region.academy.central-quad"
+        ],
+        "role": "scenery",
+        "estimatedCount": 1,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      },
+      {
+        "assetId": "nat-flower-yellow",
+        "name": "黄花",
+        "category": "nature",
+        "usedIn": [
+          "region.academy.central-quad"
+        ],
+        "role": "scenery",
+        "estimatedCount": 1,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      },
+      {
+        "assetId": "nat-grass-tuft",
+        "name": "草丛",
+        "category": "nature",
+        "usedIn": [
+          "region.academy.south-gate"
+        ],
+        "role": "scenery",
+        "estimatedCount": 1,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      },
+      {
+        "assetId": "nat-rock-a",
+        "name": "大岩石 A",
+        "category": "nature",
+        "usedIn": [
+          "region.academy.south-gate"
+        ],
+        "role": "scenery",
+        "estimatedCount": 1,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      },
+      {
+        "assetId": "nat-rock-b",
+        "name": "大岩石 B",
+        "category": "nature",
+        "usedIn": [
+          "region.academy.south-gate"
+        ],
+        "role": "scenery",
+        "estimatedCount": 1,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      },
+      {
+        "assetId": "nat-tree-broad",
+        "name": "圆冠树",
+        "category": "nature",
+        "usedIn": [
+          "region.academy.central-quad",
+          "region.academy.south-gate"
+        ],
+        "role": "scenery",
+        "estimatedCount": 2,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      },
+      {
+        "assetId": "nat-tree-oak",
+        "name": "橡树",
+        "category": "nature",
+        "usedIn": [
+          "region.academy.central-quad",
+          "region.academy.south-gate"
+        ],
+        "role": "scenery",
+        "estimatedCount": 2,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      },
+      {
+        "assetId": "nat-tree-pine",
+        "name": "高松",
+        "category": "nature",
+        "usedIn": [
+          "region.academy.central-quad",
+          "region.academy.bachelor-tower"
+        ],
+        "role": "scenery",
+        "estimatedCount": 2,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      },
+      {
+        "assetId": "nat-tree-pine-round",
+        "name": "圆冠松",
+        "category": "nature",
+        "usedIn": [
+          "region.academy.open-lecture",
+          "region.academy.bachelor-tower"
+        ],
+        "role": "scenery",
+        "estimatedCount": 2,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      },
+      {
+        "assetId": "nat-tree-small",
+        "name": "小树",
+        "category": "nature",
+        "usedIn": [
+          "region.academy.south-gate"
+        ],
+        "role": "scenery",
+        "estimatedCount": 2,
+        "placementRule": "避开道路与建筑入口，成组摆放",
+        "required": true
+      }
+    ],
+    "missingAssets": [],
+    "learningMappings": [
+      {
+        "objectiveId": "obj.act.academy.slot-a",
+        "objectiveSummary": "档案知识槽：承载术语、时间线、分类、证据链等记忆/论证型知识点。",
+        "knowledgePointIds": [
+          "kp.force-motion-relation"
+        ],
+        "questIds": [
+          "quest.academy.arrival",
+          "quest.academy.calibration"
+        ],
+        "activityIds": [
+          "act.academy.slot-a"
+        ],
+        "regionIds": [
+          "region.academy.library-court"
+        ],
+        "npcIds": [],
+        "interactableIds": [
+          "int.academy.slot.slot-a"
+        ],
+        "assessmentId": "assess.obj-act-academy-slot-a",
+        "evidenceId": "ev.obj-act-academy-slot-a",
+        "gameDesignTaskIds": [],
+        "evidenceDescription": "档案知识槽校准 的探针记录。",
+        "chapterId": "chap.academy.base",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "objectiveId": "obj.act.academy.slot-b",
+        "objectiveSummary": "实验知识槽：承载变量、映射、流程与可重复实验型知识点。",
+        "knowledgePointIds": [
+          "kp.net-force-fbd"
+        ],
+        "questIds": [
+          "quest.academy.calibration"
+        ],
+        "activityIds": [
+          "act.academy.slot-b"
+        ],
+        "regionIds": [
+          "region.academy.research-court"
+        ],
+        "npcIds": [],
+        "interactableIds": [
+          "int.academy.slot.slot-b"
+        ],
+        "assessmentId": "assess.obj-act-academy-slot-b",
+        "evidenceId": "ev.obj-act-academy-slot-b",
+        "gameDesignTaskIds": [],
+        "evidenceDescription": "实验知识槽校准 的探针记录。",
+        "chapterId": "chap.academy.base",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "objectiveId": "obj.act.academy.slot-c",
+        "objectiveSummary": "论辩知识槽：承载前提-推理-反驳、立场与反思型知识点。",
+        "knowledgePointIds": [
+          "kp.newton-second-law"
+        ],
+        "questIds": [
+          "quest.academy.calibration"
+        ],
+        "activityIds": [
+          "act.academy.slot-c"
+        ],
+        "regionIds": [
+          "region.academy.open-lecture"
+        ],
+        "npcIds": [],
+        "interactableIds": [
+          "int.academy.slot.slot-c"
+        ],
+        "assessmentId": "assess.obj-act-academy-slot-c",
+        "evidenceId": "ev.obj-act-academy-slot-c",
+        "gameDesignTaskIds": [],
+        "evidenceDescription": "论辩知识槽校准 的探针记录。",
+        "chapterId": "chap.academy.base",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "objectiveId": "obj.act.academy.slot-climax",
+        "objectiveSummary": "综合校准槽：章节终审；要求前三槽全部点亮后，综合调用三类知识。",
+        "knowledgePointIds": [
+          "kp.interaction-pairs",
+          "kp.third-law",
+          "kp.system-modeling"
+        ],
+        "questIds": [
+          "quest.academy.calibration"
+        ],
+        "activityIds": [
+          "act.academy.slot-climax"
+        ],
+        "regionIds": [
+          "region.academy.bachelor-tower"
+        ],
+        "npcIds": [],
+        "interactableIds": [
+          "int.academy.slot.slot-climax"
+        ],
+        "assessmentId": "assess.obj-act-academy-slot-climax",
+        "evidenceId": "ev.obj-act-academy-slot-climax",
+        "gameDesignTaskIds": [],
+        "evidenceDescription": "综合校准槽校准 的探针记录。",
+        "chapterId": "chap.academy.base",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      }
+    ],
+    "knowledgePointCoverage": [
+      {
+        "knowledgePointId": "kp.force-motion-relation",
+        "activityIds": [
+          "act.academy.slot-a"
+        ],
+        "regionIds": [
+          "region.academy.library-court"
+        ],
+        "assessmentId": "assess.obj-act-academy-slot-a",
+        "chapterId": "chap.academy.base",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "knowledgePointId": "kp.net-force-fbd",
+        "activityIds": [
+          "act.academy.slot-b"
+        ],
+        "regionIds": [
+          "region.academy.research-court"
+        ],
+        "assessmentId": "assess.obj-act-academy-slot-b",
+        "chapterId": "chap.academy.base",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "knowledgePointId": "kp.newton-second-law",
+        "activityIds": [
+          "act.academy.slot-c"
+        ],
+        "regionIds": [
+          "region.academy.open-lecture"
+        ],
+        "assessmentId": "assess.obj-act-academy-slot-c",
+        "chapterId": "chap.academy.base",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "knowledgePointId": "kp.interaction-pairs",
+        "activityIds": [
+          "act.academy.slot-climax"
+        ],
+        "regionIds": [
+          "region.academy.bachelor-tower"
+        ],
+        "assessmentId": "assess.obj-act-academy-slot-climax",
+        "chapterId": "chap.academy.base",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "knowledgePointId": "kp.third-law",
+        "activityIds": [
+          "act.academy.slot-climax"
+        ],
+        "regionIds": [
+          "region.academy.bachelor-tower"
+        ],
+        "assessmentId": "assess.obj-act-academy-slot-climax",
+        "chapterId": "chap.academy.base",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "knowledgePointId": "kp.system-modeling",
+        "activityIds": [
+          "act.academy.slot-climax"
+        ],
+        "regionIds": [
+          "region.academy.bachelor-tower"
+        ],
+        "assessmentId": "assess.obj-act-academy-slot-climax",
+        "chapterId": "chap.academy.base",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      }
+    ],
+    "assessmentPlan": [
+      {
+        "assessmentId": "assess.obj-act-academy-slot-a",
+        "objectiveId": "obj.act.academy.slot-a",
+        "evidenceId": "ev.obj-act-academy-slot-a",
+        "validator": "template.slot-probe",
+        "required": true,
+        "passCriteria": [
+          "完成「档案知识槽校准」探针并达到通过标准。"
+        ],
+        "feedback": {
+          "success": "知识槽已点亮，证据已入库。",
+          "failure": "再对照知识点完成探针判定。",
+          "partial": "部分正确，补全后重新提交。"
+        },
+        "weight": 25,
+        "scoring": {
+          "maxScore": 100,
+          "passingScore": 60,
+          "attempts": 3
+        },
+        "chapterId": "chap.academy.base",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "assessmentId": "assess.obj-act-academy-slot-b",
+        "objectiveId": "obj.act.academy.slot-b",
+        "evidenceId": "ev.obj-act-academy-slot-b",
+        "validator": "template.slot-probe",
+        "required": true,
+        "passCriteria": [
+          "完成「实验知识槽校准」探针并达到通过标准。"
+        ],
+        "feedback": {
+          "success": "知识槽已点亮，证据已入库。",
+          "failure": "再对照知识点完成探针判定。",
+          "partial": "部分正确，补全后重新提交。"
+        },
+        "weight": 25,
+        "scoring": {
+          "maxScore": 100,
+          "passingScore": 60,
+          "attempts": 3
+        },
+        "chapterId": "chap.academy.base",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "assessmentId": "assess.obj-act-academy-slot-c",
+        "objectiveId": "obj.act.academy.slot-c",
+        "evidenceId": "ev.obj-act-academy-slot-c",
+        "validator": "template.slot-probe",
+        "required": true,
+        "passCriteria": [
+          "完成「论辩知识槽校准」探针并达到通过标准。"
+        ],
+        "feedback": {
+          "success": "知识槽已点亮，证据已入库。",
+          "failure": "再对照知识点完成探针判定。",
+          "partial": "部分正确，补全后重新提交。"
+        },
+        "weight": 25,
+        "scoring": {
+          "maxScore": 100,
+          "passingScore": 60,
+          "attempts": 3
+        },
+        "chapterId": "chap.academy.base",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      },
+      {
+        "assessmentId": "assess.obj-act-academy-slot-climax",
+        "objectiveId": "obj.act.academy.slot-climax",
+        "evidenceId": "ev.obj-act-academy-slot-climax",
+        "validator": "template.slot-probe",
+        "required": true,
+        "passCriteria": [
+          "完成「综合校准槽校准」探针并达到通过标准。"
+        ],
+        "feedback": {
+          "success": "知识槽已点亮，证据已入库。",
+          "failure": "再对照知识点完成探针判定。",
+          "partial": "部分正确，补全后重新提交。"
+        },
+        "weight": 25,
+        "scoring": {
+          "maxScore": 100,
+          "passingScore": 60,
+          "attempts": 3
+        },
+        "chapterId": "chap.academy.base",
+        "revision": {
+          "introducedIn": 0,
+          "stability": "stable"
+        }
+      }
+    ],
+    "telemetry": [
+      {
+        "event": "world.enter",
+        "payload": [
+          "worldId",
+          "sessionId",
+          "timestamp"
+        ]
+      },
+      {
+        "event": "region.enter",
+        "payload": [
+          "regionId",
+          "fromRegionId",
+          "timestamp"
+        ]
+      },
+      {
+        "event": "npc.talk",
+        "payload": [
+          "npcId",
+          "dialogueNode",
+          "timestamp"
+        ]
+      },
+      {
+        "event": "slot.activate",
+        "payload": [
+          "slotId",
+          "slotKind",
+          "correct",
+          "attempt",
+          "timestamp"
+        ]
+      },
+      {
+        "event": "portal.enter",
+        "payload": [
+          "portalId",
+          "fromScene",
+          "toScene",
+          "timestamp"
+        ]
+      },
+      {
+        "event": "template.calibrated",
+        "payload": [
+          "templateId",
+          "activeSlotCount",
+          "timestamp"
+        ]
+      }
+    ],
+    "performanceBudget": {
+      "renderer": "gl_compatibility",
+      "platform": "web",
+      "targetFps": 60,
+      "minFps": 30,
+      "resolution": {
+        "design": "1280×720",
+        "max": "1920×1080"
+      },
+      "drawCalls": {
+        "outdoorMax": 160,
+        "interiorMax": 100,
+        "visibleMax": 220
+      },
+      "triangles": {
+        "visibleMax": 150000,
+        "totalSceneMax": 350000
+      },
+      "textures": {
+        "maxSize": 1024,
+        "memoryMB": 40
+      },
+      "memory": {
+        "totalMB": 220,
+        "glbMB": 40
+      },
+      "shadows": {
+        "enabled": true,
+        "mapSize": 1024,
+        "maxDistance": 40,
+        "casters": [
+          "directional-key"
+        ],
+        "smallProps": false,
+        "npcBlobShadow": true
+      },
+      "antiAliasing": {
+        "msaa": "disabled",
+        "screenSpace": "fxaa"
+      },
+      "postProcessing": {
+        "ssao": false,
+        "ssr": false,
+        "volumetricFog": false,
+        "bloom": "low",
+        "dof": "fake-depth-only"
+      },
+      "loading": {
+        "preload": [
+          "region.academy.south-gate",
+          "region.academy.central-quad"
+        ],
+        "threaded": [
+          "interior.academy.library-hall",
+          "interior.academy.research-hall"
+        ],
+        "unloadOnExit": true
+      },
+      "instancing": {
+        "multiMesh": [
+          "nat-tree-oak",
+          "nat-tree-broad",
+          "nat-tree-pine",
+          "nat-tree-pine-round",
+          "nat-tree-small",
+          "nat-bush-large",
+          "nat-bush",
+          "nat-bush-small"
+        ],
+        "mergeStatic": true
+      },
+      "ui": {
+        "label3d": "only interactables/NPC names",
+        "maxVisibleLabels": 12
+      }
+    },
+    "artDirection": {
+      "styleName": "Polished Stylized Isometric 2.5D",
+      "qualityTier": "Balanced Quality",
+      "camera": {
+        "projection": "orthogonal",
+        "azimuthDeg": 45,
+        "elevationDeg": 35.264,
+        "orthoSize": 24,
+        "followPlayer": true,
+        "rotate": false,
+        "offset": [
+          16,
+          16.8,
+          16
+        ],
+        "lookAtOffset": [
+          0,
+          0.8,
+          0
+        ],
+        "near": 0.1,
+        "far": 220
+      },
+      "palette": {
+        "skyTop": "#6E9C94",
+        "skyHorizon": "#F1E4CB",
+        "ground": "#C9D6B4",
+        "path": "#E8DDC4",
+        "structure": "#EADCC4",
+        "accent": "#288278",
+        "gold": "#C67F2D",
+        "regionDefault": "#E4D8BE"
+      },
+      "lighting": {
+        "key": "warm 0xFFF0D6, intensity 2.9, from (5,9,6)",
+        "fill": "cool 0xBFE4DD, intensity 0.55",
+        "rim": "#C67F2D intensity 0.5",
+        "background": "#F1E4CB",
+        "ground": "#C9D6B4",
+        "shadows": "PCFSoft, opacity 0.26"
+      },
+      "materials": {
+        "defaultMetallic": 0,
+        "defaultRoughness": 0.78,
+        "metalMetallic": 0.35,
+        "metalRoughness": 0.48,
+        "glassAlpha": 0.66,
+        "textureMaxSize": 1024
+      },
+      "iconography": {
+        "archive": "档案知识槽 · memory/argument/structure",
+        "experiment": "实验知识槽 · relation/parameter/process/procedure",
+        "discourse": "论辩知识槽 · argument/affect/metacognition",
+        "synthesis": "综合校准槽 · any"
+      }
+    },
+    "buildNotes": {
+      "godotVersion": "4.x",
+      "renderer": "gl_compatibility",
+      "webExport": true,
+      "sceneTree": {
+        "res://scenes/template/TemplateWorld.tscn": "数据驱动模板世界根场景",
+        "res://scripts/template/TemplateWorld.gd": "读取 WorldSpec 并构建户外/建筑/室内/NPC/交互",
+        "res://data/templates/index.json": "模板清单",
+        "res://data/templates/tpl.academy.json": "本模板的运行时 WorldSpec"
+      },
+      "implementationOrder": [
+        "1. 读取 WorldSpec 并构建地形、区域台地与道路。",
+        "2. 按 prefab 资产构建建筑与碰撞，入口放置传送门。",
+        "3. 构建室内房间、家具、NPC 与出口传送门。",
+        "4. 放置知识槽控制台、地图碑与终审终端。",
+        "5. 验证基础循环：对话 → 地图 → 进入建筑 → 激活三槽 → 终审。"
+      ],
+      "acceptanceTests": [
+        "从出生点沿主路可走到中央枢纽与终审区域，全程无卡点。",
+        "两座可进入建筑均可进入与返回，返回位置正确。",
+        "至少 5 名 NPC 可对话，至少 4 个知识槽可交互。",
+        "三处教学知识槽全部激活后，终审终端才可激活。",
+        "Web 1280×720 下基础循环可完成。"
+      ]
+    },
+    "provenance": {
+      "designedAt": "2026-12-06",
+      "designer": "Template System — base world builder",
+      "inputs": [
+        {
+          "type": "Template Definition",
+          "path": "architecture/world-templates/tools/academy.mjs",
+          "id": "tpl.academy",
+          "date": "2026-12-06",
+          "note": "模板空间与槽位定义"
+        },
+        {
+          "type": "Asset Index",
+          "path": "architecture/asset-database/asset-index.json",
+          "id": "asset-index",
+          "date": "2026-12-06",
+          "note": "138 个可用 GLB"
+        }
+      ],
+      "missingInputs": [],
+      "warnings": [
+        "基础世界不绑定具体课程；知识槽保持 empty，等待知识绑定器填充。"
+      ]
+    },
+    "reconciliation": [],
+    "extensions": {
+      "template": {
+        "templateId": "tpl.academy",
+        "prefix": "academy",
+        "version": "1.0.0",
+        "subjectAreas": [
+          "mathematics",
+          "language-literature",
+          "law-politics",
+          "business-economics",
+          "education-psychology",
+          "humanities-history",
+          "other"
+        ],
+        "grammar": "grammar.academy",
+        "biome": "biome.campus-green",
+        "playableLoop": [
+          "与引导员对话",
+          "查看地图碑",
+          "进入至少一座建筑",
+          "点亮三处教学知识槽",
+          "在终审终端完成模板校准"
+        ],
+        "baseWorld": true,
+        "courseContentBound": false
+      },
+      "knowledgeSlots": [
+        {
+          "key": "slot-a",
+          "slotId": "slot.academy.a",
+          "label": "档案知识槽",
+          "kind": "archive",
+          "accepts": [
+            "memory",
+            "argument",
+            "structure"
+          ],
+          "purpose": "承载术语、时间线、分类、证据链等记忆/论证型知识点。",
+          "regionId": "region.academy.library-court",
+          "position": [
+            -30,
+            0,
+            20
+          ],
+          "capacity": 2,
+          "interactionKind": "inspect-activate",
+          "consoleInteractableId": "int.academy.slot.slot-a",
+          "status": "empty",
+          "probe": {
+            "prompt": "图书馆前庭最适合先接入哪类学习活动？",
+            "options": [
+              "查阅资料并整理证据",
+              "高温材料烧结",
+              "机械零件拆装"
+            ],
+            "answer": 0,
+            "success": "档案知识槽已点亮：这里接受可检索、可引用的知识。",
+            "failure": "再想想：图书馆的核心动作是查阅与证据整理。"
+          },
+          "extensions": {
+            "templateId": "tpl.academy",
+            "bindingSchema": "knowledge-binding/1.0",
+            "acceptsRepresentations": [
+              "text",
+              "diagram",
+              "formula",
+              "timeline",
+              "code",
+              "case"
+            ],
+            "patchPolicy": "expand-region-first"
+          }
+        },
+        {
+          "key": "slot-b",
+          "slotId": "slot.academy.b",
+          "label": "实验知识槽",
+          "kind": "experiment",
+          "accepts": [
+            "relation",
+            "parameter",
+            "process",
+            "procedure"
+          ],
+          "purpose": "承载变量、映射、流程与可重复实验型知识点。",
+          "regionId": "region.academy.research-court",
+          "position": [
+            30,
+            0,
+            20
+          ],
+          "capacity": 2,
+          "interactionKind": "inspect-activate",
+          "consoleInteractableId": "int.academy.slot.slot-b",
+          "status": "empty",
+          "probe": {
+            "prompt": "研究中心前庭最需要哪种空间能力？",
+            "options": [
+              "调参数并对照结果",
+              "陈列历史旗帜",
+              "举办大型演出"
+            ],
+            "answer": 0,
+            "success": "实验知识槽已点亮：这里接受可调参、可复现的知识。",
+            "failure": "研究中心的关键是变量与对照，不是陈列。"
+          },
+          "extensions": {
+            "templateId": "tpl.academy",
+            "bindingSchema": "knowledge-binding/1.0",
+            "acceptsRepresentations": [
+              "text",
+              "diagram",
+              "formula",
+              "timeline",
+              "code",
+              "case"
+            ],
+            "patchPolicy": "expand-region-first"
+          }
+        },
+        {
+          "key": "slot-c",
+          "slotId": "slot.academy.c",
+          "label": "论辩知识槽",
+          "kind": "discourse",
+          "accepts": [
+            "argument",
+            "affect",
+            "metacognition"
+          ],
+          "purpose": "承载前提-推理-反驳、立场与反思型知识点。",
+          "regionId": "region.academy.open-lecture",
+          "position": [
+            0,
+            0,
+            -8
+          ],
+          "capacity": 2,
+          "interactionKind": "inspect-activate",
+          "consoleInteractableId": "int.academy.slot.slot-c",
+          "status": "empty",
+          "probe": {
+            "prompt": "露天讲堂最适合承载什么？",
+            "options": [
+              "提出主张并接受追问",
+              "存放易燃溶剂",
+              "进行精密焊接"
+            ],
+            "answer": 0,
+            "success": "论辩知识槽已点亮：这里接受可被追问的主张。",
+            "failure": "讲堂不是仓库，也不是车间；它接受主张与反驳。"
+          },
+          "extensions": {
+            "templateId": "tpl.academy",
+            "bindingSchema": "knowledge-binding/1.0",
+            "acceptsRepresentations": [
+              "text",
+              "diagram",
+              "formula",
+              "timeline",
+              "code",
+              "case"
+            ],
+            "patchPolicy": "expand-region-first"
+          }
+        },
+        {
+          "key": "slot-climax",
+          "slotId": "slot.academy.climax",
+          "label": "综合校准槽",
+          "kind": "synthesis",
+          "accepts": [
+            "any"
+          ],
+          "purpose": "章节终审；要求前三槽全部点亮后，综合调用三类知识。",
+          "regionId": "region.academy.bachelor-tower",
+          "position": [
+            0,
+            0,
+            -28
+          ],
+          "capacity": 1,
+          "interactionKind": "inspect-activate",
+          "consoleInteractableId": "int.academy.slot.slot-climax",
+          "status": "empty",
+          "probe": {
+            "prompt": "终审槽在什么条件下开放？",
+            "options": [
+              "三处教学知识槽全部点亮",
+              "与任意 NPC 对话一次",
+              "进入图书馆即可"
+            ],
+            "answer": 0,
+            "success": "模板校准完成：河湾学院已准备好接入第一门课程。",
+            "failure": "终审不是入口；先把三处教学槽点亮。"
+          },
+          "extensions": {
+            "templateId": "tpl.academy",
+            "bindingSchema": "knowledge-binding/1.0",
+            "acceptsRepresentations": [
+              "text",
+              "diagram",
+              "formula",
+              "timeline",
+              "code",
+              "case"
+            ],
+            "patchPolicy": "expand-region-first"
+          }
+        }
+      ],
+      "scenery": [
+        {
+          "asset": "nat-tree-oak",
+          "x": -14,
+          "z": 30,
+          "yaw": 15,
+          "scale": 1
+        },
+        {
+          "asset": "nat-tree-broad",
+          "x": 14,
+          "z": 30,
+          "yaw": -20,
+          "scale": 1
+        },
+        {
+          "asset": "nat-tree-pine",
+          "x": -16,
+          "z": 12,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-tree-pine-round",
+          "x": 16,
+          "z": 4,
+          "yaw": 80,
+          "scale": 1
+        },
+        {
+          "asset": "nat-tree-small",
+          "x": -24,
+          "z": 26,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-tree-small",
+          "x": 24,
+          "z": 26,
+          "yaw": 40,
+          "scale": 1
+        },
+        {
+          "asset": "nat-bush-large",
+          "x": -12,
+          "z": 22,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-bush",
+          "x": 12,
+          "z": 22,
+          "yaw": 90,
+          "scale": 1
+        },
+        {
+          "asset": "nat-bush-small",
+          "x": -20,
+          "z": 32,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-rock-a",
+          "x": 20,
+          "z": 34,
+          "yaw": 30,
+          "scale": 1
+        },
+        {
+          "asset": "nat-rock-b",
+          "x": -22,
+          "z": 34,
+          "yaw": -10,
+          "scale": 1
+        },
+        {
+          "asset": "nat-flower-red",
+          "x": -10,
+          "z": 28,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-flower-yellow",
+          "x": 10,
+          "z": 28,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-flower-purple",
+          "x": -8,
+          "z": 36,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-grass-tuft",
+          "x": 8,
+          "z": 36,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-tree-oak",
+          "x": -44,
+          "z": 24,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-tree-broad",
+          "x": 44,
+          "z": 24,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-bush",
+          "x": -44,
+          "z": -4,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-bush",
+          "x": 44,
+          "z": -4,
+          "yaw": 0,
+          "scale": 1
+        },
+        {
+          "asset": "nat-tree-pine",
+          "x": -12,
+          "z": -40,
+          "yaw": 20,
+          "scale": 1
+        },
+        {
+          "asset": "nat-tree-pine-round",
+          "x": 12,
+          "z": -40,
+          "yaw": -20,
+          "scale": 1
+        },
+        {
+          "asset": "nat-fence",
+          "x": -20,
+          "z": 44,
+          "yaw": 90,
+          "scale": 1
+        },
+        {
+          "asset": "nat-fence",
+          "x": 20,
+          "z": 44,
+          "yaw": 90,
+          "scale": 1
+        },
+        {
+          "asset": "nat-bridge-wood",
+          "x": 0,
+          "z": -18,
+          "yaw": 0,
+          "scale": 1
+        }
+      ],
+      "decor": [
+        {
+          "kind": "torus",
+          "pos": [
+            0,
+            1,
+            20
+          ],
+          "size": [
+            2.6,
+            0.18
+          ],
+          "color": "#DEA552",
+          "rotY": 0,
+          "emissive": "#C67F2D"
+        },
+        {
+          "kind": "cylinder",
+          "pos": [
+            0,
+            0.5,
+            20
+          ],
+          "size": [
+            1.8,
+            1
+          ],
+          "color": "#EADCC4",
+          "rotY": 0,
+          "emissive": null
+        },
+        {
+          "kind": "box",
+          "pos": [
+            -6,
+            0.9,
+            30
+          ],
+          "size": [
+            1.2,
+            1.8,
+            1.2
+          ],
+          "color": "#288278",
+          "rotY": 0,
+          "emissive": null
+        },
+        {
+          "kind": "box",
+          "pos": [
+            6,
+            0.9,
+            30
+          ],
+          "size": [
+            1.2,
+            1.8,
+            1.2
+          ],
+          "color": "#288278",
+          "rotY": 0,
+          "emissive": null
+        }
+      ],
+      "map": {
+        "regions": [
+          {
+            "id": "terrain.academy.south-gate",
+            "name": "南门草坪",
+            "type": "story"
+          },
+          {
+            "id": "terrain.academy.central-quad",
+            "name": "中央庭院",
+            "type": "hub"
+          },
+          {
+            "id": "terrain.academy.library-court",
+            "name": "图书馆前庭",
+            "type": "teaching"
+          },
+          {
+            "id": "terrain.academy.research-court",
+            "name": "研究中心前庭",
+            "type": "teaching"
+          },
+          {
+            "id": "terrain.academy.open-lecture",
+            "name": "露天讲堂",
+            "type": "teaching"
+          },
+          {
+            "id": "terrain.academy.bachelor-tower",
+            "name": "学士塔庭院",
+            "type": "climax"
+          },
+          {
+            "id": "terrain.academy.east-extension",
+            "name": "东侧扩建台地",
+            "type": "extension"
+          }
+        ],
+        "palette": {
+          "skyTop": "#6E9C94",
+          "skyHorizon": "#F1E4CB",
+          "ground": "#C9D6B4",
+          "path": "#E8DDC4",
+          "structure": "#EADCC4",
+          "accent": "#288278",
+          "gold": "#C67F2D",
+          "regionDefault": "#E4D8BE"
+        },
+        "hubRegionId": "region.academy.central-quad",
+        "extensionRegionId": "region.academy.east-extension"
+      },
+      "extensionPolicy": {
+        "padRegionId": "region.academy.east-extension",
+        "allowedPatchOps": [
+          "add-region",
+          "add-building",
+          "expand-interior",
+          "add-knowledge-slot",
+          "add-npc"
+        ],
+        "maxNewRegions": 3,
+        "maxNewBuildings": 2,
+        "maxNewSlotsPerRegion": 2,
+        "requireAdjacency": true
+      }
+    },
+    "courseId": "course.academy",
+    "chapterId": "chap.academy.base",
+    "revision": 0
+  },
+  "assetManifest": {
+    "manifestVersion": "runtime-asset-manifest/1.0",
+    "generatedAt": "2026-12-06T03:32:21.876Z",
+    "sourceIndex": "architecture/world-generation/build/templates/academy/asset-manifest.json",
+    "styleProfile": {},
+    "counts": {
+      "assets": 44,
+      "referenced": 44,
+      "unreferencedInSource": 0
+    },
+    "assets": [
+      {
+        "id": "arch.library-01",
+        "slug": "arch-library-01",
+        "name": "图书馆 Library",
+        "category": "building",
+        "group": "",
+        "slot": "",
+        "purpose": "建筑外壳预制体（开放地图外部体量，室内为独立场景）",
+        "tags": [
+          "图书馆",
+          "藏书楼",
+          "library",
+          "archive",
+          "learning center",
+          "prefab",
+          "shell",
+          "图书馆 Library"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/building-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/arch-library-01.glb",
+          "preview": "previews/arch-library-01.png",
+          "thumbnail": "thumbnails/arch-library-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            14.1,
+            6.06,
+            10.523
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "图书馆",
+          "藏书楼",
+          "library",
+          "archive",
+          "learning center",
+          "prefab",
+          "shell",
+          "图书馆 Library"
+        ],
+        "compositionSlots": [
+          "site.building"
+        ],
+        "performance": {
+          "triangleTier": "very-high",
+          "triangleCount": 5406,
+          "drawCallEstimate": 10,
+          "materialCount": 4,
+          "textureMemoryKB": 1600,
+          "webCostClass": "very-heavy",
+          "recommendedLod": "required"
+        }
+      },
+      {
+        "id": "arch.research-center-01",
+        "slug": "arch-research-center-01",
+        "name": "研究中心 Research Center",
+        "category": "building",
+        "group": "",
+        "slot": "",
+        "purpose": "建筑外壳预制体（开放地图外部体量，室内为独立场景）",
+        "tags": [
+          "研究中心",
+          "研究院",
+          "research center",
+          "institute",
+          "prefab",
+          "shell",
+          "observatory",
+          "研究中心 Research Center",
+          "Research",
+          "Center",
+          "research-center"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/building-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/arch-research-center-01.glb",
+          "preview": "previews/arch-research-center-01.png",
+          "thumbnail": "thumbnails/arch-research-center-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            14.1,
+            8.4,
+            10.523
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "研究中心",
+          "研究院",
+          "research center",
+          "institute",
+          "prefab",
+          "shell",
+          "observatory",
+          "研究中心 Research Center",
+          "Research",
+          "Center",
+          "research-center"
+        ],
+        "compositionSlots": [
+          "site.building"
+        ],
+        "performance": {
+          "triangleTier": "very-high",
+          "triangleCount": 7314,
+          "drawCallEstimate": 11,
+          "materialCount": 4,
+          "textureMemoryKB": 1600,
+          "webCostClass": "very-heavy",
+          "recommendedLod": "required"
+        }
+      },
+      {
+        "id": "arch.tower-01",
+        "slug": "arch-tower-01",
+        "name": "钟塔 Tower",
+        "category": "building",
+        "group": "",
+        "slot": "",
+        "purpose": "建筑外壳预制体（开放地图外部体量，室内为独立场景）",
+        "tags": [
+          "钟塔",
+          "塔楼",
+          "地标",
+          "clock tower",
+          "tower",
+          "landmark",
+          "prefab",
+          "shell",
+          "钟塔 Tower"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/building-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/arch-tower-01.glb",
+          "preview": "previews/arch-tower-01.png",
+          "thumbnail": "thumbnails/arch-tower-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            6.1,
+            8.46,
+            6.522
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "钟塔",
+          "塔楼",
+          "地标",
+          "clock tower",
+          "tower",
+          "landmark",
+          "prefab",
+          "shell",
+          "钟塔 Tower"
+        ],
+        "compositionSlots": [
+          "site.landmark"
+        ],
+        "performance": {
+          "triangleTier": "very-high",
+          "triangleCount": 8094,
+          "drawCallEstimate": 8,
+          "materialCount": 4,
+          "textureMemoryKB": 1600,
+          "webCostClass": "very-heavy",
+          "recommendedLod": "required"
+        }
+      },
+      {
+        "id": "char.npc-01",
+        "slug": "char-npc-01",
+        "name": "通用NPC Generic NPC",
+        "category": "character",
+        "group": "",
+        "slot": "",
+        "purpose": "可对话 NPC 角色（骨骼 + 10 段动画）",
+        "tags": [
+          "通用NPC",
+          "路人",
+          "generic npc",
+          "npc",
+          "humanoid",
+          "crowd",
+          "通用NPC Generic NPC",
+          "Generic"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/animated-characters-protagonists-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/char-npc-01.glb",
+          "preview": "previews/char-npc-01.png",
+          "thumbnail": "thumbnails/char-npc-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.752,
+            1.76,
+            0.322
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "通用NPC",
+          "路人",
+          "generic npc",
+          "npc",
+          "humanoid",
+          "crowd",
+          "通用NPC Generic NPC",
+          "Generic"
+        ],
+        "compositionSlots": [
+          "npc.generic"
+        ],
+        "performance": {
+          "triangleTier": "high",
+          "triangleCount": 1772,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 4096,
+          "webCostClass": "heavy",
+          "recommendedLod": "recommended"
+        }
+      },
+      {
+        "id": "char.researcher-01",
+        "slug": "char-researcher-01",
+        "name": "研究员 Researcher",
+        "category": "character",
+        "group": "",
+        "slot": "",
+        "purpose": "可对话 NPC 角色（骨骼 + 10 段动画）",
+        "tags": [
+          "研究员",
+          "学者",
+          "researcher",
+          "scholar",
+          "npc",
+          "humanoid",
+          "研究员 Researcher"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/animated-characters-protagonists-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/char-researcher-01.glb",
+          "preview": "previews/char-researcher-01.png",
+          "thumbnail": "thumbnails/char-researcher-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.618,
+            1.68,
+            0.295
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "研究员",
+          "学者",
+          "researcher",
+          "scholar",
+          "npc",
+          "humanoid",
+          "研究员 Researcher"
+        ],
+        "compositionSlots": [
+          "npc.researcher"
+        ],
+        "performance": {
+          "triangleTier": "high",
+          "triangleCount": 1772,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 4096,
+          "webCostClass": "heavy",
+          "recommendedLod": "recommended"
+        }
+      },
+      {
+        "id": "char.student-01",
+        "slug": "char-student-01",
+        "name": "学生 Student",
+        "category": "character",
+        "group": "",
+        "slot": "",
+        "purpose": "可对话 NPC 角色（骨骼 + 10 段动画）",
+        "tags": [
+          "学生",
+          "同学",
+          "student",
+          "pupil",
+          "npc",
+          "learner",
+          "humanoid",
+          "学生 Student"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/animated-characters-protagonists-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/char-student-01.glb",
+          "preview": "previews/char-student-01.png",
+          "thumbnail": "thumbnails/char-student-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.297,
+            1.62,
+            0.623
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "学生",
+          "同学",
+          "student",
+          "pupil",
+          "npc",
+          "learner",
+          "humanoid",
+          "学生 Student"
+        ],
+        "compositionSlots": [
+          "npc.student"
+        ],
+        "performance": {
+          "triangleTier": "high",
+          "triangleCount": 1552,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 4096,
+          "webCostClass": "heavy",
+          "recommendedLod": "recommended"
+        }
+      },
+      {
+        "id": "char.teacher-01",
+        "slug": "char-teacher-01",
+        "name": "教师 Teacher",
+        "category": "character",
+        "group": "",
+        "slot": "",
+        "purpose": "可对话 NPC 角色（骨骼 + 10 段动画）",
+        "tags": [
+          "教师",
+          "老师",
+          "teacher",
+          "instructor",
+          "npc",
+          "lecturer",
+          "humanoid",
+          "教师 Teacher"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/animated-characters-protagonists-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/char-teacher-01.glb",
+          "preview": "previews/char-teacher-01.png",
+          "thumbnail": "thumbnails/char-teacher-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.653,
+            1.72,
+            0.479
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "教师",
+          "老师",
+          "teacher",
+          "instructor",
+          "npc",
+          "lecturer",
+          "humanoid",
+          "教师 Teacher"
+        ],
+        "compositionSlots": [
+          "npc.teacher"
+        ],
+        "performance": {
+          "triangleTier": "high",
+          "triangleCount": 1604,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 4096,
+          "webCostClass": "heavy",
+          "recommendedLod": "recommended"
+        }
+      },
+      {
+        "id": "deco.desk-lamp-01",
+        "slug": "deco-desk-lamp-01",
+        "name": "圆罩台灯",
+        "category": "decoration",
+        "group": "D",
+        "slot": "Desk Lamp",
+        "purpose": "圆罩台灯，适合工位与阅读区。",
+        "tags": [
+          "台灯",
+          "桌面灯",
+          "照明",
+          "desk lamp",
+          "task light",
+          "lighting",
+          "圆罩台灯",
+          "lamp"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/deco-desk-lamp-01.glb",
+          "preview": "previews/deco-desk-lamp-01.png",
+          "thumbnail": "thumbnails/deco-desk-lamp-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.304,
+            0.628,
+            0.351
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "台灯",
+          "桌面灯",
+          "照明",
+          "desk lamp",
+          "task light",
+          "lighting",
+          "圆罩台灯",
+          "lamp"
+        ],
+        "compositionSlots": [
+          "lighting.desk"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 76,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "deco.plant-01",
+        "slug": "deco-plant-01",
+        "name": "盆栽",
+        "category": "decoration",
+        "group": "D",
+        "slot": "Plants",
+        "purpose": "直立式盆栽，为室内增加绿意与尺度参照。",
+        "tags": [
+          "盆栽",
+          "植物",
+          "绿植",
+          "potted plant",
+          "plant",
+          "greenery"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/deco-plant-01.glb",
+          "preview": "previews/deco-plant-01.png",
+          "thumbnail": "thumbnails/deco-plant-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.382,
+            1.177,
+            0.435
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "盆栽",
+          "植物",
+          "绿植",
+          "potted plant",
+          "plant",
+          "greenery"
+        ],
+        "compositionSlots": [
+          "decor.plant"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 60,
+          "drawCallEstimate": 3,
+          "materialCount": 3,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "deco.prop-01",
+        "slug": "deco-prop-01",
+        "name": "方尖碑摆件",
+        "category": "decoration",
+        "group": "D",
+        "slot": "Decorative Props",
+        "purpose": "方尖碑式装饰摆件，适合门厅与纪念角。",
+        "tags": [
+          "方尖碑",
+          "摆件",
+          "纪念物",
+          "obelisk",
+          "ornament",
+          "monument",
+          "方尖碑摆件"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/deco-prop-01.glb",
+          "preview": "previews/deco-prop-01.png",
+          "thumbnail": "thumbnails/deco-prop-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.368,
+            1.05,
+            0.368
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "方尖碑",
+          "摆件",
+          "纪念物",
+          "obelisk",
+          "ornament",
+          "monument",
+          "方尖碑摆件"
+        ],
+        "compositionSlots": [
+          "decor.ornament"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 38,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "env.door-01",
+        "slug": "env-door-01",
+        "name": "圆拱门",
+        "category": "structure",
+        "group": "A",
+        "slot": "Doors",
+        "purpose": "带圆拱顶的门扇，适合工坊与实验室入口。",
+        "tags": [
+          "圆拱门",
+          "门扇",
+          "拱形门",
+          "arched door",
+          "door",
+          "entrance",
+          "static"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/env-door-01.glb",
+          "preview": "previews/env-door-01.png",
+          "thumbnail": "thumbnails/env-door-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.925,
+            2.1,
+            0.25
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": -90,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "圆拱门",
+          "门扇",
+          "拱形门",
+          "arched door",
+          "door",
+          "entrance",
+          "static"
+        ],
+        "compositionSlots": [
+          "shell.door"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 172,
+          "drawCallEstimate": 2,
+          "materialCount": 1,
+          "textureMemoryKB": 1024,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "env.door-02",
+        "slug": "env-door-02",
+        "name": "方角门",
+        "category": "structure",
+        "group": "A",
+        "slot": "Doors",
+        "purpose": "方角门扇，与标准门洞墙配合使用。",
+        "tags": [
+          "方角门",
+          "门扇",
+          "方门",
+          "square door",
+          "door",
+          "entrance",
+          "static"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/env-door-02.glb",
+          "preview": "previews/env-door-02.png",
+          "thumbnail": "thumbnails/env-door-02.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.925,
+            2.1,
+            0.25
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": -90,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "方角门",
+          "门扇",
+          "方门",
+          "square door",
+          "door",
+          "entrance",
+          "static"
+        ],
+        "compositionSlots": [
+          "shell.door"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 188,
+          "drawCallEstimate": 2,
+          "materialCount": 1,
+          "textureMemoryKB": 1024,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "env.pillar-01",
+        "slug": "env-pillar-01",
+        "name": "标准方柱",
+        "category": "structure",
+        "group": "A",
+        "slot": "Pillars",
+        "purpose": "0.5 米直径、2.4 米高圆柱，用于结构支撑。",
+        "tags": [
+          "方柱",
+          "柱",
+          "结构柱",
+          "pillar",
+          "column",
+          "structural",
+          "标准方柱"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/env-pillar-01.glb",
+          "preview": "previews/env-pillar-01.png",
+          "thumbnail": "thumbnails/env-pillar-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.5,
+            2.4,
+            0.5
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "方柱",
+          "柱",
+          "结构柱",
+          "pillar",
+          "column",
+          "structural",
+          "标准方柱"
+        ],
+        "compositionSlots": [
+          "shell.pillar"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 38,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 1024,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "env.wall-01",
+        "slug": "env-wall-01",
+        "name": "标准墙体 2×2.4 m",
+        "category": "structure",
+        "group": "A",
+        "slot": "Walls",
+        "purpose": "2 米宽、2.4 米高的模块化墙体，室内隔断基础件。",
+        "tags": [
+          "墙",
+          "墙体",
+          "2x2.4",
+          "wall",
+          "modular",
+          "partition",
+          "标准墙体 2x2.4 m",
+          "标准墙体",
+          "m"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/env-wall-01.glb",
+          "preview": "previews/env-wall-01.png",
+          "thumbnail": "thumbnails/env-wall-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            2,
+            2.4,
+            0.1
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": -90,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "墙",
+          "墙体",
+          "2x2.4",
+          "wall",
+          "modular",
+          "partition",
+          "标准墙体 2x2.4 m",
+          "标准墙体",
+          "m"
+        ],
+        "compositionSlots": [
+          "shell.wall"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 10,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 1024,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "env.wall-low-01",
+        "slug": "env-wall-low-01",
+        "name": "半高墙 1.2 m",
+        "category": "structure",
+        "group": "A",
+        "slot": "Walls",
+        "purpose": "1.2 米高矮墙，用于分区而不遮挡视线。",
+        "tags": [
+          "半高墙",
+          "矮墙",
+          "隔断",
+          "low wall",
+          "half wall",
+          "1.2m",
+          "半高墙 1.2 m",
+          "1.2",
+          "m",
+          "low-wall"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/env-wall-low-01.glb",
+          "preview": "previews/env-wall-low-01.png",
+          "thumbnail": "thumbnails/env-wall-low-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            2,
+            1.2,
+            0.1
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": -90,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "半高墙",
+          "矮墙",
+          "隔断",
+          "low wall",
+          "half wall",
+          "1.2m",
+          "半高墙 1.2 m",
+          "1.2",
+          "m",
+          "low-wall"
+        ],
+        "compositionSlots": [
+          "shell.wall.low"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 10,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 1024,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "eq.computer-terminal-01",
+        "slug": "eq-computer-terminal-01",
+        "name": "计算机终端",
+        "category": "equipment",
+        "group": "C",
+        "slot": "Computer Terminal",
+        "purpose": "立式计算机终端，适合作为信息查询点。",
+        "tags": [
+          "计算机终端",
+          "终端",
+          "电脑",
+          "computer terminal",
+          "terminal",
+          "query",
+          "workstation"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/eq-computer-terminal-01.glb",
+          "preview": "previews/eq-computer-terminal-01.png",
+          "thumbnail": "thumbnails/eq-computer-terminal-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.571,
+            0.661,
+            0.554
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 5156.6,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "计算机终端",
+          "终端",
+          "电脑",
+          "computer terminal",
+          "terminal",
+          "query",
+          "workstation"
+        ],
+        "compositionSlots": [
+          "control.terminal"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 140,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 1024,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "eq.display-screen-01",
+        "slug": "eq-display-screen-01",
+        "name": "壁挂显示屏",
+        "category": "equipment",
+        "group": "C",
+        "slot": "Display Screen",
+        "purpose": "大尺寸壁挂显示屏，适合任务板与数据看板。",
+        "tags": [
+          "显示屏",
+          "屏幕",
+          "壁挂",
+          "display screen",
+          "screen",
+          "wall mounted",
+          "briefing",
+          "壁挂显示屏"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/eq-display-screen-01.glb",
+          "preview": "previews/eq-display-screen-01.png",
+          "thumbnail": "thumbnails/eq-display-screen-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.2,
+            0.991,
+            0.657
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 180,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "显示屏",
+          "屏幕",
+          "壁挂",
+          "display screen",
+          "screen",
+          "wall mounted",
+          "briefing",
+          "壁挂显示屏"
+        ],
+        "compositionSlots": [
+          "display.wall"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 162,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 1024,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "eq.lab-equipment-01",
+        "slug": "eq-lab-equipment-01",
+        "name": "实验扫描门",
+        "category": "equipment",
+        "group": "C",
+        "slot": "Laboratory Equipment",
+        "purpose": "拱形扫描舱，用于样品检测与实验流程。",
+        "tags": [
+          "扫描门",
+          "实验设备",
+          "检测门",
+          "scanner",
+          "scan gate",
+          "lab equipment",
+          "实验扫描门"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/eq-lab-equipment-01.glb",
+          "preview": "previews/eq-lab-equipment-01.png",
+          "thumbnail": "thumbnails/eq-lab-equipment-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.774,
+            1.27,
+            0.484
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": -90,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "扫描门",
+          "实验设备",
+          "检测门",
+          "scanner",
+          "scan gate",
+          "lab equipment",
+          "实验扫描门"
+        ],
+        "compositionSlots": [
+          "lab.scanner"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 240,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 1024,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "eq.lab-equipment-02",
+        "slug": "eq-lab-equipment-02",
+        "name": "实验分析台",
+        "category": "equipment",
+        "group": "C",
+        "slot": "Laboratory Equipment",
+        "purpose": "带凹槽工作面的实验分析台，可摆放仪器。",
+        "tags": [
+          "实验台",
+          "分析台",
+          "实验分析台",
+          "analysis table",
+          "lab bench",
+          "low table",
+          "sample",
+          "lab-bench"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/eq-lab-equipment-02.glb",
+          "preview": "previews/eq-lab-equipment-02.png",
+          "thumbnail": "thumbnails/eq-lab-equipment-02.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.366,
+            0.44,
+            0.816
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "实验台",
+          "分析台",
+          "实验分析台",
+          "analysis table",
+          "lab bench",
+          "low table",
+          "sample",
+          "lab-bench"
+        ],
+        "compositionSlots": [
+          "lab.analysis-bench"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 122,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 1024,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "eq.storage-equipment-01",
+        "slug": "eq-storage-equipment-01",
+        "name": "高储物罐",
+        "category": "equipment",
+        "group": "C",
+        "slot": "Storage Equipment",
+        "purpose": "带箍的高储物罐，适合原料与样品收纳。",
+        "tags": [
+          "储物罐",
+          "高罐",
+          "样本罐",
+          "storage canister",
+          "canister",
+          "cylinder",
+          "高储物罐",
+          "storage"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/eq-storage-equipment-01.glb",
+          "preview": "previews/eq-storage-equipment-01.png",
+          "thumbnail": "thumbnails/eq-storage-equipment-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.6,
+            0.9,
+            0.6
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "储物罐",
+          "高罐",
+          "样本罐",
+          "storage canister",
+          "canister",
+          "cylinder",
+          "高储物罐",
+          "storage"
+        ],
+        "compositionSlots": [
+          "storage.canister"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 116,
+          "drawCallEstimate": 2,
+          "materialCount": 1,
+          "textureMemoryKB": 1024,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "eq.storage-equipment-02",
+        "slug": "eq-storage-equipment-02",
+        "name": "周转箱",
+        "category": "equipment",
+        "group": "C",
+        "slot": "Storage Equipment",
+        "purpose": "带束带的工业周转箱，适合物料暂存。",
+        "tags": [
+          "周转箱",
+          "储物箱",
+          "料箱",
+          "crate",
+          "storage bin",
+          "tote",
+          "storage"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/eq-storage-equipment-02.glb",
+          "preview": "previews/eq-storage-equipment-02.png",
+          "thumbnail": "thumbnails/eq-storage-equipment-02.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.595,
+            0.55,
+            1
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "周转箱",
+          "储物箱",
+          "料箱",
+          "crate",
+          "storage bin",
+          "tote",
+          "storage"
+        ],
+        "compositionSlots": [
+          "storage.crate"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 70,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 1024,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "furn.bookshelf-01",
+        "slug": "furn-bookshelf-01",
+        "name": "开架书柜",
+        "category": "furniture",
+        "group": "B",
+        "slot": "Bookshelf",
+        "purpose": "四层开放书柜，适合档案与教材陈列。",
+        "tags": [
+          "书柜",
+          "书架",
+          "开架",
+          "bookshelf",
+          "open shelf",
+          "archive",
+          "library",
+          "开架书柜",
+          "shelving"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/furn-bookshelf-01.glb",
+          "preview": "previews/furn-bookshelf-01.png",
+          "thumbnail": "thumbnails/furn-bookshelf-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.82,
+            1.804,
+            0.512
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "书柜",
+          "书架",
+          "开架",
+          "bookshelf",
+          "open shelf",
+          "archive",
+          "library",
+          "开架书柜",
+          "shelving"
+        ],
+        "compositionSlots": [
+          "library.shelf"
+        ],
+        "performance": {
+          "triangleTier": "medium",
+          "triangleCount": 320,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 0,
+          "webCostClass": "medium",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "furn.chair-02",
+        "slug": "furn-chair-02",
+        "name": "木椅",
+        "category": "furniture",
+        "group": "B",
+        "slot": "Chair",
+        "purpose": "简洁木椅，适合阅览与讨论区。",
+        "tags": [
+          "木椅",
+          "椅子",
+          "座椅",
+          "wooden chair",
+          "chair",
+          "seating"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/furn-chair-02.glb",
+          "preview": "previews/furn-chair-02.png",
+          "thumbnail": "thumbnails/furn-chair-02.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.38,
+            0.893,
+            0.38
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "木椅",
+          "椅子",
+          "座椅",
+          "wooden chair",
+          "chair",
+          "seating"
+        ],
+        "compositionSlots": [
+          "seating.wood"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 170,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "furn.desk-01",
+        "slug": "furn-desk-01",
+        "name": "办公桌",
+        "category": "furniture",
+        "group": "B",
+        "slot": "Desk",
+        "purpose": "带抽屉的办公桌，适合教师工位与记录区。",
+        "tags": [
+          "办公桌",
+          "书桌",
+          "桌子",
+          "desk",
+          "table",
+          "work surface"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/furn-desk-01.glb",
+          "preview": "previews/furn-desk-01.png",
+          "thumbnail": "thumbnails/furn-desk-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.506,
+            0.788,
+            0.804
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "办公桌",
+          "书桌",
+          "桌子",
+          "desk",
+          "table",
+          "work surface"
+        ],
+        "compositionSlots": [
+          "desk.work"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 198,
+          "drawCallEstimate": 3,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "furn.display-case-01",
+        "slug": "furn-display-case-01",
+        "name": "玻璃展示台",
+        "category": "furniture",
+        "group": "B",
+        "slot": "Display Case",
+        "purpose": "玻璃罩展示台，用于陈列概念模型与学习成果。",
+        "tags": [
+          "展示柜",
+          "玻璃展示台",
+          "展台",
+          "display case",
+          "vitrine",
+          "exhibit",
+          "display"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/furn-display-case-01.glb",
+          "preview": "previews/furn-display-case-01.png",
+          "thumbnail": "thumbnails/furn-display-case-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.676,
+            0.81,
+            1.101
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "展示柜",
+          "玻璃展示台",
+          "展台",
+          "display case",
+          "vitrine",
+          "exhibit",
+          "display"
+        ],
+        "compositionSlots": [
+          "exhibition.case"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 240,
+          "drawCallEstimate": 2,
+          "materialCount": 1,
+          "textureMemoryKB": 1024,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "furn.workbench-01",
+        "slug": "furn-workbench-01",
+        "name": "工坊工作台",
+        "category": "furniture",
+        "group": "B",
+        "slot": "Workbench",
+        "purpose": "带背板和工具细节的木质工作台，工坊核心操作位。",
+        "tags": [
+          "工作台",
+          "实验台",
+          "操作台",
+          "workbench",
+          "lab bench",
+          "standing desk",
+          "1.07m",
+          "工坊工作台"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/furn-workbench-01.glb",
+          "preview": "previews/furn-workbench-01.png",
+          "thumbnail": "thumbnails/furn-workbench-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.213,
+            1.072,
+            1.129
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "工作台",
+          "实验台",
+          "操作台",
+          "workbench",
+          "lab bench",
+          "standing desk",
+          "1.07m",
+          "工坊工作台"
+        ],
+        "compositionSlots": [
+          "lab.workbench"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 226,
+          "drawCallEstimate": 5,
+          "materialCount": 4,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "int.holographic-projector-01",
+        "slug": "int-holographic-projector-01",
+        "name": "全息投影台",
+        "category": "interactive",
+        "group": "E",
+        "slot": "Holographic Projector",
+        "purpose": "投射行星全息影像的投影台，用于讲解与提示。",
+        "tags": [
+          "全息投影",
+          "投影台",
+          "全息",
+          "holographic projector",
+          "hologram",
+          "display",
+          "全息投影台",
+          "projector"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/int-holographic-projector-01.glb",
+          "preview": "previews/int-holographic-projector-01.png",
+          "thumbnail": "thumbnails/int-holographic-projector-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.8,
+            0.64,
+            0.8
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "全息投影",
+          "投影台",
+          "全息",
+          "holographic projector",
+          "hologram",
+          "display",
+          "全息投影台",
+          "projector"
+        ],
+        "compositionSlots": [
+          "interaction.hologram"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 140,
+          "drawCallEstimate": 3,
+          "materialCount": 1,
+          "textureMemoryKB": 1024,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "int.interactive-pedestal-01",
+        "slug": "int-interactive-pedestal-01",
+        "name": "交互基座",
+        "category": "interactive",
+        "group": "E",
+        "slot": "Interactive Pedestal",
+        "purpose": "古典石质基座，用于承载可交互展品与核心道具。",
+        "tags": [
+          "交互基座",
+          "基座",
+          "操作台",
+          "interactive pedestal",
+          "pedestal",
+          "console base"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/kenney-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/int-interactive-pedestal-01.glb",
+          "preview": "previews/int-interactive-pedestal-01.png",
+          "thumbnail": "thumbnails/int-interactive-pedestal-01.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.697,
+            0.926,
+            0.697
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "交互基座",
+          "基座",
+          "操作台",
+          "interactive pedestal",
+          "pedestal",
+          "console base"
+        ],
+        "compositionSlots": [
+          "interaction.pedestal"
+        ],
+        "performance": {
+          "triangleTier": "medium",
+          "triangleCount": 1182,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 0,
+          "webCostClass": "medium",
+          "recommendedLod": "optional"
+        }
+      },
+      {
+        "id": "nat-bridge-wood",
+        "slug": "nat-bridge-wood",
+        "name": "木桥",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "跨水木桥",
+        "tags": [
+          "桥",
+          "木桥",
+          "石桥",
+          "bridge",
+          "footbridge",
+          "water crossing"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-bridge-wood.glb",
+          "preview": "previews/nat-bridge-wood.png",
+          "thumbnail": "thumbnails/nat-bridge-wood.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            3.2,
+            1.231,
+            3.2
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "桥",
+          "木桥",
+          "石桥",
+          "bridge",
+          "footbridge",
+          "water crossing"
+        ],
+        "compositionSlots": [
+          "terrain.bridge"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 220,
+          "drawCallEstimate": 3,
+          "materialCount": 3,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "nat-bush",
+        "slug": "nat-bush",
+        "name": "灌木",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "中灌木",
+        "tags": [
+          "灌木",
+          "绿篱",
+          "bush",
+          "shrub",
+          "hedge",
+          "vegetation"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-bush.glb",
+          "preview": "previews/nat-bush.png",
+          "thumbnail": "thumbnails/nat-bush.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.199,
+            0.717,
+            1.199
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "灌木",
+          "绿篱",
+          "bush",
+          "shrub",
+          "hedge",
+          "vegetation"
+        ],
+        "compositionSlots": [
+          "terrain.bush"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 104,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "nat-bush-large",
+        "slug": "nat-bush-large",
+        "name": "大灌木",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "大灌木丛",
+        "tags": [
+          "灌木",
+          "绿篱",
+          "bush",
+          "shrub",
+          "hedge",
+          "vegetation",
+          "大灌木"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-bush-large.glb",
+          "preview": "previews/nat-bush-large.png",
+          "thumbnail": "thumbnails/nat-bush-large.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.601,
+            1.039,
+            1.436
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "灌木",
+          "绿篱",
+          "bush",
+          "shrub",
+          "hedge",
+          "vegetation",
+          "大灌木"
+        ],
+        "compositionSlots": [
+          "terrain.bush"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 60,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "nat-bush-small",
+        "slug": "nat-bush-small",
+        "name": "小灌木",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "小灌木",
+        "tags": [
+          "灌木",
+          "绿篱",
+          "bush",
+          "shrub",
+          "hedge",
+          "vegetation",
+          "小灌木"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-bush-small.glb",
+          "preview": "previews/nat-bush-small.png",
+          "thumbnail": "thumbnails/nat-bush-small.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.8,
+            0.433,
+            0.703
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "not-required",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "灌木",
+          "绿篱",
+          "bush",
+          "shrub",
+          "hedge",
+          "vegetation",
+          "小灌木"
+        ],
+        "compositionSlots": [
+          "terrain.bush"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 16,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "nat-fence",
+        "slug": "nat-fence",
+        "name": "木栅栏 2 m",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "边界木栅栏",
+        "tags": [
+          "栅栏",
+          "围栏",
+          "栅栏门",
+          "fence",
+          "gate",
+          "boundary",
+          "木栅栏 2 m",
+          "木栅栏",
+          "2",
+          "m"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-fence.glb",
+          "preview": "previews/nat-fence.png",
+          "thumbnail": "thumbnails/nat-fence.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            2,
+            0.69,
+            0.14
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "栅栏",
+          "围栏",
+          "栅栏门",
+          "fence",
+          "gate",
+          "boundary",
+          "木栅栏 2 m",
+          "木栅栏",
+          "2",
+          "m"
+        ],
+        "compositionSlots": [
+          "terrain.fence"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 64,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "nat-flower-purple",
+        "slug": "nat-flower-purple",
+        "name": "紫花",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "紫色野花",
+        "tags": [
+          "花",
+          "野花",
+          "flower",
+          "wildflower",
+          "color accent",
+          "detail",
+          "紫花"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-flower-purple.glb",
+          "preview": "previews/nat-flower-purple.png",
+          "thumbnail": "thumbnails/nat-flower-purple.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.396,
+            0.603,
+            0.45
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "not-required",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "花",
+          "野花",
+          "flower",
+          "wildflower",
+          "color accent",
+          "detail",
+          "紫花"
+        ],
+        "compositionSlots": [
+          "terrain.flower"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 76,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "nat-flower-red",
+        "slug": "nat-flower-red",
+        "name": "红花",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "红色野花",
+        "tags": [
+          "花",
+          "野花",
+          "flower",
+          "wildflower",
+          "color accent",
+          "detail",
+          "红花"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-flower-red.glb",
+          "preview": "previews/nat-flower-red.png",
+          "thumbnail": "thumbnails/nat-flower-red.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.396,
+            0.727,
+            0.45
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "not-required",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "花",
+          "野花",
+          "flower",
+          "wildflower",
+          "color accent",
+          "detail",
+          "红花"
+        ],
+        "compositionSlots": [
+          "terrain.flower"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 76,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "nat-flower-yellow",
+        "slug": "nat-flower-yellow",
+        "name": "黄花",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "黄色野花",
+        "tags": [
+          "花",
+          "野花",
+          "flower",
+          "wildflower",
+          "color accent",
+          "detail",
+          "黄花"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-flower-yellow.glb",
+          "preview": "previews/nat-flower-yellow.png",
+          "thumbnail": "thumbnails/nat-flower-yellow.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.396,
+            0.479,
+            0.45
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "not-required",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "花",
+          "野花",
+          "flower",
+          "wildflower",
+          "color accent",
+          "detail",
+          "黄花"
+        ],
+        "compositionSlots": [
+          "terrain.flower"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 76,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "nat-grass-tuft",
+        "slug": "nat-grass-tuft",
+        "name": "草丛",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "高草丛",
+        "tags": [
+          "草丛",
+          "矮草",
+          "草簇",
+          "grass tuft",
+          "grass",
+          "detail"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-grass-tuft.glb",
+          "preview": "previews/nat-grass-tuft.png",
+          "thumbnail": "thumbnails/nat-grass-tuft.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.9,
+            0.559,
+            0.898
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "not-required",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "草丛",
+          "矮草",
+          "草簇",
+          "grass tuft",
+          "grass",
+          "detail"
+        ],
+        "compositionSlots": [
+          "terrain.grass.detail"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 224,
+          "drawCallEstimate": 1,
+          "materialCount": 1,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "nat-rock-a",
+        "slug": "nat-rock-a",
+        "name": "大岩石 A",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "主景大岩石",
+        "tags": [
+          "岩石",
+          "大岩石",
+          "rock",
+          "boulder",
+          "nature",
+          "大岩石 A",
+          "A"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-rock-a.glb",
+          "preview": "previews/nat-rock-a.png",
+          "thumbnail": "thumbnails/nat-rock-a.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.392,
+            0.461,
+            1.801
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "岩石",
+          "大岩石",
+          "rock",
+          "boulder",
+          "nature",
+          "大岩石 A",
+          "A"
+        ],
+        "compositionSlots": [
+          "terrain.rock.large"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 80,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "nat-rock-b",
+        "slug": "nat-rock-b",
+        "name": "大岩石 B",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "次景大岩石",
+        "tags": [
+          "岩石",
+          "大岩石",
+          "rock",
+          "boulder",
+          "nature",
+          "大岩石 B",
+          "B"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-rock-b.glb",
+          "preview": "previews/nat-rock-b.png",
+          "thumbnail": "thumbnails/nat-rock-b.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.601,
+            0.483,
+            1.527
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "岩石",
+          "大岩石",
+          "rock",
+          "boulder",
+          "nature",
+          "大岩石 B",
+          "B"
+        ],
+        "compositionSlots": [
+          "terrain.rock.large"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 72,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "not-needed"
+        }
+      },
+      {
+        "id": "nat-tree-broad",
+        "slug": "nat-tree-broad",
+        "name": "圆冠树",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "圆冠阔叶树",
+        "tags": [
+          "树",
+          "乔木",
+          "橡树",
+          "松树",
+          "tree",
+          "oak",
+          "pine",
+          "canopy",
+          "vegetation",
+          "圆冠树"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-tree-broad.glb",
+          "preview": "previews/nat-tree-broad.png",
+          "thumbnail": "thumbnails/nat-tree-broad.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.591,
+            3.6,
+            1.378
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "树",
+          "乔木",
+          "橡树",
+          "松树",
+          "tree",
+          "oak",
+          "pine",
+          "canopy",
+          "vegetation",
+          "圆冠树"
+        ],
+        "compositionSlots": [
+          "terrain.tree"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 114,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "recommended"
+        }
+      },
+      {
+        "id": "nat-tree-oak",
+        "slug": "nat-tree-oak",
+        "name": "橡树",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "阔叶主树",
+        "tags": [
+          "树",
+          "乔木",
+          "橡树",
+          "松树",
+          "tree",
+          "oak",
+          "pine",
+          "canopy",
+          "vegetation"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-tree-oak.glb",
+          "preview": "previews/nat-tree-oak.png",
+          "thumbnail": "thumbnails/nat-tree-oak.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            2.194,
+            4.201,
+            2.534
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "树",
+          "乔木",
+          "橡树",
+          "松树",
+          "tree",
+          "oak",
+          "pine",
+          "canopy",
+          "vegetation"
+        ],
+        "compositionSlots": [
+          "terrain.tree"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 196,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "recommended"
+        }
+      },
+      {
+        "id": "nat-tree-pine",
+        "slug": "nat-tree-pine",
+        "name": "高松",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "针叶高树",
+        "tags": [
+          "树",
+          "乔木",
+          "橡树",
+          "松树",
+          "tree",
+          "oak",
+          "pine",
+          "canopy",
+          "vegetation",
+          "高松"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-tree-pine.glb",
+          "preview": "previews/nat-tree-pine.png",
+          "thumbnail": "thumbnails/nat-tree-pine.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.313,
+            5.199,
+            1.332
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "树",
+          "乔木",
+          "橡树",
+          "松树",
+          "tree",
+          "oak",
+          "pine",
+          "canopy",
+          "vegetation",
+          "高松"
+        ],
+        "compositionSlots": [
+          "terrain.tree"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 78,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "recommended"
+        }
+      },
+      {
+        "id": "nat-tree-pine-round",
+        "slug": "nat-tree-pine-round",
+        "name": "圆冠松",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "针叶圆冠树",
+        "tags": [
+          "树",
+          "乔木",
+          "橡树",
+          "松树",
+          "tree",
+          "oak",
+          "pine",
+          "canopy",
+          "vegetation",
+          "圆冠松"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-tree-pine-round.glb",
+          "preview": "previews/nat-tree-pine-round.png",
+          "thumbnail": "thumbnails/nat-tree-pine-round.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            1.988,
+            4.401,
+            2.295
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "树",
+          "乔木",
+          "橡树",
+          "松树",
+          "tree",
+          "oak",
+          "pine",
+          "canopy",
+          "vegetation",
+          "圆冠松"
+        ],
+        "compositionSlots": [
+          "terrain.tree"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 204,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "recommended"
+        }
+      },
+      {
+        "id": "nat-tree-small",
+        "slug": "nat-tree-small",
+        "name": "小树",
+        "category": "nature",
+        "group": "",
+        "slot": "",
+        "purpose": "幼树/小乔木",
+        "tags": [
+          "树",
+          "乔木",
+          "橡树",
+          "松树",
+          "tree",
+          "oak",
+          "pine",
+          "canopy",
+          "vegetation",
+          "小树"
+        ],
+        "license": {
+          "spdx": "CC0-1.0",
+          "name": "Creative Commons Zero 1.0 Universal",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "attributionRequired": false,
+          "file": "licenses/kenney/nature-kit-LICENSE.txt"
+        },
+        "files": {
+          "glb": "models/nat-tree-small.glb",
+          "preview": "previews/nat-tree-small.png",
+          "thumbnail": "thumbnails/nat-tree-small.jpg"
+        },
+        "dimensions": {
+          "unit": "m",
+          "size": [
+            0.703,
+            2.2,
+            0.812
+          ]
+        },
+        "runtime": {
+          "scale": 1,
+          "yawDeg": 0,
+          "collision": "proxy-valid",
+          "upAxis": "Y",
+          "forwardAxis": "+Z"
+        },
+        "semanticTags": [
+          "树",
+          "乔木",
+          "橡树",
+          "松树",
+          "tree",
+          "oak",
+          "pine",
+          "canopy",
+          "vegetation",
+          "小树"
+        ],
+        "compositionSlots": [
+          "terrain.tree"
+        ],
+        "performance": {
+          "triangleTier": "low",
+          "triangleCount": 62,
+          "drawCallEstimate": 2,
+          "materialCount": 2,
+          "textureMemoryKB": 0,
+          "webCostClass": "light",
+          "recommendedLod": "recommended"
+        }
+      }
+    ]
+  },
+  "entryScene": {
+    "sceneKey": "region.academy.south-gate",
+    "spawnId": "spawn.player.start",
+    "position": [
+      0,
+      0,
+      44
+    ],
+    "facing": [
+      0,
+      0,
+      -1
+    ]
+  },
+  "interiorSceneMap": {
+    "interior.academy.library-hall": "generic.interior",
+    "interior.academy.research-hall": "generic.interior"
+  },
+  "sceneKeys": [
+    "generic.interior",
+    "region.academy.south-gate"
+  ],
+  "generatedAt": "2026-12-06T03:32:21.877Z",
+  "specHash": "4ceda628fad0201ab4cb1e8c6cb81a1d71b7caf6a3060a68ca74ff6cf8ecbb8b",
+  "appliedPatches": [],
+  "sourceRefs": {
+    "generatorVersion": "compile-bundle/0.1.0",
+    "assetIndexVersion": "",
+    "specFile": "world-spec.json"
+  },
+  "extensions": {
+    "runtime": {
+      "mode": "generic"
+    }
+  }
+}

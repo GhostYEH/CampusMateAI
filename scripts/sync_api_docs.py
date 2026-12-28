@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SNAPSHOT = ROOT / "docs" / "api" / "openapi.json"
 SUPPLEMENTAL_SCHEMAS = frozenset({
     "ChatFinalMeta", "ChatSource", "ClassMemberOut", "ErrandExtra",
-    "InteractiveClassroomInput", "LearningGoalInput", "NoticeOut", "RecruitExtra", "SuggestedAction",
+    "LearningGoalInput", "NoticeOut", "RecruitExtra", "SuggestedAction",
 })
 DOCUMENT_INFO_FIELDS = ("title", "version", "description")
 APP_EXCEPTION_OPERATIONS = {
@@ -49,7 +49,7 @@ def exception_response_differences(runtime: dict) -> list[str]:
 
 
 def documented_schema(runtime: dict, saved: dict) -> dict:
-    """The nine supplementary schemas and document metadata are intentional."""
+    """The eight supplementary schemas and document metadata are intentional."""
     schema = deepcopy(runtime)
     current = schema["components"]["schemas"]
     saved_models = saved["components"]["schemas"]

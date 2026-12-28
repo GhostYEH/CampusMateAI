@@ -1,0 +1,659 @@
+{
+ "specName": "physics-lab-mechanics",
+ "course": "大学物理 · 力学实验",
+ "generatedAt": "2026-12-06T02:14:14.868255+00:00",
+ "index": "G:\\组件测试\\architecture\\asset-database\\asset-index.json",
+ "composition": {
+  "query": {
+   "kind": "compose",
+   "course": "大学物理 · 力学实验",
+   "program": "laboratory",
+   "room": [
+    10.0,
+    10.0
+   ],
+   "areaM2": 100.0
+  },
+  "bundle": "实验室 / Laboratory",
+  "slots": [
+   {
+    "slot": "site.building",
+    "stage": "exterior",
+    "required": true,
+    "qty": 1,
+    "assetId": "arch.laboratory-01",
+    "name": "实验楼 Laboratory",
+    "trisTotal": 9522,
+    "drawCalls": 8
+   },
+   {
+    "slot": "shell.floor",
+    "stage": "interior",
+    "required": true,
+    "qty": 25,
+    "assetId": "env.floor-tile-01",
+    "name": "标准地砖 2×2 m",
+    "trisTotal": 300,
+    "drawCalls": 25
+   },
+   {
+    "slot": "shell.wall",
+    "stage": "interior",
+    "required": true,
+    "qty": 18,
+    "assetId": "env.wall-01",
+    "name": "标准墙体 2×2.4 m",
+    "trisTotal": 180,
+    "drawCalls": 18
+   },
+   {
+    "slot": "shell.corner",
+    "stage": "interior",
+    "required": true,
+    "qty": 4,
+    "assetId": "env.wall-corner-01",
+    "name": "转角墙体",
+    "trisTotal": 64,
+    "drawCalls": 4
+   },
+   {
+    "slot": "shell.doorway",
+    "stage": "interior",
+    "required": true,
+    "qty": 1,
+    "assetId": "env.arch-01",
+    "name": "圆拱门洞",
+    "trisTotal": 164,
+    "drawCalls": 1
+   },
+   {
+    "slot": "shell.door",
+    "stage": "interior",
+    "required": true,
+    "qty": 1,
+    "assetId": "env.door-01",
+    "name": "圆拱门",
+    "trisTotal": 172,
+    "drawCalls": 2
+   },
+   {
+    "slot": "lab.workbench",
+    "stage": "interior",
+    "required": true,
+    "qty": 3,
+    "assetId": "furn.workbench-01",
+    "name": "工坊工作台",
+    "trisTotal": 678,
+    "drawCalls": 15
+   },
+   {
+    "slot": "control.terminal",
+    "stage": "interior",
+    "required": true,
+    "qty": 2,
+    "assetId": "eq.computer-terminal-01",
+    "name": "计算机终端",
+    "trisTotal": 280,
+    "drawCalls": 2
+   },
+   {
+    "slot": "storage.cabinet",
+    "stage": "interior",
+    "required": true,
+    "qty": 3,
+    "assetId": "furn.cabinet-01",
+    "name": "低柜",
+    "trisTotal": 342,
+    "drawCalls": 15
+   },
+   {
+    "slot": "lighting.ceiling",
+    "stage": "interior",
+    "required": true,
+    "qty": 7,
+    "assetId": "deco.ceiling-lamp-01",
+    "name": "方形吊灯",
+    "trisTotal": 420,
+    "drawCalls": 14
+   },
+   {
+    "slot": "shell.window",
+    "stage": "interior",
+    "required": false,
+    "qty": 4,
+    "assetId": "env.window-01",
+    "name": "宽窗墙 4 m",
+    "trisTotal": 392,
+    "drawCalls": 8
+   },
+   {
+    "slot": "shell.wall.low",
+    "stage": "interior",
+    "required": false,
+    "qty": 1,
+    "assetId": "env.wall-low-01",
+    "name": "半高墙 1.2 m",
+    "trisTotal": 10,
+    "drawCalls": 1
+   },
+   {
+    "slot": "lab.analysis-bench",
+    "stage": "interior",
+    "required": false,
+    "qty": 2,
+    "assetId": "eq.lab-equipment-02",
+    "name": "实验分析台",
+    "trisTotal": 244,
+    "drawCalls": 2
+   },
+   {
+    "slot": "lab.scanner",
+    "stage": "interior",
+    "required": false,
+    "qty": 1,
+    "assetId": "eq.lab-equipment-01",
+    "name": "实验扫描门",
+    "trisTotal": 240,
+    "drawCalls": 1
+   },
+   {
+    "slot": "lab.machine",
+    "stage": "interior",
+    "required": false,
+    "qty": 1,
+    "assetId": "eq.industrial-machine-01",
+    "name": "观察窗工业机",
+    "trisTotal": 428,
+    "drawCalls": 2
+   },
+   {
+    "slot": "lab.utility",
+    "stage": "interior",
+    "required": false,
+    "qty": 1,
+    "assetId": "eq.industrial-machine-02",
+    "name": "管线接口机",
+    "trisTotal": 294,
+    "drawCalls": 1
+   },
+   {
+    "slot": "lab.hopper",
+    "stage": "interior",
+    "required": false,
+    "qty": 1,
+    "assetId": "eq.industrial-machine-03",
+    "name": "方形料斗",
+    "trisTotal": 104,
+    "drawCalls": 1
+   },
+   {
+    "slot": "control.console",
+    "stage": "interior",
+    "required": false,
+    "qty": 1,
+    "assetId": "eq.control-console-01",
+    "name": "控制台",
+    "trisTotal": 176,
+    "drawCalls": 1
+   },
+   {
+    "slot": "display.wall",
+    "stage": "interior",
+    "required": false,
+    "qty": 1,
+    "assetId": "eq.display-screen-01",
+    "name": "壁挂显示屏",
+    "trisTotal": 162,
+    "drawCalls": 1
+   },
+   {
+    "slot": "storage.canister",
+    "stage": "interior",
+    "required": false,
+    "qty": 1,
+    "assetId": "eq.storage-equipment-01",
+    "name": "高储物罐",
+    "trisTotal": 116,
+    "drawCalls": 2
+   },
+   {
+    "slot": "storage.crate",
+    "stage": "interior",
+    "required": false,
+    "qty": 1,
+    "assetId": "eq.storage-equipment-02",
+    "name": "周转箱",
+    "trisTotal": 70,
+    "drawCalls": 1
+   },
+   {
+    "slot": "seating.lab",
+    "stage": "interior",
+    "required": false,
+    "qty": 4,
+    "assetId": "furn.stool-01",
+    "name": "高脚凳",
+    "trisTotal": 568,
+    "drawCalls": 8
+   },
+   {
+    "slot": "decor.plant",
+    "stage": "interior",
+    "required": false,
+    "qty": 2,
+    "assetId": "deco.plant-01",
+    "name": "盆栽",
+    "trisTotal": 120,
+    "drawCalls": 6
+   },
+   {
+    "slot": "npc.scientist",
+    "stage": "interior",
+    "required": false,
+    "qty": 1,
+    "assetId": "char.scientist-01",
+    "name": "科学家 Scientist",
+    "trisTotal": 1604,
+    "drawCalls": 1
+   },
+   {
+    "slot": "npc.teacher",
+    "stage": "interior",
+    "required": false,
+    "qty": 1,
+    "assetId": "char.teacher-01",
+    "name": "教师 Teacher",
+    "trisTotal": 1604,
+    "drawCalls": 1
+   }
+  ],
+  "requirements": [
+   {
+    "requirement": "力学实验设备",
+    "status": "missing",
+    "nearest": [
+     {
+      "assetId": "env.arch-01",
+      "name": "圆拱门洞",
+      "score": 0
+     },
+     {
+      "assetId": "env.wall-corner-01",
+      "name": "转角墙体",
+      "score": 0
+     },
+     {
+      "assetId": "env.door-01",
+      "name": "圆拱门",
+      "score": 0
+     }
+    ],
+    "nextStep": "semantic-neighbor → modular-composition → procedural → Missing Asset Request"
+   },
+   {
+    "requirement": "教师讲台",
+    "status": "missing",
+    "nearest": [
+     {
+      "assetId": "env.arch-01",
+      "name": "圆拱门洞",
+      "score": 0
+     },
+     {
+      "assetId": "env.wall-corner-01",
+      "name": "转角墙体",
+      "score": 0
+     },
+     {
+      "assetId": "env.door-01",
+      "name": "圆拱门",
+      "score": 0
+     }
+    ],
+    "nextStep": "semantic-neighbor → modular-composition → procedural → Missing Asset Request"
+   },
+   {
+    "requirement": "黑板或白板",
+    "status": "missing",
+    "nearest": [
+     {
+      "assetId": "env.arch-01",
+      "name": "圆拱门洞",
+      "score": 0
+     },
+     {
+      "assetId": "env.wall-corner-01",
+      "name": "转角墙体",
+      "score": 0
+     },
+     {
+      "assetId": "env.door-01",
+      "name": "圆拱门",
+      "score": 0
+     }
+    ],
+    "nextStep": "semantic-neighbor → modular-composition → procedural → Missing Asset Request"
+   }
+  ],
+  "missing": [
+   {
+    "slot": "requirement:力学实验设备",
+    "reason": "no semantic match",
+    "required": true
+   },
+   {
+    "slot": "requirement:教师讲台",
+    "reason": "no semantic match",
+    "required": true
+   },
+   {
+    "slot": "requirement:黑板或白板",
+    "reason": "no semantic match",
+    "required": true
+   }
+  ],
+  "warnings": [
+   "raw draw calls 133 exceed the indoor budget 120; merge repeated shell modules and use MultiMeshInstance3D.",
+   "recipe includes needs-style-review characters; confirm art direction before production.",
+   "one or more required semantic kinds are missing; open a Missing Asset Request before building."
+  ],
+  "optimization": [
+   "Merge floor/wall/light instances: raw 133 draw calls -> about 48 after merging by unique asset."
+  ],
+  "budget": {
+   "triangleTotalInterior": 8732,
+   "drawCallEstimateInterior": 133,
+   "drawCallEstimateInteriorAfterMerge": 48,
+   "triangleTotalExterior": 9522,
+   "drawCallEstimateExterior": 8,
+   "triangleTotalAllIncludingExterior": 18254,
+   "textureMemoryKB": 27200.0,
+   "maxTris": 60000,
+   "status": "within-budget"
+  },
+  "notes": [
+   "Interior and exterior are separate Godot scenes in this project; the building prefab is exterior-only.",
+   "Triangle/draw-call totals are estimates for one instance of the recipe.",
+   "Shell quantities assume 2 m floor grid and 2.4 m wall height.",
+   "Ceiling/roof is not covered by the library; use a procedural plane or add a missing request."
+  ]
+ },
+ "searches": [
+  {
+   "label": "实验台候选",
+   "query": {
+    "label": "实验台候选",
+    "q": "实验台",
+    "top": 5
+   },
+   "totalMatched": 6,
+   "returned": 5,
+   "assets": [
+    {
+     "assetId": "eq.lab-equipment-02",
+     "name": "实验分析台",
+     "tris": 122,
+     "size": [
+      1.366,
+      0.44,
+      0.816
+     ],
+     "quality": "approved",
+     "collision": "proxy-valid",
+     "filePath": "assets/approved/equipment/eq-lab-equipment-02.glb",
+     "score": 104.0
+    },
+    {
+     "assetId": "furn.workbench-01",
+     "name": "工坊工作台",
+     "tris": 226,
+     "size": [
+      1.213,
+      1.072,
+      1.129
+     ],
+     "quality": "approved",
+     "collision": "proxy-valid",
+     "filePath": "assets/approved/furniture/furn-workbench-01.glb",
+     "score": 96.0
+    },
+    {
+     "assetId": "eq-lab-terminal",
+     "name": "实验终端机",
+     "tris": 176,
+     "size": [
+      2.4,
+      1.6,
+      1.853
+     ],
+     "quality": "approved",
+     "collision": "proxy-valid",
+     "filePath": "assets/approved/education/equip.lab-terminal.glb",
+     "score": 55.33
+    },
+    {
+     "assetId": "eq.lab-equipment-01",
+     "name": "实验扫描门",
+     "tris": 240,
+     "size": [
+      1.774,
+      1.27,
+      0.484
+     ],
+     "quality": "approved",
+     "collision": "proxy-valid",
+     "filePath": "assets/approved/equipment/eq-lab-equipment-01.glb",
+     "score": 55.33
+    },
+    {
+     "assetId": "int-door-sliding",
+     "name": "滑动舱门",
+     "tris": 52,
+     "size": [
+      1.257,
+      2.2,
+      0.314
+     ],
+     "quality": "approved",
+     "collision": "missing",
+     "filePath": "assets/approved/interactive/int.door-sliding.glb",
+     "score": 47.33
+    }
+   ]
+  },
+  {
+   "label": "控制终端候选",
+   "query": {
+    "label": "控制终端候选",
+    "q": "控制终端",
+    "top": 5
+   },
+   "totalMatched": 3,
+   "returned": 3,
+   "assets": [
+    {
+     "assetId": "eq.computer-terminal-01",
+     "name": "计算机终端",
+     "tris": 140,
+     "size": [
+      0.571,
+      0.661,
+      0.554
+     ],
+     "quality": "approved",
+     "collision": "proxy-valid",
+     "filePath": "assets/approved/equipment/eq-computer-terminal-01.glb",
+     "score": 72.5
+    },
+    {
+     "assetId": "eq-lab-terminal",
+     "name": "实验终端机",
+     "tris": 176,
+     "size": [
+      2.4,
+      1.6,
+      1.853
+     ],
+     "quality": "approved",
+     "collision": "proxy-valid",
+     "filePath": "assets/approved/education/equip.lab-terminal.glb",
+     "score": 54.5
+    },
+    {
+     "assetId": "eq.control-console-01",
+     "name": "控制台",
+     "tris": 176,
+     "size": [
+      1.024,
+      0.6,
+      1.116
+     ],
+     "quality": "approved",
+     "collision": "proxy-valid",
+     "filePath": "assets/approved/equipment/eq-control-console-01.glb",
+     "score": 54.5
+    }
+   ]
+  },
+  {
+   "label": "照明与装饰候选",
+   "query": {
+    "label": "照明与装饰候选",
+    "q": "吊灯",
+    "category": [
+     "decoration"
+    ],
+    "top": 5
+   },
+   "totalMatched": 1,
+   "returned": 1,
+   "assets": [
+    {
+     "assetId": "deco.ceiling-lamp-01",
+     "name": "方形吊灯",
+     "tris": 60,
+     "size": [
+      0.312,
+      0.598,
+      0.312
+     ],
+     "quality": "approved",
+     "collision": "proxy-valid",
+     "filePath": "assets/approved/decoration/deco-ceiling-lamp-01.glb",
+     "score": 80.0
+    }
+   ]
+  },
+  {
+   "label": "力学设备语义近邻",
+   "query": {
+    "label": "力学设备语义近邻",
+    "q": "力学 实验设备 滑轮 弹簧 测力计",
+    "top": 8
+   },
+   "totalMatched": 7,
+   "returned": 7,
+   "assets": [
+    {
+     "assetId": "eq.lab-equipment-01",
+     "name": "实验扫描门",
+     "tris": 240,
+     "size": [
+      1.774,
+      1.27,
+      0.484
+     ],
+     "quality": "approved",
+     "collision": "proxy-valid",
+     "filePath": "assets/approved/equipment/eq-lab-equipment-01.glb",
+     "score": 110.0
+    },
+    {
+     "assetId": "eq.lab-equipment-02",
+     "name": "实验分析台",
+     "tris": 122,
+     "size": [
+      1.366,
+      0.44,
+      0.816
+     ],
+     "quality": "approved",
+     "collision": "proxy-valid",
+     "filePath": "assets/approved/equipment/eq-lab-equipment-02.glb",
+     "score": 53.0
+    },
+    {
+     "assetId": "eq-lab-terminal",
+     "name": "实验终端机",
+     "tris": 176,
+     "size": [
+      2.4,
+      1.6,
+      1.853
+     ],
+     "quality": "approved",
+     "collision": "proxy-valid",
+     "filePath": "assets/approved/education/equip.lab-terminal.glb",
+     "score": 53.0
+    },
+    {
+     "assetId": "int-door-sliding",
+     "name": "滑动舱门",
+     "tris": 52,
+     "size": [
+      1.257,
+      2.2,
+      0.314
+     ],
+     "quality": "approved",
+     "collision": "missing",
+     "filePath": "assets/approved/interactive/int.door-sliding.glb",
+     "score": 45.0
+    },
+    {
+     "assetId": "furn.stool-01",
+     "name": "高脚凳",
+     "tris": 142,
+     "size": [
+      0.292,
+      0.769,
+      0.281
+     ],
+     "quality": "approved",
+     "collision": "proxy-valid",
+     "filePath": "assets/approved/furniture/furn-stool-01.glb",
+     "score": 45.0
+    },
+    {
+     "assetId": "furn.workbench-01",
+     "name": "工坊工作台",
+     "tris": 226,
+     "size": [
+      1.213,
+      1.072,
+      1.129
+     ],
+     "quality": "approved",
+     "collision": "proxy-valid",
+     "filePath": "assets/approved/furniture/furn-workbench-01.glb",
+     "score": 45.0
+    },
+    {
+     "assetId": "env.platform-01",
+     "name": "金属平台 1.2×1.2 m",
+     "tris": 92,
+     "size": [
+      1.2,
+      0.36,
+      1.2
+     ],
+     "quality": "approved",
+     "collision": "proxy-valid",
+     "filePath": "assets/approved/environment/env-platform-01.glb",
+     "score": 41.0
+    }
+   ]
+  }
+ ],
+ "compact": true
+}

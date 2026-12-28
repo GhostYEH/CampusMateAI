@@ -1,9 +1,0 @@
-{
-  "name": "@campusmate/magicclass-render-service",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "test": "node --experimental-strip-types --test test/*.test.mjs",
-    "build": "node --experimental-strip-types --check src/main.ts"
-  }
-}

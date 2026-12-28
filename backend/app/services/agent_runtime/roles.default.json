@@ -107,13 +107,7 @@
       ],
       "tools": [
         "course.read",
-        "knowledge.search",
-        "interactive_classroom.inspect_context",
-        "interactive_classroom.list",
-        "interactive_classroom.propose",
-        "interactive_classroom.generate",
-        "interactive_classroom.status",
-        "interactive_classroom.open"
+        "knowledge.search"
       ],
       "model_policy": "reasoning_primary"
     },

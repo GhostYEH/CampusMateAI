@@ -1,0 +1,150 @@
+{
+  "contract": "learning-design",
+  "designId": "ld-3965525053b5",
+  "basicInformation": {
+    "subject": "历史",
+    "subjectArea": "history",
+    "topic": "条约体系与近代化探索",
+    "targetAudience": "高中学习者",
+    "audienceCode": "general",
+    "difficulty": 3,
+    "estimatedDuration": 45,
+    "language": "zh-CN"
+  },
+  "learningObjectives": [
+    {
+      "objectiveId": "goal.his.1",
+      "description": "能按时间线列出近代主要条约及其影响",
+      "cognitiveLevel": "remember",
+      "expectedEvidence": "提交与「能按时间线列出近代主要条约及其影响」对应的可观察证据并通过探针判定。",
+      "difficulty": 3,
+      "knowledgePointIds": [
+        "kp.his.treaty"
+      ],
+      "prerequisites": []
+    },
+    {
+      "objectiveId": "goal.his.2",
+      "description": "能比较洋务运动与辛亥革命的主张与局限",
+      "cognitiveLevel": "analyze",
+      "expectedEvidence": "提交与「能比较洋务运动与辛亥革命的主张与局限」对应的可观察证据并通过探针判定。",
+      "difficulty": 3,
+      "knowledgePointIds": [
+        "kp.his.self-strengthen",
+        "kp.his.revolution"
+      ],
+      "prerequisites": []
+    },
+    {
+      "objectiveId": "goal.his.3",
+      "description": "能就新文化运动的历史意义给出有依据的评述",
+      "cognitiveLevel": "evaluate",
+      "expectedEvidence": "提交与「能就新文化运动的历史意义给出有依据的评述」对应的可观察证据并通过探针判定。",
+      "difficulty": 3,
+      "knowledgePointIds": [
+        "kp.his.new-culture"
+      ],
+      "prerequisites": []
+    }
+  ],
+  "knowledgeStructure": [
+    {
+      "knowledgePointId": "kp.his.treaty",
+      "title": "鸦片战争与条约体系",
+      "type": "memory",
+      "difficulty": 2,
+      "keyConcepts": [
+        "鸦片战争与条约体系"
+      ],
+      "sourceRefs": []
+    },
+    {
+      "knowledgePointId": "kp.his.self-strengthen",
+      "title": "洋务运动",
+      "type": "process",
+      "difficulty": 2,
+      "keyConcepts": [
+        "洋务运动"
+      ],
+      "sourceRefs": []
+    },
+    {
+      "knowledgePointId": "kp.his.revolution",
+      "title": "辛亥革命",
+      "type": "memory",
+      "difficulty": 2,
+      "keyConcepts": [
+        "辛亥革命"
+      ],
+      "sourceRefs": []
+    },
+    {
+      "knowledgePointId": "kp.his.new-culture",
+      "title": "新文化运动",
+      "type": "argument",
+      "difficulty": 2,
+      "keyConcepts": [
+        "新文化运动"
+      ],
+      "sourceRefs": []
+    }
+  ],
+  "assessmentDesign": [
+    {
+      "assessmentId": "ab.goal.his.1",
+      "objectiveId": "goal.his.1",
+      "assessmentType": "performance-task",
+      "expectedResult": "依据「能按时间线列出近代主要条约及其影响」提交证据，达到通过标准。",
+      "evaluationCriteria": [
+        {
+          "level": "meets",
+          "criterion": "能按时间线列出近代主要条约及其影响"
+        }
+      ],
+      "knowledgePointIds": [
+        "kp.his.treaty"
+      ]
+    },
+    {
+      "assessmentId": "ab.goal.his.2",
+      "objectiveId": "goal.his.2",
+      "assessmentType": "performance-task",
+      "expectedResult": "依据「能比较洋务运动与辛亥革命的主张与局限」提交证据，达到通过标准。",
+      "evaluationCriteria": [
+        {
+          "level": "meets",
+          "criterion": "能比较洋务运动与辛亥革命的主张与局限"
+        }
+      ],
+      "knowledgePointIds": [
+        "kp.his.self-strengthen",
+        "kp.his.revolution"
+      ]
+    },
+    {
+      "assessmentId": "ab.goal.his.3",
+      "objectiveId": "goal.his.3",
+      "assessmentType": "performance-task",
+      "expectedResult": "依据「能就新文化运动的历史意义给出有依据的评述」提交证据，达到通过标准。",
+      "evaluationCriteria": [
+        {
+          "level": "meets",
+          "criterion": "能就新文化运动的历史意义给出有依据的评述"
+        }
+      ],
+      "knowledgePointIds": [
+        "kp.his.new-culture"
+      ]
+    }
+  ],
+  "quality": {
+    "ok": true,
+    "status": "review",
+    "errors": [],
+    "warnings": []
+  },
+  "provenance": {
+    "deterministic": true,
+    "llmUsed": false
+  }
+}

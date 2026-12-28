@@ -1,0 +1,819 @@
+{
+  "$schema": "https://world-contract.local/schema/world-spec-schema.json",
+  "schemaVersion": "world-spec/2.0",
+  "worldId": "world.photosynthesis-001",
+  "courseId": "course.biology",
+  "chapterId": "chap.photosynthesis",
+  "worldVersion": "2.0.0",
+  "revision": 2,
+  "updatedAt": "2026-12-06T10:00:00+08:00",
+  "title": "光域 · 叶绿体研究站",
+  "englishTitle": "Light Domain",
+  "language": "zh-CN",
+  "worldTheme": "植物生理研究站 · 日光花园 / 青绿玻璃 / 黄铜仪器的 2.5D 聚落",
+  "worldPremise": "光域是一座建在叶绿体观测站上的花园：日光被接收、分拣，再送进碳反应车间。最近分拣台把不同波长的光子送错了通道，研究者需要重新建立一条可复核的证据链。",
+  "worldIdentity": "一座可步行、可进入建筑的开放研究站；花园负责导入与对话，实验站负责光子分拣与评估。",
+  "mainStory": "玩家作为光域见习研究员，从日光花园进入，和导师对话后前往叶绿体实验站，完成光子分拣并提交第一份证据。",
+  "playerRole": "光域见习研究员（Light Domain Intern）",
+  "mainConflict": "波长与受体错配：分拣台把光子送进了错误的反应通道。",
+  "learningMotivation": "只有提交可复核的分拣记录，实验站才会放行下一段碳反应研究。",
+  "tone": "明亮、安静、略带植物学仪器感；不恐怖、不战斗。",
+  "targetAudience": "高中生物学习者（45 分钟单节）",
+  "coordinateSystem": {
+    "units": "meter",
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "handedness": "right-handed",
+    "origin": "日光花园中心地面，Y=0",
+    "axes": {
+      "x": "+X 东，-X 西",
+      "y": "+Y 上",
+      "z": "+Z 南，-Z 北"
+    },
+    "assetConvention": "asset forward +Z, origin center-bottom, minY=0, scale 1 unit = 1 meter",
+    "rotationUnit": "degree",
+    "yawPositive": "counter-clockwise-top-view"
+  },
+  "worldScale": {
+    "bounds": {
+      "x": [-30, 30],
+      "y": [0, 10],
+      "z": [-20, 40]
+    },
+    "size": [60, 10, 60],
+    "playableAreaSqM": 2400,
+    "outdoorRegionCount": 2,
+    "interiorCount": 1,
+    "buildingCount": 1,
+    "targetPlaytimeMinutes": 45,
+    "walkSpeed": 4.5,
+    "runSpeed": 6.2,
+    "fastTravel": false,
+    "rationale": "60×60 m 足够容纳一座实验站、一条主路和一个花园；单节 45 分钟不把时间花在空跑。"
+  },
+  "mapTopology": {
+    "type": "hub-and-spoke",
+    "description": "日光花园为出生与对话枢纽；主路向北通往叶绿体实验站；实验站室内为独立场景。",
+    "mainAxis": "日光花园 → 主路 → 叶绿体实验站 → 室内分拣台",
+    "branches": ["日光花园 → 日光拱门"],
+    "loops": [],
+    "gates": ["quest.01 → 实验站室内"],
+    "whyNotBigger": "单节只承载一个目标与一个评估；地图再大只会增加空跑。"
+  },
+  "chapters": [
+    {
+      "chapterId": "chap.photosynthesis",
+      "title": "光合作用：光反应与碳反应",
+      "status": "released",
+      "isBase": true,
+      "order": 0,
+      "addedInRevision": 0,
+      "summary": "从日光到叶绿体：光反应的分拣与证据记录。",
+      "learningDesignRef": "ld.demo.photosynthesis",
+      "gameDesignRef": "gd.demo.photosynthesis",
+      "unlocks": ["region.chloroplast-lab", "quest.01.light-reaction"]
+    },
+    {
+      "chapterId": "chap.calvin-cycle",
+      "title": "卡尔文循环",
+      "status": "planned",
+      "order": 1,
+      "addedInRevision": 2,
+      "summary": "后续章节：碳固定与能量消耗。",
+      "unlocks": []
+    }
+  ],
+  "expansion": {
+    "mode": "base-plus-patches",
+    "baseRevision": 1,
+    "patchIds": ["patch.001.calvin", "patch.002.calvin-chamber"],
+    "policy": "append-only",
+    "notes": "新章节只追加区域、建筑、NPC、任务与活动；不重生成日光花园与实验站。"
+  },
+  "compatibility": {
+    "minRuntimeSchema": "world-spec/2.0",
+    "backwardCompatibleTo": "1.0.0",
+    "migrationNotes": "v1 的 scenePath / dialogueTree 仍可读；新内容改用 sceneKey / dialogueId。"
+  },
+  "regions": [
+    {
+      "regionId": "region.sunlit-garden",
+      "name": "日光花园",
+      "englishName": "Sunlit Garden",
+      "type": "hub",
+      "chapterId": "chap.photosynthesis",
+      "mapColor": "#DDE6C9",
+      "mapLabel": [0, 30],
+      "theme": "浅色草地、低篱与日光拱门；花园是进入光域的第一站。",
+      "teachingPurpose": "不承载新知识；完成移动、对话、查看目标三项操作。",
+      "gamePurpose": "出生点、导师站位、第一段引导对话与任务接取。",
+      "bounds": { "x": [-30, 30], "y": [0, 6], "z": [10, 40] },
+      "polygon": [
+        [-30, 10],
+        [30, 10],
+        [30, 40],
+        [-30, 40]
+      ],
+      "buildings": [],
+      "npcs": ["npc.mentor"],
+      "interactables": [],
+      "quests": ["quest.01.light-reaction"],
+      "entryCondition": "新游戏开始。",
+      "exitCondition": "与导师完成首次对话并接取任务。",
+      "unlockCondition": { "type": "always" },
+      "connections": [
+        {
+          "to": "region.chloroplast-lab",
+          "via": "path.garden-main",
+          "type": "walk",
+          "direction": "bidirectional",
+          "lengthMeters": 34
+        }
+      ],
+      "revision": { "introducedIn": 0, "stability": "stable" }
+    },
+    {
+      "regionId": "region.chloroplast-lab",
+      "name": "叶绿体实验站",
+      "englishName": "Chloroplast Station",
+      "type": "laboratory",
+      "chapterId": "chap.photosynthesis",
+      "mapColor": "#E6EFEA",
+      "mapLabel": [0, -4],
+      "theme": "青绿玻璃与黄铜框架的实验站；南门朝向日光花园。",
+      "teachingPurpose": "承载 goal.1：光子吸收与光反应的分拣。",
+      "gamePurpose": "第二座设施；室内分拣台与评估入口。",
+      "bounds": { "x": [-14, 14], "y": [0, 9], "z": [-18, 8] },
+      "polygon": [
+        [-14, -18],
+        [14, -18],
+        [14, 8],
+        [-14, 8]
+      ],
+      "buildings": ["building.chloroplast-station"],
+      "npcs": [],
+      "interactables": [],
+      "quests": [],
+      "entryCondition": "完成导师对话后，主路开放。",
+      "exitCondition": "提交光子分拣记录。",
+      "unlockCondition": {
+        "type": "quest-completed",
+        "questId": "quest.01.light-reaction"
+      },
+      "connections": [
+        {
+          "to": "region.sunlit-garden",
+          "via": "path.garden-main",
+          "type": "walk",
+          "direction": "bidirectional",
+          "lengthMeters": 34
+        },
+        {
+          "to": "interior.chloroplast-lab",
+          "via": "portal.lab-entry",
+          "type": "portal",
+          "direction": "bidirectional"
+        }
+      ],
+      "revision": { "introducedIn": 0, "stability": "stable" }
+    }
+  ],
+  "terrain": {
+    "base": {
+      "id": "terrain.base",
+      "name": "花园草地",
+      "y": 0,
+      "material": "ivory-grass",
+      "color": "#DDE6C9"
+    },
+    "layers": [
+      {
+        "id": "terrain.lab-terrace",
+        "name": "实验站台地",
+        "y": 0.3,
+        "bounds": { "x": [-14, 14], "y": [0.3, 0.3], "z": [-18, 8] },
+        "surface": "stone-tile",
+        "color": "#E6EFEA"
+      }
+    ],
+    "ramps": [
+      {
+        "id": "ramp.lab-south",
+        "fromY": 0,
+        "toY": 0.3,
+        "bounds": { "x": [-6, 6], "y": [0, 0.3], "z": [8, 10] },
+        "width": 6,
+        "material": "stone"
+      }
+    ],
+    "cliffs": [],
+    "revision": { "introducedIn": 0, "stability": "stable" }
+  },
+  "paths": [
+    {
+      "pathId": "path.garden-main",
+      "name": "花园主路",
+      "kind": "main",
+      "width": 6,
+      "surface": "stone",
+      "points": [
+        [0, 38],
+        [0, 24],
+        [0, 10],
+        [0, 4]
+      ],
+      "from": "region.sunlit-garden",
+      "to": "region.chloroplast-lab",
+      "bidirectional": true,
+      "traversal": "walk",
+      "maxSlopeDeg": 8,
+      "revision": { "introducedIn": 0, "stability": "stable" }
+    }
+  ],
+  "buildings": [
+    {
+      "buildingId": "building.chloroplast-station",
+      "name": "叶绿体实验站",
+      "theme": "青绿玻璃与黄铜框架；南门朝向花园主路。",
+      "footprint": { "x": [-8, 8], "y": [0.3, 6.3], "z": [-14, -2] },
+      "height": 6.3,
+      "entrance": {
+        "position": [0, 0.3, -2],
+        "facing": "south",
+        "width": 2.4
+      },
+      "interiorId": "interior.chloroplast-lab",
+      "mapColor": "#E6EFEA",
+      "assetRefs": ["env.wall-01", "env.floor-tile-01"],
+      "floors": 1,
+      "collision": "shell",
+      "revision": { "introducedIn": 0, "stability": "stable" }
+    }
+  ],
+  "interiors": [
+    {
+      "interiorId": "interior.chloroplast-lab",
+      "name": "叶绿体实验站 · 室内",
+      "parentBuilding": "building.chloroplast-station",
+      "sceneKey": "interior.chloroplast-lab",
+      "bounds": { "x": [-10, 10], "y": [0, 4.5], "z": [-8, 8] },
+      "spawn": [8, 0, 0],
+      "exitPortal": "portal.lab-exit",
+      "zones": [
+        {
+          "zoneId": "zone.lab-entry",
+          "name": "入口区",
+          "bounds": { "x": [6, 10], "y": [0, 0], "z": [-4, 4] },
+          "type": "entry"
+        },
+        {
+          "zoneId": "zone.photon-bench",
+          "name": "光子分拣区",
+          "bounds": { "x": [-4, 4], "y": [0, 0], "z": [-6, -2] },
+          "type": "experiment"
+        }
+      ],
+      "layoutObjects": [
+        {
+          "id": "obj.lab.door",
+          "label": "南门",
+          "kind": "door",
+          "rect": [8, 10, -1, 1],
+          "position": [9, 0],
+          "assetId": "env.wall-01"
+        },
+        {
+          "id": "obj.lab.console",
+          "label": "光子分拣台",
+          "kind": "console",
+          "rect": [-3, 3, -6, -2],
+          "position": [0, -4],
+          "assetId": "int.holographic-projector-01"
+        },
+        {
+          "id": "obj.lab.bench",
+          "label": "样本工作台",
+          "kind": "table",
+          "rect": [-7, -1, -5, -2],
+          "position": [-4, -3.5],
+          "assetId": "furn.workbench-01"
+        }
+      ],
+      "npcs": [],
+      "interactables": ["int.photon-console"],
+      "quests": ["quest.01.light-reaction"],
+      "assetRefs": [
+        "env.floor-tile-01",
+        "env.wall-01",
+        "furn.workbench-01",
+        "int.holographic-projector-01"
+      ],
+      "revision": { "introducedIn": 0, "stability": "stable" }
+    }
+  ],
+  "landmarks": [
+    {
+      "landmarkId": "landmark.sun-arch",
+      "name": "日光拱门",
+      "kind": "arch",
+      "position": [0, 0, 24],
+      "footprint": { "x": [-2, 2], "y": [0, 5], "z": [22, 26] },
+      "mapIcon": "arch",
+      "assetRefs": ["env.wall-01"],
+      "revision": { "introducedIn": 0, "stability": "stable" }
+    }
+  ],
+  "npcs": [
+    {
+      "npcId": "npc.mentor",
+      "name": "导师",
+      "englishName": "Mentor",
+      "role": "teacher",
+      "title": "光域研究站导师",
+      "chapterId": "chap.photosynthesis",
+      "location": {
+        "scene": "region.sunlit-garden",
+        "position": [4, 0, 30],
+        "facing": "north"
+      },
+      "relatedObjectives": ["goal.1"],
+      "dialogueTopics": ["光反应", "分拣台", "证据记录"],
+      "questIds": ["quest.01.light-reaction"],
+      "interactionRules": {
+        "interact": "talk",
+        "range": 2.5,
+        "repeatable": true,
+        "firstTalkAuto": true,
+        "dialogueId": "dialogue.mentor-intro",
+        "hintLevels": 3,
+        "socratic": true,
+        "errorDiagnosis": true
+      },
+      "characterAssetId": "procedural.npc-capsule",
+      "characterAssetStatus": "placeholder",
+      "requestedCharacterAssetId": "char.mentor-01",
+      "placeholder": {
+        "shape": "capsule",
+        "height": 1.7,
+        "color": "#288278",
+        "accent": "#C67F2D"
+      },
+      "barks": ["先看波长，再看受体。", "分拣台只认可复核的记录。"],
+      "revision": { "introducedIn": 0, "stability": "stable" }
+    }
+  ],
+  "dialogues": [
+    {
+      "dialogueId": "dialogue.mentor-intro",
+      "npcId": "npc.mentor",
+      "startNodeId": "node.intro",
+      "nodes": [
+        {
+          "nodeId": "node.intro",
+          "speaker": "导师",
+          "text": "欢迎来到光域。先把日光当成一组可被分拣的光子，不要急着背反应式。",
+          "next": "node.ask"
+        },
+        {
+          "nodeId": "node.ask",
+          "speaker": "导师",
+          "text": "你准备先看哪一步？",
+          "choices": [
+            {
+              "choiceId": "choice.light",
+              "text": "先看光反应",
+              "next": "node.light",
+              "effects": [{ "type": "set-flag", "target": "flag.light-path", "value": true }]
+            },
+            {
+              "choiceId": "choice.equipment",
+              "text": "先看分拣台",
+              "next": "node.equipment",
+              "effects": [{ "type": "set-flag", "target": "flag.equipment-path", "value": true }]
+            }
+          ]
+        },
+        {
+          "nodeId": "node.light",
+          "speaker": "导师",
+          "text": "光反应先把光能转成 ATP 与 NADPH；波长和受体决定哪条通道被打开。",
+          "next": "node.end"
+        },
+        {
+          "nodeId": "node.equipment",
+          "speaker": "导师",
+          "text": "分拣台会按波长与受体类型判定；你提交的每一步都要能回查。",
+          "next": "node.end"
+        },
+        {
+          "nodeId": "node.end",
+          "speaker": "导师",
+          "text": "去室内光子分拣台，完成第一份分拣记录。",
+          "next": null
+        }
+      ],
+      "revision": { "introducedIn": 0, "stability": "stable" }
+    }
+  ],
+  "quests": [
+    {
+      "questId": "quest.01.light-reaction",
+      "title": "光反应：光子分拣",
+      "type": "main",
+      "chapterId": "chap.photosynthesis",
+      "giver": "npc.mentor",
+      "regionId": "region.sunlit-garden",
+      "prerequisites": [],
+      "objectiveIds": ["goal.1"],
+      "objectives": [
+        {
+          "objectiveId": "goal.1",
+          "title": "按波长与受体完成光子分拣",
+          "description": "把光子分配到正确的光系统通道，并说明吸收与能量转换依据。",
+          "type": "practice",
+          "knowledgePointIds": ["kp.light-reaction", "kp.photon-absorption"],
+          "activityIds": ["act.01.photon-sort"],
+          "assessmentId": "assess.photon-sort",
+          "required": true,
+          "order": 0
+        }
+      ],
+      "activityIds": ["act.01.photon-sort"],
+      "evidenceIds": ["ev.photon-sort"],
+      "evidence": [
+        {
+          "evidenceId": "ev.photon-sort",
+          "title": "光子分拣记录",
+          "type": "record",
+          "producedByActivityId": "act.01.photon-sort",
+          "assessmentId": "assess.photon-sort",
+          "required": true,
+          "artifactSchema": "photon-sort-record/1.0",
+          "description": "每个光子的波长、受体与通道分配，以及一次错误回查。"
+        }
+      ],
+      "completion": "提交一份通过评估的光子分拣记录。",
+      "rewards": {
+        "unlockRegions": ["region.chloroplast-lab"],
+        "unlockQuests": [],
+        "items": ["item.photon-badge"],
+        "completeWorld": false
+      },
+      "mapBadge": [4, 30],
+      "unlockCondition": { "type": "always" },
+      "repeatable": false,
+      "order": 0,
+      "revision": { "introducedIn": 0, "stability": "stable" }
+    }
+  ],
+  "activities": [
+    {
+      "activityId": "act.01.photon-sort",
+      "title": "光子分拣",
+      "type": "classification",
+      "mode": "challenge",
+      "chapterId": "chap.photosynthesis",
+      "regionId": "interior.chloroplast-lab",
+      "interactableId": "int.photon-console",
+      "objectiveIds": ["goal.1"],
+      "knowledgePointIds": ["kp.light-reaction", "kp.photon-absorption"],
+      "gameDesignTaskIds": ["task.1"],
+      "required": true,
+      "interaction": {
+        "type": "sort",
+        "actions": ["inspect", "assign", "submit"],
+        "validator": "biology.photon-sort",
+        "inputSchema": "photon-sort-input/1.0",
+        "params": { "columns": 4, "rows": 2, "requireReason": true },
+        "maxAttempts": 3,
+        "timeLimitSeconds": 600,
+        "hintLadder": [
+          "先读波长，再判断受体。",
+          "检查是否把 680 nm 与 700 nm 送进了同一通道。",
+          "回查一次错误分拣，说明哪条吸收曲线支持你的选择。"
+        ],
+        "successFeedback": "分拣通道与吸收依据一致，记录已入库。",
+        "failureFeedback": "系统标出第一个错配光子；请回查该波长对应的受体。"
+      },
+      "assessmentId": "assess.photon-sort",
+      "execution": {
+        "status": "available",
+        "validatorId": "biology.photon-sort",
+        "runtime": "godot.activity-console"
+      },
+      "note": "分拣结果写入 ev.photon-sort；不使用 LLM 临场判分。",
+      "revision": { "introducedIn": 0, "stability": "stable" }
+    }
+  ],
+  "interactables": [
+    {
+      "interactableId": "int.photon-console",
+      "name": "光子分拣台",
+      "kind": "matrix-console",
+      "location": {
+        "scene": "interior.chloroplast-lab",
+        "position": [0, 0, -4],
+        "facing": "south"
+      },
+      "assetRefs": ["int.holographic-projector-01"],
+      "interaction": "use-console",
+      "activityId": "act.01.photon-sort",
+      "state": "available",
+      "prompt": "开始光子分拣",
+      "highlight": true,
+      "revision": { "introducedIn": 0, "stability": "stable" }
+    }
+  ],
+  "spawnPoints": {
+    "spawn.player.start": {
+      "scene": "region.sunlit-garden",
+      "position": [0, 0, 36],
+      "facing": [0, 0, -1],
+      "spawnType": "player-start",
+      "description": "花园南侧入口。"
+    },
+    "spawn.player.lab-exit": {
+      "scene": "region.chloroplast-lab",
+      "position": [0, 0.3, -2],
+      "facing": [0, 0, 1],
+      "spawnType": "portal-target"
+    },
+    "spawn.lab.interior": {
+      "scene": "interior.chloroplast-lab",
+      "position": [8, 0, 0],
+      "facing": [-1, 0, 0],
+      "spawnType": "portal-target"
+    }
+  },
+  "portals": [
+    {
+      "portalId": "portal.lab-entry",
+      "name": "实验站南门",
+      "from": {
+        "scene": "region.chloroplast-lab",
+        "position": [0, 0.3, -2],
+        "facing": "south"
+      },
+      "to": {
+        "scene": "interior.chloroplast-lab",
+        "spawn": "spawn.lab.interior",
+        "position": [8, 0, 0]
+      },
+      "trigger": "interact",
+      "interactionText": "进入叶绿体实验站",
+      "fadeSeconds": 0.3,
+      "exitPortalId": "portal.lab-exit",
+      "revision": { "introducedIn": 0, "stability": "stable" }
+    },
+    {
+      "portalId": "portal.lab-exit",
+      "name": "实验站出口",
+      "from": {
+        "scene": "interior.chloroplast-lab",
+        "position": [9, 0, 0],
+        "facing": "east"
+      },
+      "to": {
+        "scene": "region.chloroplast-lab",
+        "spawn": "spawn.player.lab-exit",
+        "position": [0, 0.3, -2]
+      },
+      "trigger": "interact",
+      "interactionText": "离开实验站",
+      "fadeSeconds": 0.3,
+      "exitPortalId": "portal.lab-entry",
+      "revision": { "introducedIn": 0, "stability": "stable" }
+    }
+  ],
+  "navigation": {
+    "outdoor": {
+      "navId": "nav.outdoor",
+      "sceneKey": "world.outdoor",
+      "bounds": { "x": [-30, 30], "y": [0, 10], "z": [-20, 40] },
+      "cellSize": 0.25,
+      "cellHeight": 0.2,
+      "agentRadius": 0.45,
+      "agentHeight": 1.8,
+      "stepHeight": 0.35,
+      "maxSlopeDeg": 30,
+      "walkable": ["terrain.base", "terrain.lab-terrace", "ramp.lab-south", "path.garden-main"],
+      "blocked": ["building.chloroplast-station"],
+      "bridges": [],
+      "bakeMode": "editor-offline"
+    },
+    "interiors": [
+      {
+        "navId": "nav.chloroplast-lab",
+        "sceneKey": "interior.chloroplast-lab",
+        "bounds": { "x": [-10, 10], "y": [0, 4.5], "z": [-8, 8] },
+        "agentRadius": 0.4,
+        "stepHeight": 0.3,
+        "maxSlopeDeg": 30
+      }
+    ],
+    "pathfinding": {
+      "npcStatic": true,
+      "companionAgent": "NavigationAgent3D",
+      "player": "CharacterBody3D.move_and_slide",
+      "avoidDynamic": false
+    }
+  },
+  "assetReferences": [
+    {
+      "assetId": "env.wall-01",
+      "name": "模块墙",
+      "category": "environment",
+      "usedIn": ["building.chloroplast-station", "interior.chloroplast-lab"],
+      "role": "实验站外壳与室内隔墙",
+      "estimatedCount": 24,
+      "placementRule": "沿 0.4 m 网格对齐，首层贴地。",
+      "revision": { "introducedIn": 0, "stability": "stable" }
+    },
+    {
+      "assetId": "env.floor-tile-01",
+      "name": "地砖",
+      "category": "environment",
+      "usedIn": ["interior.chloroplast-lab"],
+      "role": "室内地面",
+      "estimatedCount": 40,
+      "placementRule": "1×1 m 平铺，不旋转。",
+      "revision": { "introducedIn": 0, "stability": "stable" }
+    },
+    {
+      "assetId": "furn.workbench-01",
+      "name": "工作台",
+      "category": "furniture",
+      "usedIn": ["interior.chloroplast-lab"],
+      "role": "样本工作台",
+      "estimatedCount": 1,
+      "placementRule": "靠西墙，面向分拣台。",
+      "revision": { "introducedIn": 0, "stability": "stable" }
+    },
+    {
+      "assetId": "int.holographic-projector-01",
+      "name": "全息投影台",
+      "category": "interactive",
+      "usedIn": ["interior.chloroplast-lab"],
+      "role": "光子分拣台",
+      "estimatedCount": 1,
+      "placementRule": "室内中心偏北，面向入口。",
+      "revision": { "introducedIn": 0, "stability": "stable" }
+    },
+    {
+      "assetId": "deco.plant-01",
+      "name": "盆栽",
+      "category": "decoration",
+      "usedIn": ["region.sunlit-garden"],
+      "role": "花园低篱与入口点缀",
+      "estimatedCount": 12,
+      "placementRule": "沿路缘随机 15–25° 旋转，不参与碰撞。",
+      "revision": { "introducedIn": 0, "stability": "stable" }
+    }
+  ],
+  "missingAssets": [
+    {
+      "requestId": "char.mentor-01",
+      "type": "character",
+      "priority": "P0",
+      "reason": "Asset Manifest 没有导师角色模型；当前只能用程序化胶囊占位。",
+      "fallback": "procedural.npc-capsule + Label3D 名牌",
+      "spec": {
+        "height": "1.70 m",
+        "style": "rounded low-poly, ivory/teal/gold",
+        "rig": "humanoid",
+        "animations": ["idle", "walk", "talk", "point"]
+      },
+      "status": "requested"
+    }
+  ],
+  "learningMappings": [
+    {
+      "objectiveId": "goal.1",
+      "objectiveSummary": "按波长与受体完成光子分拣，并用吸收依据解释通道选择。",
+      "knowledgePointIds": ["kp.light-reaction", "kp.photon-absorption"],
+      "questIds": ["quest.01.light-reaction"],
+      "activityIds": ["act.01.photon-sort"],
+      "regionIds": ["region.chloroplast-lab", "interior.chloroplast-lab"],
+      "npcIds": ["npc.mentor"],
+      "interactableIds": ["int.photon-console"],
+      "assessmentId": "assess.photon-sort",
+      "evidenceId": "ev.photon-sort",
+      "gameDesignTaskIds": ["task.1"],
+      "evidenceDescription": "光子分拣记录：波长、受体、通道与一次错误回查。",
+      "chapterId": "chap.photosynthesis",
+      "revision": { "introducedIn": 0, "stability": "stable" }
+    }
+  ],
+  "knowledgePointCoverage": [
+    {
+      "knowledgePointId": "kp.light-reaction",
+      "activityIds": ["act.01.photon-sort"],
+      "regionIds": ["interior.chloroplast-lab"],
+      "npcIds": ["npc.mentor"],
+      "assessmentId": "assess.photon-sort",
+      "chapterId": "chap.photosynthesis",
+      "revision": { "introducedIn": 0, "stability": "stable" }
+    },
+    {
+      "knowledgePointId": "kp.photon-absorption",
+      "activityIds": ["act.01.photon-sort"],
+      "regionIds": ["interior.chloroplast-lab"],
+      "npcIds": ["npc.mentor"],
+      "assessmentId": "assess.photon-sort",
+      "chapterId": "chap.photosynthesis",
+      "revision": { "introducedIn": 0, "stability": "stable" }
+    }
+  ],
+  "assessmentPlan": [
+    {
+      "assessmentId": "assess.photon-sort",
+      "objectiveId": "goal.1",
+      "evidenceId": "ev.photon-sort",
+      "validator": "biology.photon-sort",
+      "required": true,
+      "passCriteria": [
+        "每个光子的波长与受体匹配",
+        "通道分配与吸收曲线一致",
+        "至少一次错误回查能指出错配原因"
+      ],
+      "feedback": {
+        "success": "分拣通道与吸收依据一致，记录已入库。",
+        "failure": "系统标出第一个错配光子；请回查该波长对应的受体。",
+        "partial": "部分光子正确；先修正 680 nm 与 700 nm 的通道分配。"
+      },
+      "weight": 100,
+      "scoring": { "maxScore": 100, "passingScore": 80, "attempts": 3 },
+      "chapterId": "chap.photosynthesis",
+      "revision": { "introducedIn": 0, "stability": "stable" }
+    }
+  ],
+  "telemetry": [
+    { "event": "world.enter", "payload": ["worldId", "sessionId", "timestamp", "revision"] },
+    { "event": "activity.submit", "payload": ["worldId", "activityId", "assessmentId", "attempt", "score"] }
+  ],
+  "performanceBudget": {
+    "renderer": "gl_compatibility",
+    "platform": "web",
+    "targetFps": 60,
+    "minFps": 30,
+    "resolution": { "design": "1280×720", "max": "1920×1080" },
+    "drawCalls": { "outdoorMax": 120, "interiorMax": 80, "visibleMax": 160 },
+    "triangles": { "visibleMax": 80000 },
+    "textures": { "maxSize": 1024, "memoryMB": 24 },
+    "memory": { "totalMB": 160 },
+    "shadows": { "enabled": true, "mapSize": 1024 },
+    "postProcessing": { "ssao": false, "ssr": false, "volumetricFog": false },
+    "loading": { "threaded": ["interior.chloroplast-lab"], "unloadOnExit": true }
+  },
+  "artDirection": {
+    "styleName": "Polished Stylized Isometric 2.5D",
+    "qualityTier": "Balanced Quality",
+    "camera": {
+      "projection": "orthogonal",
+      "azimuthDeg": 45,
+      "elevationDeg": 35.264,
+      "orthoSize": 20,
+      "followPlayer": true,
+      "rotate": false
+    },
+    "palette": {
+      "ivory": "#EADCC4",
+      "teal": "#288278",
+      "gold": "#C67F2D",
+      "grass": "#DDE6C9"
+    },
+    "lighting": { "key": "warm 0xFFF0D6", "fill": "cool teal 0xBFE4DD", "shadows": "PCFSoft" },
+    "materials": { "defaultRoughness": 0.78, "textureMaxSize": 1024 },
+    "iconography": { "light": "四束光 + 叶绿体轮廓", "evidence": "盖章的记录卡" }
+  },
+  "buildNotes": {
+    "runtimeRules": [
+      "运行时只读 WorldSpec，不把坐标散落到脚本里。",
+      "室内独立加载，退出卸载。",
+      "分拣判定使用 validator 注册表，不调用 LLM。"
+    ]
+  },
+  "provenance": {
+    "generatedBy": "agent.world-design",
+    "generatorVersion": "2.0.0",
+    "generatedAt": "2026-12-06T10:00:00+08:00",
+    "sourceInputs": ["ld.demo.photosynthesis", "gd.demo.photosynthesis"],
+    "model": "demo",
+    "confidence": 0.9,
+    "notes": "示例世界，用于展示 17 类合同的完整写法。"
+  },
+  "quality": {
+    "status": "pass",
+    "errors": [],
+    "warnings": [],
+    "checkedAt": "2026-12-06T10:00:00+08:00",
+    "rulesVersion": "1.0.0"
+  },
+  "extensions": {
+    "godot": {
+      "sceneKeyMap": {
+        "interior.chloroplast-lab": "res://scenes/interiors/ChloroplastLab.tscn"
+      }
+    }
+  }
+}

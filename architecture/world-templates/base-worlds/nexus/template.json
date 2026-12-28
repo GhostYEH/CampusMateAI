@@ -1,0 +1,45 @@
+{
+  "templateId": "tpl.nexus",
+  "version": "1.0.0",
+  "title": "数字抽象枢纽",
+  "englishTitle": "Abstract Nexus",
+  "subtitle": "一座环形节点世界：接口门、路由环、终端厅、服务器舱、数据瀑布、根节点核心。",
+  "theme": "冷白、深蓝与青绿光带；节点、环线、数据瀑布与浮台组成的数字抽象空间。",
+  "grammar": "grammar.digital-world",
+  "biome": "biome.abstract-void",
+  "subjectAreas": [
+    "computer-science",
+    "mathematics",
+    "interdisciplinary",
+    "engineering"
+  ],
+  "colors": {
+    "skyTop": "#1E2A44",
+    "skyHorizon": "#5A7A8A",
+    "ground": "#2E3E50",
+    "path": "#4A6A78",
+    "structure": "#3E5A6A",
+    "accent": "#3ED0C0",
+    "gold": "#E0B050",
+    "regionDefault": "#3A4E60"
+  },
+  "counts": {
+    "regions": 7,
+    "buildings": 4,
+    "interiors": 2,
+    "npcs": 5,
+    "knowledgeSlots": 4,
+    "paths": 6,
+    "interactables": 7
+  },
+  "playableLoop": [
+    "与引导员对话",
+    "查看地图碑",
+    "进入至少一座建筑",
+    "点亮三处教学知识槽",
+    "在终审终端完成模板校准"
+  ],
+  "specPath": "res://data/templates/tpl.nexus.json",
+  "entryScene": "res://scenes/template/TemplateWorld.tscn",
+  "baseWorld": true
+}

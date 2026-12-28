@@ -1,0 +1,120 @@
+{
+  "schemaVersion": "course-spec/1.0",
+  "courseId": "course.literature.modern-chinese",
+  "courseName": "现代汉语与文学阅读",
+  "subject": "语言文学",
+  "subjectArea": "literature",
+  "educationLevel": "undergraduate",
+  "description": "梳理词义、修辞与散文叙事结构，结合文学流派与议论文论证完成阅读理解与评述。",
+  "language": "zh-CN",
+  "chapters": [
+    {
+      "chapterId": "chap.lit.reading.rhetoric",
+      "index": 1,
+      "title": "词义修辞与散文叙事",
+      "summary": "梳理词义、修辞与散文叙事结构，结合文学流派与议论文论证完成阅读理解与评述。",
+      "topics": [
+        "词义辨析与修辞手法",
+        "散文叙事结构",
+        "主要文学流派",
+        "议论文论证方法"
+      ],
+      "learningObjectives": [
+        {
+          "objectiveId": "goal.lit.1",
+          "statement": "能辨识常见修辞手法并分析其表达效果",
+          "cognitiveLevel": "understand"
+        },
+        {
+          "objectiveId": "goal.lit.2",
+          "statement": "能梳理散文的叙事线索与结构安排",
+          "cognitiveLevel": "analyze"
+        },
+        {
+          "objectiveId": "goal.lit.3",
+          "statement": "能就文本观点撰写有依据的评述",
+          "cognitiveLevel": "evaluate"
+        }
+      ],
+      "prerequisites": [],
+      "difficulty": 2,
+      "assessmentRequirements": [
+        "章节目标对应的探针判定"
+      ],
+      "sourceReferences": []
+    }
+  ],
+  "topics": [
+    {
+      "knowledgePointId": "kp.lit.rhetoric",
+      "title": "词义辨析与修辞手法",
+      "chapterId": "chap.lit.reading.rhetoric",
+      "cognitiveLevel": "understand",
+      "kind": "concept",
+      "sourceReferences": []
+    },
+    {
+      "knowledgePointId": "kp.lit.narrative",
+      "title": "散文叙事结构",
+      "chapterId": "chap.lit.reading.rhetoric",
+      "cognitiveLevel": "understand",
+      "kind": "concept",
+      "sourceReferences": []
+    },
+    {
+      "knowledgePointId": "kp.lit.school",
+      "title": "主要文学流派",
+      "chapterId": "chap.lit.reading.rhetoric",
+      "cognitiveLevel": "understand",
+      "kind": "concept",
+      "sourceReferences": []
+    },
+    {
+      "knowledgePointId": "kp.lit.argument",
+      "title": "议论文论证方法",
+      "chapterId": "chap.lit.reading.rhetoric",
+      "cognitiveLevel": "understand",
+      "kind": "concept",
+      "sourceReferences": []
+    }
+  ],
+  "learningObjectives": [
+    {
+      "objectiveId": "goal.lit.1",
+      "statement": "能辨识常见修辞手法并分析其表达效果",
+      "cognitiveLevel": "understand",
+      "knowledgePointIds": [
+        "kp.lit.rhetoric"
+      ]
+    },
+    {
+      "objectiveId": "goal.lit.2",
+      "statement": "能梳理散文的叙事线索与结构安排",
+      "cognitiveLevel": "analyze",
+      "knowledgePointIds": [
+        "kp.lit.narrative",
+        "kp.lit.school"
+      ]
+    },
+    {
+      "objectiveId": "goal.lit.3",
+      "statement": "能就文本观点撰写有依据的评述",
+      "cognitiveLevel": "evaluate",
+      "knowledgePointIds": [
+        "kp.lit.argument"
+      ]
+    }
+  ],
+  "prerequisites": [],
+  "difficulty": 2,
+  "assessmentRequirements": [],
+  "sourceReferences": [],
+  "missingInformation": [],
+  "parseMetadata": {
+    "inputMode": "fixture",
+    "documents": [],
+    "deterministic": true,
+    "llmUsed": false,
+    "warnings": []
+  }
+}
