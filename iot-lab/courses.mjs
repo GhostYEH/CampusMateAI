@@ -1,4 +1,5 @@
 import {fieldInteraction} from '../architecture/ai-learning-loop/course/field-plan.mjs'
+import {experimentFor} from '../architecture/ai-learning-loop/course/simulations.mjs'
 import {inquiries} from './inquiry.mjs'
 import {searchSteps} from '../world-design-app/public/classroom-models.js'
 const a=(title,plan,authored,hardware)=>({title,interaction:fieldInteraction(plan,authored),hardware});
@@ -30,4 +31,9 @@ const beat = {
     beats:[1,0,0,1], subdivisions:1, prompt:'先听示范，再点亮有鼓声的位置。再次按同一格可以取消。'
   }}
 }
-export const courses = [binary,pair,order,friction,language,beat,...inquiries]
+function physics(topic) {
+  const {model,variable,observable,inputUnit,resultUnit,values,controls,prompt}=experimentFor(topic)
+  return a('物理｜'+topic,{mode:'simulation',params:{model,variable,observable,inputUnit,resultUnit,values,controls,prompt}})
+}
+export const courses = [binary,pair,order,friction,language,beat,...inquiries,
+  physics('单摆的周期'),physics('欧姆定律')]

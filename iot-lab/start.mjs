@@ -7,7 +7,7 @@ import {readdir,readFile,lstat} from 'node:fs/promises'
 import { WebSocketServer, createWebSocketStream } from 'ws'
 import { Aedes } from 'aedes'
 import { deviceBroker } from './device.mjs'
-import { build, game, root, fonts, portable } from './paths.mjs'
+import { build, game, root, fonts, portable, modelAssets } from './paths.mjs'
 import { courses } from './courses.mjs'
 import { importActivities } from './public/import.mjs'
 import { verifyAssets } from './preflight.mjs'
@@ -105,6 +105,7 @@ export async function serve(port=defaultPort,deviceOptions=null) {
     if (/^\/play\/index(?:\.[a-z-]+)*\.(?:js|png|pck|wasm)$/.test(p)) return file(build,path.basename(p))
     if (/^\/game\/hewang-font\/(?:coverage\.json|HeWangExt\d+\.ttf)$/.test(p)) return file(fonts,path.basename(p))
     if (p === '/mqtt.min.js') return file(root,'node_modules/mqtt/dist/mqtt.min.js')
+    if (modelAssets.has(p)) return file(root,modelAssets.get(p))
     if (p === '/assets/campus/heyu/Heyu.svg') return file(root,'public/assets/campus/heyu/Heyu.svg')
     if (p === '/'&&portable)return respond(200,readFileSync(path.join(root,'public/index.html'),'utf8')
       .replace('id="local"','id="local" hidden').replace('在河湾学苑生成课程后，用「读取本机课程」刷新列表，或用','此演示包仅含示例。用'),mime['.html'])

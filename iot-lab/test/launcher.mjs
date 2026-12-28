@@ -45,7 +45,7 @@ async function cycle(duplicate,mode='regular'){
     const home=await (await fetch(url)).text()
     assert(home.includes('物联网实验室'))
     assert.equal(home.includes('id="local" hidden'),offline)
-    assert.equal((await (await fetch(url+'/api/courses')).json()).length,10)
+    assert.equal((await (await fetch(url+'/api/courses')).json()).length,12)
     if(duplicate) {
       const second=run(command,...args)
       for(let i=0;i<50&&second.running();i++)await sleep(110)

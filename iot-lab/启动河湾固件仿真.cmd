@@ -8,7 +8,7 @@ if errorlevel 1 (
   echo This project needs Node.js 22.19+ and Python 3.10+. The offline demo bundles both.
   goto failure
 )
-node --input-type=module -e "await Promise.all(['aedes','mqtt','ws'].map(k=>import(k)))" >nul 2>nul
+node --input-type=module -e "await Promise.all(['aedes','mqtt','three','ws'].map(k=>import(k)))" >nul 2>nul
 if errorlevel 1 (
   call npm ci --no-audit --no-fund --ignore-scripts
   if errorlevel 1 goto failure

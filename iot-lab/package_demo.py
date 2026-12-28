@@ -55,7 +55,7 @@ process.stdout.write(JSON.stringify(courses.map(normalize)))"""
     result = subprocess.run([node, '--input-type=module', '-e', js], cwd=ROOT,
                             capture_output=True, check=True, encoding='utf-8')
     courses = json.loads(result.stdout)
-    if len(courses) != 10:
+    if len(courses) != 12:
         raise ValueError('Review the example count before publishing')
     return ('export const courses = ' + result.stdout + '\n').encode()
 
@@ -87,7 +87,16 @@ def dependency_files():
               'example', 'benchmark', 'fixtures', 'docs', 'spec', 'scripts-dev'}
     for file in sorted(base.rglob('*')):
         parts = file.relative_to(base).parts
-        if not file.is_file() or any(p in ignore or p.startswith('.') for p in parts):
+        if not file.is_file():
+            continue
+        if parts[0] == 'three':
+            # The workbench only imports the WebGL build and two pure JS add-ons.
+            if file.relative_to(base / 'three').as_posix() not in {
+                'LICENSE', 'package.json', 'build/three.module.js', 'build/three.core.js',
+                'examples/jsm/controls/OrbitControls.js', 'examples/jsm/geometries/RoundedBoxGeometry.js',
+            }:
+                continue
+        elif any(p in ignore or p.startswith('.') for p in parts):
             continue
         if file.suffix in {'.map', '.ts', '.yml', '.yaml', '.lock'}:
             continue
@@ -133,7 +142,10 @@ def contents(node, notices):
     items += [BASE + 'public/' + f for f in ['index.html', 'lab.css', 'app.mjs', 'binding.mjs',
               'exploration.mjs', 'import.mjs', 'record.mjs', 'serial.mjs', 'radio.mjs',
               'board.mjs', 'diagnostics.mjs', 'session.mjs', 'timing.mjs', 'samples.mjs', 'review.mjs',
-              'focus-cue.mjs', 'live-view.mjs', 'assets/campus/heyu/Heyu.svg']]
+              'focus-cue.mjs', 'live-view.mjs', 'assets/campus/heyu/Heyu.svg',
+              'model-lab.mjs', 'model-lab.css', 'model-spec.mjs', 'model-scene.mjs',
+              'visualize/expr.mjs', 'visualize/rail.mjs', 'visualize/spatial.mjs', 'visualize/LICENSE']]
+    items += ['world-design-app/public/classroom-models.js']
     items += [ASSETS + 'index.' + f for f in ['html', 'js', 'wasm', 'pck', 'icon.png',
               'apple-touch-icon.png', 'png', 'audio.position.worklet.js', 'audio.worklet.js']]
     items += ['godot-client/data/bundle.world.shell.hewang.json', FONTS + 'coverage.json',

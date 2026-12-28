@@ -10,7 +10,7 @@ if errorlevel 1 (
 )
 node -e "const [a,b]=process.versions.node.split('.').map(Number);if(a<22||(a===22&&b<19)){console.error('Please use Node.js 22.19 or newer.');process.exit(1)}"
 if errorlevel 1 goto failure
-node --input-type=module -e "await Promise.all(['aedes','mqtt','ws'].map(k=>import(k)))" >nul 2>nul
+node --input-type=module -e "await Promise.all(['aedes','mqtt','three','ws'].map(k=>import(k)))" >nul 2>nul
 if errorlevel 1 (
   call npm ci --no-audit --no-fund --ignore-scripts
   if errorlevel 1 goto failure

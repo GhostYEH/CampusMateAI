@@ -32,7 +32,7 @@ function prerequisites() {
   if (major < 22 || (major === 22 && minor < 19)) throw Error("请安装 Node.js 22.19 或更高版本");
   if (!existsSync(python)) throw Error("请先按 README 初始化 backend/.venv");
   for (const file of ["webreact/node_modules/vite/bin/vite.js", "iot-lab/node_modules/aedes/package.json",
-    "iot-lab/node_modules/mqtt/package.json", "iot-lab/node_modules/ws/package.json",
+    "iot-lab/node_modules/mqtt/package.json", "iot-lab/node_modules/ws/package.json", "iot-lab/node_modules/three/package.json",
     "world-design-app/server.js", "iot-lab/start.mjs"]) {
     if (!existsSync(join(root, file))) throw Error("缺少 " + file + "，请按 README 初始化依赖");
   }

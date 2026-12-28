@@ -7,6 +7,7 @@ import { connectWiFi } from './radio.mjs'
 import { connectUSB } from './serial.mjs'
 import { timingDialog } from './timing.mjs'
 import { reviewLesson } from './review.mjs'
+import { modelLab } from './model-lab.mjs'
 const $=id=>document.getElementById(id)
 const show=(id,value)=>$(id).textContent=value
 let heyuTimer
@@ -38,12 +39,13 @@ function expand(on) {
   $('expand').setAttribute('aria-pressed',String(on))
 }
 $('expand').onclick=()=>expand(!document.body.classList.contains('expanded'))
+const models=modelLab({choose,guide:guideMessage,save:saveEvidence,create:addModelCourse})
 $('heyuTrigger').onclick=()=>{
   const root=$('heyu')
   const open=root.dataset.open==='true'
   root.dataset.open=String(!open)
   $('heyuTrigger').setAttribute('aria-expanded',String(!open))
-  if(!open)guideMessage('我会陪你观察场景、灯环和设备回传。遇到问题就点我。','welcome')
+  if(!open)guideMessage(models.hint()||'我会陪你观察场景、灯环和设备回传。遇到问题就点我。','welcome')
 }
 function log(msg) {
   const li=document.createElement('li')
@@ -72,6 +74,19 @@ function counts() {
   $('showReview').disabled=$('save').disabled=!(r.total||r.samples||r.timing)||session.waiting||!!session.frame?.busy
 }
 const session=new LabSession({send,display,sky:night=>{show('day',night?'夜晚':'白天');counts()},log,notice,change:enable})
+let openAfterLoad=false
+function addModelCourse(lesson) {
+  let index=courses.findIndex(c=>c.title===lesson.title&&JSON.stringify(c.interaction)===JSON.stringify(lesson.interaction))
+  if(index<0) {
+    if(courses.length>=3000)return notice('本页活动过多，请先下载题目，刷新后再导入。')
+    manual.push(lesson)
+    index=courses.push(lesson)-1
+    listCourses()
+  }
+  $('course').value=String(index)
+  notice()
+  loadCourse(true)
+}
 function activeDevice(){
     if(usb&&!usb.hasTiming||radio?.connected&&!radio.hasTiming){
       notice('设备未声明计时能力。请更新配套固件，或断开设备使用网页计时。')
@@ -160,6 +175,7 @@ function enable() {
   counts()
   focusCue.sync()
   const blocked=!session.canAct
+  models.sync(!blocked)
   for(const btn of document.querySelectorAll('#choices button,#dial button')) btn.disabled=blocked
   $('diagnostics').hidden=!(usb||radio?.connected)
   $('diagnostics').disabled=blocked||$('local').disabled
@@ -167,6 +183,7 @@ function enable() {
   $('timing').disabled=blocked||$('local').disabled||$('serial').disabled&&!radio
   for(const el of [$('light'),$('dark'),$('bright')]) el.disabled=!session.online||!session.ready||hasSensor
   if(session.ready&&!session.screen){
+    models.clear()
     if(screen){
       screen=null
       radio?.render(null,0)
@@ -185,8 +202,9 @@ function enable() {
     $('engine').classList.remove('up')
   }
 }
-function loadCourse(){
+function loadCourse(openModel=false){
   focusCue.clear()
+  openAfterLoad=openModel
   const course=courses[Number($('course').value)]
   session.load(course)
   if(course?.title)guideMessage('已切换到“'+course.title+'”。先读一遍任务，再让设备帮你验证。','info')
@@ -197,7 +215,7 @@ window.hewangLab.failed=msg=>fault(String(msg||'三维课堂加载失败。'))
 $('game').src='/play/index.html?world=world.shell.hewang'
 setInterval(()=>session.tick(),650)
 setTimeout(()=>{if(!session.ready)notice('场景加载时间较长。请确认浏览器已开启硬件加速，必要时刷新页面。')},60000)
-function display(packet) {
+function display(packet,observation) {
   fault('')
   if(/^(设备响应较慢|场景加载时间较长)/.test($('notice').textContent))notice()
   show('engine','Godot 已就绪')
@@ -237,6 +255,11 @@ function display(packet) {
   $('feedback').className=screen.ok===true?'good':screen.ok===false||screen.feedback.startsWith('再想')?'warn':''
   guideMessage(screen.ok===true?'完成得很好。把这次结果和灯环状态一起记下来吧。':screen.ok===false?'再观察一次中点和区间，河羽陪你重新试。':'先看灯环颜色，再用旋钮选中答案。',screen.ok===true?'success':screen.ok===false?'alert':'info')
   log('↓ binding/dial · v'+packet.rev+' #'+packet.seq+' · '+screen.mode+' · '+screen.progress+(screen.ok===true?' · 通过':''))
+  models.show(packet,observation,session.activity)
+  if(openAfterLoad) {
+    openAfterLoad=false
+    if(!$('openModel').hidden)$('openModel').click()
+  }
   reflect()
 }
 function reflect() {
@@ -283,6 +306,8 @@ $('dark').onclick=()=>setLight(15)
 $('bright').onclick=()=>setLight(80)
 window.addEventListener('keydown',e=>{
   if(inspection.active||clock.active||$('review').open)return
+  if(models.active&&e.key==='Escape')return models.close()
+  if(models.exploring&&!e.target.closest('#choices,#dial'))return
   if(e.key==='Escape')expand(false)
   if(document.body.classList.contains('expanded'))return
   if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,select,summary'))return

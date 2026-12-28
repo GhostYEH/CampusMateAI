@@ -8,6 +8,7 @@
     "stop":"node start.mjs --stop",
     "test":"node --test test/*.test.mjs",
     "build:game":"node build.mjs",
+    "test:models":"node test/models-flow.mjs",
     "test:web":"node test/play.mjs",
     "test:local":"node test/play.mjs --local",
     "test:recovery":"node test/recovery.mjs",
@@ -22,5 +23,5 @@
     "test:portable":"python -B test/portable.py",
     "simulate":"node start.mjs --simulate --open"
   },
-  "dependencies":{"aedes":"2.2.1","mqtt":"5.18.1","ws":"^8.18.3"}
+  "dependencies":{"aedes":"2.2.1","mqtt":"5.18.1","three":"0.187.0","ws":"^8.18.3"}
 }

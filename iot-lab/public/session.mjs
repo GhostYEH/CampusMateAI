@@ -50,7 +50,7 @@ export class LabSession {
     if(!this.ready)return
     this.rev++
     this.record.reset(activity,this.rev)
-    this.frame=this.screen=this.event=this.lightCommand=this.lightAck=null
+    this.frame=this.screen=this.event=this.lightCommand=this.lightAck=this.observation=null
     if(this.ambient) {
       this.ambient={...this.ambient,id:++this.readings,rev:this.rev}
     }
@@ -126,7 +126,7 @@ export class LabSession {
         this.screen=msg
         this.record.confirm(msg)
         if(msg.ok===true)this.metrics.completed++
-        this.display(msg)
+        this.display(msg,this.observation)
         if(initial&&this.ambient)this.resendLight()
         this.change()
         return true
@@ -152,6 +152,12 @@ export class LabSession {
     if(data.seq!==this.seq||(!this.request&&(!this.frame?.busy||data.busy)))return this.ignore()
     this.request=this.outgoing=null
     this.frame={...binding(this.activity,data),stamp:++this.stamp}
+    // Keep numeric readings alongside the accepted frame, off the device wire.
+    // The lab sees them only after binding/dial acknowledges that exact frame.
+    const payload=data.payload
+    this.observation=Array.isArray(payload?.readings)&&!data.explore?.visible
+      ? {predicted:!!payload.predicted,readings:payload.readings.slice()}
+      : null
     if(!this.lightAck&&!this.ambient)this.lightAck={rev:this.rev,id:0,night:this.night}
     this.watch()
     if(this.online)this.sync()

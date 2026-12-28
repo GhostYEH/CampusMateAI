@@ -43,6 +43,7 @@ with tempfile.TemporaryDirectory(prefix='河湾 Offline QA ', dir=base) as paren
     print('PASS integrity check caught a 1-byte change in the temporary font', flush=True)
     run(here / 'launcher.mjs', root, check=True)
     run(here / 'play.mjs', check=True)
+    run(here / 'models-flow.mjs', check=True)
     run(here / 'wireless.mjs', check=True)
     run(here / 'timing-flow.mjs', check=True)
     run(here / 'compare-flow.mjs', check=True)

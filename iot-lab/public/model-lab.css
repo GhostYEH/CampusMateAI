@@ -1,0 +1,130 @@
+/* Keep the existing game instance running while its experiment table is open. */
+#openModel {
+  position:absolute;top:9px;right:94px;display:flex;align-items:center;gap:6px;
+  background:#ffe3a1;color:#423414;font-size:13px;font-weight:700;
+  padding:5px 12px;border:1px solid #fff4cb;border-radius:9px;box-shadow:0 3px 12px #21473833
+}
+#openModel:hover:not(:disabled){background:#fff1cb;border-color:#ffcc68}
+#openModel[hidden],#modelLab [hidden],.expanded #openModel,
+.world:has(#modelLab:not([hidden])) :is(#openModel,#expand){display:none}
+.world:has(#modelLab:not([hidden])) .heyu-companion{
+  position:absolute;left:12px;right:auto;bottom:14px;flex-direction:row-reverse
+}
+.world:has(#modelLab:not([hidden])) .heyu-trigger{width:70px;height:82px;border-radius:17px}
+.world:has(#modelLab:not([hidden])) .heyu-trigger img{width:60px;height:64px}
+.world:has(#modelLab:not([hidden])) .heyu-bubble{max-width:min(248px,60vw);border-radius:15px 15px 15px 4px}
+#modelLab {
+  position:relative;background:var(--paper);box-shadow:-8px 0 32px #092d303b;
+  min-width:0;overflow:hidden;align-self:stretch;display:flex;flex-direction:column;
+  border:1px solid #cee0d7;border-radius:17px;font-size:14px;font-variant-numeric:tabular-nums
+}
+#modelLab[hidden]{display:none}
+.model-top,.model-switch,.model-tools,.model-range,.model-notes,#modelMeters,#modelActions {display:flex;align-items:center;gap:8px}
+.model-top{padding:11px 14px}
+#modelTitle{margin:0 auto 0 0;font-size:18px;letter-spacing:.03em;line-height:1.3}
+#modelLab button{font-size:13px;padding:6px 11px;border-radius:8px}
+.model-switch{gap:0;padding:3px;background:#ebf1eb;border-radius:11px}
+#modelLab .model-switch button{border:none;padding:5px 10px;background:none;color:#44615b}
+#modelLab .model-switch button[aria-pressed=true]{background:var(--accent);color:white;box-shadow:0 1px 4px #124d4130}
+#modelLab #closeModel{padding:0;width:31px;height:31px;line-height:1;font-size:22px;border:0;background:#edf3ed}
+#modelLab #closeModel:hover{background:#dbeae3}
+.model-view{
+  position:relative;flex:1;min-height:clamp(225px,21vw,410px);
+  background:radial-gradient(circle at 1px 1px,#1f74631a 1px,transparent 1.2px) 0 0/18px 18px,
+    radial-gradient(ellipse at 50% 20%,#fbfbef,#dceee3 75%,#c8e3d9);
+  border-block:1px solid #d5e7dc
+}
+#modelCanvas{position:absolute;inset:0 0 34px}
+.model-view.measuring:not(.no-model):after{
+  content:'正在测量…';position:absolute;inset:0;background:#e5f4ecdb;font-weight:600;
+  display:grid;place-items:center;color:#165248
+}
+#modelCanvas canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+#modelCanvas canvas:active{cursor:grabbing}
+#modelLoading{position:absolute;inset:0 0 35px;display:grid;place-items:center;font-size:14px;padding:18px;text-align:center}
+.model-view.no-model{min-height:95px;flex:0}
+.model-view.no-model .model-tools{display:none}
+.no-model #modelLoading{inset:0}
+.model-tools{position:absolute;bottom:7px;left:15px;right:12px;gap:6px;color:#37655c;font-size:12px}
+#modelHint{margin-right:auto}
+#modelLab .model-tools button{font-size:12px;padding:3px 9px;background:#ffffffbd}
+#modelLab .model-tools button:hover{background:white}
+.model-body{padding:13px 16px 16px}
+#modelMeters{justify-content:space-between;color:#1a5249;font-weight:600;font-size:16px;flex-wrap:wrap;gap:3px}
+#modelOutput{color:#096455}
+.model-notes{color:#57736b;font-size:12px;margin-top:4px;justify-content:space-between;flex-wrap:wrap;gap:3px}
+#modelFormula{font-family:Georgia,"Microsoft YaHei UI",serif;font-size:13px}
+#modelStrip{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:3px;margin:12px 0 0}
+#modelLab #modelStrip button{padding:6px 0;border:0;background:#d8eee4;color:#145447;font-size:13px;font-weight:700;border-radius:6px}
+#modelLab #modelStrip button.middle{background:#ffda81;color:#563a03}
+#modelLab #modelStrip button.excluded{background:#ebeeeb;color:#73827b;font-weight:400}
+#modelLab #modelStrip button:hover:not(:disabled){box-shadow:0 0 0 2px var(--accent)}
+#modelLab #modelStrip button:disabled{opacity:1}
+#modelStatus:not(:empty){margin-top:12px;line-height:1.6;font-size:13px;overflow-wrap:anywhere;color:#30574e}
+#modelActions{flex-wrap:wrap}
+#modelActions:not(:empty){margin-top:10px}
+#modelLab #modelActions button{flex:auto;font-weight:600;min-height:37px}
+#modelLab #modelActions button.submit{background:var(--accent);border-color:transparent;color:white}
+#modelLab #modelActions button.submit:hover{background:#084e45}
+#modelSamples{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:7px;margin-top:12px}
+#modelLab #modelSamples button{position:relative;padding:6px 2px 9px;overflow:hidden;line-height:1.6;background:#fafbf5}
+#modelLab #modelSamples button:not([aria-pressed]){border-style:dashed;color:#196956;border-color:#8dbaab}
+#modelLab #modelSamples button[aria-pressed=true],#modelLab #modelSamples button:hover{border-color:#258475;background:#ebf6ef}
+#modelSamples button:after{content:'';position:absolute;bottom:0;left:0;height:4px;width:var(--value,0);background:#168b76}
+#modelSamples b{display:block}
+.model-range{margin:10px 0 8px;font-size:13px}
+#modelSlider{flex:1;width:0;min-width:60px;accent-color:var(--accent);cursor:pointer;height:28px}
+#modelLab #modelPin{color:#0b6353;background:#e6f2eb;padding:5px 9px}
+#modelComparison{margin:6px 0;color:#35564e;font-size:13px}
+#modelComparison div{display:grid;align-items:center;grid-template-columns:85px 1fr 80px;gap:9px;text-align:right;margin:4px 0}
+#modelComparison i{height:8px;background:#e4eee7;border-radius:4px;overflow:hidden}
+#modelComparison i:after{content:'';display:block;width:var(--value);height:100%;background:var(--accent)}
+#modelComparison div+div i:after{background:#d48b2d}
+#modelComparison b{display:block;text-align:right;font-weight:600}
+.model-author,#modelDraft div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#modelLab #modelGenerate{padding:5px 10px;background:#fff0cb;border-color:#e2c889;white-space:nowrap}
+#modelDraft{padding:10px 12px;margin-top:8px;background:#edf5ee;border-radius:10px}
+#modelDraft small{color:#42675d;margin:3px 0 8px}
+#modelDraft div{justify-content:flex-end}
+#modelLab #modelStart{background:var(--accent);color:white}
+@media(min-width:881px) {
+  .world:has(#modelLab:not([hidden])){
+    --dock:min(75%,clamp(408px,61%,800px));
+    aspect-ratio:auto;display:grid;grid-template-columns:minmax(0,1fr) var(--dock);
+    min-height:clamp(480px,41.75vw,835px)
+  }
+  .world:has(#modelLab:not([hidden])) #game {
+    position:absolute;top:0;left:calc(100% - var(--dock));transform:translateX(-55.9%);
+    aspect-ratio:1.6;width:auto;height:100%
+  }
+  #modelLab{grid-column:2;border-radius:16px}
+}
+@media(min-width:881px) and (max-width:1120px) {
+  .world:has(#modelLab:not([hidden])) .caption{font-size:11px;left:5px;padding:5px}
+  .model-body{padding:10px 12px 13px}
+  #modelMeters{font-size:15px}
+}
+@media(max-width:880px) {
+  #openModel{top:6px;right:77px;padding:3px 8px;gap:4px;font-size:11px}
+  #openModel svg{width:15px;height:15px}
+  .world:has(#modelLab:not([hidden])){aspect-ratio:auto;background:none;overflow:visible}
+  .world:has(#modelLab:not([hidden])) #game{aspect-ratio:1.6;height:auto;border-radius:10px}
+  .world:has(#modelLab:not([hidden])) .heyu-companion{top:39px;bottom:auto;left:8px;align-items:flex-start}
+  #modelLab{margin-top:8px;box-shadow:none;border-radius:12px}
+  .model-view{min-height:clamp(216px,58vw,340px)}
+  .model-top,.model-body{padding:10px}
+  #modelTitle{font-size:16px;letter-spacing:0}
+  #modelMeters{font-size:14px}
+  #modelLab .model-switch button{padding:5px 7px;font-size:12px}
+  #modelLab #modelStrip button{font-size:12px;border-radius:4px}
+  #modelStrip{gap:2px}
+  .model-notes{font-size:11px}
+}
+@media(max-width:380px) {
+  #modelTitle{font-size:14px}
+  .model-top{gap:4px}
+  #modelLab .model-switch button{padding:5px}
+  #modelLab #modelStrip button{font-size:11px}
+  #modelLab #modelActions button{padding:5px}
+  #modelSamples{grid-template-columns:repeat(auto-fit,minmax(72px,1fr))}
+}

@@ -6,12 +6,31 @@
 
 1. 双击本目录的 [启动河湾物联网.cmd](启动河湾物联网.cmd) 进入普通模式，或双击 [启动河湾固件仿真.cmd](启动河湾固件仿真.cmd) 运行固件。也可以在项目根目录运行 `npm --prefix iot-lab start`。
 2. 用桌面版 Chrome 或 Edge 打开 [本机实验室](http://127.0.0.1:18947/)，等待 MQTT 和 Godot 都就绪。首次载入三维场景可能需要几十秒，请打开浏览器硬件加速。
-3. 右侧交互台可以直接点选，也可以点 ↶、↷ 后按下旋钮，或用左右方向键和回车。左侧是游戏回显，操作统一从右侧发起。答完后选「提交判定」。
+3. 右侧交互台可以直接点选，也可以点 ↶、↷ 后按下旋钮，或用左右方向键和回车。支持模型的课还可以在左侧点「3D 实验台」。答完后选「提交判定」。
 4. 结束时双击 [停止河湾物联网.cmd](停止河湾物联网.cmd)，或在运行服务的窗口按 Ctrl+C。服务只监听 127.0.0.1，不占用原试玩服务的端口。
 
-**已有课程**　先在原版河湾学苑中生成课程。回到本页点「读取本机课程」，应用会从 `world-design-app/data/ai-course/builds/*/bundle.json` 提取绑定到课堂的活动，按文件更新时间倒序列出。按钮会打开最新的一项。也可通过「导入课程包」选择单个 bundle.json 或包含 title 和 interaction 的活动 JSON。导入仅在本页有效。
+**已有课程**　先在原版河湾学苑中生成课程。回到本页点「读取本机课程」，应用会从 `world-design-app/data/ai-course/builds/*/bundle.json` 提取绑定到课堂的活动，按文件更新时间倒序列出。按钮会打开最新的一项。也可通过「导入课程包」选择单个 `bundle.json`、`world-spec.json` 或包含 title 和 interaction 的活动 JSON。若只有世界设计文件，手动导入只提取已绑定且通过参数校验的活动，不加载地图或发布世界。导入仅在本页有效。
 
 **运行边界**　实验室沿用河湾群岛底图。切课会清空本题进度，不修改原课程、学生存档或任务奖励。实验室内没有再调用生成模型。支持的活动取决于题型和参数，不承诺每个新课题都有相应的物理实验。需要额外探索环节、缺少判分依据或未适配的活动会跳过。
+
+## 在课堂里用 3D 实验台
+
+主站「在线课堂」和本机实验室共用同一入口。等 Godot 就绪后，点场景右上角的「3D 实验台」。可拖动旋转、滚轮缩放或点「复位视角」。点 × 或按 Esc 收起面板，原来的群岛、题目和操作进度都会保留。
+
+| 课程 | 课堂同步 | 自由探索 |
+| --- | --- | --- |
+| 二分查找 | 点某个编号或机器人，选择它所在的半区。点中点表示命中。排除的机器人会落下 | 改目标编号，逐步查看区间如何缩小 |
+| 小车刹停距离 | 预测后选摩擦系数，观察锁轮小车减速到停止 | 固定 A 组，改变摩擦系数，对照停止标记和距离 |
+| 单摆的周期 | 选摆长，观察摆角、往返次数和周期 | 只改摆长，比较两组周期。带计时的课程沿用题目给的重力加速度和初始摆角 |
+| 欧姆定律 | 选电阻，观察 6 V 电路的电流表。金色光点表示约定的电流方向 | 固定一组后增大或减小电阻，比较电流 |
+
+物理课先预测才可自由探索。课堂中的测量和提交都经原交互台协议送到 Godot，确认后才计入回看、导出和判分。点已测的一组只回放。自由探索显示理论值，保留至多三位小数，不写入课堂记录。课堂表格显示 Godot 回传的读数，保留两位小数。接入实物或仿真板时，直接点击模型仍记为网页输入。
+
+**用参数出题**　进入「自由探索」。算法课选目标编号，物理课点「固定为 A 组」后再拖动滑块。点出题按钮预览新题。两组物理读数按课堂精度显示相同时需要拉开间距。点「下载题目」保存可再次导入的活动 JSON，点「开始新题」才会切课并清空当前记录。题目文件含判题条件，和「导出本题记录」生成的学习记录用途不同。
+
+内置、读取本机和导入的课程都按活动类型与参数匹配。支持标准的 1 至 15 号二分任务、`experiment.pendulum` 的 25 至 100 厘米计时单摆，以及 `experiment.comparison` 的 `sliding-friction`、`pendulum-period`、`ohm-current`。对照实验的单位和取值须匹配课程生成器的 [模型范围](../world-design-app/public/classroom-models.js)。其他题型和超出范围的活动保留原有交互台。探究环节在进入现场任务后显示对应入口。
+
+模型由本地模板按本课数值生成，不执行课包中的代码或加载外部场景。浏览器按需从本机加载 Three.js。没有可用的第二个 WebGL 2 上下文时，可以继续用按钮和读数完成实验。更新已有工作区后请在仓库根目录运行一次 `npm --prefix iot-lab ci --ignore-scripts`，重启课堂服务。
 
 ## 两分钟演示
 
@@ -38,11 +57,14 @@
 | [courses.mjs](courses.mjs) | 示例课程。算法、历史和地理沿用原项目的活动生成函数 |
 | [public/import.mjs](public/import.mjs) | 按原课程的站点绑定选择活动，检查参数并过滤不支持的类型 |
 | [public/binding.mjs](public/binding.mjs) | 根据当前游戏状态生成按钮、灯环、反馈，校验事件版本与序号 |
+| [public/model-spec.mjs](public/model-spec.mjs) · [public/model-scene.mjs](public/model-scene.mjs) · [public/model-lab.mjs](public/model-lab.mjs) | 课程匹配、参数方程、三维物体、对照组与课堂操作 |
 | [public/app.mjs](public/app.mjs) · [start.mjs](start.mjs) | MQTT 客户端、回环代理、本地课程读取和网页入口 |
 | [Godot 课堂资源](../godot-client/runtime/iot/) | 加载群岛和实验面板，通过 `hewangLab` 交换题目、输入、判分结果 |
 | [public/serial.mjs](public/serial.mjs) · [firmware](firmware/) | Web Serial 桥和 ESP32-S3 程序 |
 
 每个标签页随机分配 `hewan/<会话>/` 前缀。上行使用 `event/dial` 和 `event/light`，下行使用 `binding/dial` 和 `binding/light`。QoS 1，消息不保留。rev 标记换课，seq 对应游戏状态，id 标记设备事件。旧状态、重复事件和越界选项在网关被丢弃。MQTT 不发送判分键或后续题目。当前活动会在本机浏览器中解题和判分，此原型不提供防作弊或多人隔离保证。
+
+[Visualize 5.0.0](https://github.com/Aaryan1524/Visualize) 的方程求值器来自 `src/spec/expr.mjs`。轨道、材质、灯光和相机控制从其 `src/parts/rail.ts` 与 `src/engines/spatial/` 适配为浏览器模块，见 [源码及 MIT 许可](public/visualize/)。课程只使用这些本地模块，无需安装 Visualize 或配置外部生成服务。
 
 ## ESP32-S3 和 Wokwi
 
@@ -70,12 +92,13 @@ npm --prefix world-design-app ci --ignore-scripts
 npm --prefix iot-lab test
 python iot-lab/test/firmware_test.py
 npm --prefix iot-lab run test:web
+npm --prefix iot-lab run test:models
 npm --prefix iot-lab run test:local
 ```
 
 浏览器测试使用 world-design-app 已安装的 Playwright 和 Chrome，可通过 CHROME_BIN 指定浏览器。test:local 额外读取已有课程包，按预期答案逐题操作。测试使用临时本机端口，结束后关闭，不需要先启动实验室。
 
-当前内置十个示例，`test:local` 会逐一检查本机已生成课程包中的可用活动。未生成课程时，本机课程检查会提示没有可用课程。
+当前内置 12 个示例。`test:models` 操作真实 Godot 课堂与 3D 画布，覆盖四类模型、课程包、回看导出、窄屏和 WebGL 降级。`test:local` 会逐一检查本机已生成课程包中的可用活动。未生成课程时，本机课程检查会提示没有可用课程。
 
 ## 独立节点和固件仿真
 
@@ -93,7 +116,7 @@ npm --prefix iot-lab run test:local
 
 它用本机 Python 子进程执行同一份 main.py 和 radio.py，GPIO、ADC、灯环和 MQTT 套接字由测试夹具模拟。页面会显示「固件仿真」，掉线按钮会让固件停止上报并让课堂回到虚拟设备。这个模式用于演示软件闭环，不能替代真实接线和无线距离测试。
 
-## 交付验收记录
+## 原版交付验收记录
 
 本次验收在 Windows 工作区完成。Godot 独立 Web 导出使用 31.04 MB 资源包，包内只有 world.shell.hewang 底图和资源清单，没有原电脑的课程历史、存档或路径。
 

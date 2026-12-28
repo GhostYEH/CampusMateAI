@@ -94,8 +94,18 @@ await browserTest(lab,async page=>{
     await submit()
     console.log('PASS geography')
     await select(3)
+    if(firmware){
+      await page.click('#openModel')
+      await page.locator('#modelCanvas canvas').waitFor()
+    }
     for(const step of ['变大','0.6','0.15','0.3','变小'])await pick(step)
     await submit()
+    if(firmware){
+      await see('#modelStatus','已通过')
+      await see('#modelOutput','1.53 m')
+      assert.equal(await page.locator('#modelSamples [aria-pressed]').count(),3)
+      await page.click('#closeModel')
+    }
     await snap('experiment')
     await page.click('#showReview')
     await see('#reviewBody .reviewData','0.77')

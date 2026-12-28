@@ -12,6 +12,16 @@ export function searchSteps(target) {
   return steps;
 }
 
+// Shared by the course compiler and the classroom's local experiment author.
+export function binaryInteraction(target, prompt = '') {
+  const turns = searchSteps(target).map(({lo,hi,mid,answer}) => ({
+    text:'当前区间 ['+lo+', '+hi+']，中点编号 '+mid+'。下一步怎么走？',
+    options:['只留左半边','找到目标','只留右半边'],answer,
+    why:target===mid?'中点正好等于目标。':'目标比中点'+(target<mid?'小，排除中点及右侧。':'大，排除中点及左侧。'),
+  }));
+  return {type:'challenge',validator:'field.rounds',params:{prompt:'在升序编号 1 至 15 中找到 '+target+' 号机器人。'+prompt,turns}};
+}
+
 export const round = n => Number(n.toFixed(3));
 // Bounds match the physical assumptions and the visible scales in drawLab.
 export const ranges = {

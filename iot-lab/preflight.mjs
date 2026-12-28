@@ -1,7 +1,7 @@
 import {readFileSync,statSync,readSync,openSync,closeSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import path from 'node:path'
-import {build,game,root,fonts,portable} from './paths.mjs'
+import {build,game,root,fonts,portable,modelAssets} from './paths.mjs'
 import {normalize} from './public/import.mjs'
 import {courses} from './courses.mjs'
 
@@ -19,9 +19,11 @@ function asset(file,minSize=1) {
 }
 export function verifyAssets() {
   for(const f of ['index.html','app.mjs','binding.mjs','exploration.mjs','record.mjs','session.mjs','import.mjs','serial.mjs','radio.mjs','board.mjs', 'diagnostics.mjs','timing.mjs','samples.mjs','review.mjs','lab.css',
-    'focus-cue.mjs','live-view.mjs','assets/campus/heyu/Heyu.svg']){
+    'focus-cue.mjs','live-view.mjs','assets/campus/heyu/Heyu.svg',
+    'model-lab.mjs','model-spec.mjs','model-scene.mjs','model-lab.css','visualize/LICENSE']){
     asset(path.join(root,'public',f))
   }
+  for(const source of modelAssets.values())asset(path.join(root,source))
   asset(path.join(root,'node_modules/mqtt/dist/mqtt.min.js'),10000)
   asset(path.join(build,'index.html'))
   asset(path.join(build,'index.js'),10000)

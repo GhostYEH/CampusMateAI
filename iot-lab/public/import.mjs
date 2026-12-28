@@ -111,7 +111,9 @@ export function normalize(a) {
 }
 
 export function importActivities(data) {
-  const lessons=data?.worldSpec?.extensions?.teaching?.lessons
+  // A manually selected world-spec.json has the same station bindings as a
+  // packaged world. Only extract its normalized activities, never its map.
+  const lessons=(data?.worldSpec??data)?.extensions?.teaching?.lessons
   const rows=Array.isArray(lessons)?lessons:[null]
   const result=[],reasons={}
   const skip=why=>{reasons[why]=(reasons[why]||0)+1}

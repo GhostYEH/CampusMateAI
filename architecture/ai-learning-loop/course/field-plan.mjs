@@ -1,4 +1,4 @@
-import {modelQuiz,searchSteps,ranges} from '../../../world-design-app/public/classroom-models.js';
+import {binaryInteraction,modelQuiz,searchSteps,ranges} from '../../../world-design-app/public/classroom-models.js';
 import {identifySpecialty} from '../../../world-design-app/public/learning-fields.js';
 import {fieldBrief} from './expedition.mjs';
 import {audience, selectApproach} from './lesson-planning.mjs';
@@ -289,12 +289,7 @@ export function fieldInteraction(plan,authored) {
   if(plan.mode==='simulation') return {type:'simulation',validator:'experiment.comparison',params:{...plan.params,...(authored && {prompt:authored.prompt})}};
   if(plan.mode==='binary') {
     const target=authored?.target ?? (plan.count===2?4:plan.count===4?13:6);
-    const turns=searchSteps(target).map(({lo,hi,mid,answer})=>({
-      text:'当前区间 ['+lo+', '+hi+']，中点编号 '+mid+'。下一步怎么走？',
-      options:['只留左半边','找到目标','只留右半边'],answer,
-      why:target===mid?'中点正好等于目标。':'目标比中点'+(target<mid?'小，排除中点及右侧。':'大，排除中点及左侧。'),
-    }));
-    return {type:'challenge',validator:'field.rounds',params:{prompt:'在升序编号 1 至 15 中找到 '+target+' 号机器人。'+(authored?.prompt||''),turns}};
+    return binaryInteraction(target,authored?.prompt||'');
   }
   if(!authored) return null;
   if(plan.mode==='rounds') return rounds(authored.prompt,authored.steps);
