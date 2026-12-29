@@ -22,7 +22,7 @@ export async function submitCourse(body) {
   return jobId;
 }
 
-export async function followCourse(jobId, onProgress, onRetry) {
+export async function followCourse(jobId, onProgress, onRetry, pollInterval = () => 1200) {
   let retries = 0;
   while (true) {
     let data;
@@ -40,6 +40,7 @@ export async function followCourse(jobId, onProgress, onRetry) {
       if (job.status === 'done' || job.status === 'failed') return job;
       retries = 0;
     }
-    await new Promise(resolve => setTimeout(resolve, 1200 * Math.max(retries, 1)));
+    const delay = retries ? 1200 * retries : pollInterval(data.job || data);
+    await new Promise(resolve => setTimeout(resolve, delay));
   }
 }

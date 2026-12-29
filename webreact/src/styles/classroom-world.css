@@ -85,6 +85,13 @@ html:has(.world-entry) { overflow: hidden; scrollbar-gutter: auto; }
   .app-layout:not(.reduce-motion) .world-entry nav {
     animation: hall-arrival .65s ease-out both;
   }
+  /* Match the final frame of voyage.html while the iframe changes documents. */
+  .app-layout:not(.reduce-motion) .world-entry[data-scene=player] {
+    background: radial-gradient(ellipse at 50% 73%, #ffe39d, #204956 58%, #092b3a 85%);
+  }
+  .app-layout:not(.reduce-motion) .world-entry[data-scene=player] iframe {
+    animation: hall-arrival .48s ease-out both;
+  }
   .app-layout:not(.reduce-motion) .world-entry[data-scene=loading] section {
     animation: hall-arrival .3s .65s ease-out both;
   }

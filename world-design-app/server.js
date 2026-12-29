@@ -1713,7 +1713,13 @@ function serveStatic(req, res, url) {
   res.writeHead(200, headers);
   if (isPlayer && path.basename(filePath) === 'index.html') {
     // The player owns the NPC conversation. Web provides voice, IME and navigation.
-    const html = fs.readFileSync(filePath, 'utf8');
+    let html = fs.readFileSync(filePath, 'utf8');
+    // Start the notebook before the exported player's first paint. An ordinary
+    // visit to the islands keeps its original cover and downloads no notes.
+    if (url.searchParams.get('meet') === '1') {
+      html = html.replace('</head>', '<link rel="stylesheet" href="/course-notebook.css">' +
+        '<link rel="modulepreload" href="/course-notebook.js"></head>');
+    }
     res.end(html.replace('</body>', '<script type="module" src="/world-dialogue.js"></script></body>'));
     return;
   }

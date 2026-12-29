@@ -209,8 +209,16 @@ export function snapshotJob(job, { internal = false } = {}) {
     try { agents = JSON.parse(fs.readFileSync(path.join(job.outDir, 'agents.json'), 'utf8')); }
     catch { /* 课程拆解尚未结束或正在写入，下次轮询再读取。 */ }
   }
+  // The compiler atomically replaces this small, topic-only projection.
+  // Keep the last readable page during a concurrent write or a reconnect.
+  if (job.kind === 'generate' && job.status !== 'failed' && !job._notebookFinal) {
+    try { job.notebook = JSON.parse(fs.readFileSync(path.join(job.outDir, 'notebook.json'), 'utf8')); }
+    catch { /* Older jobs and uploaded files don't produce a notebook. */ }
+    if (job.status === 'done') job._notebookFinal = true;
+  }
   const snapshot = {
     agents,
+    ...(job.status !== 'failed' && job.notebook && { notebook: job.notebook }),
     id: job.id,
     status: job.status,
     stage: currentStageName(job, stages),

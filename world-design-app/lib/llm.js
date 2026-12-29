@@ -26,6 +26,44 @@ function contentToText(content) {
   return '';
 }
 
+// Only the classroom outline asks for incremental content. Reassemble the
+// ordinary completion envelope so JSON validation and usage accounting stay
+// on the same path. Never send reasoning deltas to a preview callback.
+async function readCompletionStream(response, onContent) {
+  let pending = '', content = '', model, usage, finish;
+  function consume(event) {
+    const data = event.split(/\r?\n/).filter(line => line.startsWith('data:'))
+      .map(line => line.slice(5).trimStart()).join('\n').trim();
+    if (!data) return false;
+    if (data === '[DONE]') return true;
+    let frame;
+    try { frame = JSON.parse(data); } catch { /* Invalid upstream frame. */ }
+    if (!frame || frame.error) throw new LLMError('模型流返回异常', { code: 'upstream_invalid_response' });
+    model = frame.model || model;
+    usage = frame.usage || usage;
+    const choice = frame.choices?.[0];
+    if (choice && (choice.index ?? 0) === 0) {
+      const delta = contentToText(choice.delta?.content ?? choice.message?.content ?? choice.text);
+      finish = choice.finish_reason || finish;
+      if (delta) {
+        content += delta;
+        onContent(content);
+      }
+    }
+    return false;
+  }
+  let ended = false;
+  for await (const part of response.body.pipeThrough(new TextDecoderStream())) {
+    const frames = (pending + part).split(/\r?\n\r?\n/);
+    pending = frames.pop();
+    if (frames.some(consume)) { ended = true; break; }
+  }
+  if (!ended && !consume(pending) && !finish) {
+    throw new LLMError('模型流提前中断', { code: 'truncated' });
+  }
+  return JSON.stringify({ model, usage, choices: [{ message: { content }, finish_reason: finish }] });
+}
+
 function parseJsonLoose(text) {
   const cleaned = String(text || '').replace(/^\uFEFF/, '').trim();
   if (!cleaned) throw new Error('empty content');
@@ -60,6 +98,7 @@ async function callChat(
     preferJsonObject = false,
     timeoutMs = config.timeoutMs,
     signal,
+    onContent,
   } = {},
 ) {
   const endpoint = `${config.baseUrl}/chat/completions`;
@@ -68,8 +107,9 @@ async function callChat(
     messages,
     temperature,
     max_tokens: maxTokens,
-    stream: false,
+    stream: Boolean(onContent),
   };
+  if (onContent) body.stream_options = { include_usage: true };
   if (reasoningEffort) body.reasoning_effort = reasoningEffort;
   if (maxMode) body.max_mode = true;
   if (concise && /deepseek/i.test(model)) body.thinking = { type: 'disabled' };
@@ -114,7 +154,9 @@ async function callChat(
     for (let index = 0; index < modes.length; index += 1) {
       applyResponseFormat(modes[index]);
       response = await send();
-      rawText = await response.text();
+      rawText = body.stream && response.ok && /text\/event-stream/i.test(response.headers.get('content-type'))
+        ? await readCompletionStream(response, onContent)
+        : await response.text();
 
       if (response.ok) {
         let emptyContent = false;
@@ -132,6 +174,13 @@ async function callChat(
         break;
       }
 
+      // Some local OpenAI-compatible gateways only implement regular JSON.
+      if (body.stream && [400, 422, 501].includes(response.status) && /stream|流式/i.test(rawText)) {
+        body.stream = false;
+        delete body.stream_options;
+        index -= 1;
+        continue;
+      }
       const mentionsExtra = [400, 422].includes(response.status) && !extrasDropped
         && ['reasoning_effort', 'max_mode', 'thinking'].some((key) => body[key] !== undefined
           && new RegExp(key, 'i').test(rawText));
@@ -238,13 +287,14 @@ export async function chatJSON({
   returnTextOnInvalidJson = false,
   timeoutMs = config.timeoutMs,
   signal,
+  onContent,
 }) {
   const first = await callChat(
     [
       { role: 'system', content: system },
       { role: 'user', content: user },
     ],
-    { temperature, maxTokens, schema, schemaName, model, reasoningEffort, maxMode, concise, preferJsonObject, timeoutMs, signal },
+    { temperature, maxTokens, schema, schemaName, model, reasoningEffort, maxMode, concise, preferJsonObject, timeoutMs, signal, onContent },
   );
 
   try {

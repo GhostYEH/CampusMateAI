@@ -228,7 +228,7 @@ function adaptWork(work,path,lab,manual,topic) {
 }
 
 // Each role gets a compact shared brief and its own schema. Retry only the rejected role.
-export async function teach({ spec, facts, fallback, experiment, duration, useLlm, lessonPath, specialtyId, expedition=false, modelLed=false, progress = () => {}, call = chatJSON }) {
+export async function teach({ spec, facts, fallback, experiment, duration, useLlm, lessonPath, specialtyId, expedition=false, modelLed=false, progress = () => {}, onPlan, call = chatJSON }) {
   const agents = [], calls = [];
   let offline = !useLlm;
   const lab = labFor(spec.courseName, experiment) || (expedition ? fieldLab(spec.courseName,specialtyId) : null);
@@ -372,6 +372,7 @@ export async function teach({ spec, facts, fallback, experiment, duration, useLl
   };
   Object.assign(context,{goal,hook:brief?.hook || fallback.hook,brief:planningBrief(spec,kind,duration),planningReason:selection.reason,
     focus:focus.title,misstep,rescue,learningTask:path,activityRequirement:requirements[kind]+path.action});
+  onPlan?.({focus:focus.title, activity:fieldPlan?.title, mentor:context.mentor, place:context.place, question:context.hook});
   if(modelLed) {
     // A conventional lesson timetable and a text deliverable used to override
     // the director's choice in downstream model calls.
@@ -751,6 +752,8 @@ export async function teach({ spec, facts, fallback, experiment, duration, useLl
     categories:['符合题意','不符合题意'],feedback:check1.hint,
     cards:check1.options.map((text,i)=>({text,category:i===check1.answer?0:1,why:check1.feedback[i]})),
   } : null);
+  // The reviewed question is safe to preview without its choices or solution.
+  if (check1?.prompt) onPlan?.({quiz:check1.prompt});
   const quizzes = (modelLed ? [check1] : [check1, modelQuiz(lab), follow?.quiz || localCheck(facts, 1)])
     .filter((q,i,all)=>q && all.findIndex(item=>item?.prompt===q.prompt)===i);
   if (duration >= 45) {
@@ -860,6 +863,7 @@ export async function teach({ spec, facts, fallback, experiment, duration, useLl
     count:interaction?.params.turns?.length || interaction?.params.cards?.length || interaction?.params.values?.length || interaction?.params.beats?.length || cases?.cards?.length,
   };
   const playable=fieldSummary ? {...activity,title:fieldSummary.title,action:path.action,checkpoint:path.check} : activity;
+  onPlan?.({activity:playable.title, question:studio.hook});
   agents.push({id:'activity',label:(field?'世界现场互动 · ':'课堂玩法编排 · ')+playable.title,status:'local',attempts:0});
   emit();
   studio.plan={version:1,kind,topic,path,methodId:'method.'+a.method,label:a.label,level:spec.educationLevel,

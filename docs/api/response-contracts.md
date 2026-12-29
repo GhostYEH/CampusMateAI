@@ -356,6 +356,10 @@ WS /api/v1/devices/me/voice-sessions/{voice_id}/ws 使用 Authorization 设备 b
 
 学习偏好配置未保存时 configured=false/version=0/updated_at=null，默认值不代表观测到的偏好。更新带 expected_version+idempotency_key，原请求重放返回历史操作响应；409版本冲突应重新读取并由用户处理，不能强制覆盖。计划预算受明确容量进一步限制，配置变化使未执行旧计划失效。接口行为与各端未适配情况见[学习状态协议](11-learner.md)。
 
+## 课堂世界生成进度
+
+本地工作台的 `GET /api/ai-course/jobs/{jobId}` 可随进度返回 `notebook`。大纲草稿可能被校对或替换，只有已发布的结果才能进入世界。字段、示例、失败和重连处理见[课堂世界生成与笔记预览](integration.md#课堂世界生成与笔记预览)。
+
 ## 河湾学苑联机课堂
 
 `WS /api/v1/hewan/live` 在握手后 8 秒内以 `{"type":"auth","access_token":"<已脱敏>"}` 认证，服务端按账号返回 `state` 全量快照。`outgoing` 和 `requests` 只发给申请人和审批人各自的连接，`room` 只发给已加入的成员。题目变更会清空投票并更新 `question_id`，聊天按纯文本展示。本连接不传输音视频、设备输入或判分键。

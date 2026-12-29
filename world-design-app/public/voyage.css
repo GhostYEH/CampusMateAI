@@ -19,7 +19,7 @@ body {
 body::after {
   content: "";
   opacity: 0;
-  background: radial-gradient(ellipse at 50% 73%, #ffe39d, #204956 58%, #092b3a 85%);
+  background: var(--nb-horizon);
 }
 main {
   position: relative;
@@ -86,7 +86,7 @@ input::placeholder { color: #b6d0ce; }
 .hint { font-size: 13px; color: #fff8e5; margin: 0; text-shadow: 0 1px 4px #032736, 0 1px 8px #032736; }
 #roam { margin: 20px 0 0; color: #ffe0a2; border-color: transparent; }
 #roam span { margin-left: 4px; }
-#error, #progress {
+#error, #progress:not(:has(.field-book)) {
   background: #082b39e8;
   border: 1px solid #ffe7b28c;
   border-radius: 20px;
@@ -94,10 +94,10 @@ input::placeholder { color: #b6d0ce; }
   overflow-wrap: anywhere;
 }
 #error { color: #ffdfa5; margin: 12px auto 0; }
-#progress { max-width: 470px; padding: 24px 18px; margin: 20px auto; }
+#progress:not(:has(.field-book)) { max-width: 470px; padding: 24px 18px; margin: 20px auto; }
 #progress h1 { font-size: clamp(22px, 4vw, 32px); margin: 0; }
-#lesson { margin: 8px auto 22px; color: var(--gold); }
-#meter { display: block; width: 85%; height: 10px; margin: auto; accent-color: #ffcd76; }
+#meter { display: block; width: 85%; height: 10px; margin: 20px auto 0; accent-color: #ffcd76; }
+#progress:has(#recovery:not([hidden])) #meter { display: none; }
 #detail { margin: 8px 0 0; color: #c8e5e5; font-size: 14px; }
 #recovery { margin-top: 18px; }
 #recovery button { font-size: 15px; margin: 3px; padding: 10px 14px; }
@@ -128,7 +128,23 @@ body.hall {
 .hall .samples { margin: 18px 0 10px; }
 .hall #roam { margin-top: 12px; background: transparent; }
 .hall #roam:is(:hover, :focus-visible) { border-color: var(--gold); }
-.hall #progress { margin: 0 auto; }
+.hall #progress:not(:has(.field-book)) { margin: 0 auto; }
+
+body.preparing main {
+  width: min(880px, 94vw);
+  margin: auto;
+  padding: max(66px, min(14svh, 100svh - 662px)) 0 max(12px, env(safe-area-inset-bottom));
+}
+.preparing :is(.crest, .eyebrow) { display: none; }
+.preparing.hall main::before {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(#0b293641, #092c40ba 70%, #082735eb);
+  backdrop-filter: blur(3px);
+}
+.preparing .field-book:has(#recovery:not([hidden])) .nb-steps { display: none; }
+.field-book #edit { background: #1e5158; color: #fff6dc; border-radius: 13px; }
+.field-book #recovery button:focus-visible { outline-color: #1e5158; }
 
 @media (max-width: 680px) {
   main { width: min(92%, 460px); padding-top: max(76px, 11svh); }
@@ -149,7 +165,8 @@ body.hall {
   .eyebrow { display: none; }
   .samples { margin: 12px 0 6px; }
   #roam { margin-top: 10px; }
-  #progress { margin: 0 auto; }
+  #progress:not(:has(.field-book)) { margin: 0 auto; }
+  body.preparing main { padding: 64px 0 14px; }
   #harbor { filter: brightness(.65); }
   .hall main { padding-bottom: 12px; }
   .hall .samples { margin: 10px 0 5px; }
@@ -162,7 +179,8 @@ body.hall {
   body.hall:not(.still) #departure { animation: arrive .75s .12s cubic-bezier(.22,.68,.23,1) both; }
   body:not(.still):has(#progress:not([hidden])) .crest svg { animation: navigate 5s ease-in-out infinite; }
   body:not(.still).boarding #harbor { animation: approach .78s ease-in forwards; transform-origin: 50% 74%; }
-  body:not(.still).boarding main { animation: depart .46s ease-in forwards; }
+  body:not(.still).boarding:not(.preparing) main,
+  body:not(.still).boarding .field-book { animation: depart .46s ease-in forwards; }
   body:not(.still).boarding::after { animation: sail .8s ease-in forwards; }
 }
 @keyframes arrive { from { opacity: 0; transform: translateY(22px); } }

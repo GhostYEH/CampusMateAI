@@ -5,8 +5,24 @@ import {localVisit, travelUrl} from './world-visits.js';
 // The Web shell hides its cover only after Godot has drawn the island.
 // Dissolve that same cover over the first frame, never over a blank canvas.
 const cover = document.getElementById('status');
+const params = new URLSearchParams(location.search);
+if (cover && params.get('meet') === '1') {
+  // The exported shell adds .garden after verifying the selected bundle.
+  // Keep its normal loading screen if an older world has no lesson notes.
+  import('./course-notebook.js').then(({ showTravelNotes }) => {
+    const ready = new MutationObserver(attach);
+    function attach() {
+      if (!cover.hidden && !window.learningWorldBundle) return;
+      ready.disconnect();
+      const studio = window.learningWorldBundle?.worldSpec?.extensions?.teaching?.studio;
+      showTravelNotes(cover, studio, params.get('motion') === 'off');
+    }
+    ready.observe(cover, { attributes: true, attributeFilter: ['class', 'hidden'] });
+    attach();
+  }).catch(() => { /* The exported player still has its own loading screen. */ });
+}
 if (window.parent !== window && cover) {
-  const still = new URLSearchParams(location.search).get('motion') === 'off';
+  const still = params.get('motion') === 'off';
   if (still) cover.getAnimations({subtree:true}).forEach(animation => animation.cancel());
   if (!still && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const arrival = new MutationObserver(() => {

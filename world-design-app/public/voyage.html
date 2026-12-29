@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>课堂世界 · 河湾群岛</title>
   <link rel="stylesheet" href="./voyage.css">
+  <link rel="stylesheet" href="./course-notebook.css">
   <script type="module" src="./voyage.js"></script>
 </head>
 <body>
@@ -36,11 +37,12 @@
       <p id="error" role="alert" hidden></p>
       <button type="button" id="roam">先去群岛逛逛 <span aria-hidden="true">↗</span></button>
     </form>
-    <section id="progress" role="status" hidden>
-      <h1 id="stage"></h1>
-      <p id="lesson"></p>
-      <progress id="meter" aria-label="课程生成进度"></progress>
-      <p id="detail"></p>
+    <section id="progress" hidden>
+      <div id="travel" role="status" hidden>
+        <h1 id="stage"></h1>
+        <progress id="meter" aria-label="连接群岛"></progress>
+        <p id="detail"></p>
+      </div>
       <div id="recovery" hidden>
         <button type="button" id="retry" class="go">重新连接</button>
         <button type="button" id="edit">换个课题</button>

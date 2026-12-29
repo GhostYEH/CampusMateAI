@@ -6,6 +6,8 @@
 
 作业详情读取 [作业快照](09-integrations.md#assignment-review-flow)。题目与批改结果使用本人授权同步的记录。
 
+`/classroom/world` 内嵌课程工作台，由工作台同源页面提交课题、轮询任务和进入播放器。调用关系见[课堂世界生成与笔记预览](integration.md#课堂世界生成与笔记预览)。
+
 ## Web 路由
 
 | 页面路径 | 页面 / 重定向 |

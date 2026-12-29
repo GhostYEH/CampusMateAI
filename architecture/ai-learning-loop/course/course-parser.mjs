@@ -8,7 +8,9 @@ import { validateCourseSpec } from './schema-validator.mjs';
 import { prepareTopic } from './topic-material.mjs';
 import { modelRequired } from './world-prompts.mjs';
 import { designPlayableLesson } from './playable-lesson.mjs';
+import { courseScope, pointText } from './lesson-planning.mjs';
 import { chatJSON } from '../../../world-design-app/lib/llm.js';
+import { excerpt } from '../../../world-design-app/public/course-notes.js';
 
 const MODULE_DIR = path.dirname(fileURLToPath(import.meta.url));
 const LOOP_ROOT = path.resolve(MODULE_DIR, '..');
@@ -38,6 +40,34 @@ export function buildDesignFromCourseSpec(courseSpec, options = {}) {
 function writeJson(filePath, data) {
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
   fs.writeFileSync(filePath, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
+}
+
+// A small learner-facing projection, separate from the prompts, answer keys
+// and agent audit trail. Only topic jobs use it, never uploaded documents.
+function classNotebook(out) {
+  const file = path.join(out, 'notebook.json');
+  const notebook = {};
+  function update(fields) {
+    Object.assign(notebook, fields);
+    try {
+      writeJson(file + '.tmp', notebook);
+      fs.renameSync(file + '.tmp', file);
+    } catch { /* A busy preview file must not abort the lesson. */ }
+  }
+  return {
+    outline(points, draft = true) {
+      const items = points.map(([name, text]) => ({ title: excerpt(name, 36), summary: excerpt(text) }));
+      update({ items, draft });
+    },
+    plan(fields) {
+      const lengths = { focus: 36, activity: 32, mentor: 24, place: 32, question: 38, quiz: 38 };
+      const page = {};
+      for (const [key, limit] of Object.entries(lengths)) {
+        if (fields[key]) page[key] = excerpt(fields[key], limit);
+      }
+      update(page);
+    },
+  };
 }
 
 // Opt-in local inspection only. Never include the trace in a world bundle,
@@ -77,6 +107,7 @@ export async function runPipeline(args = {}, options = {}) {
   if(modelLed && !options.useLlm) throw Object.assign(new Error('AI 模式需要开启模型调用。'),{code:'llm_unavailable'});
   const call=options.auditAgents && args.out ? traceAgents(args.out,options.call||chatJSON) : options.call;
   const outlineRows=new Map();
+  const notebook = options.topicOnly && options.expedition && args.out ? classNotebook(args.out) : null;
   function outlineProgress(row) {
     if(!options.expedition) return;
     outlineRows.set(row.id,row);
@@ -84,7 +115,8 @@ export async function runPipeline(args = {}, options = {}) {
   }
   let topicMaterial;
   if (options.topicOnly) {
-    topicMaterial = await prepareTopic(args.courseName || read.sourceText.trim(), {...options,modelLed,call,outlineProgress,educationLevel:args.educationLevel});
+    topicMaterial = await prepareTopic(args.courseName || read.sourceText.trim(), {...options,modelLed,call,outlineProgress,
+      preview:notebook?.outline,educationLevel:args.educationLevel});
     if (!topicMaterial.text) {
       const status = topicMaterial.llm?.status;
       if(modelLed && topicMaterial.llm?.errorCode==='outline_review_failed') throw modelRequired('学科校对');
@@ -133,6 +165,10 @@ export async function runPipeline(args = {}, options = {}) {
   const sourceDuration = Number(/(?:课时|时长|duration)\s*[:：]\s*(\d{1,3})\s*(?:分钟|min)/i.exec(read.sourceText)?.[1]);
   const duration = options.duration ?? topicMaterial?.duration ?? (sourceDuration || undefined);
   let built = buildDesignFromCourseSpec(spec, { sourceText: read.sourceText, duration });
+  if (notebook) {
+    const { core } = courseScope(spec, built.design.basicInformation.estimatedDuration);
+    notebook.outline(core.map(topic => [topic.title, pointText(topic)]), false);
+  }
 
   const specCheck = validateCourseSpec(spec, COURSE_SPEC_SCHEMA);
 
@@ -150,6 +186,7 @@ export async function runPipeline(args = {}, options = {}) {
       expedition:options.expedition,
       modelLed,
       call,
+      onPlan: notebook?.plan,
       useLlm: options.useLlm && (!options.topicOnly || spec.parseMetadata.llmStatus === 'done'),
       progress: agents => writeJson(path.join(outDir, 'agents.json'), [...outlineRows.values(),...agents]),
     })

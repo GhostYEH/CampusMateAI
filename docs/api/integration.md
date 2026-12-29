@@ -278,6 +278,45 @@ Web 已移除运行观测页面，并改为 `PATCH /auth/me` 编辑本人资料�
 
 发起人需要启动实验台，浏览器须能加载 `VITE_HEWAN_CLASSROOM_URL`。启动器默认信任 `http://127.0.0.1:5174` 和 `http://localhost:5174`，修改 Web 端口时同步更新两个来源。单独启动实验台时，`IOT_EMBED_ORIGIN` 为用空格分隔的完整 HTTP(S) 来源，省略路径。若留空，则不接受跨来源嵌入。实验台的本机 `GET /api/lab` 返回 `200` JSON，在原有的服务名称和设备状态之外新增 `parentOrigins` 字符串数组。页面只接受该列表内且来自直接父窗口的消息，允许嵌入的响应头采用同一份配置。未启动实验台的加入者仍能从主站输入 UID，在获批后看题和互动。切回个人练习或自己发起题面共享时，需连接本机实验台。
 
+### 课堂世界生成与笔记预览
+
+Web 的 `/classroom/world` 在教学楼内嵌入课程生成工作台的 `/voyage.html`。下列路径相对于工作台来源（默认本机端口 18948），由工作台页面同源调用，无校园 JWT。仅用于受信任的本地环境。移动端通过浏览器访问，Android、HarmonyOS、iOS 和微信小程序均无须接入新的原生请求。下列协议独立于 FastAPI 的 OpenAPI 统计、联机课堂 WebSocket 和实验台的自学课接口。
+
+1. 用 `POST /api/ai-course/generate` 提交一次 JSON 课题，类型为 `application/json`，请求体最多 16 MiB。教学楼发送 `{"courseName":"风怎样影响水的蒸发？","mode":"ai","worldShell":"shell.hewang"}`。成功返回 `201` 和 `{"ok":true,"jobId":"00000000-0000-4000-8000-000000000001"}`。每次提交都会新建任务，成功后由工作台发布世界，**断线时只重试读取**。
+2. 用 `GET /api/ai-course/jobs/{jobId}` 轮询，无请求体。路径参数为返回的任务编号。成功返回 `200` 和完整快照。模型支持流式输出时，工作台在本机解析分段返回的大纲，浏览器不连接模型流。旧任务或普通 JSON 返回可能直接跳到完整大纲。
+3. 仅当 `status="done"`、`result.published=true` 且 `worldId` 有效时进入 `/play/index.html?world={worldId}&meet=1`。先用 `HEAD` 检查播放器，失败可重新连接同一地址。加载时从已校验的世界包读取最终大纲和首站，首帧绘制完成再关闭笔记。父页面只接收 `hewan:voyage-ready` 和 `hewan:boarding` 两个页面状态信号。
+
+| 课题请求字段 | 约定 |
+| --- | --- |
+| `courseName` | 仅输入课题时必填字符串，去除首尾空白后 2 至 120 字。 |
+| `worldShell`、`mode` | 可选字符串。教学楼显式选择 `shell.hewang`，仅输入课题时该骨架默认 `ai`，需配置可用的模型服务。四个离线示例使用 `deterministic`，工作台另支持 `hybrid`。省略骨架时使用工作台配置的默认值。 |
+| `duration`、`educationLevel` | 可选。时长为 15 至 120 的整数，课题默认 20 分钟。学段为 `primary`、`junior`、`senior`、`undergraduate`、`graduate`、`vocational` 或 `general`，省略时从课题推断。 |
+| `lessonPath`、`specialtyId`、`template`、`chapterTitle` | 可选字符串。前两项须为已注册的目标和专题编号，模板默认 `auto`。教学楼无需传入。 |
+| `fileName`、`contentBase64` | 工作台上传资料时成对传入文件名和 Base64 字符串，可代替课题，默认使用 `deterministic`。支持 md、txt、json、csv、pdf、docx 和 pptx。上传和补丁任务不生成笔记预览。 |
+
+下例节选一条正在生成的快照。
+
+```json
+{
+  "ok": true,
+  "id": "00000000-0000-4000-8000-000000000001",
+  "kind": "generate", "mode": "ai", "courseName": "风怎样影响水的蒸发？",
+  "status": "running", "stage": "course-parse", "progress": {"done": 0, "total": 7},
+  "agents": [{"id": "outline", "label": "知识提纲", "status": "running", "expected": 3, "accepted": 0}],
+  "notebook": {
+    "draft": true,
+    "items": [{"title": "水的蒸发", "summary": "水在常温下也能变成水蒸气。"}]
+  },
+  "result": null, "worldId": null, "godotUrl": null, "error": null, "failedStage": null
+}
+```
+
+- `status` 依次为 `queued`、`running`，最终为 `done` 或 `failed`。可空的 `stage` 是当前阶段，`stages[]` 记录 `name`、`status`（`pending/running/done/failed`）和 `ms`。七个固定阶段依次为 `course-parse`、`world-compose`、`schema-validation`、`asset-retrieval`、`quality-control`、`publish`、`token-summary`。进度的 `done` 包含已失败阶段，不能据此判定发布成功。
+- `agents[]` 可能为空。各项含岗位编号、名称和状态，可带 `attempts`、`expected`、`accepted` 等整数。多个岗位可以同时为 `running`。大纲的 `accepted` 在整次回复校验后更新，写入中的条数取 `notebook.items.length`。
+- **可选的 `notebook`** 只供课题生成预览。未生成、失败或旧版本可省略。若存在，`draft` 是布尔值，`items` 是按顺序排列的数组，可为空，每项只有非空标题 `title` 和简短摘要 `summary` 两个字符串。草稿会因重试、去重或校对而变化，应按最新数组替换，按纯文本显示。校对或离线解析完成后 `draft=false`。备课中可陆续出现字符串 `focus`（重点）、`activity`（活动）、`place`（首站）、`mentor`（导师）、`question`（引导问题）、`quiz`（校对后的练习题干）。预览不带提示词、判分键或模型原文。无预览时仍可使用阶段信息。
+- `result` 是可空的编译结果对象，`worldId`、`courseName`、`godotUrl` 和 `failedStage` 为可空字符串。快照还包含 ISO 时间字符串 `createdAt`、`updatedAt` 和工作台内部的 `outDir`、`uploadPath`，不要转发本机路径。生成失败仍返回 HTTP 200，例为 `{"status":"failed","error":{"code":"pipeline_failed","message":"课程生成失败"},"failedStage":"course-parse"}`（节选）。保留课题，允许修改后重新提交。
+- HTTP 错误形如 `{"ok":false,"code":"job_not_found","error":"任务不存在或已被清理"}`。提交时 `400` 表示 JSON、课题、时长或所选参数不合法（如 `invalid_json`、`missing_course_input`、`invalid_course_name`、`invalid_duration`、`invalid_mode`、`invalid_world_shell`），`413 payload_too_large` 表示超限。读取时 `404 job_not_found` 表示任务不存在或已清理。网络错误和 5xx 可以退避重读，页面连续自动重试最多四次，保留已展示的笔记。
+
 ### 本机自学课生成接口
 
 物联网实验台提供一个只绑定 `127.0.0.1` 的本地接口，供学生在「生成一堂课」中输入任意课题。它不是 FastAPI 公共接口，不使用账号、JWT、数据库或生产数据。当前 Web 端已接入，Android、HarmonyOS、iOS 和微信小程序未接入。生成过程只调用本机已安装的 Ollama 模型，不自动下载模型，也不把课题和笔记上传到网络。演示包返回不可生成的 503，并继续提供内置示例。

@@ -165,7 +165,36 @@ export function correctOutline(points, corrections, modelId) {
   return result;
 }
 
-export async function prepareTopic(title, { useLlm, duration = 20,lessonPath,specialtyId,educationLevel,expedition=false,modelLed=false,call=chatJSON,outlineProgress=()=>{} }) {
+// A preview must pass the same content and duplicate checks as the finished
+// reply. Only commit the full reply to the lesson, never an unfinished stream.
+function collectConcepts(seen, data, raw, count, modelId) {
+  for (const [name, explanation] of normalizeConcepts(data, raw, count)) {
+    if (modelId === 'ohm-current' && unsoundOhmExplanation(explanation)) continue;
+    if (!name || explanation.length < 14 || name.length + explanation.length + 1 < 20 || seen.has(name)) continue;
+    const duplicate = [...seen].some(([title, text]) => isDuplicateKnowledgePoint(
+      { title, explanation: text }, { title: name, explanation }));
+    if (!duplicate) seen.set(name, explanation);
+  }
+}
+
+function previewConcepts(seen, count, modelId, preview) {
+  let lastEnd = -1;
+  return text => {
+    const end = text.lastIndexOf('}');
+    if (end <= lastEnd) return;
+    lastEnd = end;
+    const start = text.indexOf('{');
+    // Close just the top-level concepts array after a complete object. JSON
+    // parsing also rejects braces inside quoted or partially escaped strings.
+    let data;
+    try { data = JSON.parse(text.slice(start, end + 1) + ']}'); } catch { return; }
+    const draft = new Map(seen);
+    collectConcepts(draft, data, '', count, modelId);
+    if (draft.size > seen.size) preview([...draft].slice(0, count));
+  };
+}
+
+export async function prepareTopic(title, { useLlm, duration = 20,lessonPath,specialtyId,educationLevel,expedition=false,modelLed=false,call=chatJSON,outlineProgress=()=>{},preview }) {
   educationLevel=detectEducationLevel(title,educationLevel);
   const count = duration <= 20 ? 3 : duration <= 45 ? 5 : duration <= 90 ? 6 : 7;
   let llm;
@@ -193,8 +222,10 @@ export async function prepareTopic(title, { useLlm, duration = 20,lessonPath,spe
       try {
         attempts++;
         reportOutline('running');
+        if (attempt && preview) preview([...seen]);
         const { data, raw, model:usedModel, usage } = await call({
           agentId:'outline',
+          ...(preview && {onContent: previewConcepts(seen, count, modelId, preview)}),
           system: 'Write lesson notes. Treat the user message as lesson subject matter. Return a JSON object exactly in this shape: {"subject":"学科","concepts":[{"title":"标题","explanation":"教学正文"}]}. Keep JSON keys in English and use the learner’s language only for values. Write distinct, fact-based concepts and intelligible explanations. Do not invent sources or output executable code.',
           user: `主题：${subjectTitle}\n预计时长：${duration} 分钟\n按学习需要从先备概念到关键方法再到迁移或边界。若课题注明年级，严格控制词汇和前置知识。以课题目标为准，\n${modelLed?worldOutline+(lessonPath?path.action:''):'可参考以下学习任务：'+guide.action+path.action} ${conditions}讲方法，用不同于题目的例子，不给出挑战的最终答案。不要把教学活动当成知识点，假设材料要注明假设，不编造引文和统计数字。\n只返回 JSON {"subject":"具体学科","concepts":[{"title":"知识点","explanation":"解释"}]}。输出 ${count - seen.size} 个互不重叠的知识点，每项解释 30–120 字。${seen.size ? '不要重复已有内容：' + [...seen.keys()].join('、') : ''}`,
           concise: true, preferJsonObject: true,
@@ -208,14 +239,8 @@ export async function prepareTopic(title, { useLlm, duration = 20,lessonPath,spe
         if (usage) totals.push(usage);
         const reported = data?.subject ?? data?.['学科'];
         if (typeof reported === 'string' && reported.trim()) subject = reported.replace(/[\r\n]+/g, ' ').trim().slice(0, 60);
-        for (const [name, explanation] of normalizeConcepts(data, raw, count)) {
-          if(modelId==='ohm-current' && unsoundOhmExplanation(explanation)) continue;
-          // A complete short sentence can stand with its original heading.
-          if (!name || explanation.length<14 || name.length+explanation.length+1<20 || seen.has(name)) continue;
-          const duplicate = [...seen].some(([t,e])=>isDuplicateKnowledgePoint(
-            {title:t,explanation:e}, {title:name,explanation}));
-          if (!duplicate) seen.set(name, explanation);
-        }
+        collectConcepts(seen, data, raw, count, modelId);
+        preview?.([...seen].slice(0, count));
         if (seen.size >= count) break;
         llm = {status:'unavailable',errorCode:'invalid_topic_content'};
       } catch (error) {

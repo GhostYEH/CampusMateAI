@@ -6,6 +6,8 @@
 
 河湾学苑的 WebSocket 指令不生成 HTTP 模型。参阅[联机课堂指令](hewan-live.md#客户端指令)和[快照字段](hewan-live.md#快照字段)，包括 `Lesson`、成员、申请、投票、消息和通知的类型、长度、必填项与空值。
 
+本地课程工作台的可选 `notebook` 字段由 Node 工作台提供，类型和样例见[课堂世界生成与笔记预览](integration.md#课堂世界生成与笔记预览)。
+
 <a id="schema-academicbindrequest"></a>
 ## AcademicBindRequest
 

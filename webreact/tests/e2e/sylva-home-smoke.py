@@ -164,11 +164,18 @@ def run():
         public = Path(__file__).resolve().parents[3] / "world-design-app" / "public"
         requests = []
         player_ready = False
+        phase = "outline"
+        notes = [
+            {"title": "周期与测量", "summary": "周期是摆球完成一次往返的时间。"},
+            {"title": "摆长与周期", "summary": "小摆角下，摆长越长，周期越长。"},
+            {"title": "控制变量", "summary": "比较时保持初始摆角相同。"},
+        ]
 
         def studio(route):
             url = urlsplit(route.request.url)
             if url.path in ("/voyage.html", "/voyage.css", "/voyage.js", "/harbor.svg",
-                            "/course-jobs.js", "/world-visits.js"):
+                            "/course-jobs.js", "/world-visits.js", "/course-notebook.js",
+                            "/course-notebook.css", "/course-notes.js", "/notebook-art.js"):
                 return route.fulfill(path=public / url.path[1:])
             if url.path == "/api/ai-course/generate":
                 requests.append(route.request.post_data_json)
@@ -176,6 +183,17 @@ def run():
             if url.path == "/api/ai-course/jobs/1":
                 return route.fulfill(json={"status": "failed", "error": {"code": "pipeline_failed"}})
             if url.path == "/api/ai-course/jobs/2":
+                if phase == "offline":
+                    return route.fulfill(status=503)
+                if phase != "done":
+                    draft = phase == "outline"
+                    items = [dict(notes[0], title="周期 <b>草稿</b>")] if draft else notes
+                    return route.fulfill(json={
+                        "status": "running", "mode": "deterministic",
+                        "stage": "world-compose" if phase == "island" else "course-parse",
+                        "agents": [{"id": phase, "status": "running", "expected": 3}],
+                        "notebook": {"draft": draft, "items": items},
+                    })
                 return route.fulfill(json={"status": "done", "result": {"published": True}, "worldId": "world.test"})
             if url.path == "/play/index.html":
                 if not player_ready:
@@ -211,7 +229,28 @@ def run():
         assert world.locator("#topic").input_value() == "光的折射"
         world.get_by_text("单摆周期", exact=True).click()
         world.locator('button[type="submit"]').click()
+        book = world.locator(".field-book")
+        book.locator(".nb-written").wait_for()
+        assert book.locator(".nb-topic").text_content() == "摆长如何影响单摆周期"
+        assert book.locator(".nb-number").all_text_contents() == ["1.", "2.", "3."]
+        assert book.locator(".nb-list b").count() == 0
+        assert book.locator(".nb-written strong").text_content() == "周期 <b>草稿</b>"
+        assert book.locator(".nb-next").count() == 1
+        assert book.get_attribute("data-art") == "outline"
+        phase = "offline"
+        book.get_by_text("正在恢复连接").wait_for()
+        assert book.locator(".nb-written p").text_content() == notes[0]["summary"]
+        phase = "teacher"
+        book.get_by_text("正在编写导师讲解").wait_for()
+        assert book.locator(".nb-written strong").all_text_contents() == [item["title"] for item in notes]
+        assert book.get_attribute("data-art") == "lesson"
+        phase = "island"
+        book.get_by_text("正在规划探索路线").wait_for()
+        assert book.locator("[aria-current=step]").text_content() == "布景"
+        assert book.get_attribute("data-art") == "island"
+        phase = "done"
         world.locator("#recovery").wait_for()
+        assert book.locator(".nb-written").count() == 3
         player_ready = True
         world.locator("#retry").click()
         world.locator("#island").wait_for()
