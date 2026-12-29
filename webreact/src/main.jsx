@@ -7,6 +7,7 @@ import "./styles/asset-pages.css";
 import "./styles/home-classic.css";
 import "./styles/floating-layout.css";
 import "./styles/button-effects.css";
+import "./styles/game-ui.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

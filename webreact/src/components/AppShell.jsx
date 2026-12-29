@@ -93,6 +93,13 @@ export default function AppShell() {
   const isCounselor = location.pathname.startsWith("/counselor");
   const isProfile = location.pathname === "/profile";
   const isStudy = ["/study", "/island", "/plans", "/docs", "/statistics"].some((route) => location.pathname === route || location.pathname.startsWith(`${route}/`));
+  const isClassroom = location.pathname === "/classroom" || location.pathname.includes("/classroom");
+  const routeSkin = location.pathname.startsWith("/courses") ? "skin-library"
+    : location.pathname.startsWith("/community") || location.pathname.startsWith("/university") ? "skin-community"
+      : location.pathname.startsWith("/counselor") || location.pathname.startsWith("/agent") ? "skin-ai"
+        : location.pathname.startsWith("/profile") || location.pathname.startsWith("/settings") ? "skin-profile"
+          : isStudy || location.pathname.startsWith("/learning-state") || location.pathname.startsWith("/prediction") ? "skin-garden"
+            : "skin-quest";
   const [studyScene, setStudyScene] = useState(() => readStudyScene());
   const motionPaused = reduceMotion || systemReducedMotion;
   const today = useMemo(() => new Intl.DateTimeFormat("zh-CN", { month: "long", day: "numeric", weekday: "short" }).format(new Date()).replace("星期", "周"), []);
@@ -112,7 +119,8 @@ export default function AppShell() {
   }, []);
   const studyBackgroundStyle = isStudy ? { "--study-global-image": `url("${STUDY_SCENE_ASSETS[studyScene]}")` } : undefined;
   const pageEffects = <VisualEffectBoundary><Suspense fallback={null}>{isCourses && <Iridescence className="app-iridescence" color={IRIDESCENCE_COLOR} speed={0.38} amplitude={0.14} mouseReact={!motionPaused} paused={motionPaused} />}{isCounselor && <Prism className="app-counselor-prism" animationType="3drotate" timeScale={0.34} height={4.8} baseWidth={7.4} scale={2.2} hueShift={-0.12} colorFrequency={1.05} noise={0.012} glow={0.75} bloom={1.1} suspendWhenOffscreen={false} paused={motionPaused} />}{isProfile && <Prism className="app-profile-prism" animationType="3drotate" timeScale={0.2} height={4.3} baseWidth={5.8} scale={1.25} hueShift={0.1} colorFrequency={0.95} noise={0.008} glow={0.9} bloom={1.05} suspendWhenOffscreen={false} paused={motionPaused} />}</Suspense></VisualEffectBoundary>;
-  return <div style={studyBackgroundStyle} className={`app-layout ${isCourses ? "iridescence-background-active" : ""} ${isCounselor ? "counselor-mode" : ""} ${isProfile ? "profile-mode" : ""} ${isStudy ? "study-mode" : ""} ${reduceMotion ? "reduce-motion" : ""}`}>{pageEffects}{!isProfile && <SmoothCursor pointsCount={32} lineWidth={0.45} springStrength={0.38} dampening={0.52} color="var(--blue)" blur={3} mixBlendMode="screen" velocityScale trailOpacity={0.24} smoothFactor={1.4} paused={motionPaused} />}<a className="skip-link" href="#main-content">跳到主要内容</a>
+  const gameShellClass = !isClassroom && location.pathname !== "/home" ? `campus-game-shell ${routeSkin}` : "";
+  return <div style={studyBackgroundStyle} className={`app-layout ${gameShellClass} ${isCourses ? "iridescence-background-active" : ""} ${isCounselor ? "counselor-mode" : ""} ${isProfile ? "profile-mode" : ""} ${isStudy ? "study-mode" : ""} ${reduceMotion ? "reduce-motion" : ""}`}>{pageEffects}{!isProfile && <SmoothCursor pointsCount={32} lineWidth={0.45} springStrength={0.38} dampening={0.52} color="var(--blue)" blur={3} mixBlendMode="screen" velocityScale trailOpacity={0.24} smoothFactor={1.4} paused={motionPaused} />}<a className="skip-link" href="#main-content">跳到主要内容</a>
     <div className="app-content"><header className="topbar"><SearchBox disableEffects={motionPaused} /><FloatingNav pendingCount={pendingCount} unreadCount={unreadCount} reduceMotion={motionPaused} onIntent={preloadRoute} /><TopbarGlass className="topbar-info-surface" width="auto" disableEffects={motionPaused} role="group" aria-label="账户与通知"><div className="topbar-info"><span className="topbar-date">{today}</span><div className="topbar-actions"><IconButton className="topbar-notification" aria-label="通知" onClick={() => navigate("/notifications")}><Icon name="PhBell" size={18} /></IconButton><button className="topbar-account" aria-label="个人中心" onClick={() => navigate("/profile")}><Avatar name={displayName} src={session?.avatar_url || "/assets/generated/home-reference-student-avatar.png"} size="small" /><Icon name="PhCaretDown" size={14} /></button></div></div></TopbarGlass></header><div className="route-stage"><Outlet /></div></div>
   </div>;
 }

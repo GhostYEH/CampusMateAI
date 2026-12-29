@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { Icon } from "./Icon.jsx";
 
 export function PageFrame({ eyebrow, title, description, actions, children, className = "", showHeading = true }) {
-  return <main id="main-content" className={`page-frame ${className}`}>{showHeading && <header className="page-heading"><div><span className="eyebrow">{eyebrow}</span><h1>{title}</h1>{description && <p>{description}</p>}</div>{actions && <div className="page-actions">{actions}</div>}</header>}{children}</main>;
+  return <main id="main-content" className={`page-frame campus-page-frame ${className}`}>{showHeading && <header className="page-heading"><div><span className="eyebrow">{eyebrow}</span><h1>{title}</h1>{description && <p>{description}</p>}</div>{actions && <div className="page-actions">{actions}</div>}</header>}{children}</main>;
 }
 
 export function Panel({ children, className = "", as: Tag = "section" }) { return <Tag className={`panel ${className}`}>{children}</Tag>; }
