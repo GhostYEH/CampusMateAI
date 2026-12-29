@@ -135,6 +135,9 @@
 
 /* The world is the main surface. Keep the classroom controls on its lower edge. */
 body{background:#0c3036;color:#fff3d7}
+/* The kiosk owns the whole 1280 × 800 surface. Long lesson text scrolls in
+   its own panel instead of exposing the browser's outer scrollbar. */
+html:has(body.terminal){overflow:hidden}
 body>header,body>main{width:100%;max-width:2000px}
 body>header{padding:6px 2vw;border:0;background:#0d3439}
 .brand svg{width:34px;height:34px}
