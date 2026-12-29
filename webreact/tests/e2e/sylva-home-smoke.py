@@ -162,6 +162,10 @@ def run():
         check_trip("/courses")
         home()
         campus_map = page.locator("dialog.academy-map-dialog[open]")
+        mini_art = page.locator(".academy-mini image")
+        assert mini_art.get_attribute("href").endswith("/map/day-mini.webp")
+        assert page.evaluate("""() => !performance.getEntriesByType("resource")
+            .some(r => r.name.endsWith("/map/day.webp"))""")
 
         def tap_map(x, z):
             page.locator(".academy-mini").tap()
@@ -185,6 +189,17 @@ def run():
         paused = position()
         route_line = page.locator(".academy-mini .academy-route")
         points = route_line.get_attribute("points")
+        assert campus_map.locator(".academy-map-sheet > svg > image").get_attribute("href").endswith("/map/day.webp")
+        lab = campus_map.locator('button[data-place="lab"]')
+        lab.hover()
+        preview = campus_map.locator(".academy-preview polyline").first
+        preview.wait_for()
+        assert "观星台 · 步行约" in campus_map.locator("p").inner_text()
+        assert len(preview.get_attribute("points").split()) > 2  # Route around the pond.
+        page.mouse.move(0, 0)
+        preview.wait_for(state="detached")
+        lab.focus()
+        preview.wait_for()
         page.wait_for_timeout(400)
         assert points and route_line.get_attribute("points") == points
         assert position() == paused
@@ -257,8 +272,12 @@ def run():
         assert not page.locator(".academy-label:visible").count()
         page.locator('button[aria-label="显示地标"]').click()
         page.locator('button[aria-label="校园光线"]').click()
+        for phase in ("dawn", "dusk"):
+            page.locator(f'[data-light="{phase}"]').click()
+            assert mini_art.get_attribute("href").endswith(f"/map/{phase}-mini.webp")
         page.locator('[data-light="night"]').click()
         assert background.get_attribute("data-phase") == "night"
+        assert mini_art.get_attribute("href").endswith("/map/night-mini.webp")
         page.locator('.heyu-guide[data-motion="Drowse"]').wait_for()
         page.locator('[data-light="day"]').click()
         page.keyboard.press("Escape")

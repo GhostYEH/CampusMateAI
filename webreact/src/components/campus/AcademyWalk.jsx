@@ -337,7 +337,7 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
       </button>)}
     </div>
     <AcademyRadar player={player} sight={sight} route={route} open={open} toggle={toggle}
-      go={go} trip={trip} available={status !== "failed"} />
+      go={go} trip={trip} available={status !== "failed"} phaseId={phaseId} getPosition={() => controls.current.motion.position} />
     {status === "ready" && !open && <>
       <Joystick controls={controls} />
       <button type="button" className="academy-sprint" aria-pressed={running} aria-label="疾跑"

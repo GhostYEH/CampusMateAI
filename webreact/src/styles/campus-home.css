@@ -119,8 +119,14 @@ html:has(.sylva-home-page) { scrollbar-gutter: auto; }
   width: 100%;
   border-radius: 11px;
 }
-.academy-mini rect[vector-effect] { stroke-width: 1px; }
-.academy-mini path[vector-effect] { stroke-width: .6px; }
+.academy-map-sheet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 11px;
+  box-shadow: inset 0 0 0 1px #ffe3a593, inset 0 0 18px #0a2e3659;
+  pointer-events: none;
+}
 .academy-viewport .academy-radar button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .academy-north {
   position: absolute;
@@ -132,6 +138,45 @@ html:has(.sylva-home-page) { scrollbar-gutter: auto; }
   color: var(--campus-ink);
   font: bold 10px/1 system-ui;
   pointer-events: none;
+}
+.academy-map-sheet .academy-north {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 5px 8px 7px;
+  border: 1px solid var(--brass);
+  border-radius: 20px;
+  color: var(--gold);
+  font: bold clamp(10px, 2cqw, 14px)/1 Georgia, serif;
+}
+.academy-map-sheet .academy-north::after {
+  content: "";
+  width: 1em;
+  height: 1.16em;
+  background: linear-gradient(90deg, #fff3d3 50%, #e8ad50 50%);
+  clip-path: polygon(50% 0, 100% 100%, 50% 73%, 0 100%);
+}
+.academy-scale {
+  position: absolute;
+  bottom: 14px;
+  left: 16px;
+  padding-bottom: 6px;
+  font: 600 11px/1.3 system-ui;
+  color: #fff3d3;
+  text-align: center;
+  filter: drop-shadow(0 1px 2px #031e2d);
+  box-shadow: 0 0 0 5px #12393fde;
+  border-radius: 1px;
+  background: #12393fde;
+  pointer-events: none;
+}
+.academy-scale::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  border: 2px solid;
+  border-top: none;
 }
 .academy-map-caption, .academy-map-panel header, .academy-map-panel header span, .academy-index span {
   display: flex;
@@ -150,7 +195,7 @@ html:has(.sylva-home-page) { scrollbar-gutter: auto; }
 }
 html:has(.academy-map-dialog[open]) { overflow: hidden; }
 .academy-map-dialog {
-  width: min(660px, 94vw, (94svh - 100px) * 52 / 46 + 32px);
+  width: min(760px, 94vw, (94svh - 100px) * 56 / 50 + 32px);
   max-width: none;
   max-height: 96svh;
   margin: auto;
@@ -187,9 +232,10 @@ html:has(.academy-map-dialog[open]) { overflow: hidden; }
 .academy-index { position: absolute; inset: 0; pointer-events: none; }
 .academy-index button {
   position: absolute;
-  translate: -50% calc(-100% + 6.5px);
+  translate: -50% calc(-100% + 6px);
   flex-direction: column;
-  gap: 3px;
+  min-height: 0;
+  gap: 6px;
   padding: 0;
   border: 0;
   background: none;
@@ -197,7 +243,7 @@ html:has(.academy-map-dialog[open]) { overflow: hidden; }
   font-size: clamp(12px, 3cqw, 15px);
   font-weight: 600;
 }
-.academy-index button[data-south="true"] { translate: -50% -6.5px; flex-direction: column-reverse; }
+.academy-index button[data-below="true"] { translate: -50% -6px; flex-direction: column-reverse; }
 .academy-index span {
   height: clamp(26px, 7cqw, 36px);
   padding: 0 clamp(6px, 2cqw, 13px);
@@ -208,12 +254,14 @@ html:has(.academy-map-dialog[open]) { overflow: hidden; }
 }
 .academy-index button::after {
   content: "";
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  background: #ffcf57;
-  border: 2px solid #1b4847;
-  box-shadow: 0 0 0 2px #fff3cd;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  rotate: 45deg;
+  border-radius: 2px;
+  background: linear-gradient(135deg, #ffeb98, #ffa631);
+  border: 1.5px solid #fff8d9;
+  box-shadow: 0 0 0 1.5px #153e42, 0 0 9px #f9b555;
 }
 .academy-index button:is(:hover, :focus-visible, [data-target="true"]) span {
   background: #ffe29e;
@@ -226,7 +274,7 @@ html:has(.academy-map-dialog[open]) { overflow: hidden; }
   .academy-map-sheet > svg { --pointer-scale: .62; }
 }
 @container (max-width: 300px) {
-  .academy-index button { gap: 2px; }
+  .academy-index button { gap: 4px; }
   .academy-index span { height: 24px; }
 }
 .academy-zoom, .academy-instructions, .academy-trip { position: absolute; }
@@ -757,7 +805,7 @@ html:has(.academy-map-dialog[open]) { overflow: hidden; }
   .academy-instructions { display: none; }
 }
 @media (max-height: 480px) {
-  .academy-map-dialog { width: min(94vw, (100svh - 74px) * 52 / 46 + 22px); }
+  .academy-map-dialog { width: min(94vw, (100svh - 74px) * 56 / 50 + 22px); }
   .academy-map-panel { padding: 0 10px 10px; }
   .academy-map-panel header { height: 46px; font-size: 15px; }
   .academy-map-panel p { display: none; }
