@@ -30,6 +30,12 @@ function cylinder(parent,r,h,x,y,z,color,axis='y') {
   if(axis==='z')mesh.rotation.x=half
   return mesh
 }
+function torus(parent,r,t,x,y,z,color,axis='x') {
+  const mesh=part(parent,new THREE.TorusGeometry(r,t,12,32),color,x,y,z)
+  if(axis==='x')mesh.rotation.x=half
+  if(axis==='y')mesh.rotation.y=half
+  return mesh
+}
 function sphere(parent,r,x,y,z,color) {
   return part(parent,new THREE.SphereGeometry(r,28,18),color,x,y,z)
 }
@@ -276,29 +282,50 @@ function circuit(root) {
 // Scale the mass by the cube root of force to keep its density constant.
 function lever(root) {
   const pivot=group(root,-1.9,0,0)
-  addArchitecturalEdges(box(root,8.8,.36,3.3,0,-.16,0,'clayLight',.18))
+  const base=box(root,8.8,.36,3.3,0,-.16,0,'clayLight',.18)
+  addArchitecturalEdges(base)
   box(root,8.38,.12,2.95,0,.03,0,0xb9e0ce,.055)
+  box(root,7.72,.045,2.38,0,.105,0,0xe4f1e8,.035)
+  for(const x of [-3.72,3.72]) {
+    box(root,.3,.08,2.55,x,.18,0,brass,.035)
+    for(const z of [-.92,.92]) cylinder(root,.09,.045,x,.24,z,ink,'y')
+  }
   box(pivot,1.5,.17,1.98,0,.17,0,ink,.065)
+  box(pivot,1.18,.09,1.5,0,.28,0,brass,.035)
   for(const side of [-1,1]){
     rod(pivot,[side*.58,.25,-.36],[0,2.57,-.36],.115,teal)
+    rod(pivot,[side*.49,.36,.36],[0,2.57,.36],.075,mint)
     cylinder(pivot,.087,.1,side*.55,.28,.66,brass)
+    cylinder(pivot,.12,.08,side*.4,.27,-.68,brass,'z')
   }
   box(pivot,7.9,.46,.48,1.9,2.57,0,teal,.065)
+  box(pivot,7.72,.075,.54,1.9,2.82,0,brass,.025)
+  box(pivot,7.72,.075,.54,1.9,2.32,0,ink,.025)
+  box(pivot,.12,.6,.58,-2.02,2.57,0,brass,.025)
+  box(pivot,.12,.6,.58,5.82,2.57,0,brass,.025)
   const scale=.134
   for(let i=-14;i<=40;i++) {
     const h=i%5===0?.21:.095
     box(pivot,.021,h,.025,i*scale,2.77-h/2,.248,cream)
     if(i%10===0&&i!==0)label(pivot,String(Math.abs(i)),i*scale,2.455,.259,.4,.22,'transparent')
   }
+  for(const x of [-1.34,1.34,4.02]) cylinder(pivot,.045,.08,x,2.57,.29,brass,'z')
   cylinder(pivot,.298,.96,0,2.57,0,ink,'z')
   cylinder(pivot,.21,.08,0,2.57,.49,gold,'z')
+  cylinder(pivot,.21,.08,0,2.57,-.49,gold,'z')
+  torus(pivot,.255,.045,0,2.57,.55,brass)
+  torus(pivot,.255,.045,0,2.57,-.55,brass)
   const mass=(x,color)=>{
     const hook=group(pivot,x,2.57,0)
-    box(hook,.155,.58,.58,0,0,0,brass,.043)
+    box(hook,.19,.58,.58,0,0,0,brass,.043)
+    box(hook,.31,.09,.68,0,.27,0,gold,.025)
+    torus(hook,.11,.026,0,-.03,.34,ink)
     cylinder(hook,.035,.65,0,-.54,0,ink)
     const weight=group(hook,0,-.85,0)
     cylinder(weight,.375,.63,0,-.36,0,color)
     for(const y of [-.1,-.61])cylinder(weight,.394,.056,0,y,0,brass)
+    cylinder(weight,.382,.08,0,-.36,0,ink)
+    torus(weight,.28,.035,0,-.36,.33,brass)
     const force=label(hook,'2 N',0,-1.24,.55,1.19,.38)
     return {hook,weight,force}
   }
