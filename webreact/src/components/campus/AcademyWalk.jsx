@@ -1,9 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useOutletContext } from "react-router-dom";
 import { ArrowsOut, Crosshair, PersonSimpleRun, X } from "@phosphor-icons/react";
 import { Icon } from "../Icon.jsx";
 import AcademyRadar from "./AcademyRadar.jsx";
 import CampusGuide from "./CampusGuide.jsx";
-import { ACADEMY, clamp } from "../../features/campus/academyMap.js";
+import { ACADEMY, clamp, outsideEntrance } from "../../features/campus/academyMap.js";
 import { createMotion } from "../../features/campus/academyMotion.js";
 import { useCampusClock } from "../../features/campus/campusClock.js";
 import { createGardenFrameTimer, GARDEN_QUALITY, preferredQuality, saveQuality } from "../../features/campus/gardenQuality.js";
@@ -50,9 +51,12 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
   const player = useRef(null);
   const sight = useRef(null);
   const route = useRef(null);
+  const entrance = useOutletContext();
   const controls = useRef(null);
   if (!controls.current) controls.current = {
-    motion: createMotion(), keys: new Set(), stick: [0, 0], view: initialView(), engine: null,
+    motion: createMotion(entrance?.current?.building),
+    keys: new Set(), stick: [0, 0], engine: null,
+    view: { ...initialView(), yaw: outsideEntrance(entrance?.current?.building).yaw },
   };
   const [status, setStatus] = useState("loading");
   const [trip, setTrip] = useState(null);
@@ -78,7 +82,10 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
 
   function go(point, place) {
     setGuideFocus(null);
-    if (status === "failed" && place) return onNavigate(place.route);
+    if (status === "failed" && place) {
+      if (entrance) entrance.current = { building: place.id, route: place.route };
+      return onNavigate(place.route);
+    }
     controls.current.view.manual = false;
     controls.current.motion.go(point, place);
     setOpen(false);
@@ -247,6 +254,7 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
         c.view.yaw += settings.current.reducedMotion ? turn : clamp(turn, -dt * 1.65, dt * 1.65);
       }
       if (movement.arrived) {
+        if (entrance) entrance.current = { building: movement.arrived.id, route: movement.arrived.route };
         settings.current.onNavigate(movement.arrived.route);
         return;
       }
@@ -318,7 +326,7 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
       cancelAnimationFrame(frame);
       c.engine = null;
     };
-  }, []);
+  }, [entrance]);
 
   return <div className="academy-viewport" data-status={status}>
     <canvas className="academy-world" ref={canvas} aria-label="可行走的三维校园" />

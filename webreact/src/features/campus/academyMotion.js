@@ -1,12 +1,11 @@
-import { clamp, distance, doorAt, SPAWN, steer, walkingRoute } from "./academyMap.js";
+import { clamp, distance, doorAt, outsideEntrance, steer, walkingRoute } from "./academyMap.js";
 
 // Shared by keyboard, touch and point-and-click. Positions are metres and
 // velocities are metres per second, independent of the display refresh rate.
-export function createMotion() {
-  let position = SPAWN;
+export function createMotion(buildingId) {
+  let { position, direction } = outsideEntrance(buildingId);
   let route = [];
   let destination;
-  let direction = Math.PI;
   let entering;
   let elapsed = 0;
 
@@ -70,5 +69,6 @@ export function createMotion() {
     get direction() { return direction; },
     get destination() { return destination; },
     get entering() { return entering; },
+    get entranceProgress() { return clamp(elapsed / .22, 0, 1); },
   };
 }

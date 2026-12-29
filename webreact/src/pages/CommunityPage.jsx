@@ -70,7 +70,7 @@ function PostCard({ post, categories, onLike, onFavorite, onOpen }) {
   return (
     <article className="forum-card" onClick={() => onOpen(post)}>
       <header className="forum-card-head">
-        <span className="forum-avatar">{(post.author_name || "同").slice(0, 1)}</span>
+        <span className="forum-avatar" aria-hidden="true">{post.is_anonymous ? "匿" : (post.author_name || "同").slice(0, 1)}</span>
         <div className="forum-card-meta">
           <strong>{post.is_anonymous ? "匿名同学" : post.author_name || "校园用户"}</strong>
           <small>
@@ -79,7 +79,7 @@ function PostCard({ post, categories, onLike, onFavorite, onOpen }) {
           </small>
         </div>
       </header>
-      <h2 className="forum-card-title">{post.title}</h2>
+      <h2 className="forum-card-title"><button type="button" onClick={(event) => { event.stopPropagation(); onOpen(post); }}>{post.title}</button></h2>
       <p className="forum-card-content">{excerpt}</p>
       {extraTags.length > 0 && (
         <div className="forum-extra-tags">{extraTags.map((t) => <span key={t} className="forum-extra-tag">{t}</span>)}</div>
@@ -88,9 +88,9 @@ function PostCard({ post, categories, onLike, onFavorite, onOpen }) {
         <div className="forum-card-images">{previewImages.map((url, i) => <img key={url + i} src={api.resolveAssetUrl(url)} alt="帖子图片" loading="lazy" />)}</div>
       )}
       <footer className="forum-card-foot">
-        <button type="button" className={post.liked ? "active" : ""} onClick={(e) => { e.stopPropagation(); onLike(post); }}><Icon name={post.liked ? "PhHeart" : "PhHeartStraight"} size={16} />{post.like_count || 0}</button>
-        <button type="button" onClick={(e) => { e.stopPropagation(); onOpen(post); }}><Icon name="PhChatCircle" size={16} />{post.comment_count || 0}</button>
-        <button type="button" className={post.favorited ? "active" : ""} onClick={(e) => { e.stopPropagation(); onFavorite(post); }}><Icon name={post.favorited ? "PhBookmarkSimple" : "PhBookmark"} size={16} />{post.favorite_count || 0}</button>
+        <button type="button" aria-label={post.liked ? "取消点赞" : "点赞"} aria-pressed={Boolean(post.liked)} className={post.liked ? "active" : ""} onClick={(e) => { e.stopPropagation(); onLike(post); }}><Icon name={post.liked ? "PhHeart" : "PhHeartStraight"} size={16} />{post.like_count || 0}</button>
+        <button type="button" aria-label="打开评论" onClick={(e) => { e.stopPropagation(); onOpen(post); }}><Icon name="PhChatCircle" size={16} />{post.comment_count || 0}</button>
+        <button type="button" aria-label={post.favorited ? "取消收藏" : "收藏"} aria-pressed={Boolean(post.favorited)} className={post.favorited ? "active" : ""} onClick={(e) => { e.stopPropagation(); onFavorite(post); }}><Icon name={post.favorited ? "PhBookmarkSimple" : "PhBookmark"} size={16} />{post.favorite_count || 0}</button>
         {post.is_owner && (
           <span className="forum-owner-mark">我的发布</span>
         )}
@@ -222,12 +222,11 @@ export default function CommunityPage() {
   }
 
   return (
-    <main className="forum-page">
+    <main id="main-content" className="forum-page">
       <section className="forum-hero">
         <div>
-          <span className="forum-kicker">CAMPUSMATE FORUM</span>
           <h1>校园论坛 <Icon name="PhSparkle" size={25} /></h1>
-          <p>校园墙 · 提问 / 招募 / 带价帮忙 / 热门讨论，一站刷到。</p>
+          <p>和同学交流、组队，分享校园见闻。</p>
         </div>
         <button className="forum-publish" onClick={() => navigate("/community/create")}><Icon name="PhPlus" />发布帖子</button>
       </section>
@@ -235,12 +234,12 @@ export default function CommunityPage() {
       <div className="forum-columns">
         <aside className="forum-panel forum-filter-sidebar">
           <div className="forum-filter-heading">
-            <span className="forum-filter-eyebrow">BROWSE BY</span>
             <h2><Icon name="PhList" size={16} />帖子分类</h2>
             <span className="forum-filter-count">{category ? "已选择 1 个分类" : "浏览全部讨论"}</span>
           </div>
           <LineSidebar
             items={categorySidebarItems}
+            accentColor="var(--room-accent)" textColor="var(--muted)" markerColor="#be995b"
             defaultActive={Math.max(0, categorySidebarItems.findIndex((item) => item.key === (category || "all")))}
             onItemClick={(_index) => {
               const key = categorySidebarItems[_index].key;
@@ -264,7 +263,7 @@ export default function CommunityPage() {
           </section>
 
           <section className="forum-panel hot-topics">
-            <span className="hot-topics-title"><span>🔥</span><strong>今日热门话题</strong></span>
+            <span className="hot-topics-title"><Icon name="PhFire" size={18} weight="duotone" /><strong>今日热门话题</strong></span>
             {hotTopics.map((label, i) => (
               <button key={label} className={`hot-topic ${HOT_TONES[i % HOT_TONES.length]}`} onClick={() => chooseTopic(label)}>{label} <small>热</small></button>
             ))}
@@ -297,13 +296,13 @@ export default function CommunityPage() {
 
         <aside className="forum-side-column">
           <section className="forum-panel forum-side-card">
-            <header><h2><Icon name="PhMegaphone" />社区公告</h2><button>更多 <Icon name="PhCaretRight" size={13} /></button></header>
+            <header><h2><Icon name="PhMegaphone" />社区公告</h2></header>
             {ANNOUNCEMENTS.map(([title, date]) => (
               <button key={title} className="announcement-row" onClick={() => setQuery(title)}><span>{title}</span><time>{date}</time></button>
             ))}
           </section>
           <section className="forum-panel forum-side-card">
-            <header><h2><Icon name="PhLightbulb" />发帖小贴士</h2><button>更多 <Icon name="PhCaretRight" size={13} /></button></header>
+            <header><h2><Icon name="PhLightbulb" />发帖小贴士</h2></header>
             {TIPS.map(([title, desc, icon]) => (
               <button key={title} className="tip-row" onClick={() => navigate("/community/create")}>
                 <span className="tip-icon"><Icon name={icon} size={16} /></span>

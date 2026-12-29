@@ -48,5 +48,7 @@ export function readPreferences() {
 
 export function persistPreference(name, value) {
   const key = SETTING_KEYS[name];
-  if (key) window.localStorage.setItem(key, String(value));
+  if (!key) return;
+  window.localStorage.setItem(key, String(value));
+  if (name === "showGuide") window.dispatchEvent?.(new Event("campus-guide-change"));
 }

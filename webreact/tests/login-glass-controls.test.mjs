@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises";
 const loginPage = await readFile(new URL("../src/pages/LoginPage.jsx", import.meta.url), "utf8");
 const glassSource = await readFile(new URL("../src/components/GlassSurface.jsx", import.meta.url), "utf8").catch(() => "");
 const glassStyles = await readFile(new URL("../src/components/GlassSurface.css", import.meta.url), "utf8").catch(() => "");
-const pageStyles = await readFile(new URL("../src/styles.css", import.meta.url), "utf8");
+const pageStyles = await readFile(new URL("../src/styles/login.css", import.meta.url), "utf8");
 
 test("login controls use GlassSurface without covering the whole liquid background", () => {
   assert.match(loginPage, /import GlassSurface from ["']\.\.\/components\/GlassSurface\.jsx["']/);
@@ -24,9 +24,11 @@ test("GlassSurface provides the requested glass filter and fallback", () => {
   assert.match(glassStyles, /backdrop-filter/);
 });
 
-test("login controls keep high-contrast white and blue surfaces", () => {
-  assert.match(pageStyles, /\.login-input-glass[\s\S]*background:\s*rgba\(255,255,255,\.86\)/);
-  assert.match(pageStyles, /\.login-button-glass[\s\S]*background:\s*rgba\(50,103,214,\.88\)/);
-  assert.match(pageStyles, /\.login-panel-head h2[\s\S]*color:\s*#fff/);
-  assert.match(pageStyles, /\.login-form > label[\s\S]*color:\s*#fff/);
+test("the campus pass keeps readable controls on paper and the map stays decorative", () => {
+  assert.match(pageStyles, /\.login-input-glass \.input-wrap\s*\{[^}]*background:\s*#fffefa/);
+  assert.match(pageStyles, /\.login-button-glass \.login-submit\s*\{[^}]*color: #fff4d5;[^}]*linear-gradient\(#27726a,#135649\)/);
+  assert.match(pageStyles, /\.login-panel-head h2\s*\{[^}]*color:\s*#193a35/);
+  assert.match(pageStyles, /\.login-form > label,[^}]*color:\s*#4f675f/);
+  assert.match(loginPage, /className="login-atlas" aria-hidden="true"/);
+  assert.match(pageStyles, /:focus-visible\s*\{[^}]*outline:/);
 });

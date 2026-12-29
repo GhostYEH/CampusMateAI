@@ -12,7 +12,7 @@ function DataPrivacyControl({ controls, summary, onToggleSource, onDelete, corre
   const [deleteScope, setDeleteScope] = useState(null);
 
   return (
-    <section className="ls-section ls-privacy" aria-label="数据与隐私控制">
+    <section className="ls-section ls-privacy" id="learning-sources" aria-label="数据与隐私控制">
       <h3>数据源控制</h3>
       {controls?.items?.map((src) => (
         <div key={src.source_key} className="ls-source-row">

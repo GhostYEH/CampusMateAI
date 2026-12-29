@@ -144,7 +144,7 @@ export default function SummerFocusRoom({
     <section className="study-summer-room" data-study-scene={scene} aria-labelledby="study-summer-title">
       <header className="study-summer-header">
         <div>
-          <span className="study-summer-eyebrow">Deep focus</span>
+          <span className="study-summer-eyebrow">深度专注</span>
           <h1 id="study-summer-title">学习陪伴</h1>
           <p>给眼前的事一段完整的时间，慢慢把今天推进下去。</p>
         </div>
@@ -160,7 +160,7 @@ export default function SummerFocusRoom({
         <section className={`study-summer-focus ${isRunning ? "is-active" : ""}`} aria-label="专注计时">
           <div className="study-summer-focus__heading">
             <div>
-              <span className="study-summer-eyebrow">{isBreak ? "Break time" : active ? "Focus in progress" : "Ready when you are"}</span>
+              <span className="study-summer-eyebrow">{isBreak ? "休息片刻" : active ? "专注进行中" : "专注计时"}</span>
               <h2>{focusTitle}</h2>
             </div>
             <span className="study-summer-focus__status">第 {pomodoro?.round || 1} 轮 · {status}</span>
@@ -240,7 +240,7 @@ export default function SummerFocusRoom({
 
       {immersive && createPortal(
         <div className="study-summer-immersive" data-immersive-scene={scene}>
-          <span className="study-summer-immersive__eyebrow">{isBreak ? "Break time" : "Deep focus"}</span>
+          <span className="study-summer-immersive__eyebrow">{isBreak ? "休息片刻" : "深度专注"}</span>
           <strong className="study-summer-immersive__time">{timerText(seconds)}</strong>
           <p className="study-summer-immersive__quote">「{quote}」</p>
           <button type="button" className="study-summer-immersive__exit" onPointerDown={startImmersiveExitHold} onPointerUp={clearImmersiveExitHold} onPointerLeave={clearImmersiveExitHold} onPointerCancel={clearImmersiveExitHold}><span>长按退出</span></button>

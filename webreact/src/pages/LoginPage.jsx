@@ -9,7 +9,34 @@ import GlassSurface from "../components/GlassSurface.jsx";
 import LiquidChrome from "../components/LiquidChrome.jsx";
 import TiltedCard from "../components/TiltedCard.jsx";
 
+import { useCampusClock } from "../features/campus/campusClock.js";
 import RippleDistortion from "../components/RippleDistortion.jsx";
+import "../styles/login.css";
+
+function AcademyGate({ reduced }) {
+  const { phaseId } = useCampusClock();
+  const map = `/assets/campus/map/${phaseId}.webp`;
+  return <section className="login-story" aria-label="河湾学苑">
+    <div className="login-brand">
+      <span className="brand-mark"><Icon name="PhGraduationCap" size={24} weight="fill" /></span>
+      <span><strong>CampusMate AI</strong><small>校园学习伙伴</small></span>
+    </div>
+    <div className="login-atlas" aria-hidden="true">
+      <div className="login-compass" />
+      <div className="login-map" style={{ backgroundImage: `url("${map}")` }}>
+        {!reduced && <RippleDistortion className="login-ripple" src={map} brushSize={90}
+          strength={0.06} swirl={0.4} rings={3} grayscale={false} trigger="both"
+          clickStrength={1.2} tint="#e2e183" tintAmount={0.04} glint={0.18} quality="low" />}
+        <span className="login-beacon" />
+      </div>
+      <img className="login-guide" alt="" src="/assets/campus/heyu/Heyu.svg" />
+    </div>
+    <div className="login-copy">
+      <h1>河湾学苑</h1>
+      <p>从教学楼到玻璃花房，今天想先去哪儿？</p>
+    </div>
+  </section>;
+}
 
 export default function LoginPage() {
   const { session, login, applyQrLoginResult, tryTrustedLogin, reduceMotion } = useApp();
@@ -117,25 +144,22 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="login-page">
-      <RippleDistortion className="login-ripple" src="/assets/login-campus.mp4" brushSize={180} strength={0.16} swirl={1} rings={4} grayscale={false} quality="low" trigger="both" clickStrength={2.5} tint="#4a7dff" tintAmount={0.08} glint={0.3} enabled={!reduceMotion} />
-      <div className="login-shade" />
-
-      <section className="login-story">
-        <div className="login-brand"><span className="brand-mark"><Icon name="PhGraduationCap" size={24} weight="fill" /></span><span><strong>CampusMate AI</strong><small>校园信息中枢</small></span></div>
-        <div className="login-copy"><span className="eyebrow">你的校园事务工作台</span><h1>把今天的校园生活<br />理清楚。</h1><p>通知、课程、任务和 AI 导员，都在一个清晰的入口。</p></div>
-        <div className="login-feature"><span><Icon name="PhBell" />通知智能整理</span><span><Icon name="PhCheckSquare" />任务协同管理</span><span><Icon name="PhRobot" />AI 导员陪伴</span></div>
-      </section>
+    <main className="login-page" data-motion={reduceMotion ? "reduced" : "full"} data-entry={mode}>
+      <AcademyGate reduced={reduceMotion} />
 
       <TiltedCard className="login-panel-tilted" containerHeight="auto" containerWidth="calc(100% - 64px)" imageHeight="auto" imageWidth="100%" rotateAmplitude={20} scaleOnHover={1.2} showMobileWarning={false} showTooltip={false}>
         <section className="login-panel">
-          <LiquidChrome className="login-panel-liquid" baseColor={[0.1, 0.1, 0.1]} speed={1} amplitude={0.6} interactive={true} aria-hidden="true" />
+          {!reduceMotion && <LiquidChrome className="login-panel-liquid" baseColor={[0.1, 0.1, 0.1]} speed={1} amplitude={0.6} interactive={true} aria-hidden="true" />}
           <div className="login-panel-content">
-            <div className="login-panel-head"><span className="eyebrow">欢迎回来</span><h2>登录 CampusMate</h2><p>查看校园通知、课程与个人待办</p></div>
+            <div className="login-panel-head">
+              <span className="eyebrow"><Icon name="PhGraduationCap" size={17} /> 学苑通行证</span>
+              <h2>登录 CampusMate</h2>
+              <p>进入校园，查看课程、消息与待办。</p>
+            </div>
             <GlassSurface className="login-mode-glass" width="100%" height={48} borderRadius={12} brightness={70} opacity={0.84} blur={8} displace={15} backgroundOpacity={0.16} saturation={1.25} distortionScale={-150} redOffset={5} greenOffset={15} blueOffset={25} mixBlendMode="screen">
               <div className="login-mode-switch">
-                <button className={mode === "account" ? "active" : ""} onClick={() => { stopQrPolling(); setQr({ state: "idle", image: "", session: null, error: "" }); setMode("account"); }}><Icon name="PhUser" />账号登录</button>
-                <button className={mode === "qr" ? "active" : ""} onClick={() => { setMode("qr"); if (qr.state === "idle") generateQr(); }}><Icon name="PhQrCode" />扫码登录</button>
+                <button type="button" aria-pressed={mode === "account"} className={mode === "account" ? "active" : ""} onClick={() => { stopQrPolling(); setQr({ state: "idle", image: "", session: null, error: "" }); setMode("account"); }}><Icon name="PhUser" />账号登录</button>
+                <button type="button" aria-pressed={mode === "qr"} className={mode === "qr" ? "active" : ""} onClick={() => { setMode("qr"); if (qr.state === "idle") generateQr(); }}><Icon name="PhQrCode" />扫码登录</button>
               </div>
             </GlassSurface>
             {mode === "account" ? (

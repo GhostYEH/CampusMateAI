@@ -1,6 +1,8 @@
 import { formatRelativeTime } from "../utils/date.js";
 import '../styles/learning-state.css';
-import { Link } from 'react-router-dom';
+import { ObservatorySky } from "../components/learningState/ObservatorySky.jsx";
+import { useEffect } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { useLearningState } from '../hooks/useLearningState.js';
 import { ErrorBar, QualityBadge } from '../components/learningState/shared.jsx';
 import { StateOverview, WorldSnapshotSection, StateTimeline, ForecastSection } from '../components/learningState/StateOverview.jsx';
@@ -47,9 +49,20 @@ export default function LearningStatePage() {
     handleMarkInaccurate
   } = useLearningState();
 
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash === "#learning-sources" || hash === "#learning-goals") {
+      document.getElementById(hash.slice(1))?.scrollIntoView({ block: "start" });
+    }
+  }, [hash]);
+
+  const awaitingRecords = !currentIntervention &&
+    [snapshots, worldSnapshots, changes, forecasts].every(source => !source.loading && !source.error && !source.data?.items?.length);
+
   return (
     <main id="main-content" className="learning-state-page" aria-busy={snapshots.loading || busy}>
       <header className="ls-header">
+        <ObservatorySky />
         <div className="ls-header__title-row">
           <h1 className="ls-title">我的状态</h1>
           <Link className="ls-prediction-link" to="/prediction">查看趋势与方案比较</Link>
@@ -69,22 +82,31 @@ export default function LearningStatePage() {
 
       <div className="ls-layout">
         <div className="ls-layout__main">
-          <StateOverview snapshots={snapshots.data} onViewEvidence={setEvidenceSnapshot} onMarkInaccurate={handleMarkInaccurate} />
-          <InterventionLoopSummary
-            intervention={currentIntervention}
-            outcome={interventionOutcome.data}
-            loading={interventionOutcome.loading}
-            error={interventionOutcome.error}
-            onRetry={interventionOutcome.reload}
-          />
-          <WorldSnapshotSection snapshots={worldSnapshots.data} onViewEvidence={setEvidenceSnapshot} />
-          <StateTimeline changes={changes.data} />
-          <ForecastSection forecasts={forecasts.data} />
+          {awaitingRecords ? <section className="ls-section ls-first-record">
+            <h2>还没有足够的学习记录</h2>
+            <p>有了课程、自习等记录后，这里会显示你的学习状态、变化和预测。你可以先设定目标，或到数据源控制查看已授权的记录。</p>
+            <nav aria-label="开始记录">
+              <a href="#learning-goals">设定学习目标</a>
+              <a href="#learning-sources">查看数据源</a>
+            </nav>
+          </section> : <>
+            <StateOverview snapshots={snapshots.data} onViewEvidence={setEvidenceSnapshot} onMarkInaccurate={handleMarkInaccurate} />
+            <InterventionLoopSummary
+              intervention={currentIntervention}
+              outcome={interventionOutcome.data}
+              loading={interventionOutcome.loading}
+              error={interventionOutcome.error}
+              onRetry={interventionOutcome.reload}
+            />
+            <WorldSnapshotSection snapshots={worldSnapshots.data} onViewEvidence={setEvidenceSnapshot} />
+            <StateTimeline changes={changes.data} />
+            <ForecastSection forecasts={forecasts.data} />
+          </>}
         </div>
         <div className="ls-layout__side">
+          <GoalsSection goals={goals.data} onArchive={handleArchiveGoal} onCreate={handleCreateGoal} onProgress={handleGoalProgress} onUpdate={handleGoalUpdate} busy={busy} />
           <GoalExecutionCenter goals={goals.data} plans={plans.data} jobs={runtimeJobs.data} summary={planSummary.data} activeRun={activeRunState.run} onGenerate={handleGoalGenerate} onControl={handleGoalRunControl} busy={busy} />
           <LearningPlanCenter plans={plans.data} onAction={handlePlanAction} busy={busy} />
-          <GoalsSection goals={goals.data} onArchive={handleArchiveGoal} onCreate={handleCreateGoal} onProgress={handleGoalProgress} onUpdate={handleGoalUpdate} busy={busy} />
         </div>
       </div>
 

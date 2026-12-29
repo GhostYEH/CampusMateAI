@@ -6,9 +6,7 @@ import { Icon } from "../components/Icon.jsx";
 import SkeuomorphicGlassToggle from "../components/settings/SkeuomorphicGlassToggle.jsx";
 import LiquidMetalNav from "../components/FloatingNav/LiquidMetalNav.jsx";
 import TargetCursor from "../components/TargetCursor.jsx";
-import "../styles/student-redesign.css";
-import "../styles/student-profile-reference.css";
-import "../styles/profile-patch.css";
+import "../styles/profile.css";
 
 const TABS = [
   { key: "overview", label: "资料编辑" },
@@ -186,21 +184,20 @@ export default function ProfilePage() {
   }
 
   return (
-    <main className="student-page campus-redesign profile-redesign">
+    <main id="main-content" className="student-page campus-redesign profile-redesign">
       <TargetCursor
         targetSelector={'.profile-redesign button, .profile-redesign a, .profile-redesign [role="button"]'}
         disabled={reduceMotion}
         spinDuration={2}
-        hideDefaultCursor
+        hideDefaultCursor={false}
         parallaxOn
-        cursorColor="#ffffff"
-        cursorColorOnTarget="#8b43ce"
+        cursorColor="#a15a3b"
+        cursorColorOnTarget="#844765"
       />
       <div className="redesign-heading">
         <div>
-          <span className="redesign-kicker">PROFILE / 个人中心</span>
           <h1>个人中心</h1>
-          <p>管理你的资料、学习工具入口和陪伴偏好设置。</p>
+          <p>个人资料、校园工具与陪伴偏好</p>
         </div>
         <button className="redesign-button secondary" disabled={loading} onClick={load}>
           <Icon name="PhArrowClockwise" className={loading ? "spinning" : ""} />刷新
@@ -252,7 +249,7 @@ export default function ProfilePage() {
                 </article>
               ))}
             </div>
-            <img className="profile-banner-art" src="/assets/campusmate-hero-illustration.png" alt="" aria-hidden="true" />
+            <span className="profile-banner-art" aria-hidden="true" />
           </header>
 
           <div className="redesign-tabs">
@@ -261,6 +258,7 @@ export default function ProfilePage() {
               activeIndex={TABS.findIndex((item) => item.key === tab)}
               className="profile-liquid-nav"
               ariaLabel="个人中心分区"
+              staticControls
               reduceMotion={reduceMotion}
               onSelect={(item) => setTab(item.key)}
               renderItem={(item) => <span className="profile-liquid-label">{item.label}</span>}
@@ -349,13 +347,13 @@ export default function ProfilePage() {
 
           {tab === "tools" && (
             <section className="profile-tools-view">
-              <article className="redesign-panel tools-intro"><div><span className="redesign-label">YOUR TOOLBOX</span><h2>把校园服务整理成自己的工作台</h2><p>从课程、通知到专注记录，常用入口都可以在这里快速打开。</p></div><button className="redesign-button primary" onClick={() => navigate("/home")}><Icon name="PhHouse" />回到首页</button></article>
+              <article className="redesign-panel tools-intro"><div><span className="redesign-label">常用服务</span><h2>把校园服务整理成自己的工作台</h2><p>从课程、通知到专注记录，常用入口都可以在这里快速打开。</p></div><button className="redesign-button primary" onClick={() => navigate("/home")}><Icon name="PhHouse" />回到首页</button></article>
               <div className="profile-tools-large-grid">
                 {QUICK_TOOLS.map((item) => (
                   <button key={item.path} className="redesign-panel profile-tool-large" onClick={() => navigate(item.path)}><span className={`profile-quick-icon ${item.tone}`}><Icon name={item.icon} size={24} /></span><span><strong>{item.label}</strong><small>{item.detail}</small></span><Icon name="PhArrowUpRight" size={17} /></button>
                 ))}
               </div>
-              <div className="profile-tools-section-head"><div><span className="redesign-label">PROFILE SHORTCUTS</span><h2>个人中心入口</h2></div><span>把资料、记录和服务放在同一个地方</span></div>
+              <div className="profile-tools-section-head"><div><span className="redesign-label">个人空间</span><h2>个人中心入口</h2></div><span>把资料、记录和服务放在同一个地方</span></div>
               <div className="profile-tools-large-grid profile-links-grid">
                 {PROFILE_LINKS.map((item) => (
                   <button key={item.path} className="redesign-panel profile-tool-large" onClick={() => navigate(item.path)}><span className={`profile-quick-icon ${item.tone}`}><Icon name={item.icon} size={24} /></span><span><strong>{item.label}</strong><small>{item.detail}</small></span><Icon name="PhArrowUpRight" size={17} /></button>
@@ -366,7 +364,7 @@ export default function ProfilePage() {
 
           {tab === "settings" && (
             <section className="redesign-panel profile-settings-panel">
-              <div className="redesign-panel-head"><div><span className="redesign-label">PREFERENCES</span><h2>陪伴偏好</h2></div><span className="panel-hint">设置会保存在当前设备</span></div>
+              <div className="redesign-panel-head"><div><span className="redesign-label">偏好设置</span><h2>陪伴偏好</h2></div><span className="panel-hint">设置会保存在当前设备</span></div>
               <div className="preference-list">
                 <div className="preference-row"><span className="preference-icon blue"><Icon name="PhSparkle" /></span><span><strong>减少动态效果</strong><small>关闭页面进入动画和不必要的过渡，适合需要更稳定界面的场景。</small></span><SkeuomorphicGlassToggle className="preference-toggle preference-toggle-shell" label="减少动态效果" value={reduceMotion} onChange={setReduceMotion} /></div>
                 <div className="preference-row"><span className="preference-icon green"><Icon name="PhBell" /></span><span><strong>截止提醒</strong><small>控制待办与作业的提醒展示，具体通知能力以学校数据源为准。</small></span><SkeuomorphicGlassToggle className="preference-toggle preference-toggle-shell" label="截止提醒" value={noticeReminder} onChange={toggleNoticeReminder} /></div>

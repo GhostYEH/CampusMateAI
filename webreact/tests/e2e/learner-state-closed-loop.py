@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import atexit
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -99,23 +100,24 @@ def _start_backend() -> None:
         ],
         cwd=str(BACKEND_DIR),
         env=env,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
+        # A pipe with no reader blocks the test server once its access log fills.
+        stdout=subprocess.DEVNULL,
     )
     _processes.append(proc)
     _wait_for_http(f"{BACKEND_URL}/", timeout=40)
 
 
 def _start_vite() -> None:
-    npm_cmd = "npm.cmd" if sys.platform == "win32" else "npm"
+    # Own the Vite process directly, so termination also releases its port on Windows.
+    vite = WEBREACT_DIR / "node_modules" / "vite" / "bin" / "vite.js"
     env = os.environ.copy()
     env["VITE_API_BASE_URL"] = API_BASE
     proc = subprocess.Popen(
-        [npm_cmd, "run", "dev", "--", "--port", str(VITE_PORT), "--host", "127.0.0.1"],
+        ["node", str(vite), "--port", str(VITE_PORT), "--strictPort", "--host", "127.0.0.1"],
         cwd=str(WEBREACT_DIR),
         env=env,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
+        # A pipe with no reader blocks the test server once its access log fills.
+        stdout=subprocess.DEVNULL,
         shell=False,
     )
     _processes.append(proc)
@@ -331,7 +333,8 @@ def run_closed_loop(page, viewport, token: str) -> None:
     page.wait_for_selector(".ls-correction-msg", timeout=5000)
 
     # 9. 撤销状态纠正
-    page.locator(".ls-drawer__close").click()
+    page.locator(".ls-drawer").get_by_role("button", name="关闭", exact=True).click()
+    page.locator(".ls-drawer").wait_for(state="hidden")
     page.reload(wait_until="networkidle")
     _wait_for_learning_state(page)
     corrections = _api_get(page, "/learner-state/corrections?page=1&page_size=20", token)
@@ -526,8 +529,9 @@ def main() -> None:
                     raise AssertionError(f"page errors: {page_errors}")
                 print(f"  PASS {viewport['name']} ({viewport['width']}x{viewport['height']})")
             except Exception as exc:
-                failures.append((viewport["name"], str(exc)))
-                print(f"  FAIL {viewport['name']}: {exc}", file=sys.stderr)
+                message = re.sub(r"(?i)(authorization:\s*bearer\s+)\S+", r"\1[redacted]", str(exc))
+                failures.append((viewport["name"], message))
+                print(f"  FAIL {viewport['name']}: {message}", file=sys.stderr)
             finally:
                 context.close()
         browser.close()

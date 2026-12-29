@@ -236,11 +236,11 @@ export default function FinalReviewPage() {
   }, [campaign, refreshCampaignDetail]);
 
   return (
-    <PageFrame eyebrow="Agent 工作台" title="期末复习" description="创建版本化复习计划，按日跟进并安全调整。">
+    <PageFrame eyebrow="AI 研习工作台" title="期末复习" description="选好考试和空闲时间，安排每天的复习任务。">
       <AgentErrorBoundary>
         <div className="agent-workspace final-review-workspace">
           <Panel className="workspace-main">
-            <SectionHeading title="活动与计划" detail="计划版本不可变，调整由后端裁决并生成新版本。" />
+            <SectionHeading title="活动与计划" detail="调整计划时会生成新版本，原来的安排也会保留。" />
             <AsyncState loading={examsLoading} empty={null}>
               {!campaign ? (
                 <FinalReviewCampaignForm

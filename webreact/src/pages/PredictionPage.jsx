@@ -2,6 +2,7 @@ import { formatRelativeTime } from "../utils/date.js";
 import { formatForecastValue } from "../components/learningState/StateOverview.jsx";
 import { FORECAST_TYPE_LABEL } from "../features/learnerState/forecastLabels.js";
 import "../styles/prediction.css";
+import { ObservatorySky } from "../components/learningState/ObservatorySky.jsx";
 /**
  * 趋势与方案比较页面 — 校园陪伴世界模型
  *
@@ -160,10 +161,11 @@ export default function PredictionPage() {
   return (
     <main id="main-content" className="pred-page">
       <header className="pred-page__header">
+        <ObservatorySky />
         <div className="pred-page__title-row">
           <div>
             <h1>趋势与方案比较</h1>
-            <p className="pred-page__subtitle">基于校园记录的确定性预测与方案模拟，诚实表达不确定性</p>
+            <p className="pred-page__subtitle">用已授权的校园记录比较不同安排的可能结果。预测有不确定性。</p>
           </div>
           <Link className="pred-back-link" to="/learning-state">返回我的状态</Link>
         </div>
@@ -181,7 +183,7 @@ export default function PredictionPage() {
       ) : forecasts.error ? (
         <ErrorBar error={forecasts.error} onRetry={forecasts.reload} />
       ) : Object.keys(groupedForecasts).length === 0 ? (
-        <EmptyState>暂无预测数据，请先授权校园记录</EmptyState>
+        <EmptyState>暂无预测数据，请先授权校园记录。<Link to="/learning-state#learning-sources">查看数据源</Link></EmptyState>
       ) : (
         <>
           <section className="pred-section">

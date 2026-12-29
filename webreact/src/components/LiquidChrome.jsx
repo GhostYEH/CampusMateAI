@@ -75,7 +75,13 @@ export default function LiquidChrome({
     const container = containerRef.current;
     if (!container) return undefined;
 
-    const renderer = new Renderer({ antialias: true });
+    let renderer;
+    try {
+      renderer = new Renderer({ antialias: true });
+    } catch {
+      // The decorative highlight must not block sign-in without WebGL.
+      return undefined;
+    }
     const gl = renderer.gl;
     gl.clearColor(1, 1, 1, 1);
     const geometry = new Triangle(gl);

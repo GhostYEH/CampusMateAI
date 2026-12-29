@@ -1,21 +1,25 @@
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
+import { ACADEMY } from "../src/features/campus/academyMap.js";
+import { CAMPUS_CLOCK_PHASES } from "../src/features/campus/campusClock.js";
+import { STUDENT_MODELS } from "../src/features/campus/campusAssets.js";
+
 const webRoot = new URL("../", import.meta.url);
 
-const requiredAssets = Object.freeze([
-  ["public/landing-pages/inner-green-assets/three.min.js", "8a5f7249903b54d30f79f708699d2fed2d6a1d0741a4cd41377d1f01bb5a2271"],
-  ["public/landing-pages/inner-green-assets/card-ecostove.jpg", "70ce084084902bc502f00c366405b661ecdff90dee95d363b36a6e146829e433"],
-  ["public/landing-pages/inner-green-assets/card-ethos.jpg", "337627390f499b3ae272cec9e2f83c817694a82f42e1aa10a7b26a2c7d679dff"],
-  ["public/landing-pages/inner-green-assets/lexend-latin.woff2", "1ec8f6ee2750554b4bc59ff0b507d316a82a7ba37e0e5bebc41d3bd9b9faad46"],
-]);
-
-test("Sylva homepage keeps every registered runtime asset byte-exact", async () => {
-  for (const [path, expectedHash] of requiredAssets) {
-    const contents = await readFile(new URL(path, webRoot));
-    assert.equal(createHash("sha256").update(contents).digest("hex"), expectedHash, path);
+test("every building and both student models are complete binary glTF assets", async () => {
+  for (const name of [...ACADEMY.map(place => place.model), ...STUDENT_MODELS]) {
+    const file = await readFile(new URL(`public/assets/campus/${name}.glb`, webRoot));
+    assert.equal(file.toString("ascii", 0, 4), "glTF", name);
+    assert.equal(file.readUInt32LE(4), 2, name);
+    assert.equal(file.readUInt32LE(8), file.length, name);
+    const manifest = JSON.parse(file.toString("utf8", 20, 20 + file.readUInt32LE(12)));
+    assert.ok(manifest.meshes.length > 0, name);
+    if (name === "char-student-01") {
+      const clips = manifest.animations.map(clip => clip.name);
+      for (const animation of ["idle", "walk", "run"]) assert.ok(clips.includes(animation));
+    }
   }
 });
 
@@ -102,15 +106,16 @@ test("the first screen keeps the campus full-bleed with floating editorial contr
   assert.match(campusStyles, /@media\s*\(max-width:\s*899px\)/);
 });
 
-test("the Sylva scene hides its editorial layer and keeps only the living scene", async () => {
-  const sceneSource = await readFile(new URL("public/landing-pages/inner-green-3d.html", webRoot), "utf8");
-
-  assert.match(sceneSource, /html\.bg-only/);
-  assert.match(sceneSource, /\.headline/);
-  assert.match(sceneSource, /\.card/);
-  assert.match(sceneSource, /\.stat/);
-  assert.doesNotMatch(sceneSource, /<div class="dock-wrap">/);
-  assert.doesNotMatch(sceneSource, /initDock\(\);/);
+test("each lighting phase has a complete map and a small radar image for fallback navigation", async () => {
+  for (const { id } of CAMPUS_CLOCK_PHASES) {
+    for (const suffix of ["", "-mini"]) {
+      const path = `public/assets/campus/map/${id}${suffix}.webp`;
+      const image = await readFile(new URL(path, webRoot));
+      assert.equal(image.toString("ascii", 0, 4), "RIFF", path);
+      assert.equal(image.toString("ascii", 8, 12), "WEBP", path);
+      assert.equal(image.readUInt32LE(4) + 8, image.length, path);
+    }
+  }
 });
 
 test("the fixed background layer does not move or transform with scroll", async () => {

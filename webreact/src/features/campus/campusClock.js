@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 
 /**
  * Shared campus clock.
@@ -113,4 +113,20 @@ export function useCampusClock() {
 
 export function useCampusClockProgress() {
   return useSyncExternalStore(subscribeTick, () => tickSnapshot, () => tickSnapshot);
+}
+
+/** Mount once in the active world, whether walking outdoors or inside. */
+export function useRunningCampusClock() {
+  const clockState = useCampusClock();
+  useEffect(() => {
+    if (!clockState.playing) return undefined;
+    let last = performance.now();
+    const timer = window.setInterval(() => {
+      const now = performance.now();
+      if (!document.hidden) advanceCampusClock(Math.min(now - last, 500) / 1000);
+      last = now;
+    }, 100);
+    return () => window.clearInterval(timer);
+  }, [clockState.playing]);
+  return clockState;
 }

@@ -27,6 +27,15 @@ export const ACADEMY = [
   facility("profile", "scriptorium", 10, 26, -2.67, .9, 5.5, 3.7),
 ];
 
+// Step beyond the trigger radius so an arriving player can turn around
+// without immediately crossing the same threshold.
+export function outsideEntrance(buildingId) {
+  const place = ACADEMY.find(building => building.id === buildingId);
+  if (!place) return { position: SPAWN, direction: Math.PI, yaw: 0 };
+  const { door, sin, cos, angle } = place;
+  return { position: [door[0] + sin * 1.65, door[1] + cos * 1.65], direction: angle, yaw: angle };
+}
+
 export const LAKES = [[-8.7, 8.8, 5.1, 3.95], [8.7, 8.8, 5.1, 3.95]];
 export const ROADS = [
   [[0, -20], [0, 36]],
@@ -87,13 +96,19 @@ function clearLine(a, b) {
 }
 
 const COLS = 85;
-const cells = Array.from({ length: COLS * 71 }, (_, i) => {
-  const point = [(i % COLS) / 2 - 21, Math.floor(i / COLS) / 2 - 8];
-  return canStand(point) ? point : null;
-});
+// Interiors only need the door coordinates. Build the outdoor grid the
+// first time an obstacle prevents a direct walk and reuse it thereafter.
+let navigationGrid;
+function getNavigationGrid() {
+  navigationGrid ??= Array.from({ length: COLS * 71 }, (_, i) => {
+    const point = [(i % COLS) / 2 - 21, Math.floor(i / COLS) / 2 - 8];
+    return canStand(point) ? point : null;
+  });
+  return navigationGrid;
+}
 const offsets = [1, -1, COLS, -COLS, COLS + 1, COLS - 1, -COLS + 1, -COLS - 1];
 
-function closestCell([x, z]) {
+function closestCell(cells, [x, z]) {
   let min = Infinity;
   let best;
   for (let i = 0; i < cells.length; i++) {
@@ -111,8 +126,9 @@ function closestCell([x, z]) {
 // the connected half-metre grid, smoothing corners against the same colliders.
 export function walkingRoute(start, end) {
   if (canStand(end) && clearLine(start, end)) return [start, end];
-  const first = closestCell(start);
-  const last = closestCell(end);
+  const cells = getNavigationGrid();
+  const first = closestCell(cells, start);
+  const last = closestCell(cells, end);
   const target = canStand(end) ? end : cells[last];
   const previous = new Int32Array(cells.length).fill(-1);
   const queue = [first];

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { Icon } from "../components/Icon.jsx";
 import SummerNavDock from "../components/study/SummerNavDock.jsx";
 import { LearningIsland } from "../components/island/LearningIsland.tsx";
@@ -56,15 +57,10 @@ export default function IslandPage() {
     return () => { guard.invalidate(); };
   }, []);
 
-  // 3D 小岛按 html[data-scene] 换肤，与场景按钮保持同步
   function selectScene(nextScene) {
     setSceneState(nextScene);
     saveStudyScene(nextScene);
-    if (document.documentElement) document.documentElement.dataset.scene = nextScene;
   }
-  useEffect(() => {
-    if (document.documentElement) document.documentElement.dataset.scene = scene;
-  }, [scene]);
 
   const data = useMemo(() => {
     const now = new Date();
@@ -143,8 +139,10 @@ export default function IslandPage() {
     <main id="main-content" className="island-scene" data-study-scene={scene} aria-labelledby="island-title">
       <header className="island-top">
         <div className="island-heading">
-          <p className="study-summer-eyebrow">{todayText}</p>
-          <h1 id="island-title">小岛</h1>
+          <Link to="/home" className="island-return"><Icon name="PhArrowLeft" size={17} />返回校园</Link>
+          <div className="island-name"><h1 id="island-title">小岛</h1>
+            <p className="study-summer-eyebrow">{todayText}</p>
+          </div>
           <div className="island-toolbar">
             <div className="study-summer-scenes" role="group" aria-label="选择岛屿场景">
               {SCENES.map((item) => <button key={item.key} type="button" className={scene === item.key ? "is-active" : ""} aria-pressed={scene === item.key} onClick={() => selectScene(item.key)}><span>{item.label}</span><small>{item.caption}</small></button>)}
@@ -164,7 +162,7 @@ export default function IslandPage() {
 
       <div className="island-stage" aria-hidden={!loaded}>
         {loaded ? (
-          <LearningIsland totalCheckins={data.islandAge} streak={showStreak} totalHours={Math.round(data.totalMinutes / 60)} todayCheckins={data.todayCompleted || (checkedToday ? 1 : 0)} />
+          <LearningIsland scene={scene} totalCheckins={data.islandAge} streak={showStreak} totalHours={Math.round(data.totalMinutes / 60)} todayCheckins={data.todayCompleted || (checkedToday ? 1 : 0)} />
         ) : (
           <div className="island-loading"><span className="loading-orb" /><p>正在登上小岛…</p></div>
         )}

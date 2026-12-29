@@ -8,7 +8,7 @@ const layoutStyles = readFileSync(new URL("../src/styles/floating-layout.css", i
 const navStyles = readFileSync(new URL("../src/components/FloatingNav/FloatingNav.css", import.meta.url), "utf8");
 const floatingNavSource = readFileSync(new URL("../src/components/FloatingNav/FloatingNav.jsx", import.meta.url), "utf8");
 const appShell = readFileSync(new URL("../src/components/AppShell.jsx", import.meta.url), "utf8");
-const counselorStyles = readFileSync(new URL("../src/styles/counselor-reference.css", import.meta.url), "utf8");
+const counselorStyles = readFileSync(new URL("../src/styles/workshop.css", import.meta.url), "utf8");
 const sylvaStyles = readFileSync(new URL("../src/styles/sylva-home.css", import.meta.url), "utf8");
 
 test("floating navigation includes the learner world-model route", () => {

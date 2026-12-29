@@ -20,9 +20,10 @@ function GoalsSection({ goals, onArchive, onCreate, onProgress, onUpdate, busy }
   const [milestones, setMilestones] = useState({});
   const [names, setNames] = useState({});
   return (
-    <section className="ls-section ls-goals" aria-label="我的目标与里程碑">
+    <section className="ls-section ls-goals" id="learning-goals" aria-label="我的目标与里程碑">
+      <h2>我的目标与里程碑</h2>
       <form className="ls-goal-create" onSubmit={async (event) => { event.preventDefault(); const created = await onCreate({ ...draft, milestone_count: Number(draft.milestone_count), idempotency_key: `goal-${Date.now()}` }); if (created) setDraft({ name: "", category: "academic", target_date: "", milestone_count: 0 }); }}>
-        <input aria-label="目标名称" required value={draft.name} placeholder="新建目标" onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
+        <input aria-label="目标名称" required value={draft.name} placeholder="例如，每周读书" onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
         <select aria-label="目标分类" value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value })}>{Object.entries(GOAL_CATEGORY_LABEL).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
         <button className="ls-btn ls-btn--sm" disabled={busy}>新建</button>
       </form>

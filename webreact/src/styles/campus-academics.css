@@ -1,0 +1,261 @@
+/* Teaching building */
+.room-workspace .course-shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 288px), 1fr));
+  gap: 17px 15px;
+}
+.course-volume {
+  --cover: #266b61;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  min-width: 0;
+  min-height: 114px;
+  padding: 14px;
+  border-radius: 9px 17px 17px 9px;
+  background: linear-gradient(105deg, color-mix(in srgb, var(--cover) 11%, var(--sheet)), var(--sheet) 54%);
+  border: 1px solid color-mix(in srgb, var(--cover) 15%, #eadabc);
+  color: var(--ink);
+  box-shadow: 0 3px 0 #ede2ca, 0 4px 0 #ccbc9d, 0 9px 14px #6a562311;
+  animation: card-arrival .32s ease-out calc(var(--order) * 45ms) backwards;
+  transition: translate .21s, box-shadow .23s;
+}
+.course-volume:nth-child(5n + 2) { --cover: #3e6286; }
+.course-volume:nth-child(5n + 3) { --cover: #99532e; }
+.course-volume:nth-child(5n + 4) { --cover: #7b4e68; }
+.course-volume:nth-child(5n) { --cover: #51693c; }
+.course-volume > svg { color: var(--cover); flex: 0 0 auto; transition: transform .24s; }
+.volume-cover {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  flex-shrink: 0;
+  gap: 8px;
+  width: 58px;
+  height: 80px;
+  border: 1px solid #0000001f;
+  border-radius: 4px 7px 7px 4px;
+  color: #ffe4a2;
+  background: linear-gradient(90deg, #0002, #fff2 7%, transparent 12%, #13202222 14%, transparent 17%), var(--cover);
+  box-shadow: 0 1px 0 1px #fff1c7, 0 3px 0 1px var(--cover), 1px 5px 7px #37241030;
+  transition: transform .33s cubic-bezier(.2,.7,.27,1.4);
+  transform-origin: left;
+}
+.volume-cover::before, .volume-cover::after {
+  content: "";
+  position: absolute;
+  left: 11px;
+  right: 5px;
+  height: 1px;
+  top: 8px;
+  background: #ebc385ab;
+}
+.volume-cover::after { top: auto; bottom: 8px; }
+.volume-cover > * { margin-left: 5px; }
+.volume-cover b { font: bold 12px Georgia, serif; letter-spacing: .12em; }
+.volume-label { display: grid; gap: 4px; min-width: 0; flex: 1; }
+.volume-label small { color: var(--cover); font-size: 11px; font-weight: 750; letter-spacing: .1em; }
+.volume-label strong { font-size: 16px; margin: 0; color: var(--ink); line-height: 1.48; }
+.volume-label > span { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.course-volume:is(:hover,:focus-visible) {
+  translate: 0 -3px;
+  border-color: var(--cover);
+  box-shadow: 0 3px 0 #ede2ca, 0 4px 0 var(--cover), 0 10px 17px #5141181c;
+}
+.course-volume:is(:hover,:focus-visible) .volume-cover { transform: perspective(140px) rotateY(-24deg) rotateZ(-4deg); }
+.course-volume:is(:hover,:focus-visible) > svg { transform: translateX(3px); }
+.room-workspace .course-detail .course-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  background:
+    repeating-linear-gradient(90deg, #f3efbb0a 0 1px, transparent 1px 20px),
+    repeating-linear-gradient(0deg, #f3efbb0a 0 1px, transparent 1px 20px),
+    linear-gradient(120deg, #24594f, #143f3d);
+  color: #fff3d6;
+  border: 4px solid #c99559;
+  box-shadow: 0 3px 0 #885634, inset 0 0 15px #001c1a59;
+}
+.room-workspace .course-summary > div:first-child { flex: 1 1 200px; }
+.room-workspace .course-summary :is(h2,strong) { color: #ffe39e; }
+.room-workspace .course-summary :is(.eyebrow,p,small) { color: #dceee0; }
+.room-workspace .course-detail .course-summary-stats { display: flex; gap: 12px; flex-wrap: wrap; min-width: 0; }
+.room-workspace .course-detail .course-summary-stats span { min-width: 56px; background: none; padding: 6px; }
+.room-workspace .course-detail .course-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  overflow: visible;
+  gap: 6px;
+  padding: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+.room-workspace .course-detail .course-tabs button {
+  height: auto;
+  color: var(--muted);
+  padding: 9px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--sheet);
+}
+.room-workspace .course-detail .course-tabs button.active {
+  background: var(--room-accent);
+  color: #fff8db;
+  border-color: var(--room-accent);
+  box-shadow: inset 0 -3px 0 #00352e47;
+}
+.room-workspace .course-detail .course-tabs button:not(.active):hover { color: var(--room-accent); background: var(--light); }
+.room-workspace .course-detail .course-tabs ~ * { animation: card-arrival .25s ease; }
+.room-workspace :is(.course-content-node,.course-announcement,.assignment-block,.grade-card,.submission-state) {
+  border-color: var(--line);
+  background-color: var(--sheet);
+  border-radius: 12px;
+}
+.room-workspace .course-detail :is(.resource-row,.course-announcement-head,.assignment-attachments) { flex-wrap: wrap; gap: 7px; }
+.room-workspace .course-detail .mastery-track i { background: var(--room-accent); }
+
+/* Corkboard and pinned task slips */
+.room-workspace .task-ledger .stat-card { border-top: 3px solid var(--room-cloth); }
+.room-workspace .task-ledger .tone-green { border-top-color: #559866; }
+.room-workspace .task-ledger .tone-orange { border-top-color: #dc9a36; }
+.room-workspace .task-ledger .tone-blue { border-top-color: #437c81; }
+.task-summary { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.room-workspace .task-ledger .task-summary .panel { padding: 15px 17px; min-height: 0; }
+.room-workspace .task-summary .section-heading { margin-bottom: 7px; }
+.room-workspace .task-summary .section-heading h2 { font-size: 15px; }
+.room-workspace .task-summary .trend-bars { display: flex; height: 78px; gap: 6px; align-items: stretch; }
+.room-workspace .task-summary .trend-bars span {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 7px;
+  padding: 0;
+  color: var(--muted);
+  height: 100%;
+}
+.room-workspace .task-summary .trend-bars i {
+  display: block;
+  width: min(20px, 75%);
+  min-height: 3px;
+  max-height: calc(100% - 31px);
+  border-radius: 4px;
+  background: linear-gradient(#efbb62,var(--room-accent));
+  transform-origin: bottom;
+  animation: trend-rise .64s ease-out;
+}
+@keyframes trend-rise { from { scale: 1 0; } }
+.room-workspace .task-summary .focus-task { background: var(--light); border: 0; color: var(--room-accent); }
+.room-workspace .task-ledger .task-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  background: none;
+}
+.room-workspace .task-ledger .task-toolbar .search-field-wrap { flex: 1 1 160px; display: flex; align-items: center; border: 1px solid var(--line); }
+.room-workspace .task-toolbar .search-field-wrap input { width: 100%; border: 0; }
+.room-workspace .task-ledger .task-toolbar :is(select,.button) { width: auto; flex: 1 1 91px; min-height: 39px; padding: 6px 9px; font-size: 12px; }
+.room-workspace .task-ledger .task-group {
+  position: relative;
+  padding: 10px 12px 14px;
+  border: 1px solid #ccb083;
+  border-radius: 16px;
+  background: linear-gradient(110deg,#ead5af66,#d9b17f70), radial-gradient(#84613733 .65px,transparent .85px) 0 0/5px 5px;
+}
+.room-workspace .task-group .task-group-head { border-bottom: 0; margin: 0; padding: 0 5px 9px; display: flex; flex-wrap: wrap; }
+.room-workspace .task-group .task-group-toggle { display: flex; align-items: center; gap: 7px; font-size: 15px; color: #654321; }
+.room-workspace .task-group .task-group-toggle b { background: #79512e; color: var(--paper); border-radius: 6px; padding: 1px 7px; }
+.room-workspace .task-group-items { display: grid; gap: 9px; }
+.room-workspace .tasks-page .task-row {
+  display: grid;
+  position: relative;
+  grid-template-columns: minmax(0,1fr) auto auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 15px 11px 22px;
+  border: 1px solid #baa67977;
+  border-radius: 11px;
+  background: var(--sheet);
+  box-shadow: 0 3px 0 #a2875531;
+  transition: box-shadow .2s, translate .2s;
+  animation: card-arrival .24s ease-out;
+}
+.room-workspace .tasks-page .task-row:hover { box-shadow: 0 4px 13px #64391f24; translate: 0 -1px; }
+.room-workspace .tasks-page .task-row .task-drag-handle { position: absolute; top: 15px; left: 2px; color: #ad9877; }
+.room-workspace .tasks-page .task-row :is(.task-row-main,.task-row-deadline,.task-priority,.task-status,.task-importance,.task-row-actions) { grid-area: auto; min-width: 0; }
+.room-workspace .tasks-page .task-row-main { grid-column: 1 / -1 !important; display: flex; gap: 9px; align-items: flex-start; }
+.room-workspace .tasks-page .task-row-copy { flex: 1; min-width: 0; }
+.room-workspace .tasks-page .task-row-copy strong { color: var(--ink); font-size: 15px; white-space: normal; }
+.room-workspace .tasks-page .task-row-copy small { color: var(--muted); font-size: 12px; }
+.room-workspace .tasks-page .task-progress { background: #f2ead8; }
+.room-workspace .tasks-page .task-progress i { background: var(--green); transition: width .32s; }
+.room-workspace .tasks-page .task-check { border-color: #bf9766; color: #b6a282; flex: 0 0 auto; }
+.room-workspace .tasks-page .task-check.done { background: var(--green); border-color: var(--green); color: white; animation: stamp .36s ease-out; }
+.room-workspace .tasks-page .task-row :is(.task-priority,.task-status,.task-importance) { justify-self: end; font-size: 11px; }
+.room-workspace .tasks-page .task-row .task-row-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 0; }
+.room-workspace .tasks-page .task-row-actions:empty { display: none; }
+.room-workspace .tasks-page .task-row-actions .button { min-height: 31px; padding: 5px 12px; }
+.room-workspace .tasks-page .task-row-deadline { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--muted); white-space: normal; }
+.room-workspace .tasks-page .task-state-completed .task-row-copy strong { text-decoration: line-through; color: var(--muted); }
+.room-workspace .tasks-page .task-state-overdue { border-left: 4px solid var(--red); }
+.room-workspace .timeline-panel { margin-top: 16px; }
+.room-workspace .timeline .timeline-item {
+  padding: 10px 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  border-color: var(--line);
+}
+.room-workspace .timeline .timeline-item-main { flex: 1 1 240px; min-width: 0; display: grid; grid-template-columns: minmax(112px, .56fr) 12px minmax(0,1fr) auto; gap: 12px; }
+.room-workspace .timeline .timeline-date { background: var(--light); color: var(--room-accent); border-radius: 11px; padding: 10px; }
+.room-workspace .timeline :is(.timeline-date,.timeline-copy) { white-space: normal; }
+.room-workspace .timeline .timeline-dot { background: var(--room-cloth); box-shadow: 0 0 0 4px var(--light); }
+.room-workspace .timeline .timeline-copy strong { color: var(--ink); }
+.room-workspace .timeline .timeline-copy small { color: var(--muted); }
+@container workspace (max-width: 600px) {
+  .room-workspace .task-summary { grid-template-columns: 1fr; }
+  .room-workspace .task-ledger .task-toolbar .search-field-wrap { flex-basis: 100%; }
+  .room-workspace .task-ledger .task-toolbar :is(select,.button) { flex-basis: 42%; }
+  .room-workspace .tasks-page .task-row { grid-template-columns: 1fr 1fr 1fr; }
+  .room-workspace .tasks-page .task-row .task-row-deadline { grid-column: 1 / -1; }
+  .room-workspace .tasks-page .task-row :is(.task-priority,.task-status,.task-importance) { justify-self: start; }
+  .room-workspace .task-ledger .task-group { padding: 8px; }
+  .room-workspace .task-summary .panel .inline-empty { min-height: 35px; }
+  .room-workspace .timeline .timeline-item { justify-content: flex-end; }
+  .room-workspace .timeline .timeline-item-main { grid-template-columns: 90px 8px minmax(0,1fr); gap: 8px; }
+  .room-workspace .timeline .timeline-item-main > svg { display: none; }
+  .room-workspace .timeline .timeline-date { font-size: 12px; padding: 6px; }
+}
+@container workspace (max-width: 405px) {
+  .room-workspace .course-shelf { gap: 11px; }
+  .room-workspace .course-volume { min-height: 90px; gap: 11px; padding: 11px; }
+  .room-workspace .volume-cover { width: 47px; height: 65px; gap: 4px; }
+  .room-workspace .volume-label strong { font-size: 14px; }
+  .room-workspace .course-detail .course-tabs button { font-size: 12px; padding: 8px 10px; }
+}
+
+/* The guide accompanies the user into the task import dialog. */
+.modal .import-hero {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 12px 16px;
+  color: #204446;
+  background: repeating-linear-gradient(-45deg,#4a96720a 0 2px,transparent 2px 8px),#edf3df;
+  border: 1px solid #c3cfa8;
+  border-radius: 14px;
+}
+.modal .import-hero img { flex: none; object-fit: contain; }
+.modal .import-hero strong { font-size: 15px; }
+.modal .import-hero small { display: block; line-height: 1.55; color: #516455; margin-top: 4px; }

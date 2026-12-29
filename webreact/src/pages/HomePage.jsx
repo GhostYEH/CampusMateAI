@@ -261,7 +261,8 @@ export default function HomePage() {
     return () => ctx.revert();
   }, [reduceMotion]);
 
-  return <GuideProvider state={state} onNavigate={handleNavigate}><div className="sylva-home-page">
+  return <GuideProvider state={state} onNavigate={handleNavigate}><main className="sylva-home-page" id="main-content" tabIndex={-1}>
+    <h1 className="sr-only">河湾学苑 · 校园首页</h1>
     <SylvaHomeHero
       exploring={exploring}
       showLabels={showLabels}
@@ -295,5 +296,5 @@ export default function HomePage() {
         <div id="campus-dashboard" className="sylva-dashboard" tabIndex={-1}>{dashboard}</div>
       </div>
     </section>
-  </div></GuideProvider>;
+  </main></GuideProvider>;
 }

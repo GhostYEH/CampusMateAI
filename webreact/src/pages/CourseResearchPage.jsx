@@ -108,7 +108,7 @@ export default function CourseResearchPage() {
   } : null;
 
   return (
-    <PageFrame eyebrow="Agent 工作台" title="课程研究" description="在学术政策约束下检索课程资料并生成带引用的报告。">
+    <PageFrame eyebrow="AI 研习工作台" title="课程研究" description="查阅课程资料，按课程的学术规范整理带引用的研究报告。">
       <AgentErrorBoundary>
         <div className="agent-workspace course-research-workspace split-pane">
           <Panel className="workspace-main pane-left">

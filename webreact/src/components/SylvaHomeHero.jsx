@@ -1,6 +1,6 @@
 import { Component, Suspense, lazy, useEffect, useRef, useState } from "react";
 import { useApp } from "../app/AppContext.jsx";
-import { advanceCampusClock, useCampusClock } from "../features/campus/campusClock.js";
+import { useRunningCampusClock } from "../features/campus/campusClock.js";
 import AcademyWalk from "./campus/AcademyWalk.jsx";
 import { SandboxGuide } from "./campus/CampusGuide.jsx";
 
@@ -29,7 +29,7 @@ export default function SylvaHomeHero({ bulletin, exploring, showLabels, onNavig
   const { reduceMotion, session } = useApp();
   const [systemReduced, setSystemReduced] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const reducedMotion = reduceMotion || systemReduced;
-  const { phaseId, playing } = useCampusClock();
+  const { phaseId } = useRunningCampusClock();
   const heroRef = useRef(null);
 
   useEffect(() => {
@@ -38,17 +38,6 @@ export default function SylvaHomeHero({ bulletin, exploring, showLabels, onNavig
     media.addEventListener("change", sync);
     return () => media.removeEventListener("change", sync);
   }, []);
-
-  useEffect(() => {
-    if (!playing) return undefined;
-    let last = performance.now();
-    const timer = window.setInterval(() => {
-      const now = performance.now();
-      if (!document.hidden) advanceCampusClock(Math.min(now - last, 500) / 1000);
-      last = now;
-    }, 100);
-    return () => window.clearInterval(timer);
-  }, [playing]);
 
   useEffect(() => {
     if (reducedMotion || exploring) return undefined;

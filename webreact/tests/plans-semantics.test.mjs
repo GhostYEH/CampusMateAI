@@ -15,7 +15,7 @@ test("plans page reports task counts honestly instead of fake plan counts", () =
 });
 
 test("plans page surfaces the contract gap instead of pretending a plan model exists", () => {
-  assert.match(subpages, /「计划 → 子任务 \+ 独立进度」的完整计划模型后端暂未提供/);
+  assert.match(subpages, /每项待办单独保存，暂不支持按计划分组或跟踪子任务进度/);
   assert.match(subpages, /source_name/);
 });
 

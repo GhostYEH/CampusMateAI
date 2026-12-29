@@ -1,0 +1,206 @@
+.app-layout.campus-world {
+  --topbar-control-height: 44px;
+  --campus-margin: clamp(18px, 2.1vw, 48px);
+  --campus-shadow: 0 4px 15px #13312c44, inset 0 1px 0 #ffffff12;
+  --campus-ink: #fff2ce;
+  --campus-blue: #136185;
+  --campus-glass: linear-gradient(138deg, #1b414be8, #112f38ed);
+  --gold: #ffdb8c;
+  --brass: #ebca8a9c;
+  background: #07182b;
+}
+/* Shared navigation while exploring the campus and its interiors. */
+.app-layout.campus-world .topbar {
+  --toolbar-y: 18px;
+  --account-width: 110px;
+  --search-size: var(--topbar-control-height);
+  background: none;
+}
+
+.app-layout.campus-world :is(.floating-nav-glass, .topbar-chrome-glass),
+.campus-journal,
+.campus-view-switch,
+.campus-shortcuts,
+.campus-time-control,
+.campus-tour-dock,
+.campus-focus-bar,
+.campus-time-scrubber,
+.campus-scene-fallback,
+.campus-hint {
+  background: var(--campus-glass);
+  border: 1px solid var(--brass);
+  color: var(--campus-ink);
+  box-shadow: var(--campus-shadow);
+  backdrop-filter: blur(18px) saturate(130%);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+}
+
+.app-layout.campus-world .topbar :is(.topbar-info-surface, .search-wrap) {
+  display: flex;
+  top: var(--toolbar-y);
+  right: var(--campus-margin);
+  height: var(--topbar-control-height) !important;
+}
+
+.app-layout.campus-world .topbar-info-surface { width: var(--account-width) !important; }
+.app-layout.campus-world .topbar-info { padding: 0; }
+.app-layout.campus-world .topbar-actions { display: flex; align-items: center; gap: 0; }
+.app-layout.campus-world :is(.topbar-date, .topbar-search-shortcut) { display: none; }
+.app-layout.campus-world .topbar .search-wrap {
+  z-index: 62;
+  left: auto;
+  right: calc(var(--campus-margin) + var(--account-width) + 10px);
+  width: var(--search-size);
+}
+
+.app-layout.campus-world .search-wrap:focus-within {
+  --search-size: min(320px, calc(100vw - var(--campus-margin) * 2 - var(--account-width) - 30px));
+}
+
+.app-layout.campus-world .search-wrap .topbar-search-surface {
+  position: relative;
+  top: 0;
+  left: 0;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.app-layout.campus-world .topbar .topbar-search {
+  max-width: none;
+  padding: 0 11px;
+  background: none;
+  box-shadow: none;
+}
+
+.app-layout.campus-world .topbar-search i {
+  width: 20px;
+  height: 20px;
+  font-size: 0;
+  color: var(--campus-ink);
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='2' fill='none' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='7.5'/%3E%3Cpath d='m16 16 5 5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.app-layout.campus-world .topbar .topbar-search input { color: var(--campus-ink); font-size: 14px; }
+.app-layout.campus-world .search-wrap:not(:focus-within) input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.app-layout.campus-world .search-wrap:not(:focus-within) :is(.search-results, button) {
+  display: none;
+}
+
+.app-layout.campus-world .search-results {
+  left: 0;
+  right: 0;
+  width: 100%;
+  background: var(--campus-glass);
+  border: 1px solid var(--brass);
+  color: var(--campus-ink);
+  box-shadow: var(--campus-shadow);
+  backdrop-filter: blur(18px) saturate(130%);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+}
+.app-layout.campus-world .search-results > span { color: #ccdfec; }
+.app-layout.campus-world .search-results button { color: var(--gold); }
+.app-layout.campus-world .search-results button:hover { background: #ffffff1f; }
+.app-layout.campus-world .search-results strong { color: var(--campus-ink); }
+.app-layout.campus-world .search-results small { color: #c8deef; }
+.app-layout.campus-world .floating-nav .active .floating-nav-button {
+  color: var(--gold);
+  background: linear-gradient(#1c5c70,#0d4058);
+  box-shadow: 0 3px 8px #1763d32b;
+  border: 0;
+}
+.app-layout.campus-world .floating-nav .active .floating-nav-button::before { display: none; }
+
+@media (min-width: 900px) {
+  .app-layout.campus-world .floating-nav {
+    --floating-nav-item-size: 40px;
+    --floating-nav-item-gap: 2px;
+    top: calc(var(--toolbar-y) - 3px);
+    bottom: auto;
+    height: 52px;
+    width: max-content;
+    overflow: visible;
+  }
+
+  .app-layout.campus-world .floating-nav-list { padding: 5px; }
+  .app-layout.campus-world .floating-nav-button {
+    gap: 6px;
+    padding: 0 clamp(8px, .88vw, 18px);
+    min-width: 40px;
+  }
+
+  .app-layout.campus-world .floating-nav-icon { width: 19px; height: 19px; flex-basis: 19px; }
+  .app-layout.campus-world .floating-nav-label { display: inline; font-size: 13px; }
+  .app-layout.campus-world :is([data-nav-key="profile"], [data-nav-key="notifications"]) { display: none; }
+}
+
+@media (min-width: 900px) and (max-width: 1320px) {
+  .app-layout.campus-world .floating-nav li:not(.active) .floating-nav-icon { display: none; }
+  .app-layout.campus-world .floating-nav-button { padding: 0 9px; }
+}
+
+@media (min-width: 900px) and (max-width: 1100px) {
+  .app-layout.campus-world .floating-nav li:not(.active) .floating-nav-icon { display: grid; }
+  .app-layout.campus-world .floating-nav li:not(.active) .floating-nav-label { display: none; }
+  .app-layout.campus-world .floating-nav-button { padding: 0 12px; }
+}
+
+
+.app-layout.campus-world .topbar :is(.floating-nav-glass,.topbar-chrome-glass) {
+  border-radius: 12px !important;
+}
+.app-layout.campus-world .topbar .glass-surface::before,
+.app-layout.campus-world .topbar .glass-surface::after { display: none; }
+.app-layout.campus-world .floating-nav { --floating-nav-foreground: #f7ebcd; border-radius: 12px; }
+.app-layout.campus-world .floating-nav .floating-nav-button { border-radius: 7px; }
+.app-layout.campus-world .floating-nav .floating-nav-button:hover { color: var(--gold); }
+.app-layout.campus-world .topbar :is(.topbar-notification, .topbar-account) { color: var(--gold); }
+.app-layout.campus-world .topbar-notification { position: relative; }
+.app-layout.campus-world .topbar:has([data-nav-key="notifications"] .floating-nav-dot) .topbar-notification::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid white;
+  background: #da5357;
+}
+.app-layout.campus-world .topbar-search-surface .topbar-search input::placeholder { color: #ffe7b4; }
+.app-layout.campus-world .search-wrap:focus-within .topbar-search-surface { background: #0c2537; }
+@media (max-width: 899px) {
+  .app-layout.campus-world {
+    --campus-margin: 14px;
+    --topbar-control-height: 38px;
+  }
+  .app-layout.campus-world .topbar { --toolbar-y: 13px; --account-width: 80px; }
+  .app-layout.campus-world .topbar-account { width: 34px; padding: 3px; }
+  .app-layout.campus-world .topbar-account svg { display: none; }
+  .app-layout.campus-world .topbar .topbar-search { padding: 0 9px; }
+  .app-layout.campus-world .floating-nav { left: 50%; max-width: calc(100% - 20px); }
+  .app-layout.campus-world .floating-nav-list { gap: 0; }
+  .app-layout.campus-world .floating-nav li[data-nav-key="classroom"] .floating-nav-button { padding: 0; }
+  .app-layout.campus-world .floating-nav li[data-nav-key="classroom"] .floating-nav-label { display: none; }
+  .app-layout.campus-world .floating-nav li:is([data-nav-key="profile"], [data-nav-key="notifications"]) { display: none; }
+}
+@media (max-width: 365px) {
+  .app-layout.campus-world .floating-nav { --floating-nav-item-size: 32px; }
+}
+@media (max-width: 899px) and (max-height: 540px) {
+  .app-layout.campus-world .floating-nav { left: 50%; top: 10px; bottom: auto; width: min(43vw, 360px); }
+}
+
+.app-layout.campus-world .topbar .topbar-info-surface .topbar-info { display: flex; align-items: center; height: 100%; padding: 0; }
+.app-layout.campus-world .topbar .topbar-info-surface .topbar-actions { display: flex; align-items: center; position: static; gap: 0; }
+.app-layout.campus-world .topbar .topbar-info-surface .topbar-account { position: static; }
+@media (max-width: 899px) {
+  .app-layout.campus-world .topbar .topbar-info-surface .topbar-notification { display: grid; place-items: center; width: 33px; height: 33px; }
+}

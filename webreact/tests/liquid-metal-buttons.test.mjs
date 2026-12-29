@@ -103,23 +103,16 @@ test("liquid metal button does not allocate WebGL when effects are disabled", as
   assert.doesNotMatch(markup, /class="sylva-liquid-fx"/);
 });
 
-test("liquid metal surface preserves nested controls while deferring its canvas", async () => {
-  const { default: LiquidMetalSurface } = await vite.ssrLoadModule(
-    "/src/components/LiquidMetalSurface.jsx",
-  );
-
-  const markup = renderToStaticMarkup(
-    createElement(LiquidMetalSurface, {
-      className: "topbar-search-surface",
-      "aria-label": "全局搜索",
-      children: createElement("input", { name: "global-search" }),
-    }),
-  );
-
-  assert.match(markup, /sylva-liquid-stage--surface/);
-  assert.match(markup, /class="sylva-liquid-plate" aria-hidden="true"/);
+test("the shared topbar surface keeps nested search controls without a second WebGL context", async () => {
+  const { default: GlassSurface } = await vite.ssrLoadModule("/src/components/GlassSurface.jsx");
+  const markup = renderToStaticMarkup(createElement(GlassSurface, {
+    className: "topbar-search-surface",
+    children: createElement("input", { name: "global-search" }),
+  }));
+  assert.match(markup, /topbar-search-surface/);
+  assert.match(markup, /glass-surface__content/);
   assert.match(markup, /name="global-search"/);
-  assert.doesNotMatch(markup, /class="sylva-liquid-fx"/);
+  assert.doesNotMatch(markup, /<canvas/);
 });
 
 test("liquid metal runtime explicitly releases a disposed WebGL context", async () => {

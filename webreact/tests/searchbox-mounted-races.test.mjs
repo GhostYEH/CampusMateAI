@@ -29,7 +29,6 @@ const vite = await createServer({
         "./GlassSurface.jsx": "search-glass",
         "./Icon.jsx": "search-icon",
         "./FloatingNav/FloatingNav.jsx": "search-noop",
-        "./VisualEffectBoundary.jsx": "search-boundary",
         "../features/study/scenes.js": "search-scenes",
       };
       if (shellMocks[source] && importer?.includes("/components/AppShell.jsx")) return `\0${shellMocks[source]}`;
@@ -50,7 +49,6 @@ const vite = await createServer({
       if (id === "\0search-noop") return `export default function Noop(){return null}`;
       if (id === "\0search-glass") return `import React from "react"; export default function Glass({children,className,role,...props}){return React.createElement("div",{className,role,"aria-label":props["aria-label"]},children)}`;
       if (id === "\0search-icon") return `export function Icon(){return null}`;
-      if (id === "\0search-boundary") return `import React from "react"; export default function Boundary({children}){return React.createElement(React.Fragment,null,children)}`;
       if (id === "\0search-scenes") return `export function readStudyScene(){return "default"} export const STUDY_SCENE_ASSETS={default:""}`;
     },
   }],

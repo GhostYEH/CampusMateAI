@@ -270,7 +270,8 @@ export async function createGardenView(canvas, hud, signal, quality) {
     const { yaw, zoom, pitch } = view;
     const sinYaw = Math.sin(yaw);
     const cosYaw = Math.cos(yaw);
-    const range = (width < 650 ? 18.2 : 20.8) * zoom;
+    const approach = settings.reducedMotion ? 0 : motion.entranceProgress;
+    const range = (width < 650 ? 18.2 : 20.8) * zoom * (1 - .3 * approach ** 2);
     const distance = Math.cos(pitch) * range;
     camera.position.set(x + sinYaw * distance, Math.sin(pitch) * range, z + cosYaw * distance);
     camera.rotation.order = "YXZ";

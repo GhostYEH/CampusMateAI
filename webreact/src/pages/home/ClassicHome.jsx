@@ -3,7 +3,7 @@ import HomeFooter from "../../components/HomeFooter.jsx";
 
 export default function ClassicHome({ state, searchQuery, onNavigate, onReload }) {
   return (
-    <main className="student-page student-home simple-student-home">
+    <div className="student-page student-home simple-student-home">
       {state.error && (
         <div className="student-alert error" role="alert">
           <Icon name="PhWarningCircle" />{state.error}
@@ -28,6 +28,6 @@ export default function ClassicHome({ state, searchQuery, onNavigate, onReload }
         </HomeFooter>
         </>
       )}
-    </main>
+    </div>
   );
 }

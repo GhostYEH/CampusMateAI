@@ -17,7 +17,7 @@ test("notice page keeps the reference composition in the React tree", () => {
   assert.ok(heroIndex >= 0 && heroIndex < layoutIndex);
   assert.ok(layoutIndex >= 0 && layoutIndex < extractIndex);
   assert.doesNotMatch(pageSource, /<Button variant="secondary" icon="PhSparkle">AI 整理<\/Button>/);
-  assert.match(pageSource, /className="notice-hero-sparkle"/);
+  assert.match(pageSource, /className="postmark"/);
 });
 
 test("notice page has an intentional desktop split and mobile collapse", () => {

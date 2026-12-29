@@ -4,8 +4,6 @@ import fs from "node:fs";
 import { sortCourses } from "../src/features/courses/courseSorting.js";
 
 const pageSource = fs.readFileSync(new URL("../src/pages/ParityPages.jsx", import.meta.url), "utf8");
-const animatedListSource = fs.readFileSync(new URL("../src/components/AnimatedList.jsx", import.meta.url), "utf8");
-const stylesSource = fs.readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
 
 const courses = [
   { id: "algorithms", name: "Algorithms", last_synced_at: "2026-09-03T10:00:00Z", updated_at: "2026-09-03T10:00:00Z" },

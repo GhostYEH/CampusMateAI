@@ -2,17 +2,25 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const pulse = await readFile(new URL("../src/pages/home/HomeLearningPulse.jsx", import.meta.url), "utf8");
-const styles = await readFile(new URL("../src/styles/home-classic.css", import.meta.url), "utf8");
+const read = path => readFile(new URL(path, import.meta.url), "utf8");
 
-test("the current homepage pulse remains interactive and cursor reactive", () => {
-  assert.match(pulse, /home-learning-pulse sylva-cursor-reactive/);
-  assert.match(pulse, /items\.map/);
-  assert.match(pulse, /onClick=\{\(\) => navigate\(item\.path\)\}/);
+const styles = await read("../src/styles.css");
+const homeFooter = await read("../src/components/HomeFooter.jsx");
+const particleText = await read("../src/components/ParticleText.jsx");
+const classic = await read("../src/pages/home/ClassicHome.jsx");
+
+test("the classic home still exposes retry, loading and the fixed brand footer", () => {
+  assert.match(classic, /role="alert"/);
+  assert.match(classic, /onReload\?\.\(\)/);
+  assert.match(classic, /aria-busy="true"/);
+  assert.match(classic, /<HomeFooter fixedBrand/);
 });
 
-test("classic homepage cards use a translucent glass treatment without scroll-time backdrop filtering", () => {
-  assert.match(styles, /\.home-learning-pulse\{[^}]*background:linear-gradient\(/);
-  assert.match(styles, /\.home-learning-pulse\{[^}]*backdrop-filter:none/);
-  assert.match(styles, /@media\(prefers-reduced-motion:reduce\)/);
+test("the brand footer keeps its local particle canvas", () => {
+  assert.match(homeFooter, /function HomeBrandCanvas\(\)/);
+  assert.match(homeFooter, /<ParticleText/);
+  assert.match(particleText, /ResizeObserver/);
+  assert.match(particleText, /canvas\.addEventListener\("pointermove"/);
+  assert.match(particleText, /<canvas ref=\{canvasRef\}/);
+  assert.match(styles, /\.home-footer-brand\s*\{/);
 });

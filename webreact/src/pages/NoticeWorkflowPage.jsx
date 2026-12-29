@@ -138,15 +138,15 @@ export default function NoticeWorkflowPage() {
 
   return (
     <PageFrame
-      eyebrow="Agent 工作台"
+      eyebrow="AI 研习工作台"
       title="通知事务"
-      description="把校园通知变成安全的可跟踪流程，外部动作需你手动完成。"
+      description="从通知中整理要办的事，涉及外部系统的操作需要你手动完成。"
       actions={<BackLink to="/notifications">返回通知中心</BackLink>}
     >
       <AgentErrorBoundary>
         <div className="agent-workspace notice-workflow-workspace">
           <Panel className="workspace-main">
-            <SectionHeading title="新建流程" detail="先登记通知，再生成受控流程。" />
+            <SectionHeading title="新建流程" detail="先登记通知，再逐项确认要处理的事务。" />
             <NoticeWorkflowForm onSubmit={handleSubmit} submitting={submitting} error={error} />
           </Panel>
 

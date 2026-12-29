@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Avatar, IconButton, SearchField } from "open-glass-ui";
 import { getAssignments, getCourses } from "../data/api.js";
@@ -9,13 +9,15 @@ import SmoothCursor from "./SmoothCursor.jsx";
 import GlassSurface from "./GlassSurface.jsx";
 import { Icon } from "./Icon.jsx";
 import FloatingNav from "./FloatingNav/FloatingNav.jsx";
-import VisualEffectBoundary from "./VisualEffectBoundary.jsx";
+import "../styles/campus-navigation.css";
+import "../styles/campus-rooms.css";
+import "../styles/campus-workspace.css";
+import "../styles/campus-academics.css";
+import CampusRoom from "./campus/CampusRoom.jsx";
+import { campusBuildingFor, roomFor } from "../features/campus/rooms/rooms.js";
 import { readStudyScene, STUDY_SCENE_ASSETS } from "../features/study/scenes.js";
 
 const list = itemsOf;
-const IRIDESCENCE_COLOR = Object.freeze([0.68, 0.78, 1]);
-const Iridescence = lazy(() => import("./Iridescence.jsx"));
-const Prism = lazy(() => import("./Prism.jsx"));
 
 const topbarGlassProps = Object.freeze({
   height: "var(--topbar-control-height)",
@@ -89,17 +91,16 @@ export default function AppShell() {
   const navigate = useNavigate();
   const [systemReducedMotion, setSystemReducedMotion] = useState(() => window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false);
 
-  const isCourses = location.pathname.startsWith("/courses");
-  const isCounselor = location.pathname.startsWith("/counselor");
-  const isProfile = location.pathname === "/profile";
   const isStudy = ["/study", "/island", "/plans", "/docs", "/statistics"].some((route) => location.pathname === route || location.pathname.startsWith(`${route}/`));
-  const isClassroom = location.pathname === "/classroom" || location.pathname.includes("/classroom");
-  const routeSkin = location.pathname.startsWith("/courses") ? "skin-library"
-    : location.pathname.startsWith("/community") || location.pathname.startsWith("/university") ? "skin-community"
-      : location.pathname.startsWith("/counselor") || location.pathname.startsWith("/agent") ? "skin-ai"
-        : location.pathname.startsWith("/profile") || location.pathname.startsWith("/settings") ? "skin-profile"
-          : isStudy || location.pathname.startsWith("/learning-state") || location.pathname.startsWith("/prediction") ? "skin-garden"
-            : "skin-quest";
+  const room = useMemo(() => roomFor(location.pathname), [location.pathname]);
+  const entrance = useRef(null);
+  useLayoutEffect(() => {
+    const building = campusBuildingFor(location.pathname);
+    if (building && entrance.current?.route !== location.pathname) {
+      entrance.current = { building, route: location.pathname };
+    }
+    if (location.pathname === "/home") window.scrollTo(0, 0);
+  }, [location.pathname]);
   const [studyScene, setStudyScene] = useState(() => readStudyScene());
   const motionPaused = reduceMotion || systemReducedMotion;
   const today = useMemo(() => new Intl.DateTimeFormat("zh-CN", { month: "long", day: "numeric", weekday: "short" }).format(new Date()).replace("星期", "周"), []);
@@ -118,9 +119,45 @@ export default function AppShell() {
     return () => window.removeEventListener("campus-study-scene-change", syncStudyScene);
   }, []);
   const studyBackgroundStyle = isStudy ? { "--study-global-image": `url("${STUDY_SCENE_ASSETS[studyScene]}")` } : undefined;
-  const pageEffects = <VisualEffectBoundary><Suspense fallback={null}>{isCourses && <Iridescence className="app-iridescence" color={IRIDESCENCE_COLOR} speed={0.38} amplitude={0.14} mouseReact={!motionPaused} paused={motionPaused} />}{isCounselor && <Prism className="app-counselor-prism" animationType="3drotate" timeScale={0.34} height={4.8} baseWidth={7.4} scale={2.2} hueShift={-0.12} colorFrequency={1.05} noise={0.012} glow={0.75} bloom={1.1} suspendWhenOffscreen={false} paused={motionPaused} />}{isProfile && <Prism className="app-profile-prism" animationType="3drotate" timeScale={0.2} height={4.3} baseWidth={5.8} scale={1.25} hueShift={0.1} colorFrequency={0.95} noise={0.008} glow={0.9} bloom={1.05} suspendWhenOffscreen={false} paused={motionPaused} />}</Suspense></VisualEffectBoundary>;
-  const gameShellClass = !isClassroom && location.pathname !== "/home" ? `campus-game-shell ${routeSkin}` : "";
-  return <div style={studyBackgroundStyle} className={`app-layout ${gameShellClass} ${isCourses ? "iridescence-background-active" : ""} ${isCounselor ? "counselor-mode" : ""} ${isProfile ? "profile-mode" : ""} ${isStudy ? "study-mode" : ""} ${reduceMotion ? "reduce-motion" : ""}`}>{pageEffects}{!isProfile && <SmoothCursor pointsCount={32} lineWidth={0.45} springStrength={0.38} dampening={0.52} color="var(--blue)" blur={3} mixBlendMode="screen" velocityScale trailOpacity={0.24} smoothFactor={1.4} paused={motionPaused} />}<a className="skip-link" href="#main-content">跳到主要内容</a>
-    <div className="app-content"><header className="topbar"><SearchBox disableEffects={motionPaused} /><FloatingNav pendingCount={pendingCount} unreadCount={unreadCount} reduceMotion={motionPaused} onIntent={preloadRoute} /><TopbarGlass className="topbar-info-surface" width="auto" disableEffects={motionPaused} role="group" aria-label="账户与通知"><div className="topbar-info"><span className="topbar-date">{today}</span><div className="topbar-actions"><IconButton className="topbar-notification" aria-label="通知" onClick={() => navigate("/notifications")}><Icon name="PhBell" size={18} /></IconButton><button className="topbar-account" aria-label="个人中心" onClick={() => navigate("/profile")}><Avatar name={displayName} src={session?.avatar_url || "/assets/generated/home-reference-student-avatar.png"} size="small" /><Icon name="PhCaretDown" size={14} /></button></div></div></TopbarGlass></header><div className="route-stage"><Outlet /></div></div>
-  </div>;
+  const gameShellClass = room ? `campus-world campus-game-shell room-${room.id}`
+    : /^\/(?:home|island)\/*$/i.test(location.pathname) ? "campus-world" : "";
+  const page = <Outlet context={entrance} />;
+  const classes = [
+    "app-layout",
+    gameShellClass,
+    isStudy && "study-mode",
+    reduceMotion && "reduce-motion",
+  ].filter(Boolean).join(" ");
+
+  return (
+    <div style={studyBackgroundStyle} className={classes}>
+      {!room && <SmoothCursor pointsCount={32} lineWidth={0.45} springStrength={0.38} dampening={0.52}
+        color="var(--blue)" blur={3} mixBlendMode="screen" velocityScale trailOpacity={0.24}
+        smoothFactor={1.4} paused={motionPaused} />}
+      <a className="skip-link" href="#main-content">跳到主要内容</a>
+      <div className="app-content">
+        <header className="topbar">
+          <SearchBox disableEffects={motionPaused} />
+          <FloatingNav pendingCount={pendingCount} unreadCount={unreadCount} reduceMotion={motionPaused} onIntent={preloadRoute} />
+          <TopbarGlass className="topbar-info-surface" width="auto" disableEffects={motionPaused} role="group" aria-label="账户与通知">
+            <div className="topbar-info">
+              <span className="topbar-date">{today}</span>
+              <div className="topbar-actions">
+                <IconButton className="topbar-notification" aria-label="通知" onClick={() => navigate("/notifications")}>
+                  <Icon name="PhBell" size={18} />
+                </IconButton>
+                <button className="topbar-account" aria-label="个人中心" onClick={() => navigate("/profile")}>
+                  <Avatar name={displayName} src={session?.avatar_url || "/assets/generated/home-reference-student-avatar.png"} size="small" />
+                  <Icon name="PhCaretDown" size={14} />
+                </button>
+              </div>
+            </div>
+          </TopbarGlass>
+        </header>
+        <div className="route-stage">
+          {room ? <CampusRoom room={room} reduced={motionPaused}>{page}</CampusRoom> : page}
+        </div>
+      </div>
+    </div>
+  );
 }

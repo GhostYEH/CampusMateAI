@@ -67,7 +67,7 @@ function hexToRGB(hex) {
 }
 
 export default function RippleDistortion({
-  src = "/assets/counselor-campus-hero-reference.png",
+  src,
   brushSize = 150,
   strength = 0.2,
   swirl = 1,

@@ -6,7 +6,7 @@ const packageJson = JSON.parse(await readFile(new URL("../package.json", import.
 const loginPage = await readFile(new URL("../src/pages/LoginPage.jsx", import.meta.url), "utf8");
 const liquidSource = await readFile(new URL("../src/components/LiquidChrome.jsx", import.meta.url), "utf8").catch(() => "");
 const liquidStyles = await readFile(new URL("../src/components/LiquidChrome.css", import.meta.url), "utf8").catch(() => "");
-const pageStyles = await readFile(new URL("../src/styles.css", import.meta.url), "utf8");
+const pageStyles = await readFile(new URL("../src/styles/login.css", import.meta.url), "utf8");
 
 test("login panel uses LiquidChrome and removes the old Dither background", () => {
   assert.match(loginPage, /import LiquidChrome from ["']\.\.\/components\/LiquidChrome\.jsx["']/);
@@ -32,9 +32,13 @@ test("LiquidChrome keeps the requested animated interactive canvas behavior", ()
 });
 
 test("login panel avoids an inner scrollbar and prevents chrome highlights from clipping to white", () => {
-  assert.match(pageStyles, /\.login-panel\s*\{\s*max-height:\s*none;\s*overflow:\s*hidden;/);
-  assert.match(pageStyles, /\.login-panel\s*\{\s*max-height:\s*none;\s*overflow:\s*hidden;\s*background:\s*transparent;/);
-  assert.match(pageStyles, /\.login-panel-liquid\s*\{\s*opacity:\s*1;/);
+  assert.match(pageStyles, /\.login-panel\s*\{[^}]*overflow:\s*hidden;[^}]*#fff9e9/);
+  const chrome = pageStyles.match(/\.login-panel-liquid\s*\{([^}]+)\}/)?.[1] ?? "";
+  assert.match(chrome, /pointer-events:\s*none/);
+  assert.match(chrome, /mask-image:\s*radial-gradient/);
+  assert.ok(parseFloat(chrome.match(/opacity:\s*([\d.]+)/)?.[1]) <= .2);
+  assert.match(loginPage, /!reduceMotion && <LiquidChrome/);
+  assert.match(pageStyles, /data-entry="qr".*transform: none/);
   assert.match(liquidSource, /uBaseColor \/ abs\(sin\(uTime - uv\.y - uv\.x\)\)/);
 });
 

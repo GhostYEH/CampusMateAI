@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 const appShell = readFileSync(new URL("../src/components/AppShell.jsx", import.meta.url), "utf8");
 const floatingNav = readFileSync(new URL("../src/components/FloatingNav/FloatingNav.jsx", import.meta.url), "utf8");
 const preloadModule = new URL("../src/app/routePreload.js", import.meta.url);
-const visualEffectBoundary = new URL("../src/components/VisualEffectBoundary.jsx", import.meta.url);
+const roomSource = readFileSync(new URL("../src/components/campus/CampusRoom.jsx", import.meta.url), "utf8");
 
 test("primary navigation preloads the target route on pointer or keyboard intent", () => {
   assert.doesNotThrow(() => readFileSync(preloadModule, "utf8"));
@@ -23,17 +23,17 @@ test("global primary navigation does not sample or mutate scene contrast", () =>
   assert.match(floatingNav, /floating-nav floating-nav--primary/);
 });
 
-test("route-specific shader backgrounds load only when their route renders", () => {
-  assert.doesNotMatch(appShell, /import Iridescence/);
-  assert.doesNotMatch(appShell, /import Prism/);
-  assert.match(appShell, /lazy\(\(\) => import\("\.\/Iridescence\.jsx"\)\)/);
-  assert.match(appShell, /lazy\(\(\) => import\("\.\/Prism\.jsx"\)\)/);
+test("the room renderer is deferred until a room is visited", () => {
+  assert.doesNotMatch(appShell, /from "three"|Iridescence|Prism/);
+  assert.match(appShell, /room \? <CampusRoom/);
+  assert.match(roomSource, /import\(".*\/roomView\.js"\)/);
+  assert.doesNotMatch(roomSource, /from "three"/);
 });
 
-test("a failed decorative shader chunk degrades without replacing route content", () => {
-  const boundarySource = readFileSync(visualEffectBoundary, "utf8");
-  assert.match(appShell, /import VisualEffectBoundary from ["']\.\/VisualEffectBoundary\.jsx["']/);
-  assert.match(appShell, /<VisualEffectBoundary>[\s\S]*<Suspense fallback=\{null\}>/);
-  assert.match(boundarySource, /getDerivedStateFromError/);
-  assert.match(boundarySource, /return null/);
+test("failure to load the renderer leaves the scene's links and workspace mounted", () => {
+  assert.match(roomSource, /\.catch\(fail\)/);
+  assert.match(roomSource, /setStatus\("fallback"\)/);
+  assert.match(roomSource, /controller\.abort\(\)/);
+  assert.match(roomSource, /<Link .*className="room-pin"/);
+  assert.match(roomSource, /className="room-workspace"/);
 });

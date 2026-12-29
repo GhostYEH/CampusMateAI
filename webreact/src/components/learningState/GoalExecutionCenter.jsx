@@ -70,7 +70,9 @@ function GoalExecutionCenter({ goals, plans, jobs, summary, activeRun, onGenerat
           {activeGoals.length === 0 && <option value="">先创建一个学习目标</option>}
           {activeGoals.map((goal) => <option key={goal.goal_id} value={goal.goal_id}>{goal.name || goal.goal_id}</option>)}
         </select>
-        <input aria-label="每日可用分钟" type="number" min="1" max="1440" value={minutes} onChange={(event) => setMinutes(event.target.value)} />
+        <label className="ls-minutes">每天可用（分钟）
+          <input aria-label="每日可用分钟" type="number" min="1" max="1440" value={minutes} onChange={(event) => setMinutes(event.target.value)} />
+        </label>
         <button className="ls-btn ls-btn--primary ls-btn--sm" disabled={busy || !goalId}>生成计划草案</button>
       </form>
       {currentPlan && summary && (

@@ -1,3 +1,4 @@
+import "../styles/campus-mail.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import * as api from "../data/api.js";
@@ -7,6 +8,7 @@ import { AsyncState, Button, LinkButton, PageFrame, Panel, SectionHeading } from
 import { Icon } from "../components/Icon.jsx";
 import { formatDateTime } from "../utils/date.js";
 
+const NOTICE_TEXT_LIMIT = 20000;
 const dateText = (value) => formatDateTime(value, { dateStyle: "medium", timeStyle: "short" }, "刚刚");
 const errorText = (error, fallback) => userErrorMessage(error, fallback);
 
@@ -193,13 +195,13 @@ export default function NoticeCenterPage() {
   return <PageFrame className="notifications-page" showHeading={false}>
     <section className="notice-hero">
       <div className="notice-hero-copy">
-        <span className="notice-hero-eyebrow">NOTICES / 校园信息</span>
         <h1>通知整理</h1>
-        <p>先浏览课程通知，也可以粘贴一段原文，让系统提取截止时间并确认后保存为待办。</p>
+        <p>收取课程通知，或从原文中提取待办。</p>
       </div>
-      <img src="/assets/campusmate-notice-illustration.png" alt="通知整理插画" />
+      <span className="postmark" aria-hidden="true"><Icon name="PhEnvelopeOpen" size={68} /></span>
       <div className="notice-hero-actions">
-        <span className="notice-hero-sparkle" aria-hidden="true"><Icon name="PhSparkle" size={18} /></span>
+        <Button className="notice-jump" icon="PhNotePencil" onClick={() => document.getElementById("notice-original")?.focus()}>提取待办</Button>
+
         <LinkButton to="/profile/chaoxing" variant="secondary" icon="PhGraduationCap">管理学习通</LinkButton>
         <Button variant="secondary" icon="PhArrowClockwise" onClick={load}>刷新通知</Button>
       </div>
@@ -246,8 +248,8 @@ export default function NoticeCenterPage() {
         <div className="notice-step-heading"><span className="notice-step-number">1</span><SectionHeading title="从通知生成待办" detail="提取结果仅作为草稿，保存前请核对截止时间和提交方式。" /></div>
         <label className="notice-textarea-field">
           <span className="sr-only">通知原文</span>
-          <textarea value={extractText} onChange={(event) => updateExtractText(event.target.value)} rows="6" maxLength="20000" placeholder="粘贴教务处、学院或学生工作部门的通知原文" aria-label="通知原文" />
-          <small>{extractText.length} / 5000</small>
+          <textarea id="notice-original" value={extractText} onChange={(event) => updateExtractText(event.target.value)} rows="6" maxLength={NOTICE_TEXT_LIMIT} placeholder="粘贴教务处、学院或学生工作部门的通知原文" aria-label="通知原文" />
+          <small>{extractText.length} / {NOTICE_TEXT_LIMIT}</small>
         </label>
         <div className="form-footer notice-extract-actions">
           <Button className="extract-submit" disabled={extracting || !extractText.trim()} onClick={extract}>{extracting ? "正在提取…" : "开始提取"}<Icon name="PhArrowRight" size={17} /></Button>

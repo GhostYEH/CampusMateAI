@@ -1,7 +1,9 @@
-import "../styles/counselor-reference.css";
+import { Modal } from "../components/Primitives.jsx";
+import "../styles/workshop.css";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { renderSafeMarkdown as renderMarkdown } from "../utils/safeHtml.js";
 import * as api from "../data/api.js";
+import { useCampusClock } from "../features/campus/campusClock.js";
 import { useApp } from "../app/AppContext.jsx";
 import { itemsOf } from "../data/contracts.js";
 import DigitalHumanPanel from "../components/DigitalHumanPanel.jsx";
@@ -82,6 +84,7 @@ export default function CounselorPage() {
 
 function CounselorSessionPage() {
   const { reduceMotion, session } = useApp();
+  const { phaseId } = useCampusClock();
   const userIdentity =
     session?.id || session?.user_id || session?.username || "anon";
   const [messages, setMessages] = useState(() => {
@@ -98,6 +101,7 @@ function CounselorSessionPage() {
   const [attachment, setAttachment] = useState(null);
   const [notice, setNotice] = useState("");
   const [suggestionPage, setSuggestionPage] = useState(0);
+  const [panel, setPanel] = useState("chat");
   const [showAllSessions, setShowAllSessions] = useState(false);
   const [policyDialog, setPolicyDialog] = useState("");
   const chatRef = useRef(null);
@@ -140,7 +144,7 @@ function CounselorSessionPage() {
 
   const displaySessions = useMemo(() => {
     const stored = sessions.filter((item) => item.id !== "sample-main");
-    const all = [...fallbackSessions, ...stored];
+    const all = [...stored, ...fallbackSessions];
     return showAllSessions ? all : all.slice(0, 5);
   }, [sessions, showAllSessions]);
 
@@ -249,31 +253,55 @@ function CounselorSessionPage() {
   }
   const lastAssistant = [...messages].reverse().find((item) => item.role === "assistant" && item.text);
 
-  return <main className="counselor-reference">
-    <section className="counselor-reference-hero"><RippleDistortion className="counselor-ripple" src="/assets/counselor-campus-hero-reference.png" brushSize={110} strength={0.2} swirl={0.7} rings={4} spacing={8} glint={0.35} tint="#3168da" tintAmount={0.12} grayscale={false} highlightColor="#b9f4ff" trigger="both" quality="medium" enabled={!reduceMotion} /><div className="counselor-reference-hero-wash" /><div className="counselor-reference-hero-copy"><span className="counselor-hero-kicker">CAMPUS INTELLIGENCE · READY TO HELP</span><div className="counselor-reference-title"><h1>AI校园助手</h1><Icon name="PhSparkle" size={31} /></div><p>你的专属校园智能伙伴，随时为你解答疑问，<br />提供学习与生活的贴心帮助。</p></div></section>
+  return <main id="main-content" className="counselor-reference" data-panel={panel}>
+    <section className="counselor-reference-hero">
+      <RippleDistortion className="counselor-ripple" src={`/assets/campus/map/${phaseId}.webp`}
+        brushSize={110} strength={0.2} swirl={0.7} rings={4} spacing={8} glint={0.35}
+        tint="#3168da" tintAmount={0.12} grayscale={false} highlightColor="#b9f4ff"
+        trigger="both" quality="medium" enabled={!reduceMotion} />
+      <div className="counselor-reference-hero-wash" />
+      <div className="counselor-reference-hero-copy">
+        <div className="counselor-reference-title"><h1>AI校园助手</h1><Icon name="PhSparkle" size={31} /></div>
+        <p>课程答疑、复习计划和校园咨询</p>
+      </div>
+    </section>
     {notice && <div className="counselor-toast" role="status"><Icon name="PhInfo" size={16} />{notice}</div>}
       {courseId && <div className="counselor-course-context" role="status"><Icon name="PhBookOpen" size={18} /><span><strong>当前正在辅导：{courseName || "该课程"}</strong><small>{courseId} · 已关联课程资料</small></span><button type="button" onClick={exitCourseContext}><Icon name="PhX" size={14} />退出课程辅导</button></div>}
+    <nav className="workshop-tabs" aria-label="助手功能">
+      {[
+        ["chat", "智能对话", "PhRobot"],
+        ["sessions", "会话与问题", "PhChatsCircle"],
+        ["companion", "数字人", "PhUserCircle"],
+      ].map(([key, name, icon]) => <button key={key} type="button"
+        aria-pressed={panel === key} onClick={() => setPanel(key)}>
+        <Icon name={icon} size={17} weight="duotone" />{name}
+      </button>)}
+    </nav>
     <section className="counselor-reference-grid">
       <aside className="counselor-reference-left">
-        <section className="counselor-panel history-panel counselor-session-panel"><div className="counselor-panel-head"><h2>会话记录</h2><button className="new-chat" type="button" onClick={newSession}><Icon name="PhPlus" size={16} />新建对话</button></div><div className="reference-session-list">{displaySessions.map((session) => <button type="button" key={session.id} className={session.id === conversationId ? "active" : ""} onClick={() => restoreSession(session)}><Icon name="PhChatCircleText" size={15} /><strong>{session.title}</strong><small>{sessionTime(session)}</small></button>)}</div><button className="all-history" type="button" onClick={() => setShowAllSessions((value) => !value)}>{showAllSessions ? "收起记录" : "查看全部记录"}<Icon name={showAllSessions ? "PhCaretDown" : "PhCaretRight"} size={14} /></button></section>
-        <section className="counselor-panel recommendations-panel"><div className="counselor-panel-head"><h2>{courseId ? "课程学习建议" : "推荐问题"}</h2><button className="switch-link" type="button" onClick={() => setSuggestionPage((value) => (value + 1) % suggestionSets.length)}>{courseId ? "换一批" : "换一换"} <Icon name="PhArrowClockwise" size={15} /></button></div><div className="reference-question-list">{(courseId ? courseContextSuggestions : suggestions).map((question) => <button type="button" key={question} onClick={() => send(question)}><Icon name="PhQuestion" size={14} /><span>{question}</span></button>)}</div></section>
+        <section className="counselor-panel history-panel counselor-session-panel"><div className="counselor-panel-head"><h2>会话记录</h2><button className="new-chat" type="button" onClick={() => { setPanel("chat"); newSession(); }}><Icon name="PhPlus" size={16} />新建对话</button></div><div className="reference-session-list">{displaySessions.map((session) => <button type="button" key={session.id} className={session.id === conversationId ? "active" : ""} onClick={() => { setPanel("chat"); restoreSession(session); }}><Icon name="PhChatCircleText" size={15} /><strong>{session.title}</strong><small>{String(session.id).startsWith("sample-") ? "示例" : sessionTime(session)}</small></button>)}</div><button className="all-history" type="button" onClick={() => setShowAllSessions((value) => !value)}>{showAllSessions ? "收起记录" : "查看全部记录"}<Icon name={showAllSessions ? "PhCaretDown" : "PhCaretRight"} size={14} /></button></section>
+        <section className="counselor-panel recommendations-panel"><div className="counselor-panel-head"><h2>{courseId ? "课程学习建议" : "推荐问题"}</h2><button className="switch-link" type="button" onClick={() => setSuggestionPage((value) => (value + 1) % suggestionSets.length)}>{courseId ? "换一批" : "换一换"} <Icon name="PhArrowClockwise" size={15} /></button></div><div className="reference-question-list">{(courseId ? courseContextSuggestions : suggestions).map((question) => <button type="button" key={question} onClick={() => { setPanel("chat"); send(question); }}><Icon name="PhQuestion" size={14} /><span>{question}</span></button>)}</div></section>
       </aside>
-      <section className="counselor-panel reference-chat-panel counselor-chat-panel"><header className="reference-chat-heading"><span className="reference-heading-avatar"><Icon name="PhRobot" size={20} /></span><div><h2>智能对话</h2><p>随时为你解答学习、生活、考试等各类问题</p></div><button type="button" className={deepThinking ? "reference-deep-thinking active" : "reference-deep-thinking"} aria-pressed={deepThinking} onClick={() => { setDeepThinking((value) => !value); setNotice(deepThinking ? "深度思考已关闭" : "深度思考已开启"); }}><Icon name="PhSparkle" size={15} />深度思考<Icon name="PhCaretDown" size={13} /></button><button type="button" className="reference-more" aria-label="更多对话选项"><Icon name="PhDotsThree" size={20} /></button></header><div ref={chatRef} className="reference-chat-messages">{!messages.length && <div className="empty-conversation"><span className="assistant-face"><Icon name="PhRobot" size={22} /></span><h2>开始一段新对话</h2><p>告诉我你想了解的校园问题，我会尽力帮你。</p></div>}{messages.map((message, index) => <CounselorMessage key={`${conversationId}-${index}`} messageKey={`${conversationId}-${index}`} message={message} isLast={index === messages.length - 1} conversationSources={sources} onCopy={copyText} />)}</div>
+      <section className="counselor-panel reference-chat-panel counselor-chat-panel"><header className="reference-chat-heading"><span className="reference-heading-avatar"><Icon name="PhRobot" size={20} /></span><div><h2>智能对话</h2><p>{String(conversationId).startsWith("sample-") ? "当前为示例对话，可直接提问或新建对话" : "课程答疑与校园咨询"}</p></div><button type="button" className={deepThinking ? "reference-deep-thinking active" : "reference-deep-thinking"} aria-pressed={deepThinking} onClick={() => { setDeepThinking((value) => !value); setNotice(deepThinking ? "深度思考已关闭" : "深度思考已开启"); }}><Icon name="PhSparkle" size={15} />深度思考<Icon name="PhCaretDown" size={13} /></button><button type="button" className="reference-more" aria-label="开始新对话" title="开始新对话" onClick={newSession}><Icon name="PhPlus" size={20} /></button></header><div ref={chatRef} className="reference-chat-messages">{!messages.length && <div className="empty-conversation"><span className="assistant-face"><Icon name="PhRobot" size={22} /></span><h2>开始一段新对话</h2><p>告诉我你想了解的校园问题，我会尽力帮你。</p></div>}{messages.map((message, index) => <CounselorMessage key={`${conversationId}-${index}`} messageKey={`${conversationId}-${index}`} message={message} isLast={index === messages.length - 1} conversationSources={sources} onCopy={copyText} />)}</div>
         <div className="reference-action-row">{actionSuggestions.map(([label, icon]) => <button type="button" key={label} onClick={() => send(label)}><Icon name={icon} size={18} />{label}</button>)}</div>
         <form className="reference-composer" onSubmit={(event) => { event.preventDefault(); send(); }}>{attachment && <div className="reference-attachment-chip"><Icon name="PhFileText" size={15} /><span>{attachment.name}</span><button type="button" aria-label="移除附件" onClick={() => { setAttachment(null); setNotice("附件已移除"); }}><Icon name="PhX" size={13} /></button></div>}<textarea value={input} disabled={sending} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); send(); } }} placeholder="请输入你的问题，Enter 发送；Shift + Enter 换行" aria-label="发送给 AI 的消息" /><div className="reference-composer-tools"><input ref={attachmentInput} className="reference-file-input" type="file" accept=".txt,.md,.csv,.json,text/plain,text/markdown,text/csv,application/json" onChange={selectAttachment} /><span><button type="button" onClick={() => attachmentInput.current?.click()}><Icon name="PhPaperclip" size={20} />附件</button><button type="button" className={webSearchEnabled ? "active" : ""} aria-pressed={webSearchEnabled} onClick={() => { setWebSearchEnabled((value) => !value); setNotice(webSearchEnabled ? "联网搜索已关闭" : "联网搜索已开启"); }}><Icon name="PhMagnifyingGlass" size={20} />联网搜索</button></span><button className="reference-send" type="submit" disabled={sending || !input.trim()}><Icon name="PhPaperPlaneTilt" size={20} />{sending ? "回答中" : "发送"}</button></div></form><footer className="reference-disclaimer"><span>AI 生成的内容仅供参考，请以学校官方信息为准</span><button type="button" onClick={() => setPolicyDialog("terms")}>服务条款</button><button type="button" onClick={() => setPolicyDialog("privacy")}>隐私政策</button></footer></section>
       <aside className="counselor-reference-right">
         <DigitalHumanPanel speaking={digitalHuman.speaking} muted={digitalHuman.muted} status={digitalHuman.unityStatus} canReplay={Boolean(digitalHuman.lastText)} onReady={digitalHuman.setUnityReady} onError={digitalHuman.setUnityError} onToggleMuted={digitalHuman.toggleMuted} onStop={digitalHuman.stop} onReplay={digitalHuman.replay} />
         <section className="counselor-panel counselor-study-status" aria-labelledby="study-status-title">
-          <header className="counselor-panel-head"><h2 id="study-status-title">学习状态</h2><button type="button" className="switch-link">查看详情 <Icon name="PhCaretRight" size={14} /></button></header>
+          <header className="counselor-panel-head"><h2 id="study-status-title">学习状态 · 示例</h2><button type="button" className="switch-link">查看详情 <Icon name="PhCaretRight" size={14} /></button></header>
           <div className="counselor-study-overview"><div className="counselor-study-progress" aria-label="课程完成度 72%"><strong>72%</strong><span>课程完成度</span></div><div className="counselor-study-list">{studyOverview.map((item) => <div key={item.label} className={`counselor-study-item ${item.tone}`}><Icon name={item.icon} size={17} /><span>{item.label}</span><strong>{item.value}</strong></div>)}</div></div>
         </section>
         <section className="counselor-panel counselor-reminders" aria-labelledby="reminders-title">
-          <header className="counselor-panel-head"><h2 id="reminders-title">今日提醒</h2><button type="button" className="switch-link">全部 <Icon name="PhCaretRight" size={14} /></button></header>
+          <header className="counselor-panel-head"><h2 id="reminders-title">今日提醒 · 示例</h2><button type="button" className="switch-link">全部 <Icon name="PhCaretRight" size={14} /></button></header>
           <ul>{reminders.map((item) => <li key={item.title}><i className={item.tone} aria-hidden="true" /><span>{item.title}</span><time>{item.time}</time></li>)}</ul>
         </section>
         {lastAssistant && <section className="counselor-panel counselor-side-actions"><button type="button" onClick={turnToTask}><Icon name="PhCheckSquare" size={16} />把回答保存为待办</button><p>回答会保留在本地会话记录中，确认后再加入你的任务清单。</p></section>}
       </aside>
     </section>
-    {policyDialog && <div className="reference-policy-overlay" role="presentation" onClick={(event) => event.target === event.currentTarget && setPolicyDialog("")}><section className="reference-policy-dialog" role="dialog" aria-modal="true" aria-label={policyDialog === "terms" ? "服务条款" : "隐私政策"}><header><h2>{policyDialog === "terms" ? "服务条款" : "隐私政策"}</h2><button type="button" aria-label="关闭弹窗" onClick={() => setPolicyDialog("")}><Icon name="PhX" size={19} /></button></header>{policyDialog === "terms" ? <><p>CampusMate AI 提供校园学习与生活信息辅助，生成内容仅供参考，正式安排请以学校官方通知为准。</p><p>请勿提交违法、有害或侵犯他人权益的内容。服务可能因校园系统维护而短暂不可用。</p></> : <><p>我们仅在完成当前功能所需范围内处理你的提问、会话记录和所选附件信息。</p><p>附件不会在未发送时上传；你可以随时移除附件或清除浏览器中的本地会话记录。</p></>}<button className="reference-policy-confirm" type="button" onClick={() => setPolicyDialog("")}>我知道了</button></section></div>}
+    {policyDialog && <Modal title={policyDialog === "terms" ? "服务条款" : "隐私政策"}
+      className="reference-policy-dialog" onClose={() => setPolicyDialog("")}
+      actions={<button className="button button-primary" type="button" onClick={() => setPolicyDialog("")}>我知道了</button>}>
+      {policyDialog === "terms" ? <><p>CampusMate AI 提供校园学习与生活信息辅助，生成内容仅供参考，正式安排请以学校官方通知为准。</p><p>请勿提交违法、有害或侵犯他人权益的内容。服务可能因校园系统维护而短暂不可用。</p></> : <><p>我们仅在完成当前功能所需范围内处理你的提问、会话记录和所选附件信息。</p><p>附件不会在未发送时上传；你可以随时移除附件或清除浏览器中的本地会话记录。</p></>}
+    </Modal>}
   </main>;
 }

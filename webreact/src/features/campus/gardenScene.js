@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { createStudent, loadModels, STUDENT_MODELS } from "./campusAssets.js";
 import { ACADEMY, CENTER, GROVE, LAKES, LAMPS, ROADS } from "./academyMap.js";
 import { applyPlantShader, bindPennants, bindPlantVisibility, bindPlantWind, createLeafFall } from "./gardenWind.js";
 import { addMeadow } from "./gardenFloor.js";
@@ -11,7 +11,7 @@ const LEAVES = ["elm", "spruce", "blossom", "shrub", "verge_rose", "meadow", "fa
 const FLOWERS = ["verge_blue", "verge_coral", "verge_gold", "verge_rose"];
 const MODELS = new Set([
   ...ACADEMY.map(p => p.model), ...LEAVES, ...FLOWERS,
-  "lamp", "lotus", "rushes", "coping", "rail_garden", "verge_bench", "rock", "balloon", "explorer_pack", "char-student-01",
+  "lamp", "lotus", "rushes", "coping", "rail_garden", "verge_bench", "rock", "balloon", ...STUDENT_MODELS,
 ]);
 
 const SOUTH_LAMPS = [-1, 1].flatMap(side => [[side * 2.64, 26.2], [side * 2.64, 31.2]]);
@@ -27,7 +27,6 @@ const LIGHT_ANCHORS = [
 
 // Session caches so returning to /home skips re-fetching 20 GLBs, SVG decoding,
 // and re-baking the deterministic 3072x3072 terrain canvas.
-const glbBufferCache = new Map();
 let spraysImagePromise = null;
 let cachedTerrainCanvas = null;
 
@@ -940,21 +939,6 @@ function sampleLight(progress) {
   return [a, b, span > 0 ? dist / span : 0];
 }
 
-function fetchGlbBuffer(key) {
-  let pending = glbBufferCache.get(key);
-  if (!pending) {
-    pending = fetch(BASE + key + ".glb").then(res => {
-      if (!res.ok) throw new Error(`Failed to load ${key}.glb (${res.status})`);
-      return res.arrayBuffer();
-    }).catch(err => {
-      glbBufferCache.delete(key);
-      throw err;
-    });
-    glbBufferCache.set(key, pending);
-  }
-  return pending;
-}
-
 function loadSpraysImage() {
   if (!spraysImagePromise) {
     spraysImagePromise = new Promise((resolve, reject) => {
@@ -971,20 +955,10 @@ function loadSpraysImage() {
   return spraysImagePromise;
 }
 
-async function loadModels(signal) {
-  const loader = new GLTFLoader();
-  const entries = await Promise.all([...MODELS].map(async key => {
-    const buffer = await fetchGlbBuffer(key);
-    signal?.throwIfAborted();
-    return [key, await loader.parseAsync(buffer, BASE)];
-  }));
-  return Object.fromEntries(entries);
-}
-
 export async function buildGarden(signal) {
   // Pending downloads are shared with the next visit. Parsing and building
   // detached scenes, however, just competes with the new route.
-  const [models, spraysImage] = await Promise.all([loadModels(signal), loadSpraysImage()]);
+  const [models, spraysImage] = await Promise.all([loadModels(MODELS, signal), loadSpraysImage()]);
   signal?.throwIfAborted();
   const sprays = new THREE.Texture(spraysImage);
   sprays.flipY = false;
@@ -1121,8 +1095,7 @@ export async function buildGarden(signal) {
     .map(b => ({ hour: b.getObjectByName("Hour"), minute: b.getObjectByName("Minute") }))
     .filter(pair => pair.hour && pair.minute);
 
-  const character = models["char-student-01"];
-  const student = character.scene;
+  const { student, mixer, actions } = createStudent(models, paint);
   student.traverse(node => {
     if (!node.isMesh) return;
     node.receiveShadow = true;
@@ -1137,16 +1110,7 @@ export async function buildGarden(signal) {
         `);
     };
   });
-  const bag = models.explorer_pack.scene;
-  bag.children[0].material = paint;
-  student.getObjectByName("UpperChest")?.add(bag);
-  student.scale.multiplyScalar(1.16);
-  student.rotation.y = Math.PI;
   scene.add(student);
-  const mixer = new THREE.AnimationMixer(student);
-  const actions = Object.fromEntries(character.animations.filter(clip => ["idle", "walk", "run"].includes(clip.name))
-    .map(clip => [clip.name, mixer.clipAction(clip)]));
-  actions.idle.play();
 
   const ambient = new THREE.HemisphereLight(0xfff9eb, 0xc9dadf, 2.02);
   const sun = new THREE.DirectionalLight(0xfff5e0, 2.72);

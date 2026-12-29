@@ -439,7 +439,8 @@ export default function StudyPage() {
   function openTaskFromRoom(task) {
     if (task.route) navigate(task.route);
   }
-  return <><PageFrame className="study-page" showHeading={false}>
+  return <PageFrame className="study-page" showHeading={false}>
+    <SummerNavDock sceneAudio={ambient} />
     {notice && <div className="page-notice notice-info" role="status">{notice}</div>}{error && <div className="page-notice notice-error" role="alert">{error}<Button variant="quiet" onClick={load}>重试</Button></div>}
     <div className="study-room-entry-bar"><Button icon="PhUsersThree" onClick={() => setRoomOpen(true)}>和同学一起自习</Button><span className="study-room-entry-hint">多人自习室：互相看见谁在专注、共用番茄钟、发鼓励（不含音视频）</span></div>
     {loading ? <div className="state-card loading-state" aria-busy="true"><span className="loading-orb" /><p>正在加载内容…</p></div> : <SummerFocusRoom
@@ -499,5 +500,5 @@ export default function StudyPage() {
       </div>
     </Modal>}
     <StudyRoomPanel open={roomOpen} onClose={() => setRoomOpen(false)} />
-  </PageFrame><SummerNavDock sceneAudio={ambient} /></>;
+  </PageFrame>;
 }

@@ -17,28 +17,6 @@
   margin: 0 0 24px;
 }
 
-.pred-course-select {
-  margin-bottom: 24px;
-}
-
-.pred-course-select label {
-  display: block;
-  font-size: 0.8rem;
-  color: var(--muted, #6b7280);
-  margin-bottom: 6px;
-}
-
-.pred-course-select select {
-  width: 100%;
-  max-width: 360px;
-  padding: 8px 12px;
-  border: 1px solid var(--line, #e5e7eb);
-  border-radius: var(--radius, 8px);
-  background: var(--surface, #fff);
-  color: var(--ink, #1a1a2e);
-  font-size: 0.9rem;
-}
-
 .pred-section {
   margin-bottom: 32px;
 }
@@ -76,12 +54,6 @@
   margin-bottom: 12px;
 }
 
-.pred-card__kc {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--ink, #1a1a2e);
-}
-
 .pred-card__body {
   display: flex;
   gap: 16px;
@@ -103,26 +75,6 @@
   font-size: 1rem;
   font-weight: 600;
   color: var(--ink, #1a1a2e);
-}
-
-.pred-trend {
-  font-size: 0.75rem;
-  padding: 2px 8px;
-  border-radius: 4px;
-  font-weight: 500;
-}
-
-.pred-trend--up { background: #dcfce7; color: #166534; }
-.pred-trend--down { background: #fee2e2; color: #991b1b; }
-.pred-trend--flat { background: #f3f4f6; color: #4b5563; }
-
-.pred-badge {
-  font-size: 0.75rem;
-  padding: 2px 8px;
-  border-radius: 4px;
-  background: var(--wash, #f0f4ff);
-  color: var(--blue, #2563eb);
-  font-weight: 500;
 }
 
 .pred-spinner,
@@ -229,36 +181,6 @@
 .pred-sim-table td.pos { color: #166534; }
 .pred-sim-table td.neg { color: #991b1b; }
 
-.pred-eval__metrics {
-  display: flex;
-  gap: 24px;
-  flex-wrap: wrap;
-  margin-bottom: 16px;
-}
-
-.pred-eval__gate {
-  padding: 12px 16px;
-  border-radius: var(--radius, 8px);
-  font-weight: 500;
-  font-size: 0.875rem;
-}
-
-.pred-eval__gate.pass {
-  background: #dcfce7;
-  color: #166534;
-}
-
-.pred-eval__gate.fail {
-  background: #fef2f2;
-  color: #991b1b;
-}
-
-.pred-eval__reasons {
-  margin-left: 8px;
-  font-weight: 400;
-  opacity: 0.8;
-}
-
 @media (max-width: 768px) {
   .pred-cards {
     grid-template-columns: 1fr;
@@ -291,12 +213,6 @@
 
 .pred-back-link:focus-visible,
 .pred-back-link:hover { text-decoration: underline; }
-
-.pred-eval__provenance {
-  margin: 12px 0 0;
-  color: var(--muted, #6b7280);
-  font-size: 0.78rem;
-}
 
 @media (max-width: 640px) {
   .pred-page__title-row { flex-direction: column; }

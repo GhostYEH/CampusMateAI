@@ -1,7 +1,7 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import { MathUtils, type Group } from "three";
 import { useApp } from "../../app/AppContext.jsx";
@@ -157,16 +157,10 @@ function usePalette(): ScenePalette {
   return useContext(PaletteContext);
 }
 
-// ── DOM data-scene → palette ──
-function paletteForScene(scene: string | null | undefined): ScenePalette {
+function paletteForScene(scene: SceneType): ScenePalette {
   if (scene === "snow") return PALETTE_SNOW;
   if (scene === "cloud") return PALETTE_CLOUD;
   return PALETTE_RAIN;
-}
-function readSceneFromDOM(): SceneType {
-  if (typeof document === "undefined") return "rain";
-  const v = document.documentElement.dataset.scene as SceneType | undefined;
-  return v === "snow" || v === "cloud" ? v : "rain";
 }
 
 // ── 生成所有 tile ──
@@ -578,6 +572,7 @@ function GrowingTile({
   const group = useRef<Group>(null);
   const hovered = useRef(false);
   const hoverOffset = useRef(0);
+  const invalidate = useThree((state) => state.invalidate);
   const baseY = -tile.height + tile.elevation;
 
   useFrame((state, delta) => {
@@ -608,8 +603,8 @@ function GrowingTile({
       ref={group}
       position={[tile.x * UNIT, baseY, tile.z * UNIT]}
       scale={[0.7, 1, 0.7]}
-      onPointerOver={(e) => { e.stopPropagation(); hovered.current = true; document.body.style.cursor = "pointer"; }}
-      onPointerOut={() => { hovered.current = false; document.body.style.cursor = "default"; }}
+      onPointerOver={(e) => { e.stopPropagation(); hovered.current = true; invalidate(); }}
+      onPointerOut={() => { hovered.current = false; invalidate(); }}
     >
       {/* 柱体侧面 */}
       <mesh castShadow receiveShadow position={[0, tile.height / 2, 0]}>
@@ -707,7 +702,21 @@ function SceneLights() {
 // ── 导出 ──
 // ============================================================
 
+// Orthographic zoom is pixels per world unit. Leave enough room for
+// the full island at every angle, including the floating outer tiles.
+function IslandFraming() {
+  const { camera, size, invalidate } = useThree();
+  useLayoutEffect(() => {
+    if (!size.width || !size.height) return;
+    camera.zoom = Math.min(size.width / 11, size.height / 7.6, 110);
+    camera.updateProjectionMatrix();
+    invalidate();
+  }, [camera, size.width, size.height, invalidate]);
+  return null;
+}
+
 type LearningIslandProps = {
+  scene?: SceneType;
   totalCheckins?: number;
   streak?: number;
   totalHours?: number;
@@ -715,6 +724,7 @@ type LearningIslandProps = {
 };
 
 export function LearningIsland({
+  scene = "rain",
   totalCheckins = 0,
   streak = 0,
   totalHours = 0,
@@ -725,38 +735,22 @@ export function LearningIsland({
   const reducedMotion = appReduceMotion || systemReduceMotion;
   const unlockedCount = Math.min(totalTiles, INITIAL_TILES + totalCheckins * TILES_PER_CHECKIN);
 
-  // ── 场景 → PALETTE：自动跟随 html[data-scene] 切换 ──
-  const [palette, setPalette] = useState<ScenePalette>(() => paletteForScene(readSceneFromDOM()));
-
-  useEffect(() => {
-    if (typeof document === "undefined") return;
-    // 初始状态
-    setPalette(paletteForScene(document.documentElement.dataset.scene));
-    // 监听场景切换（用户在 selector 点雨林/雪景）
-    const observer = new MutationObserver(() => {
-      setPalette(paletteForScene(document.documentElement.dataset.scene));
-    });
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-scene"],
-    });
-    return () => observer.disconnect();
-  }, []);
-
   return (
-    <PaletteContext.Provider value={palette}>
+    <PaletteContext.Provider value={paletteForScene(scene)}>
       <div
-        className="relative h-full w-full touch-none"
+        className="island-landscape"
         role="img"
         aria-label={`小岛，累计 ${totalCheckins} 次打卡，连续 ${streak} 天，学习 ${Math.round(totalHours * 10) / 10} 小时`}
       >
         <Canvas
-          dpr={[1, 1.65]}
+          frameloop={reducedMotion ? "demand" : "always"}
+          dpr={[1, 1.5]}
           shadows="basic"
           orthographic
-          camera={{ position: [8, 8, 9], zoom: 62, near: 0.1, far: 120 }}
+          camera={{ position: [8, 8, 9], near: 0.1, far: 120 }}
           gl={{ antialias: true, alpha: true }}
         >
+          <IslandFraming />
           <ambientLight intensity={1.4} />
           <SceneLights />
           <directionalLight
@@ -783,10 +777,7 @@ export function LearningIsland({
             target={[0, 0.3, 0]}
           />
         </Canvas>
-        <div className="pointer-events-none absolute bottom-4 right-4 flex items-center gap-2 text-xs text-white/45">
-          <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-          拖动查看
-        </div>
+        <div className="island-gesture" aria-hidden="true">拖动旋转小岛</div>
       </div>
     </PaletteContext.Provider>
   );

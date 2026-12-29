@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const profilePage = readFileSync(new URL("../src/pages/ProfilePage.jsx", import.meta.url), "utf8");
-const profileStyles = readFileSync(new URL("../src/styles/profile-patch.css", import.meta.url), "utf8");
+const profileStyles = readFileSync(new URL("../src/styles/profile.css", import.meta.url), "utf8");
 
 test("personal center uses LiquidMetalNav for its three section tabs", () => {
   assert.match(profilePage, /import LiquidMetalNav from ["']\.\.\/components\/FloatingNav\/LiquidMetalNav\.jsx["']/);
@@ -14,9 +14,9 @@ test("personal center uses LiquidMetalNav for its three section tabs", () => {
 
 test("personal center liquid metal navigation keeps a responsive accessible pill treatment", () => {
   assert.doesNotMatch(profileStyles, /--profile-nav-pill/);
-  assert.match(profileStyles, /\.profile-liquid-nav[\s\S]*\.floating-nav-button[\s\S]*width: auto/);
+  assert.match(profileStyles, /\.profile-liquid-nav[\s\S]*\.floating-nav-button[\s\S]*width: 100%/);
   assert.match(profileStyles, /\.profile-liquid-nav[\s\S]*\.floating-nav-button[\s\S]*overflow: visible/);
   assert.match(profileStyles, /\.profile-liquid-label[\s\S]*white-space: nowrap/);
   assert.match(profileStyles, /\.profile-liquid-nav[\s\S]*\.floating-nav-button:focus-visible/);
-  assert.match(profileStyles, /@media \(max-width: 760px\)[\s\S]*\.profile-liquid-nav/);
+  assert.match(profileStyles, /@container workspace \(max-width: 520px\)[\s\S]*\.profile-liquid-label/);
 });
