@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { PerspectiveCamera, Raycaster, Vector2, Vector3 } from "three";
+import { teachingCourt } from "../src/features/campus/teachingCourt.js";
+import { TEACHING_VIEW } from "../src/features/campus/teachingHall.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { ACADEMY } from "../src/features/campus/academyMap.js";
 import { createFrameMonitor, createGardenFrameTimer, gardenDensity } from "../src/features/campus/gardenQuality.js";
@@ -72,5 +75,34 @@ test("all seven campus models carry baked shading and preserve animated and glas
       assert.ok(scene.getObjectByName("Hour"));
       assert.ok(scene.getObjectByName("Minute"));
     }
+  }
+});
+
+test("the classroom clock stays in view and the courtyard routes to teaching, not the library", async () => {
+  const gate = ACADEMY.find(place => place.id === "teaching");
+  const models = {};
+  for (const model of ["library", "scriptorium"]) {
+    const url = new URL(`../public/assets/campus/${model}.glb`, import.meta.url);
+    const bytes = await readFile(url);
+    models[model] = await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), "");
+    models[model].scene.userData.place = ACADEMY.find(place => place.model === model);
+  }
+  const { school } = teachingCourt(models);
+  school.userData.place = gate;
+  school.updateMatrixWorld();
+  assert.equal(models.library.scene.userData.place.id, "library");
+  const { fov, eye, depth, tilt } = TEACHING_VIEW;
+  for (const aspect of [16 / 9, 320 / 720]) {
+    const camera = new PerspectiveCamera(fov, aspect, .15, 130);
+    camera.position.set(gate.x, eye, gate.z - depth);
+    camera.rotation.x = tilt;
+    camera.updateMatrixWorld();
+    const clock = school.getObjectByName("Hour").getWorldPosition(new Vector3()).project(camera);
+    assert.ok(Math.abs(clock.x) < .05 && clock.y > .25 && clock.y < .85);
+    const ray = new Raycaster();
+    ray.setFromCamera(new Vector2(), camera);
+    let node = ray.intersectObject(school)[0].object;
+    while (!node.userData.place) node = node.parent;
+    assert.equal(node.userData.place.route, "/classroom/world");
   }
 });

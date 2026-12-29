@@ -1,4 +1,5 @@
 """Refresh the campus map WebPs after editing the garden or its GLBs.
+Use --hall to render the classroom's direct-entry background instead.
 
 Run python scripts/render-campus-map.py [--output DIR] from webreact with
 npm dependencies, Python Playwright and Chromium installed. This offline
@@ -22,14 +23,31 @@ PAGE = """<!doctype html><script type="importmap">{"imports":{
 }}</script>"""
 
 RENDER = """
-async () => {
+async hall => {
   const THREE = await import("three");
   const { buildGarden } = await import("/src/features/campus/gardenScene.js");
   const { ACADEMY, LAMPS, SPAWN } = await import("/src/features/campus/academyMap.js");
   const garden = await buildGarden();
-  const { scene, student, buildings, sun } = garden;
+  const { scene, student, sun } = garden;
   student.visible = false;
-  for (const building of buildings.slice(ACADEMY.length)) building.visible = false;
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  if (hall) {
+    const { TEACHING_VIEW: view } = await import("/src/features/campus/teachingHall.js");
+    const gate = ACADEMY.find(place => place.id === "teaching");
+    const camera = new THREE.PerspectiveCamera(view.fov, 16 / 9, .15, 130);
+    camera.position.set(gate.x - gate.sin * view.depth, view.eye, gate.z - gate.cos * view.depth);
+    camera.rotation.set(view.tilt, gate.angle, 0, "YXZ");
+    camera.updateMatrixWorld();
+    renderer.setSize(1920, 1080);
+    renderer.toneMappingExposure = garden.setLight(.28);
+    garden.updateAmbient(3, true, gate.door, camera);
+    renderer.render(scene, camera);
+    return { "teaching-hall.webp": renderer.domElement.toDataURL("image/webp", .91) };
+  }
+
 
   // Match AcademyRadar's XZ viewBox. Compensate for the camera tilt so a
   // metre on the ground occupies the same number of pixels along both axes.
@@ -40,10 +58,6 @@ async () => {
   camera.up.set(0, 0, -1);
   camera.lookAt(0, 0, centerZ);
   camera.updateMatrixWorld();
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
   const density = 20;
   renderer.setSize(width * density * 2, height * density * 2);
 
@@ -114,8 +128,10 @@ def serve_local(route):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=ASSETS / "map")
-    output = parser.parse_args().output
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--hall", action="store_true")
+    args = parser.parse_args()
+    output = args.output or (ASSETS if args.hall else ASSETS / "map")
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(
             executable_path=os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH"),
@@ -124,7 +140,7 @@ def main():
         page = browser.new_page()
         page.route("**/*", serve_local)
         page.goto(ORIGIN)
-        images = page.evaluate(RENDER)
+        images = page.evaluate(RENDER, args.hall)
         browser.close()
     output.mkdir(parents=True, exist_ok=True)
     for name, data in images.items():

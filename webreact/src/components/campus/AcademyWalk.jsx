@@ -254,6 +254,8 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
         c.view.yaw += settings.current.reducedMotion ? turn : clamp(turn, -dt * 1.65, dt * 1.65);
       }
       if (movement.arrived) {
+        // Draw the exact endpoint even on a skipped frame or with reduced motion.
+        if (motion.enteringWorld) c.engine.draw(dt, motion, movement, c.view, settings.current, dt);
         if (entrance) entrance.current = { building: movement.arrived.id, route: movement.arrived.route };
         settings.current.onNavigate(movement.arrived.route);
         return;

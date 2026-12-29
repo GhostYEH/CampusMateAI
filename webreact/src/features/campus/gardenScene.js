@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { createStudent, loadModels, STUDENT_MODELS } from "./campusAssets.js";
 import { ACADEMY, CENTER, GROVE, LAKES, LAMPS, ROADS } from "./academyMap.js";
 import { applyPlantShader, bindPennants, bindPlantVisibility, bindPlantWind, createLeafFall } from "./gardenWind.js";
+import { teachingCourt } from "./teachingCourt.js";
 import { addMeadow } from "./gardenFloor.js";
 import { addKoi, floatLotuses } from "./gardenPond.js";
 
@@ -15,7 +16,7 @@ const MODELS = new Set([
 ]);
 
 const SOUTH_LAMPS = [-1, 1].flatMap(side => [[side * 2.64, 26.2], [side * 2.64, 31.2]]);
-const ALL_LAMPS = [...LAMPS, ...SOUTH_LAMPS];
+const ALL_LAMPS = [...LAMPS, ...SOUTH_LAMPS, [-2.64, -14.2], [2.64, -14.2]];
 const DOOR_LIGHTS = [
   [-10, 26, 1.32], [21.2, 11, 1.08], [-19.6, 11, 1.0],
   [-14.5, -2.5, 1.0], [15.2, -2.5, 1.0], [0, -6.5, .92], [8.5, 22.8, 1.0],
@@ -311,7 +312,7 @@ function buildTerrainCanvas(random, flowerBeds) {
     }
     ctx.restore();
   }
-  ctx.drawImage(buildingAO, -7.2, -19.5 - 5.4, 14.4, 10.8);
+  ctx.drawImage(buildingAO, -7.2, -22 - 5.4, 14.4, 10.8);
   for (const side of [-1, 1]) {
     ctx.save();
     ctx.translate(side * 8.3, 16.08);
@@ -696,7 +697,13 @@ function plantGarden(scene, models, foliage, foliageDepth, paint, random, windUp
     }
     for (let i = 0; i < 13; i++) {
       const x = (3 + 2.4 * i) * side;
-      add(i % 3 ? "spruce" : "elm", x, -18 - random() * 6, .48 + random() * .63, random() * TAU);
+      add(i % 3 ? "spruce" : "elm", x, (i < 3 ? -27 : -18) - random() * 6, .48 + random() * .63, random() * TAU);
+    }
+    add("blossom", side * 4.92, -14.4, .6, side * .5);
+    for (let i = 0; i < 5; i++) {
+      const z = -11.75 - i * 1.32;
+      add("shrub", side * 3.38, z, .67);
+      add(FLOWERS[i % 4], side * 2.73, z, .78, Math.PI / 2);
     }
     // Southern forest backdrop & avenue framing so rotating south has full depth.
     for (let i = 0; i < 12; i++) {
@@ -1082,10 +1089,7 @@ export async function buildGarden(signal) {
     scene.add(model);
     return model;
   });
-  const school = models.scriptorium.scene.clone();
-  school.position.set(0, 0, -19.5);
-  school.scale.setScalar(1);
-  school.rotation.y = 0;
+  const { school, deskLights } = teachingCourt(models);
   school.userData.place = ACADEMY[0];
   scene.add(school);
   buildings.push(school);
@@ -1154,6 +1158,7 @@ export async function buildGarden(signal) {
     night.value = nightVal;
     currentExposure = lerpNum(a.exposure, b.exposure, t);
 
+    deskLights.opacity = .12 + .84 * nightVal;
     const lampOn = nightVal > .02;
     lamps.pools.visible = lampOn;
     lamps.poolMaterial.opacity = .62 * nightVal;

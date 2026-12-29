@@ -194,9 +194,14 @@ def run():
         assert page.url.endswith("/home")
         page.locator('.world-entry[data-scene="hall"]').wait_for()
         assert page.url.endswith("/classroom/world")
-        hall = page.locator(".teaching-backdrop img")
-        assert hall.evaluate("img => img.complete && img.naturalWidth > 0")
-        assert len(backdrops) == 1
+        # Keep the real garden at the end of the walk, without fetching a substitute.
+        hall = page.locator(".teaching-backdrop canvas")
+        assert hall.evaluate("""canvas => {
+            const ctx = canvas.getContext("2d");
+            const sample = (x, y) => ctx.getImageData(canvas.width * x, canvas.height * y, 1, 1).data;
+            return sample(.5, .2).some((c, i) => i < 3 && c !== sample(.5, .7)[i]);
+        }""")
+        assert not backdrops
         world = page.frame_locator(".world-entry iframe")
         assert world.locator("body.hall").is_visible()
         assert world.locator("#harbor").is_hidden()
@@ -222,6 +227,12 @@ def run():
         assert hall.is_visible()
         assert page.get_by_role("link", name="我的课程").get_attribute("href") == "/courses"
         assert page.get_by_role("link", name="网页自学").get_attribute("href") == "/classroom"
+        # A reload has no live garden and uses the same model's offline render.
+        page.reload(wait_until="domcontentloaded")
+        page.locator('.world-entry[data-scene="hall"]').wait_for()
+        art = page.locator(".teaching-backdrop img")
+        art.evaluate("img => img.decode()")
+        assert len(backdrops) == 1
         home()
         campus_map = page.locator("dialog.academy-map-dialog[open]")
         mini_art = page.locator(".academy-mini image")

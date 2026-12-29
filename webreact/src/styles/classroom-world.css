@@ -46,7 +46,7 @@ html:has(.world-entry) { overflow: hidden; scrollbar-gutter: auto; }
 }
 .world-entry :is(a, button) svg { color: #ffd78a; font-size: 18px; }
 .world-entry :is(a, button):is(:hover, :focus-visible) { background: #22565c; border-color: #ffd892; }
-.world-entry iframe, .teaching-backdrop img {
+.world-entry iframe, .teaching-backdrop > * {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -55,7 +55,7 @@ html:has(.world-entry) { overflow: hidden; scrollbar-gutter: auto; }
   background: transparent;
 }
 .world-entry:is([data-scene=loading], [data-scene=unavailable]) iframe { visibility: hidden; }
-.teaching-backdrop img { object-fit: cover; pointer-events: none; }
+.teaching-backdrop > * { object-fit: cover; pointer-events: none; }
 .world-entry[data-scene=player] iframe { top: var(--nav); height: calc(100% - var(--nav)); }
 .world-entry > section {
   position: absolute;

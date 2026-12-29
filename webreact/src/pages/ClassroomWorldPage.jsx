@@ -16,9 +16,8 @@ export default function ClassroomWorldPage() {
   const backdrop = useRef(null);
 
   useLayoutEffect(() => {
-    const image = teachingHallImage();
-    backdrop.current.append(image);
-    return () => image.remove();
+    // The backdrop belongs to this element, including React's effect replay.
+    if (!backdrop.current.firstChild) backdrop.current.append(teachingHallImage());
   }, []);
 
   function restart() {
