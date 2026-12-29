@@ -2,9 +2,15 @@ import { followCourse, submitCourse } from './course-jobs.js';
 import { travelUrl } from './world-visits.js';
 
 const $ = id => document.getElementById(id);
-const reduceMotion = new URLSearchParams(location.search).get('motion') === 'off';
+const params = new URLSearchParams(location.search);
+const reduceMotion = params.get('motion') === 'off';
 if (reduceMotion) document.body.classList.add('still');
-$('harbor').src = './harbor.svg' + (reduceMotion ? '#still' : '');
+// The parent owns the same hall backdrop that was visible through the campus arch.
+if (window.parent !== window && params.get('entry') === 'teaching') {
+  document.body.classList.add('hall');
+} else {
+  $('harbor').src = './harbor.svg' + (reduceMotion ? '#still' : '');
+}
 
 const stages = {
   'course-parse': '正在准备课程',

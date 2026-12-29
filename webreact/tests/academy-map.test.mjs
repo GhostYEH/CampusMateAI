@@ -71,10 +71,28 @@ test("joystick input takes over a route, moves relative to the view and stops on
 test("manual entry needs no click or confirmation, even while sprinting", () => {
   const player = createMotion();
   let arrived;
-  for (let i = 0; i < 30 && !arrived; i++) arrived = player.step(.13, [0, -1], 0, true).arrived;
+  for (let i = 0; i < 40 && !arrived; i++) arrived = player.step(.13, [0, -1], 0, true).arrived;
   assert.equal(arrived?.route, "/classroom/world");
   player.stop();
   assert.equal(player.step(.1, [0, 0], 0).arrived, undefined);
+});
+
+test("only a full-motion classroom visit takes the long path through the arch", () => {
+  const gate = ACADEMY.find(place => place.id === "teaching");
+  for (const [route, reduced] of [[gate.route, false], [gate.route, true], ["/courses/42", false]]) {
+    const player = createMotion("teaching");
+    player.go(gate.door, { ...gate, route });
+    for (let i = 0; i < 10 && !player.entering; i++) player.step(.05, [0, 0], 0);
+    assert.equal(player.enteringWorld, route === gate.route);
+    const { arrived } = player.step(.23, [0, 0], 0, false, reduced);
+    if (!reduced && route === gate.route) {
+      assert.equal(arrived, undefined);
+      assert.ok(player.entranceProgress > 0 && player.entranceProgress < .2);
+      player.stop();
+      assert.equal(player.enteringWorld, false);
+      assert.equal(player.step(2, [0, 0], 0).arrived, undefined);
+    } else assert.equal(arrived.route, route);
+  }
 });
 
 test("the journal and its action prioritize the same deadline over undated items", () => {

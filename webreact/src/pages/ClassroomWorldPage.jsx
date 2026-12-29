@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, BookOpen, ChalkboardTeacher, Compass, ArrowsClockwise } from "@phosphor-icons/react";
 import { useApp } from "../app/AppContext.jsx";
+import { teachingHallImage } from "../features/campus/teachingHall.js";
 import { classroomService } from "../features/hewan/entry.js";
 import "../styles/classroom-world.css";
 
@@ -12,6 +13,13 @@ export default function ClassroomWorldPage() {
   const [visit, setVisit] = useState(0);
   const [scene, setScene] = useState(studio ? "loading" : "unavailable");
   const frame = useRef(null);
+  const backdrop = useRef(null);
+
+  useLayoutEffect(() => {
+    const image = teachingHallImage();
+    backdrop.current.append(image);
+    return () => image.remove();
+  }, []);
 
   function restart() {
     setScene("loading");
@@ -28,7 +36,7 @@ export default function ClassroomWorldPage() {
       if (event.origin !== origin || event.source !== frame.current?.contentWindow) return;
       if (event.data === "hewan:voyage-ready" || event.data === "hewan:boarding") {
         clearTimeout(timeout);
-        setScene(event.data === "hewan:boarding" ? "player" : "harbor");
+        setScene(event.data === "hewan:boarding" ? "player" : "hall");
       }
     }
     window.addEventListener("message", receive);
@@ -40,6 +48,7 @@ export default function ClassroomWorldPage() {
 
   const playing = scene === "player";
   return <main className="world-entry" id="main-content" data-scene={scene} aria-label="教学楼 · 在线课堂世界">
+    <div className="teaching-backdrop" ref={backdrop} hidden={playing} aria-hidden="true" />
     <nav aria-label="课堂导航">
       <Link to="/home"><ArrowLeft weight="bold" />返回校园</Link>
       <span>教学楼<i />课堂世界</span>
@@ -50,12 +59,12 @@ export default function ClassroomWorldPage() {
         </div>}
     </nav>
     {studio && <iframe key={visit} ref={frame} title="河湾群岛学习世界"
-      src={studio + "/voyage.html" + (reduceMotion ? "?motion=off" : "")}
+      src={studio + "/voyage.html?entry=teaching" + (reduceMotion ? "&motion=off" : "")}
       referrerPolicy="no-referrer" allow="fullscreen; autoplay" allowFullScreen
       tabIndex={scene === "loading" || scene === "unavailable" ? -1 : 0} />}
     {(scene === "unavailable" || scene === "loading") && <section role="status">
       <Compass size={60} weight="duotone" />
-      {scene === "loading" ? <h1>正前往河湾群岛…</h1> : <>
+      {scene === "loading" ? <h1>正在连接课堂…</h1> : <>
         <h1>暂时无法连接课堂世界</h1>
         <p>{studio ? "请确认课程生成工作台已启动，再试一次。" : "本站还未连接课程生成工作台。"}<br />你也可以先在网页自学中生成一堂课。</p>
         <div>

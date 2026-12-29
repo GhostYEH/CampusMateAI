@@ -903,7 +903,7 @@ html:has(.academy-map-dialog[open]) { overflow: hidden; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .app-layout:not(.reduce-motion) .academy-viewport:has(.academy-world[data-entering]:not([data-entering=""]))::after {
+  .app-layout:not(.reduce-motion) .academy-viewport:has(.academy-world[data-entering]:not([data-entering=""], [data-gate]))::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -912,6 +912,14 @@ html:has(.academy-map-dialog[open]) { overflow: hidden; }
     animation: enter-facility .22s ease-in both;
     pointer-events: none;
   }
+  .app-layout:not(.reduce-motion):has(.academy-world[data-gate]):not(:has(.academy-map-dialog[open])) :is(
+    .topbar, .sylva-campus-overview, .campus-skylight, .academy-viewport > :not(canvas)
+  ) {
+    animation: clear-gate-view .36s ease-out both;
+  }
+}
+@keyframes clear-gate-view {
+  to { opacity: 0; visibility: hidden; }
 }
 @keyframes enter-facility {
   from { opacity: 0; scale: .32; }

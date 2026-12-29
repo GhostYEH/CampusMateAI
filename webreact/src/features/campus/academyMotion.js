@@ -1,5 +1,7 @@
 import { clamp, distance, doorAt, outsideEntrance, steer, walkingRoute } from "./academyMap.js";
 
+export const GATE_SECONDS = 1.9;
+
 // Shared by keyboard, touch and point-and-click. Positions are metres and
 // velocities are metres per second, independent of the display refresh rate.
 export function createMotion(buildingId) {
@@ -7,13 +9,15 @@ export function createMotion(buildingId) {
   let route = [];
   let destination;
   let entering;
-  let elapsed = 0;
+  let progress = 0;
+  // The guide also uses the teaching gate for shorter trips to a specific task or course.
+  const enteringWorld = () => entering?.route === "/classroom/world";
 
   function stop() {
     route = [];
     destination = undefined;
     entering = undefined;
-    elapsed = 0;
+    progress = 0;
   }
 
   function go(point, building = doorAt(point)) {
@@ -22,10 +26,11 @@ export function createMotion(buildingId) {
     destination = route.length ? building : undefined;
   }
 
-  function step(dt, input, yaw, sprint) {
+  function step(dt, input, yaw, sprint, reducedMotion = false) {
     if (entering) {
-      elapsed += dt;
-      return { arrived: elapsed >= .22 ? entering : undefined, moving: false };
+      const duration = enteringWorld() && !reducedMotion ? GATE_SECONDS : .22;
+      progress = Math.min(1, progress + dt / duration);
+      return { arrived: progress === 1 ? entering : undefined, moving: false };
     }
     const strength = clamp(Math.hypot(...input), 0, 1);
     const manual = strength > .08;
@@ -69,6 +74,7 @@ export function createMotion(buildingId) {
     get direction() { return direction; },
     get destination() { return destination; },
     get entering() { return entering; },
-    get entranceProgress() { return clamp(elapsed / .22, 0, 1); },
+    get enteringWorld() { return enteringWorld(); },
+    get entranceProgress() { return progress; },
   };
 }

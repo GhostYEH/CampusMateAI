@@ -185,10 +185,21 @@ def run():
 
         page.route("**/*", studio)
         # Exercise direct mesh hit, keyboard sign selection and the map landmarks.
+        backdrops = []
+        page.on("request", lambda req: backdrops.append(req.url)
+                if req.url.endswith("/campus/teaching-hall.webp") else None)
         home()
         page.mouse.click(715, 270, button="right")
-        check_trip("/classroom/world")
+        page.locator('.academy-world[data-gate][data-entering="teaching"]').wait_for(timeout=45000)
+        assert page.url.endswith("/home")
+        page.locator('.world-entry[data-scene="hall"]').wait_for()
+        assert page.url.endswith("/classroom/world")
+        hall = page.locator(".teaching-backdrop img")
+        assert hall.evaluate("img => img.complete && img.naturalWidth > 0")
+        assert len(backdrops) == 1
         world = page.frame_locator(".world-entry iframe")
+        assert world.locator("body.hall").is_visible()
+        assert world.locator("#harbor").is_hidden()
         world.locator("#topic").fill("光的折射")
         world.locator('button[type="submit"]').click()
         world.locator("#error").wait_for()
@@ -200,6 +211,7 @@ def run():
         world.locator("#retry").click()
         world.locator("#island").wait_for()
         page.locator('.world-entry[data-scene="player"]').wait_for()
+        assert hall.is_hidden()
         assert page.frame(url="**/play/index.html?world=world.test&meet=1")
         assert requests == [
             {"courseName": "光的折射", "mode": "ai", "worldShell": "shell.hewang"},
@@ -207,6 +219,7 @@ def run():
         ]
         page.get_by_role("button", name="换个课题").click()
         world.locator("#topic").wait_for()
+        assert hall.is_visible()
         assert page.get_by_role("link", name="我的课程").get_attribute("href") == "/courses"
         assert page.get_by_role("link", name="网页自学").get_attribute("href") == "/classroom"
         home()

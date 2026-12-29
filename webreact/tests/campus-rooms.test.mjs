@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ACADEMY, SPAWN, canStand, distance, doorAt, outsideEntrance } from "../src/features/campus/academyMap.js";
-import { createMotion } from "../src/features/campus/academyMotion.js";
+import { createMotion, GATE_SECONDS } from "../src/features/campus/academyMotion.js";
 import { campusBuildingFor, isCurrentStation, roomFor, ROOMS } from "../src/features/campus/rooms/rooms.js";
 import { roomMotion, STOPS } from "../src/features/campus/rooms/roomMotion.js";
 
@@ -21,9 +21,10 @@ test("every door opens into the corresponding part of campus, and returning neve
     for (let i = 0; i < 180 && !walk.entering; i++) walk.step(1 / 60, [0, 0], entrance.yaw, false);
     assert.equal(walk.entering?.id, place.id);
     assert.equal(walk.entranceProgress, 0);
-    walk.step(.11, [0, 0], entrance.yaw, false);
+    const entranceDuration = place.id === "teaching" ? GATE_SECONDS : .22;
+    walk.step(entranceDuration / 2, [0, 0], entrance.yaw, false);
     assert.equal(walk.entranceProgress, .5);
-    assert.equal(walk.step(.12, [0, 0], entrance.yaw, false).arrived?.id, place.id);
+    assert.equal(walk.step(entranceDuration / 2 + .01, [0, 0], entrance.yaw, false).arrived?.id, place.id);
     assert.equal(walk.entranceProgress, 1);
     walk.stop();
     assert.equal(walk.entranceProgress, 0);

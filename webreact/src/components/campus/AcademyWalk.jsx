@@ -245,7 +245,7 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
       const input = keyX || keyZ ? [keyX, keyZ] : c.stick;
       const sprint = settings.current.running || held("ShiftLeft", "ShiftRight");
       // Reading the map pauses the walk, including the doorway arrival timer.
-      const movement = inspecting ? { moving: false } : motion.step(dt, input, c.view.yaw, sprint);
+      const movement = inspecting ? { moving: false } : motion.step(dt, input, c.view.yaw, sprint, settings.current.reducedMotion);
       // Bring the facade into view on the way to the southern and side
       // buildings. Dragging the camera immediately takes back control.
       if (!inspecting && motion.destination && !c.view.manual && c.view.pitch < 1) {
@@ -293,6 +293,7 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
         const enteringId = motion.entering?.id || "";
         if (enteringId !== lastEntering) {
           node.dataset.entering = enteringId;
+          node.toggleAttribute("data-gate", motion.enteringWorld);
           lastEntering = enteringId;
         }
         const current = motion.entering || motion.destination || (motion.route.length ? true : null);

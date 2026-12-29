@@ -23,7 +23,7 @@ html:has(.world-entry) { overflow: hidden; scrollbar-gutter: auto; }
   min-height: var(--nav);
   padding: max(10px, env(safe-area-inset-top)) clamp(12px, 3vw, 52px) 10px;
   justify-content: space-between;
-  background: linear-gradient(#061e3270, transparent);
+  background: linear-gradient(#081f30c9, transparent);
 }
 .world-entry nav span {
   position: absolute;
@@ -31,6 +31,7 @@ html:has(.world-entry) { overflow: hidden; scrollbar-gutter: auto; }
   translate: -50% 0;
   font-size: 15px;
   letter-spacing: .14em;
+  text-shadow: 0 1px 5px #09283a;
 }
 .world-entry nav i { width: 6px; height: 6px; rotate: 45deg; background: #ffce78; }
 .world-entry :is(a, button) {
@@ -45,15 +46,16 @@ html:has(.world-entry) { overflow: hidden; scrollbar-gutter: auto; }
 }
 .world-entry :is(a, button) svg { color: #ffd78a; font-size: 18px; }
 .world-entry :is(a, button):is(:hover, :focus-visible) { background: #22565c; border-color: #ffd892; }
-.world-entry iframe {
+.world-entry iframe, .teaching-backdrop img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   border: none;
-  background: #103443;
+  background: transparent;
 }
 .world-entry:is([data-scene=loading], [data-scene=unavailable]) iframe { visibility: hidden; }
+.teaching-backdrop img { object-fit: cover; pointer-events: none; }
 .world-entry[data-scene=player] iframe { top: var(--nav); height: calc(100% - var(--nav)); }
 .world-entry > section {
   position: absolute;
@@ -64,10 +66,7 @@ html:has(.world-entry) { overflow: hidden; scrollbar-gutter: auto; }
   gap: 18px;
   padding: var(--nav) 16px 12px;
   text-align: center;
-  background: radial-gradient(ellipse at center, #246264, #0a2637);
-}
-.world-entry[data-scene=unavailable] section {
-  background: linear-gradient(#041d2bc7, #092e38ed), url("/assets/campus/map/dusk.webp") center/cover;
+  background: #061f2fc9;
 }
 .world-entry section h1 { margin: 0; font-size: clamp(23px, 3vw, 32px); color: inherit; }
 .world-entry section p { margin: 0; color: #dbede6; line-height: 1.8; }
@@ -83,19 +82,15 @@ html:has(.world-entry) { overflow: hidden; scrollbar-gutter: auto; }
   .world-entry nav div svg { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .app-layout:not(.reduce-motion) .world-entry::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: radial-gradient(ellipse at 50% 58%, #fff6d6, #f6c77a, #133b44);
-    animation: step-into-harbor .78s ease-out forwards;
+  .app-layout:not(.reduce-motion) .world-entry nav {
+    animation: hall-arrival .65s ease-out both;
   }
-  .app-layout:not(.reduce-motion) .world-entry[data-scene=harbor] iframe { animation: harbor-arrival .65s ease-out; }
+  .app-layout:not(.reduce-motion) .world-entry[data-scene=loading] section {
+    animation: hall-arrival .3s .65s ease-out both;
+  }
   .app-layout:not(.reduce-motion) .world-entry[data-scene=loading] section > svg {
     animation: harbor-compass 2.8s ease-in-out infinite;
   }
 }
-@keyframes step-into-harbor { to { opacity: 0; } }
-@keyframes harbor-arrival { from { opacity: 0; } }
+@keyframes hall-arrival { from { opacity: 0; } }
 @keyframes harbor-compass { 50% { rotate: 130deg; } }
