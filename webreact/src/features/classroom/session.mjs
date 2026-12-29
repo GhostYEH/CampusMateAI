@@ -77,7 +77,7 @@ export function challenges(activity, readings) {
     const rise = values.every((v,i) => !i || v > values[i-1]);
     const fall = values.every((v,i) => !i || v < values[i-1]);
     const same = values.every(v => v === values[0]);
-    const options = ["逐渐变大", "逐渐变小", "保持不变", "先变小再变大"];
+    const options = ["逐渐变大", "逐渐变小", "保持不变", "其他变化规律"];
     const answer = rise ? 0 : fall ? 1 : same ? 2 : 3;
     return [task(p.variable + "增大时，" + p.observable + "怎样变化？", options, answer,
       "按" + p.variable + "从小到大比较，三次模型读数依次为 " + readings.map(r=>r.label).join("、") + "。")];
@@ -117,6 +117,7 @@ export function completed(state) {
 
 export function progress(state, action) {
   const { stage, plan, practice, readings, observed } = state;
+  if (state.finished) return state;
   if (action.type === "note") return { ...state, notes: action.text.slice(0, 1200) };
   if (action.type === "review" && stage <= 4) return { ...state, stage: Math.min(stage, 1) };
   if (action.type === "advance") {
@@ -131,8 +132,17 @@ export function progress(state, action) {
   if (stage === 2 && !completed(state)) {
     const tasks = challenges(plan.activities[1], readings);
     const current = tasks[currentRound(state)];
-    if (action.type === "evidence" && action.record?.summary?.passed === true) {
-      return { ...state, evidence:action.record };
+    if (action.type === "evidence") {
+      const {title, revision, summary} = action.record || {};
+      if (title !== plan.activities[1].title.slice(0,60) || !Number.isSafeInteger(revision) || revision < 1 ||
+          summary?.passed !== true) return state;
+      const {actions, usbActions, wirelessActions, firmwareActions, submissions} = summary;
+      if (![actions, usbActions, wirelessActions, firmwareActions, submissions].every(n => Number.isSafeInteger(n) && n >= 0) ||
+          submissions < 1 || submissions > actions || usbActions + wirelessActions + firmwareActions > actions) return state;
+      const virtualActions = actions - usbActions - wirelessActions - firmwareActions;
+      return { ...state, evidence:{title, revision, summary:{
+        passed:true, actions, usbActions, wirelessActions, firmwareActions, virtualActions, submissions,
+      }} };
     }
     if (readings) {
       if (action.type === "predict" && state.prediction === null && current.options[action.index]) {
@@ -173,7 +183,7 @@ export function feedback(state) {
 export function report(state) {
   const {plan,started,guesses,practice,transfer,confidence:level,observed,readings,prediction,evidence,reflection,notes}=state;
   return {format:"hewan-classroom-record/1", topic:plan.topic, level:plan.level, source:plan.source,
-    startedAt:new Date(started).toISOString(), goal:plan.goal, opening:guesses, practice,
+    startedAt:new Date(started).toISOString(), finished:state.finished, goal:plan.goal, opening:guesses, practice,
     ...(readings && {prediction,modelReadings:observed.map(i => readings[i])}),
     ...(evidence && {island:evidence}), confidence:confidence[level] || null,
     transfer, reflection, notes, feedback:feedback(state), next:plan.next};

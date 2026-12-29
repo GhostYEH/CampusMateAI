@@ -85,7 +85,7 @@ await browserTest(lab, async page => {
     assert.equal(await labFrame.locator('#circle i.mid').count(), 16)
   }
 
-  await page.goto(origin + '/inquiry.html', {waitUntil: 'domcontentloaded'})
+  await page.goto(origin + '/inquiry.html?mode=islands', {waitUntil: 'domcontentloaded'})
   await page.getByRole('heading', {name: '在线自学课堂'}).waitFor()
   await pixels(initial, 105000)
   await page.locator('.inquiry-title').filter({hasText: '固件仿真'}).waitFor()

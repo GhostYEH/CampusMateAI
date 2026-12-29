@@ -6,7 +6,7 @@ import {connectFocusCue} from '../public/focus-cue.mjs'
 const origin = 'http://127.0.0.1:5174'
 const yellow = 'mid'.repeat(16)
 
-function setup(origins = [origin, 'http://localhost:5174']) {
+function setup(origins = [origin, 'http://localhost:5174'], load) {
   const screen = {head: '选择中点', stamp: 7, leds: Array(16).fill('lit')}
   const session = {rev: 3, canAct: true, activity: {title: '二分查找'}, screen,
     record: {total: 2, actions: ['private']}}
@@ -29,7 +29,7 @@ function setup(origins = [origin, 'http://localhost:5174']) {
     setTimeout(callback, ms) { assert.equal(ms, 2500); this.expire = callback; return 1 },
     clearTimeout() { this.expire = null }
   }
-  const cue = connectFocusCue(session, () => devices, win, origins)
+  const cue = connectFocusCue(session, () => devices, win, origins, load && (value => load(session, value)))
   const send = (type, rev = session.rev, from = origin, source = win.parent, activity = 0) =>
     win.message({data: {type: 'hewan:' + type, rev, activity}, origin: from, source})
   return {cue, send, win, session, devices, elements, intervals, messages, renders,
@@ -73,6 +73,43 @@ test('only the embedded classroom accepts a handshake from its own allowed paren
   f.send('cue', 3, origin, {})
   f.send('cue', 3, 'http://localhost:5174')
   assert.equal(f.renders.length, 0)
+})
+
+test('only the assigned activity carries its confirmed result, including after a retry', () => {
+  let loads = 0
+  const f = setup([origin], (session, value) => {
+    loads++
+    if (!value) throw Error('unsupported')
+    session.activity = {title:value.title}
+    return session.activity
+  })
+  const request = {type:'hewan:load-activity', bindingId:'request-1', activity:{title:'动手验证'}}
+  const send = (data, source=f.win.parent, from=origin) => f.win.message({data,source,origin:from})
+  send(request)
+  f.send('connect')
+  send(request, {})
+  send(request, f.win.parent, 'https://other.example')
+  assert.equal(loads, 0)
+  send(request)
+  send(request)
+  assert.equal(loads, 1)
+  assert.equal(f.last().bindingId, 'request-1')
+  const assigned = f.session.activity
+  f.session.screen.ok = true
+  Object.assign(f.session.record, {outcome:true, version:2, summary:()=>({passed:true, actions:2})})
+  f.cue.sync()
+  assert.equal(f.last().summary, undefined)
+  f.session.record.version = 3
+  f.cue.sync()
+  assert.deepEqual(f.last().summary, {passed:true, actions:2})
+  f.session.activity = {...assigned}
+  f.cue.sync()
+  assert.equal(f.last().bindingId, undefined)
+  assert.equal(f.last().summary, undefined)
+  f.session.activity = assigned
+  send({...request, bindingId:'request-2', activity:null})
+  assert.equal(f.messages.at(-2).data.type, 'hewan:activity-error')
+  assert.equal(f.last().bindingId, undefined)
 })
 
 test('a timed cue preserves the answer state and restores the latest display and cursor', () => {

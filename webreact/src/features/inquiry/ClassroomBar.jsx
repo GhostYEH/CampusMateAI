@@ -23,10 +23,11 @@ function studyHint({ task, passed }) {
   return "试着用自己的话说一遍题目。找出一个已知条件，看看它能帮你排除哪个选项。";
 }
 
-export function ClassroomBar({ frameRef, src, children, selfStudy = false, activity = null, onLesson }) {
-  const origin = new URL(src, location.href).origin;
+export function ClassroomBar({ frameRef, src, children, selfStudy = false, activity = null, onEvidence, readingTask = "" }) {
+  const origin = src ? new URL(src, location.href).origin : "";
   const [lesson, setLesson] = useState(null);
   const [offline, setOffline] = useState(false);
+  const [bindingStatus, setBindingStatus] = useState("");
   const [open, setOpen] = useState(null);
   const [mode, setMode] = useState("off");
   const [status, setStatus] = useState("");
@@ -43,7 +44,7 @@ export function ClassroomBar({ frameRef, src, children, selfStudy = false, activ
   const send = useCallback((type) => {
     const message = { type: "hewan:" + type, rev: live.current?.rev };
     if (type === "cue") message.activity = live.current.activity;
-    frameRef.current?.contentWindow?.postMessage(message, origin);
+    frameRef?.current?.contentWindow?.postMessage(message, origin);
   }, [frameRef, origin]);
 
   const dismiss = useCallback(() => {
@@ -63,9 +64,32 @@ export function ClassroomBar({ frameRef, src, children, selfStudy = false, activ
   }, [dismiss]);
 
   useEffect(() => {
+    if (readingTask) {
+      // A self-paced step runs in this page. It has no device or frame heartbeat.
+      const step = { ready: true, task: readingTask };
+      live.current = step;
+      setLesson(step);
+      lastHeartbeat.current = Infinity;
+      dismiss();
+      const active = event => {
+        if (!panel.current?.contains(event.target)) dismiss();
+      };
+      document.addEventListener("pointerdown", active);
+      document.addEventListener("keydown", active);
+      document.addEventListener("input", active);
+      return () => {
+        document.removeEventListener("pointerdown", active);
+        document.removeEventListener("keydown", active);
+        document.removeEventListener("input", active);
+      };
+    }
     const frame = frameRef.current;
     const started = performance.now();
+    const bindingId = activity ? crypto.randomUUID() : null;
+    let sent = false, credited = false;
     function connect() {
+      sent = credited = false;
+      setBindingStatus("");
       setOpen(null);
       if (live.current) stop();
       live.current = null;
@@ -73,11 +97,29 @@ export function ClassroomBar({ frameRef, src, children, selfStudy = false, activ
       policy.current.resetView();
       dismiss();
       send("connect");
-      if (activity) frame.contentWindow?.postMessage({ type: "hewan:load-activity", activity }, origin);
     }
     function receive(event) {
       const next = event.data;
-      if (event.source !== frame.contentWindow || event.origin !== origin || !validLesson(next)) return;
+      if (event.source !== frame.contentWindow || event.origin !== origin) return;
+      if (bindingId && next?.type === "hewan:activity-error" && next.bindingId === bindingId) {
+        setBindingStatus("设备暂不支持这项任务，可用网页选项继续。");
+        return;
+      }
+      if (!validLesson(next)) return;
+      if (bindingId && !sent) {
+        sent = true;
+        frame.contentWindow.postMessage({ type: "hewan:load-activity", bindingId, activity }, origin);
+      } else if (bindingId && !credited) {
+        if (next.bindingId === bindingId) {
+          setBindingStatus("");
+          if (next.passed && next.summary?.passed === true) {
+            credited = true;
+            onEvidence?.({ title: next.title, revision: next.rev, summary: next.summary });
+          }
+        } else {
+          setBindingStatus(previous => previous || "正在等待本课的练习，其他题目的结果不会计入本课。");
+        }
+      }
       const old = live.current;
       if (old?.rev !== next.rev || old?.activity !== next.activity || (!next.ready && !next.passed)) {
         setOpen(current => current === "guide" ? null : current);
@@ -90,14 +132,16 @@ export function ClassroomBar({ frameRef, src, children, selfStudy = false, activ
       }
       live.current = next;
       setOffline(false);
-      onLesson?.(next);
       if (!old || Object.keys(next).some(k => next[k] !== old[k])) setLesson(next);
     }
     window.addEventListener("message", receive);
     frame.addEventListener("load", connect);
     const tick = setInterval(() => {
       const now = performance.now();
-      if (live.current && now - lastHeartbeat.current > 4000) return connect();
+      if (live.current && now - lastHeartbeat.current > 4000) {
+        setOffline(true);
+        return connect();
+      }
       if (!live.current) {
         if (now - started > 6500) setOffline(true);
         send("connect");
@@ -109,7 +153,7 @@ export function ClassroomBar({ frameRef, src, children, selfStudy = false, activ
       window.removeEventListener("message", receive);
       if (alerting.current) send("clear");
     };
-  }, [activity, dismiss, frameRef, onLesson, origin, send, stop]);
+  }, [activity, dismiss, frameRef, onEvidence, origin, readingTask, send, stop]);
 
   const remind = useCallback((reason) => {
     const current = live.current;
@@ -211,38 +255,38 @@ export function ClassroomBar({ frameRef, src, children, selfStudy = false, activ
 
   const phase = lesson?.passed ? 2 : lesson?.actions ? 1 : 0;
   const disconnected = offline || lesson?.device === "节点离线";
-  const statusText = offline ? "未连上实验台，请启动河湾探究课堂后刷新页面" :
+  const statusText = offline ? "设备服务未连接，可继续网页练习" :
     disconnected ? "设备离线，仍可点击网页选项练习" :
-    lesson ? lesson.device + " · " + (lesson.title || "正在准备课程") : "正在连接交互台…";
+    lesson ? (lesson.device ? lesson.device + " · " : "") + (lesson.title || "正在准备课程") : "正在连接交互台…";
   function review() {
     setOpen(null);
     send("review");
   }
-  return <div className="inquiry-bar">
-    <div className="inquiry-title">
+  return <div className={readingTask ? "inquiry-bar inquiry-reading" : "inquiry-bar"}>
+    {!readingTask && <div className="inquiry-title">
       <BookOpenCheck aria-hidden="true" size={23} />
       <div>
-        <h1>在线自学课堂</h1>
+        <h1>{activity ? "本课互动练习" : selfStudy ? "在线自学课堂" : "河湾学苑 · 同步课堂"}</h1>
         <div className="hewan-classroom-status" role="status"
-          data-state={disconnected ? "offline" : lesson ? "online" : "connecting"}>
-          <span>{statusText}</span>
+          data-state={disconnected || bindingStatus ? "offline" : lesson ? "online" : "connecting"}>
+          <span>{(!disconnected && bindingStatus) || statusText}</span>
         </div>
       </div>
-    </div>
-    <div className="inquiry-flow" aria-label="探究进度">
+    </div>}
+    {!readingTask && !activity && <div className="inquiry-flow" aria-label="探究进度">
       {steps.map((item, i) =>
         <span key={item} aria-current={phase === i ? "step" : undefined}><b>{i + 1}</b>{item}</span>
       )}
-    </div>
+    </div>}
     <div className="inquiry-tools" ref={panel}>
       {selfStudy && <button type="button" disabled={!!cue || !(lesson?.ready || lesson?.passed)}
         aria-expanded={open === "guide"} aria-controls="inquiry-guide" onClick={() => {
           policy.current.interrupt();
           setOpen(open === "guide" ? null : "guide");
         }}><Lightbulb size={16} />自学提示</button>}
-      <button type="button" disabled={!lesson?.reviewable} onClick={review}>
+      {!readingTask && <button type="button" disabled={!lesson?.reviewable} onClick={review}>
         <History size={16} />回看{lesson?.actions ? " · " + lesson.actions + " 步" : "过程"}
-      </button>
+      </button>}
       {open === "guide" && lesson && <section id="inquiry-guide" className="inquiry-popover" ref={guide} aria-label="自学提示">
         <div className="inquiry-line">
           <strong>{lesson.passed ? "练习已通过，回想一下" : "先想一想"}</strong>
@@ -260,7 +304,9 @@ export function ClassroomBar({ frameRef, src, children, selfStudy = false, activ
         </button>
         {open === "focus" && <section id="inquiry-settings" className="inquiry-popover" aria-label="专注提醒设置">
           <div className="inquiry-line"><strong>学习专注提醒</strong><button type="button" aria-label="关闭设置" onClick={() => setOpen(null)}><X size={16} /></button></div>
-          <p>先正对摄像头 2 秒。连续 20 秒侧脸或离开画面，期间没有操作交互台，灯环会短暂亮黄，屏幕提示当前任务。</p>
+          <p>先正对摄像头 2 秒。连续 20 秒侧脸或离开画面，{readingTask
+            ? "期间没有点击或输入，屏幕会提示当前学习步骤。"
+            : "期间没有操作旋钮或作答，灯环会短暂亮黄，屏幕提示当前任务。"}</p>
           <p>画面仅在本机处理，不录制、不识别身份。低头记笔记也可能被误判，提醒不计入成绩。</p>
           <div className="inquiry-info" role="status">
             {status || (mode === "on" ? (!lesson?.ready ? "当前任务暂不提醒" : observations[signal] || "等待画面") :
@@ -281,7 +327,7 @@ export function ClassroomBar({ frameRef, src, children, selfStudy = false, activ
                 <button type="button" onClick={() => remind("preview")} disabled={!lesson?.ready || !!cue}><CirclePlay size={15} />预演提醒</button>}
             </>}
           </div>
-          {mode === "off" && <small>预演仅测试屏幕和灯环，不调用摄像头。</small>}
+          {mode === "off" && <small>预演仅测试{readingTask ? "屏幕提示" : "屏幕和灯环"}，不调用摄像头。</small>}
           {!lesson?.ready && <small>请等当前任务可操作后再开启或预演。</small>}
         </section>}
       </div>
@@ -294,7 +340,7 @@ export function ClassroomBar({ frameRef, src, children, selfStudy = false, activ
         <p>{lesson?.task || lesson?.title}</p>
       </div>
       <div className="inquiry-line">
-        <button type="button" onClick={dismiss}>继续探究</button>
+        <button type="button" onClick={dismiss}>{readingTask ? "继续学习" : "继续探究"}</button>
         {cue !== "preview" && <>
           <button type="button" onClick={() => snooze("notes")}><NotebookPen size={14} />记笔记 · 暂停 5 分钟</button>
           <button type="button" onClick={() => snooze("mistake")}>误报 · 暂停 10 分钟</button>

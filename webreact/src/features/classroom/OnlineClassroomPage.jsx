@@ -1,10 +1,11 @@
-import { useCallback, useMemo, useRef, useState } from "react";
-import { BookOpen, Check, ChevronRight, Cpu, Download, Lightbulb, RotateCcw, Sparkles } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { BookOpen, Check, ChevronRight, Cpu, Download, Lightbulb, RotateCcw, Users } from "lucide-react";
 import { chatStream } from "../../data/api.js";
 import { classroomService } from "../hewan/entry.js";
 import { ClassroomBar } from "../inquiry/ClassroomBar.jsx";
 import {
-  challenges, completed, confidence, currentRound, generateLesson, progress, quiz, report, sources, taskName, steps,
+  challenges, completed, confidence, currentRound, feedback, generateLesson, progress, quiz, report, sources, taskName, steps,
 } from "./session.mjs";
 import { examples } from "./examples.mjs";
 import "./online.css";
@@ -87,13 +88,16 @@ function Warmup({ session, onAction }) {
 }
 
 function Practice({ session, onAction }) {
-  const tasks = challenges(session.plan.activities[1], session.readings);
+  const activity = session.plan.activities[1];
+  const tasks = challenges(activity, session.readings);
+  const prompt = activity.interaction.params.prompt;
+  const counts = session.evidence?.summary;
   const latest = session.practice.at(-1);
   const finished = completed(session);
   if (finished) return <section className="online-task">
     <div className="online-task-meta"><span>动手验证</span><b>已完成</b></div>
-    <h3>把这次观察写成一句结论</h3>
-    <p className="online-muted">{session.readings?.length ? "你已经看过模型读数。回到题目，说明变量变化和结果变化之间的关系。" : "你已经完成了三轮操作。回到题目，说明每一步为什么这样判断。"}</p>
+    <h3>{counts ? "外接设备已确认本课任务通过" : "动手任务已完成"}</h3>
+    {counts ? <p className="online-muted">已确认 {counts.actions} 次操作。网页 {counts.virtualActions} 次，固件仿真 {counts.firmwareActions} 次，USB {counts.usbActions} 次，无线节点 {counts.wirelessActions} 次。</p> : <Feedback item={latest} />}
     <div className="online-actions"><button type="button" className="online-primary" onClick={() => onAction({ type: "advance" })}><ChevronRight size={16} />进入迁移题</button></div>
   </section>;
 
@@ -102,30 +106,33 @@ function Practice({ session, onAction }) {
     const allObserved = session.observed.length === session.readings.length;
     return <section className="online-task">
       <div className="online-task-meta"><span>动手验证</span><b>变量对照</b></div>
+      <p>{prompt}</p>
+      <p>保持不变的条件为{activity.interaction.params.controls}。</p>
       <h3>{session.prediction === null ? "先预测：" : "根据模型读数再判断："}{task.question}</h3>
       {session.prediction === null ? <ChoiceList task={task} onChoose={index => onAction({ type: "predict", index })} /> :
         <div className="online-readings" aria-label="模型读数">
           <p>只改变一个条件。点开三组读数，再回到你的预测。</p>
           <div>{session.readings.map((reading, index) => <button type="button" key={reading.value}
             className={session.observed.includes(index) ? "read active" : "read"} onClick={() => onAction({ type: "observe", index })}>
-            <b>{reading.value}</b><small>{reading.label}</small></button>)}</div>
+            <b>{activity.interaction.params.variable} {reading.value} {activity.interaction.params.inputUnit}</b>
+            <small>{session.observed.includes(index) ? reading.label : "查看读数"}</small></button>)}</div>
         </div>}
       {session.prediction !== null && allObserved && <ChoiceList task={task} onChoose={index => onAction({ type: "choose", index })} />}
       {latest && <Feedback item={latest} />}
-      <p className="online-muted">也可以打开下方设备验证台，让旋钮和灯环同步这组任务。</p>
     </section>;
   }
 
   const index = currentRound(session);
   const task = tasks[index];
-  const latestForTask = latest?.question === task?.question ? latest : null;
+  const latestForTask = latest && !latest.correct ? latest : null;
   const selected = latestForTask ? task?.options.indexOf(latestForTask.selected) : null;
   return <section className="online-task">
     <div className="online-task-meta"><span>动手验证 · 第 {index + 1} / {tasks.length} 轮</span><b>{taskName(session.plan.activities[1])}</b></div>
+    <p>{prompt}</p>
+    {latest?.correct && <p className="online-muted" role="status">上一轮答对了。{latest.why}</p>}
     <h3>{task.question}</h3>
-    <ChoiceList task={task} selected={selected} disabled={!!latestForTask?.correct} onChoose={answer => onAction({ type: "choose", index: answer })} />
+    <ChoiceList task={task} selected={selected} onChoose={answer => onAction({ type: "choose", index: answer })} />
     <Feedback item={latestForTask} />
-    {latestForTask?.correct && <p className="online-muted">这一轮依据已记录。下一轮会继续要求你换一个条件来判断。</p>}
   </section>;
 }
 
@@ -139,11 +146,17 @@ function Transfer({ session, onAction }) {
     <Confidence value={session.confidence} onChoose={index => onAction({ type: "confidence", index })} />
     <ChoiceList task={task} selected={selected} disabled={session.confidence === null || !!item?.correct} onChoose={index => onAction({ type: "choose", index })} />
     <Feedback item={item} />
-    {item && <div className="online-actions"><button type="button" className="online-primary" onClick={() => onAction({ type: "advance" })}><ChevronRight size={16} />进入学习手账</button></div>}
+    {item?.correct && <div className="online-actions"><button type="button" className="online-primary" onClick={() => onAction({ type: "advance" })}><ChevronRight size={16} />进入学习手账</button></div>}
   </section>;
 }
 
 function Reflection({ session, onAction }) {
+  if (session.finished) return <section className="online-task" role="status">
+    <div className="online-task-meta">本课已完成</div>
+    <h3>{feedback(session)}</h3>
+    {session.reflection && <p>我的总结 · {session.reflection}</p>}
+    <p>接下来可以学「{session.plan.next}」。离开前可导出本课报告。</p>
+  </section>;
   return <section className="online-task online-reflection">
     <div className="online-task-meta"><span>学习手账</span><b>把发现留下来</b></div>
     <h3>{session.plan.recall}</h3>
@@ -160,56 +173,63 @@ function Reflection({ session, onAction }) {
 export default function OnlineClassroomPage({ courseId = "" }) {
   const lab = useMemo(() => classroomService(import.meta.env.VITE_HEWAN_CLASSROOM_URL, 18947, location), []);
   const frameRef = useRef(null);
+  const pending = useRef(null);
+  const coursePath = courseId ? "/courses/" + encodeURIComponent(courseId) : "";
+  const localAvailable = import.meta.env.DEV && ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
   const [topic, setTopic] = useState("");
   const [level, setLevel] = useState("start");
   const [notes, setNotes] = useState("");
-  const [provider, setProvider] = useState(import.meta.env.DEV && ["localhost", "127.0.0.1"].includes(location.hostname) ? "local" : "online");
+  const [provider, setProvider] = useState(localAvailable ? "local" : "online");
   const [session, setSession] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [showDevice, setShowDevice] = useState(false);
   const current = session?.stage ?? 0;
   const deviceActivity = session?.stage === 2 ? session.plan.activities[1] : null;
-  const localAvailable = import.meta.env.DEV && ["localhost", "127.0.0.1"].includes(location.hostname);
+  useEffect(() => () => pending.current?.abort(), []);
 
   async function create(event) {
     event.preventDefault();
+    if (pending.current) return;
     setBusy(true); setError("");
-    const controller = new AbortController();
+    const controller = pending.current = new AbortController();
     try {
       const next = await generateLesson({ topic, level, notes }, {
         provider, signal: controller.signal, chat: (prompt, options) => chatStream(prompt, options),
       });
       setSession(next);
       setShowDevice(false);
-    } catch (cause) { setError(cause.message || "课程生成失败，请换个课题再试。"); }
-    finally { setBusy(false); }
+    } catch (cause) {
+      if (!controller.signal.aborted) setError(cause.message || "课程生成失败，请换个课题再试。");
+    } finally { pending.current = null; setBusy(false); }
   }
 
   const onAction = action => setSession(previous => progress(previous, action));
-  const onLabLesson = useCallback((next) => {
-    if (next?.passed) {
-      setSession(previous => previous?.stage === 2
-        ? progress(previous, { type: "evidence", record: { summary: { passed: true }, lesson: next } })
-        : previous);
-    }
+  const onEvidence = useCallback((record) => {
+    setSession(previous => previous?.stage === 2 ? progress(previous, { type: "evidence", record }) : previous);
   }, []);
   function quick(topicValue) { setTopic(topicValue); setError(""); }
   function reset() { setSession(null); setTopic(""); setNotes(""); setError(""); }
   const sourceLabel = session ? sources[session.plan.source] || "生成课程" : provider === "local" ? "本机生成" : "在线生成";
 
-  return <main className="online-classroom">
+  return <div className="online-classroom">
     <header className="online-header">
       <div><span className="online-eyebrow"><BookOpen size={16} />河湾学苑 · 在线自学课堂</span>
         <h1>{session ? session.plan.topic : "输入任何想学的内容，生成一堂课"}</h1>
-        <p>{session ? session.plan.goal : "先理解，再练习，最后换一个情境检验自己。硬件只是可选的验证方式。"}</p>
+        {!session && <p>先理解，再练习，最后换个情境检验自己。全程可以只用网页完成。</p>}
       </div>
-      {session && <div className="online-header-actions"><span className="online-source">{sourceLabel}</span>
-        <button type="button" className="online-quiet" onClick={reset}><RotateCcw size={15} />新课题</button></div>}
+      <div className="online-header-actions">
+        {courseId && <Link className="online-quiet" to={coursePath}>返回课程</Link>}
+        <Link className="online-quiet" to={coursePath + "/classroom/live"} target={session ? "_blank" : undefined}
+          rel="noreferrer"><Users size={16} />打开同步课堂</Link>
+        {session && <button type="button" className="online-quiet" onClick={reset}><RotateCcw size={15} />新课题</button>}
+      </div>
     </header>
     {!session ? <section className="online-create">
-      <div className="online-create-copy"><span className="online-orb"><Sparkles size={22} /></span><div><h2>你现在想弄明白什么？</h2><p>可以输入学科概念、生活问题、语言表达、算法或任何一个想研究的现象。</p></div></div>
-      <form onSubmit={create}>
+      <div className="online-create-copy"><img src="/assets/campus/heyu/Heyu.svg" width="76" height="76" alt="河羽" />
+        <div><h2>你现在想弄明白什么？</h2><p>河羽提示 · 试着说清楚你想比较的两个事物，或者想解释的一个现象。</p></div></div>
+      <form onSubmit={create} aria-busy={busy}>
+        <fieldset disabled={busy}>
         <label htmlFor="online-topic">学习课题</label>
         <input id="online-topic" value={topic} onChange={event => setTopic(event.target.value)} maxLength={80}
           placeholder="例如：机会成本、为什么有云却不一定下雨、英语问路" required />
@@ -219,12 +239,20 @@ export default function OnlineClassroomPage({ courseId = "" }) {
           <button type="submit" className="online-generate" disabled={busy}>{busy ? "正在生成课堂…" : "开始生成"}</button></div>
         <label htmlFor="online-notes">可选材料 <small>没有材料也可以直接生成</small></label>
         <textarea id="online-notes" value={notes} onChange={event => setNotes(event.target.value)} maxLength={1500}
-          placeholder="把课本要点、自己的笔记或老师强调的前提贴在这里，生成会优先围绕它们。" />
+          placeholder="把课本要点或自己的笔记贴在这里，生成会优先围绕它们。" />
+        </fieldset>
+        {busy && <button type="button" className="online-quiet" onClick={() => pending.current?.abort()}>取消生成</button>}
         {error && <p className="online-error" role="alert">{error}</p>}
       </form>
-      <div className="online-examples"><b>先从一个完整示例开始</b>{examples.map(item => <button type="button" key={item.topic} onClick={() => quick(item.topic)}><span>{item.subject}</span>{item.title}</button>)}</div>
-      <p className="online-privacy">生成优先使用本机模型。在线生成会调用已登录的 AI 对话服务。课题和笔记不会进入课堂联机成员的消息记录。</p>
+      <div className="online-examples"><b>选择示例填入课题</b>{examples.map(item => <button type="button" disabled={busy} key={item.topic} onClick={() => quick(item.topic)}><span>{item.subject} · {item.task}</span>{item.title}</button>)}</div>
+      <p className="online-privacy">{provider === "local" ? "本机生成使用本地计算模型或已安装的 Ollama 模型。" : "在线生成会把课题和材料发送给已登录的 AI 对话服务。"}初学且未附材料时，匹配的精选示例可直接使用。</p>
     </section> : <div className="online-main">
+      {!session.finished && <ClassroomBar selfStudy readingTask={
+        current === 0 ? quiz(session.plan.activities[0]).question :
+          current === 1 ? session.plan.cards[session.card]?.title + " · " + session.plan.cards[session.card]?.body :
+            current === 2 ? session.plan.activities[1].interaction.params.prompt :
+              current === 3 ? quiz(session.plan.activities[2]).question : session.plan.recall
+      } />}
       <Stepper current={current} done={session.finished} />
       <section className="online-lesson-head"><div><span>学习目标</span><h2>{session.plan.goal}</h2></div><p>易错点 · {session.plan.pitfall}</p></section>
       {current === 0 && <Warmup session={session} onAction={onAction} />}
@@ -232,11 +260,14 @@ export default function OnlineClassroomPage({ courseId = "" }) {
       {current === 2 && <Practice session={session} onAction={onAction} />}
       {current === 3 && <Transfer session={session} onAction={onAction} />}
       {current === 4 && <Reflection session={session} onAction={onAction} />}
-      {showDevice && lab && <section className="online-device"><ClassroomBar frameRef={frameRef} src={lab} selfStudy activity={deviceActivity} onLesson={onLabLesson}><button type="button" className="online-quiet" onClick={() => setShowDevice(false)}>收起验证台</button></ClassroomBar><iframe ref={frameRef} title="可选物联网验证台" src={lab} allow="autoplay; fullscreen; serial" /></section>}
-      {current === 2 && <button type="button" className="online-device-toggle" onClick={() => setShowDevice(value => !value)}><Cpu size={17} />{showDevice ? "收起物联网验证台" : "打开物联网验证台（可选）"}</button>}
-      {current === 3 && <p className="online-device-note"><Lightbulb size={16} />专注提醒也是可选的。打开验证台后，可以在同一课题中启用本地摄像头提醒，画面不会上传。</p>}
+      {deviceActivity && (lab ? <>
+        <button type="button" aria-expanded={showDevice} className="online-device-toggle" onClick={() => setShowDevice(value => !value)}><Cpu size={17} />{showDevice ? "收起外接设备" : "用外接设备验证这一步（可选）"}</button>
+        {showDevice && <section className="online-device">
+          <ClassroomBar frameRef={frameRef} src={lab} selfStudy activity={deviceActivity} onEvidence={onEvidence} />
+          <iframe ref={frameRef} title="可选外接交互设备" src={lab} allow="autoplay; fullscreen; serial" referrerPolicy="no-referrer" />
+        </section>}
+      </> : <p className="online-muted">此站点未接入验证台，可直接完成上方练习。</p>)}
       <footer className="online-footer"><span>本课来源 · {sourceLabel}</span><button type="button" className="online-export" onClick={() => downloadReport(session)}><Download size={15} />导出学习报告</button></footer>
     </div>}
-    {courseId && <small className="online-course-context">来自课程 {courseId}，本页面仍由学生自己决定课题和节奏。</small>}
-  </main>;
+  </div>;
 }

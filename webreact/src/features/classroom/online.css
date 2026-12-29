@@ -1,22 +1,24 @@
 /* The course is the primary classroom. The device is a bounded optional panel. */
 .online-classroom{min-height:100dvh;padding:84px clamp(18px,4vw,68px) 42px;background:radial-gradient(circle at 12% 5%,#e8f6ef 0,transparent 32rem),#f5f7f3;color:#173f3a;font-family:"Noto Sans SC","Microsoft YaHei UI","PingFang SC",sans-serif}
-.online-sync-entry{display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 18px;color:#58746d;background:#eef8f1;border-top:1px solid #d6e5db;font-size:13px}
-.online-sync-entry a{color:#14665b;font-weight:700;text-decoration:none}
-.online-sync-entry a:hover{text-decoration:underline}
+.page-frame.online-page{padding:0;max-width:none;overflow-wrap:anywhere}
+.online-page .online-classroom{padding-top:clamp(22px,3vw,40px)}
+.online-classroom,.online-classroom *{box-sizing:border-box}
+@media(max-width:720px){.online-page .online-classroom{padding-top:16px}.online-page .online-header{margin-bottom:16px}.online-page .online-header h1{font-size:24px}.online-page .online-create-copy{margin-bottom:16px}.online-form-row label{display:block;margin-top:8px}.online-page .online-create{padding:17px}.online-page .online-form-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.online-page .online-form-row button{grid-column:1/-1}.online-page .online-form-row select{padding:11px 4px}}
 .online-header{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;max-width:1120px;margin:0 auto 28px}
 .online-header h1{font-size:clamp(27px,4vw,48px);line-height:1.14;letter-spacing:-.04em;margin:9px 0}
 .online-header p{color:#58746d;max-width:690px;margin:0;line-height:1.7}
 .online-eyebrow{display:inline-flex;align-items:center;gap:8px;color:#14665b;font-size:14px;font-weight:700;letter-spacing:.08em}
-.online-header-actions{display:flex;align-items:center;gap:10px;white-space:nowrap}
-.online-source{border:1px solid #c7e1d5;border-radius:99px;padding:6px 10px;color:#3a7166;background:#effaf4;font-size:12px}
+.online-header-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;white-space:nowrap;font-size:14px}
+.online-header-actions a{text-decoration:none}
 .online-quiet,.online-export{display:inline-flex;align-items:center;gap:6px;border:1px solid #c6d9d1;border-radius:10px;padding:8px 11px;color:#306158;background:#fffefb;font:inherit;cursor:pointer}
 .online-quiet:hover,.online-export:hover{background:#e9f5ee}
 .online-create{max-width:1120px;margin:0 auto;border:1px solid #d6e4da;border-radius:24px;padding:clamp(22px,4vw,44px);background:#fffefb;box-shadow:0 15px 45px #214d3a0d}
 .online-create-copy{display:flex;gap:16px;align-items:center;margin-bottom:26px}
 .online-create-copy h2{margin:0 0 4px;font-size:24px}
 .online-create-copy p{margin:0;color:#638079}
-.online-orb{display:grid;place-items:center;width:52px;height:52px;flex:none;border-radius:18px;color:#fff7db;background:linear-gradient(140deg,#237c6c,#155347);box-shadow:0 7px 18px #12675c35}
-.online-create form{display:grid;grid-template-columns:1fr;gap:9px;max-width:830px}
+.online-create-copy img{flex:none;object-fit:contain}
+.online-create fieldset{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;min-width:0;border:0;margin:0;padding:0}
+.online-create form>button{margin-top:10px}
 .online-create label{font-weight:700;font-size:14px}
 .online-create label small{display:inline;margin-left:8px;color:#78928b;font-weight:400}
 .online-create input,.online-create select,.online-create textarea,.online-reflection textarea{width:100%;border:1px solid #c8dad2;border-radius:11px;padding:12px 13px;color:#173f3a;background:#fff;font:inherit;line-height:1.55}
@@ -85,10 +87,10 @@
 .online-reference p{margin:5px 0 9px}
 .online-reference small{color:#5b7b70}
 .online-device-toggle{display:inline-flex;align-items:center;gap:8px;margin-top:13px;border:1px solid #b9d9ca;border-radius:11px;padding:10px 13px;color:#176354;background:#effaf2;font:inherit;cursor:pointer}
-.online-device-note{display:flex;align-items:center;gap:7px;color:#5f7e75;font-size:13px}
 .online-device{margin-top:15px;overflow:hidden;border:1px solid #cddfd5;border-radius:16px;background:#fff}
 .online-device>.inquiry-bar{border-radius:15px 15px 0 0}
 .online-device>iframe{display:block;width:100%;height:680px;border:0}
 .online-footer{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:18px;color:#6a827b;font-size:12px}
-.online-course-context{display:block;max-width:1120px;margin:15px auto;color:#718a82}
+.online-device .inquiry-title .hewan-classroom-status{max-width:min(38vw,480px)}
+@media(max-width:760px){.online-device .inquiry-title .hewan-classroom-status{max-width:calc(100vw - 90px)}.online-page .inquiry-tools{gap:4px}.online-page .inquiry-tools button{padding:7px}.online-page .inquiry-popover{max-width:calc(100vw - 52px)}.online-header-actions{font-size:13px}.online-create-copy img{width:55px;height:55px}.online-create-copy h2{font-size:19px}.online-create-copy p{font-size:13px}}
 @media (max-width:720px){.online-classroom{padding:76px 12px 28px}.online-header{display:block}.online-header-actions{margin-top:15px}.online-form-row{display:block}.online-generate{width:100%;margin-top:8px}.online-examples{grid-template-columns:1fr}.online-stepper{overflow:auto;justify-content:flex-start}.online-stepper li{white-space:nowrap}.online-stepper li:after{width:30px}.online-lesson-head{display:block}.online-lesson-head>p{margin-top:11px}.online-confidence>div,.online-readings>div{grid-template-columns:1fr}.online-device>iframe{height:560px}}

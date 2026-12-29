@@ -11,7 +11,11 @@ const studio = classroomService(import.meta.env.VITE_HEWAN_STUDIO_URL, 18948, lo
 export default function HewanLiveClassroomPage() {
   const frameRef = useRef(null);
   const { courseId } = useParams();
-  const back = courseId && <Link to={"/courses/" + encodeURIComponent(courseId)}>返回课程</Link>;
+  const coursePath = courseId ? "/courses/" + encodeURIComponent(courseId) : "";
+  const back = <>
+    <Link to={coursePath + "/classroom"}>返回自学课堂</Link>
+    {courseId && <Link to={coursePath}>返回课程</Link>}
+  </>;
   const src = lab ? lab + "/" : "";
   const tools = lab ? (
     <ClassroomBar frameRef={frameRef} src={src}>
