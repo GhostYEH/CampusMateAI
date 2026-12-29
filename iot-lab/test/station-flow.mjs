@@ -76,13 +76,21 @@ await browserTest(lab,async page=>{
   await page.click('#closeModel')
   assert.equal(answers.length,2)
   console.log('PASS simulated encoder explores without submitting')
-  for(const [course,name] of [[3,'car'],[10,'pendulum'],[11,'circuit'],[1,'keys']]){
+  for(const [course,name,part] of [[10,'pendulum','rail'],[3,'car','car'],[11,'circuit','ammeter'],[1,'keys']]){
     await page.selectOption('#course',String(course))
     await ready()
     await page.waitForFunction(()=>!window.hewangLab.points?.['robot:13'])
     await snap(name)
+    if(!part)continue
+    const key='instrument:'+part
+    await page.waitForFunction(k=>!!window.hewangLab.points?.[k],key)
+    await hit(key)
+    await page.locator('#modelCanvas canvas').waitFor({timeout:15000})
+    await page.click('#closeModel')
+    assert.equal(answers.length,2,'inspection must not choose a prediction')
   }
   await page.waitForFunction(()=>window.hewangLab.points?.['key:0'])
+  assert(await page.evaluate(()=>Object.keys(window.hewangLab.points).every(k=>!k.startsWith('instrument:'))))
   await page.selectOption('#course','0')
   await ready()
   await page.waitForFunction(()=>window.hewangLab.points?.['robot:1'])

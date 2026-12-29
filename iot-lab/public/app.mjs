@@ -8,6 +8,7 @@ import { connectUSB, ledPattern } from './serial.mjs'
 import { timingDialog } from './timing.mjs'
 import { reviewLesson } from './review.mjs'
 import { modelLab } from './model-lab.mjs'
+import {instrumentKit} from './instruments.mjs'
 import { StudyRun, studyPlan, steps as studySteps, advice as studyAdvice } from './study-plan.mjs'
 const $=id=>document.getElementById(id)
 const show=(id,value)=>$(id).textContent=value
@@ -342,6 +343,7 @@ if(terminal) {
   document.querySelector('.study-form-intro').textContent='内置实验可离线完成。其他课题和附加材料会发给 DeepSeek，请勿填写个人信息。'
   $('terminalCheck').hidden=false
   if(touchOnly) {
+    document.querySelector('.model-author small').textContent='拖动滑块调整参数。自由探索不计分。'
     $('openLibrary').hidden=false
     if(new URLSearchParams(location.search).get('preview')==='1')
       show('libraryPrivacy','当前是电脑预览，保存的课只在本次预览中可用。请导出课程包留存。')
@@ -395,6 +397,8 @@ $('roam').onclick=()=>{
 }
 window.hewangLab=Object.assign(session.bridge,{
   terminal,touchOnly,
+  instrumentKit:id=>JSON.stringify(instrumentKit(id)),
+  instrumentTime:()=>models.elapsed,
   terminalStatus(fps,x,z,menu){
     this.terminalState={fps,x,z,menu}
     document.body.classList.toggle('world-overlay',menu)
@@ -422,9 +426,13 @@ window.hewangLab=Object.assign(session.bridge,{
   stationPoints(raw){this.points=JSON.parse(raw)},
   stationEvent(action,stamp){
     if(document.querySelector('dialog[open]')||screen?.stamp!==stamp)return
-    if(action==='back')return models.active?models.close():expand(false)
+    if(action==='back')return models.active?models.back():expand(false)
     if(action==='roam')return $('roam').click()
     if(roaming)return
+    if(action.startsWith('instrument:')&&models.view&&!models.active){
+      if(document.body.classList.contains('expanded'))expand(false)
+      return $('openModel').click()
+    }
     if(action==='board'||action==='light'){
       if(terminal&&action==='board'&&deviceMode==='standalone')return $('terminalCheck').click()
       if(document.body.classList.contains('expanded'))expand(false)
@@ -562,7 +570,7 @@ $('dark').onclick=()=>setLight(15)
 $('bright').onclick=()=>setLight(80)
 window.addEventListener('keydown',e=>{
   if(inspection.active||clock.active||document.querySelector('dialog[open]'))return
-  if(models.active&&e.key==='Escape')return models.close()
+  if(models.active&&e.key==='Escape')return models.back()
   if(models.exploring&&!e.target.closest('#choices,#dial'))return
   if(e.key==='Escape')expand(false)
   if(document.body.classList.contains('expanded'))return

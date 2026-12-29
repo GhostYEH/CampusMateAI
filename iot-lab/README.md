@@ -35,7 +35,11 @@
 
 ## 在课堂里用 3D 实验台
 
-物联网课堂启动时，Godot 在原群岛的码头搭起实验台。拖动环视，滚轮缩放。点「漫游群岛」后可用 WASD 移动，按 E 回到桌前。模型随课程更换。需要细看或出题时，点「模型细看」，用 × 或 Esc 收起。原来的群岛、题目和进度都会保留。
+物联网课堂启动时，Godot 在原群岛的码头搭起实验台。拖动环视，滚轮缩放。点「漫游群岛」后可用 WASD 移动，按 E 回到桌前。模型随课程更换。点「模型细看」打开双视图，继续点「放大模型」查看局部。Esc 逐层返回，× 直接收起模型。原来的群岛、题目和进度都会保留。
+
+杠杆课还可以直接点码头上的横杆或砝码打开双视图。放大后选「正面刻度」，两条标线从支点量到挂点。预测后进入「自由探索」，左右拖动红色砝码或调节滑块，观察平衡力和力矩。选「支点特写」或「砝码特写」查看结构，点「复位视角」看全貌。
+
+点桌上的小车、摆球或电表也能打开对应的模型。放大后可跟随小车、查看摆角、俯看接线或读取表盘。二分查找保留点机器人作答的操作，放大后选「中点特写」可跟随每轮选中的中点。
 
 **光控航标**　用光敏节点或仿真板的光敏 AO 依次输入约 15%、42%、80%。观察入夜点灯、中间区间保持、白天熄灯。页面只用同一来源、经课堂确认的采样推进这三步。仿真模式的桌面灯环读取固件回传，USB 和无线实物模式显示下发指令的预期灯色，实物灯色请用「设备检查」核对。
 
@@ -82,7 +86,7 @@
 | [courses.mjs](courses.mjs) | 示例课程。算法、历史和地理沿用原项目的活动生成函数 |
 | [public/import.mjs](public/import.mjs) | 按原课程的站点绑定选择活动，检查参数并过滤不支持的类型 |
 | [public/binding.mjs](public/binding.mjs) | 根据当前游戏状态生成按钮、灯环、反馈，校验事件版本与序号 |
-| [public/model-spec.mjs](public/model-spec.mjs) · [public/model-scene.mjs](public/model-scene.mjs) · [public/model-lab.mjs](public/model-lab.mjs) | 课程匹配、参数方程、三维物体、对照组与课堂操作 |
+| [public/model-spec.mjs](public/model-spec.mjs) · [public/model-scene.mjs](public/model-scene.mjs) · [public/instruments.mjs](public/instruments.mjs) · [public/model-lab.mjs](public/model-lab.mjs) | 课程匹配、参数方程、三维物体、码头与特写共用的实验器材、对照组与课堂操作 |
 | [public/app.mjs](public/app.mjs) · [start.mjs](start.mjs) | MQTT 客户端、回环代理、本地课程读取和网页入口 |
 | [Godot 课堂资源](../godot-client/runtime/iot/) | 加载群岛和实验面板，通过 `hewangLab` 交换题目、输入、判分结果 |
 | [public/serial.mjs](public/serial.mjs) · [firmware](firmware/) | Web Serial 桥和 ESP32-S3 程序 |

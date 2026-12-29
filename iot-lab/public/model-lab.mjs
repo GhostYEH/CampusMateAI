@@ -71,12 +71,14 @@ export function modelLab({choose,guide,create,save}) {
 
   function draw(restart=false,play=false) {
     const move=!binary()&&hasResult()
-    if(play) {
+    if(!move){
+      playing=ended=false
+    } else if(play) {
       playing=!playing
       ended=false
     } else if(restart) {
-      playing=move&&spec.id!=='lever'&&!reduced.matches
-      ended=move&&!playing&&spec.id==='sliding-friction'
+      playing=spec.id!=='lever'&&!reduced.matches
+      ended=!playing&&spec.id==='sliding-friction'
     }
     if(!move)text('modelHint',matchMedia('(pointer: coarse)').matches?'单指旋转 · 双指缩放':'拖动旋转 · 滚轮缩放')
     el('modelPlay').hidden=!move||!scene||spec.id==='lever'
@@ -86,11 +88,18 @@ export function modelLab({choose,guide,create,save}) {
       ...(binary()?{slots,span:span()}:{...simulate(spec,value()),x:value()})}
     if(!scene)return
     scene.set({value:value(),showResult:move,playing,ended,baseline:free?baseline:null,
+      adjustLength:free&&spec.id==='lever'?adjustLength:null,
       span:binary()?span():null,complete:free?binary()&&span()[2]===value():!screen.span},restart)
   }
   function telemetry(state) {
     let hint='金色光点示意电流方向'
-    if(spec.id==='lever')hint='左右力矩均为 20 N·cm'
+    if(spec.id==='lever'){
+      const force=format(state.result)
+      const equal=Math.abs(force*state.x-20)<1e-8?'=':'≈'
+      hint=lab.classList.contains('enlarged')
+        ? '力矩  2 N × 10 cm = 20 N·cm '+equal+' '+force+' N × '+state.x+' cm'
+        : '左右力矩均为 20 N·cm'
+    }
     if(spec.id==='sliding-friction')hint=state.t.toFixed(2)+' s · 速度 '+state.speed.toFixed(2)+' m/s'
     if(spec.id==='pendulum-period')hint='摆角 '+(state.angle*180/Math.PI).toFixed(1)+'° · '+Math.floor(state.time/state.result)+' 次往返'
     if(el('modelHint').textContent!==hint)text('modelHint',hint)
@@ -98,10 +107,12 @@ export function modelLab({choose,guide,create,save}) {
   function failure() {
     scene?.dispose()
     scene=null
+    enlarge(false)
     stage.parentElement.classList.add('no-model')
     el('modelLoading').hidden=false
     text('modelLoading','三维视图暂不可用。仍可使用下方控件，或收起后重试。')
     el('modelHome').disabled=true
+    el('modelEnlarge').disabled=true
     el('modelPlay').hidden=true
   }
   async function mount() {
@@ -118,19 +129,45 @@ export function modelLab({choose,guide,create,save}) {
         finished:()=>{ended=true;playing=false;draw()},
         failed:failure
       })
+      el('modelAngles').replaceChildren(...Object.entries(scene.angles??{}).map(([id,{title}])=>{
+        const b=button(title,()=>viewpoint(id))
+        b.dataset.angle=id
+        return b
+      }))
       el('modelLoading').hidden=true
       el('modelHome').disabled=false
+      el('modelEnlarge').disabled=false
       draw()
     } catch {
       if(ticket===epoch)failure()
     }
   }
+  function viewpoint(angle) {
+    for(const b of el('modelAngles').children)b.setAttribute('aria-pressed',String(b.dataset.angle===angle))
+    scene?.home(angle)
+  }
+  function enlarge(on) {
+    if(lab.classList.contains('enlarged')===on)return
+    lab.classList.toggle('enlarged',on)
+    lab.scrollTop=0
+    el('modelEnlarge').setAttribute('aria-pressed',String(on))
+    text('modelEnlarge',on?'返回双视图':'放大模型')
+    el('modelAngles').hidden=!on||!scene?.angles
+    viewpoint()
+  }
+  function back() {
+    if(!lab.classList.contains('enlarged'))return close()
+    enlarge(false)
+    el('modelEnlarge').focus({preventScroll:true})
+  }
   function close(restoreFocus=true) {
     ++epoch
-    lab.hidden=true
-    open.setAttribute('aria-expanded','false')
     scene?.dispose()
     scene=null
+    enlarge(false)
+    lab.hidden=true
+    el('modelEnlarge').disabled=true
+    open.setAttribute('aria-expanded','false')
     free=false
     if(spec&&screen)draw(true)
     if(restoreFocus)open.focus({preventScroll:true})
@@ -277,6 +314,13 @@ export function modelLab({choose,guide,create,save}) {
     step=0
     render(true)
   }
+  function adjustLength(length) {
+    if(!free||spec.id!=='lever')return
+    // Let the same range control snap to the lesson's bounds and step.
+    const old=slider.value
+    slider.valueAsNumber=length
+    if(slider.value!==old)explore()
+  }
   function show(packet,data,activity) {
     if(packet.stage==='explore')return clear()
     if(!spec||screen?.rev!==packet.rev) {
@@ -285,7 +329,7 @@ export function modelLab({choose,guide,create,save}) {
     }
     if(!spec||!binary()&&!data)return clear()
     open.hidden=false
-    let restart=free
+    let restart=free||!screen
     if(data) {
       const latest=data.readings.findIndex((v,i)=>Number.isFinite(v)&&!Number.isFinite(observation?.readings[i]))
       if(latest!==-1) {
@@ -348,7 +392,8 @@ export function modelLab({choose,guide,create,save}) {
     save({title,interaction},'河湾实验题')
   }
   el('modelStart').onclick=()=>{if(free&&draft&&canAct)create(draft)}
-  el('modelHome').onclick=()=>scene?.home()
+  el('modelHome').onclick=()=>viewpoint()
+  el('modelEnlarge').onclick=()=>enlarge(!lab.classList.contains('enlarged'))
   el('modelPlay').onclick=()=>{if(scene)draw(ended,true)}
   function dial(key) {
     if(!free)return false
@@ -362,5 +407,6 @@ export function modelLab({choose,guide,create,save}) {
     }
     return true
   }
-  return {show,sync,clear,close,hint,dial,chooseNumber,get view(){return view},get active(){return !lab.hidden},get exploring(){return free}}
+  return {show,sync,clear,close,back,hint,dial,chooseNumber,
+    get view(){return view},get active(){return !lab.hidden},get exploring(){return free},get elapsed(){return scene?.time??-1}}
 }

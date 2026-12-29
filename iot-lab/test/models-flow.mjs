@@ -16,7 +16,9 @@ lab.broker.on('publish',(packet,client)=>{
 
 await browserTest(lab,async page=>{
   const dir=process.env.HEWAN_SCREEN_DIR
-  const snap=async name=>{if(dir)await page.screenshot({path:path.join(dir,name+'.png'),fullPage:true})}
+  const snap=async name=>{
+    if(dir)await page.screenshot({path:path.join(dir,name+'.png'),fullPage:!await page.isVisible('#modelLab.enlarged')})
+  }
   const element=selector=>page.locator(selector)
   const see=(sel,text)=>element(sel).filter({hasText:text}).first().waitFor()
   const press=(sel,text)=>element(sel).filter({hasText:text}).first().click()
@@ -54,6 +56,20 @@ await browserTest(lab,async page=>{
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
     assert(await element('#modelLab').evaluate(lab=>lab.scrollWidth<=lab.clientWidth))
   }
+  const inspect=async (...names)=>{
+    const before=count()
+    await page.click('#modelEnlarge')
+    assert.deepEqual(await element('#modelAngles button:visible').evaluateAll(els=>els.map(e=>e.dataset.angle)),names)
+    for(const name of names){
+      await page.click('[data-angle="'+name+'"]')
+      assert.equal(await element('#modelAngles [aria-pressed=true]').getAttribute('data-angle'),name)
+      await noOverflow()
+      await snap('model-'+name)
+    }
+    await page.click('#modelEnlarge')
+    assert.equal(await element('#modelCanvas canvas').count(),1)
+    assert.equal(count(),before,'changing the viewpoint must not submit an answer')
+  }
   const external=[]
   page.on('request',req=>{
     if(!req.url().startsWith(lab.url+'/')&&!/^(data|blob):/.test(req.url()))external.push(req.url())
@@ -78,6 +94,7 @@ await browserTest(lab,async page=>{
     await see('#heyuBubble','比较目标编号')
     await page.click('#heyuTrigger')
     await snap('model-robots')
+    await inspect('rack','middle')
     const canvas=element('#modelCanvas canvas')
     const rect=await canvas.boundingBox()
     const image=await canvas.screenshot()
@@ -147,6 +164,7 @@ await browserTest(lab,async page=>{
     await see('#modelComparison','多 1.529 m')
     await see('#modelPlay','重新播放')
     await snap('model-braking')
+    await inspect('road','cart')
     await page.click('#modelFollow')
     await see('#modelOutput','1.53 m')
     await element('#modelSamples button').nth(1).click()
@@ -177,6 +195,7 @@ await browserTest(lab,async page=>{
     await page.click('#modelPlay')
     assert.equal(await element('#modelPlay').innerText(),'播放')
     await snap('model-pendulum')
+    await inspect('ruler','arc')
     await page.click('#modelFree')
     await element('#modelSlider').fill('0.25')
     await page.click('#modelPin')
@@ -194,6 +213,7 @@ await browserTest(lab,async page=>{
     await sample(1)
     await see('#modelOutput','1.00 A')
     await snap('model-circuit')
+    await inspect('leads','meter','load')
     for(const width of [1250,920,880,390,320]) {
       await page.setViewportSize({width,height:820})
       await element('#modelSamples').scrollIntoViewIfNeeded()

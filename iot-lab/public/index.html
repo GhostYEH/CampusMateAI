@@ -57,6 +57,7 @@
      <section id="modelLab" hidden aria-labelledby="modelTitle">
        <div class="model-top">
          <h2 id="modelTitle"></h2>
+         <div id="modelAngles" role="group" aria-label="模型观察角度" hidden></div>
          <div class="model-switch" aria-label="实验模式" role="group">
            <button id="modelFollow" aria-pressed="true">课堂同步</button>
            <button id="modelFree" aria-pressed="false">自由探索</button>
@@ -70,6 +71,7 @@
            <span id="modelHint">拖动旋转 · 滚轮缩放</span>
            <button id="modelPlay" hidden>暂停</button>
            <button id="modelHome">复位视角</button>
+           <button id="modelEnlarge" aria-pressed="false" disabled>放大模型</button>
          </div>
        </div>
        <div class="model-body">
@@ -77,6 +79,7 @@
          <div class="model-notes"><span id="modelCondition"></span><span id="modelFormula"></span></div>
          <div id="modelStrip" hidden aria-label="机器人编号"></div>
          <div id="modelExplore" hidden>
+           <p id="leverDragHint">左右拖动红色砝码，调整右臂长度。</p>
            <div class="model-range">
              <span id="modelMin"></span><input id="modelSlider" type="range"><span id="modelMax"></span>
              <button id="modelPin">固定为 A 组</button>
@@ -144,7 +147,7 @@
  <details><summary>怎么体验不同学科？</summary><div class="guide">
    <p>上方切换课程。桌上的旋钮会变成区间选择器、史料配对器、实验控制器或节奏按键。按亮的选项就是当前旋钮所指的位置。完成操作后，选择「提交判定」。</p>
    <p>二分查找有 15 个编号。第 1 颗灯从正上方开始，顺时针排列，黄色表示中点，第 16 颗留空。历史和地理课用灯环表示进度，可用「撤回上一步」修改。环境节点低于 30% 入夜，高于 55% 恢复白天。</p>
-   <p>在二分查找、小车刹停距离、单摆和欧姆定律课上，点「模型细看」可以旋转模型。课堂同步时直接点机器人或测量组，完成预测后还可进入「自由探索」调参数、固定一组作对照。试算不会改变课堂读数和成绩。</p>
+   <p>在二分查找、小车刹停距离、单摆、杠杆平衡和欧姆定律课上，点「模型细看」可以旋转模型。课堂同步时直接点机器人或测量组，完成预测后还可进入「自由探索」调参数、固定一组作对照。试算不会改变课堂读数和成绩。</p>
    <p>带探究环节的课要先选条件并预测，看到结果后再换一组。完成规定组数即可进入现场任务。切课和重置都会清空本题，想保留过程请先点「导出本题记录」。导出 JSON 包含本题操作、来源、模型读数和判分结果，仅保存在本机。</p>
    <p>在河湾学苑生成课程后，用「读取本机课程」刷新列表，或用「导入课程包」选择 bundle.json、world-spec.json 或单个活动 JSON。切换课程会重置本题。实验数据来自游戏模型。USB 模式需要选择运行配套程序的串口。单独启用无线服务时可用「连接无线台」。</p>
  </div></details>

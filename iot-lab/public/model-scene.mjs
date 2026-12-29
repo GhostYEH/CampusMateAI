@@ -1,10 +1,11 @@
 import * as THREE from 'three'
 import {RoundedBoxGeometry} from '/three/RoundedBoxGeometry.js'
 import {railAssembly} from './visualize/rail.mjs'
-import {createClayMaterial,addArchitecturalEdges,createLighting,createOrbitControls} from './visualize/spatial.mjs'
+import {createClayMaterial,createLighting,createOrbitControls} from './visualize/spatial.mjs'
 import {simulate} from './model-spec.mjs'
+import {instrumentKit} from './instruments.mjs'
 
-const ink=0x183d41,teal=0x11887b,mint=0x88d6bf,gold=0xffb332,cream=0xfff8df,brass=0xc68736
+const ink=0x183d41,teal=0x11887b,mint=0x88d6bf,gold=0xffb332,cream=0xfff8df
 const half=Math.PI/2
 
 // All dimensions are in scene units. Model parameters and readouts stay in SI.
@@ -30,21 +31,17 @@ function cylinder(parent,r,h,x,y,z,color,axis='y') {
   if(axis==='z')mesh.rotation.x=half
   return mesh
 }
-function torus(parent,r,t,x,y,z,color,axis='x') {
-  const mesh=part(parent,new THREE.TorusGeometry(r,t,12,32),color,x,y,z)
-  if(axis==='x')mesh.rotation.x=half
-  if(axis==='y')mesh.rotation.y=half
-  return mesh
-}
 function sphere(parent,r,x,y,z,color) {
   return part(parent,new THREE.SphereGeometry(r,28,18),color,x,y,z)
 }
-function rod(parent,a,b,r,color) {
-  const start=new THREE.Vector3(...a),end=new THREE.Vector3(...b)
-  const mid=start.clone().lerp(end,.5)
-  const bar=cylinder(parent,r,start.distanceTo(end),mid.x,mid.y,mid.z,color)
-  bar.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),end.sub(start).normalize())
-  return bar
+function texture(width,height,draw) {
+  const c=document.createElement('canvas')
+  c.width=width
+  c.height=height
+  draw(c.getContext('2d'),width,height)
+  const map=new THREE.CanvasTexture(c)
+  map.colorSpace=THREE.SRGBColorSpace
+  return map
 }
 
 function label(parent,caption,x,y,z,w,h,bg='#183d41',fg='#fffcec') {
@@ -80,14 +77,21 @@ function label(parent,caption,x,y,z,w,h,bg='#183d41',fg='#fffcec') {
 function robots(root) {
   const rail=railAssembly({slots:5})
   const bots=[]
+  const middle=new THREE.Vector3()
   const scale=.036
   for(let row=0;row<3;row++) {
     const y=(2-row)*.86
     const tray=group(root,0,y,(row-1)*1.85)
     box(tray,7.93,.43+y,1.92,0,-.5-y/2,0,ink,.12)
-    for(const {at:[x,z,h],size:[w,d,b],tone} of rail.marks) {
-      box(tray,w*scale,b*scale,d*scale,(x+w/2-rail.length/2)*scale,(h+b/2)*scale,
-        (z+d/2-rail.cell[1]/2)*scale,tone==='base'?teal:tone==='muted'?ink:'clayMid')
+    for(const [tone,color] of [['base',teal],['muted',ink],['structure',0xdba958]]) {
+      const marks=rail.marks.filter(m=>m.tone===tone)
+      const rack=new THREE.InstancedMesh(new THREE.BoxGeometry(),createClayMaterial(color),marks.length)
+      marks.forEach(({at:[x,z,h],size:[w,d,b]},i)=>{
+        rack.setMatrixAt(i,new THREE.Matrix4().makeScale(w*scale,b*scale,d*scale).setPosition(
+          (x+w/2-rail.length/2)*scale,(h+b/2)*scale,(z+d/2-rail.cell[1]/2)*scale))
+      })
+      rack.receiveShadow=true
+      tray.add(rack)
     }
     for(let i=0;i<5;i++) {
       const n=bots.length+1
@@ -96,14 +100,15 @@ function robots(root) {
       const robot=group(tray,at,height*scale,0)
       robot.userData.number=n
       const shell=box(robot,1.04,.86,.82,0,.57,0,cream,.19)
-      const visor=box(robot,.88,.45,.13,0,.63,.382,ink,.09)
+      const visor=box(robot,.88,.435,.132,0,.677,.39,0x102d34,.064)
       for(const side of [-1,1]) {
-        cylinder(robot,.128,.13,side*.53,.54,0,teal,'x')
-        box(visor,.096,.19,.04,side*.186,.015,.07,0x9bffdf,.019).material.emissive.setHex(0x45dcb9)
+        cylinder(robot,.151,.127,side*.528,.58,0,0xdda34c,'x')
+        cylinder(robot,.093,.041,side*.596,.58,0,ink,'x')
+        sphere(visor,.071,side*.197,.012,.063,0x9bffdf).material.emissive.setHex(0x45dcb9)
       }
-      const stem=cylinder(robot,.025,.17,0,1.06,0,ink)
-      const lamp=sphere(robot,.079,0,1.17,0,teal)
-      const tag=label(tray,String(n),at,.23,.668,.83,.45)
+      const stem=cylinder(robot,.025,.17,.319,1.06,0,ink)
+      const lamp=sphere(robot,.079,.319,1.17,0,mint)
+      const tag=label(tray,String(n),at,.274,.668,.83,.45)
       tag.rotation.x=-.61
       tag.userData.number=n
       bots.push({n,robot,shell,stem,visor,lamp,tag})
@@ -111,14 +116,22 @@ function robots(root) {
   }
   return {
     camera:[1.35,12.6,16],target:[0,1.17,0],size:[9.3,7.05],
+    angles:{
+      rack:{title:'编号阵列',target:[0,1.17,0],eye:[0,11,17]},
+      middle:{title:'中点特写',target:[0,1.17,0],track:middle,eye:[2.8,7.4,17],zoom:2.92}
+    },
     update({span:[lo,hi,mid],complete}) {
       for(const {n,robot,shell,visor,stem,lamp,tag} of bots) {
         const active=n>=lo&&n<=hi
         const marked=n===mid
+        if(marked){
+          middle.copy(robot.parent.position).add(robot.position)
+          middle.y+=.604
+        }
         const color=marked?(complete?mint:gold):active?cream:0x73938e
         robot.scale.y=marked?1.13:active?1:.23
         shell.material.color.setHex(color)
-        lamp.material.color.setHex(marked?gold:teal)
+        lamp.material.color.setHex(marked?gold:mint)
         visor.visible=stem.visible=lamp.visible=active
         tag.material.opacity=active?1:.48
       }
@@ -127,223 +140,443 @@ function robots(root) {
 }
 
 function carTrack(root) {
-  const x0=-4, metres=2.55
-  addArchitecturalEdges(box(root,10.8,.51,3.3,0,-.36,0,'clayLight',.15))
-  box(root,10.6,.18,3.08,0,-.04,0,ink,.07)
-  box(root,10.38,.04,2.2,0,.065,-.19,0x477371)
-  for(const z of [-1.35,.94])box(root,10.3,.04,.075,0,.09,z,cream)
-  for(let i=0;i<=32;i++) {
-    const x=x0+metres*i/10
-    box(root,.026,.024,i%5===0?.3:.14,x,.072,1.12,i%10===0?gold:cream)
-    if(i%10===0)label(root,i/10+' m',x,-.15,1.66,.87,.39)
-  }
-  for(let i=0;i<10;i++)box(root,.115,.029,.21,x0,.098,-1.14+i*.21,i%2?ink:cream)
-  for(const x of [-5.12,5.12]) {
-    box(root,.18,.35,2.6,x,.18,-.2,teal,.04)
-    for(let i=0;i<6;i++)box(root,.18,.04,.2,x,.36,-1.25+i*.42,gold)
-  }
-  const trail=box(root,1,.035,.18,0,.12,.66,gold)
-  const pin=group(root,0,0,0)
-  box(pin,.05,.035,2.15,0,.11,-.22,mint)
-  cylinder(pin,.036,.85,0,.51,-1.28,teal)
-  label(pin,'A',0,1.02,-1.28,.55,.44,'#0a796f')
-
-  const car=group(root,x0,.102,-.21)
-  box(car,1.67,.37,.93,0,.4,0,teal,.13)
-  box(car,1.05,.47,.82,-.08,.76,0,cream,.14)
-  box(car,.88,.32,.84,-.08,.756,0,ink,.088)
-  box(car,.095,.35,.87,-.13,.756,0,cream,.02)
-  box(car,1.05,.1,.86,-.08,.986,0,teal,.046)
-  for(const s of [-1,1]) {
-    box(car,.11,.135,.22,.817,.446,s*.27,gold,.035)
-    box(car,.1,.12,.17,-.82,.427,s*.29,0xe36a3f,.03)
-    for(const j of [-1,1]) {
-      cylinder(car,.268,.18,.51*j,.274,s*.45,0x172a34,'z')
-      cylinder(car,.159,.19,.51*j,.274,s*.46,'clayLight','z')
-      cylinder(car,.08,.2,.51*j,.274,s*.47,gold,'z')
-    }
-  }
+  const kit=instrumentKit('sliding-friction')
+  const {start,metre,lane}=kit
+  const assemble=assembleInstrument(root,kit)
+  const display=label(root,'3 m/s',0,kit.displayY,kit.displayZ+.15,3.15,.537,'transparent','#a1f7d4')
+  for(let i=0;i<=3;i++)label(root,i+' m',start+metre*i,.018,1.694,.652,.275,'transparent','#ffebb8').rotation.x=-half
+  const car=group(root,start,.045,lane)
+  assemble(car,kit.car)
+  // A pointer aligned with the centre of the chassis makes the distance
+  // readable against the fixed scale, even when a wheel hides a mark.
+  box(car,.049,.033,.97,0,.21,.935,gold)
+  cylinder(car,.07,.134,0,.159,1.413,gold)
+  for(const s of [-1,1])label(car,'07',.045,.466,s*.54,.313,.229,'transparent','#ffedc6').rotation.y=s===1?0:Math.PI
+  const trail=box(root,1,.031,.105,0,.065,.597,gold)
+  const pin=group(root)
+  box(pin,.05,.028,2.12,0,.058,lane,mint)
+  cylinder(pin,.036,.81,0,.463,-1.363,teal)
+  label(pin,'A',0,1.02,-1.363,.55,.44,'#0a796f')
   // Locked wheels: the cart translates without rolling.
   return {
-    camera:[3.7,7.6,14],target:[0,.35,0],size:[12,5.25],
-    update({state,baseline}) {
-      const d=metres*state.distance
-      car.position.x=x0+d
+    camera:[3.4,8.7,15],target:[0,.681,0],size:[12.36,6.15],
+    angles:{
+      road:{title:'俯看跑道',target:[0,.681,-.221],eye:[0,16,6]},
+      cart:{title:'跟随小车',target:[0,.55,lane],track:car.position,lift:.505,eye:[6.2,4.2,12],zoom:3.25}
+    },
+    update({state,baseline,showResult}) {
+      const d=metre*state.distance
+      display.write(showResult?state.distance.toFixed(2)+' m':'3 m/s')
+      car.position.x=start+d
       trail.visible=d>.001
-      trail.position.x=x0+d/2
+      trail.position.x=start+d/2
       trail.scale.x=d
       pin.visible=!!baseline
-      if(baseline)pin.position.x=x0+metres*baseline.result
+      if(baseline)pin.position.x=start+metre*baseline.result
     }
   }
 }
 
 function pendulum(root) {
-  const top=4.85,metres=3.8
-  addArchitecturalEdges(box(root,5.35,.4,2.75,0,-.2,0,'clayLight',.16))
-  box(root,5.04,.08,2.45,0,.025,0,teal,.04)
-  for(const side of [-1,1]) {
-    const x=side*2.06
-    cylinder(root,.115,top,x,top/2,0,ink)
-    cylinder(root,.235,.17,x,.15,0,brass)
-    for(const z of [-1,1])rod(root,[x,.08,z],[x,1.47,0],.056,teal)
+  const kit=instrumentKit('pendulum-period')
+  const {top,metre,plane}=kit
+  const assemble=assembleInstrument(root,kit)
+  for(const cm of [25,50,75,100,110]){
+    label(root,String(cm),1.647,top-cm*metre/100,-.189,.41,.209,'transparent','#fff0c0')
   }
-  box(root,4.73,.22,.35,0,top,0,teal,.085)
-  cylinder(root,.23,.5,0,top,.05,brass,'z')
-  cylinder(root,.1,.55,0,top,.05,cream,'z')
-  box(root,.085,4.24,.1,1.23,top-2.09,-.27,ink)
-  for(let i=0;i<=22;i++) {
-    const y=top-i*metres/20
-    box(root,i%5===0?.35:.13,.025,.09,1.16,y,-.26,ink)
-    if(i%5===0||i===22)label(root,String(i*5),1.62,y,-.18,.54,.285)
-  }
-  label(root,'cm',1.62,top+.35,-.18,.54,.28,'#0a796f')
-  const pivot=group(root,0,top,.28)
-  const line=cylinder(pivot,.024,1,0,0,0,ink)
-  const bob=sphere(pivot,.316,0,0,0,gold)
-  bob.material.roughness=.34
-  const tip=cylinder(pivot,.101,.13,0,0,0,brass)
+  label(root,'cm',1.553,top+.303,.151,.489,.257,'transparent','#ffdfa2')
+  const degrees=texture(768,240,(ctx,w)=>{
+    ctx.translate(w/2,-174)
+    ctx.textAlign='center'
+    ctx.font='bold 25px Arial'
+    ctx.lineWidth=5
+    ctx.strokeStyle='#ffdb84'
+    ctx.fillStyle='#15454b'
+    ctx.beginPath()
+    const extent=35*Math.PI/180
+    ctx.arc(0,0,387,half-extent,half+extent)
+    ctx.arc(0,0,271,half+extent,half-extent,true)
+    ctx.closePath()
+    ctx.fill()
+    ctx.stroke()
+    for(let i=-30;i<=30;i++){
+      ctx.save()
+      ctx.rotate(i*Math.PI/180)
+      ctx.fillStyle=i%5===0?'#ffe69e':'#d0fff4'
+      ctx.fillRect(-1.5,275,3,i%5===0?36:17)
+      if(i%10===0)ctx.fillText(Math.abs(i)+'°',0,357)
+      ctx.restore()
+    }
+  })
+  const arc=new THREE.Mesh(new THREE.PlaneGeometry(2.8,.875),
+    new THREE.MeshBasicMaterial({map:degrees,transparent:true,depthWrite:false}))
+  arc.position.set(0,top-1.072,.125)
+  root.add(arc)
+  const pivot=group(root,0,top,plane)
+  const line=cylinder(pivot,.019,1,0,0,0,ink)
+  // The radial indicator follows the string even when a short bob would
+  // otherwise stop above the protractor.
+  box(pivot,.023,.903,.018,0,-.587,.158-plane,0xd75029)
+  cylinder(pivot,.039,.034,0,-1.037,.165-plane,gold,'z')
+  const bob=group(pivot)
+  assemble(bob,kit.bob)
   const pin=group(root)
   box(pin,2.45,.028,.044,0,0,-.29,teal)
-  label(pin,'A',-1.34,0,-.29,.35,.31,'#0a796f')
+  label(pin,'A',-1.39,0,-.29,.35,.31,'#0a796f')
   return {
-    camera:[4.1,5.9,13.5],target:[0,2.36,0],size:[7.5,6.42],
+    camera:[3.3,5.4,16],target:[0,2.365,0],size:[6.76,6.73],
+    angles:{
+      ruler:{title:'正面读数',target:[0,2.365,0],eye:[0,.57,16]},
+      arc:{title:'摆角特写',target:[-.245,top-.687,0],eye:[0,.49,15],zoom:3.28}
+    },
     update({state,baseline}) {
-      const len=state.x*metres
+      const len=state.x*metre
       pivot.rotation.z=state.angle
       line.position.y=-len/2
       line.scale.y=len
       bob.position.y=-len
-      tip.position.y=-len+.31
       pin.visible=!!baseline
-      if(baseline)pin.position.y=top-baseline.x*metres
+      if(baseline)pin.position.y=top-baseline.x*metre
     }
   }
 }
 
 function circuit(root) {
-  addArchitecturalEdges(box(root,8.75,.41,4.94,0,-.21,0,'clayLight',.17))
-  box(root,8.43,.1,4.65,0,0,0,0xb9e0ce,.05)
-  const battery=group(root,-2.85,0,0)
-  box(battery,1.25,1.2,2.24,0,.69,0,ink,.13)
-  box(battery,1.31,.19,2.29,0,1.245,0,teal,.08)
-  label(battery,'6 V',0,.669,1.13,.96,.51)
-  const meter=group(root,2.55,0,0)
-  box(meter,2.1,1.79,.98,0,.97,0,teal,.15)
-  cylinder(meter,.81,.14,0,1,.508,ink,'z')
-  cylinder(meter,.744,.16,0,1,.508,cream,'z')
-  for(let i=0;i<=20;i++) {
-    const mark=group(meter,0,1,.6)
-    mark.rotation.z=(10-i)*.108
-    box(mark,.025,i%5===0?.135:.07,.03,0,.614,0,i===20?brass:ink)
+  const kit=instrumentKit('ohm-current')
+  const {meterX,meterY,faceZ,sweep,batteryX}=kit
+  assembleInstrument(root,kit)
+  label(root,'6 V',batteryX,.812,.816,1.09,.508,'transparent','#fff4cc')
+  const dial=group(root,meterX,meterY,faceZ+.017)
+  for(const a of [0,.5,1,1.5,2]){
+    const angle=(a-1)*sweep
+    label(dial,String(a),.754*Math.sin(angle),.754*Math.cos(angle),0,.281,.179,'transparent','#16383e')
   }
-  for(const [i,x] of [-.49,0,.49].entries()) {
-    label(meter,String(i),x,i===1?1.45:1.195,.61,.205,.205,'transparent','#123d38')
-  }
-  label(meter,'A',0,.67,.6,.41,.31)
-  cylinder(meter,.098,.18,-.774,.325,.54,0xe46a3e,'z')
-  const needle=group(meter,0,1,.63)
-  box(needle,.043,.55,.03,0,.266,0,0xdf582c)
-  cylinder(needle,.087,.07,0,0,0,ink,'z')
-  const resistor=group(root,-.22,.51,1.54)
-  cylinder(resistor,.355,1.84,0,0,0,cream,'x')
-  for(const s of [-1,1]) {
-    cylinder(resistor,.371,.19,s*.85,0,0,brass,'x')
-    cylinder(battery,.177,.22,s*.33,1.44,s*.77,s>0?0xe46a3e:'graphite')
-    label(battery,s>0?'+':'−',-s*.23,1.352,s*.59,.4,.34).rotation.x=-half
-  }
-  const ohms=label(resistor,'',0,0,.359,1.31,.45)
-  const positive=[[-2.52,1.49,.77],[-2.09,1.43,1.35],[-1.85,.59,1.54],[-1.18,.51,1.54]]
-  const lead=[[.74,.51,1.54],[1.54,.46,1.54],[1.78,.33,1.26],[1.78,.33,.61]]
-  const negative=[[2.55,.5,-.49],[2.55,.43,-1.47],[1.83,.32,-1.7],[-2.71,.36,-1.7],[-3.18,1.48,-1.4],[-3.18,1.49,-.77]]
-  const paths=[positive,lead,negative].map((path,i)=>{
+  label(dial,'A',0,-.368,0,.362,.285,'transparent','#16383e')
+  label(dial,'HEWAN',0,-.617,0,.713,.138,'transparent','#765028')
+  const needle=group(dial,0,0,.025)
+  box(needle,.034,.742,.027,0,.22,0,0xde341d)
+  cylinder(needle,.104,.068,0,0,.018,ink,'z')
+  cylinder(needle,.063,.022,0,0,.063,gold,'z')
+  const ohms=label(root,'',0,.496,1.958,1.309,.402,'transparent','#fff4cc')
+  const paths=kit.paths.map((path,i)=>{
     const curve=new THREE.CatmullRomCurve3(path.map(p=>new THREE.Vector3(...p)))
-    part(root,new THREE.TubeGeometry(curve,40,.061,10,false),i===2?ink:0xdf6745,0,0,0)
-    const count=Math.ceil(curve.getLength()/.84)
-    const charges=Array.from({length:count},()=>sphere(root,.101,0,0,0,gold))
-    return {curve,charges,length:curve.getLength()}
+    part(root,new THREE.TubeGeometry(curve,path.length*9,.057,10,false),i===2?ink:0xdf5031,0,0,0)
+    const count=Math.ceil(curve.getLength()/.852)
+    const beads=new THREE.InstancedMesh(new THREE.SphereGeometry(.087,16,12),
+      new THREE.MeshPhongMaterial({color:0xffce47,emissive:0x996323,specular:0xffefbf,shininess:18}),count)
+    beads.frustumCulled=false
+    root.add(beads)
+    return {curve,beads,length:curve.getLength()}
   })
+  const matrix=new THREE.Matrix4(),pos=new THREE.Vector3()
   return {
-    camera:[-3.6,9.5,14],target:[0,.61,0],size:[10.6,5.92],
+    camera:[-3.84,9.5,15],target:[0,.861,0],size:[10.9,6.28],
+    angles:{
+      leads:{title:'俯看接线',target:[0,.86,0],eye:[0,15,5]},
+      meter:{title:'电表读数',target:[meterX,meterY-.129,faceZ],eye:[0,.61,16],zoom:2.12},
+      load:{title:'电阻特写',target:[0,.54,1.48],eye:[4,4.7,13],zoom:2.89}
+    },
     update({state,showResult}) {
       ohms.write(state.x+' Ω')
-      needle.rotation.z=1.08*(1-(showResult?state.result:0))
-      for(const {curve,charges,length} of paths) {
-        for(const [i,bead] of charges.entries()) {
-          bead.visible=showResult
-          if(showResult)curve.getPointAt((i/charges.length+state.phase*6/length)%1,bead.position)
+      needle.rotation.z=sweep*(1-(showResult?state.result:0))
+      for(const {curve,beads,length} of paths) {
+        beads.visible=showResult
+        if(!showResult)continue
+        for(let i=0;i<beads.count;i++){
+          curve.getPointAt((i/beads.count+state.phase*6/length)%1,pos)
+          beads.setMatrixAt(i,matrix.setPosition(pos))
         }
+        beads.instanceMatrix.needsUpdate=true
       }
     }
   }
 }
 
-// Static equilibrium. Both distances are measured from the same brass pin.
-// Scale the mass by the cube root of force to keep its density constant.
-function lever(root) {
-  const pivot=group(root,-1.9,0,0)
-  const base=box(root,8.8,.36,3.3,0,-.16,0,'clayLight',.18)
-  addArchitecturalEdges(base)
-  box(root,8.38,.12,2.95,0,.03,0,0xb9e0ce,.055)
-  box(root,7.72,.045,2.38,0,.105,0,0xe4f1e8,.035)
-  for(const x of [-3.72,3.72]) {
-    box(root,.3,.08,2.55,x,.18,0,brass,.035)
-    for(const z of [-.92,.92]) cylinder(root,.09,.045,x,.24,z,ink,'y')
+// The instrument is assembled from the same local dimensions as the Godot rig.
+// A small reflection texture keeps the turned brass legible without an HDR file.
+function assembleInstrument(root,kit) {
+  const paint=new Map()
+  const metal=texture(256,256,(ctx,w,h)=>{
+    const bands=ctx.createLinearGradient(0,0,15,h)
+    for(const [stop,tone] of [[0,'#fffbe0'],[.15,'#ad6a24'],[.33,'#ffdd89'],[.405,'#fff6cd'],
+      [.445,'#eeb252'],[.56,'#905027'],[.64,'#67311e'],[.81,'#ffcb69'],[1,'#ffe49d']])bands.addColorStop(stop,tone)
+    ctx.fillStyle=bands
+    ctx.fillRect(0,0,w,h)
+    const softbox=ctx.createLinearGradient(0,20,w,0)
+    for(const [stop,tone] of [[0,'#3d231792'],[.12,'#ad661932'],[.21,'#fff9d3ea'],[.29,'#ffeab400'],
+      [.62,'#73431312'],[.7,'#67320a88'],[.81,'#fffceedd'],[.89,'#fff9d300'],[1,'#fff8c7']])softbox.addColorStop(stop,tone)
+    ctx.fillStyle=softbox
+    ctx.fillRect(0,0,w,h)
+  })
+  // A fired enamel band with the island's wave crest. The texture wraps once
+  // around the barrel, with its seam at the back.
+  function enamel(color) {
+    return texture(1024,176,(ctx,w,h)=>{
+      ctx.fillStyle=color
+      ctx.fillRect(0,0,w,h)
+      const sheen=ctx.createLinearGradient(0,0,w,0)
+      for(const [stop,tone] of [[0,'#000c1740'],[.2,'#000c1700'],[.36,'#111a254d'],[.432,'#fff4c954'],
+        [.482,'#fff4c908'],[.6,'#fff4c900'],[.66,'#111a2547'],[.78,'#fff5cc50'],[1,'#000c1740']])sheen.addColorStop(stop,tone)
+      ctx.fillStyle=sheen
+      ctx.fillRect(0,0,w,h)
+      ctx.translate(w/2,h/2)
+      ctx.lineWidth=5
+      ctx.strokeStyle='#ffebae'
+      ctx.lineCap=ctx.lineJoin='round'
+      ctx.beginPath()
+      ctx.moveTo(-33,-11)
+      ctx.lineTo(-11,-40)
+      ctx.lineTo(3,-22)
+      ctx.lineTo(15,-36)
+      ctx.lineTo(35,-11)
+      for(const y of [7,27]){
+        ctx.moveTo(-44,y)
+        ctx.bezierCurveTo(-10,y-32,10,y+32,44,y)
+      }
+      ctx.stroke()
+    })
   }
-  box(pivot,1.5,.17,1.98,0,.17,0,ink,.065)
-  box(pivot,1.18,.09,1.5,0,.28,0,brass,.035)
-  for(const side of [-1,1]){
-    rod(pivot,[side*.58,.25,-.36],[0,2.57,-.36],.115,teal)
-    rod(pivot,[side*.49,.36,.36],[0,2.57,.36],.075,mint)
-    cylinder(pivot,.087,.1,side*.55,.28,.66,brass)
-    cylinder(pivot,.12,.08,side*.4,.27,-.68,brass,'z')
-  }
-  box(pivot,7.9,.46,.48,1.9,2.57,0,teal,.065)
-  box(pivot,7.72,.075,.54,1.9,2.82,0,brass,.025)
-  box(pivot,7.72,.075,.54,1.9,2.32,0,ink,.025)
-  box(pivot,.12,.6,.58,-2.02,2.57,0,brass,.025)
-  box(pivot,.12,.6,.58,5.82,2.57,0,brass,.025)
-  const scale=.134
-  for(let i=-14;i<=40;i++) {
-    const h=i%5===0?.21:.095
-    box(pivot,.021,h,.025,i*scale,2.77-h/2,.248,cream)
-    if(i%10===0&&i!==0)label(pivot,String(Math.abs(i)),i*scale,2.455,.259,.4,.22,'transparent')
-  }
-  for(const x of [-1.34,1.34,4.02]) cylinder(pivot,.045,.08,x,2.57,.29,brass,'z')
-  cylinder(pivot,.298,.96,0,2.57,0,ink,'z')
-  cylinder(pivot,.21,.08,0,2.57,.49,gold,'z')
-  cylinder(pivot,.21,.08,0,2.57,-.49,gold,'z')
-  torus(pivot,.255,.045,0,2.57,.55,brass)
-  torus(pivot,.255,.045,0,2.57,-.55,brass)
-  const mass=(x,color)=>{
-    const hook=group(pivot,x,2.57,0)
-    box(hook,.19,.58,.58,0,0,0,brass,.043)
-    box(hook,.31,.09,.68,0,.27,0,gold,.025)
-    torus(hook,.11,.026,0,-.03,.34,ink)
-    cylinder(hook,.035,.65,0,-.54,0,ink)
-    const weight=group(hook,0,-.85,0)
-    cylinder(weight,.375,.63,0,-.36,0,color)
-    for(const y of [-.1,-.61])cylinder(weight,.394,.056,0,y,0,brass)
-    cylinder(weight,.382,.08,0,-.36,0,ink)
-    torus(weight,.28,.035,0,-.36,.33,brass)
-    const force=label(hook,'2 N',0,-1.24,.55,1.19,.38)
-    return {hook,weight,force}
-  }
-  mass(-10*scale,ink)
-  label(pivot,'10 cm',-10*scale,3.18,0,1.4,.4)
-  const moving=mass(0,0xdf673d)
-  const distance=label(pivot,'',0,3.18,0,1.48,.4)
-  const reference=box(pivot,.055,.035,1.8,0,.114,0,gold,.01)
-  return {
-    camera:[3,6,16],target:[0,1.55,0],size:[10.1,5.1],
-    update({state,showResult,baseline}) {
-      moving.hook.position.x=distance.position.x=scale*state.x
-      distance.write(state.x+' cm')
-      moving.weight.scale.setScalar(showResult?Math.cbrt(state.result/2):1)
-      moving.force.write(showResult?Number(state.result.toFixed(3))+' N':'? N')
-      reference.visible=!!baseline
-      if(baseline)reference.position.x=scale*baseline.x
+  function coating(name,load) {
+    const key=load??name
+    if(paint.has(key))return paint.get(key)
+    const color=kit.finish[key]
+    let material
+    if(name==='brass')material=new THREE.MeshMatcapMaterial({matcap:metal})
+    else if(name==='glass'){
+      const map=texture(256,128,(ctx,w,h)=>{
+        const sky=ctx.createLinearGradient(0,0,0,h)
+        sky.addColorStop(0,'#6dbac1')
+        sky.addColorStop(.52,'#2c6b78')
+        sky.addColorStop(1,'#173d4d')
+        ctx.fillStyle=sky
+        ctx.fillRect(0,0,w,h)
+        ctx.transform(1,0,-.33,1,0,0)
+        ctx.fillStyle='#d9fffa42'
+        for(const x of [59,179]){
+          ctx.fillRect(x,0,18,h)
+          ctx.fillRect(x+24,0,6,h)
+        }
+      })
+      material=new THREE.MeshPhongMaterial({map,shininess:55,specular:0xbeded8})
     }
+    else if(name==='load')material=new THREE.MeshPhongMaterial({map:enamel(color),shininess:38,specular:0x88795c})
+    else material=new THREE.MeshStandardMaterial({
+      color,roughness:name==='foot'? .81 : .33,metalness:name==='bronze'? .36 : .12
+    })
+    paint.set(key,material)
+    return material
+  }
+  // Repeated screws, trim and rails share a draw call per shape and finish.
+  function assemble(parent,parts,load) {
+    const batches=new Map()
+    for(const {type,tone,x,y,z,w,h,d,r,t,axis,top,tilt} of parts) {
+      const key=[type,tone,w,h,d,r,t,top].join('/')
+      if(!batches.has(key)){
+        const geometry=type==='box'?(r?new RoundedBoxGeometry(w,h,d,2,r):new THREE.BoxGeometry(w,h,d)):
+          type==='pin'?new THREE.CylinderGeometry(top,r,h,r>.75?80:40):
+          type==='ball'?new THREE.SphereGeometry(r,40,32):new THREE.TorusGeometry(r,t,10,r>.75?80:40)
+        batches.set(key,{geometry,material:coating(tone,tone==='load'?load:undefined),matrices:[]})
+      }
+      const matrix=new THREE.Matrix4()
+      if(tone==='load')matrix.makeRotationY(Math.PI)
+      if(type==='box')matrix.makeRotationZ(tilt)
+      if(type==='pin'&&axis==='z')matrix.makeRotationX(half)
+      if(type==='pin'&&axis==='x')matrix.makeRotationZ(half)
+      if(type==='ring'&&axis==='y')matrix.makeRotationX(half)
+      if(type==='ring'&&axis==='x')matrix.makeRotationY(half)
+      batches.get(key).matrices.push(matrix.setPosition(x,y,z))
+    }
+    for(const {geometry,material,matrices} of batches.values()) {
+      const mesh=new THREE.InstancedMesh(geometry,material,matrices.length)
+      matrices.forEach((m,i)=>mesh.setMatrixAt(i,m))
+      mesh.castShadow=mesh.receiveShadow=true
+      parent.add(mesh)
+    }
+  }
+  assemble(root,kit.frame)
+  const shade=texture(256,128,(ctx,w,h)=>{
+    ctx.filter='blur(9px)'
+    ctx.fillStyle='rgba(10,40,40,.38)'
+    ctx.fillRect(24,30,w-48,h-60)
+  })
+  const contact=new THREE.Mesh(new THREE.PlaneGeometry(kit.width*1.18,kit.depth*1.8),
+    new THREE.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false}))
+  contact.rotation.x=-half
+  contact.position.y=kit.baseY-.012
+  root.add(contact)
+  return assemble
+}
+
+function lever(root,host) {
+  const kit=instrumentKit('lever')
+  const {pitch,pivot,axle,drop}=kit
+  const assemble=assembleInstrument(root,kit)
+  // Centre bearing with an etched compass rose.
+  const bearing=texture(384,384,(ctx,w,h)=>{
+    ctx.translate(w/2,h/2)
+    ctx.strokeStyle='#fcdb93'
+    for(let i=0;i<32;i++){
+      ctx.lineWidth=i%4===0?5:2
+      ctx.beginPath()
+      ctx.moveTo(0,-148)
+      ctx.lineTo(0,i%4===0?-105:-134)
+      ctx.stroke()
+      if(i%4===0){
+        ctx.fillStyle='#ffe7ae'
+        ctx.beginPath()
+        ctx.moveTo(-14,-82)
+        ctx.lineTo(0,-119)
+        ctx.lineTo(14,-82)
+        ctx.fill()
+      }
+      ctx.rotate(Math.PI/16)
+    }
+  })
+  // The graduations are printed on both faces. The origin goes through the axle,
+  // including when the scale is read from the reverse side of the instrument.
+  for(const side of [-1,1]){
+    const dial=new THREE.Mesh(new THREE.PlaneGeometry(.509,.509),
+      new THREE.MeshBasicMaterial({map:bearing,transparent:true,depthWrite:false}))
+    dial.position.set(pivot,axle,side*.816)
+    dial.rotation.y=side>0?0:Math.PI
+    root.add(dial)
+    const width=7.82
+    const ruler=texture(2048,128,(ctx,w,h)=>{
+      const fill=ctx.createLinearGradient(0,0,0,h)
+      fill.addColorStop(0,'#1e8178')
+      fill.addColorStop(1,'#094544')
+      ctx.fillStyle=fill
+      ctx.fillRect(0,0,w,h)
+      ctx.textAlign='center'
+      ctx.font='bold 49px Arial, sans-serif'
+      for(let i=-14;i<=41;i++){
+        const px=(.5+side*(pivot+i*pitch)/width)*w
+        const major=i%5===0
+        ctx.fillStyle=major?'#ffdda1':'#e4f4da'
+        ctx.fillRect(px-(major?4:2),2,major?8:4,major?57:31)
+        if(i%5===0&&i!==0)ctx.fillText(String(Math.abs(i)),px,112)
+      }
+    })
+    const face=new THREE.Mesh(new THREE.PlaneGeometry(width,.46),new THREE.MeshBasicMaterial({map:ruler}))
+    face.position.set(0,axle,side*.214)
+    face.rotation.y=side>0?0:Math.PI
+    root.add(face)
+  }
+  const plaque=label(root,'H E W A N',0,.252,1.31,1.72,.18,'transparent','#ffdf9e')
+  plaque.material.depthWrite=false
+
+  function hanger(x,load) {
+    const saddle=group(root,x,axle)
+    assemble(saddle,kit.hanger)
+    const grooves=new THREE.InstancedMesh(new THREE.BoxGeometry(.012,.062,.009),createClayMaterial(0x824a26),12)
+    for(let i=0;i<12;i++){
+      const a=i*Math.PI/6
+      grooves.setMatrixAt(i,new THREE.Matrix4().makeRotationY(a).setPosition(Math.sin(a)*.118,.47,Math.cos(a)*.118))
+    }
+    saddle.add(grooves)
+    const weight=group(saddle,0,-drop)
+    assemble(weight,kit.weight,load)
+    return {saddle,weight}
+  }
+  const fixed=hanger(pivot-10*pitch,'blue')
+  const moving=hanger(pivot+5*pitch,'red')
+  const reference=box(root,.066,.026,1.92,0,.528,0,gold,.01)
+  // Screen-space readouts stay sharp at any device pixel ratio. At a grazing
+  // angle or close crop, hide a colliding pair instead of covering the rig.
+  const tags=document.createElement('div')
+  tags.className='lever-tags'
+  tags.setAttribute('aria-hidden','true')
+  host.append(tags)
+  const panels=['10 cm','','2 N',''].map((text,i)=>{
+    const tag=document.createElement('span')
+    tag.className=i%2?'moving':'fixed'
+    tag.textContent=text
+    tags.append(tag)
+    return tag
+  })
+  const dimensions=['fixed','moving'].map(side=>{
+    const line=document.createElement('i')
+    line.className='lever-dimension '+side
+    tags.append(line)
+    return line
+  })
+  // Capture a one-finger slide over the red hanger in the measurement view.
+  // OrbitControls still owns the rest of the canvas, including the other views.
+  const grip=document.createElement('div')
+  grip.className='lever-grip'
+  grip.hidden=true
+  tags.append(grip)
+  let grab,adjust,pxPerCm
+  grip.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0||!adjust)return
+    grip.setPointerCapture(e.pointerId)
+    grab={id:e.pointerId,start:e.clientX,length:(moving.saddle.position.x-pivot)/pitch}
+  }
+  grip.onpointermove=e=>{
+    if(grab?.id===e.pointerId)adjust?.(grab.length+(e.clientX-grab.start)/pxPerCm)
+  }
+  grip.onlostpointercapture=()=>{grab=null}
+  const point=new THREE.Vector3()
+  return {
+    camera:[2.9,6.85,17],target:[0,2.13,0],size:[9.85,5.82],
+    angles:{
+      scale:{title:'正面刻度',target:[0,2.29,0],eye:[0,.65,17]},
+      pivot:{title:'支点特写',target:[pivot,axle-.23,0],eye:[-5,4.5,14],zoom:2.8},
+      weight:{title:'砝码特写',target:[0,axle-.89,0],track:moving.saddle.position,lift:-.89,eye:[6,3.2,16],zoom:1.99}
+    },
+    update({state,showResult,baseline,adjustLength}) {
+      adjust=adjustLength
+      moving.saddle.position.x=pivot+pitch*state.x
+      moving.weight.scale.setScalar(showResult?Math.cbrt(state.result/2):1)
+      const length=state.x+' cm',force=showResult?Number(state.result.toFixed(3))+' N':'? N'
+      if(panels[1].textContent!==length)panels[1].textContent=length
+      if(panels[3].textContent!==force)panels[3].textContent=force
+      reference.visible=!!baseline
+      if(baseline)reference.position.x=pivot+pitch*baseline.x
+    },
+    annotate(camera,width,height,angle) {
+      const basis=camera.matrixWorld.elements
+      const scale=width*camera.zoom/(camera.right-camera.left)
+      const gap=Math.abs(basis[0])*(moving.saddle.position.x-fixed.saddle.position.x)*scale
+      const font=THREE.MathUtils.clamp(Math.min(width*.028,height*.0515),11,19)
+      tags.hidden=Math.abs(basis[10])<.62||camera.zoom>1.32||gap<font*5.5
+      if(tags.hidden){grip.hidden=true;grab=null;return}
+      // Use the actual projected axle and hanging points. Keep full-width
+      // distance labels clear of each other even at the 5 cm stop.
+      const measure=angle==='scale'&&basis[10]>.996&&camera.zoom<=1.08
+      const origin=(point.set(pivot,axle,0).project(camera).x+1)*width/2
+      grip.hidden=!adjust||!measure
+      if(!grip.hidden){
+        pxPerCm=pitch*scale*basis[0]
+        point.set(moving.saddle.position.x,axle+.56,0).project(camera)
+        grip.style.left=(point.x+1)*width/2+'px'
+        grip.style.top=(1-point.y)*height/2+'px'
+        grip.style.width=Math.max(46,scale)+'px'
+        grip.style.height=3.3*scale+'px'
+      }else grab=null
+      for(const [i,node] of [fixed,moving].entries()) {
+        const line=dimensions[i]
+        line.hidden=!measure
+        for(const [j,y] of [axle+(measure ? .78 : .99),.94].entries()){
+          const tag=panels[j*2+i]
+          point.set(node.saddle.position.x,y,0).project(camera)
+          let x=(point.x+1)*width/2,top=(1-point.y)*height/2
+          if(measure&&j===0) {
+            const length=Math.abs(x-origin)
+            line.style.left=Math.min(x,origin)+'px'
+            line.style.width=length+'px'
+            line.style.top=top+'px'
+            x=origin+Math.sign(x-origin)*Math.max(Math.min(56,width*.109),length/2)
+            top-=width>505?28:21
+          }
+          tag.hidden=x<6||x>width-6||top<font||top>height-font
+          const margin=font*3.2
+          tag.style.left=THREE.MathUtils.clamp(x,margin,width-margin)+'px'
+          tag.style.top=top+'px'
+        }
+      }
+    },
+    dispose(){tags.remove()}
   }
 }
 
@@ -362,19 +595,31 @@ export function mountScene(host,spec,{selectNumber,telemetry,finished,failed}) {
   const camera=new THREE.OrthographicCamera(-1,1,1,-1,.2,120)
   const controls=createOrbitControls(camera,canvas)
   const root=group(scene)
-  const model=scenes[spec.id](root)
+  const model=scenes[spec.id](root,host)
   const [width,height]=model.size
-  let frame,raf=0,time=0,prev=0,lastMeter=0,disposed=false,visible=true
+  let frame,raf=0,time=0,prev=0,lastMeter=0,disposed=false,visible=true,angle
+  controls.maxZoom=4
+  const shift=new THREE.Vector3()
+
+  function follow(preset) {
+    if(!preset?.track)return
+    shift.copy(preset.track).sub(controls.target)
+    shift.y+=preset.lift??0
+    camera.position.add(shift)
+    controls.target.add(shift)
+  }
 
   function draw() {
     if(!frame||disposed)return
     const state=spec.id==='binary'?null:simulate(spec,frame.value,time)
     model.update({...frame,state})
+    follow(model.angles?.[angle])
     if(frame.showResult&&(time===0||time-lastMeter>=.1||!frame.playing)) {
       telemetry(state)
       lastMeter=time
     }
     renderer.render(scene,camera)
+    model.annotate?.(camera,host.clientWidth,host.clientHeight,angle)
     return state
   }
   function fit() {
@@ -386,13 +631,27 @@ export function mountScene(host,spec,{selectNumber,telemetry,finished,failed}) {
     camera.right=halfHeight*aspect
     camera.left=-camera.right
     camera.updateProjectionMatrix()
+    // The static scale is legible even in the small dock. Bound the number of
+    // shaded pixels at full screen and keep animated models at their old cost.
+    if(spec.id==='lever') {
+      const ratio=THREE.MathUtils.clamp(Math.sqrt(1450000/(w*h)),1,2)
+      if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio)
+    }
     renderer.setSize(w,h,false)
     draw()
   }
-  function home() {
-    controls.target.set(...model.target)
-    camera.position.set(...model.camera)
-    camera.zoom=1
+  function home(name) {
+    angle=name
+    const preset=model.angles?.[name]
+    if(preset){
+      controls.target.set(...preset.target)
+      camera.position.set(...preset.eye).add(controls.target)
+      follow(preset)
+    }else{
+      controls.target.set(...model.target)
+      camera.position.set(...model.camera)
+    }
+    camera.zoom=preset?.zoom??1
     camera.updateProjectionMatrix()
     controls.update()
     draw()
@@ -435,12 +694,17 @@ export function mountScene(host,spec,{selectNumber,telemetry,finished,failed}) {
     resize.disconnect()
     visibility.disconnect()
     controls.dispose()
+    model.dispose?.()
     canvas.removeEventListener('webglcontextlost',lost)
+    const resources=new Set()
     scene.traverse(object=>{
-      object.geometry?.dispose()
-      object.material?.map?.dispose()
-      object.material?.dispose()
+      if(object.isInstancedMesh)object.dispose()
+      resources.add(object.geometry)
+      resources.add(object.material?.map)
+      resources.add(object.material?.matcap)
+      resources.add(object.material)
     })
+    for(const resource of resources)resource?.dispose()
     key.shadow.dispose()
     renderer.dispose()
     renderer.forceContextLoss()
@@ -473,5 +737,5 @@ export function mountScene(host,spec,{selectNumber,telemetry,finished,failed}) {
   resize.observe(host)
   visibility.observe(host)
   controls.addEventListener('change',draw)
-  return {set,home,dispose}
+  return {set,home,dispose,angles:model.angles,get time(){return time}}
 }

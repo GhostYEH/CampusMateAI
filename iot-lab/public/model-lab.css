@@ -135,9 +135,8 @@
 
 /* The world is the main surface. Keep the classroom controls on its lower edge. */
 body{background:#0c3036;color:#fff3d7}
-/* The kiosk owns the whole 1280 × 800 surface. Long lesson text scrolls in
-   its own panel instead of exposing the browser's outer scrollbar. */
-html:has(body.terminal){overflow:hidden}
+/* A long prompt must remain reachable on smaller touch displays. */
+html:has(body.terminal){scrollbar-width:none}
 body>header,body>main{width:100%;max-width:2000px}
 body>header{padding:6px 2vw;border:0;background:#0d3439}
 .brand svg{width:34px;height:34px}
@@ -331,5 +330,113 @@ body:not(.terminal) #studyExplanation>summary{display:none}
   .terminal #studyExplanation summary{padding:5px 0}
   .terminal #studyGuide .study-cards{grid-template-columns:1fr;margin:5px 0}
   .terminal .layout:has(#studyGuide:not([hidden])):not(:has(#modelLab:not([hidden]))) :is(.sensor,.record){grid-column:span 2}
-  .terminal .layout:has(#modelLab:not([hidden])) #studyGuide{grid-row:auto;order:2}
+  /* In the dock, the same actions live beside the model. Reserve the entire
+     area below the toolbar for the two instruments, with no cut-off row. */
+  .terminal:not(.roaming):has(#modelLab:not([hidden])){display:flex;flex-direction:column;height:100dvh}
+  .terminal:has(#modelLab:not([hidden])) main{display:flex;flex:1;flex-direction:column;min-height:0;margin:0 auto}
+  .terminal:has(#modelLab:not([hidden]))>header{margin:0 auto}
+  .terminal:has(#modelLab:not([hidden])) main>details,
+  .terminal .layout:has(#modelLab:not([hidden])) :is(#studyGuide,.device,.sensor,.record){display:none}
+  .terminal .layout:has(#modelLab:not([hidden])){flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}
+  .terminal .layout .world:has(#modelLab:not([hidden])){--dock:clamp(406px,40%,680px);min-height:0;height:100%}
+  .terminal .world #modelLab{min-height:0}
+  .terminal .model-view:not(.no-model){min-height:clamp(237px,32dvh,295px)}
+  .terminal .model-body{overflow:auto;overscroll-behavior:contain;scrollbar-color:#96b9a9 transparent;scrollbar-width:thin}
+}
+@media(min-width:881px) and (max-height:685px){
+  .terminal:has(#modelLab:not([hidden]))>header{display:none}
+}
+
+/* Keep labels facing the reader as the camera orbits. Their positions are
+   projected from the two saddles, independently of the canvas resolution. */
+.lever-tags{position:absolute;inset:0;overflow:hidden;pointer-events:none;container-type:size}
+.lever-tags span{
+  position:absolute;transform:translate(-50%,-50%);white-space:nowrap;background:#103c40;
+  color:#fff8e4;font-size:clamp(11px,min(2.8cqw,5.15cqh),19px);font-weight:650;line-height:1.35;
+  border-radius:6px;border:1px solid #fff9d7a1;padding:.18em .53em;box-shadow:0 2px 5px #072e3721
+}
+.lever-tags span::before{
+  content:'';display:inline-block;width:.5em;height:.5em;border-radius:50%;background:#83d8ff;margin-right:.37em;vertical-align:.1em
+}
+.lever-tags span.moving::before{background:#ff8e62}
+.lever-dimension{
+  position:absolute;height:12px;color:#176b85;border-inline:1px solid;border-top:2px solid;box-sizing:border-box
+}
+.lever-dimension.moving{color:#ba4925}
+.lever-dimension::before,.lever-dimension::after{
+  content:'';position:absolute;width:7px;height:7px;border-left:2px solid;border-top:2px solid;top:-4.5px
+}
+.lever-dimension::before{left:1px;transform:rotate(-45deg)}
+.lever-dimension::after{right:1px;transform:rotate(135deg)}
+.lever-grip{position:absolute;transform:translateX(-50%);pointer-events:auto;touch-action:none;cursor:ew-resize}
+.lever-tags:has(.lever-grip:not([hidden])) span.moving:last-of-type::after{content:' ↔';color:#ffb18c}
+#leverDragHint{display:none}
+#modelLab:has(.lever-grip:not([hidden])) #leverDragHint{display:block;color:#98502b;font-size:14px;margin:4px 0}
+#modelLab #closeModel{min-width:44px;min-height:44px;color:#103c40}
+.model-tools #modelHint{min-width:0;overflow-wrap:anywhere}
+.model-tools button{flex-shrink:0}
+#modelLab #modelEnlarge{background:#104e4b;color:#fff7e0;border-color:#326763}
+#modelLab #modelEnlarge:hover{background:#15685f}
+#modelCanvas{bottom:55px}
+#modelAngles{display:flex;gap:6px;white-space:nowrap;margin-right:auto}
+#modelLab #modelAngles button{background:#174a4d;color:#eff5e2;border-color:#72948b;font-size:14px}
+#modelLab #modelAngles button:is([aria-pressed=true],:hover){background:#ffe5a7;color:#183739;border-color:#edc881}
+html:has(#modelLab.enlarged){overflow:hidden}
+body:has(#modelLab.enlarged) :is(body>header,main>.bar,main>details,.device,.sensor,.record,#studyGuide,.world>:not(#modelLab)){visibility:hidden}
+main>.layout #modelLab.enlarged{
+  position:fixed;inset:0;z-index:50;border:0;border-radius:0;display:grid;height:100dvh;margin:0;
+  grid-template-columns:minmax(0,1fr) clamp(318px,29vw,438px);grid-template-rows:auto minmax(0,1fr)
+}
+#modelLab.enlarged .model-top{grid-column:1/-1;background:#0e3b40;color:#fff0c7;padding:10px 2vw;gap:16px}
+#modelLab.enlarged #modelTitle{font-size:21px}
+#modelLab.enlarged .model-view{
+  min-height:0;grid-column:1;grid-row:2;border:0;
+  background:radial-gradient(circle at 1px 1px,#14584226 1px,transparent 1.4px) 0 0/22px 22px,
+    radial-gradient(ellipse at 50% 43%,#fffdf1 4%,#e5f1e5 60%,#c2dfd5)
+}
+#modelLab.enlarged .model-body{
+  grid-column:2;grid-row:2;min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;
+  padding:clamp(16px,2vw,30px);border-left:1px solid #d7bf82;align-content:safe center
+}
+#modelLab.enlarged #modelMeters{display:grid;gap:7px;font-size:18px}
+#modelLab.enlarged #modelOutput{font-size:clamp(19px,1.6vw,24px)}
+#modelLab.enlarged .model-notes{font-size:14px;gap:10px;margin:14px 0 22px}
+#modelLab.enlarged #modelFormula{font-size:17px;color:#855626}
+#modelLab.enlarged #modelSamples{grid-template-columns:1fr}
+#modelLab.enlarged #modelSamples button{font-size:16px;display:flex;justify-content:space-between;align-items:center;padding:11px 16px}
+#modelLab.enlarged #modelStatus:not(:empty){font-size:15px;border-top:1px solid #dbc99d;padding-top:16px;margin-top:21px;text-wrap:balance}
+#modelLab.enlarged #modelStrip{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#modelLab.enlarged #modelActions{gap:7px}
+#modelLab.enlarged #modelActions button{font-size:15px}
+#modelLab.enlarged #modelActions button.submit{flex-basis:100%}
+#modelLab.enlarged .model-tools{
+  inset:auto 0 0;height:66px;padding:0 3%;font-size:14px;background:#dcece1;border-top:1px solid #b4cfc0
+}
+#modelLab.enlarged button{min-height:44px}
+#modelLab.enlarged .model-tools button{font-size:14px;padding:6px 13px}
+#modelLab.enlarged #modelCanvas{inset:0 0 66px}
+@media(min-width:741px) and (max-width:1000px) {
+  main>.layout #modelLab.enlarged{grid-template-columns:minmax(0,1fr) 285px}
+  #modelLab.enlarged .model-top{gap:8px}
+  #modelLab.enlarged .model-tools button{padding:5px 8px;font-size:13px}
+}
+@media(max-width:740px){
+  .model-view:has(.lever-tags){min-height:clamp(255px,67vw,410px)}
+  main>.layout #modelLab.enlarged{display:flex;overflow:auto;overscroll-behavior:contain}
+  #modelLab.enlarged .model-view{flex:none;height:clamp(338px,52dvh,510px)}
+  #modelLab.enlarged .model-body{overflow:visible;flex:none;border:0}
+  #modelLab.enlarged #modelTitle{font-size:16px}
+  #modelLab.enlarged .model-top{flex-wrap:wrap;gap:6px}
+  #modelAngles{order:1;flex-basis:100%;justify-content:center}
+  #modelLab.enlarged #modelCanvas{bottom:94px}
+  #modelLab.enlarged .model-tools{height:94px;flex-wrap:wrap;align-content:center}
+  #modelLab.enlarged #modelHint{flex-basis:100%;font-size:12px;text-align:center}
+  #modelLab.enlarged .model-tools button{flex:1;font-size:13px;padding:4px}
+}
+@media(max-width:440px){
+  #modelLab:not(.enlarged) .model-tools{inset:auto 6px 5px;gap:4px}
+  #modelLab:not(.enlarged) .model-tools button{padding:4px 6px;font-size:11px}
+  #modelLab:not(.enlarged) #modelHint{font-size:11px;line-height:1.2}
+  #modelLab.enlarged #modelTitle{font-size:15px}
+  #modelLab.enlarged #modelAngles button{flex:1;padding:5px 3px;font-size:13px}
 }

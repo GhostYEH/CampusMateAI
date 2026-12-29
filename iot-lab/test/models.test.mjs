@@ -5,6 +5,7 @@ import {fieldInteraction} from '../../architecture/ai-learning-loop/course/field
 import {courses} from '../courses.mjs'
 import {importActivities,normalize} from '../public/import.mjs'
 import {makeExercise,modelFor,sampleIndex,simulate} from '../public/model-spec.mjs'
+import {instrumentKit} from '../public/instruments.mjs'
 import {LabSession} from '../public/session.mjs'
 import {modelAssets} from '../paths.mjs'
 import {serve} from '../start.mjs'
@@ -12,6 +13,54 @@ import {simulationStudy} from '../study-generator.mjs'
 
 const specs=courses.map(normalize).map(modelFor).filter(Boolean)
 const find=id=>specs.find(m=>m.id===id)
+
+test('all four instrument kits carry only local shapes and survive the Godot bridge',()=>{
+  for(const id of ['lever','ohm-current','sliding-friction','pendulum-period']){
+    const kit=instrumentKit(id)
+    assert.deepEqual(JSON.parse(JSON.stringify(kit)),kit)
+    assert(kit.deskScale*kit.width<=3.2)
+    assert(kit.deskScale*kit.depth<=1.7)
+    for(const key of ['frame','car','bob','hanger','weight'])for(const part of kit[key]??[]){
+      assert(['box','pin','ring','ball'].includes(part.type))
+      assert(part.tone==='load'||Object.hasOwn(kit.finish,part.tone))
+      assert([part.x,part.y,part.z].every(Number.isFinite))
+      if(part.type==='box')assert(part.w>0&&part.d>0&&part.h>0&&part.r>=0)
+      else assert(part.r>0)
+      if(part.type==='ring')assert(part.r>part.t&&part.t>0)
+      if(part.type==='pin')assert(part.h>0&&part.top>0)
+    }
+  }
+  assert.equal(instrumentKit('constructor'),null)
+  assert.equal(instrumentKit('user-script'),null)
+})
+
+test('the cart stops before the bumper and the longest pendulum clears the base',()=>{
+  const track=instrumentKit('sliding-friction')
+  const car=find('sliding-friction')
+  const bumpers=track.frame.filter(p=>p.type==='box'&&p.tone==='foot')
+  const [left,right]=bumpers.map(p=>p.x-Math.sign(p.x)*p.w/2)
+  const halfWidth=p=>p.type==='box'?p.w/2:p.axis!=='x'?p.r+(p.t??0):p.type==='ring'?p.t:p.h/2
+  const nose=Math.max(...track.car.map(p=>Math.abs(p.x)+halfWidth(p)))
+  assert(track.start-nose>left)
+  assert(track.start+track.metre*simulate(car,car.range[0]).result+nose<right)
+  const rig=instrumentKit('pendulum-period')
+  const bob=rig.bob.find(p=>p.type==='ball')
+  assert(rig.top-rig.metre*find('pendulum-period').range[1]-bob.r>0)
+})
+
+test('the heaviest lever weight clears both sides of the stand and the plinth',()=>{
+  const {frame,weight,pivot,pitch,axle,drop}=instrumentKit('lever')
+  const beam=frame.find(p=>p.type==='box'&&p.y===axle&&p.tone==='jade')
+  for(const distance of [-10,5,40])assert(Math.abs(pivot+pitch*distance)+.15<beam.w/2)
+  const legs=frame.filter(p=>p.type==='box'&&p.tilt&&p.tone==='ink')
+  const largest=Math.cbrt(4/2)
+  const radius=largest*Math.max(...weight.map(p=>Math.max(p.r,p.top)))
+  assert.equal(legs.length,4)
+  for(const leg of legs)assert(Math.abs(leg.z)-leg.d/2>radius)
+  const bottom=axle-drop+largest*Math.min(...weight.map(p=>p.y-p.h/2))
+  const foot=frame.find(p=>p.type==='box'&&p.x===pivot&&p.tone==='brass')
+  assert(bottom>foot.y+foot.h/2)
+})
 
 test('a lever uses a 20 N·cm fixed moment at every supported arm length, including exported lessons',()=>{
   const plan=simulationStudy({topic:'杠杆平衡',level:'practice',notes:''})

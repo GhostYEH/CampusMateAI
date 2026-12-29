@@ -154,7 +154,7 @@ def classroom_files():
               'exploration.mjs', 'import.mjs', 'record.mjs', 'serial.mjs', 'radio.mjs',
               'board.mjs', 'diagnostics.mjs', 'session.mjs', 'timing.mjs', 'samples.mjs', 'review.mjs',
               'focus-cue.mjs', 'live-view.mjs', 'study-plan.mjs', 'terminal-library.mjs', 'assets/campus/heyu/Heyu.svg',
-              'model-lab.mjs', 'model-lab.css', 'model-spec.mjs', 'model-scene.mjs',
+              'model-lab.mjs', 'model-lab.css', 'model-spec.mjs', 'model-scene.mjs', 'instruments.mjs',
               'visualize/expr.mjs', 'visualize/rail.mjs', 'visualize/spatial.mjs', 'visualize/LICENSE']]
     items += ['world-design-app/public/classroom-models.js']
     items += ['godot-client/scenes/HarborWorkshop.tscn',

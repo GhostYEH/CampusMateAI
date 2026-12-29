@@ -31,6 +31,9 @@ var _lamp_text: Label3D
 var _runners := []
 var _needle: Node3D
 var _marker: Node3D
+var _instrument := {}
+var _lever_plates: Array[Node3D] = []
+var _resistance: Label3D
 var _moving: Node3D
 var _rope: MeshInstance3D
 var _caption: Label3D
@@ -68,7 +71,8 @@ func _piece(parent: Node3D, shape: Mesh, at: Vector3, color: Color, glow := fals
     part.mesh = shape
     part.material_override = _material(color, glow)
     part.position = at
-    parent.add_child(part)
+    if parent:
+        parent.add_child(part)
     return part
 
 # A shared bevelled box mesh gives the enamel housings and timber edges a soft highlight.
@@ -300,122 +304,200 @@ func _electronics(p: Node3D, touch_only: bool) -> void:
 
 
 func _robots(slots: Array) -> void:
+    # At the desk camera's default pitch, a raised middle robot and its
+    # antenna must clear the number on the shelf behind it.
     for row in range(3):
-        var h := 0.07 + (2-row)*0.354
-        var z := (row-1)*0.54
-        _box(_rig,Vector3(3.12,h,0.51),Vector3(0,h/2,z),SEA,0.03)
-        _box(_rig,Vector3(3.1,0.03,0.51),Vector3(0,h,z),BRASS)
+        var h := 0.07 + (2-row)*0.56
+        var z := (row-1)*0.56
+        _box(_rig,Vector3(3.12,h,0.545),Vector3(0,h/2,z),NAVY,0.03)
+        _box(_rig,Vector3(3.1,0.03,0.54),Vector3(0,h,z),BRASS,0.012)
+        _box(_rig,Vector3(3.02,0.014,0.018),Vector3(0,h-0.034,z+0.27),JADE)
         for col in range(5):
             var number := row*5+col+1
-            var robot := _group(_rig,Vector3(slots[col],h,z))
-            _cylinder(robot,Vector3.UP*0.06,0.19,0.10,NAVY)
+            var slot := _group(_rig,Vector3(slots[col],h,z))
+            var robot := _group(slot)
+            _cylinder(slot,Vector3.UP*0.06,0.19,0.10,NAVY)
             var shell := _box(robot,Vector3(0.46,0.36,0.35),Vector3.UP*0.29,IVORY,0.082)
-            _box(robot,Vector3(0,0.355,0.176),Vector3(0.39,0.164,0.074),RUBBER,0.033)
+            var face := _group(robot)
+            _box(face,Vector3(0.39,0.164,0.074),Vector3(0,0.355,0.176),RUBBER,0.033)
             for side in [-1,1]:
-                _sphere(robot,Vector3(side*0.09,0.366,0.217),0.032,MINT,true)
-                _cylinder(robot,Vector3(side*0.231,0.31,0),0.071,0.058,BRASS).rotation.z = PI/2
-            _cylinder(robot,Vector3(0.15,0.498,0),0.014,0.10,NAVY)
-            var light := _sphere(robot,Vector3(0.15,0.55,0),0.039,MINT,true)
-            _box(robot,Vector3(0.347,0.175,0.055),Vector3(0,0.158,0.191),NAVY,0.023).rotation.x = -0.35
-            _text(robot,Vector3(0,0.17,0.228),str(number),0.177,IVORY,-20)
-            _target(robot,"robot:"+str(number),Vector3(0,0.28,0.04),Vector3(0.51,0.46,0.38))
-            _runners.append([robot,h,shell,light])
+                _sphere(face,Vector3(side*0.09,0.366,0.217),0.032,MINT,true)
+                _cylinder(face,Vector3(side*0.231,0.31,0),0.071,0.058,BRASS).rotation.z = PI/2
+            _cylinder(face,Vector3(0.15,0.498,0),0.014,0.10,NAVY)
+            var light := _sphere(face,Vector3(0.15,0.55,0),0.039,MINT,true)
+            # Keep the numbered slot visible when a robot withdraws.
+            var plate := _group(slot,Vector3(0,0.15,0.213))
+            plate.rotation.x = -0.35
+            _box(plate,Vector3(0.374,0.196,0.055),Vector3.ZERO,NAVY,0.023)
+            var label := _text(plate,Vector3(0,0,0.031),str(number),0.17)
+            _target(slot,"robot:"+str(number),Vector3(0,0.295,0.055),Vector3(0.52,0.52,0.41))
+            _runners.append({"robot":robot,"shell":shell,"face":face,"light":light,"label":label})
 
-func _readout(at: Vector3) -> Label3D:
+func _readout(at: Vector3, size: float) -> Label3D:
     var panel := _group(_rig,at)
+    panel.scale = Vector3.ONE*size
     panel.rotation.x = -0.32
     _box(panel,Vector3(1.45,0.31,0.08),Vector3.ZERO,BRASS,0.025)
     _box(panel,Vector3(1.39,0.26,0.034),Vector3(0,0,0.044),RUBBER,0.015)
     return _text(panel,Vector3(0,0,0.065),"",0.165,MINT)
 
-func _car() -> void:
-    for side in [-1,1]:
-        _box(_rig,Vector3(3.16,0.042,0.055),Vector3(0,0.025,side*0.38),IVORY)
-    for i in range(31):
-        _box(_rig,Vector3(0.018,0.034,0.095 if i%5 else 0.18),Vector3(-1.24+i*0.08,0.02,0.51),BRASS)
-        if i%10==0:
-            _text(_rig,Vector3(-1.24+i*0.08,0.04,0.69),str(i/10)+" m",0.17,IVORY,-90)
-    _marker = _box(_rig,Vector3(0.04,0.065,0.95),Vector3.UP*0.04,MINT)
-    _moving = _group(_rig)
-    _box(_moving,Vector3(0.67,0.22,0.44),Vector3.UP*0.242,CORAL,0.064)
-    _box(_moving,Vector3(0.37,0.22,0.40),Vector3(-0.052,0.405,0),SEA,0.061)
-    _box(_moving,Vector3(0.40,0.08,0.43),Vector3(-0.052,0.513,0),IVORY,0.025)
-    for side in [-1,1]:
-        for x in [-0.205,0.205]:
-            _cylinder(_moving,Vector3(x,0.137,side*0.223),0.137,0.11,RUBBER).rotation.x = PI/2
-            _cylinder(_moving,Vector3(x,0.137,side*0.286),0.074,0.021,BRASS).rotation.x = PI/2
-        _sphere(_moving,Vector3(0.328,0.264,side*0.12),0.046,LIGHT_GOLD,true)
-    _caption = _readout(Vector3(0,0.204,-0.64))
+func _car(kit: Dictionary) -> void:
+    for i in range(4):
+        _text(_rig,Vector3(kit.start+i*kit.metre,0.02,1.694),str(i)+" m",0.283,IVORY,-90)
+    _marker = _box(_rig,Vector3(0.07,0.05,2.15),Vector3(0,0.065,kit.lane),MINT)
+    _moving = _group(_rig,Vector3(kit.start,0.045,kit.lane))
+    _parts(_moving,kit.car)
+    _box(_moving,Vector3(0.057,0.04,0.97),Vector3(0,0.21,0.935),BRASS)
+    _cylinder(_moving,Vector3(0,0.159,1.413),0.07,0.134,LIGHT_GOLD)
+    _text(_moving,Vector3(0.045,0.466,0.545),"07",0.179)
+    _target(_moving,"instrument:car",Vector3.UP*0.59,Vector3(2.06,1.19,1.26))
+    _caption = _text(_rig,Vector3(0,kit.displayY,kit.displayZ+0.16),"",0.437,MINT)
 
-func _pendulum() -> void:
-    for x in [-1.07,1.07]:
-        _cylinder(_rig,Vector3(x,0.77,-0.23),0.049,1.54,BRASS)
-        _cylinder(_rig,Vector3(x,0.06,-0.23),0.23,0.12,NAVY)
-    _rod(_rig,Vector3(-1.16,1.55,-0.23),Vector3(1.16,1.55,-0.23),0.068,NAVY)
-    _rod(_rig,Vector3(0,1.55,-0.23),Vector3(0,1.55,0.22),0.066,BRASS)
-    _moving = _group(_rig,Vector3(0,1.55,0.15))
-    _rope = _cylinder(_moving,Vector3.ZERO,0.015,1,IVORY)
-    _marker = _sphere(_moving,Vector3.ZERO,0.156,BRASS)
-    for i in range(21):
-        _box(_rig,Vector3(0.13 if i%5==0 else 0.065,0.017,0.037),Vector3(-0.98,1.55-i*0.058,-0.23),IVORY)
-    _caption = _text(_rig,Vector3(0,0.106,0.61),"",0.20,IVORY,-55)
+func _pendulum(kit: Dictionary) -> void:
+    _moving = _group(_rig,Vector3(0,kit.top,kit.plane))
+    _rope = _cylinder(_moving,Vector3.ZERO,0.027,1.0,NAVY)
+    _box(_moving,Vector3(0.026,0.902,0.02),Vector3(0,-0.588,0.158-kit.plane),CORAL)
+    _cylinder(_moving,Vector3(0,-1.037,0.165-kit.plane),0.04,0.026,LIGHT_GOLD).rotation.x = PI/2
+    _marker = _group(_moving)
+    _parts(_marker,kit.bob)
+    _target(_marker,"instrument:bob",Vector3.ZERO,Vector3.ONE*0.7)
+    _target(_rig,"instrument:rail",Vector3(0,kit.top,0),Vector3(4.89,0.54,0.51))
+    for cm in [25,50,75,100,110]:
+        _text(_rig,Vector3(1.655,kit.top-cm*kit.metre/100,-0.195),str(cm),0.211)
+    _text(_rig,Vector3(1.553,kit.top+0.303,0.151),"cm",0.227)
+    _caption = _readout(Vector3(0,0.285,1.127),1.83)
 
-func _lever_tag(hook: Node3D, caption: String, at: Vector3) -> Label3D:
-    var tag := _group(hook,at)
-    tag.rotation.x = -0.33
-    _box(tag,Vector3(0.52,0.167,0.029),Vector3.ZERO,NAVY,0.014)
-    return _text(tag,Vector3(0,0,0.021),caption,0.115,IVORY)
+# The desk and the close-up share a kit. Repeated parts on the same rigid body
+# (marks, screws, wheels) need only one draw call per mesh and finish.
+func _parts(parent: Node3D, parts: Array, load_tone := "") -> void:
+    var batches := {}
+    for part in parts:
+        var at := Vector3(part.x,part.y,part.z)
+        var tone: String = load_tone if part.tone == "load" else part.tone
+        var color := Color.from_string(_instrument.finish[tone],NAVY)
+        var item: MeshInstance3D
+        match part.type:
+            "box":
+                item = _box(null,Vector3(part.w,part.h,part.d),at,color,part.r)
+                item.rotation.z = part.tilt
+            "pin":
+                item = _cylinder(null,at,part.r,part.h,color,part.top)
+            "ball":
+                item = _sphere(null,at,part.r,color)
+            "ring":
+                var key := "eye/%s/%s" % [part.r,part.t]
+                if not _shapes.has(key):
+                    var ring := TorusMesh.new()
+                    ring.inner_radius = part.r - part.t
+                    ring.outer_radius = part.r + part.t
+                    ring.rings = 24
+                    ring.ring_segments = 8
+                    _shapes[key] = ring
+                item = _piece(null,_shapes[key],at,color)
+        if part.get("axis") == "z":
+            item.rotation.x = PI/2
+        elif part.get("axis") == "x":
+            item.rotation.z = PI/2
+        if tone in ["brass","edge","bronze"]:
+            item.material_override.metallic = 0.34
+            item.material_override.roughness = 0.29
+        var batch_key := str(item.mesh.get_instance_id()) + "/" + tone
+        if not batches.has(batch_key):
+            batches[batch_key] = []
+        batches[batch_key].append(item)
+    for items in batches.values():
+        if items.size() == 1:
+            parent.add_child(items[0])
+            continue
+        var copies := MultiMesh.new()
+        copies.transform_format = MultiMesh.TRANSFORM_3D
+        copies.mesh = items[0].mesh
+        copies.instance_count = items.size()
+        var batch := MultiMeshInstance3D.new()
+        batch.material_override = items[0].material_override
+        for i in range(items.size()):
+            copies.set_instance_transform(i,items[i].transform)
+            items[i].free()
+        batch.multimesh = copies
+        parent.add_child(batch)
 
-func _lever() -> void:
-    var pivot := _group(_rig,Vector3(-0.74,0,0))
-    _box(pivot,Vector3(0.61,0.1,0.82),Vector3.UP*0.05,NAVY,0.032)
-    for side in [-1,1]:
-        _rod(pivot,Vector3(side*0.22,0.1,-0.12),Vector3(0,0.99,-0.12),0.048,JADE)
-    _box(pivot,Vector3(2.98,0.178,0.156),Vector3(0.74,1,0),NAVY,0.026)
-    for i in range(-2,9):
-        _box(pivot,Vector3(0.017,0.099 if i%2==0 else 0.054,0.012),Vector3(i*0.26,1.037,0.08),IVORY)
-    _cylinder(pivot,Vector3(0,1,0),0.116,0.39,BRASS).rotation.x = PI/2
-    for side in [-1,1]:
-        var hook := _group(pivot,Vector3(-0.52 if side==-1 else 0.26,1,0))
-        _box(hook,Vector3(0.058,0.21,0.187),Vector3.ZERO,BRASS,0.016)
-        _cylinder(hook,Vector3.DOWN*0.21,0.015,0.26,IVORY)
-        var weight := _group(hook,Vector3.DOWN*0.34)
-        _cylinder(weight,Vector3.DOWN*0.14,0.149,0.28,SEA if side==-1 else CORAL)
-        for y in [-0.035,-0.25]:
-            _cylinder(weight,Vector3.UP*y,0.154,0.022,BRASS)
-        if side==-1:
-            _lever_tag(hook,"2 N",Vector3(0,-0.42,0.19))
-            _lever_tag(hook,"10 cm",Vector3(0,0.219,0))
-        else:
+func _lever_tag(hook: Node3D, caption: String, y: float, accent: Color) -> Label3D:
+    var tag := _group(hook,Vector3(0,y,0.97 if y < 0 else 0.28))
+    _lever_plates.append(tag)
+    _box(tag,Vector3(1.52,0.457,0.07),Vector3.ZERO,RUBBER,0.034)
+    _box(tag,Vector3(1.34,0.038,0.03),Vector3(0,-0.217,0.033),accent)
+    return _text(tag,Vector3(0,0,0.055),caption,0.317,IVORY)
+
+func orient_labels(camera: Camera3D) -> void:
+    # At grazing angles, keep the instrument visible without stacking the plates.
+    for tag in _lever_plates:
+        tag.visible = camera.basis.z.z > 0.66
+        tag.basis = camera.basis
+
+func _lever(kit: Dictionary) -> void:
+    var axle := _group(_rig,Vector3(kit.pivot,kit.axle,0))
+    _target(axle,"instrument:beam",Vector3(-kit.pivot,0,0),Vector3(8.33,0.81,0.66))
+    # One draw call for all graduations, including the short centimetre ticks.
+    var marks := MultiMesh.new()
+    marks.transform_format = MultiMesh.TRANSFORM_3D
+    marks.mesh = BoxMesh.new()
+    marks.instance_count = 56
+    for i in range(-14,42):
+        var h := 0.24 if i%5==0 else 0.117
+        var dim := Vector3(0.036 if i%5==0 else 0.021,h,0.021)
+        var at := Vector3(i*kit.pitch,0.225-h*0.5,0.216)
+        marks.set_instance_transform(i+14,Transform3D(Basis.from_scale(dim),at))
+        if i > 0 and i%10 == 0:
+            _text(axle,Vector3(at.x,-0.126,0.23),str(i),0.202)
+    var scale_marks := MultiMeshInstance3D.new()
+    scale_marks.multimesh = marks
+    scale_marks.material_override = _material(IVORY,true)
+    axle.add_child(scale_marks)
+    for fixed in [true,false]:
+        var hook := _group(axle,Vector3.LEFT*10*kit.pitch if fixed else Vector3.ZERO)
+        _parts(hook,kit.hanger)
+        var weight := _group(hook,Vector3.DOWN*float(kit.drop))
+        _parts(weight,kit.weight,"blue" if fixed else "red")
+        _target(weight,"instrument:fixed" if fixed else "instrument:moving",Vector3.DOWN*0.5,Vector3(0.81,0.98,0.81))
+        var tint := MINT if fixed else LIGHT_GOLD
+        var force := _lever_tag(hook,"2 N",-2.22,tint)
+        if fixed:
+            force.get_parent().position.x = -0.10
+        var length_tag := _lever_tag(hook,"10 cm",0.876,tint)
+        if not fixed:
             _moving = hook
             _marker = weight
-            _caption = _lever_tag(hook,"",Vector3(0,-0.42,0.218))
-            _runners.append(_lever_tag(hook,"",Vector3(0,0.219,0)))
+            _caption = force
+            _runners.append(length_tag)
 
-func _circuit() -> void:
-    var path := [Vector3(-1.12,0.145,0.53),Vector3(-1.12,0.145,-0.51),Vector3(1.12,0.145,-0.51),Vector3(1.12,0.145,0.53)]
-    for i in range(4):
-        _rod(_rig,path[i],path[(i+1)%4],0.033,CORAL if i<2 else RUBBER)
-        _sphere(_rig,path[i],0.066,BRASS)
-    _box(_rig,Vector3(0.46,0.62,0.64),Vector3(-1.12,0.32,0),NAVY,0.056)
-    _box(_rig,Vector3(0.48,0.19,0.66),Vector3(-1.12,0.565,0),CORAL,0.033)
-    _text(_rig,Vector3(-1.12,0.37,0.345),"+\n6 V",0.16)
-    _rod(_rig,Vector3(-0.48,0.15,0.53),Vector3(0.48,0.15,0.53),0.147,IVORY)
-    for x in [-0.36,-0.27,0.3]:
-        _cylinder(_rig,Vector3(x,0.15,0.53),0.15,0.048,CORAL if x<0 else BRASS).rotation.z = PI/2
-    var dial := _group(_rig,Vector3(1.05,0.48,0))
-    dial.rotation.x = -0.34
-    _cylinder(dial,Vector3.ZERO,0.495,0.22,BRASS).rotation.x = PI/2
-    _cylinder(dial,Vector3(0,0,0.115),0.445,0.03,NAVY).rotation.x = PI/2
-    for i in range(11):
-        var tick := _group(dial,Vector3(0,-0.12,0.147))
-        tick.rotation.z = 1.05-i*0.21
-        _box(tick,Vector3(0.02,0.064,0.018),Vector3.UP*0.426,IVORY)
-    _needle = _group(dial,Vector3(0,-0.12,0.16))
-    _rod(_needle,Vector3.ZERO,Vector3.UP*0.383,0.019,CORAL)
-    _sphere(_needle,Vector3.ZERO,0.05,BRASS)
-    _caption = _readout(Vector3(-0.19,0.236,-0.37))
-    _marker = _sphere(_rig,Vector3.ZERO,0.054,LIGHT_GOLD,true)
+func _circuit(kit: Dictionary) -> void:
+    var dial := _group(_rig,Vector3(kit.meterX,kit.meterY,kit.faceZ+0.026))
+    for amp in [0,1,2]:
+        var a: float = (amp-1)*kit.sweep
+        _text(dial,Vector3(sin(a),cos(a),0)*0.754,str(amp),0.227,NAVY)
+    _text(dial,Vector3.DOWN*0.374,"A",0.29,NAVY)
+    _needle = _group(dial,Vector3(0,0,0.041))
+    _box(_needle,Vector3(0.056,0.742,0.055),Vector3.UP*0.22,CORAL)
+    _sphere(_needle,Vector3.ZERO,0.101,BRASS)
+    _target(dial,"instrument:ammeter",Vector3.ZERO,Vector3(2.23,2.13,0.45))
+    _text(_rig,Vector3(kit.batteryX,0.812,0.82),"6 V",0.412)
+    _target(_rig,"instrument:battery",Vector3(kit.batteryX,0.82,-0.325),Vector3(1.65,1.64,2.18))
+    _resistance = _text(_rig,Vector3(0,0.496,1.958),"",0.322)
+    _target(_rig,"instrument:resistor",Vector3(0,0.48,1.48),Vector3(2.12,0.84,0.93))
+    _caption = _readout(Vector3(-0.519,0.643,-0.34),1.67)
+    # Move the signal along the connecting leads in conventional current direction.
+    for i in range(kit.paths.size()):
+        var lead := Curve3D.new()
+        var path: Array = kit.paths[i]
+        var wire := CORAL if i < 2 else RUBBER
+        for j in range(path.size()):
+            var point := Vector3(path[j][0],path[j][1],path[j][2])
+            lead.add_point(point)
+            if j > 0:
+                _rod(_rig,lead.get_point_position(j-1),point,0.069,wire)
+            if j > 0 and j < path.size()-1:
+                _sphere(_rig,point,0.07,wire)
+        _runners.append([lead,_sphere(_rig,Vector3.ZERO,0.115,LIGHT_GOLD,true)])
 
 func _build(kind: String, view: Dictionary) -> void:
     if _rig:
@@ -425,14 +507,20 @@ func _build(kind: String, view: Dictionary) -> void:
             if not _projected[key].is_inside_tree():
                 _projected.erase(key)
     _runners.clear()
+    _lever_plates.clear()
     _kind = kind
     _rig = _group(_panel,Vector3.UP*0.074)
+    _instrument = view.get("instrument",{})
+    if not _instrument.is_empty():
+        _rig.scale = Vector3.ONE*_instrument.deskScale
+        _rig.position.y -= _instrument.baseY*_instrument.deskScale
+        _parts(_rig,_instrument.frame)
     match kind:
         "binary": _robots(view.slots)
-        "pendulum-period": _pendulum()
-        "lever": _lever()
-        "ohm-current": _circuit()
-        "sliding-friction": _car()
+        "pendulum-period": _pendulum(_instrument)
+        "lever": _lever(_instrument)
+        "ohm-current": _circuit(_instrument)
+        "sliding-friction": _car(_instrument)
         _:
             var count := mini(16,int(view.count))
             var rows := ceili(count/4.0)
@@ -465,48 +553,65 @@ func apply_view(view: Dictionary) -> void:
     _lamp.light_energy = 2.0 if view.night else 0
     if _kind == "binary":
         for i in range(15):
-            var parts: Array = _runners[i]
+            var parts: Dictionary = _runners[i]
             var active: bool = i+1>=view.span[0] and i+1<=view.span[1]
             var mid: bool = i+1==view.span[2]
-            parts[0].position.y = parts[1] + (0.09 if mid else 0.0 if active else -0.25)
-            parts[2].material_override = _material(Color("#ffa315") if mid else IVORY if active else SEA)
-            parts[3].material_override = _material(LIGHTS[2 if mid else 1 if active else 0],active)
+            parts.robot.position.y = 0.056 if mid else 0.0 if active else -0.25
+            parts.face.visible = active
+            parts.shell.material_override = _material(Color("#ffa315") if mid else Color("#e1d2b2") if active else SEA)
+            parts.light.material_override = _material(LIGHTS[2 if mid else 1],true)
+            parts.label.modulate = LIGHT_GOLD if mid else IVORY if active else Color("#799893")
     elif _kind == "keys":
         for i in range(_runners.size()):
             _runners[i].material_override = _material(BRASS if view.cursor==i else JADE)
     elif _kind == "lever":
-        _moving.position.x = 0.052*view.x
+        _moving.position.x = _instrument.pitch*view.x
+        # Keep the near support clear of the 5 cm reading.
+        _caption.get_parent().position.x = maxf(0.0,1.44-_moving.position.x)
         _marker.scale = Vector3.ONE*(pow(view.result/2.0,1.0/3.0) if view.showResult else 1.0)
-        _runners[0].text = "%s cm" % str(snappedf(view.x,0.001))
+        _runners[0].text = "%s cm" % String.num(view.x,3).trim_suffix(".0")
         _caption.text = "%.2f N" % view.result if view.showResult else "? N"
     elif _kind == "pendulum-period":
-        _rope.scale.y = 1.16*view.x
-        _rope.position.y = -0.58*view.x
-        _marker.position.y = -1.16*view.x
+        _rope.scale.y = _instrument.metre*view.x
+        _rope.position.y = -_rope.scale.y/2
+        _marker.position.y = -_rope.scale.y
         _caption.text = "%.2f m" % view.x
     elif _kind == "sliding-friction":
         _marker.visible = view.baseline != null
         if _marker.visible:
-            _marker.position.x = -1.24+0.8*view.baseline.result
-        _caption.text = "%.2f m" % view.result if view.showResult else "3 m/s"
+            _marker.position.x = _instrument.start+_instrument.metre*view.baseline.result
+        if not view.showResult:
+            _caption.text = "3 m/s"
     elif _kind == "ohm-current":
         _caption.text = "%.2f A" % view.result if view.showResult else "? A"
-        _marker.visible = view.showResult
+        _resistance.text = "%s Ω" % String.num(view.x,3).trim_suffix(".0")
+        for pair in _runners:
+            pair[1].visible = view.showResult
 
-func advance(delta: float) -> void:
+func advance(delta: float, preview_time := -1.0) -> void:
     if _state.is_empty():
         return
     _press_time = maxf(0,_press_time-delta)
     _rotor.position.y = _knob_y - 0.06*sin(PI*_press_time/0.2)
     _rotor.rotation.y = lerp_angle(_rotor.rotation.y,-_state.cursor*TAU/maxf(3,_state.count),minf(delta*16,1))
-    if _state.playing:
+    if preview_time >= 0.0:
+        _elapsed = preview_time
+    elif _state.playing:
         _elapsed += delta
     match _kind:
         "pendulum-period":
             _moving.rotation.z = _state.angle*cos(TAU*_elapsed/_state.result)
         "sliding-friction":
             var t := minf(_elapsed,_state.duration) if not _state.ended else float(_state.duration)
-            _moving.position.x = -1.24+0.8*(3*t-_state.braking*t*t/2)
+            if not _state.showResult:
+                t = 0.0
+            var distance: float = 3*t-_state.braking*t*t/2
+            _moving.position.x = _instrument.start+_instrument.metre*distance
+            if _state.showResult:
+                _caption.text = "%.2f m" % distance
         "ohm-current":
-            _needle.rotation.z = 1.05 - (1.05*_state.result if _state.showResult else 0.0)
-            _marker.position = Vector3(fmod(_elapsed*_state.result/5,1.0)*2.24-1.12,0.15,-0.51)
+            _needle.rotation.z = _instrument.sweep*(1.0-(_state.result if _state.showResult else 0.0))
+            if _state.showResult:
+                for pair in _runners:
+                    var lead: Curve3D = pair[0]
+                    pair[1].position = lead.sample_baked(fmod(_elapsed*_state.result*1.2,lead.get_baked_length()))
