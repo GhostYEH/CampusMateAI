@@ -15,7 +15,9 @@ if errorlevel 1 (
   call npm ci --no-audit --no-fund --ignore-scripts
   if errorlevel 1 goto failure
 )
-if /I "%~1"=="--simulate" (
+if /I "%~1"=="--terminal" (
+  node device/terminal.mjs --preview
+) else if /I "%~1"=="--simulate" (
   if /I "%~2"=="--no-open" (node start.mjs --simulate --no-open) else (node start.mjs --simulate --open)
 ) else if /I "%~1"=="--device" (
   if "%~2"=="" (echo Please provide a private IPv4 address after --device&goto failure)

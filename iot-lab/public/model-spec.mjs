@@ -5,6 +5,11 @@ import {evaluateModelEquations} from './visualize/expr.mjs'
 // Visualize's equation model is a local template, never an expression supplied by a course.
 // The same state drives the animation, live meters and the pinned comparison.
 const templates={
+  lever: {
+    title:'杠杆平衡',variable:'右臂长度',unit:'cm',observable:'平衡所需的力',resultUnit:'N',
+    condition:'水平轻杆 · 左侧 2 N 距支点 10 cm · 两力竖直向下',formula:'F右 = 20 N·cm / L右',
+    equations:[{id:'result',expr:'20 / x'}]
+  },
   'sliding-friction': {
     title:'小车刹停距离', variable:'摩擦系数 μ', unit:'', observable:'停止距离', resultUnit:'m',
     condition:'水平轨道 · 锁轮滑行 · 初速 3 m/s', formula:'s = v₀² / (2μg)',

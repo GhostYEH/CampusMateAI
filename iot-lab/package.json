@@ -14,6 +14,8 @@
     "test:recovery":"node test/recovery.mjs",
     "check":"node check.mjs",
     "test:launcher":"node test/launcher.mjs",
+    "test:terminal":"node test/terminal-flow.mjs",
+    "terminal":"node device/terminal.mjs --preview",
     "test:wireless":"node test/wireless.mjs",
     "test:device":"node --test test/device.test.mjs",
     "test:diagnostics":"node test/diagnostic-flow.mjs",

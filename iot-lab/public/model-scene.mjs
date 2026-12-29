@@ -272,14 +272,62 @@ function circuit(root) {
   }
 }
 
-const scenes={'binary':robots,'sliding-friction':carTrack,'pendulum-period':pendulum,'ohm-current':circuit}
+// Static equilibrium. Both distances are measured from the same brass pin.
+// Scale the mass by the cube root of force to keep its density constant.
+function lever(root) {
+  const pivot=group(root,-1.9,0,0)
+  addArchitecturalEdges(box(root,8.8,.36,3.3,0,-.16,0,'clayLight',.18))
+  box(root,8.38,.12,2.95,0,.03,0,0xb9e0ce,.055)
+  box(pivot,1.5,.17,1.98,0,.17,0,ink,.065)
+  for(const side of [-1,1]){
+    rod(pivot,[side*.58,.25,-.36],[0,2.57,-.36],.115,teal)
+    cylinder(pivot,.087,.1,side*.55,.28,.66,brass)
+  }
+  box(pivot,7.9,.46,.48,1.9,2.57,0,teal,.065)
+  const scale=.134
+  for(let i=-14;i<=40;i++) {
+    const h=i%5===0?.21:.095
+    box(pivot,.021,h,.025,i*scale,2.77-h/2,.248,cream)
+    if(i%10===0&&i!==0)label(pivot,String(Math.abs(i)),i*scale,2.455,.259,.4,.22,'transparent')
+  }
+  cylinder(pivot,.298,.96,0,2.57,0,ink,'z')
+  cylinder(pivot,.21,.08,0,2.57,.49,gold,'z')
+  const mass=(x,color)=>{
+    const hook=group(pivot,x,2.57,0)
+    box(hook,.155,.58,.58,0,0,0,brass,.043)
+    cylinder(hook,.035,.65,0,-.54,0,ink)
+    const weight=group(hook,0,-.85,0)
+    cylinder(weight,.375,.63,0,-.36,0,color)
+    for(const y of [-.1,-.61])cylinder(weight,.394,.056,0,y,0,brass)
+    const force=label(hook,'2 N',0,-1.24,.55,1.19,.38)
+    return {hook,weight,force}
+  }
+  mass(-10*scale,ink)
+  label(pivot,'10 cm',-10*scale,3.18,0,1.4,.4)
+  const moving=mass(0,0xdf673d)
+  const distance=label(pivot,'',0,3.18,0,1.48,.4)
+  const reference=box(pivot,.055,.035,1.8,0,.114,0,gold,.01)
+  return {
+    camera:[3,6,16],target:[0,1.55,0],size:[10.1,5.1],
+    update({state,showResult,baseline}) {
+      moving.hook.position.x=distance.position.x=scale*state.x
+      distance.write(state.x+' cm')
+      moving.weight.scale.setScalar(showResult?Math.cbrt(state.result/2):1)
+      moving.force.write(showResult?Number(state.result.toFixed(3))+' N':'? N')
+      reference.visible=!!baseline
+      if(baseline)reference.position.x=scale*baseline.x
+    }
+  }
+}
+
+const scenes={'binary':robots,'sliding-friction':carTrack,'pendulum-period':pendulum,'ohm-current':circuit,lever}
 
 export function mountScene(host,spec,{selectNumber,telemetry,finished,failed}) {
   const canvas=document.createElement('canvas')
   const context=canvas.getContext('webgl2',{alpha:true,antialias:true})
   if(!context)throw Error('WebGL 2 unavailable')
   const renderer=new THREE.WebGLRenderer({canvas,context,alpha:true,antialias:true})
-  renderer.setPixelRatio(THREE.MathUtils.clamp(window.devicePixelRatio,1.5,2))
+  renderer.setPixelRatio(document.body.classList.contains('terminal')?1:THREE.MathUtils.clamp(window.devicePixelRatio,1.5,2))
   renderer.shadowMap.enabled=true
   renderer.shadowMap.type=THREE.PCFShadowMap
   const scene=new THREE.Scene()

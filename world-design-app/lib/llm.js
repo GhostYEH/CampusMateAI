@@ -1,12 +1,14 @@
 import { config } from './config.js';
 
 export class LLMError extends Error {
-  constructor(message, { status = 502, code = 'llm_error', details = '' } = {}) {
+  constructor(message, { status = 502, code = 'llm_error', details = '', upstreamStatus, retryAfter } = {}) {
     super(message);
     this.name = 'LLMError';
     this.status = status;
     this.code = code;
     this.details = details;
+    this.upstreamStatus = upstreamStatus;
+    this.retryAfter = retryAfter;
   }
 }
 
@@ -57,6 +59,7 @@ async function callChat(
     concise = false,
     preferJsonObject = false,
     timeoutMs = config.timeoutMs,
+    signal,
   } = {},
 ) {
   const endpoint = `${config.baseUrl}/chat/completions`;
@@ -93,12 +96,13 @@ async function callChat(
   const send = () =>
     fetch(endpoint, {
       method: 'POST',
+      redirect: 'error',
       headers: {
         Authorization: `Bearer ${config.apiKey}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(timeoutMs),
+      signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)]) : AbortSignal.timeout(timeoutMs),
     });
 
   let response = null;
@@ -152,6 +156,8 @@ async function callChat(
       throw new LLMError(`模型服务返回 HTTP ${response.status}`, {
         status: 502,
         code: 'upstream_http_error',
+        upstreamStatus: response.status,
+        retryAfter: response.headers?.get('retry-after'),
         details: rawText.slice(0, 800),
       });
     }
@@ -164,6 +170,7 @@ async function callChat(
       });
     }
   } catch (error) {
+    signal?.throwIfAborted();
     if (error instanceof LLMError) throw error;
     const cause = error?.cause?.code || error?.code || '';
     if (error?.name === 'TimeoutError' || cause === 'UND_ERR_CONNECT_TIMEOUT') {
@@ -230,13 +237,14 @@ export async function chatJSON({
   preferJsonObject = false,
   returnTextOnInvalidJson = false,
   timeoutMs = config.timeoutMs,
+  signal,
 }) {
   const first = await callChat(
     [
       { role: 'system', content: system },
       { role: 'user', content: user },
     ],
-    { temperature, maxTokens, schema, schemaName, model, reasoningEffort, maxMode, concise, preferJsonObject, timeoutMs },
+    { temperature, maxTokens, schema, schemaName, model, reasoningEffort, maxMode, concise, preferJsonObject, timeoutMs, signal },
   );
 
   try {
@@ -262,7 +270,7 @@ export async function chatJSON({
           content: `下面的内容需要修复为合法 JSON。保持原有结构和事实不变，只修复语法：\n\n${first.content.slice(0, 14000)}`,
         },
       ],
-      { temperature: 0, maxTokens, schema, schemaName, model, reasoningEffort, maxMode, concise, preferJsonObject, timeoutMs },
+      { temperature: 0, maxTokens, schema, schemaName, model, reasoningEffort, maxMode, concise, preferJsonObject, timeoutMs, signal },
     );
 
     try {

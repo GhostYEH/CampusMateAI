@@ -142,7 +142,7 @@ async function check(sim){
           await page.click('#serial')
           await see('#deviceMode','USB')
           await collect('USB')
-          assert.equal(await page.locator('#course option').count(),12,'one new lesson and one reusable comparison')
+          assert.equal(await page.locator('#course option').count(),lab.resources.examples+2,'one new lesson and one reusable comparison')
         }
       }
     }catch(err){

@@ -131,6 +131,17 @@ def contents(node, notices):
     yield '先读我.txt', (ROOT / BASE / 'offline.txt').read_text(encoding='utf-8-sig').replace(
         '\n', '\r\n').encode('utf-8-sig')
     yield BASE + 'courses.mjs', course_data(node)
+    for relative in classroom_files():
+        data = (ROOT / relative).read_bytes()
+        if relative == ASSETS + 'index.pck':
+            verify_pack(data)
+        if relative == BASE + 'public/index.html':
+            # The Windows offline server has no lesson generator.
+            data = data.replace(b'id="newStudy"', b'id="newStudy" hidden', 1)
+        yield relative, data
+
+
+def classroom_files():
     items = [BASE + n for n in ['start.mjs', 'check.mjs', 'paths.mjs', 'preflight.mjs',
                                  'device.mjs', 'simulator.mjs', 'pins.mjs', 'simulator/board.py', 'simulator/compat.py',
                                  'firmware/main.py', 'firmware/radio.py',
@@ -142,7 +153,7 @@ def contents(node, notices):
     items += [BASE + 'public/' + f for f in ['index.html', 'lab.css', 'app.mjs', 'binding.mjs',
               'exploration.mjs', 'import.mjs', 'record.mjs', 'serial.mjs', 'radio.mjs',
               'board.mjs', 'diagnostics.mjs', 'session.mjs', 'timing.mjs', 'samples.mjs', 'review.mjs',
-              'focus-cue.mjs', 'live-view.mjs', 'study-plan.mjs', 'assets/campus/heyu/Heyu.svg',
+              'focus-cue.mjs', 'live-view.mjs', 'study-plan.mjs', 'terminal-library.mjs', 'assets/campus/heyu/Heyu.svg',
               'model-lab.mjs', 'model-lab.css', 'model-spec.mjs', 'model-scene.mjs',
               'visualize/expr.mjs', 'visualize/rail.mjs', 'visualize/spatial.mjs', 'visualize/LICENSE']]
     items += ['world-design-app/public/classroom-models.js']
@@ -157,15 +168,7 @@ def contents(node, notices):
     items += [p.relative_to(ROOT).as_posix() for p in sorted((ROOT / 'godot-client/assets/licenses').rglob('*'))
               if p.is_file() and p.suffix in {'.txt', '.json', '.md'}]
     items += list(dependency_files())
-    for relative in items:
-        data = (ROOT / relative).read_bytes()
-        if relative == ASSETS + 'index.pck':
-            verify_pack(data)
-        if relative == BASE + 'public/index.html':
-            # The offline server has no lesson generator. Keep the element for
-            # app.mjs event binding, but don't offer an action that returns 503.
-            data = data.replace(b'id="newStudy"', b'id="newStudy" hidden', 1)
-        yield relative, data
+    return items
 
 
 def package(node, notices, output):

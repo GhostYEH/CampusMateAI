@@ -111,7 +111,7 @@ async function check(sim){
           await page.locator('#measurement').waitFor({state:'hidden',timeout:6000})
           await see('#deviceMode','虚拟设备')
           await see('#head','活动完成')
-          assert.equal(await page.locator('#course option').count(),11)
+          assert.equal(await page.locator('#course option').count(),lab.resources.examples+1,'one reusable timing lesson')
           await page.setViewportSize({width:360,height:760})
           await page.click('#timing')
           await see('#sampleCount','0 / 5')

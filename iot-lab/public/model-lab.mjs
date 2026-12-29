@@ -34,12 +34,17 @@ export function modelLab({choose,guide,create,save}) {
     if(!observation.predicted)return '先猜一个趋势。测完后可以用读数修正预测。'
     if(spec.id==='pendulum-period')return '摆球回到出发点才算一次往返。试试把摆长从 0.25 米调到 1 米，周期会变成几倍？'
     if(spec.id==='ohm-current')return '电压一直是 6 V。把电阻加倍，比较电流表的两次读数。'
+    if(spec.id==='lever')return '左侧的力和力臂保持不变。把右臂加长一倍，平衡所需的力会怎么变？'
     return '锁住车轮，保持初速不变。摩擦系数加倍后，小车会停在原来距离的什么位置？'
   }
   function sync(enabled) {
     canAct=enabled
     el('modelStart').disabled=!enabled
     for(const b of lab.querySelectorAll('[data-command]'))b.disabled=!enabled
+    if(!lab.hidden&&!free&&measuring()) {
+      el('modelSamples').setAttribute('aria-busy',String(!enabled))
+      if(!screen.busy)text('modelStatus',enabled?'选一组测量，点已有读数可回放。':'正在等待课堂确认，请稍候再测下一组。')
+    }
   }
   function send(index,stamp) {
     if(canAct&&!free&&stamp===screen.stamp&&index>=0)choose(index)
@@ -70,11 +75,11 @@ export function modelLab({choose,guide,create,save}) {
       playing=!playing
       ended=false
     } else if(restart) {
-      playing=move&&!reduced.matches
+      playing=move&&spec.id!=='lever'&&!reduced.matches
       ended=move&&!playing&&spec.id==='sliding-friction'
     }
     if(!move)text('modelHint',matchMedia('(pointer: coarse)').matches?'单指旋转 · 双指缩放':'拖动旋转 · 滚轮缩放')
-    el('modelPlay').hidden=!move||!scene
+    el('modelPlay').hidden=!move||!scene||spec.id==='lever'
     text('modelPlay',playing?'暂停':ended?'重新播放':'播放')
     if(restart)run++
     view={kind:spec.id,run,playing,ended,showResult:move,baseline:free?baseline:null,
@@ -85,6 +90,7 @@ export function modelLab({choose,guide,create,save}) {
   }
   function telemetry(state) {
     let hint='金色光点示意电流方向'
+    if(spec.id==='lever')hint='左右力矩均为 20 N·cm'
     if(spec.id==='sliding-friction')hint=state.t.toFixed(2)+' s · 速度 '+state.speed.toFixed(2)+' m/s'
     if(spec.id==='pendulum-period')hint='摆角 '+(state.angle*180/Math.PI).toFixed(1)+'° · '+Math.floor(state.time/state.result)+' 次往返'
     if(el('modelHint').textContent!==hint)text('modelHint',hint)
@@ -159,6 +165,7 @@ export function modelLab({choose,guide,create,save}) {
   }
   function renderSamples() {
     const readings=observation.readings
+    el('modelSamples').setAttribute('aria-busy',String(!canAct&&measuring()))
     const max=Math.max(...readings.filter(Number.isFinite),.001)
     el('modelSamples').replaceChildren(...spec.values.map((x,i)=>{
       const result=readings[i]
@@ -237,6 +244,7 @@ export function modelLab({choose,guide,create,save}) {
       if(measuring()&&b.act==='pick'||b.act==='review')continue
       const item=command(b.label,i)
       item.className=b.act
+      if(b.on)item.setAttribute('aria-pressed','true')
       el('modelActions').append(item)
     }
   }

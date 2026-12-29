@@ -76,12 +76,13 @@ export function classroomReadings(plan) {
   })
 }
 
-export async function generateStudy(input,complete,signal) {
+export async function generateStudy(input,complete,signal,linkedStudy) {
   signal.throwIfAborted()
   const example=!input.notes && input.level==='start' && exampleLesson(input.topic)
   if (example) return example
   const fixed=simulationStudy(input)
   if (fixed) return fixed
+  if(linkedStudy)return linkedStudy(input,signal)
   let correction=''
   for (let turn=0;turn<3;turn++) {
     signal.throwIfAborted()
@@ -92,8 +93,17 @@ export async function generateStudy(input,complete,signal) {
     catch {correction='\n上次结构检查未通过。重新出题。game 用 rounds，三个不同问题，每项都必须有内容不同的 right、wrong 和详细 why。不要带序号。';continue}
     const issue=await reviewQuestions(plan,input.notes,complete,signal) ||
       await reviewTeaching(checkDraft(draft),input,complete,signal)
-    if (!issue) return plan
+    if (!issue) {
+      // This curated prompt has a matching physical bench. Keep the reviewed
+      // introduction and transfer question. Only the trusted solver defines
+      // the controlled experiment, never a formula sent by the gateway.
+      if(input.topic==='撬石块为什么能省力'&&!input.notes) {
+        const bench=simulationStudy({topic:'杠杆平衡',level:input.level,notes:''})
+        if(bench)plan=studyPlan({...plan,activities:[plan.activities[0],bench.activities[1],plan.activities[2]]})
+      }
+      return plan
+    }
     correction='\n请改正上次课程中的问题。使用全新的具体情境，game 选择 rounds，逐项确保只有一个答案合理。复核反馈为 '+issue
   }
-  throw Error('本机生成的题目没有通过完整性或答案复核。请补充课本中的关键条件再试。')
+  throw Error('生成的题目没有通过完整性或答案复核。请补充课本中的关键条件再试。')
 }

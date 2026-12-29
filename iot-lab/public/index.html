@@ -9,22 +9,33 @@
 <script src="/mqtt.min.js"></script><script type="module" src="/app.mjs"></script>
 </head>
 <body>
+<script>
+  // Avoid flashing desktop controls while a slower board loads the JS modules.
+  const terminalMode = new URLSearchParams(location.search).get('terminal')
+  if (['standalone','usb','simulate','hardware'].includes(terminalMode)) {
+    document.body.classList.add('terminal','roaming','booting')
+    document.title='河湾学苑 · 学习终端'
+  }
+</script>
+<div id="terminalBoot" role="status"><strong>河湾学苑</strong><span>正在准备群岛和课堂…</span></div>
 <header>
  <div class="brand"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#13665d"/><path d="M7 25 Q13 19 20 25 T33 25 M7 30 Q13 24 20 30 T33 30 M10 20 L16 10 L20 16 L24 9 L31 20" stroke="#f6e8be" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
- <div><strong>河湾学苑</strong><span>物联网实验室</span></div></div>
- <div class="status"><span id="network">MQTT 连接中</span><span id="engine">场景加载中</span></div>
+ <div><strong>河湾学苑</strong><span id="brandSubtitle">物联网实验室</span></div></div>
+ <div class="status"><span id="network">MQTT 连接中</span><span id="engine">场景加载中</span><button id="terminalCheck" hidden>终端自检</button></div>
 </header>
 <main>
  <div class="bar">
    <div class="courses"><label for="course">课程</label><select id="course" aria-label="选择课程"></select>
-    <button id="newStudy">生成一堂课</button><button id="local">读取本机课程</button><button id="import">导入课程包</button><input type="file" id="file" accept=".json" hidden></div>
+    <button id="newStudy">生成一堂课</button><button id="local">读取本机课程</button><button id="import">导入课程包</button><input type="file" id="file" accept=".json" hidden>
+    <button id="studyPack" hidden title="保存可重复学习的三步课程，含题目、答案和讲解">导出课程包</button>
+    <button id="openLibrary" hidden>离线课本</button></div>
    <button id="timing" disabled>按键测时出题</button>
    <button id="diagnostics" hidden>设备检查</button>
    <button id="radio" hidden>连接无线台</button>
    <button id="serial">连接 USB 设备</button>
  </div>
  <div id="notice" role="status" hidden></div>
- <div id="fault" role="alert" hidden><span id="reason"></span> <button id="reload">重新载入</button></div>
+ <div id="fault" role="alert" hidden><span id="reason"></span> <button id="faultCheck" hidden>终端自检</button> <button id="reload">重新载入</button></div>
  <div class="layout">
  <section class="left">
    <div class="world">
@@ -102,11 +113,13 @@
    <section id="studyGuide" class="study-guide" hidden aria-live="polite">
     <div class="study-head"><div><small id="studyKicker">自学路线</small><h2 id="studyTitle"></h2></div><span id="studyStep"></span></div>
     <p id="studyGoal"></p>
-    <div id="studyCards" class="study-cards"></div>
-    <p id="studyPitfall" class="study-pitfall"></p>
+    <details id="studyExplanation" open><summary>讲解与易错点</summary>
+     <div id="studyCards" class="study-cards"></div>
+     <p id="studyPitfall" class="study-pitfall"></p>
+    </details>
     <div class="study-actions"><button id="studyNext" disabled>完成本步，进入下一步</button><button id="studySave" disabled>导出学习报告</button></div>
    </section>
-   <div class="top"><div><small>NODE 01 &nbsp; / &nbsp; <span id="deviceMode">虚拟设备</span></small><h1>码头实验台</h1></div>
+   <div class="top"><div><small><span id="deviceLabel">NODE 01</span> &nbsp; / &nbsp; <span id="deviceMode">虚拟设备</span></small><h1>码头实验台</h1></div>
      <button id="reset">重置本题</button></div>
    <div class="panel">
      <div id="circle" role="img" aria-label="16 颗反馈灯"><span id="mid">···</span></div>
@@ -136,6 +149,20 @@
    <p>在河湾学苑生成课程后，用「读取本机课程」刷新列表，或用「导入课程包」选择 bundle.json、world-spec.json 或单个活动 JSON。切换课程会重置本题。实验数据来自游戏模型。USB 模式需要选择运行配套程序的串口。单独启用无线服务时可用「连接无线台」。</p>
  </div></details>
 </main>
+<dialog id="terminalInfo" aria-labelledby="terminalTitle">
+ <form method="dialog">
+  <div class="reviewTop"><h2 id="terminalTitle">学习终端自检</h2><button>关闭</button></div>
+  <dl>
+   <dt>显示区域</dt><dd id="terminalSize"></dd>
+   <dt>触控输入</dt><dd id="terminalTouch"></dd>
+   <dt>三维画面</dt><dd id="terminalGraphics"></dd>
+   <dt>群岛实时帧率</dt><dd id="terminalFps">等待场景就绪</dd>
+   <dt>渲染器</dt><dd id="terminalRenderer"></dd>
+   <dt>当前课程</dt><dd id="terminalSource"></dd>
+  </dl>
+  <p>帧率来自正在运行的 Godot 场景。画面卡顿时，可到群岛菜单将画质切换为「流畅」。</p>
+ </form>
+</dialog>
 <dialog id="diagnostic" aria-labelledby="diagTitle">
   <div class="timeMeta"><span id="diagMode"></span><span id="diagCount"></span></div>
   <h2 id="diagTitle">交互台检查</h2>
@@ -150,12 +177,29 @@
     <button id="diagExport" disabled>导出检查记录</button>
   </div>
 </dialog>
+<dialog id="lessonLibrary" aria-labelledby="libraryTitle">
+  <div class="reviewTop"><h2 id="libraryTitle">离线课本</h2><button id="libraryClose">关闭</button></div>
+  <p>选课后从第一步开始，当前答题进度会重置。演示课已随终端安装。</p>
+  <div id="lessonList"></div>
+  <p id="libraryPrivacy">本机最多可保存 6 堂课，包含讲解和答案。共用终端时，其他人也能看到已存课程。</p>
+  <button id="librarySave" hidden>把当前课存到本机</button>
+  <small id="libraryNotice" role="status"></small>
+</dialog>
 <dialog id="studyCreate" aria-labelledby="studyCreateTitle">
  <form method="dialog" id="studyForm">
   <div class="reviewTop"><h2 id="studyCreateTitle">生成一堂可独立完成的课</h2><button type="button" id="studyCreateClose">关闭</button></div>
-  <p class="study-form-intro">输入一个想学的课题。系统会生成讲解、动手任务、迁移题和复盘，三个环节都能用旋钮、灯环或网页模拟器完成。</p>
+  <p class="study-form-intro">输入课题，生成讲解、动手任务和迁移题。内置实验可离线完成，其他课题和附加材料会交给配置的课程模型处理，请勿填写个人信息。</p>
   <label for="studyTopic">我想学习</label>
   <input id="studyTopic" maxlength="80" required placeholder="例如：机会成本、光的折射、唐诗中的意象、二分查找">
+  <div id="studyShortcuts" hidden aria-label="本机可生成的实验课">
+   <b>离线实验</b>
+   <button type="button">二分查找</button><button type="button">单摆周期</button>
+   <button type="button">欧姆定律</button><button type="button">滑动摩擦力</button><button type="button">杠杆平衡</button>
+  </div>
+  <div id="studyOnline" hidden aria-label="通过 DeepSeek 出题">
+   <b>DeepSeek</b>
+   <button type="button">撬石块为什么能省力</button><button type="button">食物链中的能量传递</button>
+  </div>
   <label for="studyLevel">学习程度</label>
   <select id="studyLevel"><option value="start">第一次学</option><option value="practice">已经学过，想巩固</option><option value="challenge">想练习边界和反例</option></select>
   <label for="studyNotes">可选学习材料 <small>把课本要点或自己的笔记贴在这里，最多 1500 字</small></label>

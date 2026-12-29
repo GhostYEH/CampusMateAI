@@ -40,6 +40,7 @@ var _pattern := ""
 var _headlight: OmniLight3D
 var _desk_status: Label3D
 var _panel: Node3D
+var _table_body: StaticBody3D
 
 func _material(color: Color, glow := false) -> StandardMaterial3D:
     var key := color.to_html() + str(glow)
@@ -170,15 +171,15 @@ func points(camera: Camera3D) -> Dictionary:
         result[key] = [snappedf(pos.x,0.0001),snappedf(pos.y,0.0001)]
     return result
 
-func setup() -> void:
+func setup(touch_only := false) -> void:
     name = "RiverWorkbench"
-    var base := StaticBody3D.new()
+    _table_body = StaticBody3D.new()
     var collider := CollisionShape3D.new()
     collider.shape = BoxShape3D.new()
     collider.shape.size = Vector3(4.94,1.09,2.02)
     collider.position.y = 0.52
-    base.add_child(collider)
-    add_child(base)
+    _table_body.add_child(collider)
+    add_child(_table_body)
     for x in [-2.08,2.08]:
         for z in [-0.70,0.70]:
             _box(self,Vector3(0.22,1.14,0.22),Vector3(x,0.34,z),NAVY,0.028)
@@ -198,8 +199,7 @@ func setup() -> void:
     _panel = _group(self,Vector3(-0.64,DECK,0))
     _box(_panel,Vector3(3.34,0.075,1.79),Vector3.ZERO,BRASS,0.031)
     _box(_panel,Vector3(3.27,0.045,1.72),Vector3(0,0.048,0),Color("#21575a"),0.019)
-    # Physical dial, pins and sensor on the right. The complete assembly is pickable.
-    _electronics(_group(self,Vector3(1.69,DECK,0)))
+    _electronics(_group(self,Vector3(1.69,DECK,0)),touch_only)
     _headlight = OmniLight3D.new()
     _headlight.position = Vector3(0,3.4,0.35)
     _headlight.light_color = Color("#ffe4b3")
@@ -207,9 +207,21 @@ func setup() -> void:
     _headlight.light_energy = 0.55
     add_child(_headlight)
 
-func _electronics(p: Node3D) -> void:
-    _box(p,Vector3(1.19,0.08,1.81),Vector3(0,0.03,0),BRASS,0.034)
-    _box(p,Vector3(1.15,0.08,1.77),Vector3(0,0.08,0),NAVY,0.037)
+func _notebooks(p: Node3D) -> void:
+    var stack := _group(p,Vector3(-0.235,0.12,-0.445))
+    for i in range(3):
+        var book := _group(stack,Vector3.UP*(0.063+0.123*i))
+        var cover: Color = [SEA,CORAL,JADE][i]
+        book.rotation_degrees.y = [-4,6,-7][i]
+        _box(book,Vector3(0.485,0.088,0.558),Vector3.ZERO,IVORY,0.01)
+        for side in [-1,1]:
+            _box(book,Vector3(0.512,0.018,0.59),Vector3.UP*side*0.052,cover,0.008)
+        _box(book,Vector3(0.042,0.12,0.584),Vector3.LEFT*0.24,cover,0.016)
+        _box(book,Vector3(0.28,0.007,0.149),Vector3(0.025,0.063,-0.09),LIGHT_GOLD)
+        _box(book,Vector3(0.057,0.009,0.128),Vector3(0.145,0,0.297),BRASS)
+    _target(stack,"board",Vector3.UP*0.18,Vector3(0.53,0.38,0.59))
+
+func _board(p: Node3D) -> void:
     var pcb := _group(p,Vector3(-0.23,0.16,-0.4))
     pcb.rotation_degrees.x = 18
     _box(pcb,Vector3(0.56,0.054,0.75),Vector3.ZERO,Color("#186549"),0.021)
@@ -230,6 +242,14 @@ func _electronics(p: Node3D) -> void:
         var wire_color: Color = [CORAL,LIGHT_GOLD,RUBBER][j]
         _rod(p,start,mid,0.019,wire_color)
         _rod(p,mid,start+Vector3(-0.29,-0.17,0.016),0.019,wire_color)
+
+func _electronics(p: Node3D, touch_only: bool) -> void:
+    _box(p,Vector3(1.19,0.08,1.81),Vector3(0,0.03,0),BRASS,0.034)
+    _box(p,Vector3(1.15,0.08,1.77),Vector3(0,0.08,0),NAVY,0.037)
+    if touch_only:
+        _notebooks(p)
+    else:
+        _board(p)
     var knob := _group(p,Vector3(0,0.186,0.363))
     knob.rotation_degrees.x = 14
     _cylinder(knob,Vector3.ZERO,0.51,0.12,BRASS)
@@ -252,7 +272,7 @@ func _electronics(p: Node3D) -> void:
     for side in [-1,1]:
         _text(knob,Vector3(side*0.43,0.178,0),"<" if side < 0 else ">",0.15,IVORY,-80)
     _box(p,Vector3(1.28,0.169,0.045),Vector3(0,-0.217,1.005),NAVY,0.017)
-    _desk_status = _text(p,Vector3(0,-0.217,1.032),"ESP32-S3",0.095,LIGHT_GOLD)
+    _desk_status = _text(p,Vector3(0,-0.217,1.032),"",0.095,LIGHT_GOLD)
     var tower := _group(p,Vector3(0.289,0.13,-0.566))
     _cylinder(tower,Vector3.UP*0.054,0.204,0.111,NAVY)
     _cylinder(tower,Vector3.UP*0.28,0.172,0.437,IVORY,0.117)
@@ -340,6 +360,38 @@ func _pendulum() -> void:
         _box(_rig,Vector3(0.13 if i%5==0 else 0.065,0.017,0.037),Vector3(-0.98,1.55-i*0.058,-0.23),IVORY)
     _caption = _text(_rig,Vector3(0,0.106,0.61),"",0.20,IVORY,-55)
 
+func _lever_tag(hook: Node3D, caption: String, at: Vector3) -> Label3D:
+    var tag := _group(hook,at)
+    tag.rotation.x = -0.33
+    _box(tag,Vector3(0.52,0.167,0.029),Vector3.ZERO,NAVY,0.014)
+    return _text(tag,Vector3(0,0,0.021),caption,0.115,IVORY)
+
+func _lever() -> void:
+    var pivot := _group(_rig,Vector3(-0.74,0,0))
+    _box(pivot,Vector3(0.61,0.1,0.82),Vector3.UP*0.05,NAVY,0.032)
+    for side in [-1,1]:
+        _rod(pivot,Vector3(side*0.22,0.1,-0.12),Vector3(0,0.99,-0.12),0.048,JADE)
+    _box(pivot,Vector3(2.98,0.178,0.156),Vector3(0.74,1,0),NAVY,0.026)
+    for i in range(-2,9):
+        _box(pivot,Vector3(0.017,0.099 if i%2==0 else 0.054,0.012),Vector3(i*0.26,1.037,0.08),IVORY)
+    _cylinder(pivot,Vector3(0,1,0),0.116,0.39,BRASS).rotation.x = PI/2
+    for side in [-1,1]:
+        var hook := _group(pivot,Vector3(-0.52 if side==-1 else 0.26,1,0))
+        _box(hook,Vector3(0.058,0.21,0.187),Vector3.ZERO,BRASS,0.016)
+        _cylinder(hook,Vector3.DOWN*0.21,0.015,0.26,IVORY)
+        var weight := _group(hook,Vector3.DOWN*0.34)
+        _cylinder(weight,Vector3.DOWN*0.14,0.149,0.28,SEA if side==-1 else CORAL)
+        for y in [-0.035,-0.25]:
+            _cylinder(weight,Vector3.UP*y,0.154,0.022,BRASS)
+        if side==-1:
+            _lever_tag(hook,"2 N",Vector3(0,-0.42,0.19))
+            _lever_tag(hook,"10 cm",Vector3(0,0.219,0))
+        else:
+            _moving = hook
+            _marker = weight
+            _caption = _lever_tag(hook,"",Vector3(0,-0.42,0.218))
+            _runners.append(_lever_tag(hook,"",Vector3(0,0.219,0)))
+
 func _circuit() -> void:
     var path := [Vector3(-1.12,0.145,0.53),Vector3(-1.12,0.145,-0.51),Vector3(1.12,0.145,-0.51),Vector3(1.12,0.145,0.53)]
     for i in range(4):
@@ -378,6 +430,7 @@ func _build(kind: String, view: Dictionary) -> void:
     match kind:
         "binary": _robots(view.slots)
         "pendulum-period": _pendulum()
+        "lever": _lever()
         "ohm-current": _circuit()
         "sliding-friction": _car()
         _:
@@ -421,6 +474,11 @@ func apply_view(view: Dictionary) -> void:
     elif _kind == "keys":
         for i in range(_runners.size()):
             _runners[i].material_override = _material(BRASS if view.cursor==i else JADE)
+    elif _kind == "lever":
+        _moving.position.x = 0.052*view.x
+        _marker.scale = Vector3.ONE*(pow(view.result/2.0,1.0/3.0) if view.showResult else 1.0)
+        _runners[0].text = "%s cm" % str(snappedf(view.x,0.001))
+        _caption.text = "%.2f N" % view.result if view.showResult else "? N"
     elif _kind == "pendulum-period":
         _rope.scale.y = 1.16*view.x
         _rope.position.y = -0.58*view.x

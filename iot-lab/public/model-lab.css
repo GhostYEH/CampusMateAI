@@ -64,6 +64,10 @@
 #modelActions{flex-wrap:wrap}
 #modelActions:not(:empty){margin-top:10px}
 #modelLab #modelActions button{flex:auto;font-weight:600;min-height:37px}
+#modelLab #modelActions button[aria-pressed=true]{background:#d8eee4;border:2px solid #0d8475;color:#075447}
+#modelLab #modelActions button[aria-pressed=true]:before{content:'✓';margin-right:6px}
+.terminal #modelLab #modelActions button{min-height:44px}
+#modelSamples[aria-busy=true] button[data-command]{cursor:wait;opacity:.48}
 #modelLab #modelActions button.submit{background:var(--accent);border-color:transparent;color:white}
 #modelLab #modelActions button.submit:hover{background:#084e45}
 #modelSamples{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:7px;margin-top:12px}
@@ -243,4 +247,86 @@ main>.layout #modelLab{color:var(--ink);background:#fff9e9;border:2px solid #dcb
   #openModel{right:80px}
   #roam{left:8px}
   .expanded .world{height:100dvh}
+}
+
+/* One Godot instance, with its own map, journal and joystick in the full-screen world. */
+#terminalBoot{display:none}
+.terminal.booting #terminalBoot{
+  position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:20px;z-index:35;
+  background:radial-gradient(ellipse at 50% 90%,#305853,#112f3c 60%,#071f29);color:#f2ecdb
+}
+#terminalBoot strong{font-size:clamp(34px,7dvh,65px);letter-spacing:.22em;color:#ffe5a7}
+.terminal.roaming #fault button{background:#16484a;color:#fff4d6;padding:6px 16px}
+.terminal.roaming #fault:not([hidden]){display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.terminal #reason{flex:1 1 380px}
+#studyExplanation{background:transparent;border:0;margin:0}
+body:not(.terminal) #studyExplanation>summary{display:none}
+.terminal{font-family:"Noto Sans CJK SC","Microsoft YaHei UI",sans-serif}
+.terminal.roaming{overflow:hidden}
+.terminal.roaming .layout .world{position:fixed;inset:0;width:100%;height:100dvh;z-index:30}
+.terminal.roaming .world :is(.caption,#stationHint,#expand,#heyu){display:none}
+.terminal.roaming #roam{
+  left:50%;transform:translateX(-50%);top:auto;bottom:21px;padding:10px 24px;color:#ffedc1;
+  background:#0e343bde;border:1px solid #efc572;border-radius:24px;font-size:17px;
+  box-shadow:0 3px 14px #061d2640,inset 0 0 0 3px #0e3943;letter-spacing:.08em;
+}
+.terminal.roaming #roam:before{content:'✦';color:#ffd477;margin-right:10px}
+.terminal.roaming:is(.world-overlay,:not(:has(#engine.up)),:has(#fault:not([hidden]))) #roam{display:none}
+.terminal.roaming #fault{position:fixed;left:8%;right:8%;bottom:8%;z-index:40}
+.terminal #terminalCheck{
+  background:#16484a;border:1px solid #87a893;color:#ffedc1;font-size:14px;padding:6px 16px
+}
+.terminal button,.terminal select{touch-action:manipulation;min-height:44px}
+.terminal .bar #course{min-width:0;width:clamp(215px,26vw,360px)}
+.terminal .bar :is(button,select),.terminal #roam,.terminal #openModel,.terminal #expand{font-size:15px}
+.terminal .device #choices button{min-height:46px;font-size:15px}
+.terminal .device #dial button{min-width:48px}
+.terminal #terminalInfo{width:min(92vw,490px);background:#fffbf0;border:2px solid #cca966}
+.terminal #openLibrary{background:#ffe5a7;color:#163b39;border-color:#e4bd70;font-weight:600}
+.terminal #lessonLibrary{width:min(94vw,710px);max-height:90dvh;background:var(--paper);border:2px solid #cca966}
+.terminal #lessonLibrary p{color:#4b655e;font-size:15px}
+.terminal #lessonList>div{
+  background:#f3f8f2;border:1px solid #cbdbd1;border-radius:12px;padding:12px;margin:8px 0;
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center
+}
+.terminal #lessonList>div:first-child{background:#fff4d9;border-color:#dfbd78}
+.terminal #lessonList strong{flex:1 1 180px;overflow-wrap:anywhere}
+.terminal #lessonList small{flex-basis:9em;color:#396c60}
+.terminal #lessonList button:first-of-type,.terminal #librarySave{background:#14675c;color:#fff}
+.terminal #libraryNotice{display:inline-block;margin:6px;color:#185b52}
+.terminal #terminalInfo dl{display:grid;grid-template-columns:8em 1fr;gap:12px}
+.terminal #terminalInfo dd{margin:0;overflow-wrap:anywhere;font-weight:bold;color:#105c53}
+.terminal #terminalInfo p{margin:18px 0 0;color:#526861;font-size:14px}
+.terminal #studyCreate{width:min(93vw,700px);background:#fffcf3;border:2px solid #d8b46e}
+.terminal #studyCreate select{max-width:none}
+.terminal #studyNotes{height:5em}
+.terminal :is(#studyShortcuts,#studyOnline){margin:10px 0;display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.terminal :is(#studyShortcuts,#studyOnline) b{width:6em;font-size:14px}
+.terminal #studyShortcuts button{background:#e4f1e9;color:#16584e;font-weight:600}
+.terminal #studyOnline button{background:#f9e7bf;color:#70461a;font-weight:600}
+.terminal #studyGuide{padding:12px 14px;color:var(--ink);margin:8px}
+.terminal #studyExplanation summary{padding:10px 0;color:#175c53}
+.terminal #studyGuide .study-actions{margin:3px 0}
+@media(min-width:881px) {
+  .terminal .layout{--world-height:clamp(350px,calc(100dvh - 350px),85vw)}
+  .terminal .layout .world:not(:has(#modelLab:not([hidden]))){height:var(--world-height)}
+  .terminal:is(.expanded,.roaming) .layout .world:not(:has(#modelLab:not([hidden]))){height:100dvh}
+  .terminal .layout:has(#studyGuide:not([hidden])):not(:has(#modelLab:not([hidden]))){
+    grid-template-columns:repeat(4,minmax(0,1fr))
+  }
+  .terminal .layout:has(#studyGuide:not([hidden])):not(:has(#modelLab:not([hidden]))) .world{grid-column:1/4;grid-row:1}
+  .terminal .layout:not(:has(#modelLab:not([hidden]))) #studyGuide:not([hidden]){
+    grid-column:4;grid-row:1;margin:8px 10px 30px 6px;height:calc(var(--world-height) - 38px);
+    display:flex;flex-direction:column;overflow:auto;background:#fff9e9;border:2px solid #d5b475
+  }
+  .terminal #studyGuide .study-actions{gap:6px}
+  .terminal #studyGuide .study-actions button{padding:6px 9px;font-size:13px;flex:1 1 auto}
+  .terminal #studyGuide .study-head{align-items:center}
+  .terminal #studyGuide .study-head small{display:none}
+  .terminal #studyGuide>p{margin:6px 0;font-size:14px}
+  .terminal #studyExplanation{overflow:auto;overscroll-behavior:contain;flex:1 1 auto}
+  .terminal #studyExplanation summary{padding:5px 0}
+  .terminal #studyGuide .study-cards{grid-template-columns:1fr;margin:5px 0}
+  .terminal .layout:has(#studyGuide:not([hidden])):not(:has(#modelLab:not([hidden]))) :is(.sensor,.record){grid-column:span 2}
+  .terminal .layout:has(#modelLab:not([hidden])) #studyGuide{grid-row:auto;order:2}
 }

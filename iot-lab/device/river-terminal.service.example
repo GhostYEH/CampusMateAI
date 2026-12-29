@@ -1,0 +1,15 @@
+[Unit]
+Description=Hewan learning terminal
+PartOf=graphical-session.target
+After=graphical-session-pre.target
+
+[Service]
+Type=simple
+ExecStart=%h/campusmate-device/iot-lab/device/launch-terminal.sh
+UMask=0077
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=15
+
+[Install]
+WantedBy=graphical-session.target

@@ -50,7 +50,7 @@ export async function localCourses() {
   return {groups:groups.sort((a,b)=>b.time-a.time),skipped}
 }
 
-export async function serve(port=defaultPort,deviceOptions=null) {
+export async function serve(port=defaultPort,deviceOptions=null,{studyTimeout=150000,terminal=false}={}) {
   if (!portable&&!['index.html','index.js','index.wasm','index.pck'].every(f=>existsSync(path.join(build,f)))) {
     const {exportGame}=await import('./build.mjs')
     exportGame()
@@ -65,6 +65,16 @@ export async function serve(port=defaultPort,deviceOptions=null) {
     .replace('await engine.startGame({',stationLoader)
   if (!shell.includes(stationLoader)||!shell.includes('window.hewangLab =')||!shell.includes('window.hewangLab?.failed(')||!shell.includes('match || window.hewangLab')) throw Error('请检查 Web 导出模板的入口。')
   if(deviceOptions?.simulate&&deviceOptions.host!=='127.0.0.1')throw Error('仿真模式只允许本机地址。')
+  let studyGenerator=null, studyModel=null, linkedStudy=null
+  if (!portable) {
+    studyGenerator=await import('./study-generator.mjs')
+    // Only a source checkout can explicitly opt back into the old desktop provider.
+    studyModel=!terminal && process.env.IOT_STUDY_PROVIDER==='ollama'
+      ? (await import('./study-model.mjs')).localModel()
+      : (await import('./study-gateway.mjs')).gatewayModel()
+    if(terminal&&!studyModel.configured&&process.platform==='linux')
+      linkedStudy=(await import('./device/link.mjs')).linkedStudy
+  }
   const device=deviceOptions?await deviceBroker(deviceOptions):null
   let simulator=null
   if(deviceOptions?.simulate){
@@ -73,12 +83,6 @@ export async function serve(port=defaultPort,deviceOptions=null) {
   }
   const broker = new Aedes()
   await broker.listen()
-  let studyGenerator=null, studyModel=null
-  if (!portable) {
-    studyGenerator=await import('./study-generator.mjs')
-    const {localModel}=await import('./study-model.mjs')
-    studyModel=localModel()
-  }
   let studyBusy = false
   const sockets = new WebSocketServer({noServer:true, maxPayload:65536,perMessageDeflate:false})
   let address
@@ -126,18 +130,21 @@ export async function serve(port=defaultPort,deviceOptions=null) {
       const controller=new AbortController()
       const cancel=()=>controller.abort()
       req.once('aborted',cancel)
+      res.once('close',cancel)
       try {
         let input
         try { input=studyGenerator.requestFor(await readJson(24*1024)) }
         catch (err) { if (!err.statusCode) err.statusCode=400; throw err }
-        const plan=await studyGenerator.generateStudy(input,studyModel.complete,AbortSignal.any([controller.signal,AbortSignal.timeout(150000)]))
+        const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(studyTimeout)])
+        const plan=await studyGenerator.generateStudy(input,studyModel.complete,signal,linkedStudy)
         return json({plan})
       } catch (err) {
-        const message=err?.name==='TimeoutError'?'本机模型生成超时，请换一个更具体的课题。':
-          err?.name==='AbortError'?'生成已取消。':String(err?.message||'本机模型暂时不可用。').slice(0,180)
+        const message=err?.name==='TimeoutError'?'课程生成超时，请换一个更具体的课题。':
+          err?.name==='AbortError'?'生成已取消。':String(err?.message||'课程服务暂时不可用。').slice(0,180)
         return jsonError(err?.statusCode||503,message)
       } finally {
         req.removeListener('aborted',cancel)
+        res.removeListener('close',cancel)
         studyBusy=false
       }
     }

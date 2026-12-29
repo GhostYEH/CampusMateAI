@@ -8,9 +8,27 @@ import {makeExercise,modelFor,sampleIndex,simulate} from '../public/model-spec.m
 import {LabSession} from '../public/session.mjs'
 import {modelAssets} from '../paths.mjs'
 import {serve} from '../start.mjs'
+import {simulationStudy} from '../study-generator.mjs'
 
 const specs=courses.map(normalize).map(modelFor).filter(Boolean)
 const find=id=>specs.find(m=>m.id===id)
+
+test('a lever uses a 20 N·cm fixed moment at every supported arm length, including exported lessons',()=>{
+  const plan=simulationStudy({topic:'杠杆平衡',level:'practice',notes:''})
+  const lever=modelFor(plan.activities[1])
+  assert.deepEqual(lever.values,[5,10,20])
+  assert.deepEqual(lever.values.map(x=>simulate(lever,x).result),[4,2,1])
+  for(let x=5;x<=40;x++){
+    const {result}=simulate(lever,x)
+    assert.ok(Math.abs(result*x-20)<1e-10)
+    assert.equal(round(result)+' N',measurement('lever',x))
+  }
+  const exercise=makeExercise(lever,40,10)
+  const again=modelFor(importActivities(JSON.parse(JSON.stringify(exercise))).result[0])
+  assert.deepEqual(again.values,[10,40])
+  assert.throws(()=>simulate(lever,4),RangeError)
+  assert.throws(()=>simulate(lever,41),RangeError)
+})
 
 test('generated binary models follow all 15 classroom plans without carrying any scoring keys',()=>{
   for(let target=1;target<=15;target++) {
