@@ -42,6 +42,21 @@ with tempfile.TemporaryDirectory(prefix='河湾 Offline QA ', dir=base) as paren
     sample.write_bytes(original)
     print('PASS integrity check caught a 1-byte change in the temporary font', flush=True)
     run(here / 'launcher.mjs', root, check=True)
+    # Exercise the actual offline response without the source tree or a model.
+    run('--input-type=module', '-e', """
+        import assert from 'node:assert/strict'
+        import { serve } from './iot-lab/start.mjs'
+        const lab = await serve(0)
+        try {
+            const html = await (await fetch(lab.url)).text()
+            assert(html.includes('id="newStudy" hidden'))
+            const res = await fetch(lab.url + '/api/study-plan', {
+                method: 'POST', headers: {'X-Lab-Action': 'generate'}
+            })
+            assert.equal(res.status, 503)
+        } finally { await lab.close() }
+    """, check=True)
+    print('PASS offline lab hides generation and rejects model requests', flush=True)
     run(here / 'play.mjs', check=True)
     run(here / 'models-flow.mjs', check=True)
     run(here / 'wireless.mjs', check=True)

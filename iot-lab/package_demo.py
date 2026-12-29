@@ -158,6 +158,10 @@ def contents(node, notices):
         data = (ROOT / relative).read_bytes()
         if relative == ASSETS + 'index.pck':
             verify_pack(data)
+        if relative == BASE + 'public/index.html':
+            # The offline server has no lesson generator. Keep the element for
+            # app.mjs event binding, but don't offer an action that returns 503.
+            data = data.replace(b'id="newStudy"', b'id="newStudy" hidden', 1)
         yield relative, data
 
 

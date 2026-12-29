@@ -294,7 +294,8 @@ export function ClassroomBar({ frameRef, src, children, selfStudy = false, activ
         </div>
         <div className="inquiry-info">{lesson.passed ? lesson.title : lesson.task}</div>
         <p>{studyHint(lesson)}</p>
-        {lesson.reviewable && (lesson.passed || lesson.actions > 0)
+        {readingTask ? <small>完成这一步后，可以继续下一项练习。随时可在下方导出学习报告。</small> :
+          lesson.reviewable && (lesson.passed || lesson.actions > 0)
           ? <button type="button" onClick={review}>回看我的步骤</button>
           : <small>在「课程」里选想学的内容，转动旋钮选择，按下确认。想用自己的数据练习，可以点「按键测时出题」。</small>}
       </section>}

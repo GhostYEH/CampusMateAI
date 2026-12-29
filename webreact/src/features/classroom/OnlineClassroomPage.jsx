@@ -96,7 +96,7 @@ function Practice({ session, onAction }) {
   const finished = completed(session);
   if (finished) return <section className="online-task">
     <div className="online-task-meta"><span>动手验证</span><b>已完成</b></div>
-    <h3>{counts ? "外接设备已确认本课任务通过" : "动手任务已完成"}</h3>
+    <h3>{counts ? "验证台已确认本课任务通过" : "动手任务已完成"}</h3>
     {counts ? <p className="online-muted">已确认 {counts.actions} 次操作。网页 {counts.virtualActions} 次，固件仿真 {counts.firmwareActions} 次，USB {counts.usbActions} 次，无线节点 {counts.wirelessActions} 次。</p> : <Feedback item={latest} />}
     <div className="online-actions"><button type="button" className="online-primary" onClick={() => onAction({ type: "advance" })}><ChevronRight size={16} />进入迁移题</button></div>
   </section>;
@@ -170,8 +170,8 @@ function Reflection({ session, onAction }) {
   </section>;
 }
 
-export default function OnlineClassroomPage({ courseId = "" }) {
-  const lab = useMemo(() => classroomService(import.meta.env.VITE_HEWAN_CLASSROOM_URL, 18947, location), []);
+export default function OnlineClassroomPage({ courseId = "", standalone = false, webOnly = false }) {
+  const lab = useMemo(() => webOnly ? "" : classroomService(import.meta.env.VITE_HEWAN_CLASSROOM_URL, 18947, location), [webOnly]);
   const frameRef = useRef(null);
   const pending = useRef(null);
   const coursePath = courseId ? "/courses/" + encodeURIComponent(courseId) : "";
@@ -220,8 +220,10 @@ export default function OnlineClassroomPage({ courseId = "" }) {
       </div>
       <div className="online-header-actions">
         {courseId && <Link className="online-quiet" to={coursePath}>返回课程</Link>}
-        <Link className="online-quiet" to={coursePath + "/classroom/live"} target={session ? "_blank" : undefined}
-          rel="noreferrer"><Users size={16} />打开同步课堂</Link>
+        {standalone ? lab && <a className="online-quiet" href="./inquiry.html?mode=islands" target={session ? "_blank" : undefined}
+          rel="noreferrer"><Cpu size={16} />进入群岛实验室</a> :
+          <Link className="online-quiet" to={coursePath + "/classroom/live"} target={session ? "_blank" : undefined}
+            rel="noreferrer"><Users size={16} />打开同步课堂</Link>}
         {session && <button type="button" className="online-quiet" onClick={reset}><RotateCcw size={15} />新课题</button>}
       </div>
     </header>
@@ -261,12 +263,12 @@ export default function OnlineClassroomPage({ courseId = "" }) {
       {current === 3 && <Transfer session={session} onAction={onAction} />}
       {current === 4 && <Reflection session={session} onAction={onAction} />}
       {deviceActivity && (lab ? <>
-        <button type="button" aria-expanded={showDevice} className="online-device-toggle" onClick={() => setShowDevice(value => !value)}><Cpu size={17} />{showDevice ? "收起外接设备" : "用外接设备验证这一步（可选）"}</button>
+        <button type="button" aria-expanded={showDevice} className="online-device-toggle" onClick={() => setShowDevice(value => !value)}><Cpu size={17} />{showDevice ? "收起物联网验证台" : "打开物联网验证台（可选）"}</button>
         {showDevice && <section className="online-device">
           <ClassroomBar frameRef={frameRef} src={lab} selfStudy activity={deviceActivity} onEvidence={onEvidence} />
           <iframe ref={frameRef} title="可选外接交互设备" src={lab} allow="autoplay; fullscreen; serial" referrerPolicy="no-referrer" />
         </section>}
-      </> : <p className="online-muted">此站点未接入验证台，可直接完成上方练习。</p>)}
+      </> : !webOnly && <p className="online-muted">此站点未接入验证台，可直接完成上方练习。</p>)}
       <footer className="online-footer"><span>本课来源 · {sourceLabel}</span><button type="button" className="online-export" onClick={() => downloadReport(session)}><Download size={15} />导出学习报告</button></footer>
     </div>}
   </div>;

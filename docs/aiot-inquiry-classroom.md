@@ -6,9 +6,11 @@
 
 ## 一个人怎样学
 
-以“我想知道为什么二分查找这么快”为例。
+直接输入课题或选一个示例，点“开始生成”。按页面提示完成预测、讲解、动手验证、迁移题和学习手账。动手验证可以只用网页，也可点“打开物联网验证台（可选）”。验证台会载入这一步的任务。切到其他题目时，完成结果不会计入本课。离开前可导出学习报告，查看使用了网页、固件仿真、USB 或无线交互台中的哪些输入。
 
-1. **自己选课。** 在“课程”里选择“算法｜查找 13 号机器人”。也能用“导入课程包”载入兼容的 JSON 活动。想学自己的主题时，可在另行启动的课程生成工作台准备课程，再点“读取本机课程”。独立入口本身不调用生成服务。
+想直接看旋钮和灯环如何配合，可以从“进入群岛实验室”开始。下面用二分查找演示。
+
+1. **自己选课。** 在“课程”里选择“算法｜查找 13 号机器人”。也能用“导入课程包”载入兼容的 JSON 活动。已在课程生成工作台准备好活动的学生可点“读取本机课程”。
 2. **看懂再操作。** 观察亮灯的查找范围和标记中点的黄灯。转动旋钮选择要保留的区间，按下确认。网页交互台也可以点选。每轮留意下一次查找范围缩小了多少。
 3. **自己决定何时要提示。** 点“自学提示”会看到当前题目和一个思考方向。查找题引导学生比较目标与中点，中位数题提示怎样排列数据。提示由本机规则生成，不会替学生选择或提交答案。
 4. **需要时回到任务。** 可选的“专注提醒”在长时间偏离且没有操作时显示原题。正常答题、查看提示、记笔记都能打断提醒计时。不开摄像头也能完成全部练习。
@@ -63,15 +65,16 @@
 
 ```text
 node webreact/scripts/inquiry.mjs
+node webreact/scripts/inquiry.mjs --web-only
 node webreact/scripts/inquiry.mjs --usb
 node webreact/scripts/inquiry.mjs --device <本机在隔离热点上的 IPv4 地址>
 ```
 
 网页与设备服务分别使用本机端口 5174 和 18947。无线真板只在可信隔离热点使用，设备配对码请避开录屏。
 
-独立入口 [standalone.jsx](../webreact/src/features/inquiry/standalone.jsx) 通过 `<ClassroomBar selfStudy frameRef={frameRef} src={src} />` 与实验室 iframe 共享地址和引用。独立入口不加载主站的联机侧栏。
+独立入口默认打开自学页。纯网页模式使用 [inquiry.html?mode=web](http://127.0.0.1:5174/inquiry.html?mode=web)，可直接练习，不加载实验台。启用实验台后可从自学页进入[群岛实验室](http://127.0.0.1:5174/inquiry.html?mode=islands)。需要与同学同步操作时，请用主站账号登录[同步课堂](http://127.0.0.1:5174/classroom/live)。
 
-本工作区已在 `iot-lab/public/app.mjs` 和 `radio.mjs` 接入提醒。换电脑需带上原有实验室工程和资源。可用 `git apply --check --reverse iot-lab/focus-bridge.patch` 检查是否已接入，成功即无需再应用。只有未接入且正向检查 `git apply --check iot-lab/focus-bridge.patch` 通过时，才执行 `git apply iot-lab/focus-bridge.patch`。
+专注提醒、实验台和固件已集成在同一仓库中。换电脑时按[整合说明](hewan-classroom.md)准备依赖和本地数据即可。运行下列浏览器联测前请安装 `world-design-app` 的开发依赖并准备后端 Python 环境。
 
 ```text
 npm --prefix webreact test
@@ -81,6 +84,8 @@ npm --prefix webreact run build
 npm --prefix iot-lab test
 npm --prefix iot-lab run test:comparison
 node iot-lab/test/focus-flow.mjs
+node iot-lab/test/live-flow.mjs --study
+node iot-lab/test/live-flow.mjs
 ```
 
 浏览器联测使用仿真固件和合成画面，覆盖学生独立开始、按需查看提示、拒绝摄像头权限、自动提醒、暂停、继续作答和主动回看。实物验收还需核对按压时长、掉线重连和灯色恢复，并在自愿参与的前提下记录不同机位、光照、记笔记等场景的误报和漏报。

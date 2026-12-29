@@ -1,5 +1,4 @@
-// Only consecutive usable camera samples count. The durations and feedback
-// options follow Android's ClassroomAttentionReminderPolicy, not its model.
+// Only consecutive usable camera samples count. Reminders never affect grading.
 export const DELAY = 20_000;
 export const COOLDOWN = 120_000;
 export const SNOOZE = { notes: 300_000, mistake: 600_000 };

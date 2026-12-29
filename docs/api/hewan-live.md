@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | WS | `/api/v1/hewan/live` | 在学生打开在线课堂期间按账号 UID 申请入席，共享当前题面和互动 |
 
-一个 WebSocket 入口，未新增 HTTP 操作、OpenAPI 模型或数据表。支持 Web 主站的 `/classroom/live` 和 `/courses/:courseId/classroom/live`。Android、HarmonyOS、微信小程序和 iOS 尚未接入或验收此协议。原有登录与协作讨论接口不变，无数据迁移。
+Web 主站的 `/classroom/live` 和 `/courses/:courseId/classroom/live` 共用这一条 WebSocket 连接处理入席、同步题面和课堂讨论。登录沿用校园账号。课堂不依赖旧讨论接口，也不新增 HTTP 操作、OpenAPI 模型或数据表。Android、HarmonyOS 和 iOS 通过系统浏览器打开河湾学苑，浏览器登录后可进入同步课堂。三端均未实现原生联机协议，微信小程序尚未接入。
 
 - 各端使用**同一个后端应用进程**。课堂和申请存放在进程内存中，多进程之间不共享，重启后需重新加入。反向代理需支持 WebSocket 升级，HTTPS 页面使用 WSS。访问自己机器的独立后端无法发现另一机器上的用户。
 - 主站用当前访问令牌认证。握手没有查询参数，8 秒内发送首个 UTF-8 JSON 文本帧 `{"type":"auth","access_token":"<已脱敏>"}`。禁止把令牌写入 URL 或发送给本地实验台。服务端校验签名、类型、有效期、学生身份和在用状态，以账号 UID 确定发件人。成功即收到个人 `state`。

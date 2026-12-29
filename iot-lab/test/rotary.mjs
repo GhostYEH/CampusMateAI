@@ -10,9 +10,9 @@ export async function dialTo(page,target){
   const delta=(goal-cur+n)%n<=n/2?1:-1
   while(cur!==goal){
     cur=(cur+delta+n)%n
-    await page.click(delta===1?'#next':'#prev')
+    await page.locator(delta===1?'#next':'#prev').click()
     await page.locator('#choices button.focus:nth-child('+(cur+1)+')').waitFor({timeout:5000})
   }
-  await page.click('#push')
+  await page.locator('#push').click()
 }
 

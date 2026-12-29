@@ -1,4 +1,4 @@
-// From the repository root: node iot-lab/test/live-flow.mjs
+// From the repository root: node iot-lab/test/live-flow.mjs [--study]
 // Launch a fresh in-memory backend, the real Web entry and an isolated virtual lab.
 import assert from 'node:assert/strict'
 import {spawn} from 'node:child_process'
@@ -8,13 +8,16 @@ import {readFile} from 'node:fs/promises'
 import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {once} from 'node:events'
+import {createServer as reservePort} from 'node:net'
 import {createServer} from '../../webreact/node_modules/vite/dist/node/index.js'
 import {browserTest} from './browser.mjs'
+import {dialTo} from './rotary.mjs'
+import {exampleLesson} from '../../webreact/src/features/classroom/examples.mjs'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
-const origin = 'http://127.0.0.1:5174'
 const venv = join(root, 'backend/.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python')
 const python = process.env.PYTHON || (existsSync(venv) ? venv : 'python')
+const study = process.argv.includes('--study')
 const api = spawn(python, ['-B', '-u', '-c', `
 from app.core.config import get_settings
 from app.services.container import reset_container_for_tests
@@ -31,7 +34,7 @@ uvicorn.Server(config).run(sockets=[sock])
     AUTO_SEED_DEMO_USERS: 'false', DATABASE_URL: 'sqlite:///:memory:', LLM_PROVIDER: 'none',
     AGENT_ALLOW_MOCK_PROVIDERS: 'true'}
 })
-let web, lab
+let web, lab, portReservation
 const click = (page, name) => page.getByRole('button', {name, exact: true}).click()
 const see = (page, selector, text) => page.locator(selector).filter({hasText: text}).first().waitFor()
 const apply = async (page, uid) => {
@@ -55,14 +58,24 @@ try {
     }
   }
   assert.match(output, /HEWAN_PORT \d+/, 'Test API failed to start')
+  // Select a private test origin before the lab reads its parent allowlist.
+  portReservation = reservePort().listen(0, '127.0.0.1')
+  await once(portReservation, 'listening')
+  const webPort = portReservation.address().port
+  const origin = 'http://127.0.0.1:' + webPort
   process.env.IOT_EMBED_ORIGIN = origin
   const {serve} = await import('../start.mjs')
-  lab = await serve(0)
+  lab = await serve(0, study ? {host: '127.0.0.1', port: 0, simulate: true} : null)
   process.env.VITE_HEWAN_CLASSROOM_URL = lab.url
   process.env.VITE_API_BASE_URL = '/api/v1'
   web = await createServer({root: join(root, 'webreact'), envFile: false, logLevel: 'error',
-    server: {host: '127.0.0.1', port: 5174, strictPort: true, hmr: false}})
+    server: {host: '127.0.0.1', port: webPort, strictPort: true, hmr: false}})
+  await new Promise(resolve => portReservation.close(resolve))
   await web.listen()
+  let liveSocket
+  web.httpServer.on('upgrade', (request, socket) => {
+    if (request.url === '/api/v1/hewan/live') liveSocket = socket
+  })
   let dialInputs = 0
   lab.broker.on('publish', (packet, client) => {
     if (client && packet.topic.endsWith('/event/dial')) dialInputs++
@@ -76,16 +89,8 @@ try {
         method: 'POST', body: JSON.stringify(body), headers: {'Content-Type': 'application/json'}
       })
       assert.equal((await post('register', {...login, display_name: name})).status, 201)
-      const response = await post('login', login)
-      assert.equal(response.status, 200)
-      const {user, access_token, refresh_token} = await response.json()
       const context = await browser.newContext({
-        viewport: {width: 1440, height: 900}, reducedMotion: 'reduce',
-        storageState: {cookies: [], origins: [{origin, localStorage: [
-          {name: 'campus_session', value: JSON.stringify(user)},
-          {name: 'campus_access_token', value: access_token},
-          {name: 'campus_refresh_token', value: refresh_token}
-        ]}]}
+        viewport: {width: 1440, height: 900}, reducedMotion: 'reduce'
       })
       // Never overwrite the developer's system clipboard with test data.
       await context.addInitScript(() => {
@@ -104,18 +109,43 @@ try {
         if (url.pathname === '/api/v1/hewan/live' && url.search) errors.push('Credentials in URL')
       })
       await page.goto(origin + route, {waitUntil: 'domcontentloaded'})
+      await page.waitForURL(origin + '/login')
+      await page.locator('input[autocomplete=username]').fill(login.username)
+      await page.locator('input[autocomplete=current-password]').fill(login.password)
+      const loginResponse = page.waitForResponse(origin + '/api/v1/auth/login')
+      await click(page, '登录')
+      const response = await loginResponse
+      assert.equal(response.status(), 200)
+      const {user} = await response.json()
+      await page.waitForURL(origin + route)
+      if (!route.endsWith('/live')) {
+        await page.getByLabel('学习课题').waitFor()
+        assert.equal(await page.locator('.hewan-classroom-frame').count(), 0)
+        if (study) return {page, uid: user.uid}
+        await page.getByRole('link', {name: '打开同步课堂', exact: true}).click()
+        await page.waitForURL(origin + route + '/live')
+      }
       if (withoutLab) await see(page, '.hewan-classroom-status', '本机实验台暂未连接')
       else await page.frameLocator('.hewan-classroom-frame').locator('#choices button:enabled').first().waitFor()
       await see(page, '.hw-status', '已连接')
       assert.equal(await page.locator('.hw-uid-row code').innerText(), user.uid)
+      console.log('PASS sign in at', route, 'and enter', new URL(page.url()).pathname)
       return {page, uid: user.uid}
     }
 
     try {
+      if (study) {
+        const {page} = await student('Study', '/courses/1/classroom')
+        await checkStudy(page)
+        assert.deepEqual(errors, [])
+        return
+      }
       const {page: host, uid} = await student('Host', '/classroom')
       await click(host, '复制我的 UID')
       assert.equal(await host.evaluate(() => navigator.clipboard.readText()), uid)
       const frame = host.frameLocator('.hewan-classroom-frame')
+      assert.equal(await host.locator('.inquiry-title .hewan-classroom-status').evaluate(
+        item => getComputedStyle(item).position), 'static')
       await see(host, '.hw-peer', '请小跃回答')
       assert.equal(await host.getByRole('button', {name: '带到讨论区'}).count(), 0)
       await shoot(host, 'solo')
@@ -134,7 +164,8 @@ try {
       await host.getByRole('switch', {name: '小笺参与课堂'}).click()
       const noteCount = () => host.locator('.hw-tabs button').last().innerText()
       const paused = await noteCount()
-      const {page: guest, uid: guestUid} = await student('Guest', '/courses/1/classroom')
+      const {page: guest, uid: guestUid} = await student('Guest', '/courses/1/classroom/live')
+      const guestSocket = liveSocket
       await apply(guest, 'absent_test_uid')
       await see(guest, '.hw-toast', '不在在线课堂')
       await apply(guest, uid)
@@ -193,10 +224,19 @@ try {
       await click(guest, '虚拟同学')
       assert.equal(await guest.getByRole('button', {name: '带到讨论区'}).count(), 0)
       await click(guest, '返回同步课堂')
+      await click(guest, '讨论')
+      // Abrupt transport loss must retain the seat and shared state without a reload.
+      const reconnect = guest.waitForEvent('websocket', ws => new URL(ws.url()).pathname === '/api/v1/hewan/live')
+      guestSocket.destroy()
+      await reconnect
+      await see(guest, '.hw-status', '已连接')
+      await see(guest, '.hw-paper h2', '展签')
+      await see(guest, '.hw-message', '<b>8</b>')
+      console.log('PASS live socket reconnect restores the guest seat, current exercise and chat')
       await guest.reload({waitUntil: 'domcontentloaded'})
       await see(guest, '.hw-paper h2', '展签')
       await see(guest, '.hw-message', '<b>8</b>')
-      const {page: third} = await student('Third', '/classroom', {withoutLab: true})
+      const {page: third} = await student('Third', '/courses/1/classroom', {withoutLab: true})
       await apply(third, guestUid)
       await see(host, '.hw-request', 'Third')
       await click(host, '同意')
@@ -234,6 +274,7 @@ try {
     }
   })
 } finally {
+  if (portReservation?.listening) portReservation.close()
   if (api.exitCode === null && api.signalCode === null) {
     const closed = once(api, 'exit')
     api.kill()
@@ -241,4 +282,98 @@ try {
   }
   await web?.close()
   await lab?.close()
+}
+
+async function checkStudy(page) {
+  page.setDefaultTimeout(30000)
+  const open = async topic => {
+    await page.getByLabel('学习课题').fill(topic)
+    await click(page, '开始生成')
+    await page.locator('.online-option').first().click()
+    for (const name of ['对照讲解', '看下一张', '进入动手验证']) await click(page, name)
+  }
+  const mobile = async name => {
+    await page.setViewportSize({width: 390, height: 844})
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name)
+    await shoot(page, name)
+  }
+  await page.locator('img[alt="河羽"]').evaluate(img => img.decode())
+  await shoot(page, 'start-study')
+  await mobile('mobile-study')
+  await open('欧姆定律')
+  await page.locator('.online-option').first().click()
+  assert.equal(await page.locator('.read').count(), 3)
+  for (const row of await page.locator('.read').all()) await row.click()
+  await see(page, '.read', '0.5 A')
+  await page.locator('.online-option').filter({hasText:'逐渐变小'}).click()
+  await see(page, '.online-task', '动手任务已完成')
+  assert.equal(await page.locator('.online-device iframe').count(), 0)
+  console.log('PASS local lesson endpoint, prediction and three model observations without hardware')
+  await click(page, '新课题')
+  const plan = exampleLesson('机会成本')
+  const turns = plan.activities[1].interaction.params.turns
+  await open(plan.topic)
+  for (const turn of turns) {
+    await see(page, '.online-task h3', turn.text)
+    await page.locator('.online-option').nth(turn.answer).click()
+  }
+  await click(page, '进入迁移题')
+  await page.locator('.online-confidence button').first().click()
+  const answer = plan.activities[2].interaction.params.options.findIndex(x => x.correct)
+  await page.locator('.online-option').nth(1 - answer).click()
+  assert.equal(await page.getByText('进入学习手账').count(), 0)
+  await page.locator('.online-option').nth(answer).click()
+  await click(page, '进入学习手账')
+  await page.locator('.online-reflection textarea').fill('比较最佳的可行替代方案。')
+  await click(page, '查看参考解释')
+  await click(page, '完成这堂课')
+  await see(page, '.online-task', '本课已完成')
+  await mobile('mobile-finished')
+  console.log('PASS three successive rounds, correction and reflection on a phone-sized screen')
+
+  await page.setViewportSize({width:1440, height:900})
+  await click(page, '新课题')
+  await open(plan.topic)
+  await click(page, '打开物联网验证台（可选）')
+  const frame = page.frameLocator('.online-device iframe')
+  await frame.locator('#signal').filter({hasText:'已握手'}).waitFor({timeout:90000})
+  await frame.locator('#head').filter({hasText:turns[0].text.slice(0,6)}).waitFor()
+  const selected = await frame.locator('#course').inputValue()
+  await frame.locator('#course').selectOption('0')
+  await see(page, '.inquiry-title', '不会计入本课')
+  for (const step of ['只留右','只留右','只留左','找到目标','提交判定']) {
+    await frame.locator('#choices button:enabled').filter({hasText:step}).click()
+  }
+  await frame.locator('#head').filter({hasText:'活动完成'}).waitFor()
+  assert.equal(await page.getByText('进入迁移题').count(), 0)
+  await frame.locator('#course').selectOption(selected)
+  await see(page, '.inquiry-title', plan.topic)
+  for (const label of [...turns.map(turn => turn.options[turn.answer]), '提交判定']) {
+    const choice = frame.locator('#choices button:enabled').filter({hasText:label})
+    await choice.waitFor()
+    await dialTo(frame, choice)
+  }
+  await see(page, '.online-task', '验证台已确认本课任务通过')
+  const download = page.waitForEvent('download')
+  await click(page, '导出学习报告')
+  const record = JSON.parse(await readFile(await (await download).path(), 'utf8'))
+  assert.equal(record.island.title, plan.activities[1].title)
+  assert.equal(record.island.summary.firmwareActions, turns.length + 1)
+  assert.equal(record.island.summary.virtualActions, 0)
+  await click(page, '进入迁移题')
+  await page.locator('.online-device iframe').waitFor({state:'detached'})
+  console.log('PASS unrelated completion ignored, assigned task confirmed by firmware via MQTT and exported')
+
+  const standalone = new URL('/inquiry.html', page.url())
+  await page.goto(standalone.href + '?mode=web')
+  await open(plan.topic)
+  assert.equal(await page.locator('.online-device-toggle, iframe, .online-header a').count(), 0)
+  await click(page, '自学提示')
+  await see(page, '#inquiry-guide', '导出学习报告')
+  await page.goto(standalone.href)
+  const islands = page.getByRole('link', {name:'进入群岛实验室'})
+  await islands.waitFor()
+  assert.equal(await islands.getAttribute('href'), './inquiry.html?mode=islands')
+  assert.equal(await page.getByRole('link', {name:'打开同步课堂'}).count(), 0)
+  console.log('PASS independent launcher offers islands only when the lab is enabled')
 }
