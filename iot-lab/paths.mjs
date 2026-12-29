@@ -8,6 +8,12 @@ export const build=path.join(game,'runtime','iot')
 export const fonts=path.resolve(root,'../world-design-app/public/game/hewang-font')
 export const portable=existsSync(path.join(root,'demo.json'))
 
+export const stationFiles=[
+  'scenes/HarborWorkshop.tscn',
+  'scripts/teaching/HarborStation.gd',
+  'scripts/teaching/StationModels.gd'
+]
+
 // Only these local source modules are needed by the on-demand 3D workbench.
 export const modelAssets=new Map([
   ['/world-design-app/public/classroom-models.js','../world-design-app/public/classroom-models.js'],

@@ -28,8 +28,10 @@
  <div class="layout">
  <section class="left">
    <div class="world">
-     <iframe title="河湾学苑三维课堂" id="game" tabindex="-1" allow="autoplay" inert></iframe>
-     <div class="caption"><span id="day">群岛</span> · Godot 课堂</div>
+     <iframe title="河湾学苑三维课堂" id="game" allow="autoplay"></iframe>
+     <div class="caption"><span id="day">群岛</span> · 河湾码头</div>
+     <button id="roam" title="按 E 在群岛和实验台间切换">漫游群岛</button>
+     <div id="stationHint">拖动环视 · 滚轮缩放 · 点灯环两侧切换选项，按中间确认</div>
      <aside id="heyu" class="heyu-companion" data-open="false" aria-label="河羽课堂助手">
        <div id="heyuBubble" class="heyu-bubble" role="status" aria-live="polite">你好，我是河羽。今天一起把课题接到真实设备上。</div>
        <button id="heyuTrigger" class="heyu-trigger" type="button" aria-expanded="false" aria-controls="heyuBubble" title="和河羽聊聊">
@@ -38,7 +40,7 @@
      </aside>
      <button id="openModel" hidden aria-controls="modelLab" aria-expanded="false">
        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 22 7.5v9L12 22 2 16.5v-9L12 2ZM2 7.5 12 13l10-5.5M12 13v9M7 5l10 5.5"/></svg>
-       3D 实验台
+       模型细看
      </button>
      <button id="expand" aria-label="放大课堂" aria-pressed="false">放大课堂</button>
      <section id="modelLab" hidden aria-labelledby="modelTitle">
@@ -70,7 +72,7 @@
            </div>
            <div id="modelComparison"></div>
            <div class="model-author">
-             <small>试算不计分，可随时返回原题。</small>
+             <small>旋钮调参，按下固定或步进。试算不计分。</small>
              <button id="modelGenerate">生成新题</button>
            </div>
            <div id="modelDraft" hidden>
@@ -86,9 +88,10 @@
      </section>
    </div>
    <section class="sensor">
-     <div><b>环境节点</b><small id="source">模拟光照 · 相对值</small></div>
+     <div><b>光控航标</b><small id="source">模拟光照 · 相对值</small></div>
      <button id="dark">夜晚</button><input type="range" min="0" max="100" step="1" value="75" aria-label="光照强度" id="light"><button id="bright">白天</button>
      <output id="level">75%</output>
+     <span id="beacon">低于 30% 点亮航标，高于 55% 熄灯</span>
    </section>
    <section class="record">
      <div><b>本题记录</b><small id="counter">等待首次操作</small></div>
@@ -103,7 +106,7 @@
     <p id="studyPitfall" class="study-pitfall"></p>
     <div class="study-actions"><button id="studyNext" disabled>完成本步，进入下一步</button><button id="studySave" disabled>导出学习报告</button></div>
    </section>
-   <div class="top"><div><small>NODE 01 &nbsp; / &nbsp; <span id="deviceMode">虚拟设备</span></small><h1>通用交互台</h1></div>
+   <div class="top"><div><small>NODE 01 &nbsp; / &nbsp; <span id="deviceMode">虚拟设备</span></small><h1>码头实验台</h1></div>
      <button id="reset">重置本题</button></div>
    <div class="panel">
      <div id="circle" role="img" aria-label="16 颗反馈灯"><span id="mid">···</span></div>
@@ -126,9 +129,9 @@
  </div>
  <details id="wire"><summary>通信记录 <span id="last"></span></summary><ol id="log"></ol></details>
  <details><summary>怎么体验不同学科？</summary><div class="guide">
-   <p>上方切换课程。右侧同一个旋钮会变成区间选择器、史料配对器、实验控制器或节奏按键。按亮的选项就是当前旋钮所指的位置。完成操作后，选择「提交判定」。</p>
+   <p>上方切换课程。桌上的旋钮会变成区间选择器、史料配对器、实验控制器或节奏按键。按亮的选项就是当前旋钮所指的位置。完成操作后，选择「提交判定」。</p>
    <p>二分查找有 15 个编号。第 1 颗灯从正上方开始，顺时针排列，黄色表示中点，第 16 颗留空。历史和地理课用灯环表示进度，可用「撤回上一步」修改。环境节点低于 30% 入夜，高于 55% 恢复白天。</p>
-   <p>在二分查找、小车刹停距离、单摆和欧姆定律课上，点「3D 实验台」可以旋转模型。课堂同步时直接点机器人或测量组，完成预测后还可进入「自由探索」调参数、固定一组作对照。试算不会改变课堂读数和成绩。</p>
+   <p>在二分查找、小车刹停距离、单摆和欧姆定律课上，点「模型细看」可以旋转模型。课堂同步时直接点机器人或测量组，完成预测后还可进入「自由探索」调参数、固定一组作对照。试算不会改变课堂读数和成绩。</p>
    <p>带探究环节的课要先选条件并预测，看到结果后再换一组。完成规定组数即可进入现场任务。切课和重置都会清空本题，想保留过程请先点「导出本题记录」。导出 JSON 包含本题操作、来源、模型读数和判分结果，仅保存在本机。</p>
    <p>在河湾学苑生成课程后，用「读取本机课程」刷新列表，或用「导入课程包」选择 bundle.json、world-spec.json 或单个活动 JSON。切换课程会重置本题。实验数据来自游戏模型。USB 模式需要选择运行配套程序的串口。单独启用无线服务时可用「连接无线台」。</p>
  </div></details>

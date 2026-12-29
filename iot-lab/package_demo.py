@@ -146,6 +146,9 @@ def contents(node, notices):
               'model-lab.mjs', 'model-lab.css', 'model-spec.mjs', 'model-scene.mjs',
               'visualize/expr.mjs', 'visualize/rail.mjs', 'visualize/spatial.mjs', 'visualize/LICENSE']]
     items += ['world-design-app/public/classroom-models.js']
+    items += ['godot-client/scenes/HarborWorkshop.tscn',
+              'godot-client/scripts/teaching/HarborStation.gd',
+              'godot-client/scripts/teaching/StationModels.gd']
     items += [ASSETS + 'index.' + f for f in ['html', 'js', 'wasm', 'pck', 'icon.png',
               'apple-touch-icon.png', 'png', 'audio.position.worklet.js', 'audio.worklet.js']]
     items += ['godot-client/data/bundle.world.shell.hewang.json', FONTS + 'coverage.json',

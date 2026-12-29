@@ -128,3 +128,119 @@
   #modelLab #modelActions button{padding:5px}
   #modelSamples{grid-template-columns:repeat(auto-fit,minmax(72px,1fr))}
 }
+
+/* The world is the main surface. Keep the classroom controls on its lower edge. */
+body{background:#0c3036;color:#fff3d7}
+body>header,body>main{width:100%;max-width:2000px}
+body>header{padding:6px 2vw;border:0;background:#0d3439}
+.brand svg{width:34px;height:34px}
+.brand strong{font-size:23px;color:#ffe1a0}
+.brand span,.status{color:#c5ebe0}
+.status .up:before{background:#70efc5;box-shadow:0 0 8px #57d9b89c}
+main>.bar{padding:7px 2vw;margin:0;background:#16474a;border-block:1px solid #e0bf793f;color:#d2ebe3;font-size:13px}
+.bar :is(button,select),.sensor button,.record button,#board #power{
+  color:#fff4d6;font-size:13px;padding:6px 12px;border:1px solid #7da69a88;background:#173e41;border-radius:8px
+}
+.bar :is(button:hover:not(:disabled),#timing),.sensor button:hover:not(:disabled),.record button:hover:not(:disabled),#board #power:hover{
+  color:#fff0c9;background:#246258;border-color:#98c7b4
+}
+.bar #course{color:#ffe2a0;border-color:#ccab67}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;align-items:stretch}
+.left{display:contents}
+.layout .world{grid-column:1/-1;order:0;width:100%;border-radius:0;aspect-ratio:auto;height:clamp(400px,calc(100dvh - 326px),85vw)}
+#game{pointer-events:auto;max-width:none;max-height:none}
+.expanded .world{height:100dvh}
+.world .caption,#roam,#stationHint{
+  position:absolute;background:#0c3136de;color:#ffefc9;border:1px solid #efcd8996;border-radius:9px;font-size:13px;line-height:20px;padding:5px 12px
+}
+.world .caption{left:16px;top:12px}
+#roam{left:150px;top:12px}
+#roam:hover:not(:disabled){background:#176053}
+#stationHint{bottom:35px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;pointer-events:none}
+.roaming #openModel,.world:has(#modelLab:not([hidden])) :is(#roam,#stationHint){display:none}
+#expand,#openModel{top:12px;line-height:20px;padding:5px 12px}
+#openModel{right:110px}
+.world .heyu-companion{position:absolute;bottom:32px;right:20px;z-index:4}
+.world .heyu-trigger,.world .heyu-trigger:hover:not(:disabled){height:86px;width:74px;background:#103b3abf;color:#fff0c2;border:1px solid #efcc7caa}
+.world .heyu-trigger img{width:67px;height:67px}
+.layout .device{
+  position:relative;z-index:2;margin:-22px auto 0;width:96%;max-width:1550px;grid-column:1/-1;order:1;
+  display:grid;grid-template-columns:minmax(196px,auto) minmax(0,1fr) minmax(200px,auto);gap:4px 22px;
+  color:var(--ink);background:linear-gradient(105deg,#fff3d7,#fffbec 60%,#f9efd5);padding:13px 20px;
+  border:2px solid #cfac6c;border-radius:18px;box-shadow:0 5px 24px #041e2144,inset 0 0 0 3px #fffdf3
+}
+#studyGuide:not([hidden]){grid-column:1/-1;grid-row:1}
+.device .panel{grid-column:1;grid-row:2/7;align-self:stretch;margin:0;padding:9px 14px 9px 8px;gap:8px;background:linear-gradient(125deg,#123c3f,#12615a)}
+.device #circle{transform:scale(.86);margin:0 -4px}
+.device #prog{font-size:16px;color:#ffdf9a}
+.device .top{grid-column:3;grid-row:2/4;gap:12px}
+.device .top h1{font-size:16px}
+.device #prompt{grid-column:2;grid-row:2;margin:0}
+.device #head{grid-column:2;grid-row:3}
+.device #choices{grid-column:2;grid-row:4;display:flex;flex-wrap:wrap;margin:2px 0}
+.device #choices button{min-height:39px;flex:1 1 auto;padding:5px 10px}
+.device #choices .focus{background:#d6efe3}
+.device #dial{grid-column:3;grid-row:4;margin:0}
+.device #feedback,.device #detail{grid-column:2/-1;margin:0;padding:0 5px;background:transparent}
+.device #detail{grid-row:5}
+.device #feedback{grid-row:6}
+.device #detail:empty{display:none}
+.layout:has(#modelLab:not([hidden])) .device{margin-top:5px}
+main>details #last{color:#b1d6cf}
+.device #feedback.warn{color:#954523}
+.device #feedback.good{color:#10664c}
+.device #board:not([hidden]){
+  grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:8px 13px;margin:4px 0 0;grid-row:7;
+  background:#123e41;color:#ffedc6;border:0;border-radius:10px
+}
+#board #signal.up,#board small,.layout :is(.sensor,.record) small{color:#abdfd1}
+#board #signal{color:#ffbb83}
+#board #pixels{min-width:180px;margin:0;flex:1}
+#board .analog{margin:0;flex:1;min-width:190px}
+#board #power{width:auto}
+.layout .sensor,.layout .record{
+  background:transparent;border:0;border-radius:0;gap:10px;padding:12px 2vw;order:2;font-size:14px;flex-wrap:wrap
+}
+#beacon{font-size:12px;color:#ffe4a4}
+#board #adc,.sensor #light{accent-color:#e2b663}
+main>details{margin:6px 2vw;background:#123e43;color:#d2eae3;border:1px solid #73968659}
+main>details summary{color:#ffe4ac}
+main>.layout #modelLab{color:var(--ink);background:#fff9e9;border:2px solid #dcb570}
+@media(min-width:881px){
+  .layout:has(#board:not([hidden])) .sensor :is(#dark,#light,#bright):disabled{display:none}
+  .layout .world:has(#modelLab:not([hidden])){--dock:clamp(400px,36%,620px);height:auto;min-height:650px}
+  .layout .world:has(#modelLab:not([hidden])) #game{position:absolute;inset:0;width:calc(100% - var(--dock));aspect-ratio:auto;transform:none}
+}
+@media(max-width:1130px){
+  .layout .device{gap:5px 12px;padding:10px;grid-template-columns:195px minmax(0,1fr) 194px}
+  .device #circle{margin:0 -12px;transform:scale(.72)}
+  .layout .device #dial button{padding:0 10px}
+  .device .top small{font-size:11px}
+  .device #reset{padding:5px}
+}
+@media(max-width:880px){
+  .layout{display:flex;flex-direction:column}
+  .layout .world{height:clamp(306px,49dvh,78vw)}
+  .layout .world:has(#modelLab:not([hidden])){height:auto}
+  .layout .device{display:flex;flex-direction:column;gap:6px;max-width:96%;margin-top:-10px}
+  .device .top h1,.world .caption,#stationHint{display:none}
+  .device .panel{padding:4px 9px;min-height:50px}
+  .device .panel>div:last-child{display:flex;align-items:center;flex-wrap:wrap;gap:2px 10px}
+  .device #circle{transform:scale(.45);margin:-23px}
+  .device #choices button{font-size:13px;padding:4px 7px;gap:4px}
+  .device #choices em{min-width:20px}
+  .device .top #reset{padding:3px 7px}
+  .bar #course{min-width:0}
+  main>.bar{display:flex;flex-wrap:wrap;gap:5px}
+  main>.bar .courses select{flex:1 0 60%;width:60%;padding:6px 8px}
+  main>.bar button,main>.bar #timing{flex:auto;width:auto;padding:6px 4px;font-size:12px}
+  .layout .world:has(#modelLab:not([hidden])){margin-bottom:18px}
+  .layout .sensor,.layout .record{width:100%;padding:10px 3vw}
+  .world .heyu-companion{right:4px;bottom:13px}
+  .world .heyu-trigger{width:50px;height:58px;font-size:9px}
+  .world .heyu-trigger img{width:44px;height:43px}
+  #expand,#openModel,#roam{top:7px;line-height:18px;font-size:11px;padding:4px 8px}
+  #openModel{right:80px}
+  #roam{left:8px}
+  .expanded .world{height:100dvh}
+}

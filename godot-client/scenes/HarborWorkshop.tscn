@@ -1,0 +1,15 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/OutdoorWorld.gd" id="1_world"]
+[ext_resource type="Script" path="res://scripts/teaching/IotLab.gd" id="2_lab"]
+[ext_resource type="Script" path="res://scripts/teaching/HarborStation.gd" id="3_station"]
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_world")
+
+[node name="DeviceLab" type="CanvasLayer" parent="."]
+layer = 60
+script = ExtResource("2_lab")
+
+[node name="HarborStation" type="Node3D" parent="."]
+script = ExtResource("3_station")

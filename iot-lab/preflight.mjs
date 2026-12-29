@@ -1,7 +1,7 @@
 import {readFileSync,statSync,readSync,openSync,closeSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import path from 'node:path'
-import {build,game,root,fonts,portable,modelAssets} from './paths.mjs'
+import {build,game,root,fonts,portable,modelAssets,stationFiles} from './paths.mjs'
 import {normalize} from './public/import.mjs'
 import {courses} from './courses.mjs'
 
@@ -24,6 +24,7 @@ export function verifyAssets() {
     asset(path.join(root,'public',f))
   }
   for(const source of modelAssets.values())asset(path.join(root,source))
+  for(const source of stationFiles)asset(path.join(game,source))
   asset(path.join(root,'node_modules/mqtt/dist/mqtt.min.js'),10000)
   asset(path.join(build,'index.html'))
   asset(path.join(build,'index.js'),10000)

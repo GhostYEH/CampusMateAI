@@ -4,7 +4,7 @@ import { LabSession } from './session.mjs'
 import { importActivities, normalize } from './import.mjs'
 import { mountBoard } from './board.mjs'
 import { connectWiFi } from './radio.mjs'
-import { connectUSB } from './serial.mjs'
+import { connectUSB, ledPattern } from './serial.mjs'
 import { timingDialog } from './timing.mjs'
 import { reviewLesson } from './review.mjs'
 import { modelLab } from './model-lab.mjs'
@@ -71,6 +71,16 @@ const room='hewan/'+crypto.randomUUID()+'/'
 const active=new Set()
 function counts() {
   const r=session.record
+  // Only samples acknowledged by Godot advance the light sensor experiment.
+  let phase=0,source=''
+  for(const {relativeLight:v,night,source:link} of r.environment) {
+    if(link!==source){source=link;phase=0}
+    if(phase===3)continue
+    if(night&&v<30)phase=1
+    else if(phase===1&&night&&v>=30&&v<=55)phase=2
+    else if(!night&&v>55)phase=phase===2?3:0
+  }
+  show('beacon',['① 降至 30% 以下，观察航标','② 回到 30%–55%，观察灯是否保持亮起','③ 超过 55%，观察航标熄灭','✓ 完成光控实验 · 不同开关阈值能避免灯光频繁闪烁'][phase])
   show('counter','已确认 '+r.total+' 次操作 · 串口 '+r.usb+' 次'+(r.firmware?' · 固件仿真 '+r.firmware+' 次':'')+(r.wireless?' · 独立节点 '+r.wireless+' 次':'')+' · 光照 '+r.samples+' 条')
   $('showReview').disabled=$('save').disabled=!(r.total||r.samples||r.timing)||session.waiting||!!session.frame?.busy
 }
@@ -301,7 +311,51 @@ $('studyNext').onclick=()=>{
   loadCourse()
 }
 loadCourse()
-window.hewangLab=session.bridge
+let roaming=false,home=0,lastView=''
+$('roam').onclick=()=>{
+  roaming=!roaming
+  if(roaming&&models.active)models.close(false)
+  show('stationHint',roaming?'W A S D 移动 · 按 E 回到实验台':'拖动环视 · 滚轮缩放 · 点灯环两侧切换选项，按中间确认')
+  show('roam',roaming?'回到实验台 · E':'漫游群岛')
+  document.body.classList.toggle('roaming',roaming)
+  $('game').contentDocument?.getElementById('canvas')?.focus({preventScroll:true})
+}
+window.hewangLab=Object.assign(session.bridge,{
+  takeStation(){
+    if(!screen)return ''
+    const firmware=board?.ready&&radio?.connected
+    const pixels=firmware?board.pixels:''
+    const sample=session.record.environment.at(-1)
+    const raw=JSON.stringify({
+      stamp:screen.stamp,roam:roaming,home,press:session.presses,cursor,count:screen.buttons.length,
+      pattern:/^[0-4]{16}$/.test(pixels)?pixels:ledPattern(screen),
+      night:session.night,level:sample?sample.relativeLight+'%':'',
+      source:firmware?'ESP32-S3  /  SIM':usb?'ESP32  /  USB':radio?.connected?'ESP32  /  MQTT':'VIRTUAL',
+      ...(models.view??{kind:'keys',run:0,playing:false})
+    })
+    if(raw===lastView)return ''
+    return lastView=raw
+  },
+  stationPoints(raw){this.points=JSON.parse(raw)},
+  stationEvent(action,stamp){
+    if(document.querySelector('dialog[open]')||screen?.stamp!==stamp)return
+    if(action==='back')return models.active?models.close():expand(false)
+    if(action==='roam')return $('roam').click()
+    if(roaming)return
+    if(action==='board'||action==='light'){
+      if(document.body.classList.contains('expanded'))expand(false)
+      const target=action==='board'?(board?'board':radio?'radio':'serial'):(board?.ready?'adc':hasSensor?'beacon':'light')
+      $(target).scrollIntoView({block:'center'})
+      $(target).focus({preventScroll:true})
+      return
+    }
+    if(!session.canAct)return
+    if(action.startsWith('robot:')&&models.view?.kind==='binary')models.chooseNumber(Number(action.slice(6)))
+    else if(action.startsWith('key:'))choose(Number(action.slice(4)))
+    else if(['left','right','press'].includes(action))dialInput({left:'L',right:'R',press:'P'}[action])
+  }
+})
+$('modelHome').addEventListener('click',()=>home++)
 window.hewangLab.failed=msg=>fault(String(msg||'三维课堂加载失败。'))
 $('game').src='/play/index.html?world=world.shell.hewang'
 setInterval(()=>session.tick(),650)
@@ -373,9 +427,12 @@ function choose(index,physical=false) {
 }
 function pressOnDevice(source){
   if(inspection.active)return inspection.press()
-  if(!clock.press())choose(cursor,source)
+  if(!clock.press()&&!models.dial('P'))choose(cursor,source)
 }
-const turnOnDevice=d=>inspection.active?inspection.spin(d):spin(d)
+function turnOnDevice(d){
+  if(inspection.active)return inspection.spin(d)
+  if(!clock.active&&!models.dial(d<0?'L':'R'))spin(d)
+}
 const durationOnDevice=ms=>inspection.active?inspection.duration(ms):clock.duration(ms)
 function setLight(value,physical=false) {
   $('light').value=value
@@ -387,6 +444,7 @@ $('reset').onclick=()=>{notice();loadCourse()}
 function dialInput(key) {
   if(!session.canAct)return
   if(board?.input(key))return
+  if(models.dial(key))return
   if(key==='P')choose(cursor)
   else spin(key==='L'?-1:1)
 }

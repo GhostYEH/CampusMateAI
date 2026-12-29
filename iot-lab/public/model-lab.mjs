@@ -1,5 +1,9 @@
 import {makeExercise,modelFor,simulate,sampleIndex} from './model-spec.mjs'
 
+import {railAssembly} from './visualize/rail.mjs'
+
+const rail=railAssembly({slots:5})
+const slots=Array.from({length:5},(_,i)=>(rail.slot(i)[0]-rail.slot(2)[0])/70)
 const el=id=>document.getElementById(id)
 const text=(id,value)=>{el(id).textContent=value}
 const number=(value,unit)=>value+(unit?' '+unit:'')
@@ -14,7 +18,7 @@ function button(label,action) {
 export function modelLab({choose,guide,create,save}) {
   const lab=el('modelLab'),open=el('openModel'),stage=el('modelCanvas'),slider=el('modelSlider')
   let spec,screen,observation,scene,draft,selected=0,epoch=0,canAct=false
-  let free=false,playing=false,ended=false,step=0,baseline=null
+  let view=null,run=0,free=false,playing=false,ended=false,step=0,baseline=null
   const binary=()=>spec.id==='binary'
   const hasResult=()=>free||Number.isFinite(observation?.readings[selected])
   const measuring=()=>observation?.predicted&&observation.readings.includes(null)
@@ -38,7 +42,7 @@ export function modelLab({choose,guide,create,save}) {
     for(const b of lab.querySelectorAll('[data-command]'))b.disabled=!enabled
   }
   function send(index,stamp) {
-    if(canAct&&!free&&!lab.hidden&&stamp===screen.stamp&&index>=0)choose(index)
+    if(canAct&&!free&&stamp===screen.stamp&&index>=0)choose(index)
   }
   function command(label,index) {
     const stamp=screen.stamp
@@ -72,6 +76,9 @@ export function modelLab({choose,guide,create,save}) {
     if(!move)text('modelHint',matchMedia('(pointer: coarse)').matches?'单指旋转 · 双指缩放':'拖动旋转 · 滚轮缩放')
     el('modelPlay').hidden=!move||!scene
     text('modelPlay',playing?'暂停':ended?'重新播放':'播放')
+    if(restart)run++
+    view={kind:spec.id,run,playing,ended,showResult:move,baseline:free?baseline:null,
+      ...(binary()?{slots,span:span()}:{...simulate(spec,value()),x:value()})}
     if(!scene)return
     scene.set({value:value(),showResult:move,playing,ended,baseline:free?baseline:null,
       span:binary()?span():null,complete:free?binary()&&span()[2]===value():!screen.span},restart)
@@ -119,11 +126,12 @@ export function modelLab({choose,guide,create,save}) {
     scene?.dispose()
     scene=null
     free=false
-    playing=false
+    if(spec&&screen)draw(true)
     if(restoreFocus)open.focus({preventScroll:true})
   }
   function clear() {
     if(!lab.hidden)close(false)
+    view=null
     open.hidden=true
     spec=screen=observation=baseline=draft=null
     selected=step=0
@@ -279,7 +287,7 @@ export function modelLab({choose,guide,create,save}) {
     }
     screen=packet
     observation=data
-    if(lab.hidden)return
+    if(lab.hidden)return draw(restart)
     // A real device action, even during free exploration, always regains the view.
     free=false
     render(restart)
@@ -334,5 +342,17 @@ export function modelLab({choose,guide,create,save}) {
   el('modelStart').onclick=()=>{if(free&&draft&&canAct)create(draft)}
   el('modelHome').onclick=()=>scene?.home()
   el('modelPlay').onclick=()=>{if(scene)draw(ended,true)}
-  return {show,sync,clear,close,hint,get active(){return !lab.hidden},get exploring(){return free}}
+  function dial(key) {
+    if(!free)return false
+    if(key==='P'){
+      if(binary())el('modelActions').lastElementChild?.click()
+      else el('modelPin').click()
+    } else {
+      if(key==='L')slider.stepDown()
+      else slider.stepUp()
+      explore()
+    }
+    return true
+  }
+  return {show,sync,clear,close,hint,dial,chooseNumber,get view(){return view},get active(){return !lab.hidden},get exploring(){return free}}
 }

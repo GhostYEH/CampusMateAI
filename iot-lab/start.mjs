@@ -7,7 +7,7 @@ import {readdir,readFile,lstat} from 'node:fs/promises'
 import { WebSocketServer, createWebSocketStream } from 'ws'
 import { Aedes } from 'aedes'
 import { deviceBroker } from './device.mjs'
-import { build, game, root, fonts, portable, modelAssets } from './paths.mjs'
+import { build, game, root, fonts, portable, modelAssets, stationFiles } from './paths.mjs'
 import { courses } from './courses.mjs'
 import { importActivities } from './public/import.mjs'
 import { verifyAssets } from './preflight.mjs'
@@ -56,12 +56,14 @@ export async function serve(port=defaultPort,deviceOptions=null) {
     exportGame()
   }
   const resources=verifyAssets()
+  const stationLoader=`await Promise.all(${JSON.stringify(stationFiles)}.map(file=>engine.preloadFile('/play/'+file,'/'+file)));await engine.preloadFile(new TextEncoder().encode('[application]\\nrun/main_scene="res://scenes/HarborWorkshop.tscn"\\n'),'/override.cfg');await engine.startGame({`
   const shell = readFileSync(path.join(build,'index.html'),'utf8')
     .replace('startWorld().catch((error) => {','startWorld().catch((error) => { window.hewangLab?.failed(error.message);')
     // Imported courses are unknown at startup. Preload local fallback fonts for these too.
     .replace('if (match) {','if (match || window.hewangLab) {')
     .replace('<script src="index.js">','<script>window.hewangLab = window.parent.hewangLab</script><script src="index.js">')
-  if (!shell.includes('window.hewangLab =')||!shell.includes('window.hewangLab?.failed(')||!shell.includes('match || window.hewangLab')) throw Error('请检查 Web 导出模板的入口。')
+    .replace('await engine.startGame({',stationLoader)
+  if (!shell.includes(stationLoader)||!shell.includes('window.hewangLab =')||!shell.includes('window.hewangLab?.failed(')||!shell.includes('match || window.hewangLab')) throw Error('请检查 Web 导出模板的入口。')
   if(deviceOptions?.simulate&&deviceOptions.host!=='127.0.0.1')throw Error('仿真模式只允许本机地址。')
   const device=deviceOptions?await deviceBroker(deviceOptions):null
   let simulator=null
@@ -151,6 +153,7 @@ export async function serve(port=defaultPort,deviceOptions=null) {
     if (p === '/api/worlds/world.shell.hewang/bundle') return file(game,'data/bundle.world.shell.hewang.json')
     if (p === '/api/ai-course/invitations') return json({invitations:[]})
     if (p === '/play/index.html') return respond(200,shell,mime['.html'])
+    if (p.startsWith('/play/')&&stationFiles.includes(p.slice(6))) return file(game,p.slice(6))
     if (/^\/play\/index(?:\.[a-z-]+)*\.(?:js|png|pck|wasm)$/.test(p)) return file(build,path.basename(p))
     if (/^\/game\/hewang-font\/(?:coverage\.json|HeWangExt\d+\.ttf)$/.test(p)) return file(fonts,path.basename(p))
     if (p === '/mqtt.min.js') return file(root,'node_modules/mqtt/dist/mqtt.min.js')
