@@ -17,6 +17,7 @@
 | `/courses/:courseId/classroom` | HewanClassroomPage |
 | `/courses/:courseId` | <Page name="CourseDetailPage" /> |
 | `/classroom` | HewanClassroomPage |
+| `/classroom/world` | ClassroomWorldPage |
 | `/tasks` | <Page name="TasksPage" /> |
 | `/tasks/:kind/:id` | <Page name="TaskDetailPage" /> |
 | `/community` | <Page name="CommunityPage" /> |

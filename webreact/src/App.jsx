@@ -30,6 +30,7 @@ const FinalReviewPage = lazy(() => import("./pages/FinalReviewPage.jsx"));
 const CourseResearchPage = lazy(() => import("./pages/CourseResearchPage.jsx"));
 const NoticeWorkflowPage = lazy(() => import("./pages/NoticeWorkflowPage.jsx"));
 const HewanClassroomPage = lazy(() => import("./pages/HewanClassroomPage.jsx"));
+const ClassroomWorldPage = lazy(() => import("./pages/ClassroomWorldPage.jsx"));
 const HewanLiveClassroomPage = lazy(() => import("./pages/HewanLiveClassroomPage.jsx"));
 const pages = {
   LoginPage, HomePage, CoursesPage, CourseDetailPage,
@@ -42,7 +43,7 @@ const pages = {
   ProfilePage, ProfileSectionPage: lazyProfilePage("ProfileSectionPage"),
   LearningStatePage, PredictionPage,
   FinalReviewPage, CourseResearchPage, NoticeWorkflowPage,
-  HewanClassroomPage,
+  HewanClassroomPage, ClassroomWorldPage,
   HewanLiveClassroomPage,
   SettingsPage: lazyIntegrationPage("SettingsPage"), AcademicPage: lazyIntegrationPage("AcademicPage"), ChaoxingPage: lazyIntegrationPage("ChaoxingPage"),
 };
@@ -79,6 +80,7 @@ export default function App() {
       <Route path="/courses/:courseId/classroom/live" element={<Page name="HewanLiveClassroomPage" />} />
       <Route path="/courses/:courseId" element={<Page name="CourseDetailPage" />} />
       <Route path="/classroom" element={<Page name="HewanClassroomPage" />} />
+      <Route path="/classroom/world" element={<Page name="ClassroomWorldPage" />} />
       <Route path="/classroom/live" element={<Page name="HewanLiveClassroomPage" />} />
       <Route path="/tasks" element={<Page name="TasksPage" />} />
       <Route path="/tasks/:kind/:id" element={<Page name="TaskDetailPage" />} />

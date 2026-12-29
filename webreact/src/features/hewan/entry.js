@@ -1,6 +1,7 @@
 // Only the classroom routes may resume after the web login. Never replay query credentials.
 export function classroomDestination(path) {
   if (typeof path !== "string") return "/home";
+  if (path === "/classroom/world" || path === "/classroom/world/") return "/classroom/world";
   const match = /^\/(?:courses\/([^/?#\\]+)\/)?classroom(\/live)?\/?$/.exec(path);
   if (!match) return "/home";
   const suffix = match[2] ? "/live" : "";

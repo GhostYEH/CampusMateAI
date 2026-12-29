@@ -49,7 +49,7 @@ test("the guide follows the homepage's most urgent agenda ID and keeps normal do
   assert.equal(tasks.count, 2);
   assert.equal(tasks.motion, "Ring");
   assert.equal(arrive(tasks.place), "/tasks/chaoxing/a-1");
-  assert.equal(arrive(ACADEMY.find(p => p.id === "teaching")), "/courses");
+  assert.equal(arrive(ACADEMY.find(p => p.id === "teaching")), "/classroom/world");
 });
 
 test("the same teaching building opens course, exam or timetable according to the selected stop", () => {

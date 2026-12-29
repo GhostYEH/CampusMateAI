@@ -1,6 +1,8 @@
 import json
 import os
 from datetime import datetime, timedelta
+from pathlib import Path
+from urllib.parse import urlsplit
 
 from playwright.sync_api import sync_playwright
 
@@ -73,8 +75,10 @@ def run():
         page.route("**/api/**", api_route)
         page.add_init_script(
             """
-            localStorage.setItem('campus_access_token', 'sylva-smoke-token');
-            localStorage.setItem('campus_session', JSON.stringify({role: 'student', name: '测试同学'}));
+            if (window === window.top) {
+                localStorage.setItem('campus_access_token', 'sylva-smoke-token');
+                localStorage.setItem('campus_session', JSON.stringify({role: 'student', name: '测试同学'}));
+            }
             """
         )
 
@@ -156,16 +160,71 @@ def run():
         assert page.locator(".heyu-guide").get_attribute("data-flight") is None
         assert page.locator(".heyu-live").count() == 1
 
+        # Serve the actual studio UI but never publish a world into a developer's catalog.
+        public = Path(__file__).resolve().parents[3] / "world-design-app" / "public"
+        requests = []
+        player_ready = False
+
+        def studio(route):
+            url = urlsplit(route.request.url)
+            if url.path in ("/voyage.html", "/voyage.css", "/voyage.js", "/harbor.svg",
+                            "/course-jobs.js", "/world-visits.js"):
+                return route.fulfill(path=public / url.path[1:])
+            if url.path == "/api/ai-course/generate":
+                requests.append(route.request.post_data_json)
+                return route.fulfill(status=201, json={"jobId": str(len(requests))})
+            if url.path == "/api/ai-course/jobs/1":
+                return route.fulfill(json={"status": "failed", "error": {"code": "pipeline_failed"}})
+            if url.path == "/api/ai-course/jobs/2":
+                return route.fulfill(json={"status": "done", "result": {"published": True}, "worldId": "world.test"})
+            if url.path == "/play/index.html":
+                if not player_ready:
+                    return route.fulfill(status=503)
+                return route.fulfill(content_type="text/html", body="<main id='island'>河湾群岛</main>")
+            route.fallback()
+
+        page.route("**/*", studio)
         # Exercise direct mesh hit, keyboard sign selection and the map landmarks.
         home()
         page.mouse.click(715, 270, button="right")
-        check_trip("/courses")
+        check_trip("/classroom/world")
+        world = page.frame_locator(".world-entry iframe")
+        world.locator("#topic").fill("光的折射")
+        world.locator('button[type="submit"]').click()
+        world.locator("#error").wait_for()
+        assert world.locator("#topic").input_value() == "光的折射"
+        world.get_by_text("单摆周期", exact=True).click()
+        world.locator('button[type="submit"]').click()
+        world.locator("#recovery").wait_for()
+        player_ready = True
+        world.locator("#retry").click()
+        world.locator("#island").wait_for()
+        page.locator('.world-entry[data-scene="player"]').wait_for()
+        assert page.frame(url="**/play/index.html?world=world.test&meet=1")
+        assert requests == [
+            {"courseName": "光的折射", "mode": "ai", "worldShell": "shell.hewang"},
+            {"courseName": "摆长如何影响单摆周期", "mode": "deterministic", "worldShell": "shell.hewang"},
+        ]
+        page.get_by_role("button", name="换个课题").click()
+        world.locator("#topic").wait_for()
+        assert page.get_by_role("link", name="我的课程").get_attribute("href") == "/courses"
+        assert page.get_by_role("link", name="网页自学").get_attribute("href") == "/classroom"
         home()
         campus_map = page.locator("dialog.academy-map-dialog[open]")
         mini_art = page.locator(".academy-mini image")
         assert mini_art.get_attribute("href").endswith("/map/day-mini.webp")
         assert page.evaluate("""() => !performance.getEntriesByType("resource")
             .some(r => r.name.endsWith("/map/day.webp"))""")
+
+        # Only the route from spawn is guaranteed to go around the pond.
+        page.keyboard.press("m")
+        lab = campus_map.locator('button[data-place="lab"]')
+        lab.hover()
+        preview = campus_map.locator(".academy-preview polyline").first
+        preview.wait_for()
+        assert len(preview.get_attribute("points").split()) > 2
+        page.keyboard.press("Escape")
+        campus_map.wait_for(state="hidden")
 
         def tap_map(x, z):
             page.locator(".academy-mini").tap()
@@ -180,7 +239,7 @@ def run():
         page.locator('.academy-world[data-walking="false"]').wait_for()
         assert abs(position()[1] - 3) < .2
         tap_map(7, -7)  # Teaching building rooftop, away from the label
-        check_trip("/courses")
+        check_trip("/classroom/world")
         home()
         page.locator('.academy-label[data-place="library"]').press("Enter")
         page.locator('.academy-world[data-walking="true"]').wait_for()
@@ -190,12 +249,10 @@ def run():
         route_line = page.locator(".academy-mini .academy-route")
         points = route_line.get_attribute("points")
         assert campus_map.locator(".academy-map-sheet > svg > image").get_attribute("href").endswith("/map/day.webp")
-        lab = campus_map.locator('button[data-place="lab"]')
         lab.hover()
-        preview = campus_map.locator(".academy-preview polyline").first
         preview.wait_for()
         assert "观星台 · 步行约" in campus_map.locator("p").inner_text()
-        assert len(preview.get_attribute("points").split()) > 2  # Route around the pond.
+        assert len(preview.get_attribute("points").split()) >= 2
         page.mouse.move(0, 0)
         preview.wait_for(state="detached")
         lab.focus()
@@ -365,7 +422,7 @@ def run():
         assert position() == rest
         page.locator('[aria-label="疾跑"]').tap()
         aim_north()
-        check_trip("/courses")
+        check_trip("/classroom/world")
         release()
         print("touch controls and manual entry verified", flush=True)
 

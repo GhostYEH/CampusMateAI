@@ -1,0 +1,138 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  color: #fffae7;
+  background: #103443;
+  font: 16px/1.55 system-ui, "Microsoft YaHei", sans-serif;
+  text-align: center;
+  --gold: #ffdc96;
+}
+#harbor, body::after {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#harbor { object-fit: cover; object-position: center bottom; }
+body::after {
+  content: "";
+  opacity: 0;
+  background: radial-gradient(ellipse at 50% 73%, #ffe39d, #204956 58%, #092b3a 85%);
+}
+main {
+  position: relative;
+  width: min(680px, 94%);
+  margin: auto;
+  padding: max(74px, 12svh) 0 28px;
+  text-shadow: 0 2px 9px #0a293d99;
+}
+.crest {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  color: var(--gold);
+}
+.crest::before, .crest::after {
+  content: "";
+  width: 105px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #ffdf9cc9);
+}
+.crest::after { scale: -1 1; }
+.crest svg { height: clamp(52px, 8svh, 84px); filter: drop-shadow(0 0 12px #ffba4d54); }
+.eyebrow { margin: 8px 0; color: var(--gold); font-size: 15px; font-weight: 600; letter-spacing: .4em; padding-left: .4em; }
+h1 {
+  margin: 5px 0 clamp(22px, 4svh, 41px);
+  font: 700 clamp(32px, 4.5vw, 58px)/1.4 "STKaiti", "KaiTi", "Songti SC", serif;
+  letter-spacing: .08em;
+}
+button, input { font: inherit; color: inherit; border: 0; background: none; }
+button { cursor: pointer; }
+button:focus-visible { outline: 3px solid #fff7ce; outline-offset: 3px; }
+.search {
+  display: flex;
+  align-items: stretch;
+  padding: 6px;
+  border-radius: 19px;
+  border: 1px solid #f3cd87;
+  background: linear-gradient(#052835ed, #0c3543e8);
+  box-shadow: inset 0 1px 5px #0a191c88, 0 0 0 4px #ffdc961c, 0 12px 32px #08203366;
+}
+.search:focus-within { box-shadow: 0 0 0 4px #ffdc9657, 0 8px 26px #10273780; }
+input { min-width: 0; flex: 1; outline: none; font-size: 18px; padding: 0 15px; }
+input::placeholder { color: #b6d0ce; }
+.go {
+  padding: 13px 23px;
+  border-radius: 13px;
+  background: linear-gradient(#ffe4a5, #edb75c);
+  box-shadow: inset 0 0 0 1px #fff0bf;
+  color: #123743;
+  font-weight: 700;
+}
+.go span { padding-left: 8px; font-size: 20px; line-height: 1; }
+.go:hover { background: #ffe7ab; }
+.samples { display: flex; gap: 10px; margin: 23px 0 12px; justify-content: center; flex-wrap: wrap; }
+.samples button, #edit, #roam {
+  padding: 7px 16px;
+  border: 1px solid #f9e6ba75;
+  background: #102f40ba;
+  border-radius: 48px;
+  font-size: 14px;
+}
+.samples button:hover, #edit:hover, #roam:hover { background: #113a45; border-color: var(--gold); color: var(--gold); }
+.hint { font-size: 13px; color: #fff8e5; margin: 0; text-shadow: 0 1px 4px #032736, 0 1px 8px #032736; }
+#roam { margin: 20px 0 0; color: #ffe0a2; border-color: transparent; }
+#roam span { margin-left: 4px; }
+#error, #progress {
+  background: #082b39e8;
+  border: 1px solid #ffe7b28c;
+  border-radius: 20px;
+  padding: 14px;
+  overflow-wrap: anywhere;
+}
+#error { color: #ffdfa5; margin: 12px auto 0; }
+#progress { max-width: 470px; padding: 24px 18px; margin: 20px auto; }
+#progress h1 { font-size: clamp(22px, 4vw, 32px); margin: 0; }
+#lesson { margin: 8px auto 22px; color: var(--gold); }
+#meter { display: block; width: 85%; height: 10px; margin: auto; accent-color: #ffcd76; }
+#detail { margin: 8px 0 0; color: #c8e5e5; font-size: 14px; }
+#recovery { margin-top: 18px; }
+#recovery button { font-size: 15px; margin: 3px; padding: 10px 14px; }
+
+@media (max-width: 680px) {
+  main { width: min(92%, 460px); padding-top: max(76px, 11svh); }
+  #harbor { object-position: 62% bottom; }
+  .search { flex-direction: column; }
+  input { min-height: 52px; padding: 0 7px; font-size: 16px; }
+  .go { padding: 10px; }
+  .samples { gap: 5px; }
+  .samples button { padding: 9px 8px; font-size: 13px; }
+}
+@media (max-width: 342px) {
+  .samples button { padding-inline: 5px; font-size: 12px; }
+}
+@media (max-height: 620px) {
+  main { padding-top: 70px; }
+  .crest { display: none; }
+  h1 { font-size: 30px; margin: 2px 0 16px; }
+  .eyebrow { display: none; }
+  .samples { margin: 12px 0 6px; }
+  #roam { margin-top: 10px; }
+  #progress { margin: 0 auto; }
+  #harbor { filter: brightness(.65); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.still) main { animation: arrive .8s ease-out both; }
+  body:not(.still):has(#progress:not([hidden])) .crest svg { animation: navigate 5s ease-in-out infinite; }
+  body:not(.still).boarding #harbor { animation: approach .78s ease-in forwards; transform-origin: 50% 74%; }
+  body:not(.still).boarding main { animation: depart .46s ease-in forwards; }
+  body:not(.still).boarding::after { animation: sail .8s ease-in forwards; }
+}
+@keyframes arrive { from { opacity: 0; transform: translateY(22px); } }
+@keyframes navigate { 50% { rotate: 145deg; } }
+@keyframes approach { to { scale: 1.34; } }
+@keyframes depart { to { opacity: 0; transform: translateY(-16px); } }
+@keyframes sail { 0% { opacity: 0; } 65% { opacity: .73; } 100% { opacity: 1; } }

@@ -1,6 +1,25 @@
 // Browser-only adapters. Godot owns NPC identity, dialogue and quest progress.
 import {Speaker,preferences} from './lesson-speech.js';
 import {localVisit, travelUrl} from './world-visits.js';
+
+// The Web shell hides its cover only after Godot has drawn the island.
+// Dissolve that same cover over the first frame, never over a blank canvas.
+const cover = document.getElementById('status');
+if (window.parent !== window && cover) {
+  const still = new URLSearchParams(location.search).get('motion') === 'off';
+  if (still) cover.getAnimations({subtree:true}).forEach(animation => animation.cancel());
+  if (!still && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const arrival = new MutationObserver(() => {
+      if (!cover.hidden) return;
+      arrival.disconnect();
+      cover.style.display = 'grid';
+      cover.style.pointerEvents = 'none';
+      const fade = cover.animate([{opacity:1}, {opacity:0}], {duration:650, easing:'ease-in-out'});
+      fade.finished.finally(() => cover.style.removeProperty('display'));
+    });
+    arrival.observe(cover, {attributes:true, attributeFilter:['hidden']});
+  }
+}
 const prefs={...preferences(),muted:false};
 const speaker=new Speaker(prefs);
 let active=0;

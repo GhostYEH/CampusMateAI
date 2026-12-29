@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { createPortal } from "react-dom";
 import { Bell, BookOpenText, CaretRight, Compass, Confetti, Feather, MagnifyingGlass, Minus, MoonStars, ShootingStar, SunHorizon, X } from "@phosphor-icons/react";
 import { Icon } from "../Icon.jsx";
+import { preloadRoute } from "../../app/routePreload.js";
 import { ACADEMY } from "../../features/campus/academyMap.js";
 import { findCampusBuilding } from "../../features/campus/campusModel.js";
 import { useCampusSelection, selectCampusBuilding } from "../../features/campus/campusSelection.js";
@@ -9,7 +10,7 @@ import { useGuideReactions } from "./GuideReactions.jsx";
 import "../../styles/campus-guide.css";
 
 const requests = {
-  teaching: "查课程", library: "找课件", lab: "看学习模型", community: "逛校园社区",
+  teaching: "课堂世界", library: "找课件", lab: "看学习模型", community: "逛校园社区",
   innovation: "问 AI", study: "去自习", profile: "个人空间",
 };
 const greetings = { dawn: "早上好", day: "你好", dusk: "傍晚好", night: "晚上好" };
@@ -20,7 +21,7 @@ const gestures = [
   ["Dash", "疾飞", Feather], ["Drowse", "打瞌睡", MoonStars],
 ];
 const tourPlaces = ACADEMY.map(p => findCampusBuilding(p.id));
-const mapCue = { motion: "Inspect", text: "点地图上的金色圆点，就能出发。" };
+const mapCue = { motion: "Inspect", text: "点地图上的金色菱形，就能出发。" };
 const footerCue = { motion: "Greet" };
 
 export function SandboxGuide({ phase, reducedMotion }) {
@@ -72,6 +73,10 @@ export default function CampusGuide({ go, trip, walking, sprinting, focus, phase
   const place = expanded ? places.find(p => p.id === preview) : focus;
   const flying = !expanded && (trip || walking);
   const pending = day.tasks.count;
+
+  useEffect(() => {
+    if (trip?.route === "/classroom/world") preloadRoute(trip.route).catch(() => {});
+  }, [trip]);
 
   function currentReaction() {
     if (footer) return footerCue;

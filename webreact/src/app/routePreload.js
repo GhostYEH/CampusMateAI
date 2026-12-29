@@ -1,7 +1,8 @@
 const routePreloaders = Object.freeze({
   home: () => import("../pages/HomePage.jsx"),
   courses: () => import("../pages/ParityPages.jsx"),
-  classroom: () => import("../pages/HewanClassroomPage.jsx"),
+  classroom: (path) => path === "/classroom/world"
+    ? import("../pages/ClassroomWorldPage.jsx") : import("../pages/HewanClassroomPage.jsx"),
   community: () => import("../pages/CommunityPage.jsx"),
   tasks: () => import("../pages/TasksPage.jsx"),
   counselor: () => import("../pages/CounselorPage.jsx"),
@@ -22,6 +23,5 @@ const routePreloaders = Object.freeze({
 export function preloadRoute(path) {
   const parts = String(path || "").split("/").filter(Boolean);
   const routeKey = parts[0];
-  if (routeKey === "agent") return routePreloaders.agent?.(path);
-  return routePreloaders[routeKey]?.();
+  return routePreloaders[routeKey]?.(path);
 }

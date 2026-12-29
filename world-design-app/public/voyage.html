@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>课堂世界 · 河湾群岛</title>
+  <link rel="stylesheet" href="./voyage.css">
+  <script type="module" src="./voyage.js"></script>
+</head>
+<body>
+  <img id="harbor" alt="">
+  <main>
+    <div class="crest" aria-hidden="true">
+      <svg viewBox="0 0 100 100" fill="none" stroke="currentColor">
+        <circle cx="50" cy="50" r="40"/><circle cx="50" cy="50" r="35" stroke-dasharray="1 4.5" stroke-width="3"/>
+        <path fill="#c3833c" d="M24 24 50 38 76 24 62 50 76 76 50 62 24 76 38 50Z"/>
+        <path fill="#ffe5a3" d="M50 3 59 41 97 50 59 59 50 97 41 59 3 50 41 41Z"/>
+        <path fill="#d09649" stroke="none" d="M50 3V50L41 41ZM97 50H50L59 41ZM50 97V50L59 59ZM3 50H50L41 59Z"/>
+        <circle cx="50" cy="50" r="6" fill="#165161"/>
+      </svg>
+    </div>
+    <div class="eyebrow">河湾群岛</div>
+    <form id="departure">
+      <h1><label for="topic">今天想探索什么？</label></h1>
+      <div class="search">
+        <input id="topic" autocomplete="off" placeholder="输入想学的内容，比如光的折射" maxlength="120" required>
+        <button class="go" type="submit">生成并进入 <span aria-hidden="true">→</span></button>
+      </div>
+      <div class="samples" aria-label="离线课题示例">
+        <button type="button" data-topic="摆长如何影响单摆周期">单摆周期</button>
+        <button type="button" data-topic="欧姆定律">欧姆定律</button>
+        <button type="button" data-topic="二分查找的适用条件与区间更新">二分查找</button>
+        <button type="button" data-topic="英语问路">英语问路</button>
+      </div>
+      <p class="hint">示例可离线生成，其他课题由 AI 备课</p>
+      <p id="error" role="alert" hidden></p>
+      <button type="button" id="roam">先去群岛逛逛 <span aria-hidden="true">↗</span></button>
+    </form>
+    <section id="progress" role="status" hidden>
+      <h1 id="stage"></h1>
+      <p id="lesson"></p>
+      <progress id="meter" aria-label="课程生成进度"></progress>
+      <p id="detail"></p>
+      <div id="recovery" hidden>
+        <button type="button" id="retry" class="go">重新连接</button>
+        <button type="button" id="edit">换个课题</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

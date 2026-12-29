@@ -2,6 +2,7 @@
  * 不使用任何外部 CDN；阶段状态全部来自服务端 job.stages，前端不做假动画推进。 */
 
 import {families,pathById,resolvePath,topicFamily} from './lesson-paths.js';
+import { fetchJSON, submitCourse, followCourse } from './course-jobs.js';
 import {disciplines,identifySpecialty,specialtyById} from './learning-fields.js';
 const ALLOWED_EXT = ['.md', '.txt', '.json', '.csv', '.pdf', '.docx', '.pptx'];
 
@@ -17,8 +18,6 @@ const STAGE_LABELS = {
 
 const state = {
   file: null,
-  pollTimer: null,
-  jobId: null,
   templates: [],
   worldShells: [],
 };
@@ -66,20 +65,6 @@ function readAsDataURL(file) {
     reader.onerror = () => reject(reader.error || new Error('文件读取失败'));
     reader.readAsDataURL(file);
   });
-}
-
-async function fetchJSON(url, options) {
-  const resp = await fetch(url, options);
-  let body = null;
-  try { body = await resp.json(); } catch { body = null; }
-  if (!resp.ok) {
-    const message = body?.error || body?.message || `HTTP ${resp.status}`;
-    const err = new Error(message);
-    err.status = resp.status;
-    err.body = body;
-    throw err;
-  }
-  return body;
 }
 
 function setNote(message, isError = false) {
@@ -231,12 +216,7 @@ function initFilePicker() {
 
 /* ------------------------------ 提交与轮询 ------------------------------ */
 
-function stopPolling() {
-  if (state.pollTimer) { clearTimeout(state.pollTimer); state.pollTimer = null; }
-}
-
-function startPolling(jobId) {
-  stopPolling();
+async function startPolling(jobId) {
   $('route-preview').hidden = true;
   $('status-title').textContent = '生成进度';
   $('status-empty').hidden = true;
@@ -248,34 +228,18 @@ function startPolling(jobId) {
   setNote('可保留此页面或稍后刷新继续查看生成进度。');
   try { sessionStorage.setItem('course-job', jobId); } catch { /* 本次仍可轮询 */ }
 
-  let interruptions = 0;
-  const tick = async () => {
-    try {
-      const data = await fetchJSON(`/api/ai-course/jobs/${encodeURIComponent(jobId)}`);
-      if (interruptions) setNote('已恢复连接，正在读取生成进度。');
-      interruptions = 0;
-      const job = data.job || data;
-      renderJob(job);
-      if (job.status === 'done' || job.status === 'failed') {
-        stopPolling();
-        setNote('');
-        $('generate-btn').disabled = false;
-        if (job.status === 'done') loadWorlds();
-        return;
-      }
-      state.pollTimer = setTimeout(tick, 1200);
-    } catch (err) {
-      if ((!err.status || err.status >= 500) && ++interruptions <= 4) {
-        setNote(`暂时无法获取进度，正在重连（${interruptions}/4）…`);
-        state.pollTimer = setTimeout(tick, 1200 * interruptions);
-        return;
-      }
-      setNote(`未能读取任务进度，请刷新页面重新连接。${err.message}`, true);
-      stopPolling();
-      $('generate-btn').disabled = false;
-    }
-  };
-  tick();
+  try {
+    const job = await followCourse(jobId, (snapshot, reconnected) => {
+      if (reconnected) setNote('已恢复连接，正在读取生成进度。');
+      renderJob(snapshot);
+    }, count => setNote(`暂时无法获取进度，正在重连（${count}/4）…`));
+    setNote('');
+    if (job.status === 'done') loadWorlds();
+  } catch (err) {
+    setNote(`未能读取任务进度，请刷新页面重新连接。${err.message}`, true);
+  } finally {
+    $('generate-btn').disabled = false;
+  }
 }
 
 async function handleSubmit(e) {
@@ -299,13 +263,7 @@ async function handleSubmit(e) {
     if (courseName) body.courseName = courseName;
     Object.assign(body,planningOptions());
 
-    const resp = await fetchJSON('/api/ai-course/generate', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
-    state.jobId = resp.jobId;
-    startPolling(resp.jobId);
+    startPolling(await submitCourse(body));
     $('status-title').closest('section').scrollIntoView({ block:'start' });
   } catch (err) {
     setNote(`提交失败：${err.message}`, true);

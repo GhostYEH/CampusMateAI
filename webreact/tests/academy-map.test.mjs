@@ -72,7 +72,7 @@ test("manual entry needs no click or confirmation, even while sprinting", () => 
   const player = createMotion();
   let arrived;
   for (let i = 0; i < 30 && !arrived; i++) arrived = player.step(.13, [0, -1], 0, true).arrived;
-  assert.equal(arrived?.route, "/courses");
+  assert.equal(arrived?.route, "/classroom/world");
   player.stop();
   assert.equal(player.step(.1, [0, 0], 0).arrived, undefined);
 });

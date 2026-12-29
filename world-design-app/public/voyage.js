@@ -1,0 +1,115 @@
+import { followCourse, submitCourse } from './course-jobs.js';
+import { travelUrl } from './world-visits.js';
+
+const $ = id => document.getElementById(id);
+const reduceMotion = new URLSearchParams(location.search).get('motion') === 'off';
+if (reduceMotion) document.body.classList.add('still');
+$('harbor').src = './harbor.svg' + (reduceMotion ? '#still' : '');
+
+const stages = {
+  'course-parse': '正在准备课程',
+  'world-compose': '正在规划探索路线',
+  'schema-validation': '正在核对任务',
+  'asset-retrieval': '正在准备岛上设施',
+  'quality-control': '正在检查课堂内容',
+  'publish': '正在发布学习世界',
+  'token-summary': '正在整理课堂记录',
+};
+const samples = document.querySelectorAll('[data-topic]');
+const offline = new Set([...samples].flatMap(button => [button.dataset.topic, button.textContent]));
+for (const sample of samples) {
+  sample.onclick = () => {
+    $('topic').value = sample.dataset.topic;
+    $('error').hidden = true;
+    $('topic').focus();
+  };
+}
+
+function edit(message) {
+  $('departure').hidden = false;
+  $('progress').hidden = true;
+  $('error').hidden = !message;
+  $('error').textContent = message;
+  $('topic').focus();
+}
+
+function begin(title) {
+  $('departure').hidden = true;
+  $('progress').hidden = false;
+  $('meter').removeAttribute('value');
+  $('stage').textContent = title;
+  $('lesson').textContent = $('topic').value.trim();
+  $('detail').textContent = '';
+  $('recovery').hidden = true;
+}
+
+function reconnect(message, retry) {
+  $('stage').textContent = '暂时无法出发';
+  $('detail').textContent = message;
+  $('recovery').hidden = false;
+  $('retry').onclick = retry;
+  $('retry').focus();
+}
+
+// The course bundle can be published before the optional Web player is installed.
+// Retrying here must never start a second generation job.
+async function board(url) {
+  begin('正在前往河湾群岛');
+  try {
+    const player = await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(8000) });
+    if (!player.ok) throw new Error();
+  } catch {
+    reconnect('三维播放器尚未就绪。请确认已导出 Web 播放器，再重新连接。', () => board(url));
+    return;
+  }
+  document.body.classList.add('boarding');
+  await Promise.allSettled(document.getAnimations().filter(a => a.animationName === 'sail').map(a => a.finished));
+  // Only signal a change of layout. The topic, job and world ID stay on the studio origin.
+  window.parent.postMessage('hewan:boarding', '*');
+  location.replace(url + (reduceMotion ? '&motion=off' : ''));
+}
+
+async function observe(id) {
+  begin('正在准备课程');
+  let job;
+  try {
+    job = await followCourse(id, snapshot => {
+      $('stage').textContent = stages[snapshot.stage] || '正在准备课程';
+      const { done, total } = snapshot.progress || {};
+      if (total > 0) {
+        $('meter').max = total;
+        $('meter').value = done;
+        $('detail').textContent = `已完成 ${done} / ${total} 步`;
+      }
+    }, count => { $('detail').textContent = `正在恢复连接（${count}/4）`; });
+  } catch {
+    reconnect('暂时读不到生成进度。重新连接可继续查看本次任务。', () => observe(id));
+    return;
+  }
+  const url = travelUrl(job.worldId, true);
+  if (job.status !== 'done' || !job.result?.published || !url) {
+    edit(offline.has($('topic').value.trim())
+      ? '示例未能发布，请检查课程生成工作台后重试。'
+      : '课题未能生成。请检查 AI 服务，或选择上方的离线示例。');
+    return;
+  }
+  await board(url);
+}
+
+$('departure').onsubmit = async event => {
+  event.preventDefault();
+  if ($('departure').hidden) return;
+  const courseName = $('topic').value.trim();
+  if (courseName.length < 2) return edit('请至少输入两个字。');
+  begin('正在提交课题');
+  const mode = offline.has(courseName) ? 'deterministic' : 'ai';
+  try {
+    const id = await submitCourse({ courseName, mode, worldShell: 'shell.hewang' });
+    await observe(id);
+  } catch {
+    edit('暂时无法提交课题，请确认课程生成服务已启动。');
+  }
+};
+$('edit').onclick = () => edit('');
+$('roam').onclick = () => board(travelUrl('world.shell.hewang'));
+window.parent.postMessage('hewan:voyage-ready', '*');

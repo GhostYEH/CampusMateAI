@@ -5,6 +5,8 @@ import { classroomDestination, classroomService } from "../src/features/hewan/en
 test("only resume classroom paths after sign-in", () => {
   assert.equal(classroomDestination("/classroom"), "/classroom");
   assert.equal(classroomDestination("/classroom/live"), "/classroom/live");
+  assert.equal(classroomDestination("/classroom/world"), "/classroom/world");
+  assert.equal(classroomDestination("/classroom/world?topic=private"), "/home");
   const target = "/courses/" + encodeURIComponent("历史/2") + "/classroom";
   assert.equal(classroomDestination(target), target);
   const liveTarget = "/courses/" + encodeURIComponent("历史/2") + "/classroom/live";
