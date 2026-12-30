@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { exampleLesson } from "../src/features/classroom/examples.mjs";
-import { startLeverExample } from "../src/features/classroom/session.mjs";
+import { startLeverExample, startSession } from "../src/features/classroom/session.mjs";
 import { capabilitiesFor } from "../../iot-lab/public/study-plan.mjs";
 
 test("planner exposes optional capabilities and leaves ordinary subjects empty", () => {
