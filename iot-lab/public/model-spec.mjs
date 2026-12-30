@@ -72,6 +72,16 @@ export function modelFor(activity) {
   return {...labels,id,condition,model,range,values,timing}
 }
 
+// Build-time catalogue for the original Godot lesson player. Only the fixed
+// templates and instrument scales are eligible for a native exhibit.
+export function comparisonProfiles() {
+  return Object.entries(templates).map(([model,{unit,resultUnit}])=>modelFor({
+    interaction:{validator:'experiment.comparison',params:{
+      model,values:ranges[model].slice(0,2),inputUnit:unit,resultUnit
+    }}
+  }))
+}
+
 // A fresh, portable activity. No previous responses, imported prompts, code or device state.
 export function makeExercise(spec,x,reference) {
   if(spec.id==='binary') {

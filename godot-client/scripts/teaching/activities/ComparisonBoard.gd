@@ -5,6 +5,10 @@ signal changed
 
 const TRENDS := ["increases", "decreases", "same", "dip"]
 const RUN_SECONDS := 1.6
+const INSTRUMENT := preload("res://scripts/teaching/CourseInstrument.gd")
+const TRIAL := preload("res://scripts/teaching/activities/CourseTrial.gd")
+var _trial: TRIAL
+var _toggle: Button
 var _params: Dictionary
 var _values: Array
 var _runs: Dictionary = {}
@@ -48,6 +52,22 @@ func setup(params: Dictionary) -> void:
     _run.pressed.connect(_start_run)
     row.add_child(_run)
 
+    var profile := INSTRUMENT.profile_for(params)
+    if not profile.is_empty():
+        _toggle = Button.new()
+        _toggle.toggle_mode = true
+        _toggle.custom_minimum_size.y = 42
+        _toggle.add_theme_color_override("font_pressed_color", Palette.ink())
+        _toggle.add_theme_color_override("font_hover_pressed_color", Palette.ink())
+        _prediction.add_theme_color_override("font_disabled_color", Palette.ink())
+        _toggle.toggled.connect(_switch_trial)
+        add_child(_toggle)
+        _trial = TRIAL.new()
+        _trial.visible = false
+        add_child(_trial)
+        _trial.setup(params, profile)
+        _trial.preview.connect(_display)
+        visibility_changed.connect(_sync_display)
     _diagram = Control.new()
     _diagram.custom_minimum_size.y = 156 if ComparisonExperiment.is_optical(params.model) else 107
     _diagram.draw.connect(_draw_measurement)
@@ -58,6 +78,28 @@ func setup(params: Dictionary) -> void:
     _conclusion = _trend_picker("根据记录：" + question)
     set_process(false)
     _refresh()
+
+func _switch_trial(active: bool) -> void:
+    _trial.visible = active
+    for control in [_diagram, _readings, _conclusion, _prediction, _condition.get_parent()]:
+        control.visible = not active
+    if active:
+        var current := float(_values[_condition.selected])
+        _trial.begin(current if _runs.has(current) else _runs.keys().back())
+    _refresh()
+
+func _display(input: float, result: float) -> void:
+    if not station_activity_id.is_empty() and is_inside_tree():
+        get_tree().call_group("course_benches", "display_reading", station_activity_id, input, result)
+
+func _sync_display() -> void:
+    if _condition == null or _condition.selected < 0:
+        return
+    if _trial != null and _trial.is_visible_in_tree():
+        _trial.sync_display()
+    else:
+        var selected := float(_values[_condition.selected])
+        _display(selected, NAN if _running else float(_runs.get(selected, NAN)))
 
 func _trend_picker(prompt: String) -> OptionButton:
     var picker := OptionButton.new()
@@ -106,10 +148,11 @@ func _draw_measurement() -> void:
             _draw_optics(input, measurement, progress if active else 0.0)
             return
         "lever":
-            var pivot := Vector2(size_px.x * 0.4, 45.0)
-            var scale_px := minf(size_px.x / 40.0, 13.0)
+            var right := maxf(22.0, float(_values.max()) + 2.0)
+            var scale_px := minf((size_px.x - 26.0) / (12.0 + right), 13.0)
+            var pivot := Vector2((size_px.x - (right - 12.0) * scale_px) * 0.5, 45.0)
             _diagram.draw_colored_polygon(PackedVector2Array([pivot, pivot + Vector2(-14, 24), pivot + Vector2(14, 24)]), teal)
-            _diagram.draw_line(pivot + Vector2.LEFT * 12 * scale_px, pivot + Vector2.RIGHT * 22 * scale_px, teal, 5)
+            _diagram.draw_line(pivot + Vector2.LEFT * 12 * scale_px, pivot + Vector2.RIGHT * right * scale_px, teal, 5)
             for arm: float in [-10.0, input]:
                 var start := pivot + Vector2.RIGHT * arm * scale_px
                 var force := 2.0 if arm < 0 else measurement * progress
@@ -232,18 +275,20 @@ func _refresh() -> void:
             output = "%.2f %s" % [_runs[input], _params.get("resultUnit", "")]
         lines.append("%s %s    %s" % [str(input), _params.get("inputUnit", ""), output])
     _readings.text = "\n".join(lines)
-    if not station_activity_id.is_empty() and is_inside_tree():
-        var selected := float(_values[_condition.selected])
-        get_tree().call_group("course_benches", "display_reading", station_activity_id, selected,
-            NAN if _running else float(_runs.get(selected, NAN)))
+    if _trial != null:
+        _toggle.visible = not _runs.is_empty() and not _running
+        _toggle.text = "返回课堂测量" if _trial.visible else "河羽的追问  ·  试一试其他条件"
+    _sync_display()
     _diagram.queue_redraw()
     changed.emit()
 
 func progress_text() -> String:
+    if _trial != null and _trial.visible:
+        return "追问不计分 · 已测 %d 组" % _runs.size()
     return "已测量 %d/%d 组" % [_runs.size(), _values.size()]
 
 func is_complete() -> bool:
-    return not _running and _runs.size() == _values.size() and _conclusion.selected > 0
+    return not _running and (_trial == null or not _trial.visible) and _runs.size() == _values.size() and _conclusion.selected > 0
 
 func get_payload() -> Dictionary:
     var observations: Array = []
@@ -258,6 +303,8 @@ func reset_board() -> void:
     _running = false
     set_process(false)
     _runs.clear()
+    if _trial != null:
+        _toggle.button_pressed = false
     _prediction.select(0)
     _condition.select(0)
     _conclusion.select(0)

@@ -7,6 +7,7 @@ extends SceneTree
 
 const RIVER_CLOCK := preload("res://scripts/world_shell/WorldClock.gd")
 const WORLD_ID := "world.shell.hewang"
+const TEST_SAVE_ID := "test-world-shell-check"
 const OUT_DEFAULT := "res://../integration/world-shell-v2/test-evidence.json"
 
 var _wa: Node
@@ -29,7 +30,9 @@ func _run() -> void:
 	var save_client := root.get_node_or_null("/root/SaveClient")
 	if save_client != null:
 		save_client.world_id = WORLD_ID
-		save_client.set("_save_id", "save-" + WORLD_ID)
+		# Godot shares user:// across copies of the project with the same
+		# application name. Never target a learner's walking-world save.
+		save_client.set("_save_id", TEST_SAVE_ID)
 	_wa.select_world(WORLD_ID)
 	var spec: Dictionary = _wa.spec
 	var shell: Dictionary = spec.get("extensions", {}).get("shell", {})
@@ -510,7 +513,7 @@ func _check_save() -> void:
 	save_client.request_save()
 	for index in 30:
 		await process_frame
-	var path := "user://saves/save-" + WORLD_ID + ".json"
+	var path := "user://saves/" + TEST_SAVE_ID + ".json"
 	var exists := FileAccess.file_exists(path)
 	_check("local save file written", exists, path)
 	if exists:
@@ -519,6 +522,7 @@ func _check_save() -> void:
 		file.close()
 		_check("save JSON parses", parsed is Dictionary)
 		if parsed is Dictionary:
+			_check("save uses a separate test slot", parsed.get("saveId") == TEST_SAVE_ID)
 			_check("save worldId", str((parsed as Dictionary).get("worldId", "")) == WORLD_ID, str((parsed as Dictionary).get("worldId", "")))
 
 func _check(name: String, ok: bool, detail: String = "") -> void:

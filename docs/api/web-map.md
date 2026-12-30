@@ -8,6 +8,8 @@
 
 `/classroom/world` 内嵌课程工作台，由工作台同源页面提交课题、轮询任务和进入播放器。调用关系见[课堂世界生成与笔记预览](integration.md#课堂世界生成与笔记预览)。
 
+`/classroom` 和 `/inquiry.html` 通过 `src/features/classroom/session.mjs` 在开发环境调用同源 `POST /__classroom/lesson`。群岛实验台在自己的来源调用 `POST /api/study-plan`。本机计算、课程网关和失败处理见[本机自学课生成接口](integration.md#本机自学课生成接口)。
+
 ## Web 路由
 
 | 页面路径 | 页面 / 重定向 |

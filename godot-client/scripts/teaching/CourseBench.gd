@@ -2,6 +2,8 @@ extends Node3D
 ## The shell owns the site and collisions. A lesson can replace the exhibit
 ## inside the physics bench without changing any route, position or GLB.
 
+const INSTRUMENT := preload("res://scripts/teaching/CourseInstrument.gd")
+var _exhibit: INSTRUMENT
 var _id := ""
 var _params: Dictionary
 var _source: MeshInstance3D
@@ -54,14 +56,25 @@ func setup(activity: Dictionary) -> void:
     for y in [0.3,1.38]:
         Geo.box(self,Vector3(6.29,0.12,2.36),Vector3.UP*y,trim,"Brass",false)
     Geo.box(self,Vector3(6.45,0.18,2.5),Vector3.UP*1.53,wood,"Desk",false)
+    var model := str(_params.get("model",""))
+    var title := str(activity.get("title","")).left(16)
+    var profile := INSTRUMENT.profile_for(_params) if activity.interaction.get("validator") == "experiment.comparison" else {}
+    if not profile.is_empty():
+        _exhibit = INSTRUMENT.new()
+        add_child(_exhibit)
+        _exhibit.position.y = 1.62
+        _exhibit.setup_course(model, profile)
+        _label(Vector3(0,1.09,1.14),title,0.0052)
+        _label(Vector3(0,0.83,-1.14),title,0.006).rotation.y = PI
+        _caption = _label(Vector3(0,0.61,1.14),"",0.0049)
+        display_reading(_id,float(_params.values[0]),NAN)
+        return
     for x in [-2.85,2.85]:
         Geo.cylinder(self,0.17,0.21,3.67,Vector3(x,3.44,-0.25),teal,"Post",12,false)
         Geo.sphere(self,0.2,Vector3(x,5.33,-0.25),trim,"Finial")
         Geo.box(self,Vector3(0.16,1.02,0.08),Vector3(x,0.82,1.12),trim,"Edge",false)
     Geo.box(self,Vector3(5.55,3.65,0.21),Vector3(0,3.43,-0.25),trim,"Frame",false)
     Geo.box(self,Vector3(5.4,3.48,0.14),Vector3(0,3.43,-0.13),Color("#153745"),"Slate",false)
-    var model := str(_params.get("model",""))
-    var title := str(activity.get("title","")).left(16)
     _label(Vector3(0,4.8,0.04),title,minf(0.007,0.09/maxi(title.length(),1)))
     # The mentor stands on the opposite side of the bench from its entrance.
     Geo.box(self,Vector3(5.4,3.48,0.09),Vector3(0,3.43,-0.39),Color("#153745"),"Back",false)
@@ -96,6 +109,9 @@ func setup(activity: Dictionary) -> void:
     Geo.sphere(self,0.08,_origin,Color.WHITE,"Contact")
     display_reading(_id,float(_params.values[0]),NAN)
 
+func shows_instrument(activity_id: String) -> bool:
+    return activity_id == _id and _exhibit != null
+
 func _beam(mesh: MeshInstance3D, direction: Vector2) -> void:
     mesh.scale.x = _length
     mesh.rotation.z = -direction.angle()
@@ -104,9 +120,13 @@ func _beam(mesh: MeshInstance3D, direction: Vector2) -> void:
 func display_reading(activity_id: String, input: float, result: float) -> void:
     if _id != activity_id:
         return
-    _caption.text = "%s %s%s" % [_params.variable,str(input),_params.get("inputUnit","")]
+    _caption.text = "%s %s %s" % [_params.variable,String.num(input,3).trim_suffix(".0"),_params.get("inputUnit","")]
     if is_finite(result):
         _caption.text += "    %s %.2f%s" % [_params.observable,result,_params.get("resultUnit","")]
+    if _exhibit != null:
+        _caption.pixel_size = minf(0.0049,0.107/maxi(_caption.text.length(),1))
+        _exhibit.preview_reading(input,result)
+        return
     if _source == null:
         return
     _beam(_source,Vector2.UP.rotated(-deg_to_rad(input)))

@@ -347,29 +347,6 @@ body:not(.terminal) #studyExplanation>summary{display:none}
   .terminal:has(#modelLab:not([hidden]))>header{display:none}
 }
 
-/* Keep labels facing the reader as the camera orbits. Their positions are
-   projected from the two saddles, independently of the canvas resolution. */
-.lever-tags{position:absolute;inset:0;overflow:hidden;pointer-events:none;container-type:size}
-.lever-tags span{
-  position:absolute;transform:translate(-50%,-50%);white-space:nowrap;background:#103c40;
-  color:#fff8e4;font-size:clamp(11px,min(2.8cqw,5.15cqh),19px);font-weight:650;line-height:1.35;
-  border-radius:6px;border:1px solid #fff9d7a1;padding:.18em .53em;box-shadow:0 2px 5px #072e3721
-}
-.lever-tags span::before{
-  content:'';display:inline-block;width:.5em;height:.5em;border-radius:50%;background:#83d8ff;margin-right:.37em;vertical-align:.1em
-}
-.lever-tags span.moving::before{background:#ff8e62}
-.lever-dimension{
-  position:absolute;height:12px;color:#176b85;border-inline:1px solid;border-top:2px solid;box-sizing:border-box
-}
-.lever-dimension.moving{color:#ba4925}
-.lever-dimension::before,.lever-dimension::after{
-  content:'';position:absolute;width:7px;height:7px;border-left:2px solid;border-top:2px solid;top:-4.5px
-}
-.lever-dimension::before{left:1px;transform:rotate(-45deg)}
-.lever-dimension::after{right:1px;transform:rotate(135deg)}
-.lever-grip{position:absolute;transform:translateX(-50%);pointer-events:auto;touch-action:none;cursor:ew-resize}
-.lever-tags:has(.lever-grip:not([hidden])) span.moving:last-of-type::after{content:' ↔';color:#ffb18c}
 #leverDragHint{display:none}
 #modelLab:has(.lever-grip:not([hidden])) #leverDragHint{display:block;color:#98502b;font-size:14px;margin:4px 0}
 #modelLab #closeModel{min-width:44px;min-height:44px;color:#103c40}
@@ -439,4 +416,87 @@ main>.layout #modelLab.enlarged{
   #modelLab:not(.enlarged) #modelHint{font-size:11px;line-height:1.2}
   #modelLab.enlarged #modelTitle{font-size:15px}
   #modelLab.enlarged #modelAngles button{flex:1;padding:5px 3px;font-size:13px}
+}
+/* The same notebook follows a measurement into the transfer question. */
+#studyExperiment:not([hidden]){
+  display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;
+  background:#fff0ce;border:1px solid #dfca9c;border-radius:10px;padding:6px 8px;
+  font-size:13px;color:#664622;line-height:1.45;font-variant-numeric:tabular-nums
+}
+#studyReading{flex:1 1 120px;overflow-wrap:anywhere}
+#studyExperiment button,#review .reviewData button{
+  padding:5px 10px;color:#165549;background:#fffcf1;border-color:#c4ae7a;font-size:13px
+}
+#review .reviewData button{margin-top:9px}
+.terminal #studyExperiment{margin-bottom:4px;flex:none}
+#modelLab .model-switch button{white-space:nowrap}
+#modelLab .model-top{gap:6px}
+#modelLab .model-switch{flex:none}
+#modelLab .model-switch button:disabled{opacity:.55}
+#modelLab .model-author[hidden],#studyExperiment [hidden]{display:none}
+#modelLab .model-links{display:flex;gap:5px;flex-wrap:wrap}
+#modelQuestions:has(button:not([hidden])){border-top:1px solid #dfd6b9;padding-top:9px;margin-top:10px}
+#modelLab .model-links button,#modelLab #goalAnswers button{
+  background:#fffdf4;border-color:#cebd95;color:#194e45;font-weight:600
+}
+#modelLab .model-links button:where(:hover,[aria-expanded=true]),#modelLab #goalAnswers button[aria-pressed=true]{
+  background:#e1f0e5;border-color:#47967c
+}
+#modelLab :is(#modelTry,#modelRecall){color:#754819;background:#ffefd0;border-color:#dec286}
+#modelLab #modelContinue,#modelLab #goalSubmit{margin-left:auto;background:#125e54;color:#fffef2;border-color:#14594e;font-weight:650}
+#modelLab #modelForget{color:#705e49;font-weight:400;border-color:transparent;background:none}
+#modelQuestion{border-block:1px solid #e2c997;margin-top:10px;padding:10px 0 7px}
+.model-mentor{display:flex;align-items:center;gap:10px;font-size:15px;margin-bottom:7px}
+.model-mentor img{flex:none}
+.model-mentor small{color:#86602e;display:block;font-size:12px;margin-bottom:3px}
+.model-mentor strong,#goalWhy{
+  font-family:inherit;font-size:15px;letter-spacing:0;line-height:1.45;color:#153f3b
+}
+#modelLab :is(#modelMessage,#goalClue,#goalResult,#goalReason){
+  line-height:1.55;font-size:14px;margin:6px 0 0;color:#704721;overflow-wrap:anywhere
+}
+#modelLab p:is(#modelMessage,#goalResult,#goalReason):empty{display:none}
+#modelLab :is(#goalResult,#goalReason).met{color:#0c674e;font-weight:600}
+#modelLab #goalCheck{margin-top:10px}
+#modelLab #goalExplain{margin-top:10px;color:#2b584e}
+#modelLab #goalSubmit{width:100%}
+#modelLab #goalSubmit:disabled{display:none}
+#goalAnswers{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#goalAnswers button{flex:1 1 135px}
+#modelLab #modelComparison div{grid-template-columns:max-content 1fr max-content}
+#modelLab #modelComparison i{min-width:12px}
+#modelLab .model-tools{font-variant-numeric:tabular-nums}
+#modelLab .model-view.measuring .scene-badge{display:none}
+.layout:has(#modelLab[data-replay]) :is(.device,#studyGuide,.sensor,.record){display:none}
+#modelLab[data-replay] .model-top{background:#163f42;color:#ffecb0}
+#modelLab[data-replay] #modelFollow{color:#104e47}
+#modelLab[data-replay] #modelMessage{padding:9px;background:#fff0cf;border-radius:8px}
+@media(max-width:1180px) and (min-width:741px){
+  #modelLab.enlarged .model-top{flex-wrap:wrap}
+  #modelLab.enlarged #modelAngles{order:1;justify-content:center;flex-basis:100%}
+}
+@media(max-width:440px){
+  #modelLab .model-top{flex-wrap:wrap}
+  #modelLab .model-top .model-switch{flex-basis:100%;order:2}
+  #modelLab .model-top .model-switch button{flex:1;min-height:38px}
+  #modelLab.enlarged #modelAngles{order:3}
+}
+@media(min-width:881px) {
+  #modelLab:not(.enlarged) .model-switch button{padding:5px 7px}
+  #modelLab:not(.enlarged) .model-top{padding:9px 10px}
+  #modelLab:not(.enlarged) #modelTitle{font-size:16px;letter-spacing:0}
+  .terminal #modelLab:not(.enlarged) .model-body{min-height:0}
+  .terminal #modelLab:not(.enlarged):has(#modelQuestion:not([hidden])) .model-view{
+    min-height:clamp(226px,35dvh,340px)
+  }
+  .terminal #modelLab:not(.enlarged):has(#modelQuestion:not([hidden])) :is(.model-notes,#leverDragHint),
+  .terminal #modelLab.show-proof:not(.enlarged) #modelQuestion{display:none}
+  .terminal #modelLab.show-proof:not(.enlarged) #modelComparison b{display:none}
+  .terminal #modelLab.show-proof:not(.enlarged) #modelQuestions{margin-top:4px;padding-top:4px;border:0}
+  .terminal #modelLab.show-proof:not(.enlarged) .model-body{padding-block:7px}
+  .terminal #modelLab.show-proof:not(.enlarged) :is(#goalReason,#goalResult){font-size:13px}
+  .terminal #modelLab.show-proof:not(.enlarged) #goalExplain{margin-top:5px}
+  .terminal #modelLab:not(.enlarged) #modelQuestion{padding:6px 0;margin-top:6px}
+  .terminal #modelLab:not(.enlarged) .model-range{margin:5px 0}
+  .terminal #modelLab:not(.enlarged) #goalCheck{margin-top:6px}
 }

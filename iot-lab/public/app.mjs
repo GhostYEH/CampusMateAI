@@ -10,6 +10,7 @@ import { reviewLesson } from './review.mjs'
 import { modelLab } from './model-lab.mjs'
 import {instrumentKit} from './instruments.mjs'
 import { StudyRun, studyPlan, steps as studySteps, advice as studyAdvice } from './study-plan.mjs'
+import {studyJourney} from './journey.mjs'
 const $=id=>document.getElementById(id)
 const show=(id,value)=>$(id).textContent=value
 const deviceMode=new URLSearchParams(location.search).get('terminal')
@@ -44,7 +45,9 @@ function expand(on) {
   $('expand').setAttribute('aria-pressed',String(on))
 }
 $('expand').onclick=()=>expand(!document.body.classList.contains('expanded'))
-const models=modelLab({choose,guide:guideMessage,save:saveEvidence,create:addModelCourse})
+const models=modelLab({choose,guide:guideMessage,save:saveEvidence,create:addModelCourse,
+  canAdvance:()=>studyRun?.index===1&&session.screen?.ok===true,
+  advance:()=>$('studyNext').click(),onNote:syncExperiment})
 $('heyuTrigger').onclick=()=>{
   const root=$('heyu')
   const open=root.dataset.open==='true'
@@ -95,6 +98,7 @@ let studyAbort=null
 const studyDialog=$('studyCreate')
 const studyForm=$('studyForm')
 const studyGuide=$('studyGuide')
+const journey=studyJourney($('studyJourney'),$('studyReceipt'))
 let openAfterLoad=false
 function addModelCourse(lesson) {
   let index=courses.findIndex(c=>c.title===lesson.title&&JSON.stringify(c.interaction)===JSON.stringify(lesson.interaction))
@@ -151,8 +155,16 @@ const clock=timingDialog({
   },
   notify:notice,log
 })
-$('showReview').onclick=()=>reviewLesson(session.record.export(),saveEvidence)
-$('save').onclick=()=>saveEvidence(session.record.export())
+function labRecord(){
+  const record=session.record.export()
+  if(models.book?.entry)record.experiment=models.book.export()
+  return record
+}
+$('showReview').onclick=()=>{
+  const log=models.book
+  reviewLesson(labRecord(),saveEvidence,wrong=>models.revisit(log,wrong))
+}
+$('save').onclick=()=>saveEvidence(labRecord())
 function saveEvidence(evidence,title='河湾课堂记录'){
   const file=new Blob([JSON.stringify(evidence,null,2)],{type:'application/json;charset=utf-8'})
   const link=document.createElement('a')
@@ -261,12 +273,26 @@ function syncStudyGuide(){
   $('studyNext').disabled=!passed||finished
   $('studyNext').textContent=finished?'已完成学习':final?'完成学习':'完成本步，进入下一步'
   $('studySave').disabled=!studyRun.history.length&&!session.record.total
+  syncExperiment()
+}
+function syncExperiment(){
+  const active=studyRun?.index===1
+  const log=active?models.book:studyRun?.experiment
+  $('studyExperiment').hidden=!log||!active&&!log.entry
+  if(!log)return
+  $('studyCorrection').hidden=!log.missed
+  show('studyBench',active?'操作模型':'回看实验')
+  const result=log.currentChallenge
+  const marker=result?.correct?' · 解释正确':result?.reached?' · 已达标':''
+  show('studyReading',log.summary?log.summary+marker:log.spec.title+' · '+(log.prediction?'已预测「'+log.prediction+'」':'先观察，再试一试'))
+  $('studyBench').onclick=()=>active?$('openModel').click():models.revisit(log)
+  $('studyCorrection').onclick=()=>models.revisit(log,true)
 }
 function startGeneratedStudy(plan,origin=''){
   const match=courses.findIndex((item,i)=>item.title===plan.activities[0].title&&
     plan.activities.every((step,offset)=>JSON.stringify(step)===JSON.stringify(courses[i+offset])))
   if(match<0&&courses.length>2997)throw Error('本页活动过多，请刷新后再开课。')
-  studyAbort?.abort(); studyAbort=null
+  if(origin)cancelStudy()
   studyRun=new StudyRun(plan)
   studyRun.origin=origin
   const start=match<0?courses.length:match
@@ -279,10 +305,12 @@ function startGeneratedStudy(plan,origin=''){
   $('course').value=String(start)
   syncStudyGuide()
   loadCourse()
+  if(origin)journey.offline(origin)
   notice((origin?'已在本页导入':'已生成')+'“'+plan.topic+'”。先看讲解，再完成第一步。')
   if(terminal) {
     notice()
     $('studyExplanation').open=true
+    $('studyExplanation').scrollTop=0
     window.scrollTo(0,0)
   }
 }
@@ -293,33 +321,62 @@ function downloadStudy(prefix,data){
   link.download=prefix+data.topic.replace(/[\\/:*?"<>|]/g,'_').slice(0,36)+'.json'
   link.click(); setTimeout(()=>URL.revokeObjectURL(link.href),30000)
 }
+function cancelStudy(){
+  studyAbort?.abort()
+  studyAbort=null
+  $('studyGenerate').disabled=false
+}
 async function generateStudy(){
+  if(studyAbort)return
   const topic=$('studyTopic').value.trim()
   const level=$('studyLevel').value
   const notes=$('studyNotes').value
   if(!topic){$('studyCreateStatus').textContent='请先输入想学习的课题。';$('studyTopic').focus();return}
   $('studyGenerate').disabled=true
-  $('studyCreateStatus').textContent='正在整理讲解、动手任务和迁移题，并复核答案。等待时可以取消。'
-  studyAbort=new AbortController()
+  $('studyCreateStatus').textContent='正在准备这堂课，等待时可以取消。'
+  const control=studyAbort=new AbortController()
+  const trip=journey.start({hasNotes:!!notes.trim()})
   try {
-    const response=await fetch('/api/study-plan',{method:'POST',headers:{'Content-Type':'application/json','X-Lab-Action':'generate'},body:JSON.stringify({topic,level,notes}),signal:studyAbort.signal})
-    const data=await response.json().catch(()=>({}))
-    if(!response.ok)throw Error(data.error||'生成失败，请稍后重试。')
-    startGeneratedStudy(studyPlan(data.plan)); studyDialog.close()
+    const response=await fetch('/api/study-plan',{method:'POST',headers:{'Content-Type':'application/json','X-Lab-Action':'generate'},body:JSON.stringify({topic,level,notes}),signal:control.signal})
+    control.signal.throwIfAborted()
+    trip.response(response.status)
+    const data=await response.json()
+    control.signal.throwIfAborted()
+    if(!response.ok)throw Error(data?.error||'生成失败，请稍后重试。')
+    trip.check()
+    const plan=studyPlan(data?.plan)
+    trip.open(plan.source)
+    startGeneratedStudy(plan)
+    trip.done()
+    studyDialog.close()
   } catch(err) {
-    if(err.name!=='AbortError') $('studyCreateStatus').textContent=err.message
-  } finally {studyAbort=null;$('studyGenerate').disabled=false}
+    trip.fail(control.signal.aborted)
+    if(studyAbort===control)show('studyCreateStatus',err instanceof SyntaxError?'课程响应不完整，请重试。':
+      err instanceof TypeError?'无法读取课程，请检查连接后重试。':err.message)
+  } finally {
+    if(studyAbort===control){
+      studyAbort=null
+      $('studyGenerate').disabled=false
+    }
+  }
 }
-$('newStudy').onclick=()=>{studyDialog.showModal();$('studyCreateStatus').textContent='';if(!terminal)setTimeout(()=>$('studyTopic').focus(),0)}
-studyDialog.oncancel=()=>studyAbort?.abort()
+$('newStudy').onclick=()=>{journey.reset();studyDialog.showModal();$('studyCreateStatus').textContent='';if(!terminal)setTimeout(()=>$('studyTopic').focus(),0)}
+studyDialog.oncancel=cancelStudy
+studyForm.addEventListener('input',()=>{if(!studyAbort)journey.reset()})
 studyForm.addEventListener('submit',event=>{event.preventDefault();generateStudy()})
-$('studyCreateClose').onclick=()=>{studyAbort?.abort();studyDialog.close()}
-$('studyCancel').onclick=()=>{studyAbort?.abort();studyDialog.close()}
-$('studySave').onclick=()=>{if(studyRun)downloadStudy('河湾自学报告-',studyRun.report(session.record))}
+$('studyCreateClose').onclick=$('studyCancel').onclick=()=>{cancelStudy();studyDialog.close()}
+$('studySave').onclick=()=>{
+  if(!studyRun)return
+  const report=studyRun.report(session.record)
+  const log=studyRun.experiment??models.book
+  if(log?.entry)report.experiment=log.export()
+  downloadStudy('河湾自学报告-',report)
+}
 $('studyPack').onclick=()=>{if(studyRun)downloadStudy('河湾课程包-',studyPlan(studyRun.plan))}
 $('studyNext').onclick=()=>{
   if(!studyRun||$('studyNext').disabled)return
   studyRun.archive(session.record)
+  if(studyRun.index===1)studyRun.experiment=models.book
   if(studyRun.index>=studyCourses.length-1){
     studyRun.completedRevision=session.record.version
     syncStudyGuide()
@@ -370,6 +427,7 @@ if(terminal) {
     const button=e.target.closest('button')
     if(!button||studyAbort)return
     $('studyTopic').value=button.textContent
+    journey.reset()
     studyHint()
   }
   $('terminalCheck').onclick=()=>{
@@ -441,7 +499,7 @@ window.hewangLab=Object.assign(session.bridge,{
       $(target).focus({preventScroll:true})
       return
     }
-    if(!session.canAct)return
+    if(!session.canAct||models.replaying)return
     if(action.startsWith('robot:')&&models.view?.kind==='binary')models.chooseNumber(Number(action.slice(6)))
     else if(action.startsWith('key:'))choose(Number(action.slice(4)))
     else if(['left','right','press'].includes(action))dialInput({left:'L',right:'R',press:'P'}[action])
@@ -514,7 +572,7 @@ function display(packet,observation) {
   $('feedback').className=screen.ok===true?'good':screen.ok===false||screen.feedback.startsWith('再想')?'warn':''
   guideMessage(screen.ok===true?'完成得很好。把这次结果和灯环状态一起记下来吧。':screen.ok===false?'再观察一次题目条件，河羽陪你重新试。':touchOnly?'看看桌上的模型，轻触下方选项作答。':'先看灯环颜色，再用旋钮选中答案。',screen.ok===true?'success':screen.ok===false?'alert':'info')
   log('↓ binding/dial · v'+packet.rev+' #'+packet.seq+' · '+screen.mode+' · '+screen.progress+(screen.ok===true?' · 通过':''))
-  models.show(packet,observation,session.activity)
+  models.show(packet,observation,session.activity,last)
   syncStudyGuide()
   if(openAfterLoad) {
     openAfterLoad=false
@@ -535,7 +593,7 @@ function spin(dir) {
   reflect()
 }
 function choose(index,physical=false) {
-  if(inspection.active||clock.active||$('review').open)return
+  if(inspection.active||clock.active||$('review').open||models.replaying)return
   if(session.canAct)focusCue.input()
   session.choose(index,physical)
 }

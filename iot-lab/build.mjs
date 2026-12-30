@@ -3,8 +3,21 @@ import { cpSync,existsSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,realpa
 import { spawnSync } from 'node:child_process'
 import path from 'node:path'
 import { tmpdir } from 'node:os'
+import { instrumentKit } from './public/instruments.mjs'
+import { comparisonProfiles } from './public/model-spec.mjs'
+import { guideFor } from './public/investigation.mjs'
 
 export const bin=process.env.GODOT_BIN || 'godot'
+
+// The player has no access to the student's browser or Node at runtime.
+// Bundle only authored geometry and prompts, never a generated lesson or code.
+export function courseInstruments() {
+  return Object.fromEntries(comparisonProfiles().map(spec=>{
+    const {id,unit,resultUnit,range}=spec
+    const {question,hint,limit,rising=false,explain}=guideFor(spec,{value:range[0]})
+    return [id,{unit,resultUnit,range,question,hint,limit,rising,explain,kit:instrumentKit(id)}]
+  }))
+}
 
 function run(dir,args) {
   const r=spawnSync(bin,['--headless','--path',dir,...args],{
@@ -44,6 +57,7 @@ function buildStage(work, game, target, player) {
       recursive:true,filter:src=>!['.godot','tests','.git','screenshots'].includes(path.basename(src))
     })
   }
+  if(player)writeFileSync(path.join(work,'assets/garden/course-instruments.json'),JSON.stringify(courseInstruments()))
   const settings=readFileSync(path.join(game,'project.godot'),'utf8')
   const main='run/main_scene="res://scenes/Main.tscn"'
   if(!settings.includes(main))throw Error('正式场景入口已更改，需核对后再导出。')
@@ -63,6 +77,7 @@ function buildStage(work, game, target, player) {
   }
   if(!pack.includes('scenes/IotLab.tscn')||!pack.includes('scripts/teaching/IotLab.gd'))throw Error('导出文件缺少物联网入口。')
   if(player && !pack.includes('scenes/Main.tscn'))throw Error('导出文件缺少课程入口。')
+  if(player && !pack.includes('assets/garden/course-instruments.json'))throw Error('课程器材未打包，请检查导出预设。')
   mkdirSync(target,{recursive:true})
   for(const entry of readdirSync(output,{withFileTypes:true})){
     if(entry.isFile()&&entry.name.startsWith('index.'))cpSync(path.join(output,entry.name),path.join(target,entry.name))

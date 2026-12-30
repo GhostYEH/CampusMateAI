@@ -8,7 +8,7 @@ function node(tag,text,css=''){
   if(text!==undefined)el.textContent=text
   return el
 }
-export function reviewLesson(record,save){
+export function reviewLesson(record,save,replay){
   const panel=document.getElementById('review')
   const box=document.getElementById('reviewBody')
   const s=record.summary
@@ -21,6 +21,26 @@ export function reviewLesson(record,save){
   meta.append(node('b',status),node('span',s.actions+' 次操作'),node('span',s.submissions+' 次提交'))
   if(s.score)meta.append(node('span',s.score))
   box.append(meta)
+  if(record.experiment?.comparison) {
+    const {prediction,comparison,firstCorrection,challenge}=record.experiment
+    const group=node('section',undefined,'reviewData')
+    group.append(node('h3','实验手账'))
+    if(prediction)group.append(node('p','最初预测 · '+prediction))
+    group.append(node('p',comparison.summary,'readings'))
+    if(firstCorrection)group.append(node('p',firstCorrection))
+    if(challenge){
+      group.append(node('p','导师追问 · '+challenge.question))
+      group.append(node('p',challenge.summary+'　'+(challenge.reached?'条件达成':'还需调整')))
+      if(challenge.selected)group.append(node('p','我选了「'+challenge.selected+'」'+(challenge.correct?'，解释正确。':'，再想想。')+challenge.why))
+    }
+    group.append(node('small',record.experiment.note))
+    if(replay){
+      const open=node('button',firstCorrection?'回到首次错选':'回看这组参数')
+      open.onclick=()=>{panel.close();replay(!!firstCorrection)}
+      group.append(open)
+    }
+    box.append(group)
+  }
   if(record.timing?.kind==='comparison'){
     const {clock,valuesMs,labels,lesson,prediction}=record.timing
     const group=node('section',undefined,'reviewData')

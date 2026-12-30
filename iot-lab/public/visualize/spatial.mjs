@@ -2,7 +2,7 @@
 // ES module adaptation for a second, embedded viewport. Use the four lights without
 // a separate environment render, and draw on demand when a model is paused.
 import * as THREE from 'three'
-import {OrbitControls} from '/three/OrbitControls.js'
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 
 const tones={clayLight:0xf1f0ea,clayMid:0xd6d4cc,clayDark:0x9b9991,graphite:0x4b4e54}
 export function createClayMaterial(tone='clayLight') {

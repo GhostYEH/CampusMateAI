@@ -4,8 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>河湾学苑 · 物联网实验室</title>
 <link rel="icon" href="data:,"><link rel="stylesheet" href="/lab.css">
-<link rel="stylesheet" href="/model-lab.css">
-<script type="importmap">{"imports":{"three":"/three/three.module.js"}}</script>
+<link rel="stylesheet" href="/scene-tags.css"><link rel="stylesheet" href="/model-lab.css">
+<link rel="stylesheet" href="/journey.css">
+<script type="importmap">{"imports":{"three":"/three/three.module.js","three/addons/geometries/RoundedBoxGeometry.js":"/three/RoundedBoxGeometry.js","three/addons/controls/OrbitControls.js":"/three/OrbitControls.js"}}</script>
 <script src="/mqtt.min.js"></script><script type="module" src="/app.mjs"></script>
 </head>
 <body>
@@ -61,6 +62,7 @@
          <div class="model-switch" aria-label="实验模式" role="group">
            <button id="modelFollow" aria-pressed="true">课堂同步</button>
            <button id="modelFree" aria-pressed="false">自由探索</button>
+           <button id="modelCoach" aria-pressed="false">导师追问</button>
          </div>
          <button id="closeModel" title="收起模型，返回课堂" aria-label="收起模型，返回课堂">×</button>
        </div>
@@ -77,6 +79,15 @@
        <div class="model-body">
          <div id="modelMeters"><span id="modelInput"></span><b id="modelOutput"></b></div>
          <div class="model-notes"><span id="modelCondition"></span><span id="modelFormula"></span></div>
+         <section id="modelQuestion" hidden aria-labelledby="goalText">
+           <div class="model-mentor">
+             <img src="/assets/campus/heyu/Heyu.svg" alt="" width="42" height="42">
+             <div><small id="goalWho"></small><strong id="goalText"></strong></div>
+           </div>
+           <div class="model-links"><button id="goalHint" aria-expanded="false">给我提示</button>
+           <button id="goalFocus" aria-expanded="false"></button></div>
+           <p id="goalClue" hidden></p>
+         </section>
          <div id="modelStrip" hidden aria-label="机器人编号"></div>
          <div id="modelExplore" hidden>
            <p id="leverDragHint">左右拖动红色砝码，调整右臂长度。</p>
@@ -98,6 +109,23 @@
          <div id="modelSamples" hidden aria-label="课堂测量与回放"></div>
          <div id="modelStatus" role="status"></div>
          <div id="modelActions"></div>
+         <section id="goalCheck" hidden>
+           <button id="goalSubmit">验证这一格</button>
+           <p id="goalResult" role="status"></p>
+           <div id="goalExplain" hidden>
+             <strong id="goalWhy"></strong>
+             <div id="goalAnswers"></div>
+             <p id="goalReason" role="status"></p>
+           </div>
+         </section>
+         <div id="modelQuestions" class="model-links">
+           <button id="modelTry" hidden></button><button id="modelUndo" hidden>撤销试调</button>
+           <button id="modelWrong" hidden>回到首次错选</button>
+           <button id="modelRemember" hidden title="只在此浏览器保存这台器材的一组参数">记住这组参数</button>
+           <button id="modelRecall" hidden>上次的参数</button><button id="modelForget" hidden>清除书签</button>
+           <button id="modelContinue" hidden>进入迁移题</button>
+         </div>
+         <p id="modelMessage" role="status"></p>
        </div>
      </section>
    </div>
@@ -116,9 +144,15 @@
    <section id="studyGuide" class="study-guide" hidden aria-live="polite">
     <div class="study-head"><div><small id="studyKicker">自学路线</small><h2 id="studyTitle"></h2></div><span id="studyStep"></span></div>
     <p id="studyGoal"></p>
+    <div id="studyExperiment" hidden>
+      <span id="studyReading"></span>
+      <button id="studyBench">观察器材</button>
+      <button id="studyCorrection" hidden>回到首次错选</button>
+    </div>
     <details id="studyExplanation" open><summary>讲解与易错点</summary>
      <div id="studyCards" class="study-cards"></div>
      <p id="studyPitfall" class="study-pitfall"></p>
+     <details id="studyReceipt" hidden></details>
     </details>
     <div class="study-actions"><button id="studyNext" disabled>完成本步，进入下一步</button><button id="studySave" disabled>导出学习报告</button></div>
    </section>
@@ -207,6 +241,7 @@
   <select id="studyLevel"><option value="start">第一次学</option><option value="practice">已经学过，想巩固</option><option value="challenge">想练习边界和反例</option></select>
   <label for="studyNotes">可选学习材料 <small>把课本要点或自己的笔记贴在这里，最多 1500 字</small></label>
   <textarea id="studyNotes" maxlength="1500" rows="5" placeholder="有材料时，生成内容会优先围绕这些要点。没有也可以直接生成。"></textarea>
+  <details id="studyJourney" hidden></details>
   <p id="studyCreateStatus" role="status"></p>
   <div class="timeActions"><button type="button" id="studyCancel">先不生成</button><button type="submit" id="studyGenerate">开始生成</button></div>
  </form>

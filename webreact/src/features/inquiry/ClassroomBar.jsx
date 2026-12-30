@@ -23,7 +23,7 @@ function studyHint({ task, passed }) {
   return "试着用自己的话说一遍题目。找出一个已知条件，看看它能帮你排除哪个选项。";
 }
 
-export function ClassroomBar({ frameRef, src, children, selfStudy = false, activity = null, onEvidence, readingTask = "" }) {
+export function ClassroomBar({ frameRef, src, children, selfStudy = false, activity = null, onEvidence, readingTask = "", collapsed = false }) {
   const origin = src ? new URL(src, location.href).origin : "";
   const [lesson, setLesson] = useState(null);
   const [offline, setOffline] = useState(false);
@@ -164,7 +164,11 @@ export function ClassroomBar({ frameRef, src, children, selfStudy = false, activ
     send("cue");
   }, [send]);
 
-  const running = mode === "starting" || mode === "on";
+  // A collapsed lab keeps its course binding but releases the camera.
+  useEffect(() => {
+    if (collapsed) { stop(); setOpen(null); }
+  }, [collapsed, stop]);
+  const running = !collapsed && (mode === "starting" || mode === "on");
   useEffect(() => {
     if (!running) return;
     const control = new AbortController();

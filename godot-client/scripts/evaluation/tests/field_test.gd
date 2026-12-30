@@ -64,6 +64,50 @@ func _check_exploration() -> void:
     workspace.show_result(result)
     _check(not workspace._review_model.visible and workspace._finished,"Completed activity reopened")
 
+func _check_course_instruments() -> void:
+    const BENCH := preload("res://scripts/teaching/CourseBench.gd")
+    const INSTRUMENT := preload("res://scripts/teaching/CourseInstrument.gd")
+    if not FileAccess.file_exists(INSTRUMENT.CATALOGUE):
+        print("No player catalogue, using the editor's original activity boards.")
+        return
+    for sample in [
+        ["lever",[5,10,20],"cm","N",25], ["sliding-friction",[0.15,0.3,0.6],"","m",0.31],
+        ["ohm-current",[3,6,12],"Ω","A",12], ["pendulum-period",[0.25,0.5,1],"m","s",0.65],
+    ]:
+        var params := {"model":sample[0],"values":sample[1],"inputUnit":sample[2],"resultUnit":sample[3],
+            "variable":"x","observable":"y","prompt":"follow"}
+        var item := _activity("bench." + sample[0], "experiment.comparison", params)
+        var board = workspace._board
+        var table := BENCH.new()
+        root.add_child(table)
+        table.setup(item)
+        _check(table._exhibit != null and table._exhibit._projected.is_empty(), "Exhibit or stray collider " + sample[0])
+        _check(not board._toggle.visible and not table._exhibit._state.showResult, "Result leaked before a run")
+        board._prediction.select(1)
+        board._condition.select(1)
+        board._start_run()
+        board._process(1.7)
+        var log_before: Dictionary = board._runs.duplicate()
+        _check(board._toggle.visible and table._exhibit._state.showResult, "Observation did not unlock the challenge")
+        board._toggle.button_pressed = true
+        var trial = board._trial
+        trial._slider.value = sample[4] - trial._slider.step
+        trial._check()
+        _check(not trial._reason.visible, "Accepted a value below the threshold")
+        trial._slider.value = sample[4]
+        trial._check()
+        trial._interpret(int(trial._profile.explain.answer) + 1)
+        _check(trial._reason.visible and trial._feedback.text.ends_with(trial._profile.explain.why), "No boundary proof " + sample[0])
+        _check(is_equal_approx(table._exhibit._state.x,sample[4]) and board._runs == log_before and workspace._submit.disabled,
+            "Trial did not move the exhibit independently of grading")
+        board._toggle.button_pressed = false
+        _check(is_equal_approx(table._exhibit._state.x,sample[1][1]) and board._runs == log_before, "Lost the original measurement")
+        board.reset_board()
+        _check(not table._exhibit._state.showResult and not board._toggle.visible, "Reset retained readings")
+        table.free()
+        params.inputUnit = "wrong"
+        _check(INSTRUMENT.profile_for(params).is_empty(), "An incompatible unit received an exhibit")
+
 func _run() -> void:
     workspace = load("res://scripts/teaching/ActivityWorkspace.gd").new()
     root.add_child(workspace)
@@ -170,5 +214,6 @@ func _run() -> void:
             _check(bench._output.visible and absf(bench._output.rotation_degrees.z - 30.0) < 0.01,"Bench did not follow the selected angle")
             b.reset_board()
             _check(not bench._output.visible and workspace._submit.disabled,"Reset retained a measured ray")
+    _check_course_instruments()
     print("FIELD TESTS ",checked," CHECKED, ",failures," FAILED")
     quit(1 if failures else 0)

@@ -1,5 +1,5 @@
 /* The course is the primary classroom. The device is a bounded optional panel. */
-.online-classroom{min-height:100dvh;padding:84px clamp(18px,4vw,68px) 42px;background:radial-gradient(circle at 12% 5%,#e8f6ef 0,transparent 32rem),#f5f7f3;color:#173f3a;font-family:"Noto Sans SC","Microsoft YaHei UI","PingFang SC",sans-serif}
+.online-classroom{min-height:100dvh;padding:28px clamp(18px,4vw,68px) 42px;background:radial-gradient(circle at 12% 5%,#e8f6ef 0,transparent 32rem),#f5f7f3;color:#173f3a;font-family:"Noto Sans SC","Microsoft YaHei UI","PingFang SC",sans-serif}
 .page-frame.online-page{padding:0;max-width:none;overflow-wrap:anywhere}
 .online-page .online-classroom{padding-top:clamp(22px,3vw,40px)}
 .online-classroom,.online-classroom *{box-sizing:border-box}
@@ -38,18 +38,28 @@
 .online-examples button:hover{border-color:#73ad98;background:#effaf2}
 .online-examples button span{font-size:11px;color:#77958c}
 .online-main{max-width:1120px;margin:0 auto}
-.online-stepper{display:flex;justify-content:space-between;gap:10px;padding:0;margin:0 0 15px;list-style:none}
-.online-stepper li{display:flex;align-items:center;gap:7px;color:#879b95;font-size:13px}
-.online-stepper li:after{content:"";width:min(11vw,105px);height:1px;margin-left:4px;background:#d5e2dc}
+.online-track{display:flex;align-items:center;gap:22px;background:#103e39;border-radius:14px;padding:8px 12px 8px 18px}
+.online-track .inquiry-reading{padding:0;border:0;background:none}
+.online-step-body,.experiment-bench,.experiment-lesson>.online-task{scroll-margin-top:14px}
+.online-page .online-step-body,.online-page .experiment-bench,.online-page .experiment-lesson>.online-task{scroll-margin-top:76px}
+.online-stepper{display:flex;flex:1;justify-content:space-between;gap:9px;padding:0;margin:0;list-style:none}
+.online-stepper li{display:flex;align-items:center;gap:7px;color:#c0d5ce;font-size:13px;white-space:nowrap}
+.online-stepper li:not(:last-child){flex:1}
+.online-stepper li:after{content:"";flex:1;height:1px;margin-left:4px;background:#548078}
 .online-stepper li:last-child:after{display:none}
 .online-stepper span{display:grid;place-items:center;width:25px;height:25px;border:1px solid #cddbd4;border-radius:50%;background:#fff;color:#718a82;font-weight:700}
-.online-stepper .current{color:#145d52;font-weight:700}
-.online-stepper .current span{border-color:#197564;color:#fff;background:#197564}
-.online-stepper .done span{border-color:#8bc6ab;color:#fff;background:#3d9b78}
-.online-lesson-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding:20px 22px;margin-bottom:14px;border:1px solid #d6e5db;border-radius:17px;background:linear-gradient(110deg,#eef9f0,#fffdf7)}
-.online-lesson-head>div>span{font-size:12px;color:#5d8176}
-.online-lesson-head h2{font-size:19px;line-height:1.5;margin:6px 0 0}
-.online-lesson-head>p{max-width:360px;margin:0;color:#86613b;font-size:13px;line-height:1.55}
+.online-stepper .current{color:#ffe0a3;font-weight:700}
+.online-stepper .current span{border-color:#ffe0a3;color:#593913;background:#ffe0a3}
+.online-stepper .done span{border-color:#8bc6ab;color:#fff;background:#25715d}
+.online-lesson-head{display:flex;align-items:baseline;justify-content:space-between;gap:18px;padding:14px 6px}
+.online-lesson-head>div{display:flex;align-items:baseline;gap:10px}
+.online-lesson-head>div>span{font-size:13px;color:#486c63;flex:none}
+.online-lesson-head h2{font-size:16px;line-height:1.5;margin:0}
+.online-lesson-head details,.online-evidence{max-width:372px;color:#79552e;font-size:14px;line-height:1.55}
+.online-lesson-head details{flex:none;max-width:38%}
+.online-evidence{margin-bottom:12px}
+.online-lesson-head summary,.online-evidence summary{cursor:pointer;font-weight:600}
+.online-lesson-head p,.online-evidence p{margin:6px 0}
 .online-explain,.online-task{padding:clamp(20px,3vw,31px);border:1px solid #d6e4da;border-radius:18px;background:#fffefb;box-shadow:0 10px 32px #214d3a09}
 .online-card-label,.online-task-meta{display:flex;justify-content:space-between;gap:10px;color:#4d8575;font-size:12px;font-weight:700}
 .online-explain h3,.online-task h3{font-size:clamp(19px,2.4vw,27px);line-height:1.45;margin:16px 0 18px}
@@ -90,7 +100,129 @@
 .online-device{margin-top:15px;overflow:hidden;border:1px solid #cddfd5;border-radius:16px;background:#fff}
 .online-device>.inquiry-bar{border-radius:15px 15px 0 0}
 .online-device>iframe{display:block;width:100%;height:680px;border:0}
-.online-footer{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:18px;color:#6a827b;font-size:12px}
+.online-footer{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-top:18px;color:#41675f;font-size:13px}
+.online-preparation{min-width:0;max-width:100%;line-height:1.6;color:#315f56}
+.online-create .online-preparation{margin-block:12px;border-block:1px solid #c9ddd2;font-size:14px}
+.online-preparation summary{padding:8px 0;cursor:pointer;font-weight:600}
+.online-preparation span{margin-left:12px;font-weight:400;font-variant-numeric:tabular-nums}
+.online-preparation ol,.online-preparation p{margin:0 0 10px;padding:0;list-style:none}
+.online-preparation li{display:flex;justify-content:space-between;gap:8px;line-height:2}
 .online-device .inquiry-title .hewan-classroom-status{max-width:min(38vw,480px)}
+
+.online-experiments{display:flex;align-items:center;gap:7px;flex-wrap:wrap;color:#164d43;margin-bottom:23px;font-size:14px}
+.online-experiments>b{margin-right:5px}
+.online-experiments button{display:flex;align-items:center;justify-content:center;gap:6px;flex:1 0 auto;min-height:43px;padding:9px 10px;border-radius:11px;border:1px solid #adcfc2;background:#f3f9f3;color:#12594e;font:inherit;font-weight:600;cursor:pointer}
+.online-experiments button:hover:not(:disabled){background:#d7f2e5;border-color:#47917d}
+.online-classroom:has(.online-main){padding-top:18px}
+.online-classroom:has(.online-main)>.online-header{margin-bottom:12px;align-items:center}
+.online-classroom:has(.online-main)>.online-header h1{font-size:clamp(22px,3vw,30px);margin:4px 0 0}
+.experiment-workspace{display:grid;grid-template-columns:minmax(0,1.23fr) minmax(0,1fr);gap:14px;align-items:start;container-type:inline-size}
+.experiment-bench,.experiment-guide{border:1px solid #cbded3;border-radius:18px;background:#fffefb;box-shadow:0 10px 32px #214d3a09;overflow:hidden}
+.experiment-bench{font-size:14px;font-variant-numeric:tabular-nums}
+.experiment-lesson{display:grid;gap:12px;min-width:0}
+.experiment-lesson :is(.online-explain,.online-task){padding:clamp(16px,2vw,23px);min-width:0}
+.experiment-lesson h3{margin:11px 0 14px;font-size:clamp(17px,2vw,21px)}
+.experiment-lesson .online-options{gap:7px}
+.experiment-lesson .online-option{padding:9px 11px;font-size:15px;align-items:center}
+.experiment-lesson :is(.online-example,.online-feedback,.online-explain>p){font-size:15px;line-height:1.68}
+.experiment-lesson .online-task>.online-primary{margin-top:13px}
+.experiment-lesson .online-actions{margin-top:15px}
+.experiment-workspace :is(button,input):focus-visible,.online-experiments button:focus-visible{outline:3px solid #bf761a;outline-offset:2px}
+.experiment-workspace :is(.experiment-bench,.experiment-guide) button{display:inline-flex;align-items:center;justify-content:center;gap:4px;background:#fffef9;border:1px solid #c5d9d0;border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;line-height:1.45;color:#225b53;cursor:pointer}
+.experiment-workspace :is(.experiment-bench,.experiment-guide) button:hover:where(:not(:disabled,[aria-pressed=true],[aria-expanded=true])){border-color:#459884;background:#effaf4}
+.experiment-workspace :is(.experiment-bench,.experiment-guide) button:is([aria-pressed=true],[aria-expanded=true]){background:#145e53;border-color:#145e53;color:#fffdef}
+.experiment-workspace :is(.experiment-bench,.experiment-guide) button:disabled{cursor:default;color:#607971;background:#f3f6f1}
+.experiment-caption,.experiment-telemetry,.experiment-row,.experiment-views,.experiment-buttons,.experiment-mentor,.experiment-range{display:flex;align-items:center;gap:7px}
+.experiment-caption,.experiment-telemetry,.experiment-row{justify-content:space-between;flex-wrap:wrap}
+.experiment-caption,.experiment-telemetry{padding:10px 16px;color:#3f695e;font-size:12px}
+.experiment-caption strong,.experiment-caption span,.experiment-samples button span{display:inline-flex;align-items:center;gap:6px}
+.experiment-caption strong{font-size:16px;color:#16554b}
+.experiment-scene{position:relative;background:radial-gradient(circle at 2px 2px,#22654f13 1px,transparent 1.2px) 0 0/16px 16px,radial-gradient(ellipse at 50% 30%,#fffef2,#e3f1e7 68%,#d2e9de);border-bottom:1px solid #cedfd4}
+.experiment-canvas{position:relative;height:clamp(225px,29cqw,335px)}
+.experiment-canvas canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+.experiment-canvas canvas:active{cursor:grabbing}
+.experiment-loading{font-size:14px;line-height:1.6;text-align:center;padding:14px 18px;color:#365e57;margin:0}
+.experiment-canvas:not([hidden])+.experiment-loading{position:absolute;inset:48% 0 auto}
+.experiment-views,.experiment-buttons{flex-wrap:wrap}
+.experiment-views{padding:9px 12px 12px;justify-content:center;gap:5px}
+.experiment-workspace .experiment-views button,.experiment-workspace .experiment-telemetry button{font-size:12px;padding:5px 9px}
+.experiment-telemetry{padding-block:0 10px;min-height:29px}
+.experiment-instrument{padding:13px 16px 15px}
+.experiment-instrument p,.experiment-guide p,.experiment-progress p{margin:0;line-height:1.6}
+.experiment-instrument>p{display:flex;justify-content:space-between;flex-wrap:wrap;gap:3px 12px;color:#446b63;font-size:13px}
+.experiment-instrument>p span{font-weight:600;color:#205b4f}
+.experiment-samples{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:7px;margin-top:11px}
+.experiment-workspace .experiment-samples button{display:flex;flex-direction:column;padding:7px 5px;gap:1px;min-width:0}
+.experiment-workspace .experiment-samples button:not(.active){border-style:dashed;border-color:#79a992;color:#36685e;background:#f0f9f3}
+.experiment-workspace .experiment-samples button.active:not([aria-pressed=true]){background:#f6f6ee}
+.experiment-workspace .experiment-samples button.active b{font-size:15px}
+.experiment-variable,.experiment-route,.experiment-evidence{margin-top:12px;padding-top:10px;border-top:1px solid #deebe2}
+.experiment-variable label{font-size:14px}
+.experiment-variable label b{color:#11594e;font-size:16px}
+.experiment-variable p,.experiment-route small{color:#456d63;font-size:13px}
+.experiment-range{gap:10px;font-size:12px;color:#426d60}
+.experiment-range input{min-width:0;flex:1;margin:0;height:34px;accent-color:#137467;cursor:ew-resize}
+.experiment-comparison{display:grid;gap:5px}
+.experiment-comparison>div{display:grid;grid-template-columns:82px 1fr 87px;align-items:center;gap:8px;font-size:13px}
+.experiment-comparison b{text-align:right;font-size:14px}
+.experiment-comparison i{display:block;height:9px;overflow:hidden;border-radius:5px;background:#e4eee8}
+.experiment-comparison i i{background:#258074}
+.experiment-comparison>div+div i i{background:#df9c37}
+.experiment-progress{background:#eff7ef;border-radius:11px;padding:11px 13px;color:#215f53;font-size:14px;margin-bottom:12px}
+.experiment-progress span{margin-left:12px}
+.experiment-progress p{margin-top:4px;font-size:13px}
+.experiment-guide{padding:15px 17px;background:linear-gradient(135deg,#fffbef,#fffdf8);border-color:#e5dabb;color:#53462c;font-size:14px}
+.experiment-guide .experiment-mentor{gap:11px}
+.experiment-mentor img{flex:none;object-fit:contain}
+.experiment-mentor b{font-size:12px;color:#82612a}
+.experiment-mentor p{font-size:16px;font-weight:600;margin-top:2px;color:#304f46}
+.experiment-buttons,.experiment-guide>p,.experiment-explain,.experiment-evidence p{margin-top:9px}
+.experiment-workspace .experiment-guide button{background:#fffef9;border-color:#d7d6bf;padding:6px 9px}
+.experiment-guide .reached{font-weight:700;color:#0c6552}
+.experiment-explain{display:grid;gap:7px;border-top:1px solid #e6dfc6;padding-top:10px}
+.experiment-evidence{font-size:14px}
+.experiment-summary{color:#135f51;font-weight:600}
+.experiment-numbers{display:grid;grid-template-columns:repeat(15,1fr);gap:3px;margin:9px 0}
+.experiment-workspace .experiment-numbers button{padding:6px 0;min-width:0;background:#d8f2e7}
+.experiment-workspace .experiment-numbers button.excluded{background:#f3f5f2;color:#6c7873;border-color:transparent;text-decoration:line-through}
+.experiment-workspace .experiment-numbers button.midpoint{background:#ffe199;color:#654816;font-weight:700;border-color:#e0ae54}
+@media(max-width:870px){
+  .online-track{display:grid;gap:8px;padding:12px}
+  .online-track .inquiry-tools{width:100%;justify-content:space-between}
+  .online-track .inquiry-popover{right:0}
+  .experiment-lesson{display:contents}
+  .experiment-lesson>:is(.online-task,.online-explain){order:-1}
+  .experiment-workspace{grid-template-columns:minmax(0,1fr)}
+  .experiment-canvas{height:clamp(205px,56vw,340px)}
+  .online-create-copy{flex-wrap:wrap}
+  .online-create-copy>div{flex:1}
+  .online-experiments>b{flex-basis:100%;margin-bottom:3px}
+}
+@media(max-width:580px){
+  .experiment-instrument,.experiment-guide{padding:11px 12px}
+  .experiment-caption{padding:9px 12px;gap:5px}
+  .experiment-caption strong{font-size:14px}
+  .experiment-caption span{font-size:11px}
+  .experiment-canvas:has(.scene-badge:not([hidden])){height:clamp(300px,92vw,390px)}
+  .experiment-numbers{grid-template-columns:repeat(5,1fr);gap:5px}
+  .experiment-workspace .experiment-views button{padding:6px 8px}
+  .online-experiments{gap:6px;font-size:13px;margin-bottom:16px}
+  .online-experiments button{padding-inline:6px;min-width:28%}
+}
 @media(max-width:760px){.online-device .inquiry-title .hewan-classroom-status{max-width:calc(100vw - 90px)}.online-page .inquiry-tools{gap:4px}.online-page .inquiry-tools button{padding:7px}.online-page .inquiry-popover{max-width:calc(100vw - 52px)}.online-header-actions{font-size:13px}.online-create-copy img{width:55px;height:55px}.online-create-copy h2{font-size:19px}.online-create-copy p{font-size:13px}}
-@media (max-width:720px){.online-classroom{padding:76px 12px 28px}.online-header{display:block}.online-header-actions{margin-top:15px}.online-form-row{display:block}.online-generate{width:100%;margin-top:8px}.online-examples{grid-template-columns:1fr}.online-stepper{overflow:auto;justify-content:flex-start}.online-stepper li{white-space:nowrap}.online-stepper li:after{width:30px}.online-lesson-head{display:block}.online-lesson-head>p{margin-top:11px}.online-confidence>div,.online-readings>div{grid-template-columns:1fr}.online-device>iframe{height:560px}}
+@media (max-width:720px){
+  .online-classroom{padding:16px 12px 28px}
+  .online-header{flex-wrap:wrap;gap:10px}
+  .online-form-row{display:block}
+  .online-generate{width:100%;margin-top:8px}
+  .online-examples,.online-confidence>div,.online-readings>div{grid-template-columns:1fr}
+  .online-stepper{gap:4px}
+  .online-stepper li{gap:3px}
+  .online-stepper li:not([aria-current]){font-size:0}
+  .online-stepper li:after{margin-left:0}
+  .online-stepper span{font-size:12px}
+  .online-lesson-head{display:block;padding:10px 3px}
+  .online-lesson-head h2{font-size:14px}
+  .online-lesson-head details{max-width:none;margin-top:4px}
+  .online-device>iframe{height:560px}
+}

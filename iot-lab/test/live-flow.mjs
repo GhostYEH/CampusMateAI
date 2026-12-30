@@ -339,6 +339,12 @@ async function checkStudy(page) {
   await frame.locator('#signal').filter({hasText:'已握手'}).waitFor({timeout:90000})
   await frame.locator('#head').filter({hasText:turns[0].text.slice(0,6)}).waitFor()
   const selected = await frame.locator('#course').inputValue()
+  const original = await page.locator('.online-device iframe').elementHandle()
+  await click(page, '收起物联网验证台')
+  await page.locator('.online-device iframe').waitFor({state:'hidden'})
+  await click(page, '打开物联网验证台（可选）')
+  assert(await original.evaluate(element => element.isConnected))
+  assert.equal(await frame.locator('#course').inputValue(), selected)
   await frame.locator('#course').selectOption('0')
   await see(page, '.inquiry-title', '不会计入本课')
   for (const step of ['只留右','只留右','只留左','找到目标','提交判定']) {

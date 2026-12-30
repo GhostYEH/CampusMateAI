@@ -1,34 +1,56 @@
 import { compileOnline, onlinePrompt, readJSON, requestFor } from "./design.mjs";
 import { exampleLesson } from "./examples.mjs";
+import { investigationFor, lessonModel, leverExample } from "./experiment.mjs";
+import { guideFor } from "../../../../iot-lab/public/investigation.mjs";
 
 export const steps = ["先猜一猜", "理解原理", "动手验证", "换个情境", "学习手账"];
 export const confidence = ["还在猜", "有点把握", "能讲清楚"];
-export const sources = { sample: "精选示例", local: "计算模型", model: "本机生成", online: "在线生成" };
+export const sources = { sample: "精选示例", local: "计算模型", model: "课程网关", online: "在线生成" };
 
-export async function generateLesson(raw, { provider, signal, chat, fetcher = fetch }) {
+export function startLeverExample() {
+  const { plan, readings } = leverExample();
+  return startSession(plan, readings);
+}
+
+export async function generateLesson(raw, { provider, signal, chat, fetcher = fetch, library = [], onStep = () => {} }) {
   const input = requestFor(raw);
   signal.throwIfAborted();
-  const matched = !input.notes && input.level === "start" && exampleLesson(input.topic);
-  if (matched) return startSession(matched);
+  if (!input.notes && input.level === "start") {
+    const builtIn = library.find(item => item.plan.topic === input.topic);
+    if (builtIn) return startSession(builtIn.plan, builtIn.readings);
+    if (["杠杆平衡", "撬石块为什么能省力"].includes(input.topic)) return startLeverExample();
+    const matched = exampleLesson(input.topic);
+    if (matched) return startSession(matched);
+  }
   if (provider === "local") {
+    onStep("等待本机课堂响应");
     const response = await fetcher("/__classroom/lesson", {
       method: "POST", headers: { "Content-Type": "application/json", "X-Classroom-Action": "generate" },
       body: JSON.stringify(input), signal, redirect: "error",
     });
+    signal.throwIfAborted();
+    onStep("读取课程数据 · HTTP " + response.status);
     const {plan, readings, error} = await response.json().catch(() => ({}));
     signal.throwIfAborted();
-    if (!response.ok || !plan) throw Error(error || "本机生成服务暂不可用，可以换用在线生成或直接试学。");
+    if (!response.ok || !plan) throw Error(error || "课程网关暂不可用，可以换用在线生成或直接试学。");
+    onStep("校验讲解卡与课堂任务");
     return startSession(plan, readings);
   }
+  onStep("等待在线课堂响应");
   let output = "", failure, done = false;
   await chat(onlinePrompt(input), {
     signal,
-    onChunk(chunk) { if (output.length < 32000) output += chunk; },
+    onChunk(chunk) {
+      if (signal.aborted) return;
+      if (!output && chunk) onStep("接收课程内容");
+      if (output.length < 32000) output += chunk;
+    },
     onError(e) { failure = e; },
     onDone() { done = true; },
   });
   signal.throwIfAborted();
   if (failure || !done) throw Error("这次在线生成没有完成。请检查网络后重试，或选择下方示例。");
+  onStep("校验讲解卡与课堂任务");
   return startSession(compileOnline(input, readJSON(output), "online"));
 }
 
@@ -129,6 +151,20 @@ export function progress(state, action) {
   if (stage === 0 && action.type === "choose" && !state.guesses.length) {
     return { ...state, guesses:[submission(quiz(plan.activities[0]), action.index)] };
   }
+  if (stage === 2 && (action.type === "investigate" || action.type === "explain")) {
+    const spec = lessonModel(plan, readings);
+    // Experimenting cannot reveal an unmeasured group or answer a graded task.
+    if (!spec || (!state.evidence && (spec.id === "binary" ? !completed(state) : state.prediction === null || !observed.length))) return state;
+    if (action.type === "investigate") {
+      const investigation = investigationFor(spec, action);
+      return investigation ? { ...state, investigation } : state;
+    }
+    if (!state.investigation?.reached) return state;
+    const { explain } = guideFor(spec, state.investigation);
+    if (!Number.isInteger(action.index) || !explain?.options[action.index]) return state;
+    const answer = submission(task(explain.prompt, explain.options, explain.answer, explain.why), action.index);
+    return { ...state, explanation: { ...answer, trial: state.investigation } };
+  }
   if (stage === 2 && !completed(state)) {
     const tasks = challenges(plan.activities[1], readings);
     const current = tasks[currentRound(state)];
@@ -145,11 +181,11 @@ export function progress(state, action) {
       }} };
     }
     if (readings) {
-      if (action.type === "predict" && state.prediction === null && current.options[action.index]) {
+      if (action.type === "predict" && state.prediction === null && Number.isInteger(action.index) && current.options[action.index]) {
         return { ...state, prediction:action.index };
       }
       if (state.prediction === null) return state;
-      if (action.type === "observe" && readings[action.index] && !observed.includes(action.index)) {
+      if (action.type === "observe" && Number.isInteger(action.index) && readings[action.index] && !observed.includes(action.index)) {
         return { ...state, observed:[...observed,action.index] };
       }
       if (observed.length !== readings.length) return state;
@@ -185,6 +221,8 @@ export function report(state) {
   return {format:"hewan-classroom-record/1", topic:plan.topic, level:plan.level, source:plan.source,
     startedAt:new Date(started).toISOString(), finished:state.finished, goal:plan.goal, opening:guesses, practice,
     ...(readings && {prediction,modelReadings:observed.map(i => readings[i])}),
+    ...(state.investigation && { investigation: state.investigation }),
+    ...(state.explanation && { explanation: state.explanation }),
     ...(evidence && {island:evidence}), confidence:confidence[level] || null,
     transfer, reflection, notes, feedback:feedback(state), next:plan.next};
 }

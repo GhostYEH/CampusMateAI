@@ -65,6 +65,8 @@ func _ready() -> void:
     add_child(_bg)
     _build()
     visible = false
+    visibility_changed.connect(_frame_bench)
+    get_viewport().size_changed.connect(_apply_layout)
     _apply_layout()
     var probe_timer := Timer.new()
     probe_timer.wait_time = 0.4
@@ -92,6 +94,21 @@ func _apply_layout() -> void:
     custom_minimum_size = Vector2.ZERO
     position = Vector2(vp.x - panel_w - 20.0, 56.0)
     size = Vector2(panel_w, panel_h)
+    if is_visible_in_tree():
+        _frame_bench()
+
+func _frame_bench() -> void:
+    if not is_inside_tree():
+        return
+    var camera := get_viewport().get_camera_3d()
+    if camera == null or not camera.has_method("frame_bench"):
+        return
+    if is_visible_in_tree():
+        for bench in get_tree().get_nodes_in_group("course_benches"):
+            if bench.shows_instrument(_activity_id):
+                camera.frame_bench(bench,get_global_rect().position.x)
+                return
+    camera.frame_bench(null,0.0)
 
 func _panel_style() -> StyleBoxFlat:
     var style := StyleBoxFlat.new()

@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import {RoundedBoxGeometry} from '/three/RoundedBoxGeometry.js'
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {railAssembly} from './visualize/rail.mjs'
 import {createClayMaterial,createLighting,createOrbitControls} from './visualize/spatial.mjs'
 import {simulate} from './model-spec.mjs'
@@ -74,6 +74,20 @@ function label(parent,caption,x,y,z,w,h,bg='#183d41',fg='#fffcec') {
   return face
 }
 
+// Reuse the rig for both passes, but cache each changing readout separately.
+// Otherwise two different values would repaint and upload a texture every frame.
+function readout(parent,...options) {
+  const current=label(parent,'',...options)
+  let pinned
+  return (text,isA)=>{
+    if(isA&&!pinned)pinned=label(parent,'',...options)
+    current.visible=!isA
+    if(pinned)pinned.visible=isA
+    const face=isA?pinned:current
+    face.write(text)
+  }
+}
+
 function robots(root) {
   const rail=railAssembly({slots:5})
   const bots=[]
@@ -143,7 +157,7 @@ function carTrack(root) {
   const kit=instrumentKit('sliding-friction')
   const {start,metre,lane}=kit
   const assemble=assembleInstrument(root,kit)
-  const display=label(root,'3 m/s',0,kit.displayY,kit.displayZ+.15,3.15,.537,'transparent','#a1f7d4')
+  const display=readout(root,0,kit.displayY,kit.displayZ+.15,3.15,.537,'transparent','#a1f7d4')
   for(let i=0;i<=3;i++)label(root,i+' m',start+metre*i,.018,1.694,.652,.275,'transparent','#ffebb8').rotation.x=-half
   const car=group(root,start,.045,lane)
   assemble(car,kit.car)
@@ -164,15 +178,15 @@ function carTrack(root) {
       road:{title:'俯看跑道',target:[0,.681,-.221],eye:[0,16,6]},
       cart:{title:'跟随小车',target:[0,.55,lane],track:car.position,lift:.505,eye:[6.2,4.2,12],zoom:3.25}
     },
-    update({state,baseline,showResult}) {
+    update({state,baseline,showResult,isA}) {
       const d=metre*state.distance
-      display.write(showResult?state.distance.toFixed(2)+' m':'3 m/s')
+      display(showResult?state.distance.toFixed(2)+' m':'3 m/s',isA)
       car.position.x=start+d
       trail.visible=d>.001
       trail.position.x=start+d/2
       trail.scale.x=d
-      pin.visible=!!baseline
-      if(baseline)pin.position.x=start+metre*baseline.result
+      pin.visible=!!baseline&&baseline.t>=baseline.duration
+      if(pin.visible)pin.position.x=start+metre*baseline.result
     }
   }
 }
@@ -241,10 +255,55 @@ function pendulum(root) {
   }
 }
 
-function circuit(root) {
+// The island's ring marks describe a single continuous resistance wire.
+// Keep both contacts in place when exposing the ceramic former. The cut is
+// through the insulator only, so the indicated path is never an open circuit.
+function woundResistor(root,kit) {
+  const [,y,z]=kit.paths[0].at(-1)
+  const core=kit.frame.find(p=>p.type==='pin'&&p.z===z&&p.x===0)
+  const turns=kit.frame.filter(p=>p.type==='ring'&&p.z===z)
+  const plate=kit.frame.filter(p=>p.type==='box'&&p.z>z&&p.y>core.y)
+  const detail=new Set([core,...turns,...plate])
+  const assemble=assembleInstrument(root,{...kit,frame:kit.frame.filter(p=>!detail.has(p))})
+  const closed=group(root),cut=group(root)
+  assemble(closed,[core,...plate])
+  const ceramic=kit.finish[core.tone]
+  cylinder(cut,core.r,core.h/2,-core.h/4,y,z,ceramic,'x')
+  const section=new THREE.Shape()
+  section.moveTo(0,0)
+  section.absarc(0,0,core.r,1.07*Math.PI,2.52*Math.PI)
+  section.closePath()
+  const slice=new THREE.ExtrudeGeometry(section,{depth:core.h/2,bevelEnabled:false,curveSegments:26})
+  part(cut,slice,ceramic,0,y,z).rotation.y=half
+
+  const {r,t,tone}=turns[0]
+  const end=turns.at(-1).x+(turns[1].x-turns[0].x)*.8
+  const coil=new THREE.Curve()
+  coil.getPoint=(u,v=new THREE.Vector3())=>{
+    const turn=u*turns.length,a=turn*Math.PI*2
+    // A wider pitch on the back of one turn opens a sight line to the cut.
+    const along=.72*(2*u-1)+.28*Math.tanh((turn-8.75)*4)
+    const radius=r-.006
+    return v.set(along*end,y+radius*Math.cos(a),z+radius*Math.sin(a))
+  }
+  const winding=part(root,new THREE.TubeGeometry(coil,turns.length*32,t,10),kit.finish[tone],0,0,0)
+  winding.material.roughness=.35
+  winding.material.metalness=.18
+  const ohms=readout(closed,0,.496,1.958,1.309,.402,'transparent','#fff4cc')
+  return {
+    coil,wire:coil.getPoint(4.125/turns.length),core:new THREE.Vector3(.12,y+.02,z+.24),
+    show(open,state,isA) {
+      closed.visible=!open
+      cut.visible=open
+      if(!open)ohms(state.x+' Ω',isA)
+    }
+  }
+}
+
+function circuit(root,host) {
   const kit=instrumentKit('ohm-current')
   const {meterX,meterY,faceZ,sweep,batteryX}=kit
-  assembleInstrument(root,kit)
+  const resistor=woundResistor(root,kit)
   label(root,'6 V',batteryX,.812,.816,1.09,.508,'transparent','#fff4cc')
   const dial=group(root,meterX,meterY,faceZ+.017)
   for(const a of [0,.5,1,1.5,2]){
@@ -254,41 +313,88 @@ function circuit(root) {
   label(dial,'A',0,-.368,0,.362,.285,'transparent','#16383e')
   label(dial,'HEWAN',0,-.617,0,.713,.138,'transparent','#765028')
   const needle=group(dial,0,0,.025)
-  box(needle,.034,.742,.027,0,.22,0,0xde341d)
-  cylinder(needle,.104,.068,0,0,.018,ink,'z')
-  cylinder(needle,.063,.022,0,0,.063,gold,'z')
-  const ohms=label(root,'',0,.496,1.958,1.309,.402,'transparent','#fff4cc')
+  box(needle,.034,.742,.027,0,.22,0,0xde341d).castShadow=false
+  cylinder(dial,.104,.068,0,0,.043,ink,'z')
+  cylinder(dial,.063,.022,0,0,.088,gold,'z')
+  const pending=label(dial,'待测',0,.23,.02,.564,.25)
+  const light=new THREE.MeshPhongMaterial({color:0xffce47,emissive:0x996323,specular:0xffefbf,shininess:18})
+  function lights(curve,radius,spacing) {
+    const length=curve.getLength()
+    const beads=new THREE.InstancedMesh(new THREE.SphereGeometry(radius,16,12),light,Math.ceil(length/spacing))
+    beads.frustumCulled=false
+    root.add(beads)
+    return {curve,beads,length}
+  }
   const paths=kit.paths.map((path,i)=>{
     const curve=new THREE.CatmullRomCurve3(path.map(p=>new THREE.Vector3(...p)))
     part(root,new THREE.TubeGeometry(curve,path.length*9,.057,10,false),i===2?ink:0xdf5031,0,0,0)
-    const count=Math.ceil(curve.getLength()/.852)
-    const beads=new THREE.InstancedMesh(new THREE.SphereGeometry(.087,16,12),
-      new THREE.MeshPhongMaterial({color:0xffce47,emissive:0x996323,specular:0xffefbf,shininess:18}),count)
-    beads.frustumCulled=false
-    root.add(beads)
-    return {curve,beads,length:curve.getLength()}
+    return lights(curve,.087,.852)
   })
+  paths.push(lights(resistor.coil,.047,2.94))
   const matrix=new THREE.Matrix4(),pos=new THREE.Vector3()
+  const callouts=resistorCallouts(host,resistor)
   return {
+    staticShadows:true,
     camera:[-3.84,9.5,15],target:[0,.861,0],size:[10.9,6.28],
     angles:{
       leads:{title:'俯看接线',target:[0,.86,0],eye:[0,15,5]},
       meter:{title:'电表读数',target:[meterX,meterY-.129,faceZ],eye:[0,.61,16],zoom:2.12},
-      load:{title:'电阻特写',target:[0,.54,1.48],eye:[4,4.7,13],zoom:2.89}
+      load:{title:'电阻剖视',target:[0,.54,1.48],eye:[7,5.8,13],zoom:3.2,
+        caption:'绕线电阻剖视示意 · 电阻丝绕在绝缘陶瓷芯上'}
     },
-    update({state,showResult}) {
-      ohms.write(state.x+' Ω')
-      needle.rotation.z=sweep*(1-(showResult?state.result:0))
+    update({state,showResult,angle,isA}) {
+      const open=angle==='load'
+      resistor.show(open,state,isA)
+      pending.visible=!showResult
+      needle.visible=showResult
+      if(showResult)needle.rotation.z=sweep*(1-state.result)
       for(const {curve,beads,length} of paths) {
-        beads.visible=showResult
-        if(!showResult)continue
+        beads.visible=showResult&&(open||curve!==resistor.coil)
+        if(!beads.visible)continue
         for(let i=0;i<beads.count;i++){
           curve.getPointAt((i/beads.count+state.phase*6/length)%1,pos)
           beads.setMatrixAt(i,matrix.setPosition(pos))
         }
         beads.instanceMatrix.needsUpdate=true
       }
-    }
+    },
+    annotate:callouts.draw,
+    dispose:callouts.dispose
+  }
+}
+
+// Project the two pointers from the real wire and cut. Hide them when an
+// orbit would put a label behind the winding or beyond the edge of the crop.
+function resistorCallouts(host,resistor) {
+  const point=new THREE.Vector3()
+  const notes=[['电阻丝',resistor.wire,-1],['陶瓷芯',resistor.core,1]].map(([name,at,side])=>{
+    const tag=document.createElement('div')
+    tag.textContent=name
+    tag.className='scene-badge'
+    const leader=document.createElement('i')
+    leader.className='scene-split'
+    Object.assign(leader.style,{height:'2px',background:'#123d40',boxShadow:'0 0 0 1px #fff0b9',transformOrigin:'left'})
+    tag.hidden=leader.hidden=true
+    host.append(tag,leader)
+    return {tag,leader,at,side}
+  })
+  return {
+    draw(camera,{width,height,left,top},angle) {
+      const basis=camera.matrixWorld.elements
+      const visible=angle==='load'&&left===0&&top===0&&basis[10]>.67&&basis[8]>.12&&basis[9]>.1
+      for(const {tag,leader,at,side} of notes) {
+        point.copy(at).project(camera)
+        const x=(1+point.x)*width/2,y=(1-point.y)*height/2
+        const length=Math.min(width*.16,height*.33)
+        const tx=x+length*side*.6,ty=y+length*side*.8
+        tag.hidden=leader.hidden=!visible||tx<32||tx>width-32||ty<14||ty>height-14
+        if(tag.hidden)continue
+        Object.assign(tag.style,{left:tx-26+'px',top:ty-11+'px'})
+        Object.assign(leader.style,{left:x+'px',top:y+'px',width:length+'px',
+          transform:'rotate('+Math.atan2(side*.8,side*.6)+'rad)'})
+      }
+    },
+    dispose(){for(const {tag,leader} of notes){tag.remove();leader.remove()}}
   }
 }
 
@@ -524,22 +630,24 @@ function lever(root,host) {
       pivot:{title:'支点特写',target:[pivot,axle-.23,0],eye:[-5,4.5,14],zoom:2.8},
       weight:{title:'砝码特写',target:[0,axle-.89,0],track:moving.saddle.position,lift:-.89,eye:[6,3.2,16],zoom:1.99}
     },
-    update({state,showResult,baseline,adjustLength}) {
-      adjust=adjustLength
+    update({state,showResult,baseline,adjustLength,isA}) {
       moving.saddle.position.x=pivot+pitch*state.x
       moving.weight.scale.setScalar(showResult?Math.cbrt(state.result/2):1)
+      reference.visible=!!baseline
+      if(baseline)reference.position.x=pivot+pitch*baseline.x
+      if(isA)return
+      adjust=adjustLength
       const length=state.x+' cm',force=showResult?Number(state.result.toFixed(3))+' N':'? N'
       if(panels[1].textContent!==length)panels[1].textContent=length
       if(panels[3].textContent!==force)panels[3].textContent=force
-      reference.visible=!!baseline
-      if(baseline)reference.position.x=pivot+pitch*baseline.x
     },
-    annotate(camera,width,height,angle) {
+    annotate(camera,{left,top,width,height},angle) {
+      Object.assign(tags.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px'})
       const basis=camera.matrixWorld.elements
       const scale=width*camera.zoom/(camera.right-camera.left)
       const gap=Math.abs(basis[0])*(moving.saddle.position.x-fixed.saddle.position.x)*scale
       const font=THREE.MathUtils.clamp(Math.min(width*.028,height*.0515),11,19)
-      tags.hidden=Math.abs(basis[10])<.62||camera.zoom>1.32||gap<font*5.5
+      tags.hidden=Math.abs(basis[10])<.62||camera.zoom>1.32
       if(tags.hidden){grip.hidden=true;grab=null;return}
       // Use the actual projected axle and hanging points. Keep full-width
       // distance labels clear of each other even at the 5 cm stop.
@@ -569,7 +677,7 @@ function lever(root,host) {
             x=origin+Math.sign(x-origin)*Math.max(Math.min(56,width*.109),length/2)
             top-=width>505?28:21
           }
-          tag.hidden=x<6||x>width-6||top<font||top>height-font
+          tag.hidden=gap<font*5.5||x<6||x>width-6||top<font||top>height-font
           const margin=font*3.2
           tag.style.left=THREE.MathUtils.clamp(x,margin,width-margin)+'px'
           tag.style.top=top+'px'
@@ -581,6 +689,56 @@ function lever(root,host) {
 }
 
 const scenes={'binary':robots,'sliding-friction':carTrack,'pendulum-period':pendulum,'ohm-current':circuit,lever}
+
+// Decide between rows and columns by the scale of the instrument, not the
+// browser width. Both halves use the same units per pixel, even on a phone.
+function comparison(host,spec,[width,height]) {
+  function overlay(className) {
+    const node=document.createElement('div')
+    node.className=className
+    node.hidden=true
+    node.setAttribute('aria-hidden','true')
+    host.append(node)
+    return node
+  }
+  const a=overlay('scene-badge'),b=overlay('scene-badge current')
+  const split=overlay('scene-split'),note=overlay('scene-section')
+  function pane(w,h,left,top,badge) {
+    const header=badge?28:0
+    if(badge)Object.assign(badge.style,{left:left+7+'px',top:top+4+'px'})
+    return {left,top:top+header,width:w,height:Math.max(1,h-header)}
+  }
+  function caption(node,letter,state) {
+    const variable=spec.unit?state.x+' '+spec.unit:'μ '+state.x
+    const result=state.distance!==undefined?state.distance.toFixed(2):Number(state.result.toFixed(3))
+    const text=letter+'　'+variable+' · '+result+' '+spec.resultUnit
+    if(node.textContent!==text)node.textContent=text
+  }
+  return {
+    layout(w,h,paired,message) {
+      note.hidden=!message
+      if(message){
+        note.textContent=message
+        h=Math.max(1,h-26)
+        Object.assign(note.style,{left:'0',top:h+'px',width:'100%',textAlign:'center'})
+      }
+      a.hidden=b.hidden=split.hidden=!paired
+      if(!paired) {
+        a.textContent=b.textContent=''
+        return {current:pane(w,h,0,0)}
+      }
+      const side=Math.min(w/(2*width),(h-28)/height)>=Math.min(w/width,(h/2-28)/height)
+      const dx=side?Math.floor(w/2):0,dy=side?0:Math.floor(h/2)
+      Object.assign(split.style,{left:dx+'px',top:dy+'px',width:(side?1:w)+'px',height:(side?h:1)+'px'})
+      return {pinned:pane(dx||w,dy||h,0,0,a),current:pane(dx||w,dy||h,dx,dy,b)}
+    },
+    label(pinned,current) {
+      caption(a,'A',pinned)
+      caption(b,'B',current)
+    },
+    dispose(){for(const node of [a,b,split,note])node.remove()}
+  }
+}
 
 export function mountScene(host,spec,{selectNumber,telemetry,finished,failed}) {
   const canvas=document.createElement('canvas')
@@ -596,8 +754,12 @@ export function mountScene(host,spec,{selectNumber,telemetry,finished,failed}) {
   const controls=createOrbitControls(camera,canvas)
   const root=group(scene)
   const model=scenes[spec.id](root,host)
+  const compare=comparison(host,spec,model.size)
   const [width,height]=model.size
-  let frame,raf=0,time=0,prev=0,lastMeter=0,disposed=false,visible=true,angle
+  let frame,raf=0,time=0,prev=0,lastMeter=0,disposed=false,visible=true,angle,views,canvasHeight,stopTime
+  // Clear the shared buffer once. Each pass projects into its own viewport.
+  renderer.autoClear=false
+  renderer.shadowMap.autoUpdate=!model.staticShadows
   controls.maxZoom=4
   const shift=new THREE.Vector3()
 
@@ -609,28 +771,47 @@ export function mountScene(host,spec,{selectNumber,telemetry,finished,failed}) {
     controls.target.add(shift)
   }
 
-  function draw() {
-    if(!frame||disposed)return
-    const state=spec.id==='binary'?null:simulate(spec,frame.value,time)
-    model.update({...frame,state})
+  function renderView(view,state,isA,baseline) {
+    model.update({...frame,state,angle,isA,baseline})
     follow(model.angles?.[angle])
+    renderer.setViewport(view.left,canvasHeight-view.top-view.height,view.width,view.height)
+    renderer.render(scene,camera)
+  }
+  function draw() {
+    if(!frame||!views||disposed)return
+    const state=spec.id==='binary'?null:simulate(spec,frame.value,time)
+    const pinned=views.pinned?simulate(spec,frame.baseline.x,time):null
+    renderer.clear()
+    if(pinned){
+      renderView(views.pinned,pinned,true,null)
+      compare.label(pinned,state)
+    }
+    // Leave the shared rig at B so orbit, dragging and telemetry target the
+    // student's current model. Do not duplicate a coincident reference mark.
+    renderView(views.current,state,false,pinned&&state.x!==pinned.x?pinned:null)
+    model.annotate?.(camera,views.current,angle)
     if(frame.showResult&&(time===0||time-lastMeter>=.1||!frame.playing)) {
-      telemetry(state)
+      telemetry(state,pinned)
       lastMeter=time
     }
-    renderer.render(scene,camera)
-    model.annotate?.(camera,host.clientWidth,host.clientHeight,angle)
-    return state
   }
-  function fit() {
-    const w=host.clientWidth,h=host.clientHeight
-    if(!w||!h||disposed)return
-    const aspect=w/h,halfHeight=Math.max(height,width/aspect)/2
+  const paired=()=>spec.id!=='binary'&&!!frame?.showResult&&!!frame.baseline
+  function layout(w=host.clientWidth,h=host.clientHeight) {
+    if(!w||!h)return
+    canvasHeight=h
+    views=compare.layout(w,h,paired(),model.angles?.[angle]?.caption)
+    const aspect=views.current.width/views.current.height
+    const halfHeight=Math.max(height,width/aspect)/2
     camera.top=halfHeight
     camera.bottom=-halfHeight
     camera.right=halfHeight*aspect
     camera.left=-camera.right
     camera.updateProjectionMatrix()
+  }
+  function fit() {
+    const w=host.clientWidth,h=host.clientHeight
+    if(!w||!h||disposed)return
+    layout(w,h)
     // The static scale is legible even in the small dock. Bound the number of
     // shaded pixels at full screen and keep animated models at their old cost.
     if(spec.id==='lever') {
@@ -652,7 +833,8 @@ export function mountScene(host,spec,{selectNumber,telemetry,finished,failed}) {
       camera.position.set(...model.camera)
     }
     camera.zoom=preset?.zoom??1
-    camera.updateProjectionMatrix()
+    layout()
+    renderer.shadowMap.needsUpdate=true
     controls.update()
     draw()
   }
@@ -661,8 +843,8 @@ export function mountScene(host,spec,{selectNumber,telemetry,finished,failed}) {
     if(!prev||now-prev>=1000/32) {
       time+=prev?(now-prev)/1000:0
       prev=now
-      const state=draw()
-      if(spec.id==='sliding-friction'&&time>=state.duration) {
+      draw()
+      if(time>=stopTime) {
         finished()
         return
       }
@@ -671,8 +853,13 @@ export function mountScene(host,spec,{selectNumber,telemetry,finished,failed}) {
   }
   function set(next,restart=false) {
     cancelAnimationFrame(raf)
-    if(restart||frame?.value!==next.value)time=next.ended?simulate(spec,next.value).duration:0
+    const reset=restart||frame?.value!==next.value
     frame=next
+    if(!!views?.pinned!==paired())layout()
+    stopTime=spec.id==='sliding-friction'?Math.max(simulate(spec,next.value).duration,
+      paired()?simulate(spec,next.baseline.x).duration:0):Infinity
+    if(next.ended&&Number.isFinite(stopTime))time=stopTime
+    else if(reset)time=0
     prev=0
     draw()
     if(frame.playing&&visible)raf=requestAnimationFrame(animate)
@@ -695,6 +882,7 @@ export function mountScene(host,spec,{selectNumber,telemetry,finished,failed}) {
     visibility.disconnect()
     controls.dispose()
     model.dispose?.()
+    compare.dispose()
     canvas.removeEventListener('webglcontextlost',lost)
     const resources=new Set()
     scene.traverse(object=>{

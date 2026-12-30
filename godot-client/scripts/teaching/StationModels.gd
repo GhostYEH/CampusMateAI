@@ -551,6 +551,9 @@ func apply_view(view: Dictionary) -> void:
     _headlight.light_energy = 2.4 if view.night else 0.55
     _beacon.material_override = _material(LIGHT_GOLD if view.night else IVORY,view.night)
     _lamp.light_energy = 2.0 if view.night else 0
+    _apply_reading(view)
+
+func _apply_reading(view: Dictionary) -> void:
     if _kind == "binary":
         for i in range(15):
             var parts: Dictionary = _runners[i]
@@ -594,6 +597,9 @@ func advance(delta: float, preview_time := -1.0) -> void:
     _press_time = maxf(0,_press_time-delta)
     _rotor.position.y = _knob_y - 0.06*sin(PI*_press_time/0.2)
     _rotor.rotation.y = lerp_angle(_rotor.rotation.y,-_state.cursor*TAU/maxf(3,_state.count),minf(delta*16,1))
+    _advance_instrument(delta, preview_time)
+
+func _advance_instrument(delta: float, preview_time := -1.0) -> void:
     if preview_time >= 0.0:
         _elapsed = preview_time
     elif _state.playing:

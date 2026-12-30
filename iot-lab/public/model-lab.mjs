@@ -1,5 +1,6 @@
 import {makeExercise,modelFor,simulate,sampleIndex} from './model-spec.mjs'
-
+import {guideFor,readingFor,summaryFor,formatResult} from './investigation.mjs'
+import {Fieldbook} from './fieldbook.mjs'
 import {railAssembly} from './visualize/rail.mjs'
 
 const rail=railAssembly({slots:5})
@@ -8,17 +9,19 @@ const el=id=>document.getElementById(id)
 const text=(id,value)=>{el(id).textContent=value}
 const number=(value,unit)=>value+(unit?' '+unit:'')
 const format=n=>Number(n.toFixed(3))
-function button(label,action) {
+function button(label,action,repeat=false) {
   const b=document.createElement('button')
   b.textContent=label
-  b.onclick=e=>{if(e.detail<2)action()}
+  b.onclick=e=>{if(repeat||e.detail<2)action()}
   return b
 }
 
-export function modelLab({choose,guide,create,save}) {
+export function modelLab({choose,guide,create,save,canAdvance,advance,onNote}) {
   const lab=el('modelLab'),open=el('openModel'),stage=el('modelCanvas'),slider=el('modelSlider')
   let spec,screen,observation,scene,draft,selected=0,epoch=0,canAct=false
   let view=null,run=0,free=false,playing=false,ended=false,step=0,baseline=null
+  let book,bookmark,previous,checked,returnTo,angle
+  let coaching=false,replaying=false
   const binary=()=>spec.id==='binary'
   const hasResult=()=>free||Number.isFinite(observation?.readings[selected])
   const measuring=()=>observation?.predicted&&observation.readings.includes(null)
@@ -26,9 +29,110 @@ export function modelLab({choose,guide,create,save}) {
   const spans=()=>simulate(spec,value())
   const span=()=>free?spans()[step]:screen.span||[spec.target,spec.target,spec.target]
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+  const position=()=>({value:value(),reference:free?baseline?.x??null:null,step:free?step:0})
+  const currentGuide=()=>guideFor(spec,position())
+  const message=line=>text('modelMessage',line)
+  const measured=()=>binary()||observation?.readings.some(Number.isFinite)
+
+  function remember() {
+    try {
+      book.save(localStorage,position())
+      bookmark=book.read(localStorage)
+      refreshLinks()
+      message('已在此浏览器记住参数。下次打开相同实验可恢复。')
+    } catch {
+      message('本机未能保存书签。这堂课的记录仍可导出。')
+    }
+    onNote()
+  }
+
+  function refreshLinks() {
+    const allowed=!replaying&&!screen.busy&&measured()
+    el('modelRemember').hidden=!(free&&!replaying)
+    el('modelRecall').hidden=el('modelForget').hidden=!allowed||!bookmark
+    const onMistake=book.missed&&screen.span?.[2]===spans()[book.missed.step]?.[2]
+    el('modelWrong').hidden=!allowed||!book.missed||free||onMistake
+    el('modelContinue').hidden=free||!canAdvance()
+    el('modelTry').hidden=!allowed||coaching||binary()&&!free&&!screen.ok
+    text('modelTry',currentGuide().tryLabel)
+    el('modelUndo').hidden=!previous||!free
+  }
+
+  function resetCheck() {
+    checked=null
+    lab.classList.remove('show-proof')
+    el('goalExplain').hidden=true
+    text('goalResult','')
+    text('goalReason','')
+    el('goalSubmit').disabled=false
+  }
+  function explain(answer=null) {
+    const task=currentGuide()
+    checked=book.check(position(),answer)
+    if(!checked)return
+    if(checked.reached&&!binary()){
+      baseline=simulate(spec,checked.reference)
+      el('modelComparison').hidden=false
+      renderComparison()
+      if(answer===null)draw(true)
+    }
+    text('goalResult',(checked.reached?'条件达成 · ':'')+task.feedback)
+    el('goalResult').classList.toggle('met',checked.reached)
+    el('goalExplain').hidden=!checked.reached
+    if(checked.reached){
+      lab.classList.add('show-proof')
+      el('goalSubmit').disabled=true
+      text('goalWhy',task.explain.prompt)
+      if(answer===null)el('goalAnswers').replaceChildren(...task.explain.options.map((label,i)=>button(label,()=>explain(i))))
+      Array.from(el('goalAnswers').children,(b,i)=>b.setAttribute('aria-pressed',String(i===answer)))
+      text('goalReason',answer===null?'':checked.correct?'解释正确 · '+checked.why:'再想想 · '+task.hint)
+      el('goalReason').classList.toggle('met',!!checked.correct)
+      if(checked.correct)guide('你已经用实验解释了边界。回到「课堂同步」继续本课吧。','success')
+    }
+    onNote()
+    el('goalCheck').scrollIntoView({block:'nearest'})
+  }
+  function showClue(type) {
+    const task=currentGuide()
+    const toggle=el(type).getAttribute('aria-expanded')!=='true'
+    for(const id of ['goalHint','goalFocus'])el(id).setAttribute('aria-expanded',String(toggle&&id===type))
+    el('goalClue').hidden=!toggle
+    text('goalClue',type==='goalHint'?task.hint:task.detail)
+    if(type==='goalFocus'||angle===task.angle)viewpoint(toggle&&type==='goalFocus'?task.angle:undefined)
+  }
+  function resetClue(){
+    el('goalClue').hidden=true
+    for(const id of ['goalHint','goalFocus'])el(id).setAttribute('aria-expanded','false')
+    if(angle!==undefined)viewpoint()
+  }
+  function restore(trial,notice='',mode='free') {
+    if(!trial)return
+    resetClue()
+    resetCheck()
+    free=mode!=='follow'
+    coaching=mode==='coach'
+    slider.valueAsNumber=trial.value
+    step=trial.step
+    baseline=trial.reference==null||binary()?null:simulate(spec,trial.reference)
+    render(true)
+    if(notice)message(notice)
+  }
+  function attempt(trial,notice) {
+    previous={at:position(),mode:coaching?'coach':free?'free':'follow',trial:book.trial}
+    restore(trial,notice)
+  }
+  function checkMode() {
+    if(coaching||!measured()||screen.busy||replaying)return
+    previous=null
+    restore({...position(),reference:null},'','coach')
+    guide(currentGuide().hint,'info')
+    lab.querySelector('.model-body').scrollTop=0
+  }
 
   function hint() {
     if(lab.hidden||!spec)return ''
+    if(replaying)return book.correction||'回看当时的实验条件。回放不会改变这堂课的成绩。'
+    if(coaching)return checked?.correct?'试着用自己的话说说两次读数的差别。':currentGuide().hint
     if(binary())return free?'试试查找 8 号和 1 号。为什么有的编号一次就能找到？':
       '黄色标出中点。比较目标编号和中点，想想哪些机器人可以一起排除。'
     if(!observation.predicted)return '先猜一个趋势。测完后可以用读数修正预测。'
@@ -91,7 +195,7 @@ export function modelLab({choose,guide,create,save}) {
       adjustLength:free&&spec.id==='lever'?adjustLength:null,
       span:binary()?span():null,complete:free?binary()&&span()[2]===value():!screen.span},restart)
   }
-  function telemetry(state) {
+  function telemetry(state,pinned) {
     let hint='金色光点示意电流方向'
     if(spec.id==='lever'){
       const force=format(state.result)
@@ -100,7 +204,7 @@ export function modelLab({choose,guide,create,save}) {
         ? '力矩  2 N × 10 cm = 20 N·cm '+equal+' '+force+' N × '+state.x+' cm'
         : '左右力矩均为 20 N·cm'
     }
-    if(spec.id==='sliding-friction')hint=state.t.toFixed(2)+' s · 速度 '+state.speed.toFixed(2)+' m/s'
+    if(spec.id==='sliding-friction')hint=(pinned?'B · ':'')+state.t.toFixed(2)+' s · 速度 '+state.speed.toFixed(2)+' m/s'
     if(spec.id==='pendulum-period')hint='摆角 '+(state.angle*180/Math.PI).toFixed(1)+'° · '+Math.floor(state.time/state.result)+' 次往返'
     if(el('modelHint').textContent!==hint)text('modelHint',hint)
   }
@@ -138,11 +242,17 @@ export function modelLab({choose,guide,create,save}) {
       el('modelHome').disabled=false
       el('modelEnlarge').disabled=false
       draw()
+      if(angle)viewpoint(angle)
     } catch {
       if(ticket===epoch)failure()
     }
   }
-  function viewpoint(angle) {
+  function viewpoint(next) {
+    angle=next
+    if(coaching&&el('goalFocus').getAttribute('aria-expanded')==='true'&&next!==currentGuide().angle){
+      el('goalFocus').setAttribute('aria-expanded','false')
+      el('goalClue').hidden=true
+    }
     for(const b of el('modelAngles').children)b.setAttribute('aria-pressed',String(b.dataset.angle===angle))
     scene?.home(angle)
   }
@@ -153,7 +263,7 @@ export function modelLab({choose,guide,create,save}) {
     el('modelEnlarge').setAttribute('aria-pressed',String(on))
     text('modelEnlarge',on?'返回双视图':'放大模型')
     el('modelAngles').hidden=!on||!scene?.angles
-    viewpoint()
+    viewpoint(angle)
   }
   function back() {
     if(!lab.classList.contains('enlarged'))return close()
@@ -168,7 +278,17 @@ export function modelLab({choose,guide,create,save}) {
     lab.hidden=true
     el('modelEnlarge').disabled=true
     open.setAttribute('aria-expanded','false')
-    free=false
+    previous=checked=null
+    angle=undefined
+    free=coaching=false
+    if(replaying){
+      replaying=false
+      lab.removeAttribute('data-replay')
+      spec=screen=observation=book=view=baseline=null
+      if(restoreFocus)returnTo?.focus({preventScroll:true})
+      returnTo=null
+      return
+    }
     if(spec&&screen)draw(true)
     if(restoreFocus)open.focus({preventScroll:true})
   }
@@ -176,7 +296,7 @@ export function modelLab({choose,guide,create,save}) {
     if(!lab.hidden)close(false)
     view=null
     open.hidden=true
-    spec=screen=observation=baseline=draft=null
+    spec=screen=observation=baseline=draft=bookmark=book=previous=checked=null
     selected=step=0
     el('modelStrip').replaceChildren()
     el('modelActions').replaceChildren()
@@ -234,13 +354,14 @@ export function modelLab({choose,guide,create,save}) {
       box.textContent='固定一组读数，再拖动滑块比较变化并出题。'
       return
     }
-    const delta=format(format(read)-format(baseline.result))
+    const round=n=>formatResult(spec,n)
+    const delta=round(round(read)-round(baseline.result))
     const scale=Math.max(baseline.result,read)
     const line=(label,x,result)=>{
       const row=document.createElement('div')
       const bar=document.createElement('i')
       bar.style.setProperty('--value',100*result/scale+'%')
-      row.append(label+'  '+number(x,spec.unit),bar,number(format(result),unit))
+      row.append(label+'  '+number(x,spec.unit),bar,number(round(result),unit))
       return row
     }
     box.replaceChildren(line('A',baseline.x,baseline.result),line('B',value(),read))
@@ -252,12 +373,13 @@ export function modelLab({choose,guide,create,save}) {
     const actions=el('modelActions')
     el('modelGenerate').disabled=!binary()&&(!baseline||baseline.x===value())
     text('modelGenerate',binary()?'用 '+value()+' 号出题':'用两组出题')
-    el('modelPin').hidden=binary()
-    el('modelComparison').hidden=binary()
+    el('modelPin').hidden=binary()||coaching||replaying
+    el('modelComparison').hidden=binary()||(coaching||replaying)&&!baseline
+    el('modelExplore').querySelector('.model-author').hidden=coaching||replaying
     if(binary()) {
       const steps=spans()
-      const prev=button('上一步',()=>{step--;render()})
-      const next=button('下一步',()=>{step++;render()})
+      const prev=button('上一步',()=>{step--;resetCheck();render()},true)
+      const next=button('下一步',()=>{step++;resetCheck();render()},true)
       prev.disabled=step===0
       next.disabled=step===steps.length-1
       actions.append(prev,next)
@@ -287,12 +409,26 @@ export function modelLab({choose,guide,create,save}) {
   }
   function render(restart=false) {
     draft=null
+    message('')
     el('modelDraft').hidden=true
     stage.parentElement.classList.toggle('measuring',screen.busy&&!free)
-    text('modelTitle',spec.title)
+    text('modelTitle',(replaying?'回看 · ':'')+spec.title)
+    text('modelFollow',replaying?'返回本课':'课堂同步')
+    el('modelCoach').hidden=el('modelFree').hidden=replaying
     el('modelFollow').setAttribute('aria-pressed',String(!free))
-    el('modelFree').setAttribute('aria-pressed',String(free))
+    el('modelFree').setAttribute('aria-pressed',String(free&&!coaching))
     el('modelFree').disabled=screen.busy||!binary()&&!observation?.predicted
+    el('modelCoach').setAttribute('aria-pressed',String(coaching))
+    el('modelCoach').disabled=screen.busy||!measured()
+    el('modelQuestion').hidden=el('goalCheck').hidden=!coaching
+    lab.classList.toggle('show-proof',coaching&&!!checked?.reached)
+    if(coaching){
+      const task=currentGuide()
+      text('goalWho',(binary()?'工程导师 · 械':'物理导师 · 砺')+'　选做')
+      text('goalText',task.question)
+      text('goalFocus',task.focus)
+      text('goalSubmit',binary()?'验证这一轮':'验证这一格')
+    }
     el('modelExplore').hidden=!free
     el('modelStrip').hidden=!binary()
     el('modelSamples').hidden=free||binary()||!observation?.predicted
@@ -301,17 +437,20 @@ export function modelLab({choose,guide,create,save}) {
     if(binary())renderStrip()
     else {
       text('modelInput',spec.variable+'  '+number(value(),spec.unit))
-      const output=free?format(simulate(spec,value()).result):observation.readings[selected]?.toFixed(2)
-      text('modelOutput',spec.observable+'  '+(hasResult()?number(output,spec.resultUnit):'待测量'))
+      const output=free?readingFor(spec,value()):number(observation.readings[selected]?.toFixed(2),spec.resultUnit)
+      text('modelOutput',spec.observable+'  '+(hasResult()?output:'待测量'))
     }
     el('modelActions').replaceChildren()
     if(free)renderFree()
     else renderClass()
+    refreshLinks()
     if(el('heyu').dataset.open==='true'&&el('heyuBubble').textContent!==hint())guide(hint(),'info')
     draw(restart)
   }
   function explore() {
     step=0
+    resetCheck()
+    if(coaching)baseline=null
     render(true)
   }
   function adjustLength(length) {
@@ -321,11 +460,15 @@ export function modelLab({choose,guide,create,save}) {
     slider.valueAsNumber=length
     if(slider.value!==old)explore()
   }
-  function show(packet,data,activity) {
+  function show(packet,data,activity,action) {
     if(packet.stage==='explore')return clear()
     if(!spec||screen?.rev!==packet.rev) {
       clear()
       spec=modelFor(activity)
+      if(spec){
+        book=new Fieldbook(spec)
+        try {bookmark=book.read(localStorage)} catch {bookmark=null}
+      }
     }
     if(!spec||!binary()&&!data)return clear()
     open.hidden=false
@@ -337,40 +480,100 @@ export function modelLab({choose,guide,create,save}) {
         restart=true
       }
     }
+    book.accept(screen,packet,data,action,selected)
     screen=packet
     observation=data
     if(lab.hidden)return draw(restart)
     // A real device action, even during free exploration, always regains the view.
-    free=false
+    if(coaching)resetClue()
+    previous=null
+    free=coaching=false
     render(restart)
   }
-  open.onclick=()=>{
+  function display(trial,notice) {
     if(!spec||!screen)return
+    const mounting=lab.hidden
     lab.hidden=false
-    open.setAttribute('aria-expanded','true')
+    if(!replaying)open.setAttribute('aria-expanded','true')
     const [min,max,increment]=spec.range
     Object.assign(slider,{min,max,step:increment})
     slider.setAttribute('aria-label',spec.variable)
     text('modelMin',min)
     text('modelMax',max)
-    render(true)
-    mount()
+    if(trial)restore(trial,notice)
+    else render(true)
+    if(mounting)mount()
+    lab.querySelector('.model-body').scrollTop=0
     el('closeModel').focus({preventScroll:true})
-    if(innerWidth<=880)lab.scrollIntoView({block:'nearest'})
+    if(innerWidth<=880||lab.getBoundingClientRect().top<0)lab.scrollIntoView({block:'start'})
     guide(hint(),'info')
   }
+  function revisit(log,wrong=false) {
+    const trial=wrong?log?.missed:log?.entry
+    if(!trial||spec&&log!==book)return
+    if(!spec){
+      replaying=true
+      returnTo=document.activeElement
+      lab.dataset.replay='true'
+      book=log
+      spec=book.spec
+      screen={buttons:[],busy:false}
+    }
+    previous=null
+    const note=wrong?log.correction:(log.prediction?'当时预测「'+log.prediction+'」。':'')+summaryFor(spec,trial)
+    display(trial,note+'　回放不计分。')
+  }
+  open.onclick=()=>display()
   el('closeModel').onclick=()=>close()
   el('modelFree').onclick=()=>{
-    if(free)return
+    if(free&&!coaching)return
+    if(coaching)resetClue()
+    coaching=false
     slider.value=value()
     free=true
     explore()
   }
   el('modelFollow').onclick=()=>{
+    if(replaying)return close()
     if(!free)return
-    free=false
+    if(coaching)resetClue()
+    previous=null
+    free=coaching=false
+    lab.querySelector('.model-body').scrollTop=0
     render(true)
   }
+  el('modelCoach').onclick=checkMode
+  el('goalSubmit').onclick=()=>explain()
+  el('goalHint').onclick=()=>showClue('goalHint')
+  el('goalFocus').onclick=()=>showClue('goalFocus')
+  el('modelTry').onclick=()=>{
+    const task=currentGuide()
+    const trial={value:task.tryValue,reference:binary()?null:value(),step:0}
+    attempt(trial,spec.id==='ohm-current'?'恒压 6 V。'+summaryFor(spec,trial)+'。观察两只电流表的指针。':task.detail)
+    book.trial=trial
+    if(spec.id==='ohm-current')viewpoint('meter')
+    onNote()
+  }
+  el('modelUndo').onclick=()=>{
+    const undo=previous
+    if(!undo)return
+    previous=null
+    book.trial=undo.trial
+    restore(undo.at,'已恢复上一次的条件。',undo.mode)
+    onNote()
+  }
+  el('modelWrong').onclick=()=>revisit(book,true)
+  el('modelRemember').onclick=remember
+  el('modelRecall').onclick=()=>attempt(bookmark,'已恢复本机参数。课堂进度保持不变。')
+  el('modelForget').onclick=()=>{
+    try {
+      localStorage.removeItem(book.key)
+      bookmark=null
+      refreshLinks()
+      message('已清除这台器材保存在本机的参数。')
+    } catch {message('清除失败，请检查浏览器存储权限。')}
+  }
+  el('modelContinue').onclick=()=>{if(canAdvance()){close(false);advance()}}
   slider.oninput=explore
   el('modelPin').onclick=()=>{
     baseline=simulate(spec,value())
@@ -397,8 +600,10 @@ export function modelLab({choose,guide,create,save}) {
   el('modelPlay').onclick=()=>{if(scene)draw(ended,true)}
   function dial(key) {
     if(!free)return false
+    if(replaying)return true
     if(key==='P'){
       if(binary())el('modelActions').lastElementChild?.click()
+      else if(coaching)el('goalSubmit').click()
       else el('modelPin').click()
     } else {
       if(key==='L')slider.stepDown()
@@ -407,6 +612,7 @@ export function modelLab({choose,guide,create,save}) {
     }
     return true
   }
-  return {show,sync,clear,close,back,hint,dial,chooseNumber,
+  return {show,sync,clear,close,back,hint,dial,chooseNumber,revisit,
+    get book(){return replaying?null:book},get replaying(){return replaying},
     get view(){return view},get active(){return !lab.hidden},get exploring(){return free},get elapsed(){return scene?.time??-1}}
 }
