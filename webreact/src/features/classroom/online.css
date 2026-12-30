@@ -117,7 +117,7 @@
 .online-classroom:has(.online-main)>.online-header{margin-bottom:12px;align-items:center}
 .online-classroom:has(.online-main)>.online-header h1{font-size:clamp(22px,3vw,30px);margin:4px 0 0}
 .experiment-workspace{display:grid;grid-template-columns:minmax(0,1.23fr) minmax(0,1fr);gap:14px;align-items:start;container-type:inline-size}
-.experiment-bench,.experiment-guide{border:1px solid #cbded3;border-radius:18px;background:#fffefb;box-shadow:0 10px 32px #214d3a09;overflow:hidden}
+.experiment-bench,.experiment-guide{border:1px solid #cbded3;border-radius:12px;background:#fffefb;box-shadow:0 5px 18px #214d3a08;overflow:hidden}
 .experiment-bench{font-size:14px;font-variant-numeric:tabular-nums}
 .experiment-lesson{display:grid;gap:12px;min-width:0}
 .experiment-lesson :is(.online-explain,.online-task){padding:clamp(16px,2vw,23px);min-width:0}
@@ -171,15 +171,15 @@
 .experiment-progress{background:#eff7ef;border-radius:11px;padding:11px 13px;color:#215f53;font-size:14px;margin-bottom:12px}
 .experiment-progress span{margin-left:12px}
 .experiment-progress p{margin-top:4px;font-size:13px}
-.experiment-guide{padding:15px 17px;background:linear-gradient(135deg,#fffbef,#fffdf8);border-color:#e5dabb;color:#53462c;font-size:14px}
-.experiment-guide .experiment-mentor{gap:11px}
-.experiment-mentor img{flex:none;object-fit:contain}
-.experiment-mentor b{font-size:12px;color:#82612a}
-.experiment-mentor p{font-size:16px;font-weight:600;margin-top:2px;color:#304f46}
+.experiment-guide{padding:13px 15px;background:#f7f5ed;border-color:#d8d4c1;color:#405b53;font-size:14px}
+.experiment-guide-head{border-bottom:1px solid #ded9c8;padding-bottom:10px}
+.experiment-guide-head>span{display:block;color:#6e725f;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.experiment-guide-head p{margin:4px 0 0;color:#244b42;font-size:16px;font-weight:650;line-height:1.5}
+.experiment-mentor{display:none}
 .experiment-buttons,.experiment-guide>p,.experiment-explain,.experiment-evidence p{margin-top:9px}
 .experiment-workspace .experiment-guide button{background:#fffef9;border-color:#d7d6bf;padding:6px 9px}
-.experiment-guide .reached{font-weight:700;color:#0c6552}
-.experiment-explain{display:grid;gap:7px;border-top:1px solid #e6dfc6;padding-top:10px}
+.experiment-guide .reached{font-weight:600;color:#126352}
+.experiment-explain{display:grid;gap:7px;border-top:1px solid #ded9c8;padding-top:10px}
 .experiment-evidence{font-size:14px}
 .experiment-summary{color:#135f51;font-weight:600}
 .experiment-numbers{display:grid;grid-template-columns:repeat(15,1fr);gap:3px;margin:9px 0}
@@ -200,6 +200,7 @@
 }
 @media(max-width:580px){
   .experiment-instrument,.experiment-guide{padding:11px 12px}
+  .experiment-guide-head p{font-size:15px}
   .experiment-caption{padding:9px 12px;gap:5px}
   .experiment-caption strong{font-size:14px}
   .experiment-caption span{font-size:11px}

@@ -95,19 +95,19 @@ function Mentor({ spec, session, trial, view, onChange, onView, onAction }) {
     setUndo(trial);
     onChange(next);
   }
-  return <aside className="experiment-guide" aria-label="河羽的追问">
-    <div className="experiment-mentor">
-      <img src="/assets/campus/heyu/Heyu.svg" width="46" height="46" alt="" />
-      <div><b>河羽的追问 · 选做</b><p>{guide.question}</p></div>
+  return <aside className="experiment-guide" aria-label="边界检查">
+    <div className="experiment-guide-head">
+      <span>边界检查 · 可选</span>
+      <p>{guide.question}</p>
     </div>
     <div className="experiment-buttons">
-      <button type="button" aria-expanded={hint} onClick={() => setHint(!hint)}><Lightbulb size={14} />给我提示</button>
+      <button type="button" aria-label="给我提示" aria-expanded={hint} onClick={() => setHint(!hint)}><Lightbulb size={14} />提示</button>
       <button type="button" aria-expanded={detail} onClick={() => {
         onView(detail ? {} : { angle: guide.angle });
-      }}><ScanEye size={14} />{guide.focus}</button>
+      }} aria-label={guide.focus}><ScanEye size={14} />观察</button>
       <button type="button" onClick={() => tryChange({ value: guide.tryValue, reference: trial.value, step: 0 })}>{guide.tryLabel}</button>
-      {undo && <button type="button" onClick={() => { onChange(undo); setUndo(null); }}><Undo2 size={14} />撤销试调</button>}
-      {!reached && <button type="button" onClick={() => setChecked(trial)}><Check size={14} />验证这一格</button>}
+      {undo && <button type="button" aria-label="撤销试调" onClick={() => { onChange(undo); setUndo(null); }}><Undo2 size={14} />撤销</button>}
+      {!reached && <button type="button" aria-label="验证这一格" onClick={() => setChecked(trial)}><Check size={14} />检查</button>}
     </div>
     {hint && <p>{guide.hint}</p>}
     {detail && <p>{guide.detail}</p>}
