@@ -166,6 +166,7 @@ export async function serve(port=defaultPort,deviceOptions=null,{studyTimeout=15
     if (p === '/mqtt.min.js') return file(root,'node_modules/mqtt/dist/mqtt.min.js')
     if (modelAssets.has(p)) return file(root,modelAssets.get(p))
     if (p === '/assets/campus/heyu/Heyu.svg') return file(root,'public/assets/campus/heyu/Heyu.svg')
+    if (p === '/godot-client/assets/river-etching.svg') return file(game,'assets/river-etching.svg')
     if (p === '/'&&portable)return respond(200,readFileSync(path.join(root,'public/index.html'),'utf8')
       .replace('id="local"','id="local" hidden').replace('在河湾学苑生成课程后，用「读取本机课程」刷新列表，或用','此演示包仅含示例。用'),mime['.html'])
     if (p === '/') return file(root,'public/index.html')

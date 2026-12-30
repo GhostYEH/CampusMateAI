@@ -27,6 +27,7 @@ export function verifyAssets() {
   }
   for(const source of modelAssets.values())asset(path.join(root,source))
   for(const source of stationFiles)asset(path.join(game,source))
+  asset(path.join(game,'assets/river-etching.svg'))
   asset(path.join(root,'node_modules/mqtt/dist/mqtt.min.js'),10000)
   asset(path.join(build,'index.html'))
   asset(path.join(build,'index.js'),10000)

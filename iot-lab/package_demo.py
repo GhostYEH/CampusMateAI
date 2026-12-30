@@ -159,7 +159,7 @@ def classroom_files():
               'scene-tags.css', 'investigation.mjs', 'fieldbook.mjs', 'journey.mjs', 'journey.css',
               'visualize/expr.mjs', 'visualize/rail.mjs', 'visualize/spatial.mjs', 'visualize/LICENSE']]
     items += ['world-design-app/public/classroom-models.js', 'world-design-app/public/course-visual.js']
-    items += ['godot-client/scenes/HarborWorkshop.tscn',
+    items += ['godot-client/assets/river-etching.svg', 'godot-client/scenes/HarborWorkshop.tscn',
               'godot-client/scripts/teaching/HarborStation.gd',
               'godot-client/scripts/teaching/StationModels.gd']
     items += [ASSETS + 'index.' + f for f in ['html', 'js', 'wasm', 'pck', 'icon.png',

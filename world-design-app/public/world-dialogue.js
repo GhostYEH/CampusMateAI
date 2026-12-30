@@ -55,8 +55,9 @@ window.riverInput = {
     field.placeholder = hint;
     field.setAttribute('aria-label',hint);
     field.style.cssText = 'position:fixed;z-index:10;box-sizing:border-box;padding:0 12px;'+
-      'background:#fffff9;color:#173b40;border:2px solid #307e72;border-radius:9px;'+
-      'outline-color:#237466;font:18px system-ui;user-select:text';
+      'background:#09232b;color:#f8f5e6;caret-color:#ffda92;color-scheme:dark;'+
+      'border:0;border-bottom:2px solid #ffda92;border-radius:0;'+
+      'outline-color:#ffda92;font:18px system-ui;user-select:text';
     field.addEventListener('keydown',event=>{
       event.stopPropagation();
       if (event.isComposing || event.keyCode===229 || event.repeat) return;

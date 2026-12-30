@@ -1,9 +1,11 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { BookDown, BookOpen, Check, ChevronRight, Cpu, Download, FolderOpen, Lightbulb, RotateCcw, Users, Scale, Zap, Timer, Car, Search } from "lucide-react";
+import { BookDown, BookOpen, Check, ChevronRight, Cpu, Download, FolderOpen, Lightbulb, RotateCcw, Users, Scale, Zap, Timer, Car, Search, ArrowRight, Flag, Bookmark } from "lucide-react";
 import { chatStream } from "../../data/api.js";
 import { classroomService } from "../hewan/entry.js";
 import { ClassroomBar } from "../inquiry/ClassroomBar.jsx";
+import StudyDesk from "../desk/StudyDesk.jsx";
+import { lessonMenu } from "../desk/lessonMenu.mjs";
 import {
   challenges, completed, confidence, currentRound, feedback, generateLesson, lessonBook, openLessonBook, progress, quiz, report, sources, startLeverExample, startSession, taskName, steps,
 } from "./session.mjs";
@@ -47,8 +49,9 @@ function Preparation({ trace, source }) {
   </details>;
 }
 
-function downloadReport(session) {
+function downloadReport(session, deskInputs) {
   const record = report(session);
+  if (Object.keys(deskInputs).length) record.deskInputs = deskInputs;
   download("河湾学苑自学报告-", session.plan.topic, record);
 }
 
@@ -85,7 +88,7 @@ function Stepper({ current, done }) {
   return <ol className="online-stepper" aria-label="自学进度">
     {steps.map((step, index) => <li key={step} aria-current={index === current ? "step" : undefined}
       className={index < current || (done && index === current) ? "done" : index === current ? "current" : ""}>
-      <span>{index < current || (done && index === current) ? <Check size={14} /> : index + 1}</span>{step}
+      <span>{index < current || (done && index === current) ? <Check size={14} /> : String(index + 1).padStart(2, "0")}</span>{step}
     </li>)}
   </ol>;
 }
@@ -108,18 +111,25 @@ function Explanation({ session, onAction }) {
   const [focus, setFocus] = useState("");
   const onAdvance = () => onAction({ type: "advance" });
   return <section className="online-explain">
-    <div className="online-card-label"><span>讲解 {session.card + 1} / {session.plan.cards.length}</span>
-      {session.card > 0 && <button type="button" className="online-quiet" onClick={() => onAction({ type: "review" })}>
-        <RotateCcw size={14} />回看上一页</button>}
-    </div>
-    <h3><MarkedText text={card.title} focus={focus} /></h3>
     {card.visual && <Suspense fallback={null}><CourseVisual card={card} onSelect={setFocus} /></Suspense>}
-    <p><MarkedText text={card.body} focus={focus} /></p>
-    <div className="online-example"><img src="/assets/campus/heyu/Heyu.svg" alt="河羽" width="46" height="49" />
-      <span><MarkedText text={card.example} focus={focus} /></span></div>
-    <div className="online-actions">
-      {session.card === 0 ? <button type="button" className="online-primary" onClick={onAdvance}><ChevronRight size={16} />看下一张</button> :
-        <button type="button" className="online-primary" onClick={onAdvance}><Cpu size={16} />进入动手验证</button>}
+    <div className="online-notes">
+      <div className="online-card-label"><span><Bookmark size={16} />讲解 {session.card + 1} / {session.plan.cards.length}</span>
+        {session.card > 0 && <button type="button" className="online-quiet" onClick={() => onAction({ type: "review" })}>
+          <RotateCcw size={14} />回看上一页</button>}
+      </div>
+      <h3><MarkedText text={card.title} focus={focus} /></h3>
+      <p><MarkedText text={card.body} focus={focus} /></p>
+      <div className="online-example"><img src="/assets/campus/heyu/Heyu.svg" alt="河羽" width="58" height="62" />
+        <span><MarkedText text={card.example} focus={focus} /></span></div>
+      <div className="online-asides">
+        <details><summary><Flag size={15} />学习目标</summary><p>{session.plan.goal}</p></details>
+        <details><summary><Lightbulb size={15} />易错点</summary><p>{session.plan.pitfall}</p></details>
+      </div>
+      <div className="online-actions">
+        <button type="button" className="online-primary" onClick={onAdvance}>
+          {session.card === 0 ? "看下一张" : "进入动手验证"}<ArrowRight size={22} />
+        </button>
+      </div>
     </div>
   </section>;
 }
@@ -250,7 +260,14 @@ function LessonStep({ session, onAction }) {
   </div>;
 }
 
-export default function OnlineClassroomPage({ courseId = "", standalone = false, webOnly = false }) {
+export default function OnlineClassroomPage({ courseId = "", standalone = false, webOnly = false, onStudy }) {
+  const [cue, setCue] = useState(false);
+  const [dialActivity, setDialActivity] = useState(0);
+  const deskInputs = useRef({});
+  function recordDial(source, key) {
+    const counts = deskInputs.current[source] ??= { turns: 0, presses: 0 };
+    counts[key === "P" ? "presses" : "turns"]++;
+  }
   const lab = useMemo(() => webOnly ? "" : classroomService(import.meta.env.VITE_HEWAN_CLASSROOM_URL, 18947, location), [webOnly]);
   const frameRef = useRef(null);
   const bookInput = useRef(null);
@@ -346,7 +363,7 @@ export default function OnlineClassroomPage({ courseId = "", standalone = false,
     setTrace(null);
     setError("");
   }
-  function reset() { setSession(null); setTopic(""); setNotes(""); setError(""); setTrace(null); }
+  function reset() { deskInputs.current = {}; setSession(null); setTopic(""); setNotes(""); setError(""); setTrace(null); }
   const sourceLabel = session?.imported ? "已导入课包" : session && (sources[session.plan.source] || "生成课程");
 
   return <div className="online-classroom">
@@ -403,18 +420,23 @@ export default function OnlineClassroomPage({ courseId = "", standalone = false,
     </section> : <div className="online-main">
       <div className="online-track">
         <Stepper current={current} done={session.finished} />
-        {!session.finished && <ClassroomBar selfStudy readingTask={
+        {!session.finished && <ClassroomBar selfStudy dialActivity={dialActivity}
+          onCueChange={deviceActivity && showDevice !== null ? undefined : setCue} readingTask={
         current === 0 ? quiz(session.plan.activities[0]).question :
           current === 1 ? session.plan.cards[session.card]?.title + " · " + session.plan.cards[session.card]?.body :
             current === 2 ? session.plan.activities[1].interaction.params.prompt :
               current === 3 ? quiz(session.plan.activities[2]).question : session.plan.recall
         } />}
       </div>
-      <section className="online-lesson-head"><div><span>学习目标</span><h2>{session.plan.goal}</h2></div>
+      {current !== 1 && <section className="online-lesson-head"><div><span>学习目标</span><h2>{session.plan.goal}</h2></div>
         <details key={current}><summary>易错点</summary><p>{session.plan.pitfall}</p></details>
-      </section>
+      </section>}
       <LessonStep session={session} onAction={onAction} />
+      {(!deviceActivity || showDevice === null) && <StudyDesk {...lessonMenu(session, onAction, onStudy)}
+        context={[session.stage, session.card, session.practice.length, session.transfer.length]}
+        physical={!webOnly} cue={cue} onDial={recordDial} onActivity={() => setDialActivity(n => n + 1)} />}
       {deviceActivity && (lab ? <>
+        {showDevice !== null && <button type="button" className="online-quiet" onClick={() => setShowDevice(null)}>断开验证台，返回学习旋钮</button>}
         <button type="button" aria-expanded={!!showDevice} className="online-device-toggle" onClick={() => setShowDevice(value => !value)}><Cpu size={17} />{showDevice ? "收起物联网验证台" : "打开物联网验证台（可选）"}</button>
         {showDevice !== null && <section className="online-device" hidden={!showDevice}>
           <ClassroomBar frameRef={frameRef} src={lab} selfStudy activity={deviceActivity} onEvidence={onEvidence} collapsed={!showDevice} />
@@ -425,7 +447,7 @@ export default function OnlineClassroomPage({ courseId = "", standalone = false,
         <Preparation trace={trace} source={sourceLabel} />
         <div className="online-downloads">
           <button type="button" className="online-export" title="含讲解、插图、题目与答案，可在终端离线打开" onClick={saveBook}><BookDown size={15} />导出课包</button>
-          <button type="button" className="online-export" onClick={() => downloadReport(session)}><Download size={15} />导出学习报告</button>
+          <button type="button" className="online-export" onClick={() => downloadReport(session, deskInputs.current)}><Download size={15} />导出学习报告</button>
         </div>
         {error && <p className="online-error" role="alert">{error}</p>}
       </footer>

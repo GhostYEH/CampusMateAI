@@ -1,10 +1,11 @@
 extends TeachingDialogueView
 ## The same in-world conversation handles an encounter, a follow-up question
 ## and a return visit. Only TeachingDirector may advance or award evidence.
-const INK := Color("#173b40")
-const SEA := Color("#176356")
-const GOLD := Color("#9a591a")
-const PAPER := Color("#fff9e9")
+const INK := Color("#102e36")
+const SEA := Color("#c1ddd6")
+const GOLD := Color("#ffda92")
+const PAPER := Color("#f8f5e6")
+const ENGRAVING := preload("res://assets/river-etching.svg")
 const GATE := "npc.anchor.central.guide"
 var _nameplate: Label
 var _badge: Label
@@ -20,6 +21,7 @@ var _listen: Button
 var _automatic: Button
 var _auto := true
 var _current_line := ""
+var _emphasis := ""
 var _mode := ""
 var _utterance := 0
 var _auto_line := false
@@ -46,10 +48,11 @@ func _ready() -> void:
     name = "WorldConversation"
     set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
     visible = false
-    var skin := _style(PAPER,Color("#d1ad69"),0.985)
-    skin.set_corner_radius_all(18)
-    skin.content_margin_left = 22
-    skin.content_margin_right = 22
+    var skin := _style(INK,Color("#b9925b"),0.965)
+    skin.set_corner_radius_all(2)
+    skin.set_border_width_all(1)
+    skin.content_margin_left = 26
+    skin.content_margin_right = 26
     skin.content_margin_top = 14
     skin.content_margin_bottom = 14
     add_theme_stylebox_override("panel",skin)
@@ -59,9 +62,13 @@ func _ready() -> void:
     _title_strip = HBoxContainer.new()
     _title_strip.add_theme_constant_override("separation",14)
     stack.add_child(_title_strip)
-    _nameplate = _label(23, SEA)
+    var crest := Control.new()
+    crest.custom_minimum_size = Vector2(36, 40)
+    crest.draw.connect(_draw_compass.bind(crest))
+    _title_strip.add_child(crest)
+    _nameplate = _label(23, GOLD)
     _title_strip.add_child(_nameplate)
-    _badge = _label(16,GOLD)
+    _badge = _label(16,SEA)
     _badge.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     _badge.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
     _title_strip.add_child(_badge)
@@ -73,13 +80,15 @@ func _ready() -> void:
     _message = RichTextLabel.new()
     _message.size_flags_vertical = Control.SIZE_EXPAND_FILL
     _message.selection_enabled = true
-    _message.add_theme_font_size_override("normal_font_size",21)
-    _message.add_theme_color_override("default_color",INK)
-    _message.add_theme_constant_override("line_separation",5)
+    _message.add_theme_color_override("default_color",PAPER)
+    _message.add_theme_constant_override("line_separation",7)
     stack.add_child(_reading)
     _reading.attach(_message)
     # Give the learner time to inspect an annotation after the voice ends.
-    _reading.annotation_opened.connect(func(): _auto_line = false)
+    _reading.annotation_opened.connect(func(label: String):
+        _auto_line = false
+        _paint_line(_current_line, label if not label.is_empty() else _emphasis)
+    )
     _picks = GridContainer.new()
     _picks.columns = 2
     _picks.add_theme_constant_override("h_separation",10)
@@ -88,16 +97,57 @@ func _ready() -> void:
     _input_box = LineEdit.new()
     _input_box.custom_minimum_size.y = 46
     _input_box.add_theme_font_size_override("font_size",20)
-    _input_box.add_theme_color_override("font_color",INK)
-    _input_box.add_theme_color_override("font_placeholder_color",Color("#5f746e"))
-    _input_box.add_theme_stylebox_override("normal",_chip_style(Color("#fffff9"),Color("#8cb6a5")))
+    _input_box.add_theme_color_override("font_color",PAPER)
+    _input_box.add_theme_color_override("caret_color",GOLD)
+    _input_box.add_theme_color_override("font_placeholder_color",Color("#b5c9c6"))
+    var writing := StyleBoxFlat.new()
+    writing.bg_color = Color("#09232bf0")
+    writing.border_color = SEA
+    writing.border_width_bottom = 1
+    writing.content_margin_left = 12
+    _input_box.add_theme_stylebox_override("normal",writing)
+    var focus := StyleBoxFlat.new()
+    focus.bg_color = Color.TRANSPARENT
+    focus.border_color = GOLD
+    focus.border_width_bottom = 2
+    _input_box.add_theme_stylebox_override("focus",focus)
     _input_box.text_submitted.connect(func(_value: String): _submit_input())
     stack.add_child(_input_box)
     _actions = HBoxContainer.new()
-    _actions.add_theme_constant_override("separation",9)
+    _actions.add_theme_constant_override("separation",18)
     stack.add_child(_actions)
     get_viewport().size_changed.connect(_fit)
     _fit()
+
+func _draw_compass(crest: Control) -> void:
+    var center := crest.size / 2
+    crest.draw_arc(center,14,0,TAU,64,GOLD,1.5,true)
+    for i in 8:
+        var ray := Vector2.UP.rotated(i * PI / 4)
+        var end := center + ray * (18 if i % 2 == 0 else 9)
+        var fin := ray.orthogonal() * (4 if i % 2 == 0 else 2)
+        crest.draw_colored_polygon(PackedVector2Array([center,center+fin,end]), GOLD)
+        crest.draw_line(end,center-fin,GOLD,1,true)
+
+func _draw() -> void:
+    # Fade into the slate beside the notes and keep the waterline at the rail.
+    var width := minf(size.x * 0.57, 610)
+    var extent := Vector2(width, width * ENGRAVING.get_height() / ENGRAVING.get_width())
+    var corner := size - Vector2(2,5)
+    var uv := PackedVector2Array([Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN])
+    var vertices := PackedVector2Array()
+    for point in uv: vertices.append(corner - extent + extent * point)
+    var tint := PackedColorArray([Color(1,1,1,0),Color(1,1,1,0.05),Color(1,1,1,0.49),Color(1,1,1,0)])
+    draw_polygon(vertices,tint,uv,ENGRAVING)
+    var brass := Color("#c19b62")
+    for edge in [3.0,size.y-4]:
+        draw_line(Vector2(1,edge),Vector2(size.x-1,edge),Color("#745035"),4)
+        draw_line(Vector2(1,edge-1),Vector2(size.x-1,edge-1),brass,1)
+    var rail := 70 if get_window().size.y <= 600 else 58
+    draw_line(Vector2(26,rail),Vector2(size.x-26,rail),Color("#dcb57761"))
+    for i in 25:
+        var x := size.x * 0.59 + i * 8
+        draw_line(Vector2(x,rail),Vector2(x,rail-(7 if i % 5 == 0 else 3)),Color("#dcb57780"))
 
 func _label(px: int, tint: Color) -> Label:
     var text_label := Label.new()
@@ -111,29 +161,40 @@ func _button(caption: String, callback: Callable, host: Container, primary := fa
     b.focus_mode = Control.FOCUS_NONE
     b.custom_minimum_size = Vector2(0,40)
     b.add_theme_font_size_override("font_size",18)
-    var bg := SEA if primary else Color("#f2efdb")
-    var fg := PAPER if primary else INK
-    var skin := _chip_style(bg,SEA if primary else Color("#d3d2b4"))
-    skin.content_margin_left = 15
-    skin.content_margin_right = 15
-    b.add_theme_stylebox_override("normal",skin)
-    b.add_theme_stylebox_override("hover",_chip_style(Color("#d1efdc"), SEA))
-    b.add_theme_stylebox_override("pressed",_chip_style(Color("#c3e6d0"), SEA))
-    b.add_theme_color_override("font_color",fg)
-    b.add_theme_color_override("font_hover_color",INK)
-    b.add_theme_color_override("font_pressed_color",INK)
+    b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+    for state in ["normal","hover","pressed"]:
+        var skin := StyleBoxFlat.new()
+        skin.bg_color = Color.TRANSPARENT if state == "normal" else Color("#39717295")
+        skin.content_margin_left = 10
+        skin.content_margin_right = 10
+        if host != _title_strip:
+            skin.border_width_bottom = 2 if primary or state != "normal" else 1
+            skin.border_color = GOLD if primary or state != "normal" else Color("#93bbb765")
+        b.add_theme_stylebox_override(state,skin)
+    b.add_theme_color_override("font_color",GOLD if primary else SEA)
+    b.add_theme_color_override("font_hover_color",PAPER)
+    b.add_theme_color_override("font_pressed_color",GOLD)
+    b.add_theme_color_override("font_disabled_color",Color("#87a1a0"))
     b.pressed.connect(callback)
     host.add_child(b)
     return b
 
 func _fit() -> void:
     var vp := get_viewport().get_visible_rect().size
-    var half := minf(503.0, vp.x * 0.47)
+    var compact := get_window().size.y <= 600
+    var half := minf((587.0 if _illustrated else 517.0) + (72 if compact else 0), vp.x * 0.47)
+    _message.add_theme_font_size_override("normal_font_size",24 if compact else 21)
+    _reading.set_compact(compact)
+    for bar in [_title_strip, _actions, _picks]:
+        for control in bar.get_children():
+            if control is Button:
+                control.add_theme_font_size_override("font_size",22 if compact else 18)
+                control.custom_minimum_size.y = 52 if compact or bar == _picks else 40
     offset_left = -half
     offset_right = half
     offset_bottom = -26
-    var h := 354.0 if _illustrated else 242.0
-    if _input_box.visible: h = 277
+    var h := 378.0 if _illustrated else 242.0
+    if _input_box.visible: h = 244 if _mode == "question" else 277
     if _picks.visible:
         if _mode=="gate_list":
             h = 259 if _choices.size()<=2 else 327
@@ -144,7 +205,8 @@ func _fit() -> void:
                 if choice.text.length()>23:
                     h += 45
                     break
-    offset_top = offset_bottom - minf(h, vp.y * 0.78)
+    offset_top = offset_bottom - minf(h + (54 if compact else 0), vp.y * 0.78)
+    queue_redraw()
 
 func _wipe(host: Node) -> void:
     for n in host.get_children():
@@ -183,9 +245,18 @@ func _reply(label: String, action: Callable, primary := false) -> void:
 
 func _say(text: String, highlight := "", continues := false) -> void:
     _current_line = text.strip_edges()
+    _emphasis = highlight
     _fit()
+    _paint_line(_current_line, highlight)
+    _utterance += 1
+    _auto_line = continues
+    _audio_state = ""
+    if OS.has_feature("web"):
+        JavaScriptBridge.eval("window.riverVoice?.say("+JSON.stringify(_current_line)+")",true)
+
+func _paint_line(text: String, highlight: String) -> void:
     _message.clear()
-    var pos := text.find(highlight) if highlight.length() > 1 else -1
+    var pos := text.find(highlight) if not highlight.is_empty() else -1
     if pos < 0 and _lesson != null and not _mode.begins_with("gate"):
         # 只标出这句话里确实出现的词，不把模型提供的标记当作富文本。
         var terms := [_lesson.station_name(),_lesson.kp_title()]
@@ -206,17 +277,12 @@ func _say(text: String, highlight := "", continues := false) -> void:
     else:
         _message.add_text(text.left(pos))
         _message.push_color(GOLD)
-        _message.push_bgcolor(Color("#ffe1a1"))
+        _message.push_underline()
         _message.add_text(highlight)
         _message.pop()
         _message.pop()
         _message.add_text(text.substr(pos+highlight.length()))
     _message.scroll_to_line(0)
-    _utterance += 1
-    _auto_line = continues
-    _audio_state = ""
-    if OS.has_feature("web"):
-        JavaScriptBridge.eval("window.riverVoice?.say("+JSON.stringify(_current_line)+")",true)
 
 func _stop_voice() -> void:
     _utterance += 1
@@ -560,8 +626,8 @@ func _restore_turn() -> void:
 func _ask() -> void:
     if _mode not in ["question","reply","thinking"]:
         _recent_turn = _current_line.left(320)
-    _panel("question","和"+_nameplate.text+"聊聊")
     var review := _runtime.current_kind()=="summary"
+    _panel("question","学习回顾" if review else "课堂提问")
     _input_box.visible = true
     _input_box.text = ""
     _input_box.max_length = 300

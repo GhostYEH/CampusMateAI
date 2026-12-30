@@ -77,9 +77,36 @@ export function readVisual(raw) {
   return {title, paths, points}
 }
 
+// Reserve the clear strip above a drawing for short names, when there is one.
+// The canonical path coordinates include curve control points. Their bounds
+// therefore err on the side of leaving the authored drawing alone.
+function marginLabels(points, paths) {
+  if (!points.length || !paths.length) return null
+  let top = Math.min(...points.map(p => p.y))
+  for (const {d} of paths) {
+    const backdrop = d.match(/^M 0 0 L 320 0 L 320 ([\d.]+) L 0 \1 Z$/)
+    if (backdrop) top = Math.min(top, Number(backdrop[1]))
+    else {
+      const coords = d.match(/[\d.]+/g)
+      for (let i = 1; i < coords.length; i += 2) top = Math.min(top, Number(coords[i]))
+    }
+    if (top < 60) return null
+  }
+  const places = []
+  for (const p of points) {
+    const half = 10 + p.label.length * 8
+    if (half > 60 || p.x < half || p.x > 320 - half ||
+        places.some((q,i) => Math.abs(q.x - p.x) < half + 10 + points[i].label.length * 8)) return null
+    places.push({x:p.x, y:Math.min(55, top * .62), named:true})
+  }
+  return places
+}
+
 // Choose the side of the subject with room for the number. Never change the
 // authored anchor or write layout hints back into the exported lesson.
-export function markerPositions(points) {
+export function markerPositions(points, paths = []) {
+  const labels = marginLabels(points, paths)
+  if (labels) return labels
   const markers = []
   for (const p of points) {
     const left = p.x < 160 ? -1 : 1

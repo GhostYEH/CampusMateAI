@@ -141,7 +141,7 @@ function Mentor({ spec, session, trial, view, onChange, onView, onAction }) {
           setWatching(false);
           onAction({ type: "explain", index });
         }}>
-        {feedback?.selected === option ? <CircleDot size={16} /> : <span>{String.fromCharCode(65 + index)}</span>}{option}</button>)}
+        {feedback?.selected === option ? <CircleDot aria-hidden="true" size={16} /> : <span aria-hidden="true">{String.fromCharCode(65 + index)}</span>}{option}</button>)}
       {feedback && <p className={feedback.correct ? "reached" : ""} role="status">{feedback.correct ? "判断成立。" : "再想想。" }{feedback.why}</p>}
     </div>}
   </aside>;

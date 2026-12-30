@@ -210,8 +210,20 @@ await browserTest(lab,async page=>{
     await see('.hewan-spread[open] .hewan-plate-note','要更换的电阻')
     await see('.hewan-passage mark','电阻')
     await visible('.hewan-spread .hewan-plate-note')
+    const engraving=await page.locator('.hewan-passage').evaluate(async el=>{
+      const url=getComputedStyle(el).backgroundImage.match(/url\("([^"]+)"\)/)[1]
+      const image=new Image()
+      image.src=url
+      await image.decode()
+      return image.naturalWidth
+    })
+    assert(engraving>0)
+    await tap('.hewan-pigment')
+    await page.locator('.hewan-plate.hewan-original').waitFor()
+    await tap('.hewan-pigment')
     await page.locator('.hewan-key').first().tap()
     await see('.hewan-passage mark','电压')
+    assert.equal(await page.locator('.hewan-key').first().evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)')
     await snap('illustrated-book')
     await tap('.hewan-fold')
     await page.locator('.hewan-spread').waitFor({state:'detached'})

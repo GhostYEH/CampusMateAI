@@ -75,16 +75,25 @@ func _run() -> void:
     await process_frame
     await process_frame
     _check(dialogue._illustrated and panel._image.texture != null, "Opening displays the illustration")
+    _check(panel._frame.get_global_rect().end.x <= dialogue._message.get_global_rect().position.x, "Keep illustration beside the dialogue")
     _check(panel._image.get_child_count() == 2 and panel._legend.get_child_count() == 2, "Each annotation has a text control")
     _check(not panel._frame.get_global_rect().intersects(dialogue._message.get_global_rect()), "Drawing and text stay separate")
     _check(dialogue._current_line == copy and dialogue._actions.get_child_count() >= 2, "Preserve original line and controls")
     panel._image.get_child(1).pressed.emit()
     _check(panel._note.visible and panel._note.text == VALID.points[1].note, "Open an annotation")
+    var serial: int = dialogue._utterance
+    var initial: Texture2D = panel._image.texture
+    panel._original.set_pressed_no_signal(true)
+    panel._original.pressed.emit()
+    _check(panel._image.texture != initial and panel._note.visible and panel._selected == 1, "Original colours preserve the selected anchor")
+    panel._legend.get_child(0).pressed.emit()
+    _check(dialogue._utterance == serial and dialogue._current_line == copy, "Reading a different anchor must not restart narration")
     _check(runtime.step_index == 0 and runtime.page_index == 0, "Inspecting a point cannot advance the lesson")
     dialogue._ask()
     _check(not panel._frame.visible and dialogue._input_box.visible, "Question input keeps its original layout")
     dialogue._restore_turn()
     _check(panel._frame.visible and not panel._note.visible, "Restore the opening without stale text")
+    _check(not panel._original.button_pressed, "Restore the correct palette after a question")
     runtime.advance()
     dialogue.show_step(runtime.step_index, runtime.current_step())
     _check(dialogue._auto_line and panel._frame.visible, "First concept page offers the illustration")
@@ -104,6 +113,15 @@ func _run() -> void:
     studio.itinerary[0].lessonId = "another"
     dialogue.open_for(lesson, runtime)
     _check(not panel._frame.visible, "Other mentors do not repeat the course illustration")
+    var lower := VALID.duplicate(true)
+    lower.paths = [{"fill":"sky","d":"M 0 0 L 320 0 L 320 164 L 0 164 Z"},{"fill":"none","d":"M 14 150 L 146 84 L 256 136"}]
+    lower.points[0].x = 60
+    lower.points[0].y = 101
+    lower.points[1].x = 235
+    lower.points[1].y = 97
+    _check(panel.display(lower) and panel._names.size() == 2 and panel._pins[0].y < 84, "Put short names in a clear margin")
+    lower.points[0].x = 0
+    _check(panel.display(lower) and panel._names.is_empty(), "Edge anchors retain small pins")
     dialogue.close_panel()
     dialogue.queue_free()
     await process_frame

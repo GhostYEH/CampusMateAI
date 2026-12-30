@@ -161,6 +161,21 @@ test("a malicious drawing or URL is removed without dropping the reviewed card",
   assert(marks[1].x<=302 && marks[1].y>=18);
 });
 
+test("annotations use the clear upper margin only if names and authored paths fit", () => {
+  const points = [{ x: 68, y: 98, label: "入口" }, { x: 274, y: 100, label: "出口" }];
+  const low = [{ d: "M 0 0 L 320 0 L 320 170 L 0 170 Z" }, { d: "M 10 94 L 270 78" }];
+  const original = structuredClone(points);
+  const margin = markerPositions(points, low);
+  assert(margin.every((p, i) => p.named && p.x === points[i].x && p.y < 78));
+  assert.deepEqual(points, original);
+  // An upper curve, an edge anchor or a collision falls back to numeric pins.
+  assert.deepEqual(markerPositions(points, [...low, { d: "M 10 72 Q 140 8 200 72" }]), markerPositions(points));
+  for (const x of [4, 96]) {
+    const close = [points[0], { ...points[1], x }];
+    assert.deepEqual(markerPositions(close, low), markerPositions(close));
+  }
+});
+
 test("scale graduations stay on the selectable step including dense imported measurements",()=>{
   for (const range of [...Object.values(ranges),[0.1,1.1,0.001]]) {
     const [min,max,step]=range, ticks=scaleTicks(range);

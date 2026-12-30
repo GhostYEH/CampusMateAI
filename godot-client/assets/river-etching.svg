@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 340" width="1200" height="340" fill="none" stroke="#eecf90" stroke-linecap="round" stroke-linejoin="round">
+  <title>河湾学苑 · 星夜长卷</title>
+  <defs>
+    <linearGradient id="roof" x2="0.9" y2="0.4">
+      <stop stop-color="#23656c"/><stop offset="1" stop-color="#102e3b"/>
+    </linearGradient>
+    <linearGradient id="stone">
+      <stop stop-color="#73a79b"/><stop offset=".33" stop-color="#35626a"/><stop offset="1" stop-color="#153845"/>
+    </linearGradient>
+    <g id="light">
+      <path d="M0-8 1.4-1.4 7 0 1.4 1.4 0 8-1.4 1.4-7 0-1.4-1.4Z" fill="#f5dba4" stroke="none"/>
+    </g>
+    <g id="fir" stroke-width=".8">
+      <path fill="#12444c" d="M0-77Q-3-59-10-53l8-2-13 17 9-2q-7 13-14 17l10-1-15 17L-4-9-5 0H4L3-11 22-8 8-23l9 2L4-41l9 5L2-55l6 3Z"/>
+      <path d="M0-62 0-4M-4-43l4-6 3 4m-10 13 7-8 7 10m-18 13 11-9 8 9M-12-13l-2 2" stroke="#84aea0"/>
+    </g>
+    <g id="woods">
+      <use xlink:href="#fir" transform="translate(0 0) scale(.64)"/>
+      <use xlink:href="#fir" transform="translate(16 -1) scale(.84)"/>
+      <use xlink:href="#fir" transform="translate(40 0) scale(.56)"/>
+      <use xlink:href="#fir" transform="translate(55 -1) scale(.76)"/>
+      <use xlink:href="#fir" transform="translate(29 5) scale(.53)"/>
+    </g>
+    <g id="balloon">
+      <path d="M-5 22Q-24-2-14-15C-8-24 8-24 14-15Q24-2 5 22Z" fill="url(#stone)"/>
+      <path d="M-2 21Q-18-12 0-21 18-12 2 21M0-21V21M-16-9Q0-5 16-9M-14 6Q0 10 14 6M-5 22H5L3 29H-3Z"/>
+      <path d="M-4 28h8l-1 5h-6Z" fill="#e2b87b"/>
+    </g>
+    <g id="rose">
+      <circle r="30" fill="#13323e" stroke-width="2"/>
+      <circle r="25" stroke-width=".8"/>
+      <circle r="21" stroke-dasharray="1 4.5" stroke-width="2.5"/>
+      <path d="M0-28 5-6 15-15 6-4 28 0 6 4 15 15 4 6 0 28-4 6-15 15-6 4-28 0-6-4-15-15-4-6Z" fill="#e9c884"/>
+      <path d="M0 0V-25L4-4 25 0H0V25L-4 4-25 0Z" fill="#305956" stroke="none"/>
+    </g>
+    <g id="turret">
+      <path d="M-25 0V-126H25V0Z" fill="url(#stone)"/>
+      <path d="M-20 0v-119m10 113v-120m33 14v106M-27-123H27v8H-27zM-27-73H27v5H-27Z" stroke-width="1.7"/>
+      <path d="M0-213v34M0-206Q13-215 24-204L15-200l5 7q-8-8-20-2Z" fill="#ba7446"/>
+      <path d="M-32-123Q-12-145 0-191q12 46 32 68Z" fill="url(#roof)"/>
+      <path d="M-18-123Q-5-154 0-191L17-123M0-181v57M-26-131H26m-44-12h36m-30-12h24m-20-11h16m-12-11h8" stroke="#77aca1"/>
+      <circle cy="-191" r="2.6" fill="#f1d499"/>
+      <path d="M-8-82v-17q1-7 8-11 8 5 8 11v17ZM-19-83v-17l3-6 3 6v17ZM13-83v-17l3-6 3 6v17Z" fill="#e7b569"/>
+      <path d="M0-110v27M-8-98H8" stroke="#244345"/>
+      <path d="M-15-65H15V-19L0-8-15-19Z" fill="#153c48"/>
+      <use xlink:href="#light" transform="translate(0 -39) scale(1.7)"/>
+      <path d="M-28 0v-6h56v6Z" fill="#213e42"/>
+    </g>
+    <g id="gate">
+      <path d="M-184 0v-72H184V0H173v-33a23 23 0 0 0-46 0V0H62v-32a62 62 0 0 0-124 0V0h-65v-33a23 23 0 0 0-46 0V0Z" fill="url(#stone)"/>
+      <path d="M-184-68H184M-176-33a26 26 0 1 1 52 0M124-33a26 26 0 1 1 52 0"/>
+      <path d="M-94-98-20-120H20L94-98V-34H63a63 63 0 0 0-126 0H-94Z" fill="#27515a"/>
+      <path d="M-87-91-27-109M87-91 27-109M-70-31a70 70 0 1 1 140 0M-67-38H-53v7H-69ZM67-38H53v7H69Z" stroke-width="2"/>
+      <use xlink:href="#turret" x="-94"/>
+      <use xlink:href="#turret" x="94"/>
+      <use xlink:href="#rose" y="-108"/>
+    </g>
+    <g id="dome">
+      <path fill="url(#stone)" d="M-48 0v-53H48V0Z"/>
+      <path fill="url(#roof)" d="M-56-53a56 56 0 0 1 112 0ZM-55-49H55v4H-55Z"/>
+      <path d="M-41-53q5-56 41-56 36 0 41 56M-20-53q4-56 20-56 16 0 20 56M0-130v77M-51-73H51M-38-93H38"/>
+      <use xlink:href="#light" y="-129"/>
+      <path d="M-36-14v-20l4-6 4 6v20ZM-20-14v-20l4-6 4 6v20ZM-4-14v-20l4-6 4 6v20ZM12-14v-20l4-6 4 6v20ZM28-14v-20l4-6 4 6v20Z" fill="#ebb774"/>
+    </g>
+  </defs>
+  <!-- The gate, observatory and balloons follow the silhouettes on the campus. -->
+  <g opacity=".68">
+    <path d="M542 244Q853-23 1200 46M647 244Q978 6 1200 83M581 177Q882 8 1178 29" stroke-opacity=".48" stroke-dasharray="7 7"/>
+    <path d="M42 57 97 27 136 73 208 61 280 114 306 88M705 128 730 75 812 99 842 52M1031 110 1103 48 1166 83" stroke-opacity=".5"/>
+    <use xlink:href="#light" x="42" y="57"/><use xlink:href="#light" x="97" y="27"/>
+    <use xlink:href="#light" x="136" y="73"/><use xlink:href="#light" x="208" y="61"/>
+    <use xlink:href="#light" x="280" y="114"/><use xlink:href="#light" x="306" y="88"/>
+    <use xlink:href="#light" x="705" y="128"/><use xlink:href="#light" x="730" y="75"/>
+    <use xlink:href="#light" x="812" y="99"/><use xlink:href="#light" x="842" y="52"/>
+    <use xlink:href="#light" x="1031" y="110"/><use xlink:href="#light" x="1103" y="48"/>
+    <use xlink:href="#light" x="1166" y="83"/>
+    <path d="M460 156q16-3 24 8 8-13 22-13m-6 32q7-2 12 4 6-8 13-8m-98-38q11 0 15 6 4-8 15-10"/>
+  </g>
+  <use xlink:href="#balloon" transform="translate(635 105) scale(1.22) rotate(9)"/>
+  <use xlink:href="#balloon" transform="translate(584 155) scale(.67) rotate(-6)"/>
+  <use xlink:href="#balloon" transform="translate(1149 129) scale(.73)"/>
+  <path stroke="#85b5a2" stroke-width="1.5" fill="#4c8579" opacity=".48" d="M0 175Q39 138 126 190T297 212Q352 202 415 232T572 222Q619 179 672 199T793 184Q872 90 947 195T1125 208Q1162 175 1200 183V312H0Z"/>
+  <path fill="#27575d" opacity=".82" stroke="#8bc1ae" d="M0 191Q90 175 181 219T374 247Q451 220 518 247T655 228Q726 181 822 214T1029 222Q1142 228 1200 200V308H0Z"/>
+  <g opacity=".85">
+    <use xlink:href="#woods" x="42" y="238"/>
+    <use xlink:href="#dome" transform="translate(174 244) scale(1.13)"/>
+    <use xlink:href="#woods" x="224" y="252"/>
+    <use xlink:href="#woods" transform="translate(320 263) scale(.7)"/>
+    <use xlink:href="#woods" x="716" y="249"/>
+    <use xlink:href="#woods" x="1140" y="241"/>
+  </g>
+  <use xlink:href="#gate" transform="translate(967 263) scale(1.06)"/>
+  <use xlink:href="#woods" x="788" y="263"/>
+  <use xlink:href="#woods" transform="translate(1109 271) scale(1.25)"/>
+  <use xlink:href="#woods" transform="translate(19 267) scale(1.67)"/>
+  <path d="M0 262Q180 216 320 254T610 261Q779 236 973 263T1200 244V340H0Z" fill="url(#roof)"/>
+  <path d="M0 275Q150 231 300 262T537 273Q746 243 956 271T1200 263M15 283l58-11 108-3 52 2 70 8m395-9 105-4 44 3m90 11 69 6 33 1 41-2" stroke="#99b7a7"/>
+  <path d="M286 278q38-29 128-29t133 29h-22a50 20 0 0 0-100 0h-19a50 20 0 0 0-100 0ZM296 268v-13m23 4v-14m26 9v-13m34 10v-16m35 14v-16m35 18v-16m34 19v-13m26 18v-14m23 23v-13M289 255q122-43 251 0" fill="#234751"/>
+  <path d="M89 283h96m29 3h23m60-3h103m55 1h48m-168 4h12m26 1h41m156-1h52m19-9h26m16 9h91m46 4h54m-37 6h117m54-4h88m-56 7h16m52-9h52M0 298h39m17 7h127m-21-6h65m-90 16h72m44-17h14m18 8h61m110-8h47m140 5h67m-31 7h112m118 10h47m161-14h79M59 324h33m138 0h136m44 4h43m71-20h28m25 11h80m170 11h38m161-16h49m24 13h92" stroke-opacity=".66"/>
+</svg>

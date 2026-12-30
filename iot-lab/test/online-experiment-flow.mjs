@@ -3,6 +3,7 @@ import {readFile} from 'node:fs/promises'
 import {fileURLToPath} from 'node:url'
 import {join,resolve} from 'node:path'
 import {createServer,preview} from '../../webreact/node_modules/vite/dist/node/index.js'
+import {exampleLesson} from '../../webreact/src/features/classroom/examples.mjs'
 import {browserTest} from './browser.mjs'
 
 const root=fileURLToPath(new URL('../../webreact',import.meta.url))
@@ -58,7 +59,9 @@ await browserTest(server,async page=>{
     await see('.experiment-guide','判断成立')
     const answer=at('.experiment-explain button[aria-pressed=true]')
     await answer.hover()
-    assert.equal(await answer.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(20, 94, 83)')
+    assert.equal(await answer.getAttribute('aria-pressed'),'true')
+    assert(await answer.evaluate(el=>getComputedStyle(el).backgroundImage.includes('gradient') &&
+      getComputedStyle(el).backgroundImage!==getComputedStyle(el.parentNode.querySelector('[aria-pressed=false]')).backgroundImage))
     await shot('lever')
     for(const w of [1024,768,390,320]){
       await page.setViewportSize({width:w,height:800})
@@ -120,8 +123,45 @@ await browserTest(server,async page=>{
       await at('.scene-badge.current').waitFor({state:'hidden'})
       assert.equal(await at('.experiment-samples .active').count(),1)
     }
-    assert.deepEqual(outside,[])
     console.log('PASS all five built-in 3D lessons, no additional page, server generation or model request')
+    await press('新课题')
+    const book=exampleLesson('为什么看见云却没有下雨')
+    book.cards[0].visual={
+      title:'水滴的大小',
+      paths:[{fill:'sky',d:'M 0 0 L 320 0 L 320 180 L 0 180 Z'},
+        {fill:'blue',d:'M 80 89 Q 55 120 80 124 Q 105 120 80 89 Z'},
+        {fill:'teal',d:'M 238 67 Q 178 134 238 148 Q 298 134 238 67 Z'}],
+      points:[{x:80,y:108,label:'云滴',note:'微小的云滴下落得慢。'},
+        {x:238,y:116,label:'水滴',note:'合并的水滴下落得快。'}],
+    }
+    await at('input[type=file]').setInputFiles({name:'lesson.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(book))})
+    await option(0)
+    await press('对照讲解')
+    await at('.hewan-spot').last().click()
+    await see('.online-notes mark','水滴')
+    assert.equal(await at('.experiment-canvas').count(),0)
+    for(const width of [1280,800,390,320]) {
+      await page.setViewportSize({width,height:width===800?480:800})
+      await at('.hewan-zoom').click()
+      await see('.hewan-spread[open] .hewan-plate-note','下落得快')
+      assert(await at('.hewan-spread').evaluate(el=>el.scrollWidth<=el.clientWidth))
+      await at('.hewan-key').first().click()
+      await see('.hewan-passage mark','云滴')
+      await page.keyboard.press('Escape')
+      await at('.hewan-spread').waitFor({state:'detached'})
+      assert(await at('.hewan-zoom').evaluate(el=>document.activeElement===el))
+      await at('.hewan-spot').last().click()
+    }
+    await at('.online-asides summary').first().click()
+    await see('.online-asides p',book.goal)
+    await at('.desk-toggle').click()
+    await press('按下旋钮')
+    await see('.online-notes h3',book.cards[1].title)
+    assert.equal(await at('.hewan-picture').count(),0)
+    await press('回看上一页')
+    await at('.hewan-plate').waitFor()
+    assert.deepEqual(outside,[])
+    console.log('PASS reading, touch widths, synchronized annotations, focus, desk paging and text-only fallback')
   }catch(error){
     console.log((await at('body').innerText()).slice(-680))
     await shot('failure').catch(()=>{})

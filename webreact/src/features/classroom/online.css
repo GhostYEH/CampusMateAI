@@ -6,7 +6,9 @@
   --ink:#173f3a;
   min-height:100dvh;
   padding:28px clamp(18px,4vw,68px) 42px;
-  background:linear-gradient(#0c3639a8,#163a334d 46%,#21393372),url('/assets/campus/teaching-hall.webp') center/cover fixed;
+  background:linear-gradient(#092f36bb,#12333244 45%,#27312466),
+    radial-gradient(ellipse at 50% 25%,transparent 58%,#120c146e),
+    url('/assets/campus/teaching-hall.webp') center/cover fixed;
   color:var(--ink);
   font-family:"Microsoft YaHei UI","PingFang SC",sans-serif;
 }
@@ -14,7 +16,7 @@
 .online-page .online-classroom{padding-top:clamp(22px,3vw,40px)}
 .online-classroom,.online-classroom *{box-sizing:border-box}
 @media(max-width:720px){.online-page .online-classroom{padding-top:16px}.online-page .online-header{margin-bottom:16px}.online-page .online-header h1{font-size:24px}.online-page .online-create-copy{margin-bottom:16px}.online-form-row label{display:block;margin-top:8px}.online-page .online-create{padding:17px}.online-page .online-form-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.online-page .online-form-row button{grid-column:1/-1}.online-page .online-form-row select{padding:11px 4px}}
-.online-header{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;max-width:1120px;margin:0 auto 24px;color:#fff9e0;text-shadow:0 2px 4px #0a312bd1}
+.online-header{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;max-width:1160px;margin:0 auto 24px;color:#fff9e0;text-shadow:0 2px 4px #0a312bd1}
 .online-header h1{font-size:clamp(27px,4vw,48px);line-height:1.14;letter-spacing:-.04em;margin:9px 0}
 .online-header p{color:#fff8e0;max-width:690px;margin:0;line-height:1.7}
 .online-eyebrow{display:inline-flex;align-items:center;gap:8px;color:#ffe3a1;font-size:14px;font-weight:700;letter-spacing:.08em}
@@ -57,14 +59,15 @@
 .online-examples button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;border:0;border-left:2px solid #c19a57;border-radius:0;padding:3px 12px;color:#205d53;background:none;font:inherit;text-align:left;cursor:pointer}
 .online-examples button:hover{border-color:#73ad98;background:#effaf2}
 .online-examples button span{font-size:11px;color:#77958c}
-.online-main{max-width:1120px;margin:0 auto;padding-bottom:5px}
+.online-main{max-width:1160px;margin:0 auto;padding-bottom:5px}
 .online-main>.online-actions,.online-main>.online-device-toggle,.online-main>.online-preparation,.online-main>.online-footer{margin-inline:24px}
 .online-main .online-lesson-head{padding:13px 24px 12px; border-bottom:1px solid #cdbc925e}
 .online-main .online-header-actions a{color:#f4dfac}
 .online-main .online-lesson-head>div>span{color:#855122;font-weight:bold}
 .online-main .online-lesson-head h2{font-weight:500}
-.online-main .online-track:before{content:"";position:absolute;inset:4px;pointer-events:none;border-block:1px dashed #ffdd9663}
-.online-main .online-track{position:relative;background:linear-gradient(115deg,#0d4641,#12584d 85%,#103f3c);border-bottom:2px solid #c9a255;border-radius:0;padding:12px 24px}
+.online-main .online-track{position:relative;background:#102d34ed;border-bottom:1px solid #be9658;padding:10px 24px}
+.online-track .inquiry-tools>button,.online-track .inquiry-focus>button.inquiry-toggle{background:none;color:#d8e8e2;border:0;border-radius:0;padding-inline:7px}
+.online-track .inquiry-tools>button:hover,.online-track .inquiry-focus>button.inquiry-toggle:hover{background:none;color:#ffda8c}
 
 .online-track{display:flex;align-items:center;gap:22px}
 .online-track .inquiry-reading{padding:0;border:0;background:none}
@@ -75,10 +78,10 @@
 .online-stepper li:not(:last-child){flex:1}
 .online-stepper li:after{content:"";flex:1;height:1px;margin-left:4px;background:#548078}
 .online-stepper li:last-child:after{display:none}
-.online-stepper span{display:grid;place-items:center;width:25px;height:25px;border:1px solid #cddbd4;border-radius:50%;background:#fff;color:#718a82;font-weight:700}
+.online-stepper span{display:grid;place-items:center;width:20px;height:27px;color:#9ab8b8;font:italic 16px/1 Georgia,serif}
 .online-stepper .current{color:#ffe0a3;font-weight:700}
-.online-stepper .current span{border-color:#ffe0a3;color:#593913;background:#ffe0a3}
-.online-stepper .done span{border-color:#8bc6ab;color:#fff;background:#25715d}
+.online-stepper .current span{color:#ffe0a3;border-bottom:2px solid}
+.online-stepper .done span{color:#b6dbc7}
 .online-lesson-head{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px 6px}
 .online-lesson-head>div{display:flex;align-items:baseline;gap:10px}
 .online-lesson-head>div>span{font-size:13px;color:#486c63;flex:none}
@@ -88,25 +91,102 @@
 .online-evidence{margin-bottom:12px}
 .online-lesson-head summary,.online-evidence summary{cursor:pointer;font-weight:600}
 .online-lesson-head p,.online-evidence p{margin:6px 0}
-.online-explain:has(.hewan-picture){display:flow-root}
-.online-explain .course-visual:not(:empty){float:right;width:46%;margin:-28px 0 18px 36px}
-.online-explain:has(.hewan-picture) .online-example{background:transparent;border-left:3px solid #c4964e;padding:0 15px;border-radius:0}
-.experiment-lesson .online-explain .course-visual:not(:empty){float:none;width:100%;margin:0 auto 14px}
-@media(max-width:760px){
-  .online-explain .course-visual:not(:empty){float:none;width:100%;margin:0 auto 14px}
+.online-task{padding:clamp(20px,3vw,36px)}
+.online-step-body>.online-task{max-width:990px;margin:auto}
+.online-notes h3,.online-task h3,.online-header h1{font-family:"Songti SC","Noto Serif CJK SC","SimSun",serif}
+.online-card-label,.online-task-meta{display:flex;justify-content:space-between;gap:10px;color:#446c62;font-size:13px;font-weight:600}
+.online-notes h3,.online-task h3{font-size:clamp(19px,2.4vw,27px);line-height:1.45;margin:16px 0 18px}
+.online-explain{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  position:relative;
+  isolation:isolate;
+  min-width:0;
 }
-.online-explain,.online-task{padding:clamp(20px,3vw,36px)}
-.online-step-body>.online-task,.online-step-body>.online-explain{max-width:990px;margin:auto}
-.online-explain h3,.online-task h3,.online-header h1{font-family:"KaiTi","STKaiti","Noto Serif SC","Songti SC",serif}
-.online-card-label,.online-task-meta{display:flex;justify-content:space-between;gap:10px;color:#4d8575;font-size:12px;font-weight:700}
-.online-explain h3,.online-task h3{font-size:clamp(19px,2.4vw,27px);line-height:1.45;margin:16px 0 18px}
-.online-explain>p{max-width:760px;line-height:1.85;color:#355e55}
-.online-example{display:flex;gap:13px;padding:3px 15px;border-left:2px solid #c59b57;color:#42665e;line-height:1.65}
-.online-example img{flex:none;object-fit:contain;align-self:flex-start;transform:rotate(-4deg)}
-.online-explain mark{color:inherit;font-weight:700;background:linear-gradient(175deg,transparent 20%,#f9d285ad 25% 88%,transparent 94%)}
+.online-notes{
+  min-width:0;
+  width:min(100%,830px);
+  margin:auto;
+  position:relative;
+  isolation:isolate;
+  padding:clamp(22px,3vw,42px);
+  padding-bottom:clamp(38px,5vw,78px);
+}
+.online-notes::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:url("../../../../godot-client/assets/river-etching.svg") right bottom/130% auto no-repeat;
+  opacity:.51;
+  mix-blend-mode:multiply;
+  mask-image:linear-gradient(to top,#000 4%,#0009 18%,transparent 38%);
+}
+.online-notes::after{
+  content:"";position:absolute;top:0;right:0;z-index:-1;pointer-events:none;
+  width:min(38%,168px);aspect-ratio:1;
+  background:
+    radial-gradient(circle at 100% 0,transparent 25%,#b48a49 25.4%,transparent 26% 43%,#b48a49 43.3%,transparent 44% 58%,#b48a49 58.6%,transparent 59%),
+    repeating-conic-gradient(at 100% 0,#af8343 0deg .5deg,transparent .5deg 10deg);
+  mask-image:radial-gradient(circle at 100% 0,#0004 35%,#000b 54%,transparent 68%);
+  opacity:.32;
+}
+.online-explain:not(:has(.hewan-picture)) .online-notes{position:static;isolation:auto;padding-bottom:clamp(72px,10vw,135px)}
+.online-explain:not(:has(.hewan-picture)) .online-notes::before{
+  background-size:100% auto;
+  mask-image:linear-gradient(to top,#000 0%,#0004 26%,transparent 60%);
+  opacity:.4;
+}
+.online-notes>p{margin:0;line-height:1.95;color:#25454a;font-size:17px}
+.online-example{display:flex;align-items:flex-start;gap:12px;padding:18px 0 0;margin-top:20px;border-top:1px solid #aa925961;color:#3d5e58;font-size:15px;line-height:1.8}
+.online-example img{flex:none;object-fit:contain;transform:rotate(-4deg)}
+.online-explain .online-notes mark{display:inline-block;max-width:100%;color:#864719;font-weight:600;background:linear-gradient(transparent 70%,#efd495ac 70%)}
 .online-card-label{align-items:center}
+.online-card-label>span,.online-asides summary{display:flex;align-items:center;gap:6px}
+.online-card-label>span{letter-spacing:.08em;font-variant-numeric:tabular-nums}
+.online-card-label svg{color:#ae7333}
 .online-card-label .online-quiet{padding-block:4px}
-.online-explain .online-example,.online-explain:has(.hewan-picture) .online-example{border:0;padding:6px 0;align-items:center}
+.online-asides{display:flex;flex-wrap:wrap;column-gap:18px;margin-top:14px;color:#815622;font-size:14px}
+.online-asides details[open]{flex:1 0 100%}
+.online-asides summary{cursor:pointer;list-style:none;min-height:36px}
+.online-asides summary::-webkit-details-marker{display:none}
+.online-asides summary::after{content:"";width:5px;height:5px;border-right:1px solid;border-bottom:1px solid;transform:rotate(45deg);margin:-3px 3px 0 2px}
+.online-asides [open] summary::after{transform:rotate(225deg);margin-top:3px}
+.online-asides p{margin:0 0 10px;line-height:1.8}
+.online-explain .online-actions{margin-top:12px}
+.online-explain .online-primary{
+  padding:8px 0;clip-path:none;color:#114e49;background:transparent;
+  border-bottom:2px solid currentColor;gap:20px;font-size:17px;min-height:42px;
+}
+.online-explain .online-primary:hover{background:transparent;color:#8b4a15}
+.online-explain .course-visual{min-width:0;display:grid}
+.online-explain .course-visual:empty{display:none}
+.online-step-body>.online-explain:has(.hewan-picture){grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.online-step-body>.online-explain .hewan-picture{box-shadow:inset -7px 0 10px #050c0d29;border:0}
+.online-step-body>.online-explain:has(.hewan-picture) .online-notes{box-shadow:inset 12px 0 18px -14px #5538187d;margin:0;align-content:center}
+.online-main>.study-desk{
+  margin-block:0;background:#ede4cf80;border:0;border-radius:0;
+  border-block:1px solid #bba57670;box-shadow:none;
+}
+.online-main>.study-desk .desk-header{padding:4px 13px}
+.online-main>.study-desk .desk-toggle{border:0;border-radius:0;color:#25534d}
+.online-main>.study-desk .desk-toggle:hover{background:#eaddbb80}
+.online-main>.online-footer{margin-top:7px;padding-bottom:4px}
+.online-footer .online-export{border:0}
+@media(max-width:870px){
+  .online-step-body>.online-explain:has(.hewan-picture){grid-template-columns:minmax(0,1fr)}
+  .online-step-body>.online-explain:has(.hewan-picture) .online-notes{box-shadow:none}
+  .online-notes>p{font-size:16px;line-height:1.8}
+  .online-notes h3{font-size:22px;margin:10px 0}
+  .online-example img{width:47px;height:50px}
+  .online-notes{padding:20px 5% 46px}
+  .online-explain .online-notes::before,.online-explain:not(:has(.hewan-picture)) .online-notes::before{background-size:max(115%,440px) auto}
+}
+@media(max-width:720px){
+  .online-classroom:has(.online-main)>.online-header{position:relative;display:block}
+  .online-classroom:has(.online-main) .online-header-actions:not(:has(a)){
+    position:absolute;right:0;top:-9px;
+  }
+  .online-classroom:has(.online-main) .online-eyebrow{font-size:12px;letter-spacing:.02em}
+  .online-classroom:has(.online-main)>.online-header h1{font-size:21px;margin-top:10px}
+}
 .online-actions{display:flex;align-items:center;gap:10px;margin-top:21px}
 .online-options{display:grid;gap:2px;max-width:800px}
 .online-option{display:flex;align-items:center;gap:12px;border:0;border-top:1px dashed #b3ae8a83;border-radius:0;padding:12px 5px;color:#204f47;background:transparent;font:inherit;text-align:left;line-height:1.55;cursor:pointer}
@@ -157,7 +237,7 @@
 .online-experiments button:hover:not(:disabled){background:#d7f2e5;border-color:#47917d}
 .online-classroom:has(.online-main){padding-top:18px}
 .online-classroom:has(.online-main)>.online-header{margin-bottom:12px;align-items:center}
-.online-classroom:has(.online-main)>.online-header h1{font-size:clamp(22px,3vw,30px);margin:4px 0 0}
+.online-classroom:has(.online-main)>.online-header h1{font-size:clamp(22px,3vw,30px);margin:5px 0 0;letter-spacing:.04em;line-height:1.35}
 .experiment-workspace{position:relative;display:grid;grid-template-columns:minmax(0,1.23fr) minmax(0,1fr);gap:14px;align-items:start;container-type:inline-size;isolation:isolate}
 .experiment-bench,.experiment-guide{min-width:0;overflow:hidden}
 .experiment-bench{font-size:14px;font-variant-numeric:tabular-nums}
@@ -170,11 +250,11 @@
 }
 .experiment-guide{background:repeating-linear-gradient(transparent 0 29px,#997c3e10 29px 30px)}
 
-.experiment-lesson :is(.online-explain,.online-task){padding:clamp(16px,2vw,23px);min-width:0}
+.experiment-lesson :is(.online-task,.online-notes){padding:clamp(16px,2vw,23px);min-width:0}
 .experiment-lesson h3{margin:11px 0 14px;font-size:clamp(17px,2vw,21px)}
 .experiment-lesson .online-options{gap:7px}
 .experiment-lesson .online-option{padding:9px 11px;font-size:15px;align-items:center}
-.experiment-lesson :is(.online-example,.online-feedback,.online-explain>p){font-size:15px;line-height:1.68}
+.experiment-lesson :is(.online-example,.online-feedback,.online-notes>p){font-size:15px;line-height:1.68}
 .experiment-lesson .online-task>.online-primary{margin-top:13px}
 .experiment-lesson .online-actions{margin-top:15px}
 .experiment-workspace :is(button,input):focus-visible,.online-experiments button:focus-visible{outline:3px solid #bf761a;outline-offset:2px}
@@ -296,7 +376,7 @@
   .experiment-caption:before,.experiment-caption:after{display:none}
   .experiment-samples button{font-size:13px}
   .experiment-guide .experiment-buttons{justify-content:space-around}
-  .online-explain,.online-task{padding:17px 14px}
+  .online-task{padding:17px 14px}
   .experiment-comparison{gap:6px 12px;font-size:13px}
   .online-lesson-head h2{font-size:14px}
   .online-lesson-head details{max-width:none;margin-top:4px}

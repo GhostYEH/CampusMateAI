@@ -10,6 +10,11 @@ export default defineConfig({
   server: {
     port: 5174,
     strictPort: true,
+    // The web classroom and Godot use the same campus engraving.
+    fs: { allow: [
+      fileURLToPath(new URL(".", import.meta.url)),
+      fileURLToPath(new URL("../godot-client/assets/river-etching.svg", import.meta.url)),
+    ] },
     // 编辑器与 AI 工具常以"写临时文件再原子改名"的方式保存，临时目录形如
     // `.Foo.jsx.<pid>.<uuid>.tmpdir/`。chokidar 默认会 watch 这些瞬时目录，
     // 它们在改名瞬间就消失，Windows 上表现为 EBUSY 直接打崩 dev server。
