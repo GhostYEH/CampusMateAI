@@ -213,7 +213,7 @@ export struct FinalReviewPlanPage {
             Column({ space: 8 }) {
               Text('尚未生成计划').fontColor(this.palette().text).fontSize(14)
               Button('生成计划提案').width('100%').height(44)
-                .backgroundColor(this.palette().primary).fontColor('#FFFFFF').borderRadius(14)
+                .backgroundColor(this.palette().primary).fontColor('#FFFFFF').type(ButtonType.Capsule)
                 .onClick(() => this.generatePlan())
             }.width('100%').padding(16)
           } else {
@@ -266,14 +266,14 @@ export struct FinalReviewPlanPage {
               .onChange((value: string) => this.checkInFeedback = value)
             Button('提交 check-in').width('100%').height(42)
               .backgroundColor(this.palette().surface).fontColor(this.palette().text)
-              .border({ width: 1, color: this.palette().line }).borderRadius(12)
+              .border({ width: 1, color: this.palette().line }).type(ButtonType.Capsule)
               .onClick(() => this.submitCheckIn())
           }
 
           Text('调整建议').fontColor(this.palette().text).fontSize(15).fontWeight(FontWeight.Medium)
           Button('触发调整分析').width('100%').height(42)
             .backgroundColor(this.palette().surface).fontColor(this.palette().primary)
-            .border({ width: 1, color: this.palette().primary }).borderRadius(12)
+            .border({ width: 1, color: this.palette().primary }).type(ButtonType.Capsule)
             .onClick(() => this.analyzeAdjustment())
           ForEach(this.proposals, (proposal: FinalReviewAdjustmentProposal) => {
             Column({ space: 6 }) {
@@ -286,10 +286,10 @@ export struct FinalReviewPlanPage {
                 Row({ space: 10 }) {
                   Button('拒绝').layoutWeight(1).height(38)
                     .backgroundColor(this.palette().surface).fontColor(this.palette().text)
-                    .border({ width: 1, color: this.palette().line }).borderRadius(10)
+                    .border({ width: 1, color: this.palette().line }).type(ButtonType.Capsule)
                     .onClick(() => this.resolveProposal(proposal.proposal_id, 'rejected'))
                   Button('批准').layoutWeight(1).height(38)
-                    .backgroundColor(this.palette().primary).fontColor('#FFFFFF').borderRadius(10)
+                    .backgroundColor(this.palette().primary).fontColor('#FFFFFF').type(ButtonType.Capsule)
                     .onClick(() => this.resolveProposal(proposal.proposal_id, 'approved'))
                 }.width('100%')
               }

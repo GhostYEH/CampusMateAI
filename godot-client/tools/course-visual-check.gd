@@ -25,6 +25,12 @@ func _check(ok: bool, label: String) -> void:
         _errors += 1
         push_error(label)
 
+func _key(dialogue: Control, code: Key) -> void:
+    var key := InputEventKey.new()
+    key.keycode = code
+    key.pressed = true
+    dialogue._unhandled_input(key)
+
 func _validate() -> void:
     var result := DRAWING.decode(VALID)
     _check(not result.is_empty() and result.texture.get_size() == Vector2(640, 360), "Expected a bounded raster")
@@ -69,36 +75,54 @@ func _run() -> void:
     var width: float = dialogue._message.size.x
     var copy: String = dialogue._current_line
     var panel = dialogue._reading
-    _check(not dialogue._illustrated and not panel._frame.visible, "No visual leaves no placeholder")
+    _check(not dialogue._illustrated and not dialogue._inspect.visible and not panel.visible, "No visual leaves no placeholder")
+    _check(dialogue.get_theme_stylebox("panel") is StyleBoxEmpty, "Keep the scene visible behind the conversation")
     studio.visual = VALID
     dialogue.open_for(lesson, runtime)
     await process_frame
     await process_frame
-    _check(dialogue._illustrated and panel._image.texture != null, "Opening displays the illustration")
-    _check(panel._frame.get_global_rect().end.x <= dialogue._message.get_global_rect().position.x, "Keep illustration beside the dialogue")
+    _check(dialogue._illustrated and dialogue._inspect.visible and not panel.visible, "Offer a drawing without covering the actors")
+    _check(dialogue._replies.visible and not dialogue._back.visible, "Reply or enter inspection")
+    dialogue._inspect.pressed.emit()
+    for i in 4: await process_frame
+    _check(panel.visible and panel._image.texture != null and dialogue._back.visible and not dialogue._replies.visible, "Show the figure independently of choices")
+    _check(panel._image.get_global_rect().end.y <= dialogue._nameplate.get_global_rect().position.y, "Keep the illustration above the speaker")
     _check(panel._image.get_child_count() == 2 and panel._legend.get_child_count() == 2, "Each annotation has a text control")
     _check(not panel._frame.get_global_rect().intersects(dialogue._message.get_global_rect()), "Drawing and text stay separate")
     _check(dialogue._current_line == copy and dialogue._actions.get_child_count() >= 2, "Preserve original line and controls")
-    panel._image.get_child(1).pressed.emit()
+    var art: Rect2 = panel._image.get_global_rect()
+    _key(dialogue,KEY_2)
+    for i in 3: await process_frame
     _check(panel._note.visible and panel._note.text == VALID.points[1].note, "Open an annotation")
+    _check(panel._image.get_global_rect() == art, "Keep tap positions fixed when a note appears")
     var serial: int = dialogue._utterance
     var initial: Texture2D = panel._image.texture
     panel._original.set_pressed_no_signal(true)
     panel._original.pressed.emit()
     _check(panel._image.texture != initial and panel._note.visible and panel._selected == 1, "Original colours preserve the selected anchor")
-    panel._legend.get_child(0).pressed.emit()
+    _key(dialogue,KEY_LEFT)
+    _check(panel._selected == 0 and panel._note.text == VALID.points[0].note, "Move between annotations with the arrows")
+    _key(dialogue,KEY_ENTER)
+    _key(dialogue,KEY_Q)
+    _check(panel.visible and not dialogue._input_box.visible, "Do not pass keys to the conversation through the drawing")
     _check(dialogue._utterance == serial and dialogue._current_line == copy, "Reading a different anchor must not restart narration")
     _check(runtime.step_index == 0 and runtime.page_index == 0, "Inspecting a point cannot advance the lesson")
-    dialogue._ask()
+    _key(dialogue,KEY_ESCAPE)
+    _check(dialogue.visible and not panel.visible and dialogue._replies.visible and dialogue._current_line == copy, "Dismiss only the drawing")
+    _key(dialogue,KEY_Q)
     _check(not panel._frame.visible and dialogue._input_box.visible, "Question input keeps its original layout")
     dialogue._restore_turn()
     _check(panel._frame.visible and not panel._note.visible, "Restore the opening without stale text")
     _check(not panel._original.button_pressed, "Restore the correct palette after a question")
     runtime.advance()
     dialogue.show_step(runtime.step_index, runtime.current_step())
-    _check(dialogue._auto_line and panel._frame.visible, "First concept page offers the illustration")
+    _check(dialogue._auto_line and dialogue._inspect.visible and not panel.visible, "First concept page offers the illustration")
+    _key(dialogue,KEY_V)
+    _check(panel.visible and not dialogue._auto_line, "Opening the drawing holds narration before a note is selected")
     panel._legend.get_child(0).pressed.emit()
     _check(not dialogue._auto_line and panel._image.get_child(0).button_pressed, "Reading a note holds auto-advance")
+    dialogue._back.pressed.emit()
+    _check(not panel.visible and not dialogue._auto_line, "Closing a drawing must not deliver a queued page turn")
     runtime.advance_page()
     dialogue.show_step(runtime.step_index, runtime.current_step())
     _check(not panel._frame.visible and panel._image.texture == null and dialogue._auto_line, "Later pages release the illustration and resume automatic narration")
@@ -122,6 +146,17 @@ func _run() -> void:
     _check(panel.display(lower) and panel._names.size() == 2 and panel._pins[0].y < 84, "Put short names in a clear margin")
     lower.points[0].x = 0
     _check(panel.display(lower) and panel._names.is_empty(), "Edge anchors retain small pins")
+    var chosen := []
+    dialogue.open_encounter("","向导","从哪里开始？",[
+        {"text":"去看看","callback":func(): chosen.append("go")},
+        {"text":"等一等","callback":func(): chosen.append("stay")}
+    ])
+    await process_frame
+    _check(not dialogue._inspect.visible and not panel.visible, "An ambient encounter never inherits a drawing")
+    _key(dialogue,KEY_DOWN)
+    _key(dialogue,KEY_UP)
+    _key(dialogue,KEY_ENTER)
+    _check(chosen == ["stay"], "Run the selected quest callback exactly once")
     dialogue.close_panel()
     dialogue.queue_free()
     await process_frame

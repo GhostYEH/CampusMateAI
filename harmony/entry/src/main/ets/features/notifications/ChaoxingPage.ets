@@ -136,24 +136,24 @@ export struct ChaoxingPage {
               TextInput({ text: this.password, placeholder: '密码' })
                 .type(InputType.Password).width('100%').height(44).fontSize(13).fontColor(this.palette().text)
                 .backgroundColor(this.palette().background).borderRadius(11).onChange((value: string) => this.password = value)
-              Button(this.submitting ? '连接中…' : '连接学习通').width('100%').height(44).borderRadius(11)
+              Button(this.submitting ? '连接中…' : '连接学习通').width('100%').height(44).type(ButtonType.Capsule)
                 .backgroundColor(this.palette().primary).fontColor('#FFFFFFFF')
                 .enabled(!this.submitting && this.username.trim().length > 0 && this.password.length > 0).onClick(() => this.login())
             }.width('100%').padding(16).backgroundColor(this.palette().glass.surface).backdropBlur(this.palette().glass.backdropBlur).border({ width: 1, color: this.palette().glass.highlight }).shadow({ radius: 16, color: this.palette().glass.shadow, offsetY: 4 }).borderRadius(18)
           }
 
           if (this.account.rawStatus === 'unavailable' && !this.checking) {
-            Button('重新检查连接').width('100%').height(44).borderRadius(11)
+            Button('重新检查连接').width('100%').height(44).type(ButtonType.Capsule)
               .backgroundColor(this.palette().primary).fontColor('#FFFFFFFF').onClick(() => this.refreshStatus())
           }
 
           if (this.account.connected || this.account.rawStatus === 'expired') {
             Column({ space: 10 }) {
               if (this.account.canSync) {
-                Button(this.syncing ? '同步中…' : '立即同步').width('100%').height(44).borderRadius(11)
+                Button(this.syncing ? '同步中…' : '立即同步').width('100%').height(44).type(ButtonType.Capsule)
                   .backgroundColor(this.palette().primary).fontColor('#FFFFFFFF').enabled(!this.syncing).onClick(() => this.syncNow())
               }
-              Button(this.disconnecting ? '断开中…' : '断开连接').width('100%').height(42).borderRadius(11)
+              Button(this.disconnecting ? '断开中…' : '断开连接').width('100%').height(42).type(ButtonType.Capsule)
                 .backgroundColor(this.palette().glass.surface).backdropBlur(this.palette().glass.backdropBlur).border({ width: 1, color: this.palette().glass.highlight }).shadow({ radius: 16, color: this.palette().glass.shadow, offsetY: 4 }).fontColor(this.palette().danger).border({ width: 1, color: this.palette().glass.border })
                 .enabled(!this.disconnecting && !this.syncing).onClick(() => this.confirmDisconnect())
             }.width('100%')

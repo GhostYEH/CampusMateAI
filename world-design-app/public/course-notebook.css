@@ -440,7 +440,7 @@
   color: #214748;
   font: 14px/1.5 system-ui, sans-serif;
   border: 1px solid #23444335;
-  border-radius: 24px;
+  border-radius: 999px;
   pointer-events: auto;
   cursor: pointer;
   animation: nb-draw .4s .6s backwards;

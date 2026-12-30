@@ -1,9 +1,9 @@
 Google MediaPipe Tasks Vision, Face Landmarker, Pose Landmarker Lite,
-BlazeFace Short Range and TensorFlow Lite EfficientDet Lite0.
+BlazeFace Short Range and TensorFlow Lite EfficientDet Lite2 (int8).
 Distributed with the classroom camera feature under Apache License 2.0.
 Source: https://github.com/google-ai-edge/mediapipe
 Face/Pose model cards: https://huggingface.co/google/mediapipe-face-landmarker
-EfficientDet model: https://tfhub.dev/tensorflow/lite-model/efficientdet/lite0/detection/metadata/1?lite-format=tflite
+EfficientDet model: https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite2/int8/1/efficientdet_lite2.tflite
 BlazeFace model: https://mediapipe-models.storage.googleapis.com/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite
 
 

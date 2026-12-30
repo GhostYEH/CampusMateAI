@@ -10,6 +10,7 @@ const NATURE := preload("res://scripts/world_shell/NatureWilds.gd")
 var _paths: Array = []
 const CARDS := preload("res://scripts/world_shell/ObservationCards.gd")
 const FIELD_LAB := preload("res://scripts/world_shell/FieldLab.gd")
+const BUTTON_SHAPE := preload("res://scripts/ui/ButtonShape.gd")
 var _lab: Control
 const WORLD_QUEST := "quest.shell.orientation"
 
@@ -145,11 +146,11 @@ func _build_ui() -> void:
 	var theme := Theme.new()
 	theme.default_font = _font
 	theme.default_font_size = 17
-	for state in ["normal","hover","pressed","disabled","focus"]:
+	for state in ["normal","hover","pressed","disabled"]:
 		var tone := Color("#205258") if state == "normal" else (Color("#9ba9a0") if state=="disabled" else Color("#337b76"))
-		var frame := _style(tone,Color("#d6b775") if state in ["hover","focus"] else Color("#467976"))
-		frame.set_corner_radius_all(6)
+		var frame := _style(tone,Color("#d6b775") if state == "hover" else Color("#467976"))
 		theme.set_stylebox(state,"Button",frame)
+	BUTTON_SHAPE.apply_theme(theme, Color("#d6b775"))
 	for key in ["font_color","font_hover_color","font_pressed_color","font_focus_color"]:
 		theme.set_color(key,"Button",Color("#fff6dd"))
 	theme.set_color("font_color","Label",Color("#194349"))
@@ -461,7 +462,7 @@ func _field_note(index: int, answer := -1) -> void:
 		option.add_theme_font_size_override("font_size",19)
 		option.add_theme_color_override("font_disabled_color",Color("#fff5d7") if correct else Color("#436163"))
 		var shade := Color("#24756b") if correct else (Color("#efd6c4") if not solved else Color("#e1e6d9"))
-		option.add_theme_stylebox_override("disabled",_style(shade,Color("#bfbd9c")))
+		option.add_theme_stylebox_override("disabled",BUTTON_SHAPE.capsule(_style(shade,Color("#bfbd9c"))))
 		option.pressed.connect(_field_note.bind(index,i))
 		_info_body.add_child(option)
 	var detail := Label.new()
@@ -636,8 +637,7 @@ func _rebuild_list() -> void:
 		row.bg_color = Color("#f6f2e7")
 		row.border_color = color
 		row.border_width_left = 4
-		row.content_margin_left = 9
-		button.add_theme_stylebox_override("normal", row)
+		button.add_theme_stylebox_override("normal", BUTTON_SHAPE.capsule(row))
 		button.add_theme_color_override("font_color", Palette.ink() if _is_unlocked(facility) else Palette.stone_dark())
 		button.pressed.connect(_select_facility.bind(str(facility.get("facilityId", ""))))
 		_list_box.add_child(button)
@@ -1181,7 +1181,7 @@ func _panorama() -> void:
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(154,53)
 		b.text = ["向左看","离开瞭望塔","向右看"][step+1]
-		b.add_theme_stylebox_override("normal",_style(Color("#14363c"),Color("#dcad67")))
+		b.add_theme_stylebox_override("normal",BUTTON_SHAPE.capsule(_style(Color("#14363c"),Color("#dcad67"))))
 		b.pressed.connect(close_map if step==0 else _turn_scope.bind(step))
 		_scope_toolbar.add_child(b)
 

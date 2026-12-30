@@ -1,24 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { Cube, MapPin, EyeSlash, CompassRose } from "@phosphor-icons/react";
-import { preloadRoute } from "../../app/routePreload.js";
 import { Icon } from "../../components/Icon.jsx";
 import { useGuideReactions } from "../../components/campus/GuideReactions.jsx";
 import { useCampusClock } from "../../features/campus/campusClock.js";
-import { CAMPUS_BUILDINGS, findCampusBuilding } from "../../features/campus/campusModel.js";
+import { findCampusBuilding } from "../../features/campus/campusModel.js";
 import {
   hoverCampusBuilding,
   selectCampusBuilding,
   useCampusSelection,
 } from "../../features/campus/campusSelection.js";
 import CampusTimeControl from "./CampusTimeControl.jsx";
-
-const SHORTCUTS = [
-  { label: "在线课堂", path: "/classroom", icon: "PhChalkboardTeacher", color: "#377df8", motion: "Greet" },
-  { label: "期末复习", path: "/agent/final-review", icon: "PhBookOpenText", color: "#17a781", motion: "Read" },
-  { label: "AI 助手", path: "/counselor", icon: "PhSparkle", color: "#7957f1", motion: "Stargaze" },
-  { label: "课程研究", path: "/agent/course-research", icon: "PhMagnifyingGlass", color: "#ee8739", motion: "Inspect" },
-  { label: "通知事务", path: "/agent/notice-workflow", icon: "PhBell", color: "#ec657a", motion: "Ring" },
-];
 
 function BriefRow({ icon, label, count, detail, time, onClick, motion }) {
   const { react } = useGuideReactions();
@@ -58,28 +49,8 @@ function TodayBrief({ state, onNavigate }) {
   );
 }
 
-function Shortcuts({ onNavigate }) {
-  const { react } = useGuideReactions();
-  function preview(entry) {
-    react(entry.motion);
-    preloadRoute(entry.path);
-  }
-  return (
-    <nav className="campus-shortcuts" aria-label="学习工具" onPointerLeave={() => react(null)} onBlur={() => react(null)}>
-      {SHORTCUTS.map((entry) => (
-        <button type="button" className="sylva-agent-entry" key={entry.path}
-          onPointerEnter={() => preview(entry)} onFocus={() => preview(entry)}
-          style={{ "--shortcut": entry.color }} onClick={() => onNavigate?.(entry.path)}>
-          <span><Icon name={entry.icon} weight="duotone" size={25} /></span>
-          {entry.label}
-        </button>
-      ))}
-    </nav>
-  );
-}
-
-function TourDock({ onNavigate }) {
-  const { selectedId, hoveredId } = useCampusSelection();
+function TourSelection({ onNavigate }) {
+  const { selectedId } = useCampusSelection();
   const selected = findCampusBuilding(selectedId);
   useEffect(() => () => {
     hoverCampusBuilding(null);
@@ -101,22 +72,6 @@ function TourDock({ onNavigate }) {
           </button>
         </div>
       )}
-      <nav className="campus-tour-dock" aria-label="校园设施导航">
-        {CAMPUS_BUILDINGS.map((building) => (
-          <button key={building.id} type="button" className="campus-dock-item"
-            style={{ "--dock-tone": building.color }}
-            aria-pressed={selectedId === building.id}
-            data-hovered={hoveredId === building.id}
-            onClick={() => selectCampusBuilding(building.id)}
-            onPointerEnter={() => hoverCampusBuilding(building.id)}
-            onPointerLeave={() => hoverCampusBuilding(null)}
-            onFocus={() => hoverCampusBuilding(building.id)}
-            onBlur={() => hoverCampusBuilding(null)}>
-            <Icon name={building.icon} size={17} weight="bold" />
-            {building.name}
-          </button>
-        ))}
-      </nav>
     </div>
   );
 }
@@ -172,7 +127,7 @@ export default function SylvaCampusOverview({ state, onNavigate, exploring, onEx
           </button>
           {panel === "today" && <TodayBrief state={state} onNavigate={onNavigate} />}
         </div>
-        {exploring ? <TourDock onNavigate={onNavigate} /> : <Shortcuts onNavigate={onNavigate} />}
+        {exploring && <TourSelection onNavigate={onNavigate} />}
         <div className="campus-view-switch">
           <button type="button" onPointerEnter={prepareSandbox} onFocus={prepareSandbox} onClick={() => {
             setPanel(null);

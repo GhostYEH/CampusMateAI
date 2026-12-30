@@ -9,6 +9,9 @@ var distance := 14.0
 var reach := 14.0
 var _view_heading := 0.
 var _view_pitch := 0.
+# Aim across the student's shoulder without moving the collision-tested boom.
+var conversation_pan := Vector2.ZERO
+var _pan := Vector2.ZERO
 var _floor_y := 0.
 var _recovery_delay := 0.
 var _probe := PhysicsShapeQueryParameters3D.new()
@@ -251,7 +254,8 @@ func _position_camera(delta: float) -> void:
 			arm = raised
 	global_position = anchor + arm
 	_update_garden(target.global_position)
-	rotation = Vector3(-elevation+deg_to_rad(13.)*smoothstep(1.,8.5,reach),_view_heading,0.)
+	_pan = _pan.lerp(conversation_pan,1. if snap else 1.-exp(-9.*delta))
+	rotation = Vector3(-elevation+deg_to_rad(13.)*smoothstep(1.,8.5,reach)-_pan.y,_view_heading-_pan.x,0.)
 
 func _update_garden(feet: Vector3) -> void:
 	# One uniform for the entire garden. No nodes or physics queries per bush.

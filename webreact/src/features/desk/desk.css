@@ -42,10 +42,10 @@
 .study-summer-focus__heading h2,
 .study-record-list article :is(strong, p) { overflow-wrap: anywhere; }
 .study-record-list .desk-reflection { font-size: 13px; line-height: 1.6; margin: 5px 0; white-space: pre-wrap; }
-.study-record-list .desk-repeat { color: inherit; border: 1px solid currentColor; background: none; padding: 4px 10px; border-radius: 10px; cursor: pointer; margin-top: 5px; font-size: 12px; }
+.study-record-list .desk-repeat { color: inherit; border: 1px solid currentColor; background: none; padding: 4px 10px; border-radius: 999px; cursor: pointer; margin-top: 5px; font-size: 12px; }
 .desk-reading > form { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-size: 14px; }
 .desk-reading > form input { flex: 1 1 210px; min-width: 0; padding: 9px 12px; border-radius: 10px; border: 1px solid #b9d4c8; color: #163e38; background: white; }
-.desk-reading > form button { cursor: pointer; padding: 9px 14px; color: #143a31; background: #d7ef83; font-weight: 600; border: none; border-radius: 10px; }
+.desk-reading > form button { cursor: pointer; padding: 9px 14px; color: #143a31; background: #d7ef83; font-weight: 600; border: none; border-radius: 999px; }
 .desk-reading > form button:disabled { opacity: .6; cursor: default; }
 .desk-reading > .study-desk { margin-top: 14px; }
 .study-desk .desk-toggle,
@@ -64,7 +64,7 @@
   color: var(--desk-teal);
   background: transparent;
   border: 0;
-  border-radius: 10px;
+  border-radius: 999px;
   cursor: pointer;
   box-shadow: none;
   white-space: nowrap;
@@ -106,7 +106,8 @@
 .study-desk .desk-command { flex: 1 1 170px; display: grid; min-width: 0; gap: 3px; overflow-wrap: anywhere; }
 .study-desk .desk-console small { display: block; color: #48635f; font-size: 12px; line-height: 1.55; }
 .study-desk .desk-command strong { color: var(--desk-ink); font-size: 16px; line-height: 1.45; }
-.study-desk .desk-keys button { min-height: 42px; min-width: 42px; background: white; border: 1px solid #bad7ce; border-radius: 14px; }
+.study-desk .desk-keys button { min-height: 42px; min-width: 42px; background: white; border: 1px solid #bad7ce; }
+.study-desk .desk-keys button:not([data-desk-key=P]) { padding: 0; width: 42px; height: 42px; }
 .study-desk .desk-keys button[data-desk-key=P] { color: #fff; background: var(--desk-teal); border: 1px solid var(--desk-teal); padding-inline: 15px; }
 .study-desk .desk-keys button[data-desk-key=P]:hover:not(:disabled) { background: #084d43; }
 .study-desk .desk-source { border-top: 1px solid #d7e9e3; padding-top: 10px; flex-wrap: wrap; justify-content: space-between; }

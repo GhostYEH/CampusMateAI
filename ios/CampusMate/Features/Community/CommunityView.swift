@@ -96,7 +96,7 @@ struct CommunityView: View {
                 }
                 .foregroundStyle(.white)
                 .padding(.horizontal, 15).padding(.vertical, 10)
-                .background(Color(hex: 0x285B4B), in: RoundedRectangle(cornerRadius: 12))
+                .background(Color(hex: 0x285B4B), in: Capsule())
             }
             .disabled(app.session?.user.universityID.isEmpty != false)
             .opacity(app.session?.user.universityID.isEmpty != false ? 0.5 : 1)

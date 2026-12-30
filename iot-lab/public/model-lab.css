@@ -3,7 +3,7 @@
 #openModel {
   position:absolute;top:9px;right:94px;display:flex;align-items:center;gap:6px;
   background:#ffe3a1;color:#423414;font-size:13px;font-weight:700;
-  padding:5px 12px;border:1px solid #fff4cb;border-radius:9px;box-shadow:0 3px 12px #21473833
+  padding:5px 12px;border:1px solid #fff4cb;box-shadow:0 3px 12px #21473833
 }
 #openModel:hover:not(:disabled){background:#fff1cb;border-color:#ffcc68}
 #openModel[hidden],#modelLab [hidden],.expanded #openModel,
@@ -11,7 +11,7 @@
 .world:has(#modelLab:not([hidden])) .heyu-companion{
   position:absolute;left:12px;right:auto;bottom:14px;flex-direction:row-reverse
 }
-.world:has(#modelLab:not([hidden])) .heyu-trigger{width:70px;height:82px;border-radius:17px}
+.world:has(#modelLab:not([hidden])) .heyu-trigger{width:70px;height:82px}
 .world:has(#modelLab:not([hidden])) .heyu-trigger img{width:60px;height:64px}
 .world:has(#modelLab:not([hidden])) .heyu-bubble{max-width:min(248px,60vw);border-radius:15px 15px 15px 4px}
 #modelLab {
@@ -23,7 +23,7 @@
 .model-top,.model-switch,.model-tools,.model-range,.model-notes,#modelMeters,#modelActions {display:flex;align-items:center;gap:8px}
 .model-top{padding:11px 14px}
 #modelTitle{margin:0 auto 0 0;font-size:18px;letter-spacing:.03em;line-height:1.3}
-#modelLab button{font-size:13px;padding:6px 11px;border-radius:2px}
+#modelLab button{font-size:13px;padding:6px 11px}
 #modelLab .instrument-icon{flex:none;vertical-align:-3px;display:inline-block;width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
 #modelLab button .instrument-icon:not(:only-child){margin-right:5px}
 #modelLab :is(.model-tools,.model-links,#modelAnswers,#goalAnswers) button{border:0;background:transparent;color:#15584f;box-shadow:none}
@@ -33,7 +33,8 @@
 .model-switch{gap:0;padding:3px;background:transparent}
 #modelLab .model-switch button{border:none;padding:5px 10px;background:none;color:#44615b}
 #modelLab .model-switch button[aria-pressed=true]{color:#0d5c51;box-shadow:inset 0 -3px #c8832d;font-weight:bold}
-#modelLab #closeModel{padding:0;width:31px;height:31px;line-height:1;font-size:22px;border:0;background:#edf3ed}
+#modelLab #closeModel{padding:0;flex:none;width:31px;height:31px;line-height:1;font-size:22px;border:0;background:#edf3ed}
+.terminal #modelLab #closeModel,#modelLab.enlarged #closeModel{width:44px;height:44px}
 #modelLab #closeModel:hover{background:#dbeae3}
 .model-view{
   position:relative;flex:1;min-height:clamp(225px,21vw,410px);
@@ -62,7 +63,7 @@
 .model-notes{color:#57736b;font-size:12px;margin-top:4px;justify-content:space-between;flex-wrap:wrap;gap:3px}
 #modelFormula{font-family:Georgia,"Microsoft YaHei UI",serif;font-size:13px}
 #modelStrip{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:3px;margin:12px 0 0}
-#modelLab #modelStrip button{padding:6px 0;border:0;background:#d8eee4;color:#145447;font-size:13px;font-weight:700;border-radius:6px}
+#modelLab #modelStrip button{padding:6px 0;border:0;background:#d8eee4;color:#145447;font-size:13px;font-weight:700}
 #modelLab #modelStrip button.middle{background:#ffda81;color:#563a03}
 #modelLab #modelStrip button.excluded{background:#ebeeeb;color:#73827b;font-weight:400}
 #modelLab #modelStrip button:hover:not(:disabled){box-shadow:0 0 0 2px var(--accent)}
@@ -78,7 +79,7 @@
 #modelLab #modelActions button.submit{background:var(--accent);border-color:transparent;color:white}
 #modelLab #modelActions button.submit:hover{background:#084e45}
 #modelSamples{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:7px;margin-top:12px}
-#modelLab #modelSamples button{position:relative;padding:6px 2px 9px;overflow:hidden;line-height:1.6;background:transparent;border:none;border-bottom:1px solid #b7ad88}
+#modelLab #modelSamples button{position:relative;padding:6px 2px 9px;overflow:hidden;line-height:1.6;background:transparent;border:1px solid #b7ad88;border-radius:18px;corner-shape:superellipse(1.45)}
 #modelLab #modelSamples button:not([aria-pressed]){border-bottom-style:dashed;color:#196956}
 #modelLab #modelSamples button[aria-pressed=true],#modelLab #modelSamples button:hover{box-shadow:inset 0 -2px #258475;background:linear-gradient(transparent,#cfe5cc99)}
 #modelSamples b{display:block}
@@ -127,7 +128,7 @@
   #modelTitle{font-size:16px;letter-spacing:0}
   #modelMeters{font-size:14px}
   #modelLab .model-switch button{padding:5px 7px;font-size:12px}
-  #modelLab #modelStrip button{font-size:12px;border-radius:4px}
+  #modelLab #modelStrip button{font-size:12px}
   #modelStrip{gap:2px}
   .model-notes{font-size:11px}
 }
@@ -152,8 +153,9 @@ body>header{padding:6px 2vw;border:0;background:#0d3439}
 .status .up:before{background:#70efc5;box-shadow:0 0 8px #57d9b89c}
 main>.bar{padding:7px 2vw;margin:0;background:#16474a;border-block:1px solid #e0bf793f;color:#d2ebe3;font-size:13px}
 .bar :is(button,select),.sensor button,.record button,#board #power{
-  color:#fff4d6;font-size:13px;padding:6px 12px;border:1px solid #7da69a88;background:#173e41;border-radius:8px
+  color:#fff4d6;font-size:13px;padding:6px 12px;border:1px solid #7da69a88;background:#173e41
 }
+.bar select{border-radius:8px}
 .bar :is(button:hover:not(:disabled),#timing),.sensor button:hover:not(:disabled),.record button:hover:not(:disabled),#board #power:hover{
   color:#fff0c9;background:#246258;border-color:#98c7b4
 }
@@ -163,8 +165,9 @@ main>.bar{padding:7px 2vw;margin:0;background:#16474a;border-block:1px solid #e0
 .layout .world{grid-column:1/-1;order:0;width:100%;border-radius:0;aspect-ratio:auto;height:clamp(400px,calc(100dvh - 326px),85vw)}
 #game{pointer-events:auto;max-width:none;max-height:none}
 .expanded .world{height:100dvh}
+.world .caption,#stationHint{border-radius:9px}
 .world .caption,#roam,#stationHint{
-  position:absolute;background:#0c3136de;color:#ffefc9;border:1px solid #efcd8996;border-radius:9px;font-size:13px;line-height:20px;padding:5px 12px
+  position:absolute;background:#0c3136de;color:#ffefc9;border:1px solid #efcd8996;font-size:13px;line-height:20px;padding:5px 12px
 }
 .world .caption{left:16px;top:12px}
 #roam{left:150px;top:12px}
@@ -174,7 +177,7 @@ main>.bar{padding:7px 2vw;margin:0;background:#16474a;border-block:1px solid #e0
 #expand,#openModel{top:12px;line-height:20px;padding:5px 12px}
 #openModel{right:110px}
 .world .heyu-companion{position:absolute;bottom:32px;right:20px;z-index:4}
-.world .heyu-trigger,.world .heyu-trigger:hover:not(:disabled){height:86px;width:74px;background:#103b3abf;color:#fff0c2;border:1px solid #efcc7caa}
+.world .heyu-trigger,.world .heyu-trigger:hover:not(:disabled){height:86px;width:74px;background:#103b3abf;color:#fff0c2;border:1px solid #efcc7caa;border-radius:30%;corner-shape:superellipse(1.45)}
 .world .heyu-trigger img{width:67px;height:67px}
 .layout .device{
   position:relative;z-index:2;margin:-22px auto 0;width:96%;max-width:1550px;grid-column:1/-1;order:1;
@@ -276,7 +279,7 @@ body:not(.terminal) #studyExplanation>summary{display:none}
 .terminal.roaming .world :is(.caption,#stationHint,#expand,#heyu){display:none}
 .terminal.roaming #roam{
   left:50%;transform:translateX(-50%);top:auto;bottom:21px;padding:10px 24px;color:#ffedc1;
-  background:#0e343bde;border:1px solid #efc572;border-radius:24px;font-size:17px;
+  background:#0e343bde;border:1px solid #efc572;font-size:17px;
   box-shadow:0 3px 14px #061d2640,inset 0 0 0 3px #0e3943;letter-spacing:.08em;
 }
 .terminal.roaming #roam:before{content:'✦';color:#ffd477;margin-right:10px}
@@ -290,6 +293,7 @@ body:not(.terminal) #studyExplanation>summary{display:none}
 .terminal .bar :is(button,select),.terminal #roam,.terminal #openModel,.terminal #expand{font-size:15px}
 .terminal .device #choices button{min-height:46px;font-size:15px}
 .terminal .device #dial button{min-width:48px}
+.terminal #dial :is(#prev,#next){height:48px}
 .terminal #terminalInfo{width:min(92vw,490px);background:#fffbf0;border:2px solid #cca966}
 .terminal #openLibrary{background:#ffe5a7;color:#163b39;border-color:#e4bd70;font-weight:600}
 .terminal #lessonLibrary{width:min(94vw,710px);max-height:90dvh;background:var(--paper);border:2px solid #cca966}

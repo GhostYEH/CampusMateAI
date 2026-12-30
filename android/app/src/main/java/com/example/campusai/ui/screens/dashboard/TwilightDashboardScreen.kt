@@ -134,7 +134,7 @@ fun TwilightDashboardScreen(repository: AppRepository, onNavigate: (String) -> U
                 }
             }
         }
-        val shortcutShape = RoundedCornerShape(12.dp)
+        val shortcutShape = CircleShape
         Row(
             Modifier.align(Alignment.BottomEnd).safeDrawingPadding().padding(16.dp)
                 .heightIn(min = 48.dp).clip(shortcutShape)
@@ -189,7 +189,7 @@ private fun CampusDestinationsDialog(onClose: () -> Unit, onNavigate: (String) -
                     campusDestinations.forEach { (label, route) ->
                         Row(
                             Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(CircleShape)
                                 .background(cream.copy(alpha = .08f))
                                 .clickable(role = Role.Button) { onNavigate(route) }
                                 .padding(horizontal = 12.dp, vertical = 9.dp),
@@ -231,9 +231,9 @@ private fun LandmarkArea(
         .semantics { contentDescription = "进入$label" }
         .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)) {
         Text(signText, Modifier.align(signAlignment).padding(8.dp)
-            .clip(RoundedCornerShape(3.dp))
+            .clip(CircleShape)
             .background(ink.copy(alpha = .72f + .12f * pop))
-            .border(.5.dp, cream.copy(alpha = .34f + .3f * pop), RoundedCornerShape(3.dp))
+            .border(.5.dp, cream.copy(alpha = .34f + .3f * pop), CircleShape)
             .padding(horizontal = 7.dp, vertical = 3.dp),
             color = cream, fontSize = 11.sp, fontWeight = FontWeight.Medium,
             letterSpacing = .5.sp)
@@ -261,7 +261,7 @@ private fun ArchDestination(
             .graphicsLayer {
                 alpha = labelReveal
                 translationY = (1f - labelReveal) * 4.dp.toPx()
-            }.clip(RoundedCornerShape(8.dp)).background(ink.copy(alpha = .58f + .15f * pop))
+            }.clip(CircleShape).background(ink.copy(alpha = .58f + .15f * pop))
             .padding(horizontal = 5.dp),
             color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
     }

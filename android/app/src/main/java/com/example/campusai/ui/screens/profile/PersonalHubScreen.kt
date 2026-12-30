@@ -156,7 +156,7 @@ fun PersonalHubScreen(
                     onClick = { showAddFile = true },
                     containerColor = Primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = CircleShape,
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .padding(end = 18.dp, bottom = BottomDockReservedHeight + 12.dp),
@@ -198,13 +198,13 @@ private fun PersonalHubLoading() {
 private fun PersonalSectionTabs(selected: PersonalSection, onSelected: (PersonalSection) -> Unit) {
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
-            .clip(RoundedCornerShape(18.dp)).background(Surface).padding(5.dp),
+            .clip(CircleShape).background(Surface).padding(5.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         PersonalSection.entries.forEach { section ->
             val active = section == selected
             Row(
-                Modifier.weight(1f).height(42.dp).clip(RoundedCornerShape(14.dp))
+                Modifier.weight(1f).height(42.dp).clip(CircleShape)
                     .background(if (active) PrimarySoft else Color.Transparent)
                     .campusClickable { onSelected(section) },
                 verticalAlignment = Alignment.CenterVertically,
@@ -453,7 +453,6 @@ private fun AddFileSheet(onDismiss: () -> Unit, onAdd: (String, String) -> Unit)
                 onClick = { onAdd(name, category) },
                 enabled = name.isNotBlank(),
                 modifier = Modifier.fillMaxWidth().height(48.dp),
-                shape = RoundedCornerShape(14.dp),
             ) {
                 Text("保存到当前账号", fontWeight = FontWeight.Bold)
             }

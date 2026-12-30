@@ -98,7 +98,7 @@ struct SettingsView: View {
                                 Text("退出登录").campusFont(.body).fontWeight(.semibold)
                                     .foregroundStyle(Color(hex: 0xC25450))
                                     .frame(maxWidth: .infinity).frame(height: 44)
-                                    .background(Color(hex: 0xF6DAD8), in: RoundedRectangle(cornerRadius: 14))
+                                    .background(Color(hex: 0xF6DAD8), in: Capsule())
                             }
                             .accessibilityIdentifier("settings.signout")
                         }

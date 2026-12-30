@@ -1,24 +1,15 @@
 // Frame-level diagnostics only. No camera, uploads, stored predictions or downloads.
-// node webreact/scripts/evaluate-classroom-vision.mjs --biwi <biwi_head_pose> --cew <CEW> [--dev]
+// node webreact/scripts/evaluate-classroom-vision.mjs --biwi <biwi_head_pose> --cew <CEW> --sit <archive> [--dev]
 import {createHash} from "node:crypto";
 import {readdirSync, readFileSync} from "node:fs";
-import {join, extname} from "node:path";
-import {fileURLToPath} from "node:url";
+import {join} from "node:path";
 import {parseArgs} from "node:util";
-import {browserTest} from "../../iot-lab/test/browser.mjs";
+import {withVisionBrowser} from "./classroom-vision-browser.mjs";
 
-const {values: {biwi, cew, dev}} = parseArgs({options: {
-  biwi: {type: "string"}, cew: {type: "string"}, dev: {type: "boolean", default: false},
+const {values: {biwi, cew, sit, dev}} = parseArgs({options: {
+  biwi: {type: "string"}, cew: {type: "string"}, sit: {type: "string"}, dev: {type: "boolean", default: false},
 }});
-if (!biwi && !cew) throw Error("Pass --biwi and/or --cew with the unpacked local dataset roots.");
-const root = fileURLToPath(new URL("../", import.meta.url));
-const models = join(root, "src/features/inquiry");
-const mp = join(root, "node_modules/@mediapipe/tasks-vision");
-const assets = new Map([["/mp.js", join(mp, "vision_bundle.mjs")]]);
-for (const name of readdirSync(join(mp, "wasm"))) assets.set("/wasm/" + name, join(mp, "wasm", name));
-for (const name of readdirSync(models)) {
-  if (/\.(js|task|tflite)$/.test(name)) assets.set("/" + name, join(models, name));
-}
+if (!biwi && !cew && !sit) throw Error("Pass --biwi, --cew or --sit with unpacked local dataset roots.");
 
 function headFrames() {
   const frames = [];
@@ -54,6 +45,32 @@ function eyeFrames() {
   return frames;
 }
 
+function homeFrames() {
+  const split = dev ? "val" : "test";
+  const yaml = readFileSync(join(sit, "data.yaml"), "utf8");
+  const names = yaml.match(/^names:\s*\[([^\]]+)\]/m)?.[1].split(",").map(s => s.trim().replace(/['"]/g, ""));
+  if (names?.length !== 10 || names[1] !== "kanshu" || names[5] !== "shuxie" || names[6] !== "kanshouji") {
+    throw Error("Check SiTBehavior class order before comparing results");
+  }
+  const dir = name => join(sit, "datasets", name, split);
+  const labels = readdirSync(dir("labels")).filter(n => n.endsWith(".txt")).sort();
+  const images = new Set(readdirSync(dir("images")).filter(n => n.endsWith(".jpg")));
+  if (!labels.length || images.size !== labels.length || !labels.every(n => images.has(n.replace(/\.txt$/, ".jpg")))) {
+    throw Error("Expected matching SiTBehavior images and labels");
+  }
+  return labels.map(name => {
+    const rows = readFileSync(join(dir("labels"), name), "utf8").trim().split(/\r?\n/);
+    const ids = rows.map(line => {
+      const fields = line.trim().split(/\s+/);
+      if (fields.length !== 5 || !/^\d$/.test(fields[0]) ||
+          !fields.slice(1).every(v => Number.isFinite(Number(v)))) throw Error("Invalid SiTBehavior YOLO label");
+      return Number(fields[0]);
+    });
+    return {path: join(dir("images"), name.replace(/\.txt$/, ".jpg")), positive: ids.includes(6),
+      notes: !ids.includes(6) && (ids.includes(1) || ids.includes(5))};
+  });
+}
+
 function report(name, frames, predictions) {
   let tp = 0, fp = 0, positives = 0, abstained = 0;
   frames.forEach(({positive}, i) => {
@@ -67,23 +84,11 @@ function report(name, frames, predictions) {
     f1: ratio(2 * tp, positives + tp + fp)});
 }
 
-async function evaluate(eyes, frames) {
-  const origin = "http://127.0.0.1:15174";
+async function evaluate(task, frames) {
   const results = [];
-  await browserTest({close: async () => {}}, async page => {
-    // Fulfill only indexed local files. No running HTTP server is needed.
-    await page.context().route("**/*", route => {
-      const url = new URL(route.request().url());
-      if (url.origin !== origin || route.request().method() !== "GET") return route.abort();
-      if (url.pathname === "/") return route.fulfill({body: "<!doctype html><title>Local vision</title>", contentType: "text/html"});
-      const match = url.pathname.match(/^\/frame\/(\d+)$/);
-      const path = match ? frames[Number(match[1])]?.path : assets.get(url.pathname);
-      if (!path) return route.abort();
-      const mime = {".jpg": "image/jpeg", ".png": "image/png", ".wasm": "application/wasm", ".mjs": "text/javascript", ".js": "text/javascript"};
-      return route.fulfill({path, contentType: mime[extname(path)] || "application/octet-stream"});
-    });
-    await page.goto(origin);
-    await page.evaluate(async eyes => {
+  await withVisionBrowser(frames, async page => {
+    await page.evaluate(async task => {
+      const eyes = task === "eyes", home = task === "home";
       const mp = await import("/mp.js");
       const {createFaceModel, measureFace, createVision} = await import("/focusEvidence.js");
       const {frameStats, cameraObservation} = await import("/camera.js");
@@ -91,27 +96,40 @@ async function evaluate(eyes, frames) {
       const wasm = await mp.FilesetResolver.forVisionTasks("/wasm");
       const face = "/face_landmarker.task";
       const model = eyes ? await createFaceModel(mp, wasm, face) : await createVision(mp, wasm, {
-        face, pose: "/pose_landmarker_lite.task", object: "/efficientdet_lite0_int8.tflite",
+        face, pose: "/pose_landmarker_lite.task", object: "/efficientdet_lite2_int8.tflite",
       });
-      const legacy = !eyes && await mp.FaceDetector.createFromOptions(wasm, {
+      const legacy = task === "head" && await mp.FaceDetector.createFromOptions(wasm, {
         baseOptions: {modelAssetPath: "/blaze_face_short_range.tflite", delegate: "CPU"},
         runningMode: "IMAGE", minDetectionConfidence: 0.5,
       });
       const canvas = new OffscreenCanvas(24, 18);
       const context = canvas.getContext("2d", {willReadFrequently: true});
+      const webcam = new OffscreenCanvas(1, 1);
+      const scaleContext = webcam.getContext("2d");
       window.predict = async index => {
-        const frame = await createImageBitmap(await (await fetch("/frame/" + index)).blob());
-        const {width, height} = frame;
+        const image = await createImageBitmap(await (await fetch("/frame/" + index)).blob());
+        const {width, height} = image;
         try {
+          if (home) {
+            const scale = Math.min(1, 640 / width, 480 / height);
+            webcam.width = Math.round(width * scale);
+            webcam.height = Math.round(height * scale);
+            scaleContext.drawImage(image, 0, 0, webcam.width, webcam.height);
+          }
+          const frame = home ? webcam : image;
           const {usable, light} = frameStats(context, frame);
           if (eyes) {
             const state = usable && measureFace(model.detect(frame), width, height)?.eyes;
             return {value: state === "closed" ? true : state === "open" ? false : null};
           }
-          const old = cameraObservation(legacy.detect(frame).detections, width, height, light);
+          const old = legacy && cameraObservation(legacy.detect(frame).detections, width, height, light);
           const start = performance.now();
           const sample = usable ? model(frame) : {quality: "light"};
           const state = observation(sample);
+          if (home) return {
+            value: state === "phone" ? true : ["front", "closed", "down", "away", "raised"].includes(state) ? false : null,
+            ms: performance.now() - start,
+          };
           const direction = sideFacing(sample);
           return {
             legacy: old === "away" ? true : old === "front" ? false : null,
@@ -121,10 +139,10 @@ async function evaluate(eyes, frames) {
             ms: performance.now() - start,
           };
         } finally {
-          frame.close();
+          image.close();
         }
       };
-    }, eyes);
+    }, task);
     for (let i = 0; i < frames.length; i += 50) {
       const batch = await page.evaluate(async ([from, to]) => {
         const rows = [];
@@ -135,16 +153,25 @@ async function evaluate(eyes, frames) {
       if (results.length % 500 === 0) console.log("Processed", results.length, "/", frames.length);
     }
   });
-  if (!eyes) {
+  if (task === "head") {
     report("BIWI BlazeFace", frames, results.map(x => x.legacy));
     report("BIWI head direction", frames, results.map(x => x.direction));
     console.log("Multiple people", results.filter(x => x.multiple).length);
+  }
+  if (task !== "eyes") {
     const times = results.map(x => x.ms).sort((a, b) => a - b);
     console.log("Inference ms p50/p95", ...[0.5, 0.95].map(q => times[Math.floor(q * times.length)].toFixed(1)));
   }
-  report(eyes ? "CEW closed eyes" : "BIWI turn after suppressing notes / raised hand", frames, results.map(x => x.value));
+  if (task === "home") {
+    const notes = results.filter((_, i) => frames[i].notes);
+    console.log("SiTBehavior reading/writing labeled as phone", notes.filter(x => x.value).length, "/", notes.length);
+  }
+  const labels = {home: "SiTBehavior head down with handheld phone", eyes: "CEW closed eyes",
+    head: "BIWI turn after suppressing notes / raised hand"};
+  report(labels[task], frames, results.map(x => x.value));
 }
 
-console.log(dev ? "Development" : "Held-out", "single images, without personal calibration or reminder timing");
-if (cew) await evaluate(true, eyeFrames());
-if (biwi) await evaluate(false, headFrames());
+console.log(dev ? "Development" : "Test", "single images, without personal calibration or reminder timing");
+if (cew) await evaluate("eyes", eyeFrames());
+if (biwi) await evaluate("head", headFrames());
+if (sit) await evaluate("home", homeFrames());

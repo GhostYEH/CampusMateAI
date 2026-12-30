@@ -52,10 +52,11 @@ test("homepage renders the immersive campus first screen", async () => {
   assert.match(homeSource, /<SylvaCampusOverview\s+state=\{state\}[^>]*onNavigate=\{handleNavigate\}[^>]*\/>/);
   assert.match(overviewSource, /className=["']campus-hero-copy/);
   assert.match(overviewSource, /className=["']campus-stage-center["']/);
-  assert.match(overviewSource, /className=["']campus-tour-dock["']/);
+  assert.doesNotMatch(overviewSource, /campus-tour-dock|campus-shortcuts/);
   assert.match(overviewSource, /<CampusTimeControl\s*\/>/);
   assert.match(overviewSource, /campus-focus-bar/);
-  assert.match(overviewSource, /CAMPUS_BUILDINGS\.map/);
+  const guide = await readFile(new URL("src/components/campus/CampusGuide.jsx", webRoot), "utf8");
+  assert.match(guide, /tour \? CAMPUS_BUILDINGS : ACADEMY/);
   assert.doesNotMatch(overviewSource, /SylvaPriorityCard|SylvaScheduleCard|HomeLearningPulse/);
 });
 
@@ -102,7 +103,7 @@ test("the first screen keeps the campus full-bleed with floating editorial contr
   assert.match(campusStyles, /\.campus-stage-center\s*\{/);
   assert.match(campusStyles, /\.campus-focus-bar\s*\{/);
   assert.match(campusStyles, /\.campus-board-panel\s*\{/);
-  assert.match(campusStyles, /\.campus-tour-dock\s*\{/);
+  assert.doesNotMatch(campusStyles, /campus-tour-dock|campus-shortcuts/);
   assert.match(campusStyles, /@media\s*\(max-width:\s*899px\)/);
 });
 

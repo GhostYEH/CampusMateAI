@@ -158,33 +158,18 @@ struct PaperPlusButton: View {
             action()
         } label: {
             ZStack {
-                FoldedPageShape()
+                Circle()
                     .fill(Color(hex: 0xF7EBD5))
-                    .overlay(FoldedPageShape().stroke(Color(hex: 0xDBB985), lineWidth: 1))
+                    .overlay(Circle().stroke(Color(hex: 0xDBB985), lineWidth: 1))
                     .frame(width: 37, height: 37)
                 Image(systemName: "plus")
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(CampusJournal.ink)
-                    .offset(y: 1)
             }
             .frame(width: 48, height: 48)
         }
         .buttonStyle(CampusPressStyle())
         .accessibilityLabel("新增个人待办")
-    }
-}
-
-struct FoldedPageShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        let fold = min(9, rect.width / 4)
-        var path = Path()
-        path.move(to: CGPoint(x: rect.minX + 1, y: rect.minY + 1))
-        path.addLine(to: CGPoint(x: rect.maxX - fold, y: rect.minY + 1))
-        path.addLine(to: CGPoint(x: rect.maxX - 1, y: rect.minY + fold))
-        path.addLine(to: CGPoint(x: rect.maxX - 1, y: rect.maxY - 1))
-        path.addLine(to: CGPoint(x: rect.minX + 1, y: rect.maxY - 1))
-        path.closeSubpath()
-        return path
     }
 }
 

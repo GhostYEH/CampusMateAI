@@ -15,6 +15,9 @@
 .page-frame.online-page{padding:0;max-width:none;overflow-wrap:anywhere}
 .online-page .online-classroom{padding-top:clamp(22px,3vw,40px)}
 .online-classroom,.online-classroom *{box-sizing:border-box}
+/* Expose the actual hall through the viewer, without unmounting the lesson. */
+.online-classroom:has(dialog.hewan-spread[open]) > :is(.online-header,.online-main) { visibility:hidden }
+.online-classroom dialog.hewan-spread[open] { visibility:visible }
 @media(max-width:720px){.online-page .online-classroom{padding-top:16px}.online-page .online-header{margin-bottom:16px}.online-page .online-header h1{font-size:24px}.online-page .online-create-copy{margin-bottom:16px}.online-form-row label{display:block;margin-top:8px}.online-page .online-create{padding:17px}.online-page .online-form-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.online-page .online-form-row button{grid-column:1/-1}.online-page .online-form-row select{padding:11px 4px}}
 .online-header{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;max-width:1160px;margin:0 auto 24px;color:#fff9e0;text-shadow:0 2px 4px #0a312bd1}
 .online-header h1{font-size:clamp(27px,4vw,48px);line-height:1.14;letter-spacing:-.04em;margin:9px 0}

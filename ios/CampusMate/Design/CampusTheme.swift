@@ -392,7 +392,7 @@ struct CampusPrimaryButton: View {
             .frame(minHeight: 48)
             .fixedSize(horizontal: false, vertical: true)
             .background(
-                RoundedRectangle(cornerRadius: CampusMetric.controlRadius, style: .continuous)
+                Capsule()
                     .fill(palette.primary.opacity(enabled ? 1 : 0.45))
             )
         }
@@ -424,11 +424,11 @@ struct CampusSecondaryButton: View {
             .frame(minHeight: 44)
             .fixedSize(horizontal: false, vertical: true)
             .background(
-                RoundedRectangle(cornerRadius: CampusMetric.controlRadius, style: .continuous)
+                Capsule()
                     .fill(palette.primarySoft.opacity(0.7))
             )
             .overlay(
-                RoundedRectangle(cornerRadius: CampusMetric.controlRadius, style: .continuous)
+                Capsule()
                     .strokeBorder(palette.primary.opacity(0.28), lineWidth: 1)
             )
         }

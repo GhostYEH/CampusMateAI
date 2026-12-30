@@ -132,6 +132,23 @@ function overlay(actor, scene, renderer, signal) {
   return { ...actor, fit };
 }
 
+// Losing the detached portrait context can stall the driver's other WebGL
+// work. Dispose the portrait resources immediately and let the room finish
+// its camera move before requesting context loss. Keep only the extension
+// and canvas here, so the renderer and animation rig can be collected.
+function retirePortrait(canvas, renderer, transferred) {
+  renderer.dispose();
+  if (canvas.isConnected) return;
+  if (!transferred) {
+    renderer.forceContextLoss();
+    return;
+  }
+  const ext = renderer.getContext().getExtension("WEBGL_lose_context");
+  if (ext) setTimeout(() => {
+    if (!canvas.isConnected) ext.loseContext();
+  }, 1200);
+}
+
 export async function mountHeyu(canvas, state, signal) {
   const actor = await createHeyuActor(signal);
   if (!actor || signal.aborted) return;
@@ -150,7 +167,7 @@ export async function mountHeyu(canvas, state, signal) {
   camera.position.z = 1;
   const scene = new THREE.Scene();
   scene.add(portrait);
-  let flying = false;
+  let flying = false, transferred = false;
   let frame, last, visible = false, x = 0, y = 0, pointed = 0;
   let originX = 0, originY = 0;
   function pointer(event) {
@@ -183,6 +200,7 @@ export async function mountHeyu(canvas, state, signal) {
     const controller = new AbortController();
     actor.transfer(controller.signal);
     const carried = overlay(actor, scene, renderer, controller.signal);
+    transferred = true;
     return { controller, actor: carried };
   }
   registerPortrait(canvas, mesh, pose, active => {
@@ -216,8 +234,7 @@ export async function mountHeyu(canvas, state, signal) {
       portrait.material.map.dispose();
       portrait.material.dispose();
     }
-    renderer.dispose();
-    if (!canvas.isConnected) renderer.forceContextLoss();
+    retirePortrait(canvas, renderer, transferred);
     delete canvas.dataset.ready;
   }, { once: true });
 }

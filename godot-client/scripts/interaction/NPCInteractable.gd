@@ -6,6 +6,8 @@ extends Interactable
 var npc: Dictionary = {}
 var npc_id := ""
 var _marker: Node3D
+var _ring: MeshInstance3D
+var _caption: Label3D
 var _font: Font
 var _character_model: Node3D
 var _player: Node3D
@@ -96,6 +98,7 @@ func _build_visual() -> void:
 	ring_mesh.rings = 16
 	ring_mesh.ring_segments = 8
 	ring.mesh = ring_mesh
+	_ring = ring
 	ring.position.y = 0.04
 	if not WorldAdapter.is_shell():
 		ring.rotation_degrees.x = 90.0
@@ -115,6 +118,7 @@ func _build_visual() -> void:
 
 	if _font != null:
 		var caption := Geo.label(self, str(npc.get("name", "NPC")), Vector3(0, height + 0.42, 0), Palette.ivory_light(), _font, 42, 0.008, 0.0, true)
+		_caption = caption
 		if WorldAdapter.is_shell():
 			caption.visibility_range_begin = 8.5
 			caption.visibility_range_end = 26.
@@ -205,6 +209,15 @@ func _process(delta: float) -> void:
 			_character_model.rotation.y = lerp_angle(yaw, target_yaw, clampf(delta * 4.0, 0.0, 1.0))
 		elif yaw != 0.0:
 			_character_model.rotation.y = 0.0 if absf(yaw) < .0001 else lerp_angle(yaw, 0.0, clampf(delta * 2.0, 0.0, 1.0))
+
+func set_conversation(active: bool) -> void:
+	if not _in_shell: return
+	var marked := not active and not npc_id.begins_with("npc.ambient.")
+	_marker.visible = marked
+	_ring.visible = marked
+	if _caption != null: _caption.visible = marked
+	if teaching_visual != null:
+		teaching_visual.set_conversation(active)
 
 func get_prompt() -> String:
 	var prefix := "E 与%s交谈" % str(npc.get("name", "NPC"))

@@ -54,5 +54,5 @@ func _focus_style() -> StyleBoxFlat:
     style.bg_color = Color(0.0, 0.0, 0.0, 0.0)
     style.border_color = Palette.teal_dark()
     style.set_border_width_all(3)
-    style.set_corner_radius_all(10)
+    style.set_corner_radius_all(128)
     return style

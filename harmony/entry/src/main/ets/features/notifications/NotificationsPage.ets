@@ -261,12 +261,12 @@ export struct NotificationsPage {
           Text('通知正文').fontColor(this.palette().text).fontSize(14).fontWeight(FontWeight.Bold)
           Text(item.content).fontColor(this.palette().muted).fontSize(13).lineHeight(22)
         }.width('100%').padding(14).backgroundColor(this.palette().glass.surface).backdropBlur(this.palette().glass.backdropBlur).border({ width: 1, color: this.palette().glass.highlight }).shadow({ radius: 16, color: this.palette().glass.shadow, offsetY: 4 }).borderRadius(16)
-        Button('手动整理此通知').width('100%').height(44).backgroundColor(this.palette().primary).fontColor('#FFFFFFFF').borderRadius(12)
+        Button('手动整理此通知').width('100%').height(44).backgroundColor(this.palette().primary).fontColor('#FFFFFFFF').type(ButtonType.Capsule)
           .onClick(() => {
             this.onPrepareManualExtract(item.content);
             this.onBack();
           })
-        Button('删除记录').width('100%').height(42).backgroundColor(this.palette().glass.surface).backdropBlur(this.palette().glass.backdropBlur).border({ width: 1, color: this.palette().glass.highlight }).shadow({ radius: 16, color: this.palette().glass.shadow, offsetY: 4 }).fontColor(this.palette().danger).borderRadius(12)
+        Button('删除记录').width('100%').height(42).backgroundColor(this.palette().glass.surface).backdropBlur(this.palette().glass.backdropBlur).border({ width: 1, color: this.palette().glass.highlight }).shadow({ radius: 16, color: this.palette().glass.shadow, offsetY: 4 }).fontColor(this.palette().danger).type(ButtonType.Capsule)
           .onClick(() => this.deleteLocalNotice(item.id))
       }.width('100%').padding({ left: 14, right: 14, bottom: 24 })
     }.layoutWeight(1).width('100%').align(Alignment.Top).scrollBar(BarState.Off)
@@ -303,7 +303,7 @@ export struct NotificationsPage {
                 .layoutWeight(1).height(40).fontSize(12).fontColor(this.palette().text)
                 .backgroundColor(this.palette().background).borderRadius(10)
                 .onChange((value: string) => this.newGroupName = value)
-              Button('添加').height(40).backgroundColor(this.palette().primary).fontColor('#FFFFFFFF').borderRadius(10)
+              Button('添加').height(40).backgroundColor(this.palette().primary).fontColor('#FFFFFFFF').type(ButtonType.Capsule)
                 .enabled(this.newGroupName.trim().length > 0).onClick(() => this.addWhitelistGroup())
             }.width('100%')
             if (this.currentWhitelist().length === 0) {
@@ -344,7 +344,7 @@ export struct NotificationsPage {
         .onChange((value: string) => { this.manualText = value; this.hasExtractResult = false; this.saved = false; })
       Button(this.extracting ? '提取中...' : '开始整理')
         .width('100%').height(44).backgroundColor(this.palette().primary).fontColor('#FFFFFFFF')
-        .borderRadius(12).enabled(this.manualText.trim().length > 0 && !this.extracting)
+        .type(ButtonType.Capsule).enabled(this.manualText.trim().length > 0 && !this.extracting)
         .onClick(() => {
           if (this.manualText.trim().length === 0 || this.extracting) { return; }
           this.extracting = true;
@@ -410,7 +410,7 @@ export struct NotificationsPage {
           Button(this.saved ? '已保存到待办' : (this.saving ? '保存中...' : '确认并保存'))
             .width('100%').height(44)
             .backgroundColor(this.saved ? this.palette().success : this.palette().primary)
-            .fontColor('#FFFFFFFF').borderRadius(12)
+            .fontColor('#FFFFFFFF').type(ButtonType.Capsule)
             .enabled(!this.saved && !this.saving && this.editTitle.trim().length > 0)
             .onClick(() => {
               if (this.saved || this.saving || this.editTitle.trim().length === 0) { return; }

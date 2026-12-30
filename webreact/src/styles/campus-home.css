@@ -9,56 +9,37 @@ html:has(.sylva-home-page) { scrollbar-gutter: auto; }
   background: #102539;
 }
 
-/* The sandbox and rooms share the header. Only the walking view mounts this viewport. */
-.app-layout.campus-world:has(.academy-viewport[data-status]) {
-  --campus-glass: linear-gradient(138deg, #1b414b, #112f38);
+.sylva-home-page {
   --walk-key-size: 42px;
 
-  .topbar :is(.floating-nav-glass, .topbar-chrome-glass) {
-    border-radius: 999px !important;
-  }
-  .topbar :is(.floating-nav, .floating-nav-button, .topbar-notification, .topbar-account, .topbar-search, .search-results button),
-  .campus-controls :is(.campus-journal, .sylva-overview-actions button, .campus-view-switch button),
-  .academy-zoom button, .academy-trip, .academy-instructions, .academy-map-panel header button,
-  .heyu-dialog :is(.heyu-tabs, button) {
-    border-radius: 999px;
-  }
-  :is(.floating-nav-glass, .topbar-chrome-glass, .search-results, .campus-journal, .campus-brief,
-      .campus-view-switch, .campus-time-control, .campus-shortcuts, .sylva-agent-entry) {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-  .campus-view-switch, .campus-shortcuts {
+  .campus-controls .campus-view-switch {
+    width: auto;
+    gap: 6px;
     padding: 0;
     background: none;
     border: none;
     box-shadow: none;
   }
-  .campus-view-switch { width: auto; gap: 6px; }
-  .campus-view-switch > button, .sylva-agent-entry {
+  .campus-controls .campus-view-switch > button {
     height: var(--walk-key-size);
     border: 1px solid var(--brass);
     background: var(--campus-glass);
     box-shadow: var(--campus-shadow);
-  }
-  .campus-view-switch > button {
     min-width: var(--walk-key-size);
     padding: 0 14px;
   }
-  .campus-view-switch > button + button { width: var(--walk-key-size); padding: 0; }
-  .campus-time-control button { height: 35px; }
-  .campus-time-control button:not([aria-pressed="true"]) { padding: 0; min-width: 35px; }
+  .campus-controls .campus-view-switch > button + button { width: var(--walk-key-size); padding: 0; }
+  .campus-controls .campus-time-control button { height: 35px; }
+  .campus-controls .campus-time-control button:not([aria-pressed="true"]) { padding: 0; min-width: 35px; }
   .heyu-guide .heyu-trigger { border-radius: 30%; corner-shape: superellipse(1.45); }
-  .heyu-dialog header > button { width: 30px; flex: none; }
-  .heyu-dialog .heyu-tabs { min-width: 0; }
-  .campus-view-switch > button:hover, .sylva-agent-entry:hover {
+  .campus-controls .campus-view-switch > button:is(:hover, [aria-pressed="true"], [aria-expanded="true"]) {
     color: var(--gold);
     border-color: var(--gold);
     background: #21505a;
   }
   @media (max-width: 899px) {
     --walk-key-size: 36px;
-    .campus-view-switch > button { padding-inline: 8px; }
+    .campus-controls .campus-view-switch > button { padding-inline: 8px; }
   }
 }
 
@@ -108,7 +89,7 @@ html:has(.sylva-home-page) { scrollbar-gutter: auto; }
   gap: 7px;
   min-height: 39px;
   padding: 0 14px;
-  border-radius: 10px;
+  border-radius: 999px;
   border: 1px solid var(--brass);
   box-shadow: var(--campus-shadow);
   background: var(--campus-glass);
@@ -378,7 +359,7 @@ html:has(.academy-map-dialog[open]) { overflow: hidden; }
   color: var(--campus-ink);
   border: 1px solid var(--brass);
   box-shadow: var(--campus-shadow);
-  backdrop-filter: blur(12px);
+
   pointer-events: auto;
   overflow: auto;
   max-height: calc(100svh - 206px);
@@ -471,7 +452,7 @@ html:has(.academy-map-dialog[open]) { overflow: hidden; }
   pointer-events: none;
 }
 .campus-controls button, .campus-controls input { pointer-events: auto; }
-.campus-controls :is(.campus-view-switch, .campus-journal, .campus-shortcuts, .campus-time-control, .campus-tour-dock, .campus-focus-bar) {
+.campus-controls :is(.campus-view-switch, .campus-journal, .campus-time-control, .campus-focus-bar) {
   display: flex;
   align-items: center;
   border-radius: 12px;
@@ -532,29 +513,6 @@ html:has(.academy-map-dialog[open]) { overflow: hidden; }
   background: transparent;
 }
 .campus-time-scrubber input { flex: 1; min-width: 0; accent-color: var(--gold); }
-.campus-shortcuts, .campus-stage-center {
-  position: absolute;
-  left: 50%;
-  bottom: 22px;
-  translate: -50%;
-  padding: 8px 12px;
-  gap: 6px;
-}
-
-.campus-shortcuts { gap: 8px; }
-.campus-shortcuts .sylva-agent-entry {
-  padding: 0 clamp(9px, 3vw - 24px, 13px);
-  gap: 5px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  color: var(--campus-ink);
-  font-size: 13px;
-  white-space: nowrap;
-}
-.campus-shortcuts .sylva-agent-entry span { color: var(--gold); display: inline-flex; }
-.campus-shortcuts .sylva-agent-entry svg { width: 19px; }
 /* Tour mode */
 .campus-scene-fallback,
 .campus-hint {
@@ -568,40 +526,19 @@ html:has(.academy-map-dialog[open]) { overflow: hidden; }
 .campus-hint { top: 105px; margin: 0; padding: 7px 16px; font-size: 12px; }
 .campus-controls .campus-stage-center {
   position: absolute;
-  flex-direction: column;
-  width: min(calc(100vw - 510px), 980px);
-  padding: 0;
-  display: flex;
-  background: none;
-  border: none;
-  box-shadow: none;
-  backdrop-filter: none;
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  left: 50%;
+  translate: -50% 0;
+  max-width: calc(100vw - 28px);
 }
-
-.campus-tour-dock {
-  width: 100%;
-  border-radius: 26px;
-  padding: 6px;
-  overflow-x: auto;
-  scrollbar-width: thin;
-  scrollbar-color: #5277a361 transparent;
-}
-.campus-tour-dock .campus-dock-item { flex: none; padding-inline: 11px; font-size: 13px; }
-.campus-dock-item svg { color: var(--dock-tone); }
-.campus-dock-item[data-hovered="true"] { background: #fff2; }
-.campus-dock-item[aria-pressed="true"],
-.campus-focus-bar .campus-focus-bar__go { background: var(--campus-blue); color: white; }
-.campus-dock-item[aria-pressed="true"] svg { color: inherit; }
 .campus-focus-bar {
-  position: absolute;
-  bottom: calc(100% + 12px);
   border-radius: 30px;
   padding: 6px 6px 6px 16px;
   gap: 10px;
   font-size: 15px;
   white-space: nowrap;
 }
-.campus-focus-bar .campus-focus-bar__go { padding: 0 14px; }
+.campus-stage-center .campus-focus-bar .campus-focus-bar__go { padding: 0 14px; background: var(--campus-blue); color: white; }
 .campus-canvas { position: absolute !important; inset: 0; }
 
 
@@ -620,48 +557,32 @@ html:has(.academy-map-dialog[open]) { overflow: hidden; }
   .campus-portrait { width: 30px; height: 30px; }
   .campus-portrait svg { width: 24px; }
   .campus-view-switch { top: 75px; width: auto; }
-  .campus-controls .campus-view-switch button { min-width: 28px; height: 28px; padding: 0 6px; font-size: 12px; }
+  .campus-controls .campus-view-switch button { padding: 0 6px; font-size: 12px; }
   .campus-brief { width: min(325px, 100vw - 32px); padding: 4px 12px 14px; }
   .campus-brief-row { padding: 9px 0; }
   .campus-brief .sylva-overview-actions button { font-size: 12px; min-height: 36px; }
-  .campus-shortcuts, .campus-controls .campus-stage-center {
-    bottom: calc(78px + env(safe-area-inset-bottom));
-    width: min(385px, calc(100vw - 30px));
-    gap: 0;
-    padding: 5px;
-  }
-  .campus-shortcuts { gap: 6px; }
-  .campus-shortcuts .sylva-agent-entry {
-    flex: 1;
-    flex-direction: column;
-    font-size: 11px;
-    padding: 0;
-    min-height: 56px;
-    gap: 0;
-    border-radius: 32%;
-    corner-shape: superellipse(1.45);
-  }
   .academy-radar { top: 63px; }
   .academy-viewport .academy-mini { width: 108px; padding: 3px 3px 0; }
   .academy-map-caption { height: 24px; padding: 0 6px; justify-content: center; font-size: 11px; }
   .academy-map-caption kbd { display: none; }
   .academy-mini .academy-north { left: 9px; top: 9px; padding: 2px 3px; font-size: 9px; }
   .academy-viewport .academy-label { padding: 0 10px; font-size: 12px; min-height: 30px; gap: 4px; }
-  .academy-zoom { bottom: 245px; right: 16px; gap: 6px; }
+  .academy-zoom { bottom: calc(118px + env(safe-area-inset-bottom)); right: 16px; gap: 6px; }
   .academy-zoom .academy-quality { padding-inline: 12px; }
-  .academy-trip { bottom: 292px; }
+  .academy-trip { bottom: calc(168px + env(safe-area-inset-bottom)); }
   .campus-hint { display: none; }
   .campus-focus-bar { max-width: 100%; gap: 4px; font-size: 12px; }
   .campus-focus-bar strong { overflow: hidden; text-overflow: ellipsis; }
   .campus-focus-bar .campus-focus-bar__go { flex: none; font-size: 12px; }
 }
 @media (pointer: coarse), (max-width: 899px) {
+  .academy-zoom { bottom: calc(118px + env(safe-area-inset-bottom)); }
   .academy-stick, .academy-viewport .academy-sprint {
     display: grid;
     place-items: center;
     position: absolute;
     left: var(--campus-margin);
-    bottom: calc(154px + env(safe-area-inset-bottom));
+    bottom: calc(22px + env(safe-area-inset-bottom));
     width: clamp(94px, 28vw, 132px);
     aspect-ratio: 1;
     touch-action: none;
@@ -679,7 +600,7 @@ html:has(.academy-map-dialog[open]) { overflow: hidden; }
     background: linear-gradient(145deg, #4c8b86ed, #0d3c49ed);
     box-shadow: 0 3px 9px #0c332f7a, inset 0 0 0 4px #fff1;
   }
-  .academy-viewport .academy-sprint { left: auto; right: 21px; bottom: calc(164px + env(safe-area-inset-bottom)); width: 64px; }
+  .academy-viewport .academy-sprint { left: auto; right: 21px; bottom: calc(34px + env(safe-area-inset-bottom)); width: 64px; }
   .academy-viewport .academy-sprint[aria-pressed="true"] { color: #143939; background: #ffdb84; }
   .academy-instructions { display: none; }
 }
@@ -693,8 +614,6 @@ html:has(.academy-map-dialog[open]) { overflow: hidden; }
   .campus-portrait { display: none; }
 }
 @media (max-width: 899px) and (max-height: 540px) {
-  .campus-shortcuts, .campus-controls .campus-stage-center { bottom: 10px; width: min(44vw, 360px); }
-  .campus-shortcuts .sylva-agent-entry { font-size: 10px; }
   .academy-stick { bottom: 18px; width: 106px; }
   .academy-viewport .academy-sprint { bottom: 22px; }
   .academy-zoom { bottom: 104px; }

@@ -20,7 +20,7 @@ def capture(page, name):
 
 def inspect_layout(page, route):
     page.goto(f"{BASE_URL}/{route}", wait_until="domcontentloaded")
-    page.locator(".login-page" if route == "login" else ".floating-nav").wait_for()
+    page.locator({"login": ".login-page", "home": ".academy-viewport"}.get(route, ".floating-nav")).wait_for()
     if route == "home":
         page.wait_for_selector('.academy-viewport:not([data-status="loading"])')
     elif route == "island":
@@ -336,6 +336,15 @@ def fallback(page):
     page.set_viewport_size({"width": 390, "height": 820})
     info = inspect_layout(page, "courses")
     assert info["status"] == "fallback"
+    assert page.locator(".room-stage").evaluate("""async stage => {
+        const style = getComputedStyle(stage, '::before');
+        const phase = stage.closest('.campus-room').dataset.phase;
+        if (style.content === 'none' || !style.backgroundImage.includes('/map/' + phase + '.webp')) return false;
+        const map = new Image();
+        map.src = '/assets/campus/map/' + phase + '.webp';
+        await map.decode();
+        return map.naturalWidth > 0;
+    }"""), "The fallback stage must show a working full-size map"
     page.locator('.room-pin[href="/exams"]').click()
     page.wait_for_url("**/exams")
     page.locator(".room-focus").click()

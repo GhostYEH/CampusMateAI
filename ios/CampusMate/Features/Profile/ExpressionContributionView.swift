@@ -145,7 +145,7 @@ struct ExpressionContributionView: View {
                             .campusFont(.body)
                             .frame(maxWidth: .infinity)
                             .frame(minHeight: 46)
-                            .background(palette.primarySoft, in: RoundedRectangle(cornerRadius: 14))
+                            .background(palette.primarySoft, in: Capsule())
                     }
                     .buttonStyle(.plain)
                     .foregroundStyle(palette.primary)
@@ -157,7 +157,7 @@ struct ExpressionContributionView: View {
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)
                         .frame(minHeight: 46)
-                        .background(primary, in: RoundedRectangle(cornerRadius: 14))
+                        .background(primary, in: Capsule())
                 }
                 .accessibilityIdentifier("contribution.photo")
                 Text("照片在设备上转换为 JPEG 后才会上传；应用不会保留相册中的原图副本。")

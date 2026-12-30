@@ -45,7 +45,7 @@ func setup(face: Font) -> void:
 	mouse_filter = MOUSE_FILTER_STOP
 	for row in [[Vector2(726,271),Vector2i.UP,"上"], [Vector2(640,342),Vector2i.LEFT,"左"],
 			[Vector2(726,342),Vector2i.DOWN,"下"], [Vector2(812,342),Vector2i.RIGHT,"右"]]:
-		var b := _button(row[0],78,"",_append.bind(row[1]))
+		var b := _button(row[0],60,"",_append.bind(row[1]))
 		b.tooltip_text = "向"+str(row[2])+"走一格"
 		b.draw.connect(_button_arrow.bind(b, row[1]))
 	_button(Vector2(962,271),160,"撤销",_undo)
@@ -80,7 +80,7 @@ func _button(center: Vector2, width: float, title: String, fn: Callable, primary
 		if state == "hover": shade = fill.lightened(.14)
 		if state == "pressed": shade = fill.darkened(.14)
 		if state == "disabled": shade = PANEL
-		b.add_theme_stylebox_override(state,_style(shade, rim if state != "disabled" else TILE))
+		b.add_theme_stylebox_override(state,_style(shade, rim if state != "disabled" else TILE, 30))
 	for prop in ["font_color","font_hover_color","font_pressed_color"]:
 		b.add_theme_color_override(prop, INK if primary else IVORY)
 	b.add_theme_color_override("font_disabled_color", MUTED)

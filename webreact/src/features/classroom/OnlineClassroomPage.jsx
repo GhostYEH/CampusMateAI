@@ -15,6 +15,7 @@ import { examples } from "./examples.mjs";
 import { lessonModel } from "./experiment.mjs";
 import { ExperimentWorkspace } from "./ExperimentWorkspace.jsx";
 import "./online.css";
+import "./online-controls.css";
 
 const CourseVisual = lazy(() => import("./CourseVisual.jsx")
   .then(module => ({ default: module.CourseVisual }))

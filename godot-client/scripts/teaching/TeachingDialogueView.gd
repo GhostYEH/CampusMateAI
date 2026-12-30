@@ -149,6 +149,7 @@ func _build() -> void:
     _close_button.text = "×"
     _close_button.tooltip_text = "暂离课堂（进度已保存，Esc）"
     _close_button.custom_minimum_size = Vector2(38, 38)
+    _close_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
     _close_button.add_theme_font_size_override("font_size", 20)
     _close_button.pressed.connect(func(): closed.emit())
     header.add_child(_close_button)
@@ -367,7 +368,7 @@ func show_step(_step_index: int, step: Dictionary) -> void:
     _refresh_primary(step, kind)
     if WorldAdapter.is_shell():
         _apply_panel_bounds()
-        _primary.add_theme_stylebox_override("normal",_chip_style(Color("#155b5d"),Color("#cba45d")))
+        _primary.add_theme_stylebox_override("normal",_button_style(Color("#155b5d"),Color("#cba45d")))
         _primary.add_theme_color_override("font_color",Color("#fff6d9"))
         _primary.add_theme_color_override("font_hover_color",Color("#163f42"))
     _hint_button.visible = not (step.get("hints", []) as Array).is_empty()
@@ -527,6 +528,9 @@ func _bullet(text: String, color: Color, font_size: int = 15) -> Label:
     label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     return label
 
+func _button_style(bg: Color, border: Color) -> StyleBoxFlat:
+    return preload("res://scripts/ui/ButtonShape.gd").capsule(_chip_style(bg, border))
+
 func _on_option_selected(option_id: String, button: Button) -> void:
     if _options_locked:
         return
@@ -537,8 +541,9 @@ func _on_option_selected(option_id: String, button: Button) -> void:
             other.remove_theme_stylebox_override("normal")
             other.remove_theme_stylebox_override("hover")
     button.modulate = Palette.gold_light()
-    button.add_theme_stylebox_override("normal", _chip_style(Palette.gold_light(), Palette.gold()))
-    button.add_theme_stylebox_override("hover", _chip_style(Palette.gold_light(), Palette.gold()))
+    var selected := _button_style(Palette.gold_light(), Palette.gold())
+    button.add_theme_stylebox_override("normal", selected)
+    button.add_theme_stylebox_override("hover", selected)
     if _runtime != null and _runtime.current_kind() == TeachingContract.STEP_CHECK:
         _primary.disabled = false
 

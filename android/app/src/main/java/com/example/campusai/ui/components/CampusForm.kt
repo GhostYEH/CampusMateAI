@@ -324,7 +324,7 @@ fun CampusPrimaryButton(
         modifier = modifier
             .fillMaxWidth()
             .height(46.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(CircleShape)
             .background(if (enabled) Primary else PrimarySoft)
             .campusClickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,

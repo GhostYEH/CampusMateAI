@@ -20,7 +20,7 @@ ROUTES = [
 
 # Embedded/immersive pages render their own content instead of PageFrame's h1.
 CUSTOM_PAGE_CONTENT = {
-    "/admin/agent-runtime": ".floating-nav",
+    "/admin/agent-runtime": ".academy-viewport",
 }
 
 
@@ -71,18 +71,13 @@ def run():
                 page.wait_for_timeout(100)
                 assert page.locator("main").count() > 0, route
                 assert page.locator(content_selector).count() > 0, route
-                assert page.locator(".floating-nav").count() == 1, route
+                assert page.locator(".floating-nav").count() == (0 if page.url.endswith("/home") else 1), route
                 assert page.locator(".sidebar").count() == 0, route
-            if viewport["width"] < 700:
-                page.goto(f"{BASE_URL}/home", wait_until="domcontentloaded", timeout=10000)
-                page.locator(".floating-nav").wait_for(state="visible", timeout=10000)
-                assert page.locator(".floating-nav").count() == 1
-                assert page.locator(".sidebar").count() == 0
-            else:
-                page.goto(f"{BASE_URL}/home", wait_until="domcontentloaded", timeout=10000)
-                dock = page.locator(".floating-nav")
-                dock.get_by_role("button", name="首页", exact=True).wait_for(state="visible", timeout=10000)
-                dock.get_by_role("button", name="待办与作业", exact=True).wait_for(state="visible", timeout=10000)
+            page.goto(f"{BASE_URL}/home", wait_until="domcontentloaded", timeout=10000)
+            page.locator(".heyu-trigger").click()
+            page.locator(".heyu-tabs").get_by_text("直达").click()
+            assert page.locator(".floating-nav, .sidebar").count() == 0
+            page.locator(".heyu-direct").get_by_role("button", name="待办与作业", exact=True).wait_for()
         assert not errors, errors
         browser.close()
 

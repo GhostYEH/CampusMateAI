@@ -2,10 +2,11 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { createPortal } from "react-dom";
 import { Bell, BookOpenText, CaretRight, Compass, Confetti, Feather, MagnifyingGlass, Minus, MoonStars, ShootingStar, SunHorizon, X } from "@phosphor-icons/react";
 import { Icon } from "../Icon.jsx";
+import { navItems } from "../FloatingNav/navItems.js";
 import { preloadRoute } from "../../app/routePreload.js";
 import { ACADEMY } from "../../features/campus/academyMap.js";
-import { findCampusBuilding } from "../../features/campus/campusModel.js";
-import { useCampusSelection, selectCampusBuilding } from "../../features/campus/campusSelection.js";
+import { CAMPUS_BUILDINGS, findCampusBuilding } from "../../features/campus/campusModel.js";
+import { hoverCampusBuilding, useCampusSelection, selectCampusBuilding } from "../../features/campus/campusSelection.js";
 import HeyuPortrait from "./HeyuPortrait.jsx";
 import { useGuideReactions } from "./GuideReactions.jsx";
 import "../../styles/campus-guide.css";
@@ -21,19 +22,30 @@ const gestures = [
   ["Stretch", "伸懒腰", SunHorizon], ["Stargaze", "看星星", ShootingStar],
   ["Dash", "疾飞", Feather], ["Drowse", "打瞌睡", MoonStars],
 ];
-const tourPlaces = ACADEMY.map(p => findCampusBuilding(p.id));
+// The map is already home. Notifications and the account stay in the corner.
+const directLinks = [
+  ...navItems.filter(({ key }) => !["home", "notifications", "profile"].includes(key))
+    .map(({ key, label, icon }) => ({ path: "/" + key, label, icon })),
+  { path: "/agent/final-review", label: "期末复习", icon: "PhBookOpenText" },
+  { path: "/agent/course-research", label: "课程研究", icon: "PhMagnifyingGlass" },
+  { path: "/agent/notice-workflow", label: "通知事务", icon: "PhBell" },
+];
+const linkMotions = {
+  "/classroom": "Greet", "/agent/final-review": "Read", "/counselor": "Stargaze",
+  "/agent/course-research": "Inspect", "/agent/notice-workflow": "Ring",
+};
 const mapCue = { motion: "Inspect", text: "点地图上的金色菱形，就能出发。" };
 const footerCue = { motion: "Greet" };
 
 export function SandboxGuide({ phase, reducedMotion }) {
   const { hoveredId, selectedId } = useCampusSelection();
   return <div className="academy-viewport heyu-sandbox">
-    <CampusGuide tour go={(_, place) => selectCampusBuilding(place.id)}
+    <CampusGuide tour selectedId={selectedId} go={(_, place) => selectCampusBuilding(place.id)}
       focus={findCampusBuilding(hoveredId || selectedId)} reducedMotion={reducedMotion} phase={phase} />
   </div>;
 }
 
-export default function CampusGuide({ go, trip, walking, sprinting, focus, phase, reducedMotion, light, mapOpen, tour }) {
+export default function CampusGuide({ go, trip, walking, sprinting, focus, phase, reducedMotion, light, mapOpen, tour, selectedId }) {
   const { cue, react, footer, day, preferences, showGuide, onNavigate } = useGuideReactions();
   const root = useRef(null);
   const trigger = useRef(null);
@@ -48,8 +60,9 @@ export default function CampusGuide({ go, trip, walking, sprinting, focus, phase
   const still = reducedMotion || unavailable;
   const showMoves = panel === "moves" && !still;
   const today = panel === "today";
-  const places = tour ? tourPlaces : ACADEMY;
-  const place = expanded ? places.find(p => p.id === preview) : focus;
+  const direct = panel === "direct";
+  const places = tour ? CAMPUS_BUILDINGS : ACADEMY;
+  const place = expanded ? panel === "places" && places.find(p => p.id === preview) : focus;
   const flying = !expanded && (trip || walking);
   const pending = day.tasks.count;
 
@@ -61,6 +74,7 @@ export default function CampusGuide({ go, trip, walking, sprinting, focus, phase
     if (footer) return footerCue;
     if (mapOpen) return mapCue;
     if (today) return day.stops.find(s => s.id === preview) ?? day.stops[0];
+    if (direct && linkMotions[preview]) return { motion: linkMotions[preview] };
     if (expanded) return showMoves ? replay : null;
     return flying ? null : cue;
   }
@@ -81,10 +95,11 @@ export default function CampusGuide({ go, trip, walking, sprinting, focus, phase
   }, [activity, phase, expanded, light, place, trip, reaction]);
 
   const selectPanel = useCallback((next) => {
+    if (tour) hoverCampusBuilding(null);
     setPanel(next);
     setPreview(null);
     setReplay(null);
-  }, []);
+  }, [tour]);
   const close = useCallback(() => selectPanel(null), [selectPanel]);
   function minimize(value) {
     close();
@@ -99,9 +114,14 @@ export default function CampusGuide({ go, trip, walking, sprinting, focus, phase
     else go(destination.door, destination);
   }
   function previewEvents(id) {
+    function highlight(value) {
+      setPreview(value);
+      if (tour && panel === "places") hoverCampusBuilding(value);
+      if (value && direct) preloadRoute(value);
+    }
     return {
-      onFocus: () => setPreview(id), onBlur: () => setPreview(null),
-      onPointerEnter: () => setPreview(id), onPointerLeave: () => setPreview(null),
+      onFocus: () => highlight(id), onBlur: () => highlight(null),
+      onPointerEnter: () => highlight(id), onPointerLeave: () => highlight(null),
     };
   }
 
@@ -140,14 +160,20 @@ export default function CampusGuide({ go, trip, walking, sprinting, focus, phase
       {expanded && <div className="heyu-dialog" id="heyu-directions" role="group" aria-label="河羽校园向导">
         <header><strong>河羽</strong>
           <div className="heyu-tabs">
-            <button type="button" aria-pressed={!showMoves && !today} onClick={() => selectPanel("places")}>{tour ? "导览" : "带路"}</button>
+            <button type="button" aria-pressed={!showMoves && !today && !direct} onClick={() => selectPanel("places")}>{tour ? "导览" : "带路"}</button>
+            <button type="button" aria-pressed={direct} onClick={() => selectPanel("direct")}>直达</button>
             <button type="button" aria-pressed={today} data-remind={day.tasks.urgent} onClick={() => selectPanel("today")}>今日</button>
             {!still && <button type="button" aria-pressed={showMoves} onClick={() => selectPanel("moves")}>动作</button>}
           </div>
           <button type="button" aria-label="收起向导" title="收起向导" onClick={() => minimize(true)}><Minus size={17} /></button>
           <button type="button" aria-label="关闭带路面板" onClick={() => { close(); trigger.current?.focus(); }}><X size={17} /></button>
         </header>
-        {today ? <>
+        {direct ? <nav className="heyu-choices heyu-direct" aria-label="校园直达">
+          {directLinks.map(entry => <button key={entry.path} type="button" {...previewEvents(entry.path)}
+            onClick={() => { close(); onNavigate(entry.path); }}>
+            <Icon name={entry.icon} size={18} weight="duotone" />{entry.label}
+          </button>)}
+        </nav> : today ? <>
           <p>{tour ? "选择一项，直接打开详情。" : pending > 0 ? `还有 ${pending} 项待办，先去哪儿？` : "选一项，我带你过去。"}</p>
           <div className="heyu-today">
             {day.stops.map(stop => <button type="button" key={stop.id} data-today={stop.id}
@@ -169,8 +195,9 @@ export default function CampusGuide({ go, trip, walking, sprinting, focus, phase
           </div>
         </> : <>
           <p title={intro}>{intro}</p>
-          <div className="heyu-choices">
+          <div className={tour ? "heyu-choices heyu-buildings" : "heyu-choices"}>
             {places.map(p => <button key={p.id} type="button" data-guide={p.id}
+              aria-pressed={tour ? selectedId === p.id : undefined} data-hovered={tour ? preview === p.id : undefined}
               aria-label={tour ? `查看${p.name}` : `${requests[p.id]}，前往${p.name}`} {...previewEvents(p.id)}
               onClick={() => visit(p)}>
               <Icon name={p.icon} size={18} weight="duotone" />{tour ? p.name : requests[p.id]}

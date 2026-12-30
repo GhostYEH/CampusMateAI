@@ -206,7 +206,6 @@ fun AccountScreen(
                 onClick = ::save,
                 enabled = !saving,
                 modifier = Modifier.padding(horizontal = 18.dp).fillMaxWidth().height(52.dp),
-                shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = ReferencePrimary),
             ) {
                 if (saving) {

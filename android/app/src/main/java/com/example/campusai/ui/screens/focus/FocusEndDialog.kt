@@ -92,7 +92,6 @@ internal fun FocusEndDialog(
                     onClick = onComplete,
                     enabled = !finishing,
                     modifier = Modifier.fillMaxWidth().height(48.dp),
-                    shape = RoundedCornerShape(7.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFAD6845), contentColor = Color.White),
                 ) {
                     Text(if (hasPlanStep) "完成步骤并查看总结" else "结束并查看总结", fontWeight = FontWeight.Bold)

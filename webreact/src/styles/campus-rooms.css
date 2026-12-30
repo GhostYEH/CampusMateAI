@@ -82,10 +82,14 @@
   pointer-events: none;
   z-index: -1;
 }
-/* The full-screen walk already contains the room. Don't fetch a fallback
-   map or paint a second owl behind it while the workspace is mounting. */
+/* The canvas moves into the room before React updates data-status. Keep
+   the fallback image out of both stages of that handoff. */
 body:has(> .campus-crossing) .room-stage::before,
-.room-stage[data-status="ready"]::before { content: none; }
+.room-stage[data-status="loading"]:has(.room-world[data-walked])::before,
+.room-stage[data-status="ready"]::before {
+  content: none;
+  background-image: none;
+}
 body:has(> .campus-crossing) .room-guide-portrait img { visibility: hidden; }
 .room-stage[data-status="ready"]:has(.room-world[data-walked])
   :is(.room-topline, .room-stations, .room-building, .room-instructions, .room-guide-label) {

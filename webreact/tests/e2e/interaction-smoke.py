@@ -19,21 +19,18 @@ def run():
           localStorage.setItem('campus_session', JSON.stringify({role:'student',name:'测试同学'}));
         """)
         page.goto(f"{BASE_URL}/home", wait_until="domcontentloaded")
-        nav = page.get_by_role("navigation", name="主导航")
-        home = nav.get_by_role("button", name="首页", exact=True)
-        home.click()
-        assert home.get_attribute("aria-current") == "page"
-        assert home.evaluate("b => b.closest('li').classList.contains('active')")
-        assert home.evaluate("b => getComputedStyle(b).backgroundImage") != "none"
-        assert nav.locator("canvas").count() == 0
-
-        # Use the real toolbar, including keyboard intent and the room handoff.
-        tasks = nav.get_by_role("button", name="待办与作业", exact=True)
-        tasks.focus()
-        tasks.press("Enter")
+        page.locator(".heyu-trigger").click()
+        page.locator(".heyu-tabs").get_by_text("直达").click()
+        direct = page.get_by_role("navigation", name="校园直达")
+        direct.get_by_role("button", name="待办与作业", exact=True).press("Enter")
         page.wait_for_url("**/tasks")
+        nav = page.get_by_role("navigation", name="主导航")
+        tasks = nav.get_by_role("button", name="待办与作业", exact=True)
         nav.locator('.floating-nav-button[aria-current="page"]').filter(has_text="待办与作业").wait_for()
         assert tasks.get_attribute("aria-current") == "page"
+        assert tasks.evaluate("b => b.closest('li').classList.contains('active')")
+        assert tasks.evaluate("b => getComputedStyle(b).backgroundImage") != "none"
+        assert nav.locator("canvas").count() == 0
         page.locator(".tasks-page .page-heading").get_by_role("button", name="新建待办", exact=True).click()
         page.get_by_label("事项名称").fill("Playwright 回归任务")
         assert page.get_by_role("dialog").is_visible()
@@ -63,9 +60,10 @@ def run():
 
         page.set_viewport_size({"width": 320, "height": 720})
         page.goto(f"{BASE_URL}/home", wait_until="domcontentloaded")
-        home.wait_for()
-        assert page.locator(".floating-nav").count() == 1
-        assert page.get_by_role("navigation", name="主导航").is_visible()
+        page.locator(".heyu-trigger").click()
+        page.locator(".heyu-tabs").get_by_text("直达").click()
+        assert page.locator(".floating-nav").count() == 0
+        assert direct.is_visible()
         assert not errors, errors
         browser.close()
 

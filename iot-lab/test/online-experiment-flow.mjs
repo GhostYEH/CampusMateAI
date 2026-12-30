@@ -144,7 +144,22 @@ await browserTest(server,async page=>{
       await page.setViewportSize({width,height:width===800?480:800})
       await at('.hewan-zoom').click()
       await see('.hewan-spread[open] .hewan-plate-note','下落得快')
-      assert(await at('.hewan-spread').evaluate(el=>el.scrollWidth<=el.clientWidth))
+      assert(await at('.hewan-spread').evaluate(el=>{
+        const content=el.querySelector('.hewan-closeup')
+        const css=getComputedStyle(el)
+        return el.scrollWidth<=el.clientWidth && content.scrollWidth<=content.clientWidth &&
+          css.backgroundColor==='rgba(0, 0, 0, 0)' && css.boxShadow==='none' && css.borderWidth==='0px' &&
+          getComputedStyle(el,'::backdrop').backdropFilter.includes('blur(') &&
+          getComputedStyle(el.querySelector('.hewan-wash')).display==='none' &&
+          getComputedStyle(el.querySelector('.hewan-plate'),'::after').display==='none'
+      }))
+      await at('.hewan-pigment').click()
+      assert(await at('.hewan-spread .hewan-wash').isVisible())
+      await at('.hewan-pigment').click()
+      await page.keyboard.press('ArrowLeft')
+      await see('.hewan-plate-note','下落得慢')
+      await page.keyboard.press('2')
+      await see('.hewan-plate-note','下落得快')
       await at('.hewan-key').first().click()
       await see('.hewan-passage mark','云滴')
       await page.keyboard.press('Escape')

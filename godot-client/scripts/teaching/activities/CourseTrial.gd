@@ -82,7 +82,7 @@ static func style_control(button: Button, primary := false) -> void:
     for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
         var style := StyleBoxFlat.new()
         style.set_content_margin_all(5)
-        style.set_corner_radius_all(8)
+        style.set_corner_radius_all(22)
         style.bg_color = Color.TRANSPARENT
         var text := RULER.PIN
         if state == "focus":

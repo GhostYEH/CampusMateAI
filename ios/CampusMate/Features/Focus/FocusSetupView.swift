@@ -195,8 +195,8 @@ struct FocusSetupView: View {
                     }
                     .padding(.horizontal, 12).padding(.vertical, 12)
                     .background(selected ? Color(hex: 0xF0DFC1) : Color(hex: 0xFFFCF4),
-                                in: RoundedRectangle(cornerRadius: 13))
-                    .overlay(RoundedRectangle(cornerRadius: 13).strokeBorder(selected ? copper : line, lineWidth: 1))
+                                in: Capsule())
+                    .overlay(Capsule().strokeBorder(selected ? copper : line, lineWidth: 1))
                 }
                 .buttonStyle(.plain)
                 .disabled(option.value == "SMART_GUARD")
@@ -224,7 +224,7 @@ struct FocusSetupView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12)
                 .frame(minHeight: 52)
-                .background(wood, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+                .background(wood, in: Capsule())
             }
             .buttonStyle(CampusPressStyle())
             .disabled(model.isWorking || model.isLoading)
@@ -377,7 +377,7 @@ struct FocusSetupView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
                         .frame(minHeight: 46)
-                        .background(wood, in: RoundedRectangle(cornerRadius: 14))
+                        .background(wood, in: Capsule())
                 }
                 .disabled(!customMinutesValid)
                 .opacity(customMinutesValid ? 1 : 0.5)

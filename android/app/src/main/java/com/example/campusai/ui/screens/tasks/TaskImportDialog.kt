@@ -255,7 +255,6 @@ fun TaskImportDialog(
                             }
                         },
                         enabled = !busy && if (result == null) (if (entryMode == "extract") content.isNotBlank() else manualTitle.isNotBlank()) else selectedCount > 0,
-                        shape = RoundedCornerShape(6.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = JournalClay, contentColor = Color.White),
                     ) { Text(if (busy) "处理中…" else if (result != null) "收进待办 · $selectedCount" else if (entryMode == "extract") "提取并预览" else "收进待办") }
                 }

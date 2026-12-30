@@ -1,5 +1,7 @@
 // Real local Wasm models, synthetic camera. Optional BIWI root adds a complete
-// calibrated turn -> cue -> notes replay. Never opens a physical device.
+// calibrated turn -> cue -> notes replay. HEWAN_SIT_DIR enables a separate
+// phone vs. writing fixture using selected training stills, not natural video.
+// Never opens a physical device.
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {join, resolve} from 'node:path'
@@ -10,6 +12,8 @@ import {browserTest} from './browser.mjs'
 const root = fileURLToPath(new URL('../../webreact', import.meta.url))
 const dist = process.env.HEWAN_WEB_DIST
 const biwi = process.argv[2]
+const sit = process.env.HEWAN_SIT_DIR
+if (sit && biwi) throw Error('Run each camera scenario separately so cooldown cannot mask the second cue')
 const server = dist
   ? await preview({root, logLevel: 'error', envFile: false, build: {outDir: resolve(dist)}, preview: {port: 0, host: '127.0.0.1'}})
   : await createServer({root, logLevel: 'error', envFile: false, server: {port: 0, host: '127.0.0.1', hmr: false}})
@@ -47,7 +51,7 @@ await browserTest(server, async page => {
     const draw = () => {
       context.fillStyle = '#b2ac99'
       context.fillRect(0, 0, 640, 480)
-      if (image) context.drawImage(image, 0, 0)
+      if (image) context.drawImage(image, 0, 0, 640, 480)
       context.fillStyle = 'rgb(' + (40 + n++ % 150) + ',30,50)'
       context.fillRect(0, 0, 50, 50)
     }
@@ -92,7 +96,7 @@ await browserTest(server, async page => {
     assert.deepEqual(models(), [])
     await press('开启摄像头')
     await see('暂未看到人')
-    for (const name of ['face_landmarker', 'pose_landmarker_lite', 'efficientdet_lite0_int8']) {
+    for (const name of ['face_landmarker', 'pose_landmarker_lite', 'efficientdet_lite2_int8']) {
       assert(models().some(path => path.includes(name)), name + ' must run locally')
     }
     await panel.getByRole('combobox').selectOption('usb')
@@ -127,6 +131,29 @@ await browserTest(server, async page => {
       await see('摄像头已关闭，5 分钟后自动恢复。')
       await press('结束提醒')
       console.log('PASS real face calibration, sustained turn, timed cue and notes on a reading task')
+    } else if (sit) {
+      const home = async number => {
+        const jpeg = await readFile(join(sit, 'datasets', 'images', 'train', '180jy_' + number + '.jpg'))
+        await page.evaluate(data => window.camera.show(data), jpeg.toString('base64'))
+      }
+      await home(1198)
+      await see('已校准')
+      await see('睁眼')
+      await home(1379)
+      await see('低头中，暂不提醒')
+      const cue = page.getByRole('complementary', {name: '课堂提醒'})
+      await page.waitForTimeout(13000)
+      assert.equal(await cue.count(), 0, 'writing must not trigger a phone cue')
+      const at = Date.now()
+      await home(2796)
+      await see('低头且手边有手机')
+      await cue.getByText('手边有手机，要先放下它继续学习吗？').waitFor({timeout: 22000})
+      assert(Date.now() - at >= 12000, 'early phone reminder')
+      await press('误报 · 暂停 10 分钟')
+      await press('提醒已暂停')
+      await see('摄像头已关闭，10 分钟后自动恢复。')
+      await press('结束提醒')
+      console.log('PASS staged SiTBehavior stills: no writing cue, timed phone reminder and dismissal')
     } else await press('关闭摄像头')
     assert.deepEqual(await frames(), [false, false, false])
     assert.deepEqual(blocked, [])

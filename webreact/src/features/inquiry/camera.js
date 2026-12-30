@@ -1,5 +1,5 @@
 // Cameras are opt-in. A lesson and its embedded experiment share one device.
-const SAMPLE_MS = 250;
+export const SAMPLE_MS = 250;
 const STALE_MS = 1200;
 let owner;
 
@@ -10,7 +10,7 @@ function modelAssets() {
     evidence: new URL("./focusEvidence.js", import.meta.url).href,
     face: new URL("./face_landmarker.task", import.meta.url).href,
     pose: new URL("./pose_landmarker_lite.task", import.meta.url).href,
-    object: new URL("./efficientdet_lite0_int8.tflite", import.meta.url).href,
+    object: new URL("./efficientdet_lite2_int8.tflite", import.meta.url).href,
     simd: {
       wasmLoaderPath: new URL("../../../node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_internal.js", import.meta.url).href,
       wasmBinaryPath: new URL("../../../node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_internal.wasm", import.meta.url).href,
@@ -144,6 +144,19 @@ function usableLight(luma) {
   return Number.isFinite(luma) && luma >= 38 && luma <= 235;
 }
 
+// A fresh gate belongs to one camera stream or one offline video.
+export function createFrameGate() {
+  let signature, changedAt;
+  return (stats, now) => {
+    if (stats.signature !== signature) {
+      signature = stats.signature;
+      changedAt = now;
+    }
+    if (!stats.usable) return "light";
+    return now - changedAt >= 3000 ? "frozen" : null;
+  };
+}
+
 function cameraError(error) {
   switch (error?.name) {
     case "NotAllowedError":
@@ -212,7 +225,8 @@ export async function startCamera({ signal, onSample, onError, onReady, deviceId
     onReady?.({ basic: !!detector.basic, current: track.getSettings?.().deviceId });
 
     let lastTime = -1, busy = false;
-    let signature, changedAt, startedAt;
+    let startedAt;
+    const frameGate = createFrameGate();
     timer = setInterval(async () => {
       if (stopped) return;
       const now = performance.now();
@@ -230,12 +244,8 @@ export async function startCamera({ signal, onSample, onError, onReady, deviceId
       startedAt = now;
       try {
         const stats = frameStats(context, video);
-        if (stats.signature !== signature) {
-          signature = stats.signature;
-          changedAt = now;
-        }
-        if (!stats.usable) return onSample({ quality: "light" }, now);
-        if (now - changedAt >= 3000) return onSample({ quality: "frozen" }, now);
+        const quality = frameGate(stats, now);
+        if (quality) return onSample({ quality }, now);
         const result = await detector.detect(video, now, stats.light);
         if (stopped) return;
         if (performance.now() - now > STALE_MS) return onSample({ quality: "slow" }, performance.now());

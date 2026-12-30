@@ -129,7 +129,6 @@ fun FocusSummaryScreen(
                 Button(
                     onClick = onStartNext,
                     modifier = Modifier.fillMaxWidth().height(52.dp),
-                    shape = RoundedCornerShape(8.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = SummaryCopper, contentColor = Color.White),
                 ) {
                     Text(if (!planComplete && !nextStepTitle.isNullOrBlank()) "开始下一步骤" else "返回自习室", fontWeight = FontWeight.Bold)
@@ -139,7 +138,6 @@ fun FocusSummaryScreen(
                 OutlinedButton(
                     onClick = onOpenHistory,
                     modifier = Modifier.fillMaxWidth().height(50.dp),
-                    shape = RoundedCornerShape(8.dp),
                     border = BorderStroke(1.dp, Color(0xFFEACB91)),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
                 ) { Text("查看学习足迹") }

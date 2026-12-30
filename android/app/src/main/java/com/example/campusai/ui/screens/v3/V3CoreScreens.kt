@@ -77,7 +77,6 @@ fun UniversityScreen(
                         Button(
                             onClick = { onNavigate("account") },
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp),
                         ) {
                             Icon(Icons.Default.Edit, null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
@@ -158,7 +157,7 @@ fun CommunityScreen() {
 
     V3Page("校园社区", "只展示当前大学的公开讨论与同学互助。") {
         item {
-            Button(onClick = { composing = true }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
+            Button(onClick = { composing = true }, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Default.Add, null); Spacer(Modifier.width(8.dp)); Text("发布帖子")
             }
         }

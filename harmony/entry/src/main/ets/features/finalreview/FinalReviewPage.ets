@@ -115,7 +115,7 @@ export struct FinalReviewPage {
 
           Button(this.submitting ? '创建中…' : '创建复习计划')
             .width('100%').height(48)
-            .backgroundColor(this.palette().primary).fontColor('#FFFFFF').borderRadius(14)
+            .backgroundColor(this.palette().primary).fontColor('#FFFFFF').type(ButtonType.Capsule)
             .enabled(!this.submitting && this.selectedExamIds.length > 0)
             .onClick(() => this.createCampaign())
 

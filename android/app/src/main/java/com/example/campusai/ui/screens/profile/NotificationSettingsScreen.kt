@@ -332,7 +332,6 @@ private fun AddGroupBar(
         Button(
             onClick = onAdd,
             enabled = value.isNotBlank(),
-            shape = RoundedCornerShape(10.dp),
             modifier = Modifier.size(46.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = Primary,

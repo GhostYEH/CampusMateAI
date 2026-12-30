@@ -160,7 +160,7 @@ struct PersonalFileView: View {
                             Label("分享文件", systemImage: "square.and.arrow.up")
                                 .campusFont(.body).foregroundStyle(palette.primary)
                                 .frame(maxWidth: .infinity).frame(height: 44)
-                                .background(Color(hex: 0xE4EEE5), in: RoundedRectangle(cornerRadius: 14))
+                                .background(Color(hex: 0xE4EEE5), in: Capsule())
                         }
                     } else {
                         Label("原文件不在这台设备上", systemImage: "icloud.slash").campusFont(.caption).foregroundStyle(.secondary)

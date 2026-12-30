@@ -39,7 +39,7 @@ func _key(title: String, rect: Rect2, action: Callable, primary := false) -> But
 	button.add_theme_font_size_override("font_size",24)
 	for state in ["normal","hover","pressed","disabled"]:
 		var plate := StyleBoxFlat.new()
-		plate.set_corner_radius_all(11)
+		plate.set_corner_radius_all(ceili(rect.size.y * .5))
 		plate.set_border_width_all(1)
 		plate.border_color = GOLD if primary else Color("#478079")
 		var base := GOLD if primary else Color("#28535b")

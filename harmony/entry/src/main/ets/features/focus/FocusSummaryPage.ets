@@ -22,8 +22,8 @@ export struct FocusSummaryPage {
       this.Note($r('sys.symbol.message'), 'AI 交流', `本次共交流 ${this.interactionCount} 次。`)
       this.Note($r('sys.symbol.eye'), '学习状态', this.observation)
       Blank().layoutWeight(1)
-      Button('开始下一次专注').width('100%').height(53).backgroundColor(this.palette().primary).fontColor('#FFFFFFFF').borderRadius(19).onClick(() => this.onStartNext())
-      Button('返回专注大厅').width('100%').height(52).backgroundColor(this.palette().glass.surface).backdropBlur(this.palette().glass.backdropBlur).border({ width: 1, color: this.palette().glass.highlight }).shadow({ radius: 16, color: this.palette().glass.shadow, offsetY: 4 }).fontColor(this.palette().primary).border({ width: 1, color: this.palette().glass.border }).borderRadius(19).onClick(() => this.onReturnHome())
+      Button('开始下一次专注').width('100%').height(53).backgroundColor(this.palette().primary).fontColor('#FFFFFFFF').type(ButtonType.Capsule).onClick(() => this.onStartNext())
+      Button('返回专注大厅').width('100%').height(52).backgroundColor(this.palette().glass.surface).backdropBlur(this.palette().glass.backdropBlur).border({ width: 1, color: this.palette().glass.highlight }).shadow({ radius: 16, color: this.palette().glass.shadow, offsetY: 4 }).fontColor(this.palette().primary).border({ width: 1, color: this.palette().glass.border }).type(ButtonType.Capsule).onClick(() => this.onReturnHome())
     }.width('100%').height('100%').padding({ left: 20, right: 20, bottom: 24 }).alignItems(HorizontalAlign.Center).backgroundColor(this.palette().background)
   }
 }

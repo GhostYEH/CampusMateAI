@@ -102,7 +102,7 @@ export struct DashboardPageImmersive {
       }
     }
     .width(48).height(48).backgroundColor(this.palette().glass.surface).backdropBlur(this.palette().glass.backdropBlur)
-    .border({ width: 1, color: this.palette().glass.highlight }).borderRadius(16)
+    .border({ width: 1, color: this.palette().glass.highlight }).borderRadius(24)
     .shadow({ radius: 12, color: this.palette().glass.shadow, offsetY: 4 })
     .onClick(() => this.triggerAction(route))
   }

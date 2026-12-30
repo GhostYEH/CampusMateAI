@@ -11,7 +11,7 @@ HTMLElement.click() 对 display:none、opacity:0、pointer-events:none、被其�
 """
 from __future__ import annotations
 
-ENTRY_SELECTOR = "button.sylva-agent-entry"
+ENTRY_SELECTOR = ".heyu-direct button"
 
 _PROBE_JS = """
 async ([selector, label, timeoutMs]) => {
@@ -74,6 +74,9 @@ def enter_from_home_entry(page, label, check, failures, timeout_ms=15000):
 
     check 由调用方传入（各脚本自己的 _check），保持失败信息的输出风格一致。
     """
+    page.locator(".heyu-trigger").click(timeout=timeout_ms)
+    page.locator(".heyu-tabs").get_by_text("直达").click(timeout=timeout_ms)
+    page.locator(ENTRY_SELECTOR).filter(has_text=label).scroll_into_view_if_needed(timeout=timeout_ms)
     result = page.evaluate(_PROBE_JS, [ENTRY_SELECTOR, label, timeout_ms])
 
     if not result.get("found"):

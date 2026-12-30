@@ -84,7 +84,7 @@
   gap: 5px;
   min-height: 32px;
   border: 0;
-  border-radius: 9px;
+  border-radius: 999px;
   padding: 6px 10px;
   font-size: 13px;
   font-weight: 550;
@@ -117,6 +117,7 @@
   font: inherit;
 }
 .hw-apply .hw-primary, .hw-message-form .hw-primary { min-height: 38px; }
+.hw-message-form .hw-primary { width: 38px; flex: none; padding: 0; }
 .hw-availability { display: inline-flex; gap: 6px; align-items: center; font-size: 12px; cursor: pointer; margin-top: 4px; }
 .hw-availability input { margin: 0; width: 15px; height: 15px; accent-color: var(--hw-accent); }
 .hw-requests { margin-top: 12px; border-top: 1px solid var(--hw-rule); padding-top: 12px; }
@@ -144,7 +145,7 @@
 .hw-hands { margin-top: 8px; padding: 6px 10px; border-radius: 8px; font-size: 12px; }
 .hw-back { margin-top: 8px; width: 100%; }
 
-.hw-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 11px; background: #edf3ef; margin-bottom: 10px; }
+.hw-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: #edf3ef; margin-bottom: 10px; }
 .hw-tabs button {
   flex: 1 0 auto;
   display: flex;
@@ -156,7 +157,7 @@
   color: var(--hw-muted);
   border: 0;
   background: transparent;
-  border-radius: 8px;
+  border-radius: 999px;
 }
 .hw-tabs button[aria-pressed="true"] { color: #115449; font-weight: 700; background: white; box-shadow: 0 1px 4px #295d4f24; }
 .hw-tabs i { background: #e87538; }
@@ -244,7 +245,8 @@
   padding: 9px 12px;
   margin-bottom: 8px;
   border: 1px solid #c4d9cb;
-  border-radius: 11px;
+  border-radius: 20px;
+  corner-shape: superellipse(1.45);
   background: #fff;
   color: var(--hw-ink);
   text-align: left;

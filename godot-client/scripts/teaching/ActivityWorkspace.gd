@@ -150,6 +150,7 @@ func _build() -> void:
     _close_button = Button.new()
     _close_button.text = "×"
     _close_button.custom_minimum_size = Vector2(38, 38)
+    _close_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
     _close_button.tooltip_text = "离开工作台（进度保留）"
     _close_button.pressed.connect(func(): closed.emit())
     header.add_child(_close_button)

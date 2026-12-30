@@ -182,7 +182,7 @@ export struct CourseResearchPage {
             .onChange((value: string) => this.question = value)
           Button(this.loading ? '发起中…' : '开始研究')
             .width('100%').height(46)
-            .backgroundColor(this.palette().primary).fontColor('#FFFFFF').borderRadius(14)
+            .backgroundColor(this.palette().primary).fontColor('#FFFFFF').type(ButtonType.Capsule)
             .enabled(!this.loading && this.question.trim().length > 0 && this.selectedCourseId.length > 0)
             .onClick(() => this.startResearch())
 

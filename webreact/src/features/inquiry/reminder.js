@@ -37,12 +37,13 @@ export function observation(sample, baseline = NEUTRAL, turned = sideFacing(samp
 }
 
 export function createReminder() {
-  let baseline, calibration, candidate, expression, last;
+  let baseline, calibration, candidate, expression, last, handsUnseenSince;
   let repetitions = 0, openFrames = 0, quietUntil = 0;
   let view = null;
 
   function interrupt() {
     calibration = candidate = expression = view = null;
+    handsUnseenSince = undefined;
     last = -Infinity;
     repetitions = 0;
     if (!baseline) openFrames = 0;
@@ -105,12 +106,16 @@ export function createReminder() {
     const motion = input?.expression || "unknown";
     repetitions = motion === expression ? repetitions + 1 : 1;
     expression = motion;
+    if (input?.quality === "visible" && input.handVisible === false) handsUnseenSince ??= now;
+    else handsUnseenSince = undefined;
     const timer = timing(state, now, eyesReady);
     view = {
       state, ready: !!baseline, eyesReady, turned,
       progress: baseline ? 100 : calibration ? Math.min(99, Math.round(100 * (now - calibration.start) / CALIBRATION)) : 0,
       expression: repetitions >= 3 ? motion : "unknown",
       eyes: input?.eyes || "unknown", phone: !!input?.phone,
+      handVisible: input?.handVisible === true ? true :
+        handsUnseenSince !== undefined && now - handsUnseenSince >= 2000 ? false : null,
       quiet: Math.max(0, Math.ceil((quietUntil - now) / 1000)),
       elapsed: timer ? Math.floor(timer.elapsed / 1000) : 0,
       limit: timer ? timer.limit / 1000 : 0,

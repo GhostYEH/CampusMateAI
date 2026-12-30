@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -266,7 +267,7 @@ fun LoginScreen(repository: AppRepository, onLoginSuccess: () -> Unit) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(51.dp)
-                        .clip(RoundedCornerShape(14.dp))
+                        .clip(CircleShape)
                         .background(Color.White)
                         .campusClickable(enabled = !loading) { submit() },
                     verticalAlignment = Alignment.CenterVertically,

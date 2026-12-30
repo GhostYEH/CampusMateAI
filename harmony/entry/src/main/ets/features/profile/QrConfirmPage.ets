@@ -65,7 +65,7 @@ export struct QrConfirmPage {
       Row() {
         Button() {
           SymbolGlyph($r('sys.symbol.chevron_left')).fontSize(22).fontColor([this.palette().text])
-        }.type(ButtonType.Normal).backgroundColor(Color.Transparent).enabled(!this.loading).onClick(() => this.onBack())
+        }.type(ButtonType.Circle).width(44).height(44).backgroundColor(Color.Transparent).enabled(!this.loading).onClick(() => this.onBack())
         Text('确认登录').fontColor(this.palette().text).fontSize(18).fontWeight(FontWeight.Bold).margin({ left: 8 })
       }.width('100%').height(56).padding({ left: 12, right: 12 }).alignItems(VerticalAlign.Center)
 
@@ -113,7 +113,7 @@ export struct QrConfirmPage {
           // 取消按钮
           Button() {
             Text('取消').fontColor(this.palette().muted).fontSize(15)
-          }.width('100%').type(ButtonType.Normal).backgroundColor(Color.Transparent)
+          }.width('100%').type(ButtonType.Capsule).backgroundColor(Color.Transparent)
             .enabled(!this.loading).margin({ top: 8 }).onClick(() => this.doCancel())
         }.width('100%').height('100%').padding({ left: 28, right: 28, bottom: 32 })
       }

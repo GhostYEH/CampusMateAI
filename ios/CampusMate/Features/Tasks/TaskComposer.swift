@@ -128,7 +128,7 @@ struct TaskComposerSheet: View {
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
                 .frame(height: 48)
-                .background(CampusJournal.clay, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .background(CampusJournal.clay, in: Capsule())
             }
             .buttonStyle(CampusPressStyle())
             .disabled(working || title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -159,7 +159,7 @@ struct TaskComposerSheet: View {
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
                 .frame(height: 48)
-                .background(CampusJournal.blue, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .background(CampusJournal.blue, in: Capsule())
             }
             .buttonStyle(CampusPressStyle())
             .disabled(working || content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -207,7 +207,7 @@ struct TaskComposerSheet: View {
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
                 .frame(height: 48)
-                .background(CampusJournal.clay, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .background(CampusJournal.clay, in: Capsule())
             }
             .buttonStyle(CampusPressStyle())
             .disabled(working || review.selectedDrafts.isEmpty || review.hasInvalidSelection)
@@ -465,7 +465,7 @@ struct TaskEditorView: View {
                     } label: {
                         Text(saving ? "正在保存…" : "保存").font(.system(size: 15, weight: .bold))
                             .foregroundStyle(.white).frame(maxWidth: .infinity).frame(height: 46)
-                            .background(CampusJournal.clay, in: RoundedRectangle(cornerRadius: 14))
+                            .background(CampusJournal.clay, in: Capsule())
                     }
                     .disabled(saving || title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
@@ -611,7 +611,7 @@ struct TaskImportView: View {
                             Text(working ? "正在保存…" : "确认加入 \(review.selectedDrafts.count) 项待办")
                                 .font(.system(size: 15, weight: .bold)).foregroundStyle(.white)
                                 .frame(maxWidth: .infinity).frame(height: 48)
-                                .background(CampusJournal.clay, in: RoundedRectangle(cornerRadius: 14))
+                                .background(CampusJournal.clay, in: Capsule())
                         }
                         .disabled(working || review.selectedDrafts.isEmpty || review.hasInvalidSelection)
                     } else {
@@ -630,7 +630,7 @@ struct TaskImportView: View {
                             Text(working ? "正在分析…" : "分析并预览")
                                 .font(.system(size: 15, weight: .bold)).foregroundStyle(.white)
                                 .frame(maxWidth: .infinity).frame(height: 48)
-                                .background(CampusJournal.blue, in: RoundedRectangle(cornerRadius: 14))
+                                .background(CampusJournal.blue, in: Capsule())
                         }
                         .disabled(working || content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                         Text("先检查提取结果，再确认需要加入待办的条目。")

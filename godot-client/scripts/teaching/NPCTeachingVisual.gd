@@ -16,6 +16,7 @@ var _height := 1.72
 var _state_timer := 0.0
 var _stage := ""
 var _talking := false
+var _in_conversation := false
 var _base_model_yaw := PI
 
 func setup(npc_node: Node3D, npc: Dictionary, director: Node) -> void:
@@ -133,6 +134,10 @@ func _process(delta: float) -> void:
         _pulse_ring.scale = Vector3(s, 1.0, s)
     _face_nearby_player(delta)
 
+func set_conversation(active: bool) -> void:
+    _in_conversation = active
+    _refresh_state(true)
+
 func _refresh_state(force: bool) -> void:
     if _director == null:
         return
@@ -149,7 +154,7 @@ func _refresh_state(force: bool) -> void:
         var view = hud.get("teaching_dialogue")
         if view != null and view is Control:
             dialogue_visible = (view as Control).visible
-    _talking = dialogue_visible and (mode == "continue" or mode == "summary" or mode == "resume")
+    _talking = not _in_conversation and dialogue_visible and (mode == "continue" or mode == "summary" or mode == "resume")
     if _speech != null:
         _speech.visible = _talking
     if _pulse_ring != null:
@@ -180,7 +185,7 @@ func _refresh_state(force: bool) -> void:
         label = str({"start":"有条线索","resume":"接着聊","continue":"聊一聊","waiting":"等你回来","summary":"分享发现","review":"✓ 已回访"}.get(mode,""))
     _badge.text = label
     _badge.modulate = color
-    _badge.visible = label != ""
+    _badge.visible = not _in_conversation and label != ""
 
 ## 玩家进入 5.5m 内平滑转身面向玩家；离开后平滑恢复基础朝向。
 func _face_nearby_player(delta: float) -> void:

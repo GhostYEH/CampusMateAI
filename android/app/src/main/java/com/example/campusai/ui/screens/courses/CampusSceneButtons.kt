@@ -6,7 +6,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import com.example.campusai.ui.components.GlassButton as Button
@@ -27,7 +26,6 @@ import com.example.campusai.R
 internal val CampusNight = Color(0xFF182638)
 internal val CampusChalk = Color(0xFFF2E9D3)
 internal val CampusAmber = Color(0xFFDAB27A)
-internal val CampusActionShape = RoundedCornerShape(12.dp)
 
 @Composable
 internal fun CampusSceneBackButton(onBack: () -> Unit, label: String) {
@@ -54,7 +52,6 @@ internal fun CampusScenePrimaryButton(
         onClick = onClick,
         modifier = modifier.heightIn(min = 48.dp),
         enabled = enabled,
-        shape = CampusActionShape,
         colors = ButtonDefaults.buttonColors(
             containerColor = CampusAmber,
             contentColor = CampusNight,

@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -19,9 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -164,24 +163,15 @@ internal fun JournalSheet(modifier: Modifier = Modifier, content: @Composable ()
 @Composable
 internal fun PaperPlusButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(
-        modifier.size(48.dp).semantics { contentDescription = "新增个人待办" }.clickable(onClick = onClick),
+        modifier.size(48.dp).clip(CircleShape).semantics { contentDescription = "新增个人待办" }.clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(Modifier.size(37.dp)) {
-            val fold = 9.dp.toPx()
-            val page = Path().apply {
-                moveTo(1.dp.toPx(), 1.dp.toPx())
-                lineTo(size.width - fold, 1.dp.toPx())
-                lineTo(size.width - 1.dp.toPx(), fold)
-                lineTo(size.width - 1.dp.toPx(), size.height - 1.dp.toPx())
-                lineTo(1.dp.toPx(), size.height - 1.dp.toPx())
-                close()
-            }
-            drawPath(page, Color(0xFFF7EBD5))
-            drawPath(page, Color(0xFFDBB985), style = Stroke(1.dp.toPx()))
-            drawLine(Color(0xFFDBB985), Offset(size.width - fold, 1.dp.toPx()), Offset(size.width - fold, fold), 1.dp.toPx())
-            drawLine(Color(0xFFDBB985), Offset(size.width - fold, fold), Offset(size.width - 1.dp.toPx(), fold), 1.dp.toPx())
-        }
-        Icon(Icons.Default.Add, null, tint = JournalInk, modifier = Modifier.size(22.dp).graphicsLayer { translationY = 2.dp.toPx() })
+        Icon(
+            Icons.Default.Add, null, tint = JournalInk,
+            modifier = Modifier.size(37.dp)
+                .background(Color(0xFFF7EBD5), CircleShape)
+                .border(1.dp, Color(0xFFDBB985), CircleShape)
+                .padding(8.dp),
+        )
     }
 }

@@ -102,7 +102,7 @@ struct CoursesView: View {
                     .foregroundStyle(Color(hex: 0x2A433B))
                     .padding(.horizontal, 14)
                     .padding(.vertical, 10)
-                    .background(Color(hex: 0xF2DFC0), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .background(Color(hex: 0xF2DFC0), in: Capsule())
             }
             .buttonStyle(CampusPressStyle())
         }
@@ -116,7 +116,7 @@ struct CoursesView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 14)
-                .background(Color(hex: 0xF5F0E3, opacity: 0.92), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .background(Color(hex: 0xF5F0E3, opacity: 0.92), in: Capsule())
         }
         .buttonStyle(CampusPressStyle())
     }
@@ -184,7 +184,7 @@ struct CoursesView: View {
                     .background(
                         LinearGradient(colors: [Color(hex: 0xBD9C5E), Color(hex: 0x71653F)],
                                        startPoint: .leading, endPoint: .trailing),
-                        in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        in: Capsule()
                     )
             }
             .buttonStyle(CampusPressStyle())
@@ -226,7 +226,7 @@ struct CoursesView: View {
                     .background(
                         LinearGradient(colors: [Color(hex: 0xBD9C5E), Color(hex: 0x71653F)],
                                        startPoint: .leading, endPoint: .trailing),
-                        in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        in: Capsule()
                     )
                 }
                 .disabled(syncing)
@@ -240,7 +240,7 @@ struct CoursesView: View {
                         .background(
                             LinearGradient(colors: [Color(hex: 0xBD9C5E), Color(hex: 0x71653F)],
                                            startPoint: .leading, endPoint: .trailing),
-                            in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            in: Capsule()
                         )
                 }
             } else {

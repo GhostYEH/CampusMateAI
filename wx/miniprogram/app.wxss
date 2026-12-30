@@ -11,6 +11,7 @@ page {
   --campus-page-gutter: 16px;
   --campus-title-size: 32px;
   --campus-subtitle-size: 16px;
+  --campus-button-radius: 999px;
   --campus-card-radius: 18px;
   --campus-card-radius-lg: 28px;
   --campus-card-padding: 16px;
@@ -93,6 +94,7 @@ textarea {
 
 button::after {
   border: 0;
+  border-radius: inherit;
 }
 
 button {
@@ -136,12 +138,45 @@ button {
   line-height: 1.55;
 }
 
+/* Keep page-specific button colors and sizes, including square icon buttons. */
+button.primary-button,
+button.secondary-button,
+button.danger-button,
+button.ghost-button,
+button.back-button,
+button.week-btn,
+button.send-btn,
+button.send-button,
+button.publish-entry,
+button.publish-submit,
+button.retry-button,
+button.vision-action,
+button.focus-primary,
+button.focus-reset,
+button.qr-btn,
+button.floating-add,
+button.clipboard-button,
+button.view-task-button,
+button.university-select-btn,
+button.university-current-btn,
+button.feeling,
+button.filter,
+button.filter-chip,
+page .submit-btn,
+page .feedback-button,
+page .voice-controls button,
+page .section-head > button,
+page .forum-load-more button,
+page .hot-empty button,
+page .request-card button {
+  border-radius: var(--campus-button-radius);
+}
+
 .primary-button,
 .secondary-button,
 .danger-button {
   min-height: 84rpx;
   padding: 0 28rpx;
-  border-radius: 24rpx;
   display: flex;
   align-items: center;
   justify-content: center;

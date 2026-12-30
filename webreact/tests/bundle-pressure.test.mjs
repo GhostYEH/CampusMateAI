@@ -67,11 +67,29 @@ test("the map phases and study selector account for every shipped background", (
   assert.deepEqual(readdirSync(new URL("study/", assets)).sort(), scenes.sort());
 });
 
+test("every campus scene module and room illustration belongs to the production app", () => {
+  const modules = [...chunks.values()].flatMap(chunk => Object.keys(chunk.modules));
+  const campus = new URL("../src/features/campus/", import.meta.url);
+  for (const file of readdirSync(campus, { recursive: true })) {
+    if (!/\.[cm]?[jt]sx?$/.test(file)) continue;
+    const suffix = "/src/features/campus/" + file.replaceAll("\\", "/");
+    assert.ok(modules.some(id => id.endsWith(suffix)), `unused campus module: ${file}`);
+  }
+
+  const css = modules.filter(id => id.endsWith(".css") && id.includes("/src/styles/"))
+    .map(id => readFileSync(id, "utf8")).join("\n");
+  const artwork = new URL("../src/styles/engravings/", import.meta.url);
+  for (const file of readdirSync(artwork)) {
+    assert.ok(css.includes(`./engravings/${file}`), `unused room illustration: ${file}`);
+  }
+});
+
 test("production packs only the active campus inventory and preserves every guide motion", () => {
   const base = new URL("../public/assets/campus/", import.meta.url);
   const read = path => readFileSync(new URL(path, base));
-  const files = readdirSync(base).filter(file => file.endsWith(".glb"));
-  assert.deepEqual(new Set(files), new Set([...MODELS].map(key => key + ".glb")));
+  const files = [...MODELS].map(key => key + ".glb");
+  files.push("map", "heyu", "leaf_sprays.svg", "teaching-hall.webp", "animated-characters-protagonists-LICENSE.txt");
+  assert.deepEqual(readdirSync(base).sort(), files.sort());
   const { FileReferences: refs } = JSON.parse(read("heyu/Heyu.model3.json"));
   const entries = Object.entries(refs.Motions);
   const guide = [refs.Moc, ...refs.Textures, refs.DisplayInfo, "Heyu.model3.json", "Heyu.svg"];

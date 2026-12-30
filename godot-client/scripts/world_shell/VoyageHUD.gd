@@ -5,6 +5,7 @@ const INK_DEEP := Color("#0e303b")
 const GOLD := Color("#f4cc80")
 const IVORY := Color("#fff9e8")
 const MINT := Color("#a5ead8")
+const BUTTON_SHAPE := preload("res://scripts/ui/ButtonShape.gd")
 var ui
 var hud
 var player: CharacterBody3D
@@ -43,7 +44,7 @@ func setup(owner_ui: CanvasLayer) -> void:
 	player = ui.player
 	camera = get_viewport().get_camera_3d()
 	_font = ui._font
-	_key_cap = ui._style(Color("#254952"),Color("#8ea697"))
+	_key_cap = BUTTON_SHAPE.capsule(ui._style(Color("#254952"),Color("#8ea697")))
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	hud.quest_panel.hide()
@@ -58,7 +59,7 @@ func setup(owner_ui: CanvasLayer) -> void:
 	_lakes.append([-158.4,147.6,21.,21.])
 	radar = _button("",PRESET_TOP_RIGHT,Rect2(-212,18,190,222),_map,true)
 	radar.tooltip_text = "世界地图和快速传送   M"
-	task = _button("",PRESET_TOP_LEFT,Rect2(24,24,308,98),ui.open_quests,true)
+	task = _button("",PRESET_TOP_LEFT,Rect2(24,24,320,96),ui.open_quests,true)
 	task.tooltip_text = "查看旅程任务   J"
 	_clock = ui.get_parent().shell_builder.clock
 	_time_button = _button("",PRESET_TOP_LEFT,Rect2(24,130,200,44),_clock.next_phase,true)
@@ -96,7 +97,8 @@ func _button(text: String, preset: int, rect: Rect2, fn: Callable, clear := fals
 	b.pressed.connect(fn)
 	b.add_theme_font_size_override("font_size",17)
 	for k in ["normal","hover","pressed"]:
-		var s: StyleBox = StyleBoxEmpty.new() if clear else ui._style(INK if k == "normal" else Color("#216065"),Color("#e3c58788") if k=="normal" else GOLD)
+		var s: StyleBox = StyleBoxEmpty.new() if clear else BUTTON_SHAPE.capsule(ui._style(
+			INK if k == "normal" else Color("#216065"),Color("#e3c58788") if k=="normal" else GOLD))
 		b.add_theme_stylebox_override(k,s)
 	for state in ["font_color","font_hover_color","font_pressed_color"]:
 		b.add_theme_color_override(state,IVORY if state=="font_color" else GOLD)
@@ -263,7 +265,8 @@ func _draw() -> void:
 		end = (Vector2(to.x,to.z)-origin).rotated(rotation2)
 		dist = roundi(end.length())
 	var frame: StyleBoxFlat = ui._style(INK,GOLD if task.is_hovered() else Color("#d8bd7f9a"))
-	frame.set_corner_radius_all(13)
+	frame.set_corner_radius_all(28)
+	frame.corner_detail = 12
 	draw_style_box(frame,Rect2(24,24,320,96))
 	var medallion := Vector2(68,72)
 	draw_arc(medallion,27.,0,TAU,48,Color("#aa9566"),1.4,true)
@@ -278,6 +281,7 @@ func _draw() -> void:
 		_text(Vector2(287,93),str(dist)+" m",15,MINT,true)
 	var center := Vector2(size.x-115.,110.)
 	_radar(center,origin,rotation2,end)
+	BUTTON_SHAPE.capsule(frame)
 	draw_style_box(frame,Rect2(center.x-94,199,188,36))
 	_text(Vector2(center.x,223),"M   "+str(ui._island(_here).get("name","群岛航路")),17,IVORY,true)
 	_draw_time(frame)

@@ -255,7 +255,7 @@ export struct LoginScreen {
           .justifyContent(FlexAlign.Center)
           .alignItems(VerticalAlign.Center)
           .backgroundColor('#FFFFFFFF')
-          .borderRadius(14)
+          .borderRadius(25.5)
           .opacity(this.loading ? 0.82 : 1.0)
           .scale({ x: this.loginPressed ? MotionSpec.scale(this.reduceMotion, 0.96) : 1.0, y: this.loginPressed ? MotionSpec.scale(this.reduceMotion, 0.96) : 1.0 })
           .animation({ duration: MotionSpec.duration(this.reduceMotion, MotionDuration.PRESS), curve: Curve.EaseOut })

@@ -192,7 +192,7 @@ struct FocusSessionView: View {
                         .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(Color(hex: 0x203A31))
                         .frame(maxWidth: .infinity).frame(height: 48)
-                        .background(Color(hex: 0xFFEBCB), in: RoundedRectangle(cornerRadius: 14))
+                        .background(Color(hex: 0xFFEBCB), in: Capsule())
                 }
                 .disabled(model.isWorking)
                 Button { showingFinish = true } label: {
@@ -200,7 +200,7 @@ struct FocusSessionView: View {
                         .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity).frame(height: 48)
-                        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
+                        .background(.ultraThinMaterial, in: Capsule())
                 }
                 .disabled(model.isWorking)
             }

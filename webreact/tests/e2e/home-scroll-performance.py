@@ -109,6 +109,8 @@ def run():
 
         assert after - before <= 1, f"idle particle canvas redrew {after - before} times in 500ms"
         assert cursor_after - cursor_before <= 1, f"idle cursor canvas redrew {cursor_after - cursor_before} times in 500ms"
+        ripple = page.locator(".rising-sheet-ripple canvas")
+        assert ripple.count() == 0, "unopened footer allocated a WebGL canvas"
         for selector in (".home-foreground", ".home-footer-info"):
             backdrop = page.evaluate("selector => getComputedStyle(document.querySelector(selector)).backdropFilter", selector)
             assert backdrop == "none", f"{selector} still uses scroll-time backdrop filtering: {backdrop}"
@@ -129,6 +131,8 @@ def run():
           requestAnimationFrame(step);
         })""")
         webgl_after, garden_after = page.evaluate("[window.__webglDraws, window.__campusDraws]")
+        ripple.wait_for(state="visible")
+        assert ripple.count() == 1, "opening the sheet must initialize its ripple effect once"
         slow_frames = sum(1 for duration in scroll_sample if duration > 34)
         slow_ratio = slow_frames / max(1, len(scroll_sample))
         assert len(scroll_sample) >= 35, f"scroll produced only {len(scroll_sample)} frames"
@@ -153,6 +157,7 @@ def run():
         assert page.evaluate("window.__campusDraws") == at_bottom, "campus rendered behind the sheet"
         page.evaluate("window.scrollTo({top:0,behavior:'instant'})")
         page.wait_for_function("n => window.__campusDraws > n", arg=at_bottom)
+        assert ripple.count() == 1, "keep the existing ripple canvas for the next scroll"
         browser.close()
         print(f"home scroll performance passed: {len(scroll_sample)} frames, {slow_ratio:.0%} slow")
 

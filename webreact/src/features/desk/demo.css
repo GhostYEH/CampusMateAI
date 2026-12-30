@@ -33,7 +33,8 @@ body {
   background: #fffef9;
   text-align: left;
   cursor: pointer;
-  border-radius: 16px;
+  border-radius: 30px;
+  corner-shape: superellipse(1.45);
   border: 1px solid #d4e3dc;
 }
 .desk-demo nav button:hover { border-color: #508b79; background: #f5fffb; }

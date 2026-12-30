@@ -66,7 +66,7 @@ export struct QrScannerPage {
       Row() {
         Button() {
           SymbolGlyph($r('sys.symbol.chevron_left')).fontSize(22).fontColor([this.palette().text])
-        }.type(ButtonType.Normal).backgroundColor(Color.Transparent).onClick(() => this.onBack())
+        }.type(ButtonType.Circle).width(44).height(44).backgroundColor(Color.Transparent).onClick(() => this.onBack())
         Text('扫一扫').fontColor(this.palette().text).fontSize(18).fontWeight(FontWeight.Bold).margin({ left: 8 })
       }.width('100%').height(56).padding({ left: 12, right: 12 }).alignItems(VerticalAlign.Center)
 

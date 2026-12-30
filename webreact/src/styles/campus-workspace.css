@@ -257,12 +257,12 @@ body:has(.campus-room) .modal :is(button,a,input,textarea,select):focus-visible 
   margin: 0;
   cursor: pointer;
 }
-.room-workspace :is(.filter-bar,.form-footer,.detail-grid,.quick-grid) { min-width: 0; max-width: 100%; }
+.room-workspace :is(.filter-bar,.form-footer,.detail-grid) { min-width: 0; max-width: 100%; }
 .room-workspace .page-frame :is(.filter-bar,.form-footer) { flex-wrap: wrap; gap: 8px; }
 .room-workspace .page-frame .filter-bar > * { min-width: 0; max-width: 100%; }
 .room-workspace :is(img,video,table,canvas) { max-width: 100%; }
 .room-workspace .page-frame :is(.rich-copy,.submission-state,.grade-card) { line-height: 1.8; color: var(--ink); }
-.room-workspace .page-frame :is(.schedule-card,.class-block,.detail-grid > div) {
+.room-workspace .page-frame :is(.class-block,.detail-grid > div) {
   color: var(--ink);
   background: var(--light);
   border-radius: 5px;
@@ -319,7 +319,7 @@ body:has(.campus-room) .modal > footer { border-color: var(--line); background: 
   .room-workspace .page-frame .page-heading h1 { font-size: 23px; }
   .room-workspace .page-frame .page-heading p { font-size: 12px; }
   .room-workspace .page-frame .page-heading .button { font-size: 12px; padding: 8px 11px; }
-  .room-workspace .page-frame :is(.form-grid,.quick-grid) { grid-template-columns: minmax(0,1fr); }
+  .room-workspace .page-frame .form-grid { grid-template-columns: minmax(0,1fr); }
   .room-workspace .page-frame .stat-grid:has(> :last-child:nth-child(3)) { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .room-workspace .page-frame .stat-grid > :last-child:nth-child(3) { grid-column: 1 / -1; }
   .room-workspace .stat-grid .stat-card { padding: 11px; }

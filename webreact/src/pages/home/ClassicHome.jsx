@@ -3,7 +3,7 @@ import HomeFooter from "../../components/HomeFooter.jsx";
 
 export default function ClassicHome({ state, searchQuery, onNavigate, onReload }) {
   return (
-    <div className="student-page student-home simple-student-home">
+    <div className="student-page student-home">
       {state.error && (
         <div className="student-alert error" role="alert">
           <Icon name="PhWarningCircle" />{state.error}
@@ -11,9 +11,9 @@ export default function ClassicHome({ state, searchQuery, onNavigate, onReload }
         </div>
       )}
       {state.loading ? (
-        <section className="student-home-skeleton simple-home-skeleton" aria-label="正在加载首页" aria-busy="true">
-          <div className="home-skeleton-focus" />
-          <div className="home-skeleton-overview" />
+        <section className="simple-home-skeleton" aria-label="正在加载首页" aria-busy="true">
+          <div />
+          <div />
           <div className="home-skeleton-panel" />
         </section>
       ) : (

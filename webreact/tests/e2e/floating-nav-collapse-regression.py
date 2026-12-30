@@ -32,11 +32,11 @@ def run():
         page.set_default_timeout(10_000)
         install_fixtures(page)
 
-        page.goto(f"{BASE_URL}/home", wait_until="networkidle", timeout=30_000)
+        page.goto(f"{BASE_URL}/courses", wait_until="networkidle", timeout=30_000)
         page.locator(".floating-nav").wait_for()
         page.evaluate("document.fonts.ready")
         nav = page.locator(".floating-nav")
-        home = nav.get_by_role("button", name="首页", exact=True)
+        courses = nav.get_by_role("button", name="我的课程", exact=True)
         tasks = nav.get_by_role("button", name="待办与作业", exact=True)
 
         # The campus toolbar collapses labels at responsive breakpoints.
@@ -67,7 +67,7 @@ def run():
                 assert box["gap"] is None or box["gap"] >= 4, box
                 if index:
                     assert box["x"] >= boxes[index - 1]["x"] + boxes[index - 1]["width"] - 0.5, state
-            assert home.get_attribute("aria-current") == "page"
+            assert courses.get_attribute("aria-current") == "page"
             assert nav.locator("canvas").count() == 0
             assert max(b["y"] for b in boxes) - min(b["y"] for b in boxes) <= 1.1, state
             return [(b["x"], b["top"], b["width"], b["height"]) for b in boxes]
@@ -79,12 +79,12 @@ def run():
             page.evaluate("document.fonts.ready")
             before = layout(width)
             tasks.hover()
-            home.focus()
+            courses.focus()
             page.evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
             focused = layout(width)
             assert before == focused, (width, before, focused)
             page.mouse.move(width - 1, 450)
-            home.blur()
+            courses.blur()
             assert before == layout(width), f"toolbar shifted after blur at {width}px"
         browser.close()
         print("Campus toolbar collapse and focus passed")

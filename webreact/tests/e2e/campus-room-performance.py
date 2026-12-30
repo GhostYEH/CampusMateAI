@@ -309,10 +309,12 @@ def check_switches(page):
 
 
 def check_sandbox_controls(page):
+    trigger = page.locator(".heyu-sandbox .heyu-trigger")
+    trigger.click()
     # Keyboard focus and pointer hover share the same building highlights.
     # Time the following frame to include React reconciliation of the map.
     times = page.evaluate("""async () => {
-        const buttons = [...document.querySelectorAll(".campus-tour-dock .campus-dock-item")];
+        const buttons = [...document.querySelectorAll(".heyu-buildings button")];
         const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
         const times = [];
         if (buttons.length < 7) throw Error("missing campus destinations");
@@ -328,13 +330,16 @@ def check_sandbox_controls(page):
         return times;
     }""")
     assert median(times) < 34, times
-    button = page.locator(".campus-tour-dock .campus-dock-item").first
+    button = page.locator(".heyu-buildings button").first
     button.click()
     page.locator(".campus-focus-bar").wait_for()
+    trigger.click()
     assert button.get_attribute("aria-pressed") == "true"
     page.keyboard.press("Escape")
     page.locator(".campus-focus-bar").wait_for(state="hidden")
+    trigger.click()
     assert button.get_attribute("aria-pressed") == "false"
+    page.keyboard.press("Escape")
     print(f"  sandbox focus to next frame {median(times):.1f} ms median, select and escape passed", flush=True)
 
 
@@ -349,7 +354,10 @@ def check_home(page):
     loaded = """fragment => performance.getEntriesByType('resource').some(e => e.name.includes(fragment))"""
     assert not page.evaluate(loaded, "/CampusIslandScene-")
     assert not page.evaluate(loaded, "/roomView-")
-    page.locator(".sylva-agent-entry").nth(1).focus()
+    page.locator(".heyu-trigger").click()
+    page.locator(".heyu-tabs").get_by_text("直达").click()
+    page.locator(".heyu-direct").get_by_text("期末复习").focus()
+    page.keyboard.press("Escape")
     page.wait_for_function(loaded, arg="/roomView-")
     model_bytes(page, 28, 2_500_000)
     sandbox = page.get_by_role("button", name="校园沙盘")
@@ -391,7 +399,11 @@ def check_walkthroughs(page):
     for destination, room in paths.items():
         visit(page, "home", "garden")
         page.locator(".heyu-live[data-ready]").wait_for()
-        page.evaluate("window.outdoorCanvas = document.querySelector('.academy-world')")
+        page.evaluate("""() => {
+            window.outdoorCanvas = document.querySelector('.academy-world');
+            const portrait = document.querySelector('.heyu-live[data-ready]').getContext('webgl2');
+            window.dockContext = portrait.getExtension('WEBGL_lose_context') && portrait;
+        }""")
         walk_to(page, destination)
         page.locator(".room-stage[data-status=ready] .room-world[data-walked]").wait_for()
         wait_for_scene(page, room)
@@ -401,6 +413,12 @@ def check_walkthroughs(page):
             !document.querySelector('.campus-crossing') && campusProbe.contexts === 1 &&
             !campusProbe.lost && campusProbe.copies === 1 && !campusProbe.pinned &&
             campusProbe.antialias && campusProbe.samples >= 2"""), destination
+        # The radar and desk use the mini map. The counselor's ripple image
+        # loads separately. CSS needs the full map only for a cold room entry.
+        fallback_maps = page.evaluate("""() => performance.getEntriesByType('resource')
+            .filter(e => e.initiatorType === 'css' && e.name.includes('/assets/campus/map/')
+                && !e.name.endsWith('-mini.webp')).map(e => e.name)""")
+        assert not fallback_maps, (destination, fallback_maps)
         data = page.evaluate("""() => {
             const { visits } = campusProbe;
             const [gate, reveal, room] = visits.slice(-3);
@@ -425,6 +443,7 @@ def check_walkthroughs(page):
               f"max {max(gaps):5.1f} ms | GPU median {median(gpu):4.2f} ms | {data['live']['Buffer']} buffers", flush=True)
         assert p95 < 34, (destination, gaps[-6:])
         model_bytes(page, 28, 2_500_000)
+        page.wait_for_function("!dockContext || dockContext.isContextLost()", timeout=3000)
 
 
 def check_cancelled_walk(page):

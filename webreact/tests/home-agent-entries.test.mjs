@@ -13,17 +13,16 @@ const AGENT_ENTRIES = [
   ["通知事务", "/agent/notice-workflow"],
 ];
 
-test("React home hero exposes the three agent workbench entries", async () => {
-  const hero = await read("src/pages/home/SylvaCampusOverview.jsx");
+test("React campus guide exposes the three agent workbench entries", async () => {
+  const hero = await read("src/components/campus/CampusGuide.jsx");
 
   for (const [label, href] of AGENT_ENTRIES) {
     assert.match(hero, new RegExp(href.replace(/\//g, "\\/")), `缺少入口路径 ${href}`);
     assert.match(hero, new RegExp(`label: "${label}"`), `缺少入口文案 ${label}`);
   }
-  assert.match(hero, /className="sylva-agent-entry"/);
-  assert.match(hero, /onNavigate\?\.\(entry\.path\)/);
-  // 入口必须渲染成 <button> 而非 <a>,否则走的是路由跳变而不是 SPA 导航
-  assert.match(hero, /<button\b[\s\S]*className="sylva-agent-entry"/);
+  assert.match(hero, /aria-label="校园直达"/);
+  assert.match(hero, /directLinks\.map\(entry => <button/);
+  assert.match(hero, /onNavigate\(entry\.path\)/);
 });
 
 test("React home actually mounts the hero with a working navigate handler", async () => {
@@ -52,11 +51,10 @@ test("React footer links every agent workbench", async () => {
   }
 });
 
-test("agent entry row keeps a clickable and non-overflowing layout", async () => {
-  const css = await read("src/styles/sylva-home.css");
-
-  assert.match(css, /\.sylva-agent-entry \{/);
-  assert.match(css, /\.sylva-agent-entry \{[^}]*cursor: pointer/);
-  // 入口与首屏主按钮同排,容器必须换行,否则窄屏会溢出
-  assert.match(css, /\.sylva-overview-actions \{[^}]*flex-wrap: wrap/);
+test("map keeps the former toolbar destinations inside the guide", async () => {
+  const shell = await read("src/components/AppShell.jsx");
+  const guide = await read("src/components/campus/CampusGuide.jsx");
+  assert.match(shell, /!isCampusMap && <FloatingNav/);
+  assert.match(guide, /navItems\.filter/);
+  assert.match(guide, /selectPanel\("direct"\)/);
 });

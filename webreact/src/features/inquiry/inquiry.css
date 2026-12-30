@@ -70,7 +70,7 @@
   justify-content: center;
   gap: 6px;
   border: 1px solid #ffffff47;
-  border-radius: 9px;
+  border-radius: 999px;
   color: inherit;
   background: transparent;
   font: 500 13px/1.4 "Microsoft YaHei UI", "PingFang SC", sans-serif;
@@ -121,7 +121,7 @@
 .inquiry-popover small { display: block; color: #58726b; margin-top: 10px; }
 .inquiry-bar .inquiry-popover button, .inquiry-cue button { border-color: #c6dad2; }
 .inquiry-bar .inquiry-popover button:not(:disabled):hover, .inquiry-cue button:hover { background: #e4f4ea; }
-.inquiry-bar .inquiry-popover button[aria-label] { padding: 5px; border: none; }
+.inquiry-bar .inquiry-popover button[aria-label] { width: 32px; height: 32px; padding: 0; border: none; }
 .inquiry-info { padding: 9px 10px; margin: 14px 0; border-radius: 8px; background: #eef5ef; font-size: 13px; overflow-wrap: anywhere; }
 .inquiry-settings {
   width: min(386px, calc(100vw - 24px));

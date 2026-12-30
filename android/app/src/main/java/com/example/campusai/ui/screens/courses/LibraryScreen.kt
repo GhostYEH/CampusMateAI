@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
@@ -179,8 +180,8 @@ fun LibraryScreen(
             item {
                 Row(
                     Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                        .clip(CampusActionShape).background(Color(0xEC1A3440))
-                        .border(1.dp, CampusChalk.copy(alpha = .35f), CampusActionShape)
+                        .clip(CircleShape).background(Color(0xEC1A3440))
+                        .border(1.dp, CampusChalk.copy(alpha = .35f), CircleShape)
                         .clickable(role = Role.Button, onClick = onOpenHewan)
                         .padding(horizontal = 16.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -198,9 +199,9 @@ fun LibraryScreen(
             if (showBookshelf) {
                 item {
                     Row(
-                        Modifier.fillMaxWidth().clip(CampusActionShape)
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
                             .background(Color(0xEAF5F0E3))
-                            .border(1.dp, Color(0x99D6BA8C), CampusActionShape)
+                            .border(1.dp, Color(0x99D6BA8C), RoundedCornerShape(12.dp))
                             .heightIn(min = 48.dp).padding(horizontal = 14.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {

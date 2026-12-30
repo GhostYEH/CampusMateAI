@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudOff
@@ -205,7 +206,7 @@ private fun InfoLine(label: String, value: String) {
 
 @Composable
 private fun PrimaryActionButton(text: String, icon: ImageVector, enabled: Boolean = true, loading: Boolean = false, onClick: () -> Unit) {
-    Button(onClick, Modifier.fillMaxWidth().height(46.dp), enabled, RoundedCornerShape(10.dp), ButtonDefaults.buttonColors(containerColor = Primary)) {
+    Button(onClick, Modifier.fillMaxWidth().height(46.dp), enabled, CircleShape, ButtonDefaults.buttonColors(containerColor = Primary)) {
         if (loading) CircularProgressIndicator(Modifier.size(16.dp), color = Surface, strokeWidth = 2.dp) else Icon(icon, null, Modifier.size(16.dp))
         Spacer(Modifier.width(8.dp)); Text(text, fontWeight = FontWeight.SemiBold)
     }
@@ -213,7 +214,7 @@ private fun PrimaryActionButton(text: String, icon: ImageVector, enabled: Boolea
 
 @Composable
 private fun SecondaryActionButton(text: String, icon: ImageVector, enabled: Boolean = true, onClick: () -> Unit) {
-    TextButton(onClick, Modifier.fillMaxWidth().height(40.dp), enabled, RoundedCornerShape(10.dp)) {
+    TextButton(onClick, Modifier.fillMaxWidth().height(40.dp), enabled, CircleShape) {
         Icon(icon, null, Modifier.size(14.dp), tint = Color.White.copy(alpha = .76f)); Spacer(Modifier.width(6.dp)); Text(text, color = Color.White.copy(alpha = .76f), fontSize = 13.sp)
     }
 }

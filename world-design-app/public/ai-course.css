@@ -44,7 +44,7 @@
 .world-gate-link{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:19px 22px;flex-wrap:wrap;text-align:left;border-radius:14px;text-decoration:none;color:white;background:radial-gradient(circle at 80% 0,#246b65,transparent 55%),#0d3435;margin:0 0 18px}
 .world-gate-link small,.world-gate-link span span{display:block;color:#cdf3e6;font-size:13px}
 .world-gate-link b{display:block;font-size:21px;margin:4px 0 2px}
-.world-gate-link strong{border-radius:8px;padding:8px 12px;background:#bef3c8;color:#0e3d32;font-size:14px}
+.world-gate-link strong{border-radius:999px;padding:8px 12px;background:#bef3c8;color:#0e3d32;font-size:14px}
 .world-gate-link:hover strong{background:#fcdf95}
 
 body {
@@ -213,6 +213,10 @@ code {
 }
 
 .file-chip-remove {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  padding: 0;
   border: none;
   background: transparent;
   color: var(--muted);
@@ -234,7 +238,7 @@ code {
   gap:6px;
   padding:9px 3px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 999px;
   cursor: pointer;
 }
 
@@ -258,7 +262,7 @@ code {
 .primary-btn {
   padding: 10px 20px;
   border: none;
-  border-radius: 10px;
+  border-radius: 999px;
   background: var(--accent);
   color: #fff;
   font-size: 15px;
@@ -271,6 +275,7 @@ code {
 
 .ghost-link,
 .ghost-btn {
+  border-radius: 999px;
   color: var(--accent);
   text-decoration: none;
   font-size: 13px;
@@ -305,7 +310,7 @@ code {
   font-size: 14px;
 }
 #topic-samples { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px }
-#topic-samples button { padding:18px;border:1px solid var(--border);border-radius:12px;background:#faf9f6;text-align:left;color:inherit;font:inherit;cursor:pointer }
+#topic-samples button { padding:18px;border:1px solid var(--border);border-radius:28px;corner-shape:superellipse(1.45);background:#faf9f6;text-align:left;color:inherit;font:inherit;cursor:pointer }
 #topic-samples button:hover, #topic-samples button:focus-visible {background:var(--accent-soft);border-color:var(--accent)}
 #topic-samples small {color:var(--accent-dark);font-weight:600;letter-spacing:.08em}
 #topic-samples b {display:block;margin:10px 0 5px;color:var(--text);font-size:17px}
@@ -478,7 +483,7 @@ code {
 .enter-btn {
   padding: 10px 18px;
   border: none;
-  border-radius: 10px;
+  border-radius: 999px;
   background: var(--accent);
   color: #fff;
   font-weight: 600;
@@ -544,7 +549,7 @@ code {
 .world-enter {
   padding: 5px 12px;
   border: 1px solid var(--accent);
-  border-radius: 8px;
+  border-radius: 999px;
   background: #fff;
   color: var(--accent);
   font-size: 12px;

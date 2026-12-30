@@ -55,6 +55,47 @@ const closed = { ...front, eyes: "closed" };
 const phone = { ...front, pitch: 25, phone: true };
 const side = { ...front, eyes: "unknown", yaw: -45, offset: 0.35 };
 
+test("an unseen hand suggests framing only after two seconds and never starts a cue", () => {
+  const policy = createReminder();
+  const hidden = { ...front, handVisible: false };
+  assert.deepEqual(replay(policy, hidden, 0, 1750), []);
+  assert.equal(policy.view().handVisible, null);
+  assert.deepEqual(replay(policy, hidden, 2000, 15000), []);
+  assert.equal(policy.view().handVisible, false);
+  assert.equal(policy.view().ready, true);
+  policy.sample({ ...front, handVisible: true }, 17250);
+  assert.equal(policy.view().handVisible, true);
+  policy.sample(hidden, 17500);
+  assert.equal(policy.view().handVisible, null);
+  policy.interrupt();
+  policy.sample(hidden, 18500);
+  policy.sample(hidden, 19500);
+  assert.equal(policy.view().handVisible, null);
+  policy.sample({ quality: "multiple" }, 20500);
+  assert.equal(policy.view().handVisible, null);
+});
+
+test("brief phone occlusion keeps confirmed time but the occluded interval earns no time", () => {
+  const policy = createReminder();
+  replay(policy, front, 0, 2000);
+  assert.deepEqual(replay(policy, phone, 2250, 11000), []);
+  assert.equal(policy.sample({ ...phone, phone: false }, 13500), false);
+  assert.equal(policy.view().limit, 0);
+  assert.deepEqual(replay(policy, phone, 13750, 1000), [14750]);
+});
+
+test("long and frequent missing phone evidence cannot join short glances into one alert", () => {
+  const down = { ...phone, phone: false };
+  for (const gaps of [[8000, 8250, 8500], [4000, 6000, 8000, 10000, 12000]]) {
+    const policy = createReminder();
+    replay(policy, front, 0, 2000);
+    for (let t = 2250; t <= 16500; t += 250) {
+      assert.equal(policy.sample(gaps.includes(t) ? down : phone, t), false);
+    }
+    assert.ok(policy.view().elapsed < 9);
+  }
+});
+
 test("no raw geometry reaches the classroom panel and expression changes need three samples", () => {
   const policy = createReminder();
   const smile = { ...front, expression: "smile" };

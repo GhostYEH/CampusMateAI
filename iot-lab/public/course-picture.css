@@ -1,7 +1,6 @@
 /* One reading surface for the browser classroom and the offline terminal.
    Container width matters here: the terminal also embeds it in a narrow rail. */
-.hewan-picture,
-dialog.hewan-spread {
+.hewan-picture {
   --brass: #f4ce8c;
   --chalk: #f3f0dd;
   --rule: #dac28f4d;
@@ -26,9 +25,7 @@ dialog.hewan-spread {
   flex-direction: column;
 }
 .hewan-picture::before,
-.hewan-picture::after,
-dialog.hewan-spread::before,
-dialog.hewan-spread::after {
+.hewan-picture::after {
   content: "";
   display: block;
   height: 7px;
@@ -230,152 +227,214 @@ dialog.hewan-spread::after {
   .hewan-picture > .hewan-plate .hewan-spot span { width: 20px; }
 }
 
-/* The enlarged lectern has one frame. The diagram and the annotated text
-   share the same markers, and the reader can always reach the close control. */
+/* The real classroom stays behind the enlarged drawing. Only its depth of
+   field changes. Keep all controls outside the scrolling reading area. */
+html:has(dialog.hewan-spread[open]) { overflow: hidden; }
+/* Keep the terminal's live island behind the illustration. The controls
+   keep their layout and the same iframe goes back to its slot on close. */
+.terminal:has(dialog.hewan-spread[open]) .world #game {
+  position: fixed;
+  z-index: 60;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  transform: none;
+  pointer-events: none;
+}
 dialog.hewan-spread {
-  width: min(1240px,94vw);
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100dvh;
   max-width: none;
-  max-height: 94dvh;
-  padding: 0;
-  margin: auto;
-  overflow: auto;
-  overscroll-behavior: contain;
-  scrollbar-color: #af9467 var(--slate);
-  box-shadow: 0 24px 80px #04101387,inset 0 0 0 2px #aa865387;
+  max-height: none;
+  padding: max(12px,env(safe-area-inset-top)) max(5vw,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(5vw,env(safe-area-inset-left));
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  font: inherit;
+  color: #fffdf4;
+  text-shadow: 0 2px 5px #061120a8;
 }
 dialog.hewan-spread[open] {
   display: grid;
-  grid-template-columns: minmax(0,1.95fr) minmax(300px,1fr);
+  grid-template-rows: auto minmax(0,1fr);
 }
-dialog.hewan-spread::backdrop { background: #071517ad; backdrop-filter: blur(3px); }
+dialog.hewan-spread::backdrop {
+  background: linear-gradient(to bottom,#070f2096,#07112061 35%,#09162390 75%,#06101dcc);
+  -webkit-backdrop-filter: blur(7px) saturate(1.1);
+  backdrop-filter: blur(7px) saturate(1.1);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  dialog.hewan-spread::backdrop { background: #081422e6; }
+}
 .hewan-picture .hewan-spread .hewan-rail {
-  grid-column: 1/-1;
-  position: sticky;
-  top: 0;
-  z-index: 3;
-  background: #12353b;
-  margin: 0 2px;
-  padding: 11px 3%;
+  margin: 0;
+  padding: 0;
   gap: 20px;
+  border: 0;
 }
-.hewan-spread .hewan-rail > svg { width: 34px; height: 34px; }
-.hewan-spread .hewan-plate-title { font-size: clamp(19px,2vw,25px); }
-.hewan-spread .hewan-rail button { font-size: 15px; }
-.hewan-spread .hewan-rail .hewan-fold { color: var(--chalk); }
+.hewan-spread .hewan-rail::after { display: none; }
+.hewan-spread .hewan-rail > svg { width: 22px; height: 22px; margin-right: -9px; }
+.hewan-spread .hewan-plate-title {
+  margin-right: auto;
+  font-size: clamp(17px,1.55vw,22px);
+  color: #ffe1a1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.hewan-picture .hewan-spread .hewan-rail button {
+  font-size: 16px;
+  min-height: 44px;
+  color: #fffdf4;
+  text-shadow: inherit;
+}
+.hewan-picture .hewan-spread .hewan-rail button > svg { width: 20px; height: 20px; }
+.hewan-picture .hewan-spread .hewan-rail button:is(:hover,[aria-pressed=true]) { color: var(--brass); }
+.hewan-closeup {
+  display: grid;
+  grid-template-columns: minmax(0,1.68fr) minmax(300px,1fr);
+  gap: clamp(30px,5vw,100px);
+  align-items: center;
+  align-content: safe center;
+  max-width: 1500px;
+  width: 100%;
+  margin-inline: auto;
+  padding: 1.2em 0 6dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #fff4bd80 transparent;
+  text-align: left;
+}
 .hewan-spread-art {
   min-width: 0;
+  width: min(100%, max(460px,115dvh));
   margin: 0;
-  padding: clamp(18px,2.6vw,35px);
-  align-self: start;
+  justify-self: center;
 }
-.hewan-spread-art .hewan-plate { width: 100%; margin: 0; }
-.hewan-spread-art .hewan-plate > svg { cursor: default; }
+.hewan-spread-art .hewan-plate {
+  width: 100%;
+  margin: 0;
+  background: transparent;
+}
+.hewan-spread-art .hewan-plate::after,
+.hewan-spread-art .hewan-plate:not(.hewan-original) .hewan-wash { display: none; }
+.hewan-spread-art .hewan-plate:not(.hewan-original) .hewan-edge {
+  opacity: .4;
+  stroke: none;
+  mask-image: radial-gradient(ellipse at center, #000 0%, transparent 76%);
+  mask-origin: view-box;
+  mask-clip: view-box;
+}
+.hewan-spread-art .hewan-plate > svg {
+  cursor: default;
+  filter: drop-shadow(0 5px 7px #09142166);
+}
+.hewan-spread-art .hewan-original .hewan-contour {
+  filter: drop-shadow(0 0 .65px #fff9e6);
+}
+.hewan-spread-art .hewan-original .hewan-outline {
+  display: block;
+  stroke: #fff8e3d9;
+  stroke-width: 2.3;
+}
 .hewan-spread-art .hewan-spot span { width: 32px; font-size: 15px; }
-.hewan-spread-art .hewan-legend { margin: 10px 0 0; }
-.hewan-spread-art .hewan-legend button.hewan-key { font-size: 17px; min-height: 46px; }
-.hewan-spread-art .hewan-plate-note { margin: 0; font-size: 17px; padding: 15px 0 0; }
-.hewan-passage {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+.hewan-spread-art .hewan-callout { font-size: clamp(17px,1.8vw,24px); bottom: calc(50% + 25px); }
+.hewan-spread-art .hewan-legend {
   justify-content: center;
-  gap: 18px;
-  margin: 2px 2px 2px 0;
-  padding: clamp(24px,2.6vw,40px);
-  background:
-    linear-gradient(to top,#12303716,#12303759 14%,#13343aed 32%,#13343a 46%),
-    url("../../godot-client/assets/river-etching.svg") right bottom / 160% auto no-repeat;
-  padding-bottom: clamp(100px,10vw,145px);
-  border-left: 1px solid var(--rule);
+  margin: 14px 0 0;
+  gap: 0 2em;
+  border: 0;
 }
-.hewan-passage > svg { width: 30px; height: 30px; color: var(--brass); }
-.hewan-passage::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  z-index: -1;
-  width: min(48%,172px);
-  aspect-ratio: 1;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 100% 0,transparent 34%,currentColor 34.2%,transparent 34.7% 48%,currentColor 48.2%,transparent 48.7% 61%,currentColor 61.3%,transparent 61.6%),
-    repeating-conic-gradient(from 0deg at 100% 0,currentColor 0deg .4deg,transparent .4deg 15deg),
-    repeating-conic-gradient(from 0deg at 100% 0,currentColor 0deg .3deg,transparent .3deg 3deg);
-  mask-image: radial-gradient(circle at 100% 0,transparent 21%,#0004 34%,#0009 36%,#0004 54%,#000 55% 60%,#0006 62%,transparent 66%);
-  color: #e3bf7e;
-  opacity: .18;
+.hewan-picture .hewan-spread-art .hewan-legend button.hewan-key {
+  min-height: 44px;
+  font-size: 17px;
+  padding: 4px;
+  text-shadow: inherit;
+  color: #fff9e9;
 }
-.hewan-passage h4 {
-  font: 600 clamp(21px,2.2vw,28px)/1.45 "Songti SC","Noto Serif CJK SC","SimSun",serif;
+.hewan-picture .hewan-spread-art .hewan-legend button.hewan-key:is([aria-pressed=true],:hover) {
+  color: #ffda87;
+}
+.hewan-spread-art .hewan-key[aria-pressed=true]::after {
+  width: 6px;
+  height: 6px;
+  margin: auto;
+  transform: rotate(45deg);
+}
+.hewan-spread-art .hewan-plate-note {
   margin: 0;
-  color: #fff7e1;
+  font-size: 17px;
+  padding: 14px 0 0;
+  color: inherit;
+  text-align: center;
+  text-wrap: pretty;
 }
-.hewan-spread .hewan-passage p { margin: 0; color: #e0efe8; font-size: 17px; line-height: 1.9; }
+.hewan-passage {
+  min-width: 0;
+  display: grid;
+  gap: clamp(16px,2.9dvh,30px);
+  text-wrap: pretty;
+}
+.hewan-spread .hewan-passage h4 {
+  margin: 0;
+  color: #fff7df;
+  font: 600 clamp(23px,2.4vw,34px)/1.5 "Songti SC","Noto Serif CJK SC","SimSun",serif;
+  letter-spacing: .05em;
+  text-wrap: balance;
+}
+.hewan-spread .hewan-passage p {
+  text-shadow: 0 2px 6px #020c19cf,0 0 2px #03091280;
+  margin: 0;
+  color: inherit;
+  font-size: clamp(17px,1.4vw,22px);
+  line-height: 1.95;
+}
 .hewan-spread .hewan-example {
   display: flex;
-  gap: 12px;
   align-items: flex-start;
-  padding: 14px 0 0;
-  border-top: 1px solid var(--rule);
+  gap: 13px;
+  padding-top: 5px;
 }
-.hewan-guide { width: 48px; height: 54px; object-fit: contain; }
-.hewan-spread .hewan-example p {
-  color: #c2dbd2;
-  font-size: 15px;
-  line-height: 1.8;
-}
-.hewan-spread .hewan-passage mark {
-  display: inline-block;
-  max-width: 100%;
-  background: transparent;
-  color: #ffdc92;
-  box-shadow: inset 0 -1px #ebc372;
-}
-@media (min-width: 901px) and (max-height: 760px) {
-  dialog.hewan-spread { width: min(94vw,max(860px,164dvh)); }
-  .hewan-spread-art,.hewan-passage { padding: 20px; }
-  .hewan-passage { padding-bottom: 90px; gap: 12px; background-size: auto, 134% auto; }
-  .hewan-spread .hewan-passage p { font-size: 16px; line-height: 1.72; }
-}
+.hewan-guide { width: 50px; height: 55px; object-fit: contain; filter: drop-shadow(0 3px 4px #05142166); }
+.hewan-spread .hewan-example p { color: #e5e8e4; font-size: clamp(15px,1.2vw,18px); line-height: 1.85; }
+.hewan-spread .hewan-passage mark { background: transparent; color: #ffda87; }
 @media (max-width: 900px) {
-  dialog.hewan-spread[open] { grid-template-columns: minmax(0,1fr); }
-  .hewan-spread-art { padding: 18px 5%; }
-  .hewan-passage { padding: 22px 5% clamp(92px,20vw,150px); border: 0; border-top: 1px solid var(--rule); margin: 0 2px; gap: 12px; background-size: auto, max(115%,490px) auto; }
-  .hewan-passage > svg { display: none; }
-  .hewan-spread-art .hewan-plate-note,.hewan-spread .hewan-passage p { font-size: 16px; }
+  .hewan-closeup { grid-template-columns: minmax(0,1fr); gap: 2em; padding-block: 12px 26px; }
+  .hewan-passage { gap: 13px; margin-inline: 4px; }
+  .hewan-spread-art .hewan-plate-note,.hewan-spread .hewan-passage p { font-size: 16px; line-height: 1.75; }
+  .hewan-spread .hewan-example p { font-size: 15px; }
+  .hewan-spread-art .hewan-legend { margin-top: 4px; }
 }
 @media (max-width: 540px) {
-  .hewan-picture .hewan-spread .hewan-rail { padding: 6px 4%; gap: 6px; }
+  .hewan-picture .hewan-spread .hewan-rail { gap: 8px; }
+  .hewan-spread .hewan-rail > svg { width: 18px; height: 18px; margin: 0; }
   .hewan-spread .hewan-rail button span { display: none; }
-  .hewan-spread .hewan-rail button { min-width: 36px; }
-  .hewan-spread .hewan-rail > svg { width: 24px; height: 24px; }
-  .hewan-spread .hewan-plate-title { font-size: 17px; flex: auto; max-width: none; }
-  .hewan-spread .hewan-rail::after { display: none; }
-  .hewan-spread-art .hewan-spot span { width: 24px; font-size: 11px; }
-  .hewan-spread-art .hewan-callout { font-size: 13px; bottom: calc(50% + 16px); }
-  .hewan-spread-art .hewan-legend button.hewan-key { font-size: 15px; }
+  .hewan-spread .hewan-rail button { min-width: 42px; }
+  .hewan-spread .hewan-plate-title { font-size: 16px; max-width: none; }
+  .hewan-spread .hewan-passage h4 { font-size: 22px; }
+  .hewan-spread-art .hewan-spot span { width: 24px; font-size: 12px; }
+  .hewan-spread-art .hewan-callout { font-size: 14px; bottom: calc(50% + 15px); }
+  .hewan-picture .hewan-spread-art .hewan-legend button.hewan-key { font-size: 15px; }
+  .hewan-guide { width: 40px; height: 43px; }
 }
 @media (max-width: 359px) {
   .hewan-spread-art .hewan-callout { display: none; }
 }
-@media (min-width: 680px) and (max-height: 560px) {
-  dialog.hewan-spread[open] { grid-template-columns: minmax(0,1.35fr) minmax(274px,1fr); width: min(97vw,980px); max-height: 98dvh; }
-  .hewan-picture .hewan-spread .hewan-rail { padding-block: 3px; }
-  .hewan-spread-art { padding: 12px 16px; align-self: start; }
-  .hewan-spread-art .hewan-legend { margin-top: 3px; }
-  .hewan-spread-art .hewan-legend button.hewan-key { font-size: 15px; min-height: 40px; }
-  .hewan-spread-art .hewan-plate-note { padding-top: 7px; font-size: 15px; }
-  .hewan-passage {
-    margin: 2px; padding: 15px 16px 68px; gap: 9px; border-top: none;
-    border-left: 1px solid var(--rule); background-size: auto, 114% auto;
-  }
-  .hewan-passage h4 { font-size: 19px; }
-  .hewan-passage > svg { display: none; }
-  .hewan-spread .hewan-passage p { font-size: 14px; line-height: 1.65; }
-  .hewan-spread .hewan-example { padding-top: 9px; gap: 6px; }
+@media (min-width: 640px) and (max-height: 620px) {
+  .hewan-closeup { grid-template-columns: minmax(0,1.4fr) minmax(268px,1fr); gap: 4vw; padding-block: 9px; }
+  .hewan-spread-art .hewan-plate-note { font-size: 15px; padding-top: 9px; }
+  .hewan-spread-art .hewan-legend { margin-top: 0; }
+  .hewan-picture .hewan-spread-art .hewan-legend button.hewan-key { font-size: 15px; }
+  .hewan-passage { gap: 10px; }
+  .hewan-spread .hewan-passage h4 { font-size: 20px; }
+  .hewan-spread .hewan-passage p { font-size: 15px; line-height: 1.7; }
+  .hewan-spread .hewan-example { gap: 7px; padding-top: 0; }
   .hewan-guide { width: 36px; height: 40px; }
 }

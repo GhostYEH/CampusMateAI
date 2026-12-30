@@ -195,8 +195,11 @@ func open_journal() -> void:
 		card.text = "%02d    %s   ·   %s\n%s\n%s" % [i+1,_island(i).name,row[3],row[5] if done else row[4],"◆   已收集" if done else ("正在追踪" if selected == i else "追踪线索   →")]
 		card.add_theme_font_size_override("font_size",17)
 		card.disabled = done
+		card.add_theme_stylebox_override("focus", preload("res://scripts/ui/ButtonShape.gd").outline(GOLD, 28))
 		for state in ["normal","disabled","hover","pressed"]:
 			var bg: StyleBoxFlat = ui._style(Color("#2a6060") if state in ["hover","pressed"] else (Color("#4a4936") if done else Color("#19434b")),GOLD if done or i == selected or state=="hover" else Color("#45807c"))
+			bg.set_corner_radius_all(28)
+			bg.corner_detail = 12
 			bg.content_margin_left = 17
 			bg.content_margin_right = 14
 			card.add_theme_stylebox_override(state,bg)

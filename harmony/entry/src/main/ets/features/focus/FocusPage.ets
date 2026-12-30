@@ -146,7 +146,7 @@ export struct FocusPage {
       Text('专注时间').fontColor(this.palette().text).fontSize(14).fontWeight(FontWeight.Bold)
       Row({ space: 8 }) { this.DurationChip(25, '25 分钟'); this.DurationChip(45, '45 分钟'); this.DurationChip(0, '自定义') }.width('100%')
       if (this.selectedMinutes === 0) TextInput({ text: this.customMinutes, placeholder: '5–240 分钟' }).width('100%').height(46).fontColor(this.palette().text).placeholderColor(this.palette().muted).backgroundColor(this.glassSurface()).backdropBlur(this.palette().glass.backdropBlur).border({ width: 1, color: this.palette().glass.highlight }).borderRadius(14).onChange((value: string) => { this.customMinutes = value.replace(/[^0-9]/g, ''); })
-      Button('下一步').width('100%').height(48).backgroundColor(this.primaryGlassSurface()).backdropBlur(this.palette().glass.backdropBlur).border({ width: 1, color: this.palette().glass.highlight }).shadow({ radius: 14, color: this.glassShadow(), offsetY: 4 }).fontColor('#FFFFFFFF').borderRadius(18).onClick(() => this.changeStep(FocusPresentationState.nextLobbyStep('ASK_DURATION')))
+      Button('下一步').width('100%').height(48).backgroundColor(this.primaryGlassSurface()).backdropBlur(this.palette().glass.backdropBlur).border({ width: 1, color: this.palette().glass.highlight }).shadow({ radius: 14, color: this.glassShadow(), offsetY: 4 }).fontColor('#FFFFFFFF').type(ButtonType.Capsule).onClick(() => this.changeStep(FocusPresentationState.nextLobbyStep('ASK_DURATION')))
     }.width('100%').padding(15).backgroundColor(this.glassSurface()).backdropBlur(this.palette().glass.backdropBlur).border({ width: 1, color: this.palette().glass.highlight }).borderRadius(22).shadow({ radius: 18, color: this.glassShadow(), offsetY: 5 })
   }
   @Builder ModePicker() {
@@ -159,7 +159,7 @@ export struct FocusPage {
           if (option.id === this.sessionMode) SymbolGlyph($r('sys.symbol.checkmark_circle_fill')).fontSize(19).fontColor([this.palette().primary])
         }.width('100%').padding(11).backgroundColor(option.id === this.sessionMode ? this.primaryGlassSurface() : this.glassSurface()).backdropBlur(this.palette().glass.backdropBlur).border({ width: 1, color: option.id === this.sessionMode ? this.palette().primary : this.palette().glass.highlight }).shadow({ radius: 12, color: this.glassShadow(), offsetY: 3 }).borderRadius(17).alignItems(VerticalAlign.Center).onClick(() => { this.sessionMode = option.id; })
       }, (option: FocusModeOption) => option.id)
-      Button('确认方式').width('100%').height(48).backgroundColor(this.primaryGlassSurface()).backdropBlur(this.palette().glass.backdropBlur).border({ width: 1, color: this.palette().glass.highlight }).shadow({ radius: 14, color: this.glassShadow(), offsetY: 4 }).fontColor('#FFFFFFFF').borderRadius(18).onClick(() => this.changeStep(FocusPresentationState.nextLobbyStep('ASK_MODE')))
+      Button('确认方式').width('100%').height(48).backgroundColor(this.primaryGlassSurface()).backdropBlur(this.palette().glass.backdropBlur).border({ width: 1, color: this.palette().glass.highlight }).shadow({ radius: 14, color: this.glassShadow(), offsetY: 4 }).fontColor('#FFFFFFFF').type(ButtonType.Capsule).onClick(() => this.changeStep(FocusPresentationState.nextLobbyStep('ASK_MODE')))
     }.width('100%').padding(15).backgroundColor(this.glassSurface()).backdropBlur(this.palette().glass.backdropBlur).border({ width: 1, color: this.palette().glass.highlight }).borderRadius(22).shadow({ radius: 18, color: this.glassShadow(), offsetY: 5 })
   }
   @Builder Confirmation() {
@@ -167,7 +167,7 @@ export struct FocusPage {
       Text('这一次，只专注这一件事。').fontColor(this.palette().text).fontSize(18).fontWeight(FontWeight.Bold)
       Text(`${Math.floor(this.durationSeconds() / 60)} 分钟 · ${MODES.find((option: FocusModeOption) => option.id === this.sessionMode)?.title ?? '安静专注'}`).fontColor(this.palette().muted).fontSize(12)
       if (this.countdown > 0) Text(this.countdown.toString()).fontColor(this.palette().primary).fontSize(44).fontWeight(FontWeight.Bold).width('100%').textAlign(TextAlign.Center)
-      else Button('进入专注空间').width('100%').height(52).backgroundColor(this.primaryGlassSurface()).backdropBlur(this.palette().glass.backdropBlur).border({ width: 1, color: this.palette().glass.highlight }).shadow({ radius: 16, color: this.glassShadow(), offsetY: 4 }).fontColor('#FFFFFFFF').borderRadius(20).scale({ x: this.pressed ? MotionSpec.scale(this.reduceMotion, 0.95) : 1, y: this.pressed ? MotionSpec.scale(this.reduceMotion, 0.95) : 1 }).animation({ duration: MotionSpec.duration(this.reduceMotion, MotionDuration.PRESS), curve: Curve.EaseOut }).onClick(() => { this.pressed = true; setTimeout(() => { this.pressed = false; }, MotionSpec.duration(this.reduceMotion, MotionDuration.PRESS)); this.startCountdown(); })
+      else Button('进入专注空间').width('100%').height(52).backgroundColor(this.primaryGlassSurface()).backdropBlur(this.palette().glass.backdropBlur).border({ width: 1, color: this.palette().glass.highlight }).shadow({ radius: 16, color: this.glassShadow(), offsetY: 4 }).fontColor('#FFFFFFFF').type(ButtonType.Capsule).scale({ x: this.pressed ? MotionSpec.scale(this.reduceMotion, 0.95) : 1, y: this.pressed ? MotionSpec.scale(this.reduceMotion, 0.95) : 1 }).animation({ duration: MotionSpec.duration(this.reduceMotion, MotionDuration.PRESS), curve: Curve.EaseOut }).onClick(() => { this.pressed = true; setTimeout(() => { this.pressed = false; }, MotionSpec.duration(this.reduceMotion, MotionDuration.PRESS)); this.startCountdown(); })
       Text('学习状态辅助只在智能监督且已开始专注时运行，画面不会上传或保存。').fontColor(this.palette().muted).fontSize(10).lineHeight(15)
     }.width('100%').padding(17).backgroundColor(this.glassSurface()).backdropBlur(this.palette().glass.backdropBlur).border({ width: 1, color: this.palette().glass.highlight }).borderRadius(22).shadow({ radius: 18, color: this.glassShadow(), offsetY: 5 })
   }
@@ -177,12 +177,12 @@ export struct FocusPage {
       Button(this.activeSession.status === 'paused' ? '继续已暂停的专注' : '返回当前专注')
         .width('100%').height(52).backgroundColor(this.primaryGlassSurface()).backdropBlur(this.palette().glass.backdropBlur)
         .border({ width: 1, color: this.palette().glass.highlight }).shadow({ radius: 16, color: this.glassShadow(), offsetY: 4 })
-        .fontColor('#FFFFFFFF').borderRadius(20).onClick(() => this.onResumeActive())
+        .fontColor('#FFFFFFFF').type(ButtonType.Capsule).onClick(() => this.onResumeActive())
     } else if (this.step === 'GREETING') {
       Button('开始安排这段专注').width('100%').height(52)
         .backgroundColor(this.primaryGlassSurface()).backdropBlur(this.palette().glass.backdropBlur)
         .border({ width: 1, color: this.palette().glass.highlight }).shadow({ radius: 16, color: this.glassShadow(), offsetY: 4 })
-        .fontColor('#FFFFFFFF').borderRadius(20)
+        .fontColor('#FFFFFFFF').type(ButtonType.Capsule)
         .onClick(() => this.changeStep('ASK_DURATION'))
     } else if (this.step === 'ASK_DURATION') {
       this.DurationPicker()

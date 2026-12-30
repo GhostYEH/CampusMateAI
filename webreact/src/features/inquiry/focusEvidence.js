@@ -54,21 +54,30 @@ export function measureFace(result, width, height) {
   return { yaw, pitch, roll, offset, eyes, expression };
 }
 
-function nearHand(pose, box, width, height) {
-  if (!box || !(box.width > 0 && box.height > 0)) return false;
-  // Allow some wrist-to-finger displacement. A wrist alone is never a phone.
-  const pad = Math.min(width * 0.06, Math.max(box.width, box.height) * 0.55);
-  return [15, 16, 17, 18, 19, 20, 21, 22].some(i => {
-    const p = pose[i];
-    return visible(p) && Math.abs(p.x * width - box.originX - box.width / 2) <= box.width / 2 + pad &&
-      Math.abs(p.y * height - box.originY - box.height / 2) <= box.height / 2 + pad;
-  });
-}
+const LEFT_HAND = [15, 17, 19, 21];
+const RIGHT_HAND = [16, 18, 20, 22];
 
-function phoneAtHand(detections, pose, width, height, x = 0, y = 0, threshold = 0.55) {
+function phoneAtHand(detections, pose, width, height, pitch, crop) {
   return detections.some(({ categories, boundingBox: box }) => {
-    if (!box || categories?.[0]?.categoryName !== "cell phone" || !(categories[0].score >= threshold)) return false;
-    return nearHand(pose, { ...box, originX: box.originX + x, originY: box.originY + y }, width, height);
+    const top = categories?.[0];
+    if (!box || top?.categoryName !== "cell phone" || !(top.score >= 0.35 && top.score <= 1)) return false;
+    const { width: w, height: h } = box;
+    const x = box.originX + (crop?.x ?? 0) + w / 2;
+    const y = box.originY + (crop?.y ?? 0) + h / 2;
+    // Small boxes beside the eyes and vertical boxes over a writing hand
+    // are common false matches for eyeglasses and pens.
+    if (!(w > 0 && h > 0 && w <= width && h <= height) || Math.max(w / width, h / height) < 0.1 ||
+        y < height * 0.35 || (pitch >= 40 && w < h)) return false;
+    const pad = Math.min(width * 0.06, Math.max(w, h) * 0.55);
+    const near = i => visible(pose[i]) && Math.abs(pose[i].x * width - x) <= w / 2 + pad &&
+      Math.abs(pose[i].y * height - y) <= h / 2 + pad;
+    // The wrist, pinky, index and thumb of one hand all count as ONE hand.
+    const left = LEFT_HAND.some(near);
+    const right = RIGHT_HAND.some(near);
+    // A nearly edge-on, landscape phone can score low. Require both hands
+    // at the same box to accept it. Crops alone need stronger evidence.
+    if (left && right && w >= width * 0.12 && w >= h * 1.15) return true;
+    return (left || right) && top.score >= (crop ? 0.6 : 0.55);
   });
 }
 
@@ -111,8 +120,9 @@ export function sceneEvidence(faces, poses, objects, width, height, crop) {
     if (profileTurn(pose, width, height)) return { quality: "profile", raised };
     return { quality: mesh.faceLandmarks.length ? "unclear" : "obscured", raised };
   }
-  const phone = phoneAtHand(detections, pose, width, height);
-  return { quality: "visible", ...face, raised, phone };
+  const handVisible = LEFT_HAND.some(i => visible(pose[i])) || RIGHT_HAND.some(i => visible(pose[i]));
+  const phone = handVisible && phoneAtHand(detections, pose, width, height, face.pitch);
+  return { quality: "visible", ...face, raised, phone, handVisible };
 }
 
 const options = modelAssetPath => ({ baseOptions: { modelAssetPath, delegate: "CPU" }, runningMode: "IMAGE" });
@@ -153,17 +163,19 @@ export async function createVision(vision, files, assets) {
     const crop = !faces.faceLandmarks.length && visible(pose[0]) && context
       ? localDetect(frame, pose[0], Math.min(height, Math.round(width * 0.51)), face) : null;
     const sample = sceneEvidence(faces, poses, objects, width, height, crop);
-    if (context && sample.quality === "visible" && !sample.phone && !sample.raised) {
-      // The 320px object model can lose a small phone in a whole webcam view.
-      // Re-check visible index fingers, converting every box back to frame coordinates.
+    if (context && sample.quality === "visible" && !sample.phone && !sample.raised && sample.pitch >= 6) {
+      // Even with the highest camera angle allowed by calibration, a head
+      // pitch under 6 degrees cannot start a phone timer. Skip the extra work.
       const size = Math.min(width, height, Math.round(Math.max(width, height) * 0.43));
-      for (const i of [19, 20]) {
-        if (!visible(pose[i])) continue;
-        const { x, y, result } = localDetect(frame, pose[i], size, object);
-        if (phoneAtHand(result.detections, pose, width, height, x, y, 0.5)) {
-          sample.phone = true;
-          break;
-        }
+      // Bound inference to one extra crop. Center it between the index
+      // fingers when both fit, otherwise use the more reliable one.
+      const [a, b] = [pose[19], pose[20]].filter(visible);
+      if (a) {
+        const close = b && Math.abs(a.x - b.x) * width <= size && Math.abs(a.y - b.y) * height <= size;
+        const anchor = close ? { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
+          : b && b.visibility > a.visibility ? b : a;
+        const { x, y, result } = localDetect(frame, anchor, size, object);
+        sample.phone = phoneAtHand(result.detections, pose, width, height, sample.pitch, { x, y });
       }
     }
     return sample;

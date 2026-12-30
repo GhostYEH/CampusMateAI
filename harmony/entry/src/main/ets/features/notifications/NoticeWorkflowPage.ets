@@ -131,7 +131,7 @@ export struct NoticeWorkflowPage {
             .onChange((value: string) => this.noticeText = value)
           Button(this.submitting ? '处理中…' : '生成事务流程')
             .width('100%').height(46)
-            .backgroundColor(this.palette().primary).fontColor('#FFFFFF').borderRadius(14)
+            .backgroundColor(this.palette().primary).fontColor('#FFFFFF').type(ButtonType.Capsule)
             .enabled(!this.submitting && this.noticeText.trim().length > 0)
             .onClick(() => this.submitNotice())
 
@@ -179,18 +179,18 @@ export struct NoticeWorkflowPage {
                   Row({ space: 8 }) {
                     Button('拒绝').layoutWeight(1).height(36)
                       .backgroundColor(this.palette().surface).fontColor(this.palette().text)
-                      .border({ width: 1, color: this.palette().line }).borderRadius(10)
+                      .border({ width: 1, color: this.palette().line }).type(ButtonType.Capsule)
                       .enabled(this.actionSubmitting.length === 0)
                       .onClick(() => this.resolveAction(action.action_id, 'rejected'))
                     if (AgentEventReducer.isManualOnly(action.risk_level) || action.is_external) {
                       Button('我已手动完成').layoutWeight(1).height(36)
                         .backgroundColor(this.palette().surface).fontColor(this.palette().primary)
-                        .border({ width: 1, color: this.palette().primary }).borderRadius(10)
+                        .border({ width: 1, color: this.palette().primary }).type(ButtonType.Capsule)
                         .enabled(this.actionSubmitting.length === 0)
                         .onClick(() => this.resolveAction(action.action_id, 'approved'))
                     } else {
                       Button('确认执行').layoutWeight(1).height(36)
-                        .backgroundColor(this.palette().primary).fontColor('#FFFFFF').borderRadius(10)
+                        .backgroundColor(this.palette().primary).fontColor('#FFFFFF').type(ButtonType.Capsule)
                         .enabled(this.actionSubmitting.length === 0)
                         .onClick(() => this.executeAction(action.action_id))
                     }

@@ -166,7 +166,7 @@ export struct TasksPage {
         .padding({ left: 8, right: 8, top: 5, bottom: 5 })
         .backgroundColor(this.darkMode ? '#273D614A' : '#164E8C6A').borderRadius(12)
       Button('进入专注').fontSize(11).fontWeight(FontWeight.Bold).fontColor('#FFFFFF').backgroundColor(this.palette().primary)
-        .borderRadius(12).padding({ left: 10, right: 10, top: 4, bottom: 4 }).onClick(() => this.onOpenFocus())
+        .type(ButtonType.Capsule).padding({ left: 10, right: 10, top: 4, bottom: 4 }).onClick(() => this.onOpenFocus())
       SymbolGlyph($r('sys.symbol.square_and_arrow_down')).fontSize(21).fontColor([this.palette().primary])
         .padding(7).backgroundColor(this.palette().soft).borderRadius(11).onClick(() => this.importOpen = true)
     }.width('100%').alignItems(VerticalAlign.Top)

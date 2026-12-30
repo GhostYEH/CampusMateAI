@@ -14,6 +14,7 @@ strong{font:700 25px KaiTi,serif;letter-spacing:2px}
 .bar{margin:15px 0}
 .courses{flex-wrap:wrap}
 button,select{font:inherit;font-size:14px;color:inherit;background:var(--paper);border:1px solid #c8d9d0;border-radius:10px;cursor:pointer;padding:8px 14px}
+button{border-radius:999px}
 select{min-width:300px;max-width:46vw;font-weight:bold}
 button:hover:not(:disabled){background:#e2f4eb;border-color:#84b8a9}
 button:disabled{cursor:default;opacity:.55}
@@ -40,13 +41,14 @@ h1{font-size:21px;margin:1px 0;font-weight:650;letter-spacing:1px}
 #head{font-size:16px;line-height:1.55;min-height:50px;font-weight:600;overflow-wrap:anywhere}
 #choices{display:grid;gap:7px;margin:12px 0}
 #choices button{display:flex;align-items:center;text-align:left;gap:10px;font-size:14px;line-height:1.45;min-height:43px;padding:7px 10px;overflow-wrap:anywhere}
-#choices em{background:#e9efea;color:#5e7970;min-width:26px;text-align:center;padding:2px;border-radius:6px;font:600 13px/22px monospace}
+#choices em{background:#e9efea;color:#5e7970;min-width:26px;text-align:center;padding:2px;border-radius:999px;font:600 13px/22px monospace}
 #choices .focus{background:#ecf8ef;border-color:#167668;box-shadow:inset 0 0 0 1px #167668}
 #choices .focus em,#choices .picked em{background:#167668;color:white}
 #choices .picked{color:#12675c;font-weight:600}
 #choices .submit{font-weight:bold;background:#fdf3d9;border-color:#d6a54a}
 #dial{gap:8px;margin-top:14px}
 #dial button{height:40px;padding:0 16px;font-size:22px}
+#dial :is(#prev,#next){padding:0;width:40px;flex:none}
 #dial #push{flex:1;background:var(--accent);font-size:15px;color:white;border:0}
 #dial #push:hover{background:#0c534a}
 #detail,#feedback,#notice{font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -95,7 +97,7 @@ summary{padding:13px 18px;cursor:pointer;font-weight:600}
 /* Keep the question legible even when the 3D viewport is small. */
 #prompt{font-size:13px;color:#4e7068;line-height:1.6;overflow-wrap:anywhere;margin:2px 0 9px;white-space:pre-line}
 #head{min-height:auto}
-#expand{position:absolute;right:12px;top:10px;padding:4px 10px;border:1px solid #ffffff4a;border-radius:8px;background:#123d38d9;color:white;font-size:12px}
+#expand{position:absolute;right:12px;top:10px;padding:4px 10px;border:1px solid #ffffff4a;background:#123d38d9;color:white;font-size:12px}
 #expand:hover:not(:disabled){background:#0c534a}
 .expanded{overflow:hidden}
 .expanded .world{position:fixed;inset:0;width:100vw;height:100dvh;max-height:none;z-index:30;aspect-ratio:auto;border-radius:0;background:#123840}
@@ -191,7 +193,7 @@ summary{padding:13px 18px;cursor:pointer;font-weight:600}
 #bars span{display:block;width:54%;background:#809eae;border-radius:6px 6px 0 0}
 #bars span.hit{background:#188372}
 #bars b{position:absolute;font-size:13px;bottom:-27px;white-space:nowrap;font-variant-numeric:tabular-nums}
-#hold,#physical,#createMath{background:#12675c;color:white;border:none;font-weight:600;border-radius:12px}
+#hold,#physical,#createMath{background:#12675c;color:white;border:none;font-weight:600;border-radius:999px}
 #hold,#physical{width:100%;padding:18px 0;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;font-size:17px}
 #hold.holding,#hold:active{background:#f1bd65;color:#173e36}
 #sampleStatus{font-size:14px;color:#144f48;text-align:center}

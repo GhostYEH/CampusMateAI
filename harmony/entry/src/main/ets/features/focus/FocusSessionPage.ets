@@ -142,10 +142,10 @@ export struct FocusSessionPage {
         Text('结束这段专注？').fontColor(this.palette().text).fontSize(16).fontWeight(FontWeight.Bold)
         Text('可以把当前任务步骤标记为完成，也可以只记录本次专注。').fontColor(this.palette().muted).fontSize(11).lineHeight(17)
         Row({ space: 8 }) {
-          Button('完成步骤并结束').layoutWeight(1).height(44).backgroundColor(this.palette().primary).fontColor('#FFFFFFFF').borderRadius(16).onClick(() => this.finishSessionWithPlan(true))
-          Button('仅结束专注').layoutWeight(1).height(44).backgroundColor(this.palette().soft).fontColor(this.palette().primary).borderRadius(16).onClick(() => this.finishSessionWithPlan(false))
+          Button('完成步骤并结束').layoutWeight(1).height(44).backgroundColor(this.palette().primary).fontColor('#FFFFFFFF').type(ButtonType.Capsule).onClick(() => this.finishSessionWithPlan(true))
+          Button('仅结束专注').layoutWeight(1).height(44).backgroundColor(this.palette().soft).fontColor(this.palette().primary).type(ButtonType.Capsule).onClick(() => this.finishSessionWithPlan(false))
         }.width('100%')
-        Button('继续专注').width('100%').height(40).backgroundColor(this.palette().background).fontColor(this.palette().muted).borderRadius(14).onClick(() => this.showFinishChoice = false)
+        Button('继续专注').width('100%').height(40).backgroundColor(this.palette().background).fontColor(this.palette().muted).type(ButtonType.Capsule).onClick(() => this.showFinishChoice = false)
       }.width('100%').padding(14).backgroundColor(this.glassSurface()).backdropBlur(this.glassBlur()).border({ width: 1, color: this.glassBorder() }).borderRadius(20).shadow({ radius: 20, color: this.glassShadow(), offsetY: 6 }).position({ bottom: 18 })
     }
   }
@@ -225,10 +225,10 @@ export struct FocusSessionPage {
             this.Timer();
             Row({ space: 10 }) {
               Button(this.isPaused() ? '继续' : '暂停').layoutWeight(1).height(50)
-                .backgroundColor(this.palette().primary).fontColor('#FFFFFFFF').borderRadius(19)
+                .backgroundColor(this.palette().primary).fontColor('#FFFFFFFF').type(ButtonType.Capsule)
                 .enabled(!this.actionPending).onClick(() => this.togglePause())
               Button('结束').layoutWeight(1).height(50).backgroundColor(this.palette().soft)
-                .fontColor(this.palette().primary).borderRadius(19).enabled(!this.actionPending)
+                .fontColor(this.palette().primary).type(ButtonType.Capsule).enabled(!this.actionPending)
                 .onClick(() => this.finishSession())
             }.width('100%')
             this.VoiceBar(); this.SensingCard(); this.ChatOverlay(); Blank().height(4)

@@ -379,7 +379,7 @@ textarea::placeholder {
   width: 100%;
   padding: 14px 16px;
   border: 1px solid rgba(84, 226, 255, 0.35);
-  border-radius: 13px;
+  border-radius: 999px;
   background: linear-gradient(100deg, rgba(84, 226, 255, 0.2), rgba(84, 226, 255, 0.07));
   color: #dffaff;
   font-weight: 700;
@@ -481,6 +481,11 @@ textarea::placeholder {
 }
 
 .error-banner button {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
   border: 0;
   background: transparent;
   color: #ffc2ca;
@@ -678,7 +683,7 @@ textarea::placeholder {
 .ghost-btn {
   padding: 9px 12px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 999px;
   background: rgba(255, 255, 255, 0.025);
   color: var(--muted);
   font-size: 11px;
@@ -824,7 +829,8 @@ textarea::placeholder {
   min-height: 72px;
   padding: 10px 12px;
   border: 1px solid rgba(84, 226, 255, 0.24);
-  border-radius: 15px;
+  border-radius: 24px;
+  corner-shape: superellipse(1.45);
   background:
     linear-gradient(145deg, rgba(84, 226, 255, 0.14), rgba(9, 15, 27, 0.92) 62%),
     var(--panel-solid);
@@ -841,7 +847,8 @@ textarea::placeholder {
   position: absolute;
   inset: 5px;
   border: 1px solid rgba(255, 255, 255, 0.045);
-  border-radius: 11px;
+  border-radius: 18px;
+  corner-shape: inherit;
   pointer-events: none;
 }
 

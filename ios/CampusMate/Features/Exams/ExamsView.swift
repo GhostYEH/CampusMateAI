@@ -355,7 +355,7 @@ struct ExamDetailView: View {
                     .foregroundStyle(palette.dangerText)
                     .frame(maxWidth: .infinity)
                     .frame(minHeight: 46)
-                    .background(palette.dangerText.opacity(0.10), in: RoundedRectangle(cornerRadius: 14))
+                    .background(palette.dangerText.opacity(0.10), in: Capsule())
             }
             .buttonStyle(.plain)
             .disabled(working)

@@ -384,7 +384,6 @@ fun NotificationsScreen(
                 },
                 enabled = !extracting && noticeText.isNotBlank(),
                 modifier = Modifier.fillMaxWidth().height(46.dp),
-                shape = RoundedCornerShape(10.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Primary)
             ) {
                 if (extracting) {
@@ -456,7 +455,6 @@ fun NotificationsScreen(
                             },
                             enabled = !result.saved,
                             modifier = Modifier.fillMaxWidth().height(48.dp),
-                            shape = RoundedCornerShape(8.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = Primary)
                         ) {
                             Text(if (result.saved) "已保存到待办" else "确认并保存", fontWeight = FontWeight.SemiBold)

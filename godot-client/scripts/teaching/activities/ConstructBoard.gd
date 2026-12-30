@@ -433,7 +433,7 @@ func _token_preview_style() -> StyleBoxFlat:
     style.bg_color = Palette.gold_light()
     style.border_color = Palette.gold()
     style.set_border_width_all(2)
-    style.set_corner_radius_all(10)
+    style.set_corner_radius_all(20)
     return style
 
 func _token_label(token_id: String) -> String:

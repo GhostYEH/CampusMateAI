@@ -326,8 +326,8 @@ private struct CourseBookBody: View {
             .foregroundStyle(ink)
             .frame(maxWidth: .infinity)
             .frame(height: 46)
-            .background(Color(hex: 0xF0E2CA), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color(hex: 0xBD9B72), lineWidth: 1))
+            .background(Color(hex: 0xF0E2CA), in: Capsule())
+            .overlay(Capsule().strokeBorder(Color(hex: 0xBD9B72), lineWidth: 1))
         }
         .buttonStyle(CampusPressStyle())
         .disabled(syncing)

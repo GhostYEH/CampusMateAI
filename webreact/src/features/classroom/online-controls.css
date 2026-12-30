@@ -1,0 +1,45 @@
+/* Shared by the campus and standalone inquiry classrooms. */
+.online-classroom :is(.online-generate, .online-primary, .online-quiet, .online-export, .online-device-toggle),
+.online-classroom :is(.online-experiments, .online-confidence) button,
+.online-classroom .online-track :is(.inquiry-tools > button, .inquiry-focus > button.inquiry-toggle),
+.online-classroom .study-desk .desk-header .desk-toggle,
+.online-classroom .experiment-workspace :is(.experiment-bench, .experiment-guide) button {
+  border-radius: 999px;
+}
+.online-classroom :is(.online-generate, .online-primary) { clip-path: none; }
+.online-classroom :is(.online-quiet, .online-export),
+.online-classroom .online-explain .online-primary {
+  border: 1px solid #225c5059;
+  padding-inline: 13px;
+}
+.online-classroom .online-header .online-quiet {
+  border-color: #ffda8c96;
+  background: #10343e;
+}
+.online-classroom .online-track :is(.inquiry-tools > button, .inquiry-focus > button.inquiry-toggle) {
+  border: 1px solid #ffda8c70;
+}
+.online-classroom :is(.online-experiments, .online-confidence) button {
+  border: 1px solid #9ba582;
+}
+.online-classroom .online-confidence button.selected { border-color: #197564; }
+
+/* Multi-line choices keep a straight reading edge even when the text wraps. */
+.online-classroom .online-examples button,
+.online-classroom .online-option,
+.online-classroom .online-readings .read,
+.online-classroom .experiment-workspace :is(.experiment-samples, .experiment-explain) button {
+  border-radius: 20px;
+  corner-shape: superellipse(1.45);
+}
+.online-classroom .online-examples button {
+  border: 1px solid #c19a5780;
+  padding: 9px 14px;
+}
+.online-classroom .online-examples button:hover { border-color: #73ad98; }
+.online-classroom .online-options { gap: 7px; }
+.online-classroom .online-option {
+  border: 1px solid #b3ae8a83;
+  padding-inline: 13px;
+}
+.online-classroom .online-option:is(.active, :hover:not(:disabled)) { border-color: #77a583; }

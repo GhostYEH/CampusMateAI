@@ -20,7 +20,6 @@ const motifs = {
   expand: 'M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5m0-11 6 6m4 4 6 6',
   close: 'M5 5l14 14M5 19 19 5',
   pigment: 'M12 2C10 6 5 10 5 15a7 7 0 1 0 14 0c0-5-5-9-7-13ZM12 6v12a4 4 0 0 0 4-4c0-2-3-6-4-8Z',
-  book: 'M12 6q-4-3-10-2v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15',
 }
 function icon(name) {
   return vector('svg', {viewBox:'0 0 24 24', fill:'none', stroke:'currentColor', 'stroke-width':name === 'compass' ? 1 : 1.7,
@@ -59,11 +58,18 @@ function drawing(title, paths) {
       used.add(fill)
     }
     const shape = vector('path',{d,fill:pigments[fill],class:'hewan-contour'})
+    // Edge-to-edge scenery fades into the live view. Never cut out a
+    // similarly coloured object in the drawing or modify the course data.
+    const strip = d.match(/^M 0 ([\d.]+) L 320 \1 L 320 ([\d.]+) L 0 \2 Z$/)
+    const edge = strip && (+strip[1] === 0 || +strip[2] === 180)
+    if (edge && (fill === 'sky' || fill === 'paper') && +strip[2]-strip[1] >= 90) {
+      shape.classList.add('hewan-wash')
+    } else if (edge) shape.classList.add('hewan-edge')
     if (fill !== 'none') shape.style.setProperty('--wash', 'url(#'+id+fill+')')
-    else svg.append(vector('path',{d,fill:'none',class:'hewan-outline'}))
+    else svg.append(vector('path',{d,fill:'none',class:edge?'hewan-outline hewan-edge':'hewan-outline'}))
     svg.append(shape)
     if (fill !== 'none' && fill !== 'sky' && fill !== 'paper') {
-      svg.append(vector('path',{d,fill:'url(#'+id+'lines)',stroke:'none',class:'hewan-hatching'}))
+      svg.append(vector('path',{d,fill:'url(#'+id+'lines)',stroke:'none',class:edge?'hewan-hatching hewan-edge':'hewan-hatching'}))
     }
   }
   return svg
@@ -155,7 +161,6 @@ export function coursePicture(card, onSelect) {
       passage.append(el)
       return {el,text}
     })
-    passage.prepend(icon('book'))
     const guide = node('img','hewan-guide')
     guide.alt = '河羽'
     guide.src = '/assets/campus/heyu/Heyu.svg'
@@ -178,7 +183,22 @@ export function coursePicture(card, onSelect) {
       art.append(caption,note)
       expanded.highlight(points[active].label)
     }
-    dialog.append(heading,art,passage)
+    const content = node('div','hewan-closeup')
+    content.append(art,passage)
+    dialog.append(heading,content)
+    dialog.onkeydown = event => {
+      if (!points.length || event.altKey || event.ctrlKey || event.metaKey) return
+      let index
+      if (event.key === 'ArrowRight') index = (active+1) % points.length
+      else if (event.key === 'ArrowLeft') index = (active+points.length-1) % points.length
+      else if (/^[1-3]$/.test(event.key)) index = Number(event.key)-1
+      if (index === undefined || index >= points.length) return
+      event.preventDefault()
+      event.stopPropagation()
+      select(index)
+      keys[index].focus({preventScroll:true})
+      if (content.scrollHeight > content.clientHeight) content.scrollTop = 0
+    }
     figure.append(dialog)
     dialog.onclose = () => {
       close.replaceWith(zoom)
@@ -199,6 +219,7 @@ export function coursePicture(card, onSelect) {
     }
     dialog.showModal()
     if (points.length) keys[active].focus({preventScroll:true})
+    content.scrollTop = 0
   }
   zoom.onclick = open
   svg.onclick = () => { if (!expanded) open() }

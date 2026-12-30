@@ -330,7 +330,6 @@ fun TaskDetailScreen(
                         },
                         enabled = editTitle.isNotBlank() && hasChanges,
                         modifier = Modifier.fillMaxWidth().height(50.dp),
-                        shape = RoundedCornerShape(5.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = JournalClay, disabledContainerColor = JournalClay.copy(alpha = .4f)),
                     ) {
                         Icon(Icons.Default.Save, null, modifier = Modifier.size(20.dp))
@@ -349,7 +348,7 @@ fun TaskDetailScreen(
                     }, color = JournalMuted, fontSize = 13.sp)
                     task.courseId?.let { courseId ->
                         Button(onClick = { onOpenCourse(courseId) },
-                            modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(5.dp),
+                            modifier = Modifier.fillMaxWidth().height(50.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = JournalBlue)) {
                             Text("打开原课程作业", fontWeight = FontWeight.Bold)
                         }
@@ -367,7 +366,7 @@ fun TaskDetailScreen(
                                     stampVisible = false
                                 }
                             }
-                        }, modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(5.dp),
+                        }, modifier = Modifier.fillMaxWidth().height(50.dp),
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = JournalClay)) {
                             Text("我已在课程中提交", fontWeight = FontWeight.Bold)
                         }
@@ -379,7 +378,7 @@ fun TaskDetailScreen(
                                 else repository.restoreTaskStrict(task.id)
                                 confirmationError = result.exceptionOrNull()?.message
                             }
-                        }, modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(5.dp),
+                        }, modifier = Modifier.fillMaxWidth().height(50.dp),
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = JournalClay)) {
                             Icon(Icons.Default.Undo, null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(7.dp))
@@ -392,7 +391,7 @@ fun TaskDetailScreen(
                         color = JournalMuted, fontSize = 12.sp)
                 } else {
                     if (task.done) OutlinedButton(onClick = { scope.launch { repository.toggleTask(task.id) } },
-                        modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(5.dp),
+                        modifier = Modifier.fillMaxWidth().height(50.dp),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = JournalClay)) {
                         Icon(Icons.Default.Undo, null, tint = JournalClay, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.width(8.dp))
@@ -403,7 +402,7 @@ fun TaskDetailScreen(
                             repository.toggleTask(task.id)
                             stampVisible = false
                         }
-                    }, modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(5.dp),
+                    }, modifier = Modifier.fillMaxWidth().height(50.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = JournalClay)) {
                         Icon(Icons.Default.CheckCircle, null, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.width(8.dp))

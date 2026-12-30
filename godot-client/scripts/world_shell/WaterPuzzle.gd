@@ -52,10 +52,10 @@ func setup(face: Font) -> void:
 		button.add_theme_color_override("font_pressed_color", INK)
 		button.add_theme_color_override("font_disabled_color", Color("#83a4a6"))
 		var tone := Color("#1a5257") if i < 2 else SEA
-		button.add_theme_stylebox_override("normal", _panel(tone, Color(accent, .54)))
-		button.add_theme_stylebox_override("hover", _panel(Color("#26656a"), accent))
-		button.add_theme_stylebox_override("pressed", _panel(accent, IVORY))
-		button.add_theme_stylebox_override("disabled", _panel(Color("#14333d"), Color("#2c4d55")))
+		button.add_theme_stylebox_override("normal", _panel(tone, Color(accent, .54), 30))
+		button.add_theme_stylebox_override("hover", _panel(Color("#26656a"), accent, 30))
+		button.add_theme_stylebox_override("pressed", _panel(accent, IVORY, 30))
+		button.add_theme_stylebox_override("disabled", _panel(Color("#14333d"), Color("#2c4d55"), 30))
 		button.pressed.connect(_press.bind(i))
 		_buttons.append(button)
 		add_child(button)
@@ -183,7 +183,7 @@ func _draw() -> void:
 	_text(Vector2(637, 348), _feedback, 23, GOLD if _hint >= 0 else MINT)
 	_text(Vector2(637, 381), _detail, 21, IVORY)
 	if _hint >= 0:
-		draw_style_box(_panel(Color.TRANSPARENT, GOLD, 14), _buttons[_hint].get_rect().grow(4))
+		draw_style_box(_panel(Color.TRANSPARENT, GOLD, 34), _buttons[_hint].get_rect().grow(4))
 
 func _landscape() -> void:
 	draw_style_box(_panel(Color("#164853"), Color("#407079"), 18), Rect2(0, 0, 590, 508))

@@ -340,7 +340,7 @@ fun FocusScreen(
                     showCustomDurationDialog = false
                 }, enabled = customDurationInput.toIntOrNull()?.let { it in 5..240 } == true,
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF9C633E)),
-                    shape = RoundedCornerShape(14.dp)) { Text("确定") }
+                    shape = CircleShape) { Text("确定") }
             },
             dismissButton = { PlainTextButton(onClick = { showCustomDurationDialog = false }) { Text("取消", color = FocusStudyPalette.Ink) } },
         )
@@ -442,9 +442,9 @@ private fun QuickFocusCard(
         listOf(FocusSessionMode.QUIET, FocusSessionMode.AI_COMPANION, FocusSessionMode.SMART_GUARD).forEach { option ->
             val selected = selectedMode == option
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp))
+                Modifier.fillMaxWidth().clip(CircleShape)
                     .background(if (selected) selectedPaper else Color(0xFFFFFCF4))
-                    .border(1.dp, if (selected) copper else FocusStudyPalette.Line, RoundedCornerShape(13.dp))
+                    .border(1.dp, if (selected) copper else FocusStudyPalette.Line, CircleShape)
                     .clickable { onSelectMode(option) }
                     .padding(horizontal = 12.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -463,7 +463,7 @@ private fun QuickFocusCard(
             onClick = onStart,
             enabled = canStart,
             modifier = Modifier.fillMaxWidth().height(52.dp),
-            shape = RoundedCornerShape(15.dp),
+            shape = CircleShape,
             colors = ButtonDefaults.buttonColors(
                 containerColor = wood,
                 contentColor = Color.White,
@@ -814,10 +814,10 @@ private fun FocusHallDialogue(
             GuideDialogueState.ASK_DURATION -> {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     listOf(25, 45, 60).forEach { minutes ->
-                        OutlinedButton(onClick = { onSelectMinutes(minutes) }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(16.dp)) { Text("$minutes 分钟") }
+                        OutlinedButton(onClick = { onSelectMinutes(minutes) }, modifier = Modifier.weight(1f)) { Text("$minutes 分钟") }
                     }
                 }
-                OutlinedButton(onClick = onCustom, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) { Text("自定义时长") }
+                OutlinedButton(onClick = onCustom, modifier = Modifier.fillMaxWidth()) { Text("自定义时长") }
             }
             GuideDialogueState.ASK_MODE -> FocusSessionMode.entries.forEach { option ->
                 HallDialogueChoice(
@@ -912,7 +912,7 @@ private fun FocusModeTabs(selected: FocusMode, enabled: Boolean, onSelect: (Focu
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(PrimarySoft).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         listOf(FocusMode.FOCUS, FocusMode.SHORT_BREAK, FocusMode.LONG_BREAK).forEach { item ->
             val active = item == selected
-            Surface(onClick = { if (enabled) onSelect(item) }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(18.dp), color = if (active) FocusBlue else Color.Transparent, enabled = enabled) { Row(Modifier.padding(vertical = 11.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) { Icon(if (item == FocusMode.FOCUS) Icons.Default.Timer else Icons.Default.NightlightRound, null, modifier = Modifier.size(16.dp), tint = if (active) Color.White else Muted); Spacer(Modifier.width(4.dp)); Text("${item.label} ${item.minutes} 分钟", color = if (active) Color.White else TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold) } }
+            Surface(onClick = { if (enabled) onSelect(item) }, modifier = Modifier.weight(1f), shape = CircleShape, color = if (active) FocusBlue else Color.Transparent, enabled = enabled) { Row(Modifier.padding(vertical = 11.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) { Icon(if (item == FocusMode.FOCUS) Icons.Default.Timer else Icons.Default.NightlightRound, null, modifier = Modifier.size(16.dp), tint = if (active) Color.White else Muted); Spacer(Modifier.width(4.dp)); Text("${item.label} ${item.minutes} 分钟", color = if (active) Color.White else TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold) } }
         }
     }
 }
@@ -944,7 +944,7 @@ private fun FocusVoiceAssistantCard(
                     Text(status, color = Muted, fontSize = 12.sp)
                 }
                 if (state.phase == FocusVoicePhase.IDLE || state.phase == FocusVoicePhase.ERROR) {
-                    Button(onClick = onEnable, shape = RoundedCornerShape(18.dp)) {
+                    Button(onClick = onEnable) {
                         Icon(Icons.Default.Mic, null, modifier = Modifier.size(17.dp))
                         Spacer(Modifier.width(5.dp))
                         Text("开启陪伴", fontSize = 12.sp)
@@ -1126,11 +1126,11 @@ private fun DebugLocalVisualTestControls(
             Text("仅 Debug：不连接后端，不创建或写入专注记录。", color = Muted, fontSize = 11.sp)
             if (active) {
                 Text("Debug 本地视觉测试运行中", color = FocusBlue, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                OutlinedButton(onClick = onStop, shape = RoundedCornerShape(12.dp)) {
+                OutlinedButton(onClick = onStop) {
                     Text("结束本地测试", color = FocusOrange, fontWeight = FontWeight.Bold)
                 }
             } else {
-                Button(onClick = onStart, shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(containerColor = FocusBlue)) {
+                Button(onClick = onStart, colors = ButtonDefaults.buttonColors(containerColor = FocusBlue)) {
                     Text("开始本地视觉测试", fontWeight = FontWeight.Bold)
                 }
             }
@@ -1194,11 +1194,11 @@ private fun DebugBehaviorDatasetControls(
             }
             Text(status, color = Muted, fontSize = 11.sp)
             if (captureState.isRunning) {
-                OutlinedButton(onClick = onStop, shape = RoundedCornerShape(12.dp)) {
+                OutlinedButton(onClick = onStop) {
                     Text("停止采集", color = FocusOrange, fontWeight = FontWeight.Bold)
                 }
             } else {
-                Button(onClick = onStart, shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(containerColor = FocusBlue)) {
+                Button(onClick = onStart, colors = ButtonDefaults.buttonColors(containerColor = FocusBlue)) {
                     Text("开始采集", fontWeight = FontWeight.Bold)
                 }
             }

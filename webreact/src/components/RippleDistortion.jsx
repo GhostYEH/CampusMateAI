@@ -66,6 +66,32 @@ function hexToRGB(hex) {
   return [(value >> 16 & 255) / 255, (value >> 8 & 255) / 255, (value & 255) / 255];
 }
 
+// The footer touches the viewport edge during a campus walk. Only allocate
+// its WebGL context, render targets and media when pixels actually enter view.
+function observeRipple(mount, start) {
+  if (!mount) return;
+  let effect;
+  let stopped = false;
+  function update(visible) {
+    if (stopped) return;
+    if (effect) effect.setVisible(visible);
+    else if (visible) effect = start(mount);
+  }
+  const observer = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(entries => {
+    const { isIntersecting, intersectionRect } = entries.at(-1);
+    update(isIntersecting && intersectionRect.width > 0 && intersectionRect.height > 0);
+  }, { threshold: [0, .0001] });
+  observer?.observe(mount);
+  const rect = mount.getBoundingClientRect();
+  update(!observer || (rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.right > 0 &&
+    rect.top < window.innerHeight && rect.left < window.innerWidth));
+  return () => {
+    stopped = true;
+    observer?.disconnect();
+    effect?.dispose();
+  };
+}
+
 export default function RippleDistortion({
   src,
   brushSize = 150,
@@ -95,9 +121,7 @@ export default function RippleDistortion({
   configRef.current = { brushSize, spread, fade, spacing, clickStrength, trigger, enabled,
     rings, tint, highlightColor, strength, swirl, dispersion, glint, tintAmount, grayscale };
 
-  useEffect(() => {
-    const mount = mountRef.current;
-    if (!mount) return undefined;
+  useEffect(() => observeRipple(mountRef.current, mount => {
     const initial = configRef.current;
     const reduceMotion = Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
     let renderer;
@@ -116,8 +140,7 @@ export default function RippleDistortion({
     const imageTexture = new Texture(gl, { generateMipmaps: false, minFilter: gl.LINEAR, magFilter: gl.LINEAR, wrapS: gl.CLAMP_TO_EDGE, wrapT: gl.CLAMP_TO_EDGE });
     let disposed = false;
     const useVideo = /\.(mp4|webm|ogg|mov|m4v)(\?|$)/i.test(src);
-    const initialRect = mount.getBoundingClientRect();
-    let isVisible = initialRect.bottom > 0 && initialRect.right > 0 && initialRect.top < window.innerHeight && initialRect.left < window.innerWidth;
+    let isVisible = true;
     let raf = 0;
     let previousTime = 0;
     let videoFrame = null;
@@ -126,7 +149,6 @@ export default function RippleDistortion({
     let requestRender = () => {};
     let updatePlayback = () => {};
     let mediaEl = null;
-    let mediaLoaded = false;
     // The video and the pointer have separate clocks. New frames invalidate
     // the texture, while ripples can animate at the full display refresh rate.
     const watchVideo = () => {
@@ -145,9 +167,7 @@ export default function RippleDistortion({
       videoFrame = null;
       mediaEl.pause();
     };
-    const ensureMediaLoaded = () => {
-      if (mediaLoaded || disposed) return;
-      mediaLoaded = true;
+    const loadMedia = () => {
       if (useVideo) {
         mediaEl = document.createElement("video");
         mediaEl.src = src;
@@ -178,7 +198,7 @@ export default function RippleDistortion({
         mediaEl.src = src;
       }
     };
-    if (isVisible) ensureMediaLoaded();
+    loadMedia();
 
     const offsets = new Float32Array(MAX_WAVES * 2);
     const scales = new Float32Array(MAX_WAVES * 2);
@@ -289,13 +309,12 @@ export default function RippleDistortion({
       } else pauseVideo();
       requestRender();
     };
-    const visibilityObserver = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(([entry]) => {
-      isVisible = Boolean(entry?.isIntersecting && (entry.intersectionRatio > 0 || entry.boundingClientRect.top < window.innerHeight));
-      if (isVisible) ensureMediaLoaded();
-      else if (raf) { cancelAnimationFrame(raf); raf = 0; previousTime = 0; }
+    function setVisible(visible) {
+      if (visible === isVisible) return;
+      isVisible = visible;
+      if (!visible && raf) { cancelAnimationFrame(raf); raf = 0; previousTime = 0; }
       updatePlayback();
-    }, { threshold: [0, 0.01] });
-    visibilityObserver?.observe(mount);
+    }
     const onVisibilityChange = () => updatePlayback();
     const onScroll = () => {
       if (!pauseOnScroll) return;
@@ -309,12 +328,11 @@ export default function RippleDistortion({
     if (pauseOnScroll) window.addEventListener("scroll", onScroll, { passive: true });
     updatePlayback();
     requestRender();
-    return () => {
+    function dispose() {
       disposed = true;
       cancelAnimationFrame(raf);
       window.clearTimeout(scrollResumeTimer);
       ro.disconnect();
-      visibilityObserver?.disconnect();
       document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("pointermove", onMove);
@@ -327,8 +345,9 @@ export default function RippleDistortion({
       }
       if (canvas.parentNode === mount) mount.removeChild(canvas);
       gl.getExtension("WEBGL_lose_context")?.loseContext();
-    };
-  }, [enabled, pauseOnScroll, quality, src]);
+    }
+    return { setVisible, dispose };
+  }), [enabled, pauseOnScroll, quality, src]);
 
   useEffect(() => {
     const uniforms = uniformsRef.current;

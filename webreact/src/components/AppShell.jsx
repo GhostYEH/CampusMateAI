@@ -94,6 +94,7 @@ export default function AppShell() {
 
   const isStudy = ["/study", "/island", "/plans", "/docs", "/statistics"].some((route) => location.pathname === route || location.pathname.startsWith(`${route}/`));
   const room = useMemo(() => roomFor(location.pathname), [location.pathname]);
+  const isCampusMap = /^\/home\/*$/i.test(location.pathname);
   const entrance = useRef(null);
   useLayoutEffect(() => {
     checkDestination(location.pathname, Boolean(room));
@@ -140,12 +141,12 @@ export default function AppShell() {
       <div className="app-content">
         <header className="topbar">
           <SearchBox disableEffects={motionPaused} />
-          <FloatingNav pendingCount={pendingCount} unreadCount={unreadCount} reduceMotion={motionPaused} onIntent={preloadRoute} />
+          {!isCampusMap && <FloatingNav pendingCount={pendingCount} unreadCount={unreadCount} reduceMotion={motionPaused} onIntent={preloadRoute} />}
           <TopbarGlass className="topbar-info-surface" width="auto" disableEffects={motionPaused} role="group" aria-label="账户与通知">
             <div className="topbar-info">
               <span className="topbar-date">{today}</span>
               <div className="topbar-actions">
-                <IconButton className="topbar-notification" aria-label="通知" onClick={() => navigate("/notifications")}>
+                <IconButton className="topbar-notification" aria-label="通知" data-unread={unreadCount > 0 || undefined} onClick={() => navigate("/notifications")}>
                   <Icon name="PhBell" size={18} />
                 </IconButton>
                 <button className="topbar-account" aria-label="个人中心" onClick={() => navigate("/profile")}>

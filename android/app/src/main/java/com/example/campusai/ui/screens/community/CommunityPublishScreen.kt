@@ -185,7 +185,6 @@ fun CommunityPublishScreen(
                 },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = !sending,
-                shape = RoundedCornerShape(12.dp),
             ) { Text(if (sending) "发布中…" else "确认发布") }
             Spacer(Modifier.height(24.dp))
         }

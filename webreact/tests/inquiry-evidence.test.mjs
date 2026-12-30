@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { frameStats } from "../src/features/inquiry/camera.js";
+import { createFrameGate, frameStats } from "../src/features/inquiry/camera.js";
 import { measureFace, sceneEvidence, profileTurn } from "../src/features/inquiry/focusEvidence.js";
 import { observation } from "../src/features/inquiry/reminder.js";
 
@@ -106,7 +106,9 @@ test("a visible hand and confident nearby phone must coincide, and raising a han
   };
   const sample = () => scene(eyes(), [pose], [person, phone]);
   assert.equal(sample().phone, false);
+  assert.equal(sample().handVisible, false);
   pose[16] = point(0.8, 0.8);
+  assert.equal(sample().handVisible, true);
   assert.equal(sample().phone, false);
   pose[16] = point(0.18, 0.8);
   assert.equal(sample().phone, true);
@@ -119,6 +121,45 @@ test("a visible hand and confident nearby phone must coincide, and raising a han
   assert.equal(observation(scene(empty, [pose])), "raised");
 });
 
+test("a weak landscape phone needs two different hands at the same box", () => {
+  const pose = body();
+  const box = { originX: 240, originY: 320, width: 160, height: 56 };
+  const device = { boundingBox: box, categories: [{ categoryName: "cell phone", score: 0.41 }] };
+  const detected = () => scene(eyes(), [pose], [person, device]).phone;
+  pose[15] = point(0.41, 0.74);
+  pose[19] = point(0.5, 0.71);
+  assert.equal(detected(), false);
+  pose[20] = point(0.89, 0.7);
+  assert.equal(detected(), false);
+  pose[20] = point(0.6, 0.71, 0.4);
+  assert.equal(detected(), false);
+  pose[20] = point(0.6, 0.71);
+  assert.equal(detected(), true);
+  device.categories[0].score = 0.25;
+  assert.equal(detected(), false);
+  device.categories[0] = { categoryName: "book", score: 0.99 };
+  assert.equal(detected(), false);
+});
+
+test("an eyeglass-sized box or upright writing tool under a deeply bowed head is not phone evidence", () => {
+  const pose = body();
+  const face = eyes();
+  const device = {
+    boundingBox: { originX: 285, originY: 120, width: 25, height: 35 },
+    categories: [{ categoryName: "cell phone", score: 0.86 }],
+  };
+  pose[19] = point(0.47, 0.28);
+  assert.equal(scene(face, [pose], [device]).phone, false);
+  device.boundingBox = { originX: 277, originY: 300, width: 70, height: 125 };
+  pose[19] = point(0.47, 0.74);
+  assert.equal(scene(face, [pose], [device]).phone, true);
+  const matrix = face.facialTransformationMatrixes[0].data;
+  matrix[6] = matrix[10] = Math.SQRT1_2;
+  const writing = scene(face, [pose], [device]);
+  assert.equal(writing.phone, false);
+  assert.equal(observation(writing), "down");
+});
+
 test("unusable contrast or lighting pauses analysis and same-mean frames can still differ", () => {
   const sample = pixels => frameStats({
     drawImage() {}, clearRect() {},
@@ -129,4 +170,15 @@ test("unusable contrast or lighting pauses analysis and same-mean frames can sti
   assert.equal(sample([220, 255]).usable, false);
   assert.equal(sample([80, 180]).usable, true);
   assert.notEqual(sample([80, 180]).signature, sample([180, 80]).signature);
+});
+
+test("camera and video replay stop timing on a frozen frame and reset between streams", () => {
+  const gate = createFrameGate();
+  const stats = { signature: 0, usable: true };
+  assert.equal(gate(stats, 0), null);
+  assert.equal(gate(stats, 2999), null);
+  assert.equal(gate(stats, 3000), "frozen");
+  assert.equal(gate({ ...stats, usable: false }, 3250), "light");
+  assert.equal(createFrameGate()(stats, 3500), null);
+  assert.equal(gate({ ...stats, signature: 1 }, 3500), null);
 });

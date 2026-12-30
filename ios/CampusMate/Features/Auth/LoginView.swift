@@ -256,7 +256,7 @@ struct LoginView: View {
                 .foregroundStyle(blueDeep)
                 .frame(maxWidth: .infinity)
                 .frame(height: 51)
-                .background(Color.white.opacity(0.96), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .background(Color.white.opacity(0.96), in: Capsule())
             }
             .buttonStyle(CampusPressStyle())
             .disabled(app.isSigningIn || username.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || password.isEmpty)

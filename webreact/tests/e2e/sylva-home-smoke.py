@@ -402,7 +402,7 @@ def run():
         assert background.evaluate("el => getComputedStyle(el).position") == "fixed"
         assert background.locator("iframe").count() == 0
         assert page.locator(".academy-label").count() == 7
-        assert page.locator(".campus-shortcuts button").count() == 5
+        assert page.locator(".campus-shortcuts, .floating-nav").count() == 0
         assert page.locator(".campus-wordmark").is_visible()
         quality = page.locator(".academy-quality")
         assert quality.inner_text() == "高清"
@@ -467,20 +467,16 @@ def run():
         page.keyboard.press("Escape")
         assert not page.locator(".campus-time-control").is_visible()
 
-        global_nav = page.locator(".floating-nav")
-        global_nav.wait_for(state="visible")
-        assert global_nav.locator(".floating-nav-button").count() == 10
-        assert global_nav.get_by_role("button", name="首页").get_attribute("aria-current") == "page"
-        assert global_nav.get_attribute("data-contrast") is None
-        assert global_nav.get_attribute("data-ogui-tone") is None
-        assert global_nav.locator(".floating-nav-glass").count() == 1
-        assert global_nav.locator(".sylva-liquid-plate, canvas").count() == 0
-        assert page.locator(".floating-nav-glass, .topbar-chrome-glass, .campus-journal, .sylva-agent-entry").evaluate_all(
+        page.locator(".heyu-trigger").click()
+        page.locator(".heyu-tabs").get_by_text("直达").click()
+        direct = page.get_by_role("navigation", name="校园直达")
+        assert direct.locator("button").count() == 10
+        for name in ("期末复习", "课程研究", "通知事务", "在线课堂"):
+            assert direct.get_by_role("button", name=name).is_visible()
+        assert page.locator(".topbar-chrome-glass, .campus-journal, .heyu-direct button").evaluate_all(
             "controls => controls.every(el => getComputedStyle(el).backdropFilter === 'none')"
         )
-        nav_color = page.locator(".floating-nav-button").first.evaluate("el => getComputedStyle(el).color")
-        assert nav_color and nav_color != "rgba(0, 0, 0, 0)", nav_color
-        print(f"global primary navigation color={nav_color}", flush=True)
+        page.keyboard.press("Escape")
 
         for row, title, route in [(0, "高等数学", "/profile/academic"), (1, "高等数学作业", "/tasks")]:
             page.locator(".campus-journal").click()
@@ -504,7 +500,7 @@ def run():
             page.set_viewport_size({"width": width, "height": height})
             box = background.bounding_box()
             assert abs(box["width"] - width) < 2 and abs(box["height"] - height) < 2
-            assert page.locator(".floating-nav").is_visible()
+            assert page.locator(".floating-nav").count() == 0
             assert page.locator(".campus-journal").is_visible()
             assert page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
             assert page.locator(".campus-view-switch > button + button, .academy-zoom button:not(.academy-quality)").evaluate_all(
@@ -566,8 +562,9 @@ def run():
             canvas = background.locator(".campus-canvas canvas")
             canvas.wait_for(timeout=45000)
             assert canvas.evaluate("el => el.width > 0 && el.height > 0")
-            assert page.locator(".campus-dock-item").count() >= 7
+            assert page.locator(".campus-dock-item, .floating-nav").count() == 0
             page.locator(".heyu-sandbox .heyu-trigger").click()
+            assert page.locator(".heyu-buildings button").count() > 7
             page.locator('[data-guide="library"]').click()
             assert "图书馆" in page.locator(".campus-focus-bar").inner_text()
             page.locator('button[aria-label="校园总览"]').click()

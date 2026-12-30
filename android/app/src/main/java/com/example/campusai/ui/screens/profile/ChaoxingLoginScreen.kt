@@ -102,7 +102,6 @@ fun ChaoxingLoginForm(
             },
             enabled = username.isNotBlank() && password.isNotBlank() && !isLoading,
             modifier = Modifier.fillMaxWidth().height(46.dp),
-            shape = RoundedCornerShape(14.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF22513F)),
         ) {
             if (isLoading) {

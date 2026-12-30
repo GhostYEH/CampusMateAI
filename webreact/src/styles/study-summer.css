@@ -111,7 +111,6 @@
 .study-summer-todos__footer { display: grid; gap: 4px; padding: 8px 12px 12px; border-top: 1px solid rgba(255,255,255,.07); }
 .study-summer-todos__footer button, .study-summer-todos__footer a { display: inline-flex; align-items: center; gap: 5px; padding: 4px; border: 0; color: rgba(215,239,131,.8); background: transparent; font-size: 11px; text-align: left; }
 .study-summer-todos__footer button:hover, .study-summer-todos__footer a:hover { color: var(--summer-primary); }
-.study-summer-timer strong { position: relative; }
 .study-summer-room .white-noise-control__copy strong { color: rgba(255, 255, 255, .88); }
 .study-summer-room .white-noise-control__copy span { color: rgba(255, 255, 255, .45); }
 .study-summer-room .white-noise-control__value { color: var(--summer-primary); }

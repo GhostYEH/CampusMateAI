@@ -1,18 +1,24 @@
 extends TeachingDialogueView
 ## The same in-world conversation handles an encounter, a follow-up question
 ## and a return visit. Only TeachingDirector may advance or award evidence.
-const INK := Color("#102e36")
-const SEA := Color("#c1ddd6")
-const GOLD := Color("#ffda92")
-const PAPER := Color("#f8f5e6")
-const ENGRAVING := preload("res://assets/river-etching.svg")
+const GOLD := Color("#ffda87")
+const PAPER := Color("#fffdf5")
+const SHADOW := Color("#0c1620cd")
 const GATE := "npc.anchor.central.guide"
 var _nameplate: Label
 var _badge: Label
 var _message: RichTextLabel
 var _reading := preload("res://scripts/teaching/CourseVisual.gd").new()
 var _illustrated := false
-var _actions: HBoxContainer
+var _actions: VBoxContainer
+var _replies := ScrollContainer.new()
+var _stage := Control.new()
+var _focus := ShaderMaterial.new()
+var _inspect: Button
+var _back: Button
+var _advance_arrow: Button
+var _exit: Button
+var _selected_reply := -1
 var _picks: GridContainer
 var _input_box: LineEdit
 var _choices: Array = []
@@ -43,170 +49,267 @@ var _world_task := false
 var _web_text := false
 var _recent_turn := ""
 var _walking_view := {}
+var _speaker: NPCInteractable
 
 func _ready() -> void:
     name = "WorldConversation"
-    set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
     visible = false
-    var skin := _style(INK,Color("#b9925b"),0.965)
-    skin.set_corner_radius_all(2)
-    skin.set_border_width_all(1)
-    skin.content_margin_left = 26
-    skin.content_margin_right = 26
-    skin.content_margin_top = 14
-    skin.content_margin_bottom = 14
-    add_theme_stylebox_override("panel",skin)
-    var stack := VBoxContainer.new()
-    stack.add_theme_constant_override("separation",10)
-    add_child(stack)
-    _title_strip = HBoxContainer.new()
-    _title_strip.add_theme_constant_override("separation",14)
-    stack.add_child(_title_strip)
-    var crest := Control.new()
-    crest.custom_minimum_size = Vector2(36, 40)
-    crest.draw.connect(_draw_compass.bind(crest))
-    _title_strip.add_child(crest)
-    _nameplate = _label(23, GOLD)
-    _title_strip.add_child(_nameplate)
-    _badge = _label(16,SEA)
-    _badge.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+    add_theme_stylebox_override("panel",StyleBoxEmpty.new())
+    add_child(_stage)
+    var world := ColorRect.new()
+    _focus.shader = preload("res://shaders/conversation_focus.gdshader")
+    world.material = _focus
+    world.mouse_filter = MOUSE_FILTER_IGNORE
+    _stage.add_child(world)
+    world.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+    _badge = _label(18,GOLD)
     _badge.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-    _title_strip.add_child(_badge)
+    _stage.add_child(_badge)
+    _title_strip = HBoxContainer.new()
+    _title_strip.alignment = BoxContainer.ALIGNMENT_END
+    _title_strip.add_theme_constant_override("separation",16)
+    _stage.add_child(_title_strip)
     _listen = _button("重听",_toggle_audio,_title_strip)
     _automatic = _button("自动  开",_toggle_auto,_title_strip)
     _listen.visible = OS.has_feature("web")
     _automatic.visible = _listen.visible
-    _button("离开  Esc",_leave,_title_strip)
+    _stage.add_child(_reading)
+    _reading.attach(_title_strip)
+    _back = _button("收起图解  Esc",_toggle_visual,_title_strip)
+    _exit = _button("离开  Esc",_leave,_title_strip)
+    _nameplate = _label(28,GOLD)
+    _nameplate.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    _nameplate.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+    _nameplate.draw.connect(_draw_name)
+    _stage.add_child(_nameplate)
     _message = RichTextLabel.new()
-    _message.size_flags_vertical = Control.SIZE_EXPAND_FILL
     _message.selection_enabled = true
     _message.add_theme_color_override("default_color",PAPER)
+    _message.add_theme_color_override("font_shadow_color",SHADOW)
+    _message.add_theme_color_override("font_outline_color",Color("#07132699"))
+    _message.add_theme_constant_override("outline_size",3)
+    _message.add_theme_constant_override("shadow_offset_y",2)
     _message.add_theme_constant_override("line_separation",7)
-    stack.add_child(_reading)
-    _reading.attach(_message)
-    # Give the learner time to inspect an annotation after the voice ends.
+    _message.add_theme_stylebox_override("normal",StyleBoxEmpty.new())
+    _stage.add_child(_message)
     _reading.annotation_opened.connect(func(label: String):
-        _auto_line = false
         _paint_line(_current_line, label if not label.is_empty() else _emphasis)
     )
+    _stage.add_child(_replies)
+    _replies.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+    _replies.follow_focus = true
+    var replies := VBoxContainer.new()
+    replies.size_flags_vertical = SIZE_EXPAND_FILL
+    replies.alignment = BoxContainer.ALIGNMENT_CENTER
+    replies.size_flags_horizontal = SIZE_EXPAND_FILL
+    replies.add_theme_constant_override("separation",12)
+    _replies.add_child(replies)
     _picks = GridContainer.new()
-    _picks.columns = 2
-    _picks.add_theme_constant_override("h_separation",10)
-    _picks.add_theme_constant_override("v_separation",6)
-    stack.add_child(_picks)
+    _picks.columns = 1
+    _picks.add_theme_constant_override("v_separation",5)
+    replies.add_child(_picks)
+    _actions = VBoxContainer.new()
+    _actions.add_theme_constant_override("separation",6)
+    replies.add_child(_actions)
+    _inspect = _button("查看图解",_toggle_visual,_stage)
+    _inspect.draw.connect(_draw_picture_icon)
+    _advance_arrow = _button("",_continue_line,_stage)
+    _advance_arrow.draw.connect(_draw_arrow)
     _input_box = LineEdit.new()
-    _input_box.custom_minimum_size.y = 46
-    _input_box.add_theme_font_size_override("font_size",20)
     _input_box.add_theme_color_override("font_color",PAPER)
     _input_box.add_theme_color_override("caret_color",GOLD)
-    _input_box.add_theme_color_override("font_placeholder_color",Color("#b5c9c6"))
+    _input_box.add_theme_color_override("font_placeholder_color",Color("#d3d7da"))
     var writing := StyleBoxFlat.new()
-    writing.bg_color = Color("#09232bf0")
-    writing.border_color = SEA
-    writing.border_width_bottom = 1
+    writing.bg_color = Color("#07142532")
+    writing.border_color = GOLD
+    writing.border_width_bottom = 2
     writing.content_margin_left = 12
     _input_box.add_theme_stylebox_override("normal",writing)
-    var focus := StyleBoxFlat.new()
-    focus.bg_color = Color.TRANSPARENT
-    focus.border_color = GOLD
-    focus.border_width_bottom = 2
-    _input_box.add_theme_stylebox_override("focus",focus)
+    _input_box.add_theme_stylebox_override("focus",StyleBoxEmpty.new())
     _input_box.text_submitted.connect(func(_value: String): _submit_input())
-    stack.add_child(_input_box)
-    _actions = HBoxContainer.new()
-    _actions.add_theme_constant_override("separation",18)
-    stack.add_child(_actions)
-    get_viewport().size_changed.connect(_fit)
+    _stage.add_child(_input_box)
+    get_viewport().size_changed.connect(_resize_view)
     _fit()
 
-func _draw_compass(crest: Control) -> void:
-    var center := crest.size / 2
-    crest.draw_arc(center,14,0,TAU,64,GOLD,1.5,true)
-    for i in 8:
-        var ray := Vector2.UP.rotated(i * PI / 4)
-        var end := center + ray * (18 if i % 2 == 0 else 9)
-        var fin := ray.orthogonal() * (4 if i % 2 == 0 else 2)
-        crest.draw_colored_polygon(PackedVector2Array([center,center+fin,end]), GOLD)
-        crest.draw_line(end,center-fin,GOLD,1,true)
+func _draw_name() -> void:
+    var font := _nameplate.get_theme_font("font")
+    var px := _nameplate.get_theme_font_size("font_size")
+    var width := font.get_string_size(_nameplate.text,HORIZONTAL_ALIGNMENT_CENTER,-1,px).x
+    if width > _nameplate.size.x - 120: return
+    for side in [-1,1]:
+        var at := _nameplate.size * .5 + Vector2(side * (width * .5 + 20),0)
+        var wing: Vector2 = Vector2.RIGHT * side * minf(px * 5,(_nameplate.size.x - width) * .42)
+        _nameplate.draw_primitive(PackedVector2Array([at,at+wing]),PackedColorArray([GOLD,Color(GOLD,0)]),PackedVector2Array())
+        _nameplate.draw_colored_polygon(PackedVector2Array([at+Vector2.UP*4,at+Vector2.RIGHT*4,at+Vector2.DOWN*4,at+Vector2.LEFT*4]),GOLD)
 
-func _draw() -> void:
-    # Fade into the slate beside the notes and keep the waterline at the rail.
-    var width := minf(size.x * 0.57, 610)
-    var extent := Vector2(width, width * ENGRAVING.get_height() / ENGRAVING.get_width())
-    var corner := size - Vector2(2,5)
-    var uv := PackedVector2Array([Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN])
-    var vertices := PackedVector2Array()
-    for point in uv: vertices.append(corner - extent + extent * point)
-    var tint := PackedColorArray([Color(1,1,1,0),Color(1,1,1,0.05),Color(1,1,1,0.49),Color(1,1,1,0)])
-    draw_polygon(vertices,tint,uv,ENGRAVING)
-    var brass := Color("#c19b62")
-    for edge in [3.0,size.y-4]:
-        draw_line(Vector2(1,edge),Vector2(size.x-1,edge),Color("#745035"),4)
-        draw_line(Vector2(1,edge-1),Vector2(size.x-1,edge-1),brass,1)
-    var rail := 70 if get_window().size.y <= 600 else 58
-    draw_line(Vector2(26,rail),Vector2(size.x-26,rail),Color("#dcb57761"))
-    for i in 25:
-        var x := size.x * 0.59 + i * 8
-        draw_line(Vector2(x,rail),Vector2(x,rail-(7 if i % 5 == 0 else 3)),Color("#dcb57780"))
+func _draw_picture_icon() -> void:
+    var scale_factor := _inspect.get_theme_font_size("font_size") / 19.
+    var at := Vector2(22 * scale_factor,_inspect.size.y * .5)
+    _inspect.draw_set_transform(at,0,Vector2.ONE * scale_factor)
+    at = Vector2.ZERO
+    var ink := GOLD if _inspect.is_hovered() else PAPER
+    _inspect.draw_polyline(PackedVector2Array([at+Vector2(-14,7),at+Vector2(-7,-4),at+Vector2(-1,2),at+Vector2(6,-9),at+Vector2(14,7),at+Vector2(-14,7)]),ink,2,true)
+    _inspect.draw_circle(Vector2(-4,-9),2.5,ink,true,-1,true)
+
+func _draw_arrow() -> void:
+    var p := _advance_arrow.size * .5
+    var tint := PAPER if _advance_arrow.is_hovered() else GOLD
+    _advance_arrow.draw_set_transform(p,0,Vector2.ONE * _advance_arrow.size.y/54.)
+    p = Vector2.ZERO
+    _advance_arrow.draw_colored_polygon(PackedVector2Array([p+Vector2(-11,-4),p+Vector2(11,-4),p+Vector2(0,5)]),tint)
+
+func _continue_line() -> void:
+    if _default_action.is_valid() and not _reading.visible: _default_action.call()
+
+func _toggle_visual() -> void:
+    if not _illustrated: return
+    # A voice completion already queued before the learner opened the image
+    # must not take them to another page, even after they come back.
+    _auto_line = false
+    _reading.visible = not _reading.visible
+    _fit()
 
 func _label(px: int, tint: Color) -> Label:
-    var text_label := Label.new()
-    text_label.add_theme_font_size_override("font_size",px)
-    text_label.add_theme_color_override("font_color",tint)
-    return text_label
+    var line := Label.new()
+    line.add_theme_font_size_override("font_size",px)
+    line.add_theme_color_override("font_color",tint)
+    line.add_theme_color_override("font_shadow_color",SHADOW)
+    line.add_theme_constant_override("shadow_offset_y",2)
+    line.add_theme_color_override("font_outline_color",Color("#05121e88"))
+    line.add_theme_constant_override("outline_size",3)
+    line.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    line.mouse_filter = MOUSE_FILTER_IGNORE
+    return line
 
-func _button(caption: String, callback: Callable, host: Container, primary := false) -> Button:
+func _button(caption: String, callback: Callable, host: Control, primary := false) -> Button:
     var b := Button.new()
     b.text = caption
-    b.focus_mode = Control.FOCUS_NONE
-    b.custom_minimum_size = Vector2(0,40)
-    b.add_theme_font_size_override("font_size",18)
-    b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-    for state in ["normal","hover","pressed"]:
-        var skin := StyleBoxFlat.new()
-        skin.bg_color = Color.TRANSPARENT if state == "normal" else Color("#39717295")
-        skin.content_margin_left = 10
-        skin.content_margin_right = 10
-        if host != _title_strip:
-            skin.border_width_bottom = 2 if primary or state != "normal" else 1
-            skin.border_color = GOLD if primary or state != "normal" else Color("#93bbb765")
-        b.add_theme_stylebox_override(state,skin)
-    b.add_theme_color_override("font_color",GOLD if primary else SEA)
-    b.add_theme_color_override("font_hover_color",PAPER)
+    b.focus_mode = FOCUS_NONE
+    b.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+    var option := host == _actions or host == _picks
+    var style := StyleBoxEmpty.new()
+    style.content_margin_left = 46 if option or host == _stage else 10
+    style.content_margin_right = 12
+    style.content_margin_top = 6
+    style.content_margin_bottom = 6
+    for state in ["normal","hover","pressed","disabled"]:
+        b.add_theme_stylebox_override(state,style)
+    b.add_theme_color_override("font_color",GOLD if primary else PAPER)
+    b.add_theme_color_override("font_hover_color",GOLD)
     b.add_theme_color_override("font_pressed_color",GOLD)
-    b.add_theme_color_override("font_disabled_color",Color("#87a1a0"))
+    b.add_theme_color_override("font_outline_color",SHADOW)
+    b.add_theme_constant_override("outline_size",4)
+    if option:
+        b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+        b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+        b.draw.connect(_draw_reply.bind(b,primary))
+        b.set_meta("primary",primary)
+        b.mouse_entered.connect(_select_reply.bind(-1))
     b.pressed.connect(callback)
     host.add_child(b)
     return b
 
+func _draw_reply(b: Button, primary: bool) -> void:
+    var active: bool = (b.is_hovered() and _selected_reply < 0) or b.is_pressed() or b.get_meta("chosen",false) == true
+    var scale_factor := b.get_theme_font_size("font_size") / 22.
+    var at := Vector2(20 * scale_factor,b.size.y * .5)
+    var pointed := active or (primary and _selected_reply < 0)
+    var ink := GOLD if pointed else PAPER
+    if active:
+        var tint := Color(GOLD,.16)
+        var length := b.size.x * .85
+        b.draw_polygon(PackedVector2Array([Vector2(0,at.y),Vector2(at.x,3),Vector2(length,3),Vector2(length,b.size.y-3),Vector2(at.x,b.size.y-3)]),
+            PackedColorArray([Color(tint,0),tint,Color(tint,0),Color(tint,0),tint]))
+    # A speech tail for a reply, a gilt pointer for the default response.
+    b.draw_set_transform(at,0,Vector2.ONE * scale_factor)
+    at = Vector2.ZERO
+    if pointed:
+        b.draw_colored_polygon(PackedVector2Array([at+Vector2(-7,-8),at+Vector2(7,0),at+Vector2(-7,8),at+Vector2(-4,0)]),ink)
+    else:
+        b.draw_arc(at,8.5,2.12,TAU+1.39,30,ink,2,true)
+        b.draw_polyline(PackedVector2Array([at+Vector2(-4,7),at+Vector2(-6,11),at+Vector2(2,8)]),ink,2,true)
+
+func _select_reply(index: int) -> void:
+    var buttons := _picks.get_children() + _actions.get_children()
+    if buttons.is_empty(): return
+    _selected_reply = index
+    if index >= 0: _auto_line = false
+    for i in buttons.size():
+        var b := buttons[i] as Button
+        b.set_meta("chosen",i == index)
+        b.add_theme_color_override("font_color",GOLD if i == index or (index < 0 and b.get_meta("primary")) else PAPER)
+        b.queue_redraw()
+        if i == index: _replies.ensure_control_visible(b)
+
 func _fit() -> void:
     var vp := get_viewport().get_visible_rect().size
     var compact := get_window().size.y <= 600
-    var half := minf((587.0 if _illustrated else 517.0) + (72 if compact else 0), vp.x * 0.47)
-    _message.add_theme_font_size_override("normal_font_size",24 if compact else 21)
-    _reading.set_compact(compact)
-    for bar in [_title_strip, _actions, _picks]:
-        for control in bar.get_children():
-            if control is Button:
-                control.add_theme_font_size_override("font_size",22 if compact else 18)
-                control.custom_minimum_size.y = 52 if compact or bar == _picks else 40
-    offset_left = -half
-    offset_right = half
-    offset_bottom = -26
-    var h := 378.0 if _illustrated else 242.0
-    if _input_box.visible: h = 244 if _mode == "question" else 277
-    if _picks.visible:
-        if _mode=="gate_list":
-            h = 259 if _choices.size()<=2 else 327
-        else:
-            h = 335 if _current_line.length()<=80 else 406
-            if _choices.size()<=2: h -= 48
-            for choice in _picks.get_children():
-                if choice.text.length()>23:
-                    h += 45
-                    break
-    offset_top = offset_bottom - minf(h + (54 if compact else 0), vp.y * 0.78)
-    queue_redraw()
+    var portrait := vp.y > vp.x
+    var px := clampi(roundi(vp.y * .022),32,56) if portrait else (29 if compact else 24)
+    var small := roundi(px * .84)
+    var inspecting := _reading.visible
+    var margin := roundf(minf(vp.x * .04,px * 2.2))
+    var row := px * (2.65 if portrait else 2.25)
+    var space := vp.x - margin * 2
+    _title_strip.position = Vector2(margin,margin * .4)
+    _title_strip.size = Vector2(space,row)
+    _exit.visible = not inspecting
+    _back.visible = inspecting
+    _reading.show_colour_control(inspecting)
+    _inspect.visible = _illustrated and not inspecting
+    _badge.visible = not inspecting
+    _inspect.text = "查看图解" if portrait else "查看图解   V"
+    _badge.add_theme_font_size_override("font_size",small)
+    _badge.position = _title_strip.position
+    _badge.size = Vector2(space * (.33 if portrait and OS.has_feature("web") else .48),row)
+    _nameplate.add_theme_font_size_override("font_size",roundi(px * 1.19))
+    _message.add_theme_font_size_override("normal_font_size",px)
+    _message.add_theme_constant_override("line_separation",roundi(px * .32))
+    _input_box.add_theme_font_size_override("font_size",px)
+    for button in _title_strip.get_children() + [_inspect]:
+        button.add_theme_font_size_override("font_size",small)
+        button.custom_minimum_size.y = row
+    _inspect.get_theme_stylebox("normal").content_margin_left = small * 2.4
+    for button in _actions.get_children() + _picks.get_children():
+        button.add_theme_font_size_override("font_size",roundi(px * .91))
+        button.custom_minimum_size.y = row
+        button.get_theme_stylebox("normal").content_margin_left = px * 1.85
+    var width := minf(space,px * 42)
+    var text_h := minf(vp.y * .24,px * (6.5 if _current_line.length() > 105 or portrait else 4.95))
+    var bottom := vp.y - row
+    var input_h := row + 12 if _input_box.visible else 0.
+    var name_y := bottom - text_h - row - input_h
+    _nameplate.position = Vector2((vp.x-width)*.5,name_y)
+    _nameplate.size = Vector2(width,row)
+    _nameplate.queue_redraw()
+    _message.position = _nameplate.position + Vector2(0,row)
+    _message.size = Vector2(width,text_h)
+    _input_box.position = Vector2(_nameplate.position.x,bottom - row)
+    _input_box.size = Vector2(width,row)
+    _advance_arrow.visible = _default_action.is_valid() and not inspecting and not _input_box.visible
+    _advance_arrow.position = Vector2(vp.x*.5 - 60,bottom)
+    _advance_arrow.size = Vector2(120,row)
+    var top := _title_strip.position.y + row + 10
+    var area := name_y - top
+    _focus.set_shader_parameter("reading",inspecting)
+    _focus.set_shader_parameter("subtitle_y",name_y/vp.y)
+    _focus.set_shader_parameter("portrait",portrait)
+    _replies.visible = not inspecting
+    if inspecting:
+        _reading.fit(Rect2(margin,top,space,area-12),small)
+    else:
+        _inspect.position = Vector2(margin,top if portrait else name_y - row - 12)
+        _inspect.size = Vector2(px * (6.5 if portrait else 8),row)
+        var w := minf(vp.x * .405,px * (24 if _picks.visible else 14))
+        var h := area
+        if portrait:
+            w = space if _picks.visible else minf(space,px * 14)
+            h = minf(area - row, vp.y * .32)
+        _focus.set_shader_parameter("reply_x",1. - (w + margin)/vp.x)
+        _replies.get_child(0).alignment = BoxContainer.ALIGNMENT_END if portrait else BoxContainer.ALIGNMENT_CENTER
+        _replies.size = Vector2(w,h)
+        _replies.position = Vector2(vp.x - margin - w,name_y - h)
 
 func _wipe(host: Node) -> void:
     for n in host.get_children():
@@ -220,6 +323,8 @@ func _panel(mode: String, tag: String) -> void:
     _mode = mode
     _default_action = Callable()
     _choices.clear()
+    _selected_reply = -1
+    _replies.scroll_vertical = 0
     _wipe(_actions)
     _wipe(_picks)
     _picks.visible = false
@@ -234,7 +339,7 @@ func _respond(label: String, action: Callable) -> void:
     var button := _button(label,action,_picks)
     button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-    button.custom_minimum_size = Vector2(325,52)
+    button.custom_minimum_size = Vector2(0,52)
     button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     _picks.visible = true
     _fit()
@@ -256,6 +361,7 @@ func _say(text: String, highlight := "", continues := false) -> void:
 
 func _paint_line(text: String, highlight: String) -> void:
     _message.clear()
+    _message.push_paragraph(HORIZONTAL_ALIGNMENT_CENTER)
     var pos := text.find(highlight) if not highlight.is_empty() else -1
     if pos < 0 and _lesson != null and not _mode.begins_with("gate"):
         # 只标出这句话里确实出现的词，不把模型提供的标记当作富文本。
@@ -277,11 +383,10 @@ func _paint_line(text: String, highlight: String) -> void:
     else:
         _message.add_text(text.left(pos))
         _message.push_color(GOLD)
-        _message.push_underline()
         _message.add_text(highlight)
         _message.pop()
-        _message.pop()
         _message.add_text(text.substr(pos+highlight.length()))
+    _message.pop()
     _message.scroll_to_line(0)
 
 func _stop_voice() -> void:
@@ -336,17 +441,41 @@ func _frame_conversation() -> void:
     if not npc.has("position"): return
     var bearing: Vector3 = player.global_position - WorldAdapter.vec3(npc.position)
     if bearing.length()>5.0: return
+    for actor in get_tree().get_nodes_in_group("interactable"):
+        if actor is NPCInteractable and actor.npc_id == _npc_id:
+            _speaker = actor
+            _speaker.set_conversation(true)
+            break
     _walking_view = {"heading":camera.get("heading"),"pitch":camera.get("pitch"),"distance":camera.get("distance")}
-    # Leave room for the mentor and their marker at the edge of a phone.
+    if "conversation_pan" in camera: _walking_view.conversation_pan = camera.conversation_pan
+    _compose_view(camera,bearing)
+
+func _resize_view() -> void:
+    _fit()
+    if _walking_view.is_empty(): return
+    var camera := get_viewport().get_camera_3d()
+    if camera != null and camera.get("target") is Node3D:
+        _compose_view(camera,camera.target.global_position - WorldAdapter.vec3(WorldAdapter.get_npc(_npc_id).position))
+
+func _compose_view(camera: Camera3D, bearing: Vector3) -> void:
+    # Keep both characters in frame when a touch display rotates.
     var width_factor := smoothstep(.46,.82,get_viewport_rect().size.aspect())
-    camera.set("distance",lerpf(7.6,5.0,width_factor))
-    camera.set("pitch",15.0)
+    camera.set("distance",lerpf(4.7,3.25,width_factor))
+    camera.set("pitch",10.0)
     # Keep the mentor on the same side of the student as we move closer.
     var direct := rad_to_deg(atan2(bearing.x,bearing.z))
     var side := 1.0 if wrapf(_walking_view.heading-direct,-180.,180.) > 0.0 else -1.0
-    camera.set("heading",direct+side*lerpf(26.0,35.0,width_factor))
+    var angle := side * lerpf(26.0,35.0,width_factor)
+    camera.set("heading",direct+angle)
+    if _walking_view.has("conversation_pan"):
+        var to_npc := Vector2(bearing.x,bearing.z).length()
+        var across := sin(deg_to_rad(angle)) * to_npc
+        var depth: float = camera.distance + cos(deg_to_rad(angle)) * to_npc
+        camera.conversation_pan = Vector2(atan2(across,depth)*.5 + width_factor*.12,(1.-width_factor)*.19)
 
 func _restore_view() -> void:
+    if is_instance_valid(_speaker): _speaker.set_conversation(false)
+    _speaker = null
     var camera := get_viewport().get_camera_3d()
     if camera!=null and camera.has_method("face"):
         for prop in _walking_view: camera.set(prop,_walking_view[prop])
@@ -356,23 +485,39 @@ func close_panel() -> void:
     if not visible: return
     _reading.clear_visual()
     _illustrated = false
-    _restore_view()
     _close_input()
     _call_id += 1
     _stop_voice()
     _page_signature = ""
     _input_box.release_focus()
     visible = false
+    _restore_view()
     _mode = ""
 
 func _unhandled_input(event: InputEvent) -> void:
     if not visible or not (event is InputEventKey) or not event.pressed or event.echo: return
     var key: Key = event.keycode
-    if key==KEY_ESCAPE:
+    if _illustrated and (key == KEY_V or (_reading.visible and key == KEY_ESCAPE)):
+        _toggle_visual()
+    elif _reading.visible:
+        if key >= KEY_1 and key <= KEY_3:
+            _reading.activate_point(key - KEY_1)
+        elif key in [KEY_LEFT,KEY_RIGHT]:
+            _reading.cycle_point(1 if key == KEY_RIGHT else -1)
+        elif key not in [KEY_ENTER,KEY_KP_ENTER,KEY_Q]: return
+    elif key==KEY_ESCAPE:
         _leave()
     elif _input_box.visible:
         if key in [KEY_ENTER,KEY_KP_ENTER]: _submit_input()
         else: return
+    elif key in [KEY_UP,KEY_DOWN]:
+        var count := _picks.get_child_count() + _actions.get_child_count()
+        if count > 0:
+            var next := _selected_reply + (1 if key == KEY_DOWN else -1)
+            if _selected_reply < 0: next = 0 if key == KEY_DOWN else count - 1
+            _select_reply(posmod(next,count))
+    elif key in [KEY_ENTER,KEY_KP_ENTER] and _selected_reply >= 0:
+        (_picks.get_children() + _actions.get_children())[_selected_reply].pressed.emit()
     elif key in [KEY_ENTER,KEY_KP_ENTER] and _default_action.is_valid():
         _default_action.call()
     elif key>=KEY_1 and key<=KEY_4 and key-KEY_1 < _choices.size():
@@ -624,6 +769,7 @@ func _restore_turn() -> void:
     show_step(_runtime.step_index,_last_step)
 
 func _ask() -> void:
+    if _runtime == null: return
     if _mode not in ["question","reply","thinking"]:
         _recent_turn = _current_line.left(320)
     var review := _runtime.current_kind()=="summary"
@@ -645,6 +791,7 @@ func _begin_input() -> void:
         var js := "window.riverInput?.open(%s,%d)" % [JSON.stringify(_input_box.placeholder_text),_input_box.max_length]
         _web_text = str(JavaScriptBridge.eval(js+" ? 'ready' : 'missing'",true))=="ready"
         if _web_text:
+            _input_box.self_modulate.a = 0.
             _layout_input()
             call_deferred("_layout_input")
             return
@@ -658,6 +805,7 @@ func _layout_input() -> void:
 
 func _close_input() -> void:
     if _web_text: JavaScriptBridge.eval("window.riverInput.close()",true)
+    _input_box.self_modulate.a = 1.
     _web_text = false
 
 func _preset(value: String) -> void:
@@ -714,6 +862,24 @@ func _submit_input() -> void:
     _recent_turn = ("你问："+text.left(110)+"\n我说："+str(reply.reply).left(180)+"\n"+_recent_turn).left(420)
     _say(str(reply.reply))
 
+
+# Ambient neighbours share the same framing and controls. The HUD retains
+# ownership of scripted branches, quest callbacks and their save effects.
+func open_encounter(npc_id: String, speaker: String, line: String, options: Array) -> void:
+    _call_id += 1
+    _lesson = null
+    _runtime = null
+    _npc_id = npc_id
+    _frame_conversation()
+    _nameplate.text = speaker
+    visible = true
+    _panel("encounter","")
+    for option in options:
+        if not option is Dictionary: continue
+        var callback: Callable = option.get("callback",Callable())
+        _reply(str(option.get("text","继续")),callback if callback.is_valid() else _leave,not _default_action.is_valid())
+    if not _default_action.is_valid(): _reply("下次见",_leave,true)
+    _say(line)
 
 func open_directions(npc_id: String) -> void:
     _call_id += 1

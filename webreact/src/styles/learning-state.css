@@ -100,7 +100,6 @@
 .ls-btn { background: var(--wash, #f5f7fb); color: var(--ink, #182134); }
 .ls-btn--primary { background: var(--blue, #3267d6); color: #fff; }
 .ls-btn--danger { background: var(--red, #d45d63); color: #fff; }
-.ls-btn--ghost { background: transparent; color: var(--muted, #6e788b); }
 .ls-btn--sm { min-height: 32px; padding: 4px 10px; font-size: 13px; }
 .ls-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .ls-link-btn { background: transparent; color: var(--blue, #3267d6); padding: 4px 8px; min-height: 32px; }

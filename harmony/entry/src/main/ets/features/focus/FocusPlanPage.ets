@@ -39,7 +39,7 @@ export struct FocusPlanPage {
               Text(this.plan.goal).fontColor(this.palette().muted).fontSize(12).lineHeight(18)
               Divider().color(this.palette().line)
               ForEach(this.plan.steps, (step: FocusPlanStep) => this.Step(step), (step: FocusPlanStep): string => step.stepNumber.toString())
-              Button('按当前步骤开始专注').width('100%').height(50).backgroundColor(this.palette().primary).fontColor('#FFFFFFFF').borderRadius(18).onClick(() => this.onStartCurrent())
+              Button('按当前步骤开始专注').width('100%').height(50).backgroundColor(this.palette().primary).fontColor('#FFFFFFFF').type(ButtonType.Capsule).onClick(() => this.onStartCurrent())
             }.width('100%').padding(16).backgroundColor(this.palette().glass.surface).backdropBlur(this.palette().glass.backdropBlur).border({ width: 1, color: this.palette().glass.highlight }).shadow({ radius: 16, color: this.palette().glass.shadow, offsetY: 4 }).border({ width: 1, color: this.palette().glass.border }).borderRadius(22)
           } else {
             Text('从待办中选择一项，CampusMate 会生成可执行步骤。').fontColor(this.palette().muted).fontSize(12).lineHeight(18).width('100%')

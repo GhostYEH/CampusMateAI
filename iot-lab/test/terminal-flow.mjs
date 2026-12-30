@@ -206,18 +206,28 @@ await browserTest(lab,async page=>{
     }
     await page.locator('#file').setInputFiles({name:'book.json',mimeType:'application/json',
       buffer:Buffer.from(JSON.stringify(illustrated))})
+    const gameBounds=()=>page.locator('#game').boundingBox()
+    const docked=await gameBounds()
     await tap('.hewan-spot:last-child')
     await see('.hewan-spread[open] .hewan-plate-note','要更换的电阻')
     await see('.hewan-passage mark','电阻')
     await visible('.hewan-spread .hewan-plate-note')
-    const engraving=await page.locator('.hewan-passage').evaluate(async el=>{
-      const url=getComputedStyle(el).backgroundImage.match(/url\("([^"]+)"\)/)[1]
-      const image=new Image()
-      image.src=url
-      await image.decode()
-      return image.naturalWidth
+    const view=await page.locator('dialog.hewan-spread').evaluate(async dialog=>{
+      const guide=dialog.querySelector('.hewan-guide')
+      await guide.decode()
+      const stages=[dialog,...dialog.querySelectorAll('.hewan-rail,.hewan-plate,.hewan-passage')]
+      return {
+        guide:guide.naturalWidth,
+        blur:getComputedStyle(dialog,'::backdrop').backdropFilter,
+        clear:stages.every(el=>{
+          const css=getComputedStyle(el)
+          return css.backgroundImage==='none' && css.backgroundColor==='rgba(0, 0, 0, 0)' && css.boxShadow==='none'
+        }),
+      }
     })
-    assert(engraving>0)
+    assert(view.guide>0 && view.clear)
+    assert.match(view.blur,/blur\(/)
+    assert.deepEqual(await gameBounds(),{x:0,y:0,...page.viewportSize()})
     await tap('.hewan-pigment')
     await page.locator('.hewan-plate.hewan-original').waitFor()
     await tap('.hewan-pigment')
@@ -227,6 +237,7 @@ await browserTest(lab,async page=>{
     await snap('illustrated-book')
     await tap('.hewan-fold')
     await page.locator('.hewan-spread').waitFor({state:'detached'})
+    assert.deepEqual(await gameBounds(),docked)
     assert.equal(await page.locator('.hewan-spot').first().getAttribute('aria-pressed'),'true')
     const reexport=page.waitForEvent('download')
     await tap('#studyPack')

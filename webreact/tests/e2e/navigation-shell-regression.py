@@ -108,20 +108,23 @@ def run():
         install_session_and_api_fixtures(page)
         page.goto(f"{BASE_URL}/home", wait_until="domcontentloaded")
         page.locator(".academy-viewport").wait_for()
+        assert page.locator(".floating-nav, .campus-shortcuts").count() == 0
+        page.locator(".heyu-trigger").click()
+        page.locator(".heyu-tabs").get_by_text("直达").click()
+        direct = page.get_by_role("navigation", name="校园直达")
+        assert direct.locator("button").count() == 10
+        direct.get_by_role("button", name="待办与作业").press("Enter")
+        page.wait_for_url("**/tasks")
+        page.locator('.room-stage[data-status="ready"]').wait_for()
         before = assert_controls(page, 1440, 900)
-        home_surface = surface_signature(page)
-        assert float(home_surface[2].removesuffix("px")) >= bounds(page, ".floating-nav-glass")["height"] / 2
+        room_surface = surface_signature(page)
+        assert float(room_surface[2].removesuffix("px")) >= bounds(page, ".floating-nav-glass")["height"] / 2
         tasks = page.locator('.floating-nav-button[aria-label="待办与作业"]')
         tasks.hover()
         assert before == assert_controls(page, 1440, 900), "悬停时导航位置或尺寸变化"
         if path := os.environ.get("NAV_SCREENSHOT_PATH"):
             page.screenshot(path=path, clip={"x": 0, "y": 0, "width": 1440, "height": 96})
-        tasks.click()
-        page.wait_for_url("**/tasks")
-        page.locator('.room-stage[data-status="ready"]').wait_for()
         assert tasks.get_attribute("aria-current") == "page"
-        room_surface = surface_signature(page)
-        assert room_surface[2] == "12px" and room_surface != home_surface
         page.keyboard.press("Control+k")
         page.locator(".topbar-search input:focus").wait_for()
         assert bounds(page, ".search-wrap")["width"] >= 250

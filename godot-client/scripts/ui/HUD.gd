@@ -76,6 +76,10 @@ func _build_teaching() -> void:
 	teaching.setup(self)
 	teaching_dialogue = preload("res://scripts/teaching/WorldConversation.gd").new() if WorldAdapter.is_shell() else TeachingDialogueView.new()
 	root.add_child(teaching_dialogue)
+	if WorldAdapter.is_shell():
+		teaching_dialogue.visibility_changed.connect(func():
+			toast_panel.visible = not teaching_dialogue.visible and not toast_timer.is_stopped()
+		)
 	activity_workspace = ActivityWorkspace.new()
 	root.add_child(activity_workspace)
 	teaching.lesson_started.connect(_on_lesson_started)
@@ -193,6 +197,7 @@ func _load_theme() -> void:
 	theme.set_stylebox("pressed", "Button", _style(Palette.gold_light(), Palette.gold(), 1.0))
 	theme.set_stylebox("disabled", "Button", _style(Palette.stone(), Palette.stone_dark(), 0.65))
 	theme.set_color("font_disabled_color", "Button", Palette.stone_dark())
+	preload("res://scripts/ui/ButtonShape.gd").apply_theme(theme, Palette.teal_dark())
 
 func _build_root() -> void:
 	root = Control.new()
@@ -511,13 +516,11 @@ func modal_open() -> bool:
 func show_toast(text: String) -> void:
 	if WorldAdapter.is_shell() and text == "任务开始：初识河湾学苑":
 		return
-	toast_label.text = text
-	toast_panel.visible = true
-	toast_timer.start()
+	_show_toast_direct(text)
 
 func _show_toast_direct(text: String) -> void:
 	toast_label.text = text
-	toast_panel.visible = true
+	toast_panel.visible = not (WorldAdapter.is_shell() and teaching_dialogue != null and teaching_dialogue.visible)
 	toast_timer.start()
 
 func _hide_toast() -> void:
@@ -601,7 +604,12 @@ func _open_cheng_dialogue(name: String) -> void:
 		{"text": "继续整备", "callback": close_modal}
 	])
 
-func _show_dialogue(speaker: String, body: String, options: Array) -> void:
+func _show_dialogue(speaker: String, body: String, options: Array, npc_id := "") -> void:
+	if not npc_id.is_empty() and WorldAdapter.is_shell():
+		prompt_panel.hide()
+		_set_player_input(false)
+		teaching_dialogue.call("open_encounter",npc_id,speaker,body,options)
+		return
 	_clear_children(dialogue_options)
 	dialogue_speaker.text = speaker
 	dialogue_body.text = body
@@ -965,7 +973,7 @@ func open_generic_dialogue(npc_id: String) -> void:
 		var options: Array = [_quest_offer_option(npc)]
 		if WorldAdapter.is_shell() and teaching_dialogue != null and teaching_dialogue.has_method("open_directions"):
 			options.push_front({"text":"附近有线索吗？","callback":_ask_local.bind(npc_id)})
-		_show_dialogue(str(npc.get("name", "NPC")), bark, options)
+		_show_dialogue(str(npc.get("name", "NPC")), bark, options,npc_id)
 		return
 	_dialogue_state = {"dialogue": dialogue, "npcId": npc_id}
 	_show_generic_node(str(dialogue.get("startNodeId", "")))
@@ -1005,7 +1013,7 @@ func _show_generic_node(node_id: String) -> void:
 		else:
 			var npc := WorldAdapter.get_npc(str(_dialogue_state.get("npcId", "")))
 			options.append(_quest_offer_option(npc))
-	_show_dialogue(speaker, body, options)
+	_show_dialogue(speaker, body, options,str(_dialogue_state.get("npcId","")))
 
 func _on_generic_choice(effects: Array, next_id: String) -> void:
 	for effect_value in effects:
@@ -1016,7 +1024,7 @@ func _on_generic_choice(effects: Array, next_id: String) -> void:
 		_show_generic_node(next_id)
 	else:
 		var npc := WorldAdapter.get_npc(str(_dialogue_state.get("npcId", "")))
-		_show_dialogue(str(npc.get("name", "NPC")), "对话结束。", [_quest_offer_option(npc)])
+		_show_dialogue(str(npc.get("name", "NPC")), "对话结束。", [_quest_offer_option(npc)],str(_dialogue_state.get("npcId","")))
 
 func _on_generic_next(next_id: String) -> void:
 	if next_id != "":

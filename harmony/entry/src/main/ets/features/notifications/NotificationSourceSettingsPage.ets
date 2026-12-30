@@ -97,7 +97,7 @@ export struct NotificationSourceSettingsPage {
                 .layoutWeight(1).height(44).fontSize(13).fontColor(this.palette().text)
                 .backgroundColor(this.palette().background).borderRadius(11)
                 .onChange((value: string) => this.newGroupName = value)
-              Button('添加').height(44).backgroundColor(this.palette().primary).fontColor('#FFFFFFFF').borderRadius(11)
+              Button('添加').height(44).backgroundColor(this.palette().primary).fontColor('#FFFFFFFF').type(ButtonType.Capsule)
                 .enabled(this.newGroupName.trim().length > 0).onClick(() => this.addGroup())
             }.width('100%')
 

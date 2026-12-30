@@ -111,7 +111,7 @@ fun CommunityScreen(
                 Text("校园论坛", color = TextPrimary, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                 Text("提问 / 招募 / 带价帮忙", color = Muted, fontSize = 12.sp)
             }
-            Button(onClick = onOpenPublish, shape = RoundedCornerShape(12.dp)) {
+            Button(onClick = onOpenPublish) {
                 Icon(Icons.Default.Add, null); Spacer(Modifier.width(4.dp)); Text("发帖")
             }
         }
