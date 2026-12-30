@@ -12,6 +12,7 @@ import {createServer as reservePort} from 'node:net'
 import {createServer} from '../../webreact/node_modules/vite/dist/node/index.js'
 import {browserTest} from './browser.mjs'
 import {dialTo} from './rotary.mjs'
+import {simulationStudy} from '../study-generator.mjs'
 import {exampleLesson} from '../../webreact/src/features/classroom/examples.mjs'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
@@ -313,6 +314,8 @@ async function checkStudy(page) {
   const plan = exampleLesson('机会成本')
   const turns = plan.activities[1].interaction.params.turns
   await open(plan.topic)
+  await page.locator('.study-desk').waitFor()
+  assert.equal(await page.locator('.online-device-toggle').count(), 0)
   for (const turn of turns) {
     await see(page, '.online-task h3', turn.text)
     await page.locator('.online-option').nth(turn.answer).click()
@@ -333,11 +336,16 @@ async function checkStudy(page) {
 
   await page.setViewportSize({width:1440, height:900})
   await click(page, '新课题')
-  await open(plan.topic)
+  // Only a lesson declaring an instrument can bind the full 3D verification station.
+  const instrument = simulationStudy({topic:'二分查找',level:'start',notes:''})
+  const rounds = instrument.activities[1].interaction.params.turns
+  await open(instrument.topic)
+  await page.locator('.study-desk').waitFor()
   await click(page, '打开物联网验证台（可选）')
+  assert.equal(await page.locator('.study-desk').count(), 0)
   const frame = page.frameLocator('.online-device iframe')
   await frame.locator('#signal').filter({hasText:'已握手'}).waitFor({timeout:90000})
-  await frame.locator('#head').filter({hasText:turns[0].text.slice(0,6)}).waitFor()
+  await frame.locator('#head').filter({hasText:rounds[0].text.slice(0,6)}).waitFor()
   const selected = await frame.locator('#course').inputValue()
   const original = await page.locator('.online-device iframe').elementHandle()
   await click(page, '收起物联网验证台')
@@ -353,8 +361,8 @@ async function checkStudy(page) {
   await frame.locator('#head').filter({hasText:'活动完成'}).waitFor()
   assert.equal(await page.getByText('进入迁移题').count(), 0)
   await frame.locator('#course').selectOption(selected)
-  await see(page, '.inquiry-title', plan.topic)
-  for (const label of [...turns.map(turn => turn.options[turn.answer]), '提交判定']) {
+  await see(page, '.inquiry-title', instrument.topic)
+  for (const label of [...rounds.map(turn => turn.options[turn.answer]), '提交判定']) {
     const choice = frame.locator('#choices button:enabled').filter({hasText:label})
     await choice.waitFor()
     await dialTo(frame, choice)
@@ -363,11 +371,12 @@ async function checkStudy(page) {
   const download = page.waitForEvent('download')
   await click(page, '导出学习报告')
   const record = JSON.parse(await readFile(await (await download).path(), 'utf8'))
-  assert.equal(record.island.title, plan.activities[1].title)
-  assert.equal(record.island.summary.firmwareActions, turns.length + 1)
+  assert.equal(record.island.title, instrument.activities[1].title)
+  assert.equal(record.island.summary.firmwareActions, rounds.length + 1)
   assert.equal(record.island.summary.virtualActions, 0)
   await click(page, '进入迁移题')
   await page.locator('.online-device iframe').waitFor({state:'detached'})
+  await page.locator('.study-desk').waitFor()
   console.log('PASS unrelated completion ignored, assigned task confirmed by firmware via MQTT and exported')
 
   const standalone = new URL('/inquiry.html', page.url())

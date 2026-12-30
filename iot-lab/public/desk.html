@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>河湾学苑 · 学习旋钮连接</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;color:#244f49;font:13px/1.5 system-ui,"Microsoft YaHei",sans-serif}
+  .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  button{font:inherit;font-weight:600;color:#15524d;border:1px solid #a9cfc2;background:#fff;border-radius:10px;padding:6px 10px;cursor:pointer}
+  button:disabled{cursor:default;opacity:.58}
+  label{display:flex;align-items:center;gap:6px;flex:1;min-width:160px}
+  input{accent-color:#127b68;width:60px;flex:1;min-width:40px;margin:0}
+  output{font-variant-numeric:tabular-nums;min-width:34px}
+  #signal{margin-right:auto}
+  #signal.up{color:#08725c}
+  #pixels{display:flex;flex:1;gap:3px;max-width:260px;min-width:115px}
+  #pixels i{background:#cbded9;height:8px;border-radius:4px;flex:1}
+  #pixels .p1{background:#179883}#pixels .p2{background:#d99127}#pixels .p3{background:#71aa28}#pixels .p4{background:#d85d46}
+  .echo{margin:6px 0 0}
+  #notice{color:#875320;overflow-wrap:anywhere}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="physical" class="row" hidden>
+  <button id="serial" type="button">连接 USB</button>
+  <button id="radio" type="button">连接 Wi-Fi</button>
+  <span id="link"></span>
+</div>
+<div id="board" hidden>
+  <div class="row"><label>模拟光照<input type="range" min="0" max="100" id="adc"><output id="adcValue" for="adc"></output></label>
+    <button id="power" type="button">模拟掉线</button></div>
+  <div class="row echo"><span id="signal"></span><span>灯环回读</span><div id="pixels"></div></div>
+  <span id="path" hidden></span>
+</div>
+<div id="notice" role="status">请从学习页连接旋钮。</div>
+<script src="/mqtt.min.js"></script>
+<script type="module" src="/desk.mjs"></script>
+</body>
+</html>

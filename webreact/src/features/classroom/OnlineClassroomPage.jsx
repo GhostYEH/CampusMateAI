@@ -4,6 +4,8 @@ import { BookOpen, Check, ChevronRight, Cpu, Download, Lightbulb, RotateCcw, Use
 import { chatStream } from "../../data/api.js";
 import { classroomService } from "../hewan/entry.js";
 import { ClassroomBar } from "../inquiry/ClassroomBar.jsx";
+import StudyDesk from "../desk/StudyDesk.jsx";
+import { lessonMenu } from "../desk/lessonMenu.mjs";
 import {
   challenges, completed, confidence, currentRound, feedback, generateLesson, progress, quiz, report, sources, startLeverExample, startSession, taskName, steps,
 } from "./session.mjs";
@@ -43,8 +45,10 @@ function Preparation({ trace, source }) {
   </details>;
 }
 
-function downloadReport(session) {
-  const blob = new Blob([JSON.stringify(report(session), null, 2)], { type: "application/json;charset=utf-8" });
+function downloadReport(session, deskInputs) {
+  const record = report(session);
+  if (Object.keys(deskInputs).length) record.deskInputs = deskInputs;
+  const blob = new Blob([JSON.stringify(record, null, 2)], { type: "application/json;charset=utf-8" });
   const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);
   link.download = "河湾学苑自学报告-" + session.plan.topic.replace(/[\\/:*?"<>|]/g, "_").slice(0, 40) + ".json";
@@ -228,7 +232,14 @@ function LessonStep({ session, onAction }) {
   </div>;
 }
 
-export default function OnlineClassroomPage({ courseId = "", standalone = false, webOnly = false }) {
+export default function OnlineClassroomPage({ courseId = "", standalone = false, webOnly = false, onStudy }) {
+  const [cue, setCue] = useState(false);
+  const [dialActivity, setDialActivity] = useState(0);
+  const deskInputs = useRef({});
+  function recordDial(source, key) {
+    const counts = deskInputs.current[source] ??= { turns: 0, presses: 0 };
+    counts[key === "P" ? "presses" : "turns"]++;
+  }
   const lab = useMemo(() => webOnly ? "" : classroomService(import.meta.env.VITE_HEWAN_CLASSROOM_URL, 18947, location), [webOnly]);
   const frameRef = useRef(null);
   const pending = useRef(null);
@@ -297,7 +308,7 @@ export default function OnlineClassroomPage({ courseId = "", standalone = false,
     setTrace(null);
     setError("");
   }
-  function reset() { setSession(null); setTopic(""); setNotes(""); setError(""); setTrace(null); }
+  function reset() { deskInputs.current = {}; setSession(null); setTopic(""); setNotes(""); setError(""); setTrace(null); }
   const sourceLabel = session && (sources[session.plan.source] || "生成课程");
 
   return <div className="online-classroom">
@@ -351,7 +362,8 @@ export default function OnlineClassroomPage({ courseId = "", standalone = false,
     </section> : <div className="online-main">
       <div className="online-track">
         <Stepper current={current} done={session.finished} />
-        {!session.finished && <ClassroomBar selfStudy readingTask={
+        {!session.finished && <ClassroomBar selfStudy dialActivity={dialActivity}
+          onCueChange={deviceActivity && showDevice !== null ? undefined : setCue} readingTask={
         current === 0 ? quiz(session.plan.activities[0]).question :
           current === 1 ? session.plan.cards[session.card]?.title + " · " + session.plan.cards[session.card]?.body :
             current === 2 ? session.plan.activities[1].interaction.params.prompt :
@@ -362,14 +374,18 @@ export default function OnlineClassroomPage({ courseId = "", standalone = false,
         <details key={current}><summary>易错点</summary><p>{session.plan.pitfall}</p></details>
       </section>
       <LessonStep session={session} onAction={onAction} />
+      {(!deviceActivity || showDevice === null) && <StudyDesk {...lessonMenu(session, onAction, onStudy)}
+        context={[session.stage, session.card, session.practice.length, session.transfer.length]}
+        physical={!webOnly} cue={cue} onDial={recordDial} onActivity={() => setDialActivity(n => n + 1)} />}
       {deviceActivity && (lab ? <>
+        {showDevice !== null && <button type="button" className="online-quiet" onClick={() => setShowDevice(null)}>断开验证台，返回学习旋钮</button>}
         <button type="button" aria-expanded={!!showDevice} className="online-device-toggle" onClick={() => setShowDevice(value => !value)}><Cpu size={17} />{showDevice ? "收起物联网验证台" : "打开物联网验证台（可选）"}</button>
         {showDevice !== null && <section className="online-device" hidden={!showDevice}>
           <ClassroomBar frameRef={frameRef} src={lab} selfStudy activity={deviceActivity} onEvidence={onEvidence} collapsed={!showDevice} />
           <iframe ref={frameRef} title="可选外接交互设备" src={lab} allow="autoplay; fullscreen; serial" referrerPolicy="no-referrer" />
         </section>}
       </> : !webOnly && <p className="online-muted">此站点未接入验证台，可直接完成上方练习。</p>)}
-      <footer className="online-footer"><Preparation trace={trace} source={sourceLabel} /><button type="button" className="online-export" onClick={() => downloadReport(session)}><Download size={15} />导出学习报告</button></footer>
+      <footer className="online-footer"><Preparation trace={trace} source={sourceLabel} /><button type="button" className="online-export" onClick={() => downloadReport(session, deskInputs.current)}><Download size={15} />导出学习报告</button></footer>
     </div>}
   </div>;
 }

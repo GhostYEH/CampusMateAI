@@ -1,5 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { useApp } from "../app/AppContext.jsx";
+import StudyDesk from "../features/desk/StudyDesk.jsx";
+import TargetDesk from "../features/desk/TargetDesk.jsx";
+import { bringToStudy } from "../features/desk/focusTransfer.js";
+import { focusWeek } from "../features/desk/week.js";
 import * as api from "../data/api.js";
 import { itemsOf, logApiError, userErrorMessage } from "../data/contracts.js";
 import { buildBreakdownPayload } from "../data/studyBreakdown.js";
@@ -47,6 +52,7 @@ function LoadingState({ error, onRetry }) {
 }
 
 export function PlansPage() {
+  const { session } = useApp();
   const { scene, select, audio } = useStudyScene();
   const [searchParams] = useSearchParams();
   const [tasks, setTasks] = useState([]);
@@ -136,6 +142,8 @@ export function PlansPage() {
       <Stat label="完成进度" value={tasks.length ? Math.round(completed / tasks.length * 100) : 0} unit="%" icon="PhChartLineUp" />
     </section>
 
+    {!loading && !error && <TargetDesk title="选择计划" session={session} disabled={planOpen || saving || breaking}
+      items={tasks.map(task => ({ ...task, kind: "personal", sourceId: task.id, done: isDone(task), readOnly: task.source === "chaoxing" }))} />}
     <section className="study-sub-panel study-plan-board">
       <div className="study-sub-panel__heading">
         <div><span className="study-sub-kicker">计划清单</span><h2>今天继续推进</h2><p>与专注室同步，完成一项就打个勾。</p></div>
@@ -173,6 +181,8 @@ export function PlansPage() {
 }
 
 export function DocsPage() {
+  const { session } = useApp();
+  const [readingGoal, setReadingGoal] = useState("");
   const { scene, select, audio } = useStudyScene();
   const navigate = useNavigate();
   const [documents, setDocuments] = useState([]);
@@ -186,6 +196,18 @@ export function DocsPage() {
   const resources = itemsOf(courseDetail?.remoteContent);
   return <StudyShell variant="docs" eyebrow="藏书阁 · 阅览室" title="阅读" description="把课程资料、校内文档和下一次要读的内容，放在同一个安静入口。" scene={scene} onSelectScene={select} audio={audio}>
     {error && <p className="alert-error" role="alert">{error}</p>}
+    <section className="study-sub-panel desk-reading">
+      <form onSubmit={event => { event.preventDefault(); bringToStudy(navigate, session, readingGoal); }}>
+        <label htmlFor="reading-goal">自选阅读目标</label>
+        <input id="reading-goal" placeholder="书名、章节或阅读问题" maxLength={500} value={readingGoal} onChange={event => setReadingGoal(event.target.value)} />
+        <button type="submit" disabled={!readingGoal.trim()}>带到自习室</button>
+      </form>
+      <TargetDesk title="选择阅读目标" session={session} items={[
+        { kind: "book", id: "draft", title: readingGoal },
+        ...courses.map(course => ({ kind: "course", id: course.id, title: course.name || course.title })),
+        ...documents.map(doc => ({ kind: "document", id: doc.document_id || doc.id, title: doc.title || doc.original_filename })),
+      ]} />
+    </section>
     <div className="study-reading-grid">
       <section className="study-sub-panel"><div className="study-sub-panel__heading"><div><span className="study-sub-kicker">学校知识库</span><h2>校内资料</h2><p>来自主项目知识库的可检索文档。</p></div><span className="study-sub-count">{documents.length} 篇</span></div>{loading ? <LoadingState /> : <div className="study-doc-list">{documents.length ? documents.map((doc) => <article key={doc.document_id || doc.id} className="study-doc-row"><span className="study-doc-icon"><Icon name="PhFileText" size={18} /></span><div><strong>{doc.title || doc.original_filename || "未命名资料"}</strong><small>{doc.source_department || doc.source_type || "学习资料"} · {doc.updated_at ? dateLabel(doc.updated_at) : "已收录"}</small></div><Icon name="PhArrowUpRight" size={16} /></article>) : <div className="study-sub-empty"><Icon name="PhBookOpen" size={30} /><p>知识库还没有资料，先从课程阅读开始。</p></div>}</div>}</section>
       <section className="study-sub-panel"><div className="study-sub-panel__heading"><div><span className="study-sub-kicker">课程书架</span><h2>课程阅读</h2><p>打开课程后可查看真实课程内容与资料。</p></div><span className="study-sub-count">{courses.length} 门</span></div><div className="study-course-list">{courses.length ? courses.map((course) => <button type="button" className={`study-course-row${selected?.id === course.id ? " is-active" : ""}`} key={course.id} onClick={() => void openCourse(course)}><span>{course.name || course.title || "未命名课程"}</span><Icon name="PhArrowRight" size={16} /></button>) : <div className="study-sub-empty"><p>暂无课程数据</p></div>}</div></section>
@@ -195,6 +217,8 @@ export function DocsPage() {
 }
 
 export function StatisticsPage() {
+  const { session } = useApp();
+  const navigate = useNavigate();
   const { scene, select, audio } = useStudyScene();
   const [sessions, setSessions] = useState([]);
   const [checkins, setCheckins] = useState({ items: [] });
@@ -207,9 +231,26 @@ export function StatisticsPage() {
   const totalMinutes = completedSessions.reduce((total, item) => total + minutesOf(item), 0);
   const completedTasks = tasks.filter(isDone).length;
   const checkinCount = Number(checkins.total || checkins.items?.length || 0);
-  const trend = useMemo(() => Array.from({ length: 7 }, (_, index) => { const date = new Date(); date.setHours(0, 0, 0, 0); date.setDate(date.getDate() - (6 - index)); const key = date.toISOString().slice(0, 10); const minutes = completedSessions.filter((item) => String(item.started_at || "").slice(0, 10) === key).reduce((sum, item) => sum + minutesOf(item), 0); return { label: new Intl.DateTimeFormat("zh-CN", { weekday: "short" }).format(date).replace("周", ""), minutes }; }), [completedSessions]);
+  const trend = useMemo(() => focusWeek(completedSessions), [completedSessions]);
+  const [dayKey, setDayKey] = useState(null);
+  const day = trend.find(item => item.key === dayKey);
+  const weekTotal = trend.reduce((sum, item) => sum + item.minutes, 0);
+  const peak = Math.max(1, ...trend.map(item => item.minutes));
+  const actions = [...trend].reverse().map(item => ({
+    id: item.key,
+    label: item.key.slice(5) + " · " + item.minutes + " 分钟 · " + item.sessions.length + " 次",
+    ratio: item.minutes / peak,
+    detail: (item.key === dayKey ? "按下恢复全部记录" : "按下查看当天记录") + "，灯环以七天最高时长为满环",
+    run: () => setDayKey(current => current === item.key ? null : item.key),
+  }));
+  const records = day ? day.sessions : completedSessions.slice(0, 6);
   return <StudyShell eyebrow="藏书阁 · 专注档案" title="统计" description="看见每一次出现、完成和继续。学习陪伴把专注记录整理成可回看的节奏。" scene={scene} onSelectScene={select} audio={audio}>
-    {loading ? <LoadingState /> : error ? <LoadingState error={error} onRetry={load} /> : <><section className="study-sub-stats"><Stat label="累计专注" value={totalMinutes} unit="分钟" icon="PhClock" /><Stat label="完成会话" value={completedSessions.length} unit="次" icon="PhCheckCircle" /><Stat label="学习打卡" value={checkinCount} unit="天" icon="PhCalendar" /><Stat label="任务完成率" value={tasks.length ? Math.round(completedTasks / tasks.length * 100) : 0} unit="%" icon="PhChartLineUp" /></section><div className="study-stat-grid"><section className="study-sub-panel"><div className="study-sub-panel__heading"><div><span className="study-sub-kicker">最近七天</span><h2>专注趋势</h2><p>完成的学习会话按开始日期累计。</p></div><strong className="study-panel-number">{totalMinutes}<em> min</em></strong></div><div className="study-stat-chart" aria-label="近七日专注趋势">{trend.map((item) => <div key={item.label}><span style={{ height: `${Math.max(item.minutes ? 12 : 3, Math.round(item.minutes / Math.max(...trend.map((value) => value.minutes), 1) * 100))}%` }} /><small>{item.label}</small><b>{item.minutes || ""}</b></div>)}</div></section><section className="study-sub-panel"><div className="study-sub-panel__heading"><div><span className="study-sub-kicker">专注日志</span><h2>最近记录</h2><p>每一次完成都会留下轨迹。</p></div><Link className="study-sub-link" to="/study">开始一次专注 <Icon name="PhArrowUpRight" size={15} /></Link></div><div className="study-record-list">{completedSessions.slice(0, 6).map((item) => <article key={item.id}><span><Icon name="PhCheckCircle" size={17} /></span><div><strong>{item.goal || "一次学习陪伴"}</strong><small>{dateLabel(item.started_at)} · {minutesOf(item)} 分钟</small></div></article>)}{!completedSessions.length && <div className="study-sub-empty study-sub-empty--inline"><Icon name="PhTimer" size={26} /><p>完成第一次专注后，这里会显示你的记录。</p></div>}</div></section></div></>}
+    {loading ? <LoadingState /> : error ? <LoadingState error={error} onRetry={load} /> : <><section className="study-sub-stats"><Stat label="累计专注" value={totalMinutes} unit="分钟" icon="PhClock" /><Stat label="完成会话" value={completedSessions.length} unit="次" icon="PhCheckCircle" /><Stat label="学习打卡" value={checkinCount} unit="天" icon="PhCalendar" /><Stat label="任务完成率" value={tasks.length ? Math.round(completedTasks / tasks.length * 100) : 0} unit="%" icon="PhChartLineUp" /></section>
+      <StudyDesk title="回看近七天" summary={weekTotal + " 分钟"} phase="history" actions={actions} />
+      <div className="study-stat-grid"><section className="study-sub-panel"><div className="study-sub-panel__heading"><div><span className="study-sub-kicker">最近七天</span><h2>专注趋势</h2><p>完成的学习会话按开始日期累计。</p></div><strong className="study-panel-number">{weekTotal}<em> min</em></strong></div><div className="study-stat-chart" aria-label="近七日专注趋势">{trend.map((item) => <div key={item.label}><span style={{ height: `${Math.max(item.minutes ? 12 : 3, Math.round(item.minutes / Math.max(...trend.map((value) => value.minutes), 1) * 100))}%` }} /><small>{item.label}</small><b>{item.minutes || ""}</b></div>)}</div></section><section className="study-sub-panel"><div className="study-sub-panel__heading"><div><span className="study-sub-kicker">专注日志</span><h2>{day ? day.key : "最近记录"}</h2><p>每一次完成都会留下轨迹。</p></div><Link className="study-sub-link" to="/study">开始一次专注 <Icon name="PhArrowUpRight" size={15} /></Link></div><div className="study-record-list">{records.map((item) => <article key={item.id}><span><Icon name="PhCheckCircle" size={17} /></span><div><strong>{item.goal || "一次学习陪伴"}</strong><small>{dateLabel(item.started_at)} · {minutesOf(item)} 分钟</small>
+        {item.self_report && <p className="desk-reflection">{item.self_report}</p>}
+        {item.goal && <button type="button" className="desk-repeat" onClick={() => bringToStudy(navigate, session, item.goal)}>再学一次</button>}
+      </div></article>)}{!records.length && <div className="study-sub-empty study-sub-empty--inline"><Icon name="PhTimer" size={26} /><p>{day ? "当天没有已完成的专注。" : "完成第一次专注后，这里会显示你的记录。"}</p></div>}</div></section></div></>}
   </StudyShell>;
 }
 

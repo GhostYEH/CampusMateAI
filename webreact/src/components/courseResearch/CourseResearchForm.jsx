@@ -7,7 +7,7 @@ import { ASSISTANCE_MODE, assistanceModeLabel } from "../../data/agentContracts.
  * 关键约束（任务 §5）：学术政策由后端裁决，前端不通过 mode 推断是否允许完整答案。
  * assistance_mode 只是学生意愿，最终是否提供 FULL_SOLUTION 由后端 academic_policy 决定。
  */
-export default function CourseResearchForm({ courses = [], onSubmit, submitting = false, error = null }) {
+export default function CourseResearchForm({ courses = [], onSubmit, submitting = false, error = null, onQuestionChange }) {
   const [question, setQuestion] = useState("");
   const [courseId, setCourseId] = useState("");
   const [mode, setMode] = useState("EXPLAIN");
@@ -37,7 +37,7 @@ export default function CourseResearchForm({ courses = [], onSubmit, submitting 
         <span>问题</span>
         <textarea
           value={question}
-          onChange={(e) => setQuestion(e.target.value)}
+          onChange={(e) => { setQuestion(e.target.value); onQuestionChange?.(e.target.value); }}
           rows={3}
           maxLength={500}
           placeholder="例如：解释梯度下降的学习率选择"

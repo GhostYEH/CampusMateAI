@@ -4,6 +4,7 @@ import * as api from "../data/api.js";
 import { itemsOf, userErrorMessage } from "../data/contracts.js";
 import { isCompletedSubmissionStatus, isRenamedDuplicate, taskAssignmentProgress, taskAssignmentStatusLabel, taskGroupState, weeklyTrend } from "../data/alignment.js";
 import { useApp } from "../app/AppContext.jsx";
+import TargetDesk from "../features/desk/TargetDesk.jsx";
 import {
   agendaFilterKind,
   agendaMatchesQuery,
@@ -108,7 +109,7 @@ function ImportEditor({ saving, onClose, onAnalyze, onCommit }) {
 
 export default function TasksPage() {
   const navigate = useNavigate();
-  const { tasks: localTasks, toggleTask, updateTask: updateLocalTask, deleteTask: deleteLocalTask, todayAgenda, refreshAgenda } = useApp();
+  const { session, tasks: localTasks, toggleTask, updateTask: updateLocalTask, deleteTask: deleteLocalTask, todayAgenda, refreshAgenda } = useApp();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -279,6 +280,8 @@ export default function TasksPage() {
     {notice && <div className="page-notice notice-info" role="status">{notice}</div>}
     <AsyncState loading={loading} error={error} onRetry={load}>
       <div className="stack reveal task-ledger">
+        <TargetDesk session={session} items={[...groups.today, ...groups.upcoming, ...groups.later]}
+          disabled={!!editor || importOpen || saving || !!dragging} />
         <div className="stat-grid"><StatCard label="今日待办" value={metrics.today} detail={metrics.overdue ? `${metrics.overdue} 项已逾期` : "今天安排"} icon="PhClipboardText" tone="violet" /><StatCard label="即将截止" value={metrics.upcoming} detail="未来 7 天" icon="PhCalendarBlank" tone="orange" /><StatCard label="已完成" value={metrics.completed} detail={`${metrics.total ? Math.round(metrics.completed / metrics.total * 100) : 0}% 完成率`} icon="PhCheckCircle" tone="green" /><StatCard label="待处理" value={metrics.pending} detail="继续推进" icon="PhTimer" tone="blue" /></div>
         <div className="task-summary">
         <Panel className="task-trend-panel"><SectionHeading title="近七日完成趋势" detail={`${metrics.completed} 项任务已完成`} /><div className="trend-bars" aria-label="近七日完成趋势">{completionTrend.map((item) => <span key={item.date}><i style={{ height: `${Math.max(item.count ? 14 : 4, Math.round(item.count / Math.max(...completionTrend.map((value) => value.count), 1) * 100))}%` }} /><small>{item.label}</small><b>{item.count || ""}</b></span>)}</div></Panel>

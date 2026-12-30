@@ -21,6 +21,7 @@ function timerText(seconds) {
  */
 export default function SummerFocusRoom({
   active,
+  desk,
   pomodoro,
   seconds,
   goal,
@@ -155,6 +156,7 @@ export default function SummerFocusRoom({
         </div>
       </header>
 
+      {desk?.(immersive)}
       <div className="study-summer-grid">
         {/* 左：无框计时站 */}
         <section className={`study-summer-focus ${isRunning ? "is-active" : ""}`} aria-label="专注计时">

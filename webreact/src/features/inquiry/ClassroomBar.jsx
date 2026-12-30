@@ -23,7 +23,7 @@ function studyHint({ task, passed }) {
   return "试着用自己的话说一遍题目。找出一个已知条件，看看它能帮你排除哪个选项。";
 }
 
-export function ClassroomBar({ frameRef, src, children, selfStudy = false, activity = null, onEvidence, readingTask = "", collapsed = false }) {
+export function ClassroomBar({ frameRef, src, children, selfStudy = false, activity = null, onEvidence, readingTask = "", collapsed = false, onCueChange, dialActivity = 0 }) {
   const origin = src ? new URL(src, location.href).origin : "";
   const [lesson, setLesson] = useState(null);
   const [offline, setOffline] = useState(false);
@@ -54,6 +54,14 @@ export function ClassroomBar({ frameRef, src, children, selfStudy = false, activ
     policy.current.interrupt();
   }, [send]);
 
+  useEffect(() => {
+    if (dialActivity) dismiss();
+  }, [dialActivity, dismiss]);
+  useEffect(() => {
+    onCueChange?.(!!cue);
+    return () => onCueChange?.(false);
+  }, [cue, onCueChange]);
+
   const stop = useCallback((message = "") => {
     dismiss();
     setStatus(message);
@@ -72,7 +80,7 @@ export function ClassroomBar({ frameRef, src, children, selfStudy = false, activ
       lastHeartbeat.current = Infinity;
       dismiss();
       const active = event => {
-        if (!panel.current?.contains(event.target)) dismiss();
+        if (!panel.current?.contains(event.target) && !event.target?.closest?.("[data-desk-key]")) dismiss();
       };
       document.addEventListener("pointerdown", active);
       document.addEventListener("keydown", active);
@@ -310,7 +318,7 @@ export function ClassroomBar({ frameRef, src, children, selfStudy = false, activ
         {open === "focus" && <section id="inquiry-settings" className="inquiry-popover" aria-label="专注提醒设置">
           <div className="inquiry-line"><strong>学习专注提醒</strong><button type="button" aria-label="关闭设置" onClick={() => setOpen(null)}><X size={16} /></button></div>
           <p>先正对摄像头 2 秒。连续 20 秒侧脸或离开画面，{readingTask
-            ? "期间没有点击或输入，屏幕会提示当前学习步骤。"
+            ? onCueChange ? "期间没有操作时，屏幕会提示当前任务，已连接的学习旋钮会亮黄灯。" : "期间没有点击或输入，屏幕会提示当前学习步骤。"
             : "期间没有操作旋钮或作答，灯环会短暂亮黄，屏幕提示当前任务。"}</p>
           <p>画面仅在本机处理，不录制、不识别身份。低头记笔记也可能被误判，提醒不计入成绩。</p>
           <div className="inquiry-info" role="status">
@@ -332,7 +340,7 @@ export function ClassroomBar({ frameRef, src, children, selfStudy = false, activ
                 <button type="button" onClick={() => remind("preview")} disabled={!lesson?.ready || !!cue}><CirclePlay size={15} />预演提醒</button>}
             </>}
           </div>
-          {mode === "off" && <small>预演仅测试{readingTask ? "屏幕提示" : "屏幕和灯环"}，不调用摄像头。</small>}
+          {mode === "off" && <small>预演仅测试{readingTask && !onCueChange ? "屏幕提示" : "屏幕和灯环"}，不调用摄像头。</small>}
           {!lesson?.ready && <small>请等当前任务可操作后再开启或预演。</small>}
         </section>}
       </div>

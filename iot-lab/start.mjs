@@ -169,6 +169,7 @@ export async function serve(port=defaultPort,deviceOptions=null,{studyTimeout=15
     if (p === '/'&&portable)return respond(200,readFileSync(path.join(root,'public/index.html'),'utf8')
       .replace('id="local"','id="local" hidden').replace('在河湾学苑生成课程后，用「读取本机课程」刷新列表，或用','此演示包仅含示例。用'),mime['.html'])
     if (p === '/') return file(root,'public/index.html')
+    if (p === '/desk.html') return file(root,'public/desk.html')
     if (/^\/[a-z-]+\.(?:css|js|mjs)$/.test(p)) return file(path.join(root,'public'),p.slice(1))
     respond(404)
   })

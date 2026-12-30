@@ -14,6 +14,8 @@ import SummerNavDock from "../components/study/SummerNavDock.jsx";
 import { useApp } from "../app/AppContext.jsx";
 import { selectAgendaForSidebar } from "../data/agendaModel.js";
 import { saveBreakdownTasks } from "../data/saveBreakdownTasks.js";
+import FocusDesk from "../features/desk/FocusDesk.jsx";
+import { useFocusDraft } from "../features/desk/focusTransfer.js";
 
 const list = itemsOf;
 const POMODORO_STORAGE_KEY = "campus-study-pomodoro";
@@ -29,14 +31,17 @@ function readPomodoroState() {
 
 export default function StudyPage() {
   const navigate = useNavigate();
-  const { refreshAgenda, agendaError } = useApp();
+  const { refreshAgenda, agendaError, session } = useApp();
+  const draft = useFocusDraft(session);
   const [active, setActive] = useState(null);
   const [sessions, setSessions] = useState([]);
   const [tasks, setTasks] = useState([]);
   const [taskStats, setTaskStats] = useState({ total: 0, completed: 0 });
   const [dailyGoal, setDailyGoal] = useState({ target_minutes: 60 });
-  const [relatedTaskId, setRelatedTaskId] = useState(null);
-  const [goal, setGoal] = useState("");
+  const [relatedTaskId, setRelatedTaskId] = useState(draft?.relatedTaskId || null);
+  const [goal, setGoal] = useState(draft?.goal || "");
+  const [savingSession, setSavingSession] = useState(false);
+  const savingRef = useRef(false);
   const [mode, setMode] = useState("deep");
   const [preset, setPreset] = useState(25);
   const [customMinutes, setCustomMinutes] = useState(45);
@@ -145,6 +150,7 @@ export default function StudyPage() {
       ]);
       if (!isCurrent()) return;
       setActive(current);
+      if (initial && current && draft) setNotice("已有专注进行中。带入的目标已留给下一轮。");
       if (historyVersion === historyEpoch.current) setSessions(list(history));
       if (goalVersion === goalEpoch.current) setDailyGoal(storeGoal?.target_minutes ? storeGoal : { target_minutes: 60 });
       syncPomodoroWithSession(current, mutationVersion);
@@ -167,6 +173,19 @@ export default function StudyPage() {
   function isCurrentSessionMutation(mine) {
     return mounted.current && mine === sessionMutationEpoch.current;
   }
+  // The timer, page buttons and knob share one mutation at a time.
+  async function runSession(change) {
+    if (savingRef.current) return;
+    savingRef.current = true;
+    setSavingSession(true);
+    setError("");
+    try {
+      await change();
+    } finally {
+      savingRef.current = false;
+      if (mounted.current) setSavingSession(false);
+    }
+  }
   // Mount owns initialization and the timer; both read the latest actions so
   // changing the chosen duration or context callbacks cannot restart either.
   const lifecycleActions = useRef(null);
@@ -185,6 +204,7 @@ export default function StudyPage() {
   }, []);
   useEffect(() => {
     const tick = () => {
+      if (savingRef.current) return;
       const current = pomodoroRef.current;
       const next = advancePomodoro(current, Date.now());
       if (current.mode === "focus" && next.mode === "break" && next.completed > current.completed) void lifecycleActions.current.completePomodoroRound();
@@ -226,6 +246,7 @@ export default function StudyPage() {
       const result = await api.startStudySession({ goal: goalOverride.trim() || "完成一段专注学习", mode, minutes: selectedMinutes, relatedTaskId });
       if (!isCurrentSessionMutation(mine)) return;
       setActive(result);
+      setRelatedTaskId(null);
       setGoal(goalOverride.trim());
       commitPomodoro(startPomodoro({ ...createPomodoroState({ focusMinutes: selectedMinutes, breakMinutes: 5 }), remaining: selectedMinutes * 60 }, Date.now()));
       setNotice(`已开始 ${selectedMinutes} 分钟专注`);
@@ -257,14 +278,14 @@ export default function StudyPage() {
     }
   }
   function requestFinish() {
-    if (!activeRef.current) return;
+    if (!activeRef.current || savingRef.current) return;
     setSelfReport("");
     setReview({ session: activeRef.current });
   }
   async function confirmFinish() {
     const session = review?.session;
     setReview(null);
-    if (!session) return;
+    if (!session || session.id !== activeRef.current?.id) return;
     const mine = beginSessionMutation();
     try {
       await api.finishStudySession(session.id, { self_report: selfReport.trim() || null });
@@ -272,17 +293,18 @@ export default function StudyPage() {
       if (!isCurrentSessionMutation(mine)) return;
       logApiError("study-finish", err);
       setError(userErrorMessage(err, "结束会话失败"));
+      return;
     }
     if (!isCurrentSessionMutation(mine)) return;
     setActive((current) => (current?.id === session.id ? null : current));
-    setRelatedTaskId(null);
     setSelfReport("");
     commitPomodoro(resetPomodoro(pomodoroRef.current));
     setNotice("本次专注已记录");
-    void load();
+    void refreshSessionHistory();
   }
   async function completePomodoroRound() {
     const session = activeRef.current;
+    setReview(null);
     const mine = beginSessionMutation();
     if (session) {
       activeRef.current = null;
@@ -439,12 +461,19 @@ export default function StudyPage() {
   function openTaskFromRoom(task) {
     if (task.route) navigate(task.route);
   }
+  const beginFocus = (text) => runSession(() => start(text));
+  const pauseOrResume = () => runSession(togglePause);
+  const skip = () => runSession(skipTimer);
   return <PageFrame className="study-page" showHeading={false}>
     <SummerNavDock sceneAudio={ambient} />
     {notice && <div className="page-notice notice-info" role="status">{notice}</div>}{error && <div className="page-notice notice-error" role="alert">{error}<Button variant="quiet" onClick={load}>重试</Button></div>}
     <div className="study-room-entry-bar"><Button icon="PhUsersThree" onClick={() => setRoomOpen(true)}>和同学一起自习</Button><span className="study-room-entry-hint">多人自习室：互相看见谁在专注、共用番茄钟、发鼓励（不含音视频）</span></div>
     {loading ? <div className="state-card loading-state" aria-busy="true"><span className="loading-orb" /><p>正在加载内容…</p></div> : <SummerFocusRoom
       active={active}
+      desk={immersive => <FocusDesk active={active} goal={goal} seconds={seconds} pomodoro={pomodoro} selectedMinutes={selectedMinutes}
+        start={beginFocus} toggle={pauseOrResume} finish={requestFinish} select={selectPreset} skip={skip}
+        initialOpen={draft ? true : undefined}
+        disabled={Boolean(immersive || roomOpen || breakdownOpen || review || savingSession)} />}
       pomodoro={pomodoro}
       seconds={seconds}
       goal={goal}
@@ -463,16 +492,16 @@ export default function StudyPage() {
       scene={sceneState}
       onSelectScene={selectScene}
       onSaveDailyGoal={saveDailyGoal}
-      onGoalChange={setGoal}
+      onGoalChange={value => { setGoal(value); setRelatedTaskId(null); }}
       onPresetChange={selectPreset}
       onCustomMinutesChange={selectCustomMinutes}
       onModeChange={setMode}
       onToggleNotifications={() => setBlockNotifications((value) => !value)}
-      onStart={start}
-      onTogglePause={togglePause}
+      onStart={beginFocus}
+      onTogglePause={pauseOrResume}
       onFinish={requestFinish}
-      onReset={resetTimer}
-      onSkip={skipTimer}
+      onReset={() => runSession(resetTimer)}
+      onSkip={skip}
       onToggleTask={toggleTaskFromRoom}
       onOpenTask={openTaskFromRoom}
       onAddTask={addTaskFromRoom}
@@ -493,7 +522,7 @@ export default function StudyPage() {
       onClosePlanning={() => setBreakdownOpen(false)}
       onRefresh={load}
     />}
-    {review && <Modal title="本次学习复盘" variant="study" onClose={() => setReview(null)} actions={<><Button variant="quiet" onClick={() => setReview(null)}>返回专注</Button><Button icon="PhCheckCircle" onClick={confirmFinish}>结束并保存记录</Button></>}>
+    {review && <Modal title="本次学习复盘" variant="study" onClose={() => setReview(null)} actions={<><Button variant="quiet" onClick={() => setReview(null)}>返回专注</Button><Button icon="PhCheckCircle" onClick={() => runSession(confirmFinish)}>结束并保存记录</Button></>}>
       <div className="study-review-dialog">
         <p>本次专注即将结束，写一句话记录这段时间的感受（可选）。</p>
         <textarea id="study-self-report" name="self_report" rows="3" autoFocus data-autofocus value={selfReport} onChange={(event) => setSelfReport(event.target.value)} placeholder="例如：完成了阅读，后半段注意力有些分散…" />
