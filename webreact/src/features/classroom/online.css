@@ -171,9 +171,15 @@
 .experiment-progress{background:#eff7ef;border-radius:11px;padding:11px 13px;color:#215f53;font-size:14px;margin-bottom:12px}
 .experiment-progress span{margin-left:12px}
 .experiment-progress p{margin-top:4px;font-size:13px}
-.experiment-guide{padding:13px 15px;background:#f7f5ed;border-color:#d8d4c1;color:#405b53;font-size:14px}
-.experiment-guide-head{border-bottom:1px solid #ded9c8;padding-bottom:10px}
-.experiment-guide-head>span{display:block;color:#6e725f;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.experiment-guide{position:relative;padding:13px 15px;background:
+  linear-gradient(90deg,#f0d98e 0 5px,transparent 5px),
+  repeating-linear-gradient(0deg,#faf8ef 0 28px,#f2efe4 29px,#faf8ef 30px);
+  border-color:#c9c4ad;color:#405b53;font-size:14px}
+.experiment-guide:after{content:"HEWAN · FIELD NOTE";position:absolute;right:14px;top:9px;color:#9b8b5c;font:10px/1.2 "Arial",sans-serif;letter-spacing:.12em}
+.experiment-guide-head{display:flex;align-items:center;gap:10px;border-bottom:1px solid #d5ceb7;padding:1px 112px 10px 4px}
+.experiment-guide-head>img{width:42px;height:42px;flex:none;object-fit:contain;filter:drop-shadow(0 2px 1px #52685a22)}
+.experiment-guide-head>div{min-width:0}
+.experiment-guide-head>div>span{display:block;color:#7b6f49;font-size:11px;letter-spacing:.08em}
 .experiment-guide-head p{margin:4px 0 0;color:#244b42;font-size:16px;font-weight:650;line-height:1.5}
 .experiment-mentor{display:none}
 .experiment-buttons,.experiment-guide>p,.experiment-explain,.experiment-evidence p{margin-top:9px}
@@ -200,6 +206,8 @@
 }
 @media(max-width:580px){
   .experiment-instrument,.experiment-guide{padding:11px 12px}
+  .experiment-guide:after{right:10px}
+  .experiment-guide-head{padding-right:80px}
   .experiment-guide-head p{font-size:15px}
   .experiment-caption{padding:9px 12px;gap:5px}
   .experiment-caption strong{font-size:14px}

@@ -97,8 +97,8 @@ function Mentor({ spec, session, trial, view, onChange, onView, onAction }) {
   }
   return <aside className="experiment-guide" aria-label="边界检查">
     <div className="experiment-guide-head">
-      <span>边界检查 · 可选</span>
-      <p>{guide.question}</p>
+      <img src="/assets/campus/heyu/Heyu.svg" width="42" height="42" alt="" />
+      <div><span>河羽的实验批注 · 可选</span><p>{guide.question}</p></div>
     </div>
     <div className="experiment-buttons">
       <button type="button" aria-label="给我提示" aria-expanded={hint} onClick={() => setHint(!hint)}><Lightbulb size={14} />提示</button>
