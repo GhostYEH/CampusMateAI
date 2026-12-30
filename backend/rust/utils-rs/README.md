@@ -4,6 +4,9 @@ PyO3 extension for the CampusMateAI backend. The bindings export text normalizat
 overlapping chunks, Markdown title extraction and section extraction. The Python
 entry points in `app/utils/text_utils.py` maintain the original signatures.
 
-`cases.jsonl` holds the outcomes recorded from the original Python implementation.
-`inputs.jsonl` holds the original migration's Markdown seed inputs. See the
-[backend Rust guide](../README.md) for build and validation commands.
+`inputs.jsonl` contains Markdown samples for text processing tests. The matching
+records at the end of `cases.jsonl` contain the expected Python results. When
+refreshing a sample, keep its line endings and chunk parameters and record the
+result with `RUST_ANYTHING_UNIT_UTILS=original`. Run `tests/test_text_utils.py`
+with both implementations. See the [backend Rust guide](../README.md) for build
+and validation commands.
