@@ -52,7 +52,9 @@ export async function roomStage(signal) {
   scene.matrixAutoUpdate = false;
   scene.background = new THREE.Color("#213f43");
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 62);
-  const paint = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  const paint = new THREE.MeshStandardMaterial({
+    vertexColors: true, side: THREE.DoubleSide, roughness: .78, metalness: .04,
+  });
   const { student, mixer, actions } = createStudent(models, paint);
   student.scale.multiplyScalar(.76);
   student.rotation.y = -.36;

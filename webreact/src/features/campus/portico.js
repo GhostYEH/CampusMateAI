@@ -7,12 +7,12 @@ import { bronze, crest, FACADES, gilt, glass, lantern } from "./architecture.js"
 function masonry() {
   const shapes = {
     box: new THREE.BoxGeometry(),
-    post: new THREE.CylinderGeometry(1, 1, 1, 12),
-    taper: new THREE.CylinderGeometry(.55, 1, 1, 8),
-    sphere: new THREE.SphereGeometry(1, 10, 6),
+    post: new THREE.CylinderGeometry(1, 1, 1, 24),
+    taper: new THREE.CylinderGeometry(.55, 1, 1, 18),
+    sphere: new THREE.SphereGeometry(1, 20, 12),
     gem: new THREE.OctahedronGeometry(1),
-    ring: new THREE.TorusGeometry(1, .065, 5, 24),
-    arc: new THREE.TorusGeometry(1, .061, 6, 24, Math.PI),
+    ring: new THREE.TorusGeometry(1, .065, 8, 40),
+    arc: new THREE.TorusGeometry(1, .061, 8, 40, Math.PI),
   };
   const parts = [];
   const tools = solidShapes((parent, shape, color, x, y, z, a, b, c) => {

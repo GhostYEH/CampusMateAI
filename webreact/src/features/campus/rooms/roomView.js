@@ -33,8 +33,11 @@ export async function createRoomView(surface, labels, signal, events, path, id) 
     stage.dispose();
     throw error;
   }
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = light ? 1.02 : 1.06;
   renderer.shadowMap.enabled = !light;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.type = quality === "ultra" ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
   const guide = createRoomGuide(scene, camera, renderer, signal, arrival?.carried);
   const ray = new THREE.Raycaster();

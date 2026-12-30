@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
 export const tau = Math.PI * 2;
 export const brass = "#e9ad51";
@@ -24,19 +25,26 @@ export function group(parent, x = 0, y = 0, z = 0, yaw = 0) {
 export function roomResources() {
   // Closed solids have no visible interior. Keep both shadow faces, and
   // retain double-sided colour on the open ends of the half-circle arches.
-  const solid = new THREE.MeshLambertMaterial({ shadowSide: THREE.DoubleSide });
-  const open = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
-  const lit = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+  const solid = new THREE.MeshStandardMaterial({
+    shadowSide: THREE.DoubleSide, vertexColors: true, roughness: .74, metalness: .06,
+  });
+  const open = new THREE.MeshStandardMaterial({
+    side: THREE.DoubleSide, vertexColors: true, roughness: .58, metalness: .04,
+  });
+  const lit = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, vertexColors: true });
   const geometries = {
-    box: new THREE.BoxGeometry(),
-    post: new THREE.CylinderGeometry(1, 1, 1, 16),
-    taper: new THREE.CylinderGeometry(.68, 1, 1, 12),
-    cone: new THREE.ConeGeometry(1, 1, 10),
-    sphere: new THREE.SphereGeometry(1, 16, 10),
+    // A small physical bevel catches highlights on desks, frames and books.
+    // It is subtle enough to keep the hand-built campus language while
+    // removing the harsh computer-cut silhouette on close camera passes.
+    box: new RoundedBoxGeometry(1, 1, 1, 3, .055),
+    post: new THREE.CylinderGeometry(1, 1, 1, 32),
+    taper: new THREE.CylinderGeometry(.68, 1, 1, 24),
+    cone: new THREE.ConeGeometry(1, 1, 20),
+    sphere: new THREE.SphereGeometry(1, 24, 16),
     leaf: new THREE.DodecahedronGeometry(1),
     gem: new THREE.OctahedronGeometry(1),
     ring: new THREE.TorusGeometry(1, .05, 6, 48),
-    arc: new THREE.TorusGeometry(1, .062, 6, 32, Math.PI),
+    arc: new THREE.TorusGeometry(1, .062, 8, 48, Math.PI),
   };
   const shared = new Set([solid, open, lit, ...Object.values(geometries)]);
   return { solid, open, lit, geometries, shared };
