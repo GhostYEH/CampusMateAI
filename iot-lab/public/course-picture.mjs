@@ -36,7 +36,7 @@ export function coursePicture(card, onSelect) {
   zoom.type = 'button'
   zoom.setAttribute('aria-label','放大示意图 · '+title)
   zoom.setAttribute('aria-haspopup','dialog')
-  zoom.append(node('span', 'hewan-plate-title', title))
+  zoom.append(node('span', 'hewan-plate-index', '图解'), node('span', 'hewan-plate-title', title))
   caption.append(zoom)
   const note = node('div', 'hewan-plate-note')
   note.setAttribute('role','status')
@@ -99,7 +99,7 @@ export function coursePicture(card, onSelect) {
     close.type = 'button'
     close.onclick = () => dialog.close()
     const header = node('div','hewan-spread-heading')
-    header.append(node('span','','示意 · '+title), close)
+    header.append(node('span','','课堂讲义 · '+title), close)
     const art = node('figure','hewan-spread-art')
     const passage = node('div','hewan-passage')
     const lines = [['h4',card.title],['p',card.body],['p',card.example]].map(([tag,text])=>{
