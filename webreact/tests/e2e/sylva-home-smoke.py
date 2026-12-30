@@ -173,7 +173,9 @@ def run():
 
         def studio(route):
             url = urlsplit(route.request.url)
-            if url.path in ("/voyage.html", "/voyage.css", "/voyage.js", "/harbor.svg",
+            if url.path in ("/voyage.html", "/voyage.css", "/voyage.js",
+                            "/course-atlas.css", "/course-atlas.js", "/atlas-art.js", "/learning-fields.js", "/lesson-paths.js",
+                            "/river-atlas.webp", "/river-atlas-portrait.webp", "/river-atlas-square.webp",
                             "/course-jobs.js", "/world-visits.js", "/course-notebook.js",
                             "/world-dialogue.js", "/world-arrival.js", "/lesson-speech.js",
                             "/course-notebook.css", "/course-notes.js", "/notebook-art.js"):
@@ -204,7 +206,8 @@ def run():
                 return route.fulfill(content_type="text/html", body="""<!doctype html><meta charset="utf-8">
                     <link rel="stylesheet" href="/course-notebook.css">
                     <canvas tabindex="0" id="canvas"></canvas>
-                    <main id="status"><progress id="loading" max="100" value="100"></progress>
+                    <main id="status" class="garden"><svg id="shore"></svg>
+                        <progress id="loading" max="100" value="100"></progress>
                         <p id="message"></p></main>
                     <script>
                       const studio = {title:'单摆周期', facts:[{title:'摆长与周期'}],
@@ -235,10 +238,18 @@ def run():
         assert not backdrops
         world = page.frame_locator(".world-entry iframe")
         assert world.locator("body.hall").is_visible()
-        assert world.locator("#harbor").is_hidden()
+        atlas = world.locator(".course-atlas")
+        assert atlas.get_attribute("aria-hidden") == "true"
+        assert atlas.locator(".atlas-bay").is_hidden()
+        assert atlas.locator(".atlas-study").is_hidden()
+        for sample, theme in [("欧姆定律", "circuit"), ("二分查找", "binary"), ("英语问路", "directions")]:
+            world.get_by_text(sample, exact=True).click()
+            assert atlas.get_attribute("data-theme") == theme
         world.locator("#topic").fill("光的折射")
+        assert atlas.get_attribute("data-theme") == "prism"
         world.locator('button[type="submit"]').click()
         world.locator("#error").wait_for()
+        assert atlas.locator(".atlas-bay").is_hidden()
         assert world.locator("#topic").input_value() == "光的折射"
         world.get_by_text("单摆周期", exact=True).click()
         world.locator('button[type="submit"]').click()
@@ -248,6 +259,26 @@ def run():
         assert book.locator(".nb-number").all_text_contents() == ["1.", "2.", "3."]
         assert book.locator(".nb-list b").count() == 0
         assert book.locator(".nb-written strong").text_content() == "周期 <b>草稿</b>"
+        assert atlas.get_attribute("data-theme") == "pendulum"
+        assert atlas.locator(".atlas-bay").is_visible()
+        assert atlas.locator(".atlas-legend").text_content() == "周期 <b>草稿</b>"
+        assert atlas.locator("b").count() == 0
+        swing = atlas.locator(".atlas-pendulum").element_handle()
+        assert swing.evaluate("el => el.getAnimations().some(a => a.animationName === 'atlas-swing')")
+        page.emulate_media(reduced_motion="reduce")
+        assert not atlas.evaluate("el => el.getAnimations({subtree: true}).length")
+        assert atlas.locator(".atlas-study").is_visible()
+        desktop = page.viewport_size
+        page.set_viewport_size({"width": 390, "height": 844})
+        assert atlas.evaluate("""el => {
+            const figure = el.querySelector(".atlas-study svg").getBoundingClientRect();
+            const book = document.querySelector(".field-book").getBoundingClientRect();
+            const bay = getComputedStyle(el.querySelector(".atlas-bay"));
+            return bay.backgroundImage.includes("river-atlas-portrait.webp")
+                && figure.width > 0 && figure.bottom <= book.top;
+        }""")
+        page.set_viewport_size(desktop)
+        page.emulate_media(reduced_motion="no-preference")
         assert book.locator(".nb-next").count() == 1
         assert book.get_attribute("data-art") == "outline"
         phase = "offline"
@@ -256,6 +287,8 @@ def run():
         phase = "teacher"
         book.get_by_text("正在编写导师讲解").wait_for()
         assert book.locator(".nb-written strong").all_text_contents() == [item["title"] for item in notes]
+        assert atlas.locator(".atlas-legend").text_content() == notes[-1]["title"]
+        assert swing.evaluate("el => el.isConnected")
         assert book.get_attribute("data-art") == "lesson"
         phase = "island"
         book.get_by_text("正在规划探索路线").wait_for()
@@ -270,6 +303,9 @@ def run():
         world.get_by_text("世界建设中 · 正在绘制岛屿").wait_for()
         page.locator('.world-entry[data-scene="player"]').wait_for()
         assert hall.is_hidden()
+        assert world.locator("#shore").is_hidden()
+        assert atlas.get_attribute("data-theme") == "pendulum"
+        assert atlas.locator(".atlas-legend").text_content() == "摆长与周期"
         player = page.frame(url="**/play/index.html?world=world.test&meet=1")
         assert player and player.evaluate("!window.riverArrival.ready")
         player.evaluate("window.riverArrival.phase = 'paper'")
@@ -290,6 +326,8 @@ def run():
         page.get_by_role("button", name="换个课题").click()
         world.locator("#topic").wait_for()
         assert hall.is_visible()
+        assert atlas.locator(".atlas-bay").is_hidden()
+        assert atlas.locator(".atlas-study").is_hidden()
         assert page.get_by_role("link", name="我的课程").get_attribute("href") == "/courses"
         assert page.get_by_role("link", name="网页自学").get_attribute("href") == "/classroom"
         # A reload has no live garden and uses the same model's offline render.

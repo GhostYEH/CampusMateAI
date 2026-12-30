@@ -1,7 +1,8 @@
 import { excerpt, notebookStage } from './course-notes.js';
 import { drawings } from './notebook-art.js';
+import { createAtlas } from './course-atlas.js';
 
-export function createNotebook(host, topic, still = false) {
+export function createNotebook(host, topic, still = false, atlas) {
   const book = document.createElement('article');
   book.className = 'field-book' + (still ? ' nb-still' : '');
   book.setAttribute('aria-label', '课堂笔记本');
@@ -39,6 +40,7 @@ export function createNotebook(host, topic, still = false) {
   host.append(book);
 
   function outline(items, expected, draft, focus) {
+    atlas?.update(topic, items, focus);
     const count = Math.min(7, Math.max(items.length, expected || (draft ? list.children.length || 3 : 1)));
     const before = list.querySelectorAll('.nb-written').length;
     while (list.children.length > count) list.lastChild.remove();
@@ -97,7 +99,8 @@ export function showTravelNotes(cover, studio, still) {
   const message = cover.querySelector('#message'), meter = cover.querySelector('#loading');
   if (!message || !meter || !studio?.facts?.length || cover.hidden || meter.hidden) return;
   const first = studio.itinerary?.[0] || {};
-  const { book, outline, status } = createNotebook(cover, studio.plan?.topic || studio.title, still);
+  const atlas = createAtlas(cover, still);
+  const { book, outline, status } = createNotebook(cover, studio.plan?.topic || studio.title, still, atlas);
   const rows = studio.facts.map(item => ({
     title: excerpt(item.title, 36), summary: excerpt(item.detail), full: item.detail,
   }));
@@ -123,6 +126,7 @@ export function showTravelNotes(cover, studio, still) {
       if (meter.hidden) {
         cover.append(meter, message);
         cover.classList.remove('nb-travel');
+        atlas.remove();
         book.remove();
       }
     }

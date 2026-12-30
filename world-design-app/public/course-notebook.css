@@ -1,5 +1,6 @@
-/* Same spread in the courtyard and above the player's shore. */
-:root { --nb-horizon: radial-gradient(ellipse at 50% 73%, #ffe39d, #204956 58%, #092b3a 85%); }
+@import url("./course-atlas.css");
+
+/* Same spread in the courtyard and in the player. */
 .field-book, .field-book * { box-sizing: border-box; }
 .field-book {
   --ink: #163f47;
@@ -17,7 +18,7 @@
   isolation: isolate;
   display: grid;
   grid-template-columns: repeat(2,minmax(0,1fr));
-  width: min(880px, 94vw);
+  width: var(--book-width);
   margin: 0 auto;
   padding: 9px 10px 14px;
   border: 2px solid #133d43;
@@ -242,7 +243,7 @@
   background: #f5b247;
   box-shadow: inset 0 0 0 3px #fff8df, 0 0 0 4px #ffc06455;
 }
-#status.nb-travel { padding: 16px 0; overflow: auto; align-content: safe center; }
+#status.nb-travel { padding: var(--atlas-margin, 16px) 0 16px; overflow: auto; align-content: safe center; }
 #status.nb-travel .field-book { z-index: 3; }
 #status.nb-travel > :is(.seal, #world-title, #tip) { display: none; }
 #status.nb-travel .nb-info { margin: 8px 0; min-height: auto; }
@@ -277,7 +278,7 @@
   .nb-info { min-height: auto; margin: 6px 0; }
   .nb-stage { font-size: clamp(17px, 2.95vw, 21px); }
   .nb-steps li::before { margin-bottom: 3px; }
-  #status.nb-travel { padding-block: 8px; }
+  #status.nb-travel { padding-block: var(--atlas-margin, 8px) 8px; }
   .nb-travel .nb-list { max-height: max(128px, 100svh - 160px); }
 }
 @media (max-height: 430px) and (min-width: 560px) {
@@ -305,7 +306,8 @@
   .nb-spine { position: relative; grid-row: 2; inset: auto; margin: -5px auto; height: 10px; flex-direction: row; width: 94%; align-items: center; }
   .nb-spine i { width: 22px; height: 6px; position: relative; rotate: 90deg; }
   .nb-spine i::before, .nb-spine i::after { width: 10px; height: 10px; }
-  .nb-art, .nb-travel .nb-art { width: min(22svh, 194px); }
+  .nb-art { width: min(22svh, 194px); }
+  .nb-travel .nb-art { width: min(18svh, 184px); }
   .nb-info { margin: 7px auto; min-height: 0; }
   .nb-stage { font-size: 21px; }
   .nb-detail { margin-top: 3px; font-size: 13px; }
@@ -327,15 +329,26 @@
   .nb-steps { margin-top: 3px; }
   .nb-steps li::before { margin-bottom: 1px; }
 }
-@media (max-width: 559px) and (max-height: 570px) {
-  #status.nb-travel { padding-block: 7px; }
+@media (max-width: 559px) and (max-height: 610px) {
+  .preparing .nb-list { max-height: max(115px, 100svh - 425px); }
+  #status.nb-travel { padding-bottom: 7px; }
+  .nb-travel .nb-list { max-height: max(118px, 100svh - 370px); }
+}
+@media (max-height: 340px) and (min-width: 560px) {
+  .nb-list { max-height: max(106px, 100svh - 206px); }
+  .nb-travel .nb-list { max-height: max(108px, 100svh - 150px); }
+  .nb-travel .nb-art { width: 32svh; }
+  .nb-travel .nb-info span { margin: 0; font-size: 13px; }
+  .nb-rendering { font-size: 12px; }
+}
+@media (max-width: 559px) and (max-height: 610px), (max-height: 340px) {
   #status.nb-travel .nb-info { margin: 2px auto; }
   #status .field-book #loading, .nb-rendering { margin-top: 4px; }
   .nb-rendering::before { display: none; }
   .nb-travel .nb-detail { margin-top: 2px; font-size: 12px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  /* Carry the last frame of the courtyard across the document navigation.
+  /* Carry the atlas across the document navigation.
      A slow or failed download still exposes the player's native progress. */
   #status:not(:has(.nb-still, #loading[hidden]))::after {
     content: "";

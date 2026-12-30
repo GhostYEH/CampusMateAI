@@ -6,6 +6,8 @@ import path from 'node:path';
 import { chatJSON } from '../lib/llm.js';
 import { snapshotJob } from '../lib/ai-course/jobs.js';
 import { excerpt, notebookStage } from '../public/course-notes.js';
+import { atlasTheme } from '../public/course-atlas.js';
+import { sketches } from '../public/atlas-art.js';
 import { runPipeline } from '../../architecture/ai-learning-loop/course/course-parser.mjs';
 import { prepareTopic } from '../../architecture/ai-learning-loop/course/topic-material.mjs';
 
@@ -15,6 +17,26 @@ const concepts = [
   { title: '控制条件', explanation: '比较风的作用时，布的大小、温度和空气湿度要保持相同。' },
 ];
 const topic = '为什么湿衣服在有风的地方干得更快？';
+
+test('classroom illustrations follow the course, even when the draft is still changing', () => {
+  for (const [title, theme] of [
+    ['摆长如何影响单摆周期', 'pendulum'], ['欧姆定律', 'circuit'],
+    ['二分查找的适用条件与区间更新', 'binary'], ['英语问路', 'directions'],
+    [topic, 'breeze'], ['光合作用', 'plant'], ['光的折射', 'prism'],
+    ['杠杆平衡', 'balance'], ['太阳系中行星的轨道', 'orbit'],
+    ['自由落体', 'fall'], ['摩擦力', 'motion'], ['正弦函数的周期', 'wave'],
+    ['一次函数', 'linear'], ['二次函数', 'quadratic'], ['算法', 'code'],
+  ]) {
+    assert.equal(atlasTheme(title, ['探究单摆的周期', '电阻与电流']), theme);
+    assert.ok(sketches[theme]);
+  }
+  assert.equal(atlasTheme('第一次探索'), 'journal');
+  assert.equal(atlasTheme('第一次探索', ['摆长与周期']), 'pendulum');
+  assert.equal(atlasTheme('第一次探索', ['水会蒸发']), 'breeze');
+  assert.equal(atlasTheme('算法', ['二分查找的中点']), 'binary');
+  assert.equal(atlasTheme('实验', ['电流和电阻']), 'circuit');
+  assert.equal(atlasTheme('数学', ['一次函数的斜率']), 'linear');
+});
 
 function stream(chunks, finish = true) {
   const event = data => 'data: ' + JSON.stringify(data) + '\r\n\r\n';

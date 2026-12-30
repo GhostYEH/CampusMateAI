@@ -1,6 +1,7 @@
 import { followCourse, submitCourse } from './course-jobs.js';
 import { travelUrl } from './world-visits.js';
 import { createNotebook } from './course-notebook.js';
+import { createAtlas } from './course-atlas.js';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -9,9 +10,18 @@ if (reduceMotion) document.body.classList.add('still');
 // The parent owns the same hall backdrop that was visible through the campus arch.
 if (window.parent !== window && params.get('entry') === 'teaching') {
   document.body.classList.add('hall');
-} else {
-  $('harbor').src = './harbor.svg' + (reduceMotion ? '#still' : '');
 }
+
+const atlas = createAtlas(document.body, reduceMotion);
+function preview() {
+  const value = $('topic').value.trim();
+  atlas.update(value.length >= 2 ? value : '');
+}
+$('topic').addEventListener('input', event => {
+  if (!event.isComposing) preview();
+});
+$('topic').addEventListener('compositionend', preview);
+preview();
 
 let notebook;
 const samples = document.querySelectorAll('[data-topic]');
@@ -19,6 +29,7 @@ const offline = new Set([...samples].flatMap(button => [button.dataset.topic, bu
 for (const sample of samples) {
   sample.onclick = () => {
     $('topic').value = sample.dataset.topic;
+    preview();
     $('error').hidden = true;
     $('topic').focus();
   };
@@ -29,6 +40,7 @@ function edit(message) {
   notebook?.book.remove();
   notebook = null;
   document.body.classList.remove('preparing');
+  preview();
   $('departure').hidden = false;
   $('progress').hidden = true;
   $('error').hidden = !message;
@@ -104,7 +116,7 @@ $('departure').onsubmit = async event => {
   const courseName = $('topic').value.trim();
   if (courseName.length < 2) return edit('请至少输入两个字。');
   document.body.classList.add('preparing');
-  notebook = createNotebook($('progress'), courseName, reduceMotion);
+  notebook = createNotebook($('progress'), courseName, reduceMotion, atlas);
   notebook.book.querySelector('.nb-right').append($('recovery'));
   notebook.outline([], 3, true);
   showStatus('正在提交课题', '', 'outline', 0);
