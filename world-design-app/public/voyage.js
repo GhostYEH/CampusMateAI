@@ -58,7 +58,8 @@ function reconnect(message, retry) {
 // The course bundle can be published before the optional Web player is installed.
 // Retrying here must never start a second generation job.
 async function board(url) {
-  showStatus('正在前往河湾群岛', notebook ? '课堂已发布，正在连接播放器' : '');
+  if (notebook) showStatus('世界建设中', '课堂已发布，正在连接播放器');
+  else showStatus('正在前往河湾群岛');
   try {
     const player = await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(8000) });
     if (!player.ok) throw new Error();

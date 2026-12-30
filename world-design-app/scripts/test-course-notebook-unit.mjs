@@ -153,7 +153,10 @@ test('the notebook follows actual parallel work, revision, assembly and publicat
   assert.equal(notebookStage({ agents: [running('check')] }).art, 'quiz');
   assert.equal(notebookStage({ agents: [running('model-design')], notebook }).detail, notebook.quiz);
   assert.equal(notebookStage({ agents: [running('review-stations-1')] }).art, 'check');
-  assert.equal(notebookStage({ stage: 'world-compose' }).art, 'island');
+  const building = notebookStage({ stage: 'world-compose', notebook: { place: '科学实验岛' } });
+  assert.equal(building.art, 'island');
+  assert.equal(building.title, '世界建设中');
+  assert.equal(building.detail, '正在规划探索路线 · 科学实验岛');
   assert.equal(notebookStage({ stage: 'quality-control' }).step, 2);
   const stages = [{ name: 'course-parse', status: 'done' }];
   assert.equal(notebookStage({ stage: null, stages, notebook }).step, 2);

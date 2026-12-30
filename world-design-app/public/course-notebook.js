@@ -114,7 +114,7 @@ export function showTravelNotes(cover, studio, still) {
   const steps = book.querySelector('.nb-steps');
   const preparing = document.createElement('div');
   preparing.className = 'nb-rendering';
-  preparing.textContent = '正在绘制岛屿，准备与导师见面';
+  preparing.textContent = '世界建设中 · 正在绘制岛屿';
   steps.replaceWith(meter, message, preparing);
   cover.classList.add('nb-travel');
   const cleanup = new MutationObserver(() => {

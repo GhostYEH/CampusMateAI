@@ -1,11 +1,11 @@
 // Browser-only adapters. Godot owns NPC identity, dialogue and quest progress.
 import {Speaker,preferences} from './lesson-speech.js';
 import {localVisit, travelUrl} from './world-visits.js';
+import {prepareArrival} from './world-arrival.js';
 
-// The Web shell hides its cover only after Godot has drawn the island.
-// Dissolve that same cover over the first frame, never over a blank canvas.
 const cover = document.getElementById('status');
 const params = new URLSearchParams(location.search);
+if (cover) prepareArrival(cover, params);
 if (cover && params.get('meet') === '1') {
   // The exported shell adds .garden after verifying the selected bundle.
   // Keep its normal loading screen if an older world has no lesson notes.
@@ -20,21 +20,6 @@ if (cover && params.get('meet') === '1') {
     ready.observe(cover, { attributes: true, attributeFilter: ['class', 'hidden'] });
     attach();
   }).catch(() => { /* The exported player still has its own loading screen. */ });
-}
-if (window.parent !== window && cover) {
-  const still = params.get('motion') === 'off';
-  if (still) cover.getAnimations({subtree:true}).forEach(animation => animation.cancel());
-  if (!still && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const arrival = new MutationObserver(() => {
-      if (!cover.hidden) return;
-      arrival.disconnect();
-      cover.style.display = 'grid';
-      cover.style.pointerEvents = 'none';
-      const fade = cover.animate([{opacity:1}, {opacity:0}], {duration:650, easing:'ease-in-out'});
-      fade.finished.finally(() => cover.style.removeProperty('display'));
-    });
-    arrival.observe(cover, {attributes:true, attributeFilter:['hidden']});
-  }
 }
 const prefs={...preferences(),muted:false};
 const speaker=new Speaker(prefs);
@@ -126,7 +111,7 @@ window.riverTravel = {
     // mirror time to catch up without trapping a visitor on a slow network.
     await Promise.race([Promise.resolve(window.learningWorldSaveQueue).catch(()=>{}),
       new Promise(resolve=>setTimeout(resolve,1600))]);
-    window.location.assign(dest);
+    window.location.assign(dest + (params.get('motion') === 'off' ? '&motion=off' : ''));
   },
 };
 window.addEventListener('pageshow',()=>{travelling=false;});

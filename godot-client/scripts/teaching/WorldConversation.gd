@@ -264,9 +264,14 @@ func _frame_conversation() -> void:
     var bearing: Vector3 = player.global_position - WorldAdapter.vec3(npc.position)
     if bearing.length()>5.0: return
     _walking_view = {"heading":camera.get("heading"),"pitch":camera.get("pitch"),"distance":camera.get("distance")}
-    camera.set("distance",5.0)
+    # Leave room for the mentor and their marker at the edge of a phone.
+    var width_factor := smoothstep(.46,.82,get_viewport_rect().size.aspect())
+    camera.set("distance",lerpf(7.6,5.0,width_factor))
     camera.set("pitch",15.0)
-    camera.set("heading",rad_to_deg(atan2(bearing.x,bearing.z))-35.0)
+    # Keep the mentor on the same side of the student as we move closer.
+    var direct := rad_to_deg(atan2(bearing.x,bearing.z))
+    var side := 1.0 if wrapf(_walking_view.heading-direct,-180.,180.) > 0.0 else -1.0
+    camera.set("heading",direct+side*lerpf(26.0,35.0,width_factor))
 
 func _restore_view() -> void:
     var camera := get_viewport().get_camera_3d()

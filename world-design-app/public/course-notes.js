@@ -55,13 +55,13 @@ export function notebookStage(job) {
   }
   if (Object.hasOwn(pipeline, stage)) {
     const [art, title] = pipeline[stage];
-    return { step: 2, art, title, detail: route || activity };
+    return { step: 2, art, title: '世界建设中', detail: [title, route || activity].filter(Boolean).join(' · ') };
   }
   // Between two compiler steps currentStage can be null, even after publish.
   if (job.stages?.some(s => s.name === 'course-parse' && s.status === 'done')) {
     const published = job.stages.some(s => s.name === 'publish' && s.status === 'done');
     return { step: 2, art: published ? 'check' : 'island',
-      title: published ? '正在整理课堂记录' : '正在搭建课堂世界', detail: route || activity };
+      title: published ? '正在整理课堂记录' : '世界建设中', detail: route || activity };
   }
   const active = agents.filter(agent => agent.status === 'running');
   const outline = agents.find(agent => agent.id === 'outline');

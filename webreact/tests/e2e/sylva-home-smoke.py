@@ -175,6 +175,7 @@ def run():
             url = urlsplit(route.request.url)
             if url.path in ("/voyage.html", "/voyage.css", "/voyage.js", "/harbor.svg",
                             "/course-jobs.js", "/world-visits.js", "/course-notebook.js",
+                            "/world-dialogue.js", "/world-arrival.js", "/lesson-speech.js",
                             "/course-notebook.css", "/course-notes.js", "/notebook-art.js"):
                 return route.fulfill(path=public / url.path[1:])
             if url.path == "/api/ai-course/generate":
@@ -198,7 +199,19 @@ def run():
             if url.path == "/play/index.html":
                 if not player_ready:
                     return route.fulfill(status=503)
-                return route.fulfill(content_type="text/html", body="<main id='island'>河湾群岛</main>")
+                # Keep the real player UI. Only the canvas and its frame signals
+                # are simulated here, so a Godot export is optional for Web CI.
+                return route.fulfill(content_type="text/html", body="""<!doctype html><meta charset="utf-8">
+                    <link rel="stylesheet" href="/course-notebook.css">
+                    <canvas tabindex="0" id="canvas"></canvas>
+                    <main id="status"><progress id="loading" max="100" value="100"></progress>
+                        <p id="message"></p></main>
+                    <script>
+                      const studio = {title:'单摆周期', facts:[{title:'摆长与周期'}],
+                        itinerary:[{start:'科学实验岛 · 物理实验台'}]};
+                      window.learningWorldBundle = {worldSpec:{extensions:{teaching:{studio}}}};
+                    </script>
+                    <script type="module" src="/world-dialogue.js"></script>""")
             route.fallback()
 
         page.route("**/*", studio)
@@ -246,6 +259,7 @@ def run():
         assert book.get_attribute("data-art") == "lesson"
         phase = "island"
         book.get_by_text("正在规划探索路线").wait_for()
+        assert book.locator(".nb-stage").text_content() == "世界建设中"
         assert book.locator("[aria-current=step]").text_content() == "布景"
         assert book.get_attribute("data-art") == "island"
         phase = "done"
@@ -253,10 +267,22 @@ def run():
         assert book.locator(".nb-written").count() == 3
         player_ready = True
         world.locator("#retry").click()
-        world.locator("#island").wait_for()
+        world.get_by_text("世界建设中 · 正在绘制岛屿").wait_for()
         page.locator('.world-entry[data-scene="player"]').wait_for()
         assert hall.is_hidden()
-        assert page.frame(url="**/play/index.html?world=world.test&meet=1")
+        player = page.frame(url="**/play/index.html?world=world.test&meet=1")
+        assert player and player.evaluate("!window.riverArrival.ready")
+        player.evaluate("window.riverArrival.phase = 'paper'")
+        assert world.locator(".arrival").count() == 0
+        player.evaluate("document.getElementById('status').hidden = true")
+        player.wait_for_function("window.riverArrival.ready")
+        assert world.locator(".arrival-place strong").text_content() == "科学实验岛 · 物理实验台"
+        player.evaluate("window.riverArrival.phase = 'paint'")
+        world.get_by_role("button", name="跳过动画").tap()
+        assert player.evaluate("window.riverArrival.skip")
+        player.evaluate("window.riverArrival.phase = 'done'")
+        assert world.locator(".arrival").count() == 0
+        assert player.evaluate("document.activeElement.id === 'canvas'")
         assert requests == [
             {"courseName": "光的折射", "mode": "ai", "worldShell": "shell.hewang"},
             {"courseName": "摆长如何影响单摆周期", "mode": "deterministic", "worldShell": "shell.hewang"},

@@ -51,8 +51,19 @@ func _ready() -> void:
     _last_saved_position = player.global_position
     _last_safe_position = player.global_position
     print("[Scene] outdoor ready mode=%s world=%s spawn=%s" % [WorldAdapter.get_runtime_mode(), WorldAdapter.get_world_id(), str(player.global_position)])
+    # Let an explicit first visit resolve its floor and mentor before exposing
+    # any frame. Otherwise the home pier briefly appears behind the notebook.
+    if shell_ui != null:
+        if OS.has_feature("web"):
+            var met: bool = await shell_ui.welcome_explorer()
+            var arrival: Variant = JavaScriptBridge.get_interface("window").riverArrival
+            if met and arrival != null and arrival.enabled:
+                var shot := preload("res://scripts/camera/CourseArrival.gd").new()
+                add_child(shot)
+                await shot.begin(camera, player, hud, shell_ui, arrival)
+        else:
+            shell_ui.call_deferred("welcome_explorer")
     if OS.has_feature("web"):
-        # Wait for the camera and HUD to be drawn before dismissing the cover.
         await RenderingServer.frame_post_draw
         JavaScriptBridge.eval("window.learningWorldDrawn?.()")
 

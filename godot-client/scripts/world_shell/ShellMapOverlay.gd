@@ -81,7 +81,6 @@ func setup(player_node: Node3D) -> void:
 	_standard_msaa = get_viewport().msaa_3d
 	_restore_settings()
 	_build_ui()
-	call_deferred("_welcome_explorer")
 	set_process(true)
 	print("[ShellMap] ready facilities=%d islands=%d" % [shell.get("facilities", []).size(), shell.get("islands", []).size()])
 
@@ -1496,7 +1495,7 @@ func guidance() -> Dictionary:
 	if f.visual.kind=="amphitheater": name_value = "前往露天剧场"
 	return {"point":dest,"name":name_value,"hint":hint,"island":f.islandId}
 
-func _welcome_explorer() -> void:
+func welcome_explorer() -> bool:
 	var studio: Dictionary = WorldAdapter.spec.extensions.get("teaching",{}).get("studio",{})
 	var visits: Array = studio.get("itinerary",[])
 	if OS.has_feature("web") and not visits.is_empty() and visits[0].has("npcId"):
@@ -1505,20 +1504,24 @@ func _welcome_explorer() -> void:
 			# 首帧前会恢复出生点，显式选择「去见导师」要等玩家落地后再带路。
 			await get_tree().process_frame
 			await get_tree().physics_frame
-			visit_mentor(str(visits[0].npcId))
+			var arrived := visit_mentor(str(visits[0].npcId))
 			JavaScriptBridge.eval("""(()=>{const u=new URL(window.location.href);u.searchParams.delete('meet');window.history.replaceState(null,'',u.href)})()""",true)
-			return
+			return arrived
 	if visits.is_empty():
 		GameState.toast_requested.emit("按 T 找到阿禾，告诉他你想学什么。也可以直接出发探索。")
 	elif GameState.get_lesson_progress(str(visits[0].lessonId)).is_empty():
 		GameState.toast_requested.emit("按 T 找%s交谈，或者自己四处逛逛。" % str(visits[0].teacher))
+	return false
 
-func visit_mentor(id: String) -> void:
+func visit_mentor(id: String) -> bool:
 	for a in shell.npcAnchors:
 		if a.anchorId==id:
 			var site := _facility(str(a.linkedFacilityId))
-			if not site.is_empty() and _is_unlocked(site): _visit_teacher(a)
-			return
+			if not site.is_empty() and _is_unlocked(site):
+				_visit_teacher(a)
+				return true
+			break
+	return false
 
 func visit_practice(id: String) -> void:
 	clear_target()
@@ -1580,7 +1583,8 @@ func _visit_teacher(anchor: Dictionary) -> void:
 	var npc := WorldAdapter.vec3(anchor.position)
 	var offset := Vector3(-1.8,0,-.4) if anchor.anchorId=="npc.anchor.chemistry.mentor" else Vector3(1.5,0,1.54)
 	if anchor.anchorId=="npc.anchor.physics.mentor": offset = Vector3(-1.9,0,1.0)
-	_arrive(npc+offset,npc,str(anchor.name))
+	_arrive(npc+offset,npc,str(anchor.name),"mentor")
+	player.call("set_facing",-offset)
 
 func menu() -> void:
 	open_info("河湾学苑","点击画质切换   ·   "+QUALITY_NOTES[_quality],[

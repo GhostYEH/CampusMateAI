@@ -137,7 +137,10 @@ func face(point: Vector3, kind := "") -> void:
 	# the landmark in frame by trying the smallest useful turn first.
 	var best := direct
 	var space := 0.
-	for offset in [0., 12., -12., 23., -23., 32., -32.]:
+	# A slight angle keeps the student from standing in front of the mentor.
+	var turns := [0., 12., -12., 23., -23., 32., -32.]
+	if kind == "mentor": turns = [26., -26., 34., -34., 16., -16., 0.]
+	for offset in turns:
 		look_forward(direct + offset)
 		if reach > space:
 			space = reach
