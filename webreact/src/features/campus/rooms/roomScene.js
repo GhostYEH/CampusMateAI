@@ -4,6 +4,7 @@ import { buildInterior } from "./architecture.js";
 import { addStations } from "./exhibits.js";
 import { furniture } from "./furniture.js";
 import { roomKit, roomResources, softLight } from "./roomKit.js";
+import { craftRoom } from "./roomCraft.js";
 
 export function disposeTree(root, shared) {
   const resources = new Set();
@@ -29,6 +30,7 @@ export function buildChamber(scene, resources, room) {
   const furnishings = furniture(kit);
   const daylight = buildInterior(interior, kit, furnishings, room);
   const stations = addStations(interior, kit, furnishings, room);
+  craftRoom(interior, kit, furnishings, room);
   const animate = kit.assemble();
   return { interior, daylight, stations, animate };
 }
