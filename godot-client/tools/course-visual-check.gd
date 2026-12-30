@@ -1,0 +1,111 @@
+extends SceneTree
+## Run in an isolated profile with --headless --script res://tools/course-visual-check.gd.
+## The geometry fixture exercises the wire format. Dialogue comes from an actual lesson.
+const DRAWING := preload("res://scripts/teaching/CourseVisual.gd")
+const VALID := {
+    "title":"图形标注",
+    "paths":[
+        {"fill":"mint", "d":"M 10 20 L 20 30 Q 30 20 40 40 Z"},
+        {"fill":"none", "d":"M 0 180 C 40.58 40 260 30.1 320 0"}
+    ],
+    "points":[
+        {"x":0, "y":180, "label":"起点", "note":"曲线从这里开始。"},
+        {"x":320, "y":0, "label":"终点", "note":"曲线在这里结束。"}
+    ]
+}
+var _errors := 0
+var _total := 0
+
+func _initialize() -> void:
+    _run.call_deferred()
+
+func _check(ok: bool, label: String) -> void:
+    _total += 1
+    if not ok:
+        _errors += 1
+        push_error(label)
+
+func _validate() -> void:
+    var result := DRAWING.decode(VALID)
+    _check(not result.is_empty() and result.texture.get_size() == Vector2(640, 360), "Expected a bounded raster")
+    _check(result.get("points", []).size() == 2, "Accept edge coordinates")
+    for d in ["M 0 0", "M 0 0 Z", "L 0 0", "M 0 0 L 320.01 180", "M 0 0 Q 0 0 0 181",
+              "M 0 0 L -1 0", "M 0 0 L 2.123 0", "M 0 0 1 2", "M 0 0 H 1", "M 0 0 L 1 2\n",
+              "M 0 0 L 1 2\"/>", "M 0 0 L 1 2 <script>", "M 0 0 " + "L 0 0 ".repeat(90)]:
+        var bad := VALID.duplicate(true)
+        bad.paths[0].d = d
+        _check(DRAWING.decode(bad).is_empty(), "Invalid path accepted")
+    for raw in [null, {}, VALID.merged({"title":"https://invalid"}, true),
+                VALID.merged({"paths":[VALID.paths[0]]}, true), VALID.merged({"paths":"<svg/>"}, true)]:
+        _check(DRAWING.decode(raw).is_empty(), "Invalid drawing accepted")
+    var unsafe := VALID.duplicate(true)
+    unsafe.paths[0].fill = "url(#paint)"
+    _check(DRAWING.decode(unsafe).is_empty(), "Unknown paint accepted")
+    var many := VALID.duplicate(true)
+    while many.paths.size() < 37: many.paths.append(VALID.paths[1])
+    _check(DRAWING.decode(many).is_empty(), "Path count exceeded")
+    var extra := VALID.duplicate(true)
+    extra.points.append(VALID.points[1])
+    extra.points[0].note = "javascript:invalid"
+    _check(DRAWING.decode(extra).points.size() == 1, "Unsafe and duplicate annotations must be dropped")
+
+func _run() -> void:
+    await process_frame
+    _validate()
+    var adapter = root.get_node("WorldAdapter")
+    adapter.select_world("world.shell.hewang")
+    var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/lessons/lesson.shell.chemistry-bonds.json"))
+    var lesson := LessonSpec.from_data(data)
+    var runtime := LessonRuntime.new()
+    runtime.setup(lesson)
+    var studio := {"itinerary":[{"lessonId":lesson.lesson_id}]}
+    adapter.spec.extensions.teaching = {"studio":studio, "lessons":[data]}
+    var dialogue = load("res://scripts/teaching/WorldConversation.gd").new()
+    root.add_child(dialogue)
+    dialogue.open_for(lesson, runtime)
+    await process_frame
+    await process_frame
+    var baseline: Rect2 = dialogue.get_rect()
+    var width: float = dialogue._message.size.x
+    var copy: String = dialogue._current_line
+    var panel = dialogue._reading
+    _check(not dialogue._illustrated and not panel._frame.visible, "No visual leaves no placeholder")
+    studio.visual = VALID
+    dialogue.open_for(lesson, runtime)
+    await process_frame
+    await process_frame
+    _check(dialogue._illustrated and panel._image.texture != null, "Opening displays the illustration")
+    _check(panel._image.get_child_count() == 2 and panel._legend.get_child_count() == 2, "Each annotation has a text control")
+    _check(not panel._frame.get_global_rect().intersects(dialogue._message.get_global_rect()), "Drawing and text stay separate")
+    _check(dialogue._current_line == copy and dialogue._actions.get_child_count() >= 2, "Preserve original line and controls")
+    panel._image.get_child(1).pressed.emit()
+    _check(panel._note.visible and panel._note.text == VALID.points[1].note, "Open an annotation")
+    _check(runtime.step_index == 0 and runtime.page_index == 0, "Inspecting a point cannot advance the lesson")
+    dialogue._ask()
+    _check(not panel._frame.visible and dialogue._input_box.visible, "Question input keeps its original layout")
+    dialogue._restore_turn()
+    _check(panel._frame.visible and not panel._note.visible, "Restore the opening without stale text")
+    runtime.advance()
+    dialogue.show_step(runtime.step_index, runtime.current_step())
+    _check(dialogue._auto_line and panel._frame.visible, "First concept page offers the illustration")
+    panel._legend.get_child(0).pressed.emit()
+    _check(not dialogue._auto_line and panel._image.get_child(0).button_pressed, "Reading a note holds auto-advance")
+    runtime.advance_page()
+    dialogue.show_step(runtime.step_index, runtime.current_step())
+    _check(not panel._frame.visible and panel._image.texture == null and dialogue._auto_line, "Later pages release the illustration and resume automatic narration")
+    runtime.setup(lesson)
+    runtime.go_to_kind("introduction")
+    studio.visual = {"title":"<svg/>"}
+    dialogue.open_for(lesson, runtime)
+    await process_frame
+    await process_frame
+    _check(dialogue.get_rect() == baseline and dialogue._message.size.x == width, "Invalid visual restores original layout")
+    studio.visual = VALID
+    studio.itinerary[0].lessonId = "another"
+    dialogue.open_for(lesson, runtime)
+    _check(not panel._frame.visible, "Other mentors do not repeat the course illustration")
+    dialogue.close_panel()
+    dialogue.queue_free()
+    await process_frame
+    print("[CourseVisual] %d/%d passed" % [_total - _errors, _total])
+    quit(0 if _errors == 0 else 1)

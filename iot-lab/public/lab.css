@@ -1,3 +1,4 @@
+@import url("./course-picture.css");
 *{box-sizing:border-box}
 :root{--ink:#163c38;--accent:#12675c;--paper:#fffef9;--stroke:#d9e4dc;--pale:#e6f2eb}
 body{margin:0;color:var(--ink);background:#f3f5f0;font:15px/1.55 "Microsoft YaHei UI","PingFang SC",sans-serif}
@@ -59,8 +60,9 @@ h1{font-size:21px;margin:1px 0;font-weight:650;letter-spacing:1px}
 .study-head span{white-space:nowrap;padding:5px 9px;border-radius:99px;background:#dcefe5;color:#28675c;font-size:12px}
 .study-guide>p{margin:10px 0;color:#476b62;line-height:1.65}
 .study-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
-.study-card{padding:10px 12px;border:1px solid #d8e7de;border-radius:11px;background:#fffefb}
-.study-card b{display:block;margin-bottom:4px;color:#185d52}
+.study-card{padding:8px;min-width:0;border-top:1px dashed #b49a61}
+.study-card>b{display:block;margin-bottom:6px;color:#185d52}
+.study-card .hewan-picture{margin:4px 0 10px}
 .study-card p{margin:0;font-size:13px;line-height:1.6}
 .study-card small{margin-top:5px;line-height:1.5}
 .study-pitfall{padding:9px 11px;background:#fff6df;border-radius:9px;color:#76552c!important;font-size:13px}

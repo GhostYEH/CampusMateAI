@@ -57,7 +57,10 @@ function buildStage(work, game, target, player) {
       recursive:true,filter:src=>!['.godot','tests','.git','screenshots'].includes(path.basename(src))
     })
   }
-  if(player)writeFileSync(path.join(work,'assets/garden/course-instruments.json'),JSON.stringify(courseInstruments()))
+  if (player) {
+    writeFileSync(path.join(work,'assets/garden/course-instruments.json'),JSON.stringify(courseInstruments()))
+    cpSync(new URL('./public/assets/campus/heyu/Heyu.svg',import.meta.url),path.join(work,'assets/garden/Heyu.svg'))
+  }
   const settings=readFileSync(path.join(game,'project.godot'),'utf8')
   const main='run/main_scene="res://scenes/Main.tscn"'
   if(!settings.includes(main))throw Error('正式场景入口已更改，需核对后再导出。')

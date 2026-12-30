@@ -95,6 +95,7 @@ const session=new LabSession({send,display,sky:night=>{show('day',night?'夜晚'
 let studyRun=null
 let studyCourses=[]
 let studyAbort=null
+let shownCards=null
 const studyDialog=$('studyCreate')
 const studyForm=$('studyForm')
 const studyGuide=$('studyGuide')
@@ -247,9 +248,29 @@ function loadCourse(openModel=false){
   syncStudyGuide()
   if(course?.title)guideMessage('已切换到“'+course.title+'”。先读一遍任务，再让设备帮你验证。','info')
 }
+function studyCard(card, finished, showPicture) {
+  const article=document.createElement('article'); article.className='study-card'
+  const title=document.createElement('b'); title.textContent=card.title
+  const body=document.createElement('p'); body.textContent=card.body
+  const example=document.createElement('small'); example.textContent=(finished?'再想一步 · ':'例子 · ')+card.example
+  article.append(title,body,example)
+  if (card.visual && showPicture) {
+    import('./course-picture.mjs').then(({coursePicture})=>{
+      if (!article.isConnected) return
+      const picture=coursePicture(card)
+      if (picture) title.after(picture)
+    }).catch(()=>{}) // The explanation works offline even without the renderer.
+  }
+  return article
+}
 function syncStudyGuide(){
   $('studyPack').hidden=!studyRun
-  if(!studyRun){ studyGuide.hidden=true; return }
+  if(!studyRun){
+    studyGuide.hidden=true
+    if(shownCards) $('studyCards').replaceChildren()
+    shownCards=null
+    return
+  }
   studyGuide.hidden=false
   const plan=studyRun.plan
   const index=studyRun.index
@@ -260,15 +281,14 @@ function syncStudyGuide(){
   $('studyStep').textContent=finished?'学习回顾':studySteps[index]
   $('studyKicker').textContent=plan.level==='start'?'独立自学 · 从例子开始':plan.level==='challenge'?'独立自学 · 挑战边界':'独立自学 · 巩固应用'
   $('studyGoal').textContent=finished?'三步已完成。'+plan.recall:index===0?'学习目标 · '+plan.goal:index===1?'动手任务 · '+plan.activities[1].interaction.params.prompt:'迁移任务 · 换一个情境检验是否真的理解。'
-  const cards=finished?[{title:'参考答案',body:plan.reference,example:plan.next}]:plan.cards
   $('studyExplanation').querySelector('summary').textContent=finished?'核对答案与延伸问题':'讲解与易错点'
-  $('studyCards').replaceChildren(...cards.map(card=>{
-    const article=document.createElement('article'); article.className='study-card'
-    const title=document.createElement('b'); title.textContent=card.title
-    const body=document.createElement('p'); body.textContent=card.body
-    const example=document.createElement('small'); example.textContent=(finished?'再想一步 · ':'例子 · ')+card.example
-    article.append(title,body,example); return article
-  }))
+  // Waiting for a reading or choosing an answer must not reset the active pin.
+  if(shownCards?.plan!==plan || shownCards.index!==index || shownCards.finished!==finished) {
+    shownCards={plan,index,finished}
+    const cards=finished?[{title:'参考答案',body:plan.reference,example:plan.next}]:plan.cards
+    $('studyCards').replaceChildren(...cards.map(card=>studyCard(card,finished,index!==2)))
+    $('studyExplanation').scrollTop=0
+  }
   $('studyPitfall').textContent='易错点 · '+plan.pitfall
   $('studyNext').disabled=!passed||finished
   $('studyNext').textContent=finished?'已完成学习':final?'完成学习':'完成本步，进入下一步'

@@ -119,6 +119,24 @@ function teamFixture() {
   return {run,responses,requests,input};
 }
 
+test('只有导演选定画面后才画首站插图，图稿失败不影响已经复核的现场任务',async()=>{
+  for(const mode of ['none','valid','invalid']) {
+    const {run,responses,requests}=teamFixture();
+    if(mode!=='none') responses.director.drawing='描绘两块大小一致的湿布，突出对照条件。';
+    responses.illustrator={pictures:[{page:1,title:'对照条件',paths:[
+      {fill:'mint',d:'M 40 40 L 120 40 L 120 130 L 40 130 Z'},
+      {fill:'mint',d:mode==='invalid'?'<svg/>':'M 180 40 L 260 40 L 260 130 L 180 130 Z'}],
+      points:[{label:'布的大小',x:80,y:65,note:'两组要保持同样的大小。'}]}]};
+    const lesson=await run();
+    assert.equal(lesson.practice.source,'model');
+    const calls=requests.filter(r=>r.id==='illustrator');
+    assert.equal(calls.length,mode==='none'?0:1);
+    if(calls.length) assert.equal(calls[0].data.pages[0].body,facts[2].detail);
+    assert.equal(lesson.studio.visual?.title,mode==='valid'?'对照条件':undefined);
+    assert(!JSON.stringify(lesson.studio).includes('描绘两块'));
+  }
+});
+
 test('导演决定首站，经过审校的任务和回访问题贯穿到向导、路线与计划',async()=>{
   const {run,responses,requests}=teamFixture();
   const lesson=await run();

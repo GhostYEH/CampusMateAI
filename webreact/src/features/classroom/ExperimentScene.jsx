@@ -1,8 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Box, Move3d, Pause, Play, RotateCcw } from "lucide-react";
+import { Box, Car, CircleDot, Compass, Crosshair, Gauge, Move3d, Pause, Play, RotateCcw, Route, Ruler, Search, Weight, Zap } from "lucide-react";
 import { simulate } from "../../../../iot-lab/public/model-spec.mjs";
 import "../../../../iot-lab/public/scene-tags.css";
 import { tick } from "./experiment.mjs";
+
+const angleIcon = { rack: Search, middle: Crosshair, road: Route, cart: Car, ruler: Ruler, arc: Compass,
+  leads: Route, meter: Gauge, load: Zap, scale: Ruler, pivot: CircleDot, weight: Weight };
 
 function meterText(spec, reading) {
   if (spec.id === "pendulum-period") {
@@ -90,9 +93,12 @@ export function ExperimentScene({ spec, trial, showResult, view, onView, onAdjus
     {!scene && <p className="experiment-loading" role="status">{unavailable ?
       "三维视图暂不可用，仍可用下方控件完成实验和回放。" : "正在准备器材…"}</p>}
     {scene && <div className="experiment-views" role="group" aria-label="观察角度">
-      <button type="button" onClick={() => onView({})}><RotateCcw size={13} />全景</button>
-      {Object.entries(scene.angles ?? {}).map(([key, angle]) =>
-        <button key={key} type="button" aria-pressed={view.angle === key} onClick={() => onView({ angle: key })}>{angle.title}</button>)}
+      <button type="button" aria-pressed={!view.angle} onClick={() => onView({})}><RotateCcw size={17} />全景</button>
+      {Object.entries(scene.angles ?? {}).map(([key, angle]) => {
+        const Icon = angleIcon[key] || Crosshair;
+        return <button key={key} type="button" aria-pressed={view.angle === key} onClick={() => onView({ angle: key })}>
+          <Icon size={17} />{angle.title}</button>;
+      })}
     </div>}
     {scene && showResult && !binary && <div className="experiment-telemetry">
       <span ref={meter} aria-hidden="true" />

@@ -1,6 +1,7 @@
 import {makeExercise,modelFor,simulate,sampleIndex} from './model-spec.mjs'
 import {guideFor,readingFor,summaryFor,formatResult} from './investigation.mjs'
 import {Fieldbook} from './fieldbook.mjs'
+import {scaleTicks} from './measure-scale.mjs'
 import {railAssembly} from './visualize/rail.mjs'
 
 const rail=railAssembly({slots:5})
@@ -11,13 +12,122 @@ const number=(value,unit)=>value+(unit?' '+unit:'')
 const format=n=>Number(n.toFixed(3))
 function button(label,action,repeat=false) {
   const b=document.createElement('button')
+  b.type='button'
   b.textContent=label
   b.onclick=e=>{if(repeat||e.detail<2)action()}
   return b
 }
 
+// The tool drawings carry no independent text. The original button names
+// remain available to touch users, screen readers and the keyboard shortcuts.
+const icons={
+  modelHome:'M3 10a9 9 0 1 1 2 8M3 4v6h6M12 8v8M8 12h8',
+  enlarge:'M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6',
+  shrink:'M10 4v6H4m10-6v6h6m-6 10v-6h6M4 14h6v6',
+  play:'M6 4l13 8-13 8Z', pause:'M8 5v14m8-14v14',
+  replay:'M4 10a8 8 0 1 1 1 7M4 4v6h6M11 9l5 3-5 3Z',
+  modelPin:'M14 3l7 7m-6-6L9 9l-4 1 9 9 1-4 5-6M9 15l-6 6',
+  modelGenerate:'M4 15L16 3l5 5L9 20l-6 1ZM13 6l5 5M13 21h8',
+  modelTry:'M9 3h6m-5 0v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8',
+  modelRemember:'M6 4q0-1 1-1h10q1 0 1 1v17l-6-5-6 5Z',
+  modelRecall:'M4 10a8 8 0 1 1 1 7M4 4v6h6m2-3v6l3 2',
+  modelUndo:'M9 5l-6 6 6 6M3 11h10q8 0 8 8',
+  goalHint:'M9 17c0-3-4-4-4-8a7 7 0 0 1 14 0c0 4-4 5-4 8Zm1 4h4',
+  goalFocus:'M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0Zm-2 4 7 7M7 10h6m-3-3v6',
+  goalSubmit:'M4 12l5 5L20 6',
+  minus:'M5 12h14',plus:'M5 12h14M12 5v14',arrow:'M3 12h18m-6-6 6 6-6 6'
+}
+function icon(name) {
+  const ns='http://www.w3.org/2000/svg'
+  const svg=document.createElementNS(ns,'svg')
+  const path=document.createElementNS(ns,'path')
+  svg.setAttribute('viewBox','0 0 24 24')
+  svg.setAttribute('aria-hidden','true')
+  svg.setAttribute('class','instrument-icon')
+  path.setAttribute('d',icons[name])
+  svg.append(path)
+  return svg
+}
+function tool(id,label,name=id) {
+  const control=el(id)
+  control.replaceChildren(icon(name),label)
+}
+function meter(id,label,reading) {
+  const value=document.createElement('em')
+  value.textContent=reading
+  el(id).replaceChildren(label+' ',value)
+}
+
+// Keep one native input for the thumb, keyboard, touch, dial and 3D drag.
+// Tick density affects the engraving only, never the selected increment.
+function instrumentScale(slider) {
+  const ruler=document.createElement('div')
+  const ticks=document.createElement('div')
+  const reference=document.createElement('span')
+  ruler.className='instrument-ruler'
+  ticks.className='ruler-marks'
+  ticks.setAttribute('aria-hidden','true')
+  reference.className='ruler-reference'
+  reference.setAttribute('aria-hidden','true')
+  const adjust=dir=>{
+    const b=button('',()=>{
+      if(dir===1)slider.stepUp()
+      else slider.stepDown()
+      slider.dispatchEvent(new Event('input',{bubbles:true}))
+    },true)
+    b.append(icon(dir===1?'plus':'minus'))
+    b.setAttribute('aria-controls',slider.id)
+    return b
+  }
+  const less=adjust(-1),more=adjust(1)
+  const range=slider.parentElement
+  const edges=[el('modelMin'),el('modelMax')]
+  const entry=document.createElement('div')
+  entry.className='model-pair'
+  range.after(entry)
+  entry.append(el('modelComparison'),el('modelPin'))
+  range.replaceChildren(less,ruler,more)
+  ruler.append(ticks,slider)
+  function configure(spec) {
+    const [min,max,step]=spec.range
+    Object.assign(slider,{min,max,step})
+    slider.setAttribute('aria-label',spec.variable)
+    for(const [b,verb] of [[less,'减小'],[more,'增大']]){
+      b.title=verb+spec.variable+' '+number(step,spec.unit)
+      b.setAttribute('aria-label',b.title)
+    }
+    const marks=scaleTicks(spec.range)
+    const major=marks.filter(t=>t.major)
+    const center=major[Math.floor(major.length/2)]
+    ticks.replaceChildren(...marks.map(t=>{
+      const mark=t.position===0?edges[0]:t.position===100?edges[1]:document.createElement('span')
+      mark.style.left=t.position+'%'
+      mark.className=t.major?'major':t.medium?'medium':''
+      if(t.major){
+        mark.textContent=t.value
+        if(t===center)mark.classList.add('center')
+        if(major.indexOf(t)%2===0&&t.position<=80)mark.classList.add('alternate')
+      }
+      return mark
+    }),reference)
+  }
+  function update(spec,pinned) {
+    const [min,max]=spec.range
+    const value=slider.valueAsNumber
+    less.disabled=value<=min
+    more.disabled=value>=max
+    slider.setAttribute('aria-valuetext',number(value,spec.unit))
+    reference.hidden=!pinned
+    if(pinned)reference.style.left=100*(pinned.x-min)/(max-min)+'%'
+  }
+  return {configure,update}
+}
+
 export function modelLab({choose,guide,create,save,canAdvance,advance,onNote}) {
   const lab=el('modelLab'),open=el('openModel'),stage=el('modelCanvas'),slider=el('modelSlider')
+  const scale=instrumentScale(slider)
+  el('modelInput').after(icon('arrow'))
+  for(const id of ['modelHome','modelRemember','modelRecall','modelUndo','goalHint'])tool(id,el(id).textContent)
   let spec,screen,observation,scene,draft,selected=0,epoch=0,canAct=false
   let view=null,run=0,free=false,playing=false,ended=false,step=0,baseline=null
   let book,bookmark,previous,checked,returnTo,angle
@@ -54,7 +164,7 @@ export function modelLab({choose,guide,create,save,canAdvance,advance,onNote}) {
     el('modelWrong').hidden=!allowed||!book.missed||free||onMistake
     el('modelContinue').hidden=free||!canAdvance()
     el('modelTry').hidden=!allowed||coaching||binary()&&!free&&!screen.ok
-    text('modelTry',currentGuide().tryLabel)
+    tool('modelTry',currentGuide().tryLabel)
     el('modelUndo').hidden=!previous||!free
   }
 
@@ -186,7 +296,7 @@ export function modelLab({choose,guide,create,save,canAdvance,advance,onNote}) {
     }
     if(!move)text('modelHint',matchMedia('(pointer: coarse)').matches?'单指旋转 · 双指缩放':'拖动旋转 · 滚轮缩放')
     el('modelPlay').hidden=!move||!scene||spec.id==='lever'
-    text('modelPlay',playing?'暂停':ended?'重新播放':'播放')
+    tool('modelPlay',playing?'暂停':ended?'重新播放':'播放',playing?'pause':ended?'replay':'play')
     if(restart)run++
     view={kind:spec.id,run,playing,ended,showResult:move,baseline:free?baseline:null,
       ...(binary()?{slots,span:span()}:{...simulate(spec,value()),x:value()})}
@@ -261,7 +371,7 @@ export function modelLab({choose,guide,create,save,canAdvance,advance,onNote}) {
     lab.classList.toggle('enlarged',on)
     lab.scrollTop=0
     el('modelEnlarge').setAttribute('aria-pressed',String(on))
-    text('modelEnlarge',on?'返回双视图':'放大模型')
+    tool('modelEnlarge',on?'返回双视图':'放大模型',on?'shrink':'enlarge')
     el('modelAngles').hidden=!on||!scene?.angles
     viewpoint(angle)
   }
@@ -317,13 +427,12 @@ export function modelLab({choose,guide,create,save,canAdvance,advance,onNote}) {
       }
       return b
     }))
-    text('modelInput','目标 '+value()+' 号')
-    text('modelOutput','区间 ['+lo+', '+hi+']  ·  中点 '+mid)
+    meter('modelInput','目标',value()+' 号')
+    meter('modelOutput','区间 ['+lo+', '+hi+']','中点 '+mid)
   }
   function renderSamples() {
     const readings=observation.readings
     el('modelSamples').setAttribute('aria-busy',String(!canAct&&measuring()))
-    const max=Math.max(...readings.filter(Number.isFinite),.001)
     el('modelSamples').replaceChildren(...spec.values.map((x,i)=>{
       const result=readings[i]
       const label=number(x,spec.unit)
@@ -335,12 +444,12 @@ export function modelLab({choose,guide,create,save,canAdvance,advance,onNote}) {
         b.disabled=true
       }
       const output=document.createElement('b')
-      output.textContent=recorded?number(result.toFixed(2),spec.resultUnit):'点击测量'
+      output.textContent=recorded?number(result.toFixed(2),spec.resultUnit):'测量'
       b.append(output)
       if(recorded) {
-        b.style.setProperty('--value',100*result/max+'%')
         b.setAttribute('aria-pressed',String(i===selected))
         b.title='回放这组测量'
+        b.setAttribute('aria-label','回放 '+label+'，'+output.textContent)
       }
       return b
     }))
@@ -349,19 +458,21 @@ export function modelLab({choose,guide,create,save,canAdvance,advance,onNote}) {
     const read=simulate(spec,value()).result
     const unit=spec.resultUnit
     const box=el('modelComparison')
-    text('modelPin',baseline?'更新 A 组':'固定为 A 组')
+    scale.update(spec,baseline)
+    tool('modelPin',baseline?'更新 A 组':'固定为 A 组')
     if(!baseline) {
-      box.textContent='固定一组读数，再拖动滑块比较变化并出题。'
+      box.textContent='固定当前读数，再拖动标尺作对照。'
       return
     }
     const round=n=>formatResult(spec,n)
     const delta=round(round(read)-round(baseline.result))
-    const scale=Math.max(baseline.result,read)
     const line=(label,x,result)=>{
       const row=document.createElement('div')
-      const bar=document.createElement('i')
-      bar.style.setProperty('--value',100*result/scale+'%')
-      row.append(label+'  '+number(x,spec.unit),bar,number(round(result),unit))
+      const group=document.createElement('span')
+      group.textContent=label
+      const reading=document.createElement('em')
+      reading.textContent=number(round(result),unit)
+      row.append(group,number(x,spec.unit),icon('arrow'),reading)
       return row
     }
     box.replaceChildren(line('A',baseline.x,baseline.result),line('B',value(),read))
@@ -372,11 +483,12 @@ export function modelLab({choose,guide,create,save,canAdvance,advance,onNote}) {
   function renderFree() {
     const actions=el('modelActions')
     el('modelGenerate').disabled=!binary()&&(!baseline||baseline.x===value())
-    text('modelGenerate',binary()?'用 '+value()+' 号出题':'用两组出题')
+    tool('modelGenerate',binary()?'用 '+value()+' 号出题':'用两组出题')
     el('modelPin').hidden=binary()||coaching||replaying
     el('modelComparison').hidden=binary()||(coaching||replaying)&&!baseline
     el('modelExplore').querySelector('.model-author').hidden=coaching||replaying
     if(binary()) {
+      scale.update(spec,null)
       const steps=spans()
       const prev=button('上一步',()=>{step--;resetCheck();render()},true)
       const next=button('下一步',()=>{step++;resetCheck();render()},true)
@@ -424,10 +536,10 @@ export function modelLab({choose,guide,create,save,canAdvance,advance,onNote}) {
     lab.classList.toggle('show-proof',coaching&&!!checked?.reached)
     if(coaching){
       const task=currentGuide()
-      text('goalWho',(binary()?'工程导师 · 械':'物理导师 · 砺')+'　选做')
+      text('goalWho','河羽追问 · 选做')
       text('goalText',task.question)
-      text('goalFocus',task.focus)
-      text('goalSubmit',binary()?'验证这一轮':'验证这一格')
+      tool('goalFocus',task.focus)
+      tool('goalSubmit',binary()?'验证这一轮':'验证这一格')
     }
     el('modelExplore').hidden=!free
     el('modelStrip').hidden=!binary()
@@ -436,9 +548,9 @@ export function modelLab({choose,guide,create,save,canAdvance,advance,onNote}) {
     text('modelFormula',free||binary()||observation?.predicted&&!measuring()?spec.formula:'')
     if(binary())renderStrip()
     else {
-      text('modelInput',spec.variable+'  '+number(value(),spec.unit))
+      meter('modelInput',spec.variable,number(value(),spec.unit))
       const output=free?readingFor(spec,value()):number(observation.readings[selected]?.toFixed(2),spec.resultUnit)
-      text('modelOutput',spec.observable+'  '+(hasResult()?output:'待测量'))
+      meter('modelOutput',spec.observable,hasResult()?output:'待测量')
     }
     el('modelActions').replaceChildren()
     if(free)renderFree()
@@ -495,11 +607,7 @@ export function modelLab({choose,guide,create,save,canAdvance,advance,onNote}) {
     const mounting=lab.hidden
     lab.hidden=false
     if(!replaying)open.setAttribute('aria-expanded','true')
-    const [min,max,increment]=spec.range
-    Object.assign(slider,{min,max,step:increment})
-    slider.setAttribute('aria-label',spec.variable)
-    text('modelMin',min)
-    text('modelMax',max)
+    scale.configure(spec)
     if(trial)restore(trial,notice)
     else render(true)
     if(mounting)mount()
@@ -549,7 +657,7 @@ export function modelLab({choose,guide,create,save,canAdvance,advance,onNote}) {
   el('modelTry').onclick=()=>{
     const task=currentGuide()
     const trial={value:task.tryValue,reference:binary()?null:value(),step:0}
-    attempt(trial,spec.id==='ohm-current'?'恒压 6 V。'+summaryFor(spec,trial)+'。观察两只电流表的指针。':task.detail)
+    attempt(trial,spec.id==='ohm-current'?'观察两只电流表的指针。':task.detail)
     book.trial=trial
     if(spec.id==='ohm-current')viewpoint('meter')
     onNote()

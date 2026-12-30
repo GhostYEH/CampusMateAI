@@ -1,4 +1,5 @@
 import { labFor } from './simulations.mjs';
+import {illustrationShape, illustrationTask, picturedPages} from './lesson-illustration.mjs';
 import {buildExploration} from './exploration.mjs';
 import { chatJSON } from '../../../world-design-app/lib/llm.js';
 import { modelFrames, modelQuiz, measurement, searchSteps, ohmDiagnosis, targetResistance, lessonSubject } from '../../../world-design-app/public/classroom-models.js';
@@ -876,6 +877,18 @@ export async function teach({ spec, facts, fallback, experiment, duration, useLl
     stages:modelLed?expeditionSequence({studio,focus,field:fieldSummary,mission:path.action,review:path.check,mentor:context.mentor,location:context.place})
       :buildSequence({kind,topic:spec.courseName,duration,facts,goal,focus,misstep,work:assignment,model:lab?.model,activity:playable,
       available:{quiz:quizzes.length>0,lab:Boolean(studio.lab),game:Boolean(activity || studio.game || fieldActivity),review:quizzes.length>1}})};
+  if (modelLed && brief.drawing) {
+    const pages = [{page:1, title:focus.title, body:focus.detail,
+      example:studio.narration[focus.id]?.speech || '', drawing:brief.drawing}];
+    const visual = await role('illustrator','课堂插画师',illustrationTask,illustrationShape,
+      raw=>picturedPages(raw,pages).get(1),{topic,pages},1);
+    if (visual) studio.visual=visual;
+    else {
+      // A missed illustration does not invalidate the reviewed interactions.
+      agents.find(a=>a.id==='illustrator').status='skipped';
+      emit();
+    }
+  }
   const counted = calls.filter(c => c.inputTokens != null && c.outputTokens != null);
   return {
     ...teaching, check: check1, practice, studio, agents, calls,

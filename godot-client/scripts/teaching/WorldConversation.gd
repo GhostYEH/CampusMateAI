@@ -9,6 +9,8 @@ const GATE := "npc.anchor.central.guide"
 var _nameplate: Label
 var _badge: Label
 var _message: RichTextLabel
+var _reading := preload("res://scripts/teaching/CourseVisual.gd").new()
+var _illustrated := false
 var _actions: HBoxContainer
 var _picks: GridContainer
 var _input_box: LineEdit
@@ -74,7 +76,10 @@ func _ready() -> void:
     _message.add_theme_font_size_override("normal_font_size",21)
     _message.add_theme_color_override("default_color",INK)
     _message.add_theme_constant_override("line_separation",5)
-    stack.add_child(_message)
+    stack.add_child(_reading)
+    _reading.attach(_message)
+    # Give the learner time to inspect an annotation after the voice ends.
+    _reading.annotation_opened.connect(func(): _auto_line = false)
     _picks = GridContainer.new()
     _picks.columns = 2
     _picks.add_theme_constant_override("h_separation",10)
@@ -127,7 +132,7 @@ func _fit() -> void:
     offset_left = -half
     offset_right = half
     offset_bottom = -26
-    var h := 242.0
+    var h := 354.0 if _illustrated else 242.0
     if _input_box.visible: h = 277
     if _picks.visible:
         if _mode=="gate_list":
@@ -148,6 +153,8 @@ func _wipe(host: Node) -> void:
 
 func _panel(mode: String, tag: String) -> void:
     _close_input()
+    _reading.clear_visual()
+    _illustrated = false
     _mode = mode
     _default_action = Callable()
     _choices.clear()
@@ -281,6 +288,8 @@ func _restore_view() -> void:
 
 func close_panel() -> void:
     if not visible: return
+    _reading.clear_visual()
+    _illustrated = false
     _restore_view()
     _close_input()
     _call_id += 1
@@ -348,6 +357,19 @@ func _head_out(id: String, fast: bool) -> void:
     _leave()
     ui.call_deferred("visit_practice" if fast else "track_facility",id)
 
+func _show_course_visual(kind: String) -> void:
+    if kind not in ["introduction", "concept"] or _runtime.page_index != 0: return
+    if _runtime.step_index != _lesson.index_of_kind(kind): return
+    var teaching: Variant = WorldAdapter.spec.get("extensions", {}).get("teaching")
+    if not teaching is Dictionary or not teaching.get("studio") is Dictionary: return
+    var studio: Dictionary = teaching.studio
+    if not studio.has("visual"): return
+    # A studio illustration belongs to the course opening, not every island.
+    var route: Variant = studio.get("itinerary", teaching.get("lessons"))
+    if route is Array and not route.is_empty() and route[0] is Dictionary:
+        if route[0].get("lessonId", _lesson.lesson_id) != _lesson.lesson_id: return
+    _illustrated = _reading.display(studio.visual)
+
 func show_step(_index: int, step: Dictionary) -> void:
     if _runtime==null or not visible: return
     var signature := str([_lesson.lesson_id,_index,_runtime.page_index,_runtime.check_passed,_runtime.application_done,_runtime.completed_flag,step.get("points",[])])
@@ -359,6 +381,7 @@ func show_step(_index: int, step: Dictionary) -> void:
     var station := _lesson.station_name()
     var clue := str(_encounter.get("clue",""))
     _panel(kind,place)
+    _show_course_visual(kind)
     var words := _runtime.current_page_text()
     var emphasis := ""
     var focus: Array = step.get("focus",[])

@@ -1,0 +1,104 @@
+/* The scale ends coincide with the centres of the 26 px native thumb. */
+.instrument-ruler {
+  container-type: inline-size;
+  position: relative;
+  flex: 1;
+  min-width: 90px;
+  height: 53px;
+  isolation: isolate;
+  user-select: none;
+  color: #523416;
+  direction: ltr;
+}
+.instrument-ruler::before {
+  content: "";
+  position: absolute;
+  inset: 6px 0 4px;
+  border-radius: 3px;
+  border: 1px solid #996528;
+  background:
+    linear-gradient(90deg,#9b602855,transparent 4% 96%,#92522f55),
+    repeating-linear-gradient(179deg,transparent 0 4px,#a5633012 4px 5px,transparent 5px 7px),
+    linear-gradient(#ffe6a5,#e3b972 9%,#f1cb86 23%,#ffe1a3 80%,#dca459);
+  box-shadow: inset 0 2px #ffefa8,inset 0 -2px #bf8a42,0 2px #815833,0 3px 4px #41321b35;
+}
+.ruler-marks {
+  position: absolute;
+  inset: 9px 13px 5px;
+  font: 600 11px/1.1 Georgia, serif;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.ruler-marks > span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  padding-top: 19px;
+  white-space: nowrap;
+}
+.ruler-marks > span::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  background: #77501e;
+  width: 1px;
+  height: 6px;
+  transform: translateX(-50%);
+}
+.ruler-marks > span.medium::before {height:10px}
+.ruler-marks > span.major::before {height:15px; background:#533412; width:1.5px}
+.ruler-marks > .ruler-reference {top:34px; padding:0; z-index:2}
+.ruler-marks > .ruler-reference::before {
+  top:-3px;
+  width:12px;
+  height:12px;
+  background:#0c524e;
+  clip-path: polygon(50% 0,100% 60%,100% 100%,0 100%,0 60%);
+}
+.instrument-ruler input[type=range] {
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  border-radius: 0;
+  --cursor-color: radial-gradient(circle at 50% 20%,#ffe9a3 0 5%,#b67528 6% 9%,#5e3914 10% 13%,transparent 14%),
+    linear-gradient(90deg,#74421a,#d18f37 13%,#ffe190 28%,#ecae51 47%,#fff1a0 76%,#b87322 91%,#714214);
+  --cursor-shape: polygon(14% 0,86% 0,94% 7%,94% 32%,50% 48%,6% 32%,6% 7%);
+}
+.instrument-ruler input[type=range]::-webkit-slider-thumb {
+  appearance:none;
+  height: 53px;
+  width: 26px;
+  background: var(--cursor-color);
+  clip-path: var(--cursor-shape);
+}
+.instrument-ruler input[type=range]::-moz-range-thumb {
+  height: 53px;
+  width: 26px;
+  background: var(--cursor-color);
+  border: 0;
+  border-radius:0;
+  clip-path: var(--cursor-shape);
+}
+.instrument-ruler input[type=range] {
+  filter: drop-shadow(0 1px 0 #68451b) drop-shadow(0 1px 1px #49331390);
+}
+.instrument-ruler input[type=range]:focus-visible {outline:2px solid #15675e; outline-offset:3px}
+.instrument-ruler input[type=range]:active {filter:drop-shadow(0 1px 0 #68451b) drop-shadow(0 2px 2px #493313b0)}
+@container (max-width: 305px) {
+  .ruler-marks > .major:not(.alternate,:first-child,:last-child,:has(+ .ruler-reference)) {font-size:0}
+}
+@container (max-width: 174px) {
+  .ruler-marks > .major:not(.center,:first-child,:last-child,:has(+ .ruler-reference)) {font-size:0}
+  .ruler-marks > .major.center {font-size:11px}
+}

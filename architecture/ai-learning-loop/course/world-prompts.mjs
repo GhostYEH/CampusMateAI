@@ -4,6 +4,7 @@ import {families,pathById} from '../../../world-design-app/public/lesson-paths.j
 import {availableSites} from './expedition.mjs';
 import {fieldInteraction,stationPlan} from './field-plan.mjs';
 import {audience,modelIsPrimary} from './lesson-planning.mjs';
+import {drawingBrief,drawingDecision} from './lesson-illustration.mjs';
 import {representations} from './exploration.mjs';
 
 export const worldOutline =
@@ -99,9 +100,10 @@ export function directorRequest({spec,initial,lab,facts,duration}) {
     '另外选 representation，按学生要改变什么、观察到什么决定，不按学科名或主任务形式决定。仅当目标本身是验证两个命题间的真值运算才选 logic，一般判断题和含有“如果”的题不因此适用。学生要改变数值并计算才用 quantity，追踪明确的因果、依赖或反馈用 network。换视角、换条件比较不同回应、解释、证据或决策用 cases。已有适配的专用模拟、查找或节奏填 native。'+
     'mission 必须写出所选 method 斜杠后的动作词，只描述这一个动作与目标。建模师另配对照练习，可以与主任务玩法不同。若验证命题运算或寻找条件命题反例，应优先使用 logic 的四种组合。不要列左右栏、编号、答案或编造物品。'+
     'goal 和 mission 只聚焦 topic 明确询问的关系或技能，保留其中的条件与目标量。禁止将 facts 中的拓展问题加入主目标。宽泛主题才选一个代表性技能。focus 选最能说明原题的知识点，misstep 对准它。hook 抛出悬念，rescue 只给观察方向，不给结论。review 让学生带着活动中的依据回答原题，再试着改变一个条件。reason 只说明导师专长与课题、练法的联系。每项限45字。'+
-    (matching.length?'核对原题与专用交互。能用现有操作直接探究原题时，从 interactiveMethods 选一种。只有教具条件不符或学生明确要练另一项能力时才改选其他 method，并在 mismatch 中写出具体冲突。':'');
+    (matching.length?'核对原题与专用交互。能用现有操作直接探究原题时，从 interactiveMethods 选一种。只有教具条件不符或学生明确要练另一项能力时才改选其他 method，并在 mismatch 中写出具体冲突。':'')+
+    drawingDecision+' 只为 focus 对应的导师讲解规划插图。';
   const shape='{"method":"方法键","site":数字,"focus":数字,"title":"短标题","goal":"目标","hook":"开场问题","mission":"实际操作","review":"回访追问","misstep":"一个具体误解","rescue":"针对误解的一句提示","reason":"选址及玩法理由"'+
-    ',"representation":"logic 或 quantity 或 network 或 cases 或 native"'+
+    ',"representation":"logic 或 quantity 或 network 或 cases 或 native","drawing":"画面描述或空字符串"'+
     (matching.length?',"mismatch":"适用时留空，否则说明与原题冲突的具体条件"':'')+'}';
   function read(raw) {
     read.problem='请检查 method、site、focus 和必填字段，方法与场地都必须来自候选列表。';
@@ -129,7 +131,8 @@ export function directorRequest({spec,initial,lab,facts,duration}) {
     const selection={...choice,basis:'director',reason:value.reason,
       supportingModel:Boolean(lab?.model) && !modelIsPrimary(choice.kind,lab.model)};
     const representation=typeof raw.representation==='string' && Object.hasOwn(representations,raw.representation)?raw.representation:'cases';
-    return {...value,representation,...(skipped && {mismatch:raw.mismatch.trim()}),selection,site:site.index,focus:raw.focus,strategy:choice.kind,
+    const drawing=drawingBrief(raw.drawing);
+    return {...value,representation,...(drawing && {drawing}),...(skipped && {mismatch:raw.mismatch.trim()}),selection,site:site.index,focus:raw.focus,strategy:choice.kind,
       scene:{entry:site.area.name,building:site.facility.shortName,station:plan.title}};
   }
   return {input,task,shape,read};

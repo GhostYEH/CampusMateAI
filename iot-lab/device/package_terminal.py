@@ -37,7 +37,7 @@ def contents(runtime):
                             'river-terminal.service.example README.md'),
         ('webreact/src/features/classroom/', 'design.mjs examples.mjs review.mjs'),
         ('architecture/ai-learning-loop/course/', 'expedition.mjs exploration.mjs field-plan.mjs '
-                                                 'lesson-planning.mjs parse-deterministic.mjs simulations.mjs'),
+                                                 'lesson-illustration.mjs lesson-planning.mjs parse-deterministic.mjs simulations.mjs'),
         ('architecture/ai-learning-loop/flow/', 'shell-binder.mjs'),
         ('world-design-app/content/', 'asset-catalog.json'),
         ('world-design-app/lib/', 'asset-catalog.js config.js cpu-spec.js gameplay-rules.js '

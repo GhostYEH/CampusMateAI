@@ -8,6 +8,8 @@
 
 本地课程工作台的可选 `notebook` 字段由 Node 工作台提供，类型和样例见[课堂世界生成与笔记预览](integration.md#课堂世界生成与笔记预览)。
 
+本机自学课的 `cards[].visual` 与群岛世界包的 `studio.visual` 都是可省略的[课堂插图对象](response-contracts.md#课堂插图结构)。该字段由课程服务校验，不写入 FastAPI 数据库。
+
 <a id="schema-academicbindrequest"></a>
 ## AcademicBindRequest
 

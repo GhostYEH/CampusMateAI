@@ -1,12 +1,14 @@
 import {fieldInteraction,fieldLab,stationPlan} from '../architecture/ai-learning-loop/course/field-plan.mjs'
 import {labFor,experimentFor} from '../architecture/ai-learning-loop/course/simulations.mjs'
 import {selectApproach} from '../architecture/ai-learning-loop/course/lesson-planning.mjs'
-import {modelFrames,modelQuiz,measurement} from '../world-design-app/public/classroom-models.js'
+import {modelFrames,modelQuiz} from '../world-design-app/public/classroom-models.js'
 import {studyPlan} from './public/study-plan.mjs'
+import {illustrateLesson} from '../architecture/ai-learning-loop/course/lesson-illustration.mjs'
 import {exampleLesson} from '../webreact/src/features/classroom/examples.mjs'
 import {assembleLesson,checkDraft,lessonInput,questionActivity,spec,system} from '../webreact/src/features/classroom/design.mjs'
 import {reviewQuestions,reviewTeaching} from '../webreact/src/features/classroom/review.mjs'
 export {reviewQuestions}
+export {classroomReadings} from './public/study-plan.mjs'
 export {requestFor} from '../webreact/src/features/classroom/design.mjs'
 
 export function compileStudy(input,draft,source='model') {
@@ -67,16 +69,6 @@ export function simulationStudy(input) {
     activities:[modelTask(spec,easy?0:1),{interaction:game},modelTask(spec,challenge?3:2)]})
 }
 
-export function classroomReadings(plan) {
-  const {validator,params}=plan.activities[1].interaction
-  if (validator!=='experiment.comparison')return null
-  return params.values.map(value=>{
-    const label=measurement(params.model,value)
-    const result=Number(label.match(/-?\d+(?:\.\d+)?/)[0])
-    return {value,result,label}
-  })
-}
-
 export async function generateStudy(input,complete,signal,linkedStudy) {
   signal.throwIfAborted()
   const example=!input.notes && input.level==='start' && exampleLesson(input.topic)
@@ -102,9 +94,9 @@ export async function generateStudy(input,complete,signal,linkedStudy) {
         const bench=simulationStudy({topic:'杠杆平衡',level:input.level,notes:''})
         if(bench)plan=studyPlan({...plan,activities:[plan.activities[0],bench.activities[1],plan.activities[2]]})
       }
-      return plan
+      return illustrateLesson(plan,draft,complete,signal)
     }
-    correction='\n请改正上次课程中的问题。使用全新的具体情境，game 选择 rounds，逐项确保只有一个答案合理。复核反馈为 '+issue
+    correction='\n请改正上次课程中的问题。使用全新的具体情境，game 选择 rounds，逐项确保只有一个答案合理。有歧义时换成按明确标准定位可直接观察的证据，用简短自拟材料且不冒充引文。独立作答出现分歧的题目或复核反馈为 '+issue
   }
   throw Error('生成的题目没有通过完整性或答案复核。请补充课本中的关键条件再试。')
 }

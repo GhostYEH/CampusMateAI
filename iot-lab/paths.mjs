@@ -17,6 +17,7 @@ export const stationFiles=[
 // Only these local source modules are needed by the on-demand 3D workbench.
 export const modelAssets=new Map([
   ['/world-design-app/public/classroom-models.js','../world-design-app/public/classroom-models.js'],
+  ['/world-design-app/public/course-visual.js','../world-design-app/public/course-visual.js'],
   ['/visualize/expr.mjs','public/visualize/expr.mjs'],
   ['/visualize/rail.mjs','public/visualize/rail.mjs'],
   ['/visualize/spatial.mjs','public/visualize/spatial.mjs'],

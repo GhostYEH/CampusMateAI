@@ -1,4 +1,6 @@
 import {normalize} from './import.mjs'
+import {readVisual} from '../../world-design-app/public/course-visual.js'
+import {measurement} from '../../world-design-app/public/classroom-models.js'
 
 export const levels = {start:'第一次学', practice:'巩固应用', challenge:'进阶挑战'}
 export const steps = ['先猜一猜','动手验证','换个情境','学习回顾']
@@ -40,9 +42,11 @@ export function studyPlan(raw) {
   check(raw?.format==='hewan-study/1' && Object.hasOwn(levels,raw.level))
   const topic = line(raw.topic,80)
   check(Array.isArray(raw.cards) && raw.cards.length===2)
-  const cards = raw.cards.map(card=>({
-    title:line(card?.title,32), body:line(card?.body,230,8), example:line(card?.example,200,5)
-  }))
+  const cards = raw.cards.map(card=>{
+    const visual=readVisual(card?.visual)
+    return {title:line(card?.title,32),body:line(card?.body,230,8),example:line(card?.example,200,5),
+      ...(visual && {visual})}
+  })
   check(cards[0].title!==cards[1].title && cards[0].body!==cards[1].body && cards[0].example!==cards[1].example)
   check(Array.isArray(raw.activities) && raw.activities.length===3)
   const activities = raw.activities.map((activity,i)=>{
@@ -63,6 +67,17 @@ export function studyPlan(raw) {
     recall:line(raw.recall,155,4),reference:line(raw.reference,260,6),next:line(raw.next,80),
     activities, capabilities:[...new Set(capabilities)]
   }
+}
+
+// Recompute readings from the registered model, never from a file's answers.
+export function classroomReadings(plan) {
+  const {validator,params}=plan.activities[1].interaction
+  if (validator!=='experiment.comparison')return null
+  return params.values.map(value=>{
+    const label=measurement(params.model,value)
+    const result=Number(label.match(/-?\d+(?:\.\d+)?/)[0])
+    return {value,result,label}
+  })
 }
 
 export function gaugeView(index) {

@@ -1,13 +1,11 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { BookOpen, Check, ChevronRight, Cpu, Download, Lightbulb, RotateCcw, Users, Scale, Zap, Timer, Car, Search } from "lucide-react";
+import { BookDown, BookOpen, Check, ChevronRight, Cpu, Download, FolderOpen, Lightbulb, RotateCcw, Users, Scale, Zap, Timer, Car, Search } from "lucide-react";
 import { chatStream } from "../../data/api.js";
 import { classroomService } from "../hewan/entry.js";
 import { ClassroomBar } from "../inquiry/ClassroomBar.jsx";
-import StudyDesk from "../desk/StudyDesk.jsx";
-import { lessonMenu } from "../desk/lessonMenu.mjs";
 import {
-  challenges, completed, confidence, currentRound, feedback, generateLesson, progress, quiz, report, sources, startLeverExample, startSession, taskName, steps,
+  challenges, completed, confidence, currentRound, feedback, generateLesson, lessonBook, openLessonBook, progress, quiz, report, sources, startLeverExample, startSession, taskName, steps,
 } from "./session.mjs";
 import experiments from "virtual:hewan-experiments";
 import { duration } from "../../../../iot-lab/public/journey.mjs";
@@ -15,6 +13,10 @@ import { examples } from "./examples.mjs";
 import { lessonModel } from "./experiment.mjs";
 import { ExperimentWorkspace } from "./ExperimentWorkspace.jsx";
 import "./online.css";
+
+const CourseVisual = lazy(() => import("./CourseVisual.jsx")
+  .then(module => ({ default: module.CourseVisual }))
+  .catch(() => ({ default: () => null })));
 
 const levels = [
   ["start", "第一次学"],
@@ -45,13 +47,16 @@ function Preparation({ trace, source }) {
   </details>;
 }
 
-function downloadReport(session, deskInputs) {
+function downloadReport(session) {
   const record = report(session);
-  if (Object.keys(deskInputs).length) record.deskInputs = deskInputs;
+  download("河湾学苑自学报告-", session.plan.topic, record);
+}
+
+function download(prefix, topic, record) {
   const blob = new Blob([JSON.stringify(record, null, 2)], { type: "application/json;charset=utf-8" });
   const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);
-  link.download = "河湾学苑自学报告-" + session.plan.topic.replace(/[\\/:*?"<>|]/g, "_").slice(0, 40) + ".json";
+  link.download = prefix + topic.replace(/[\\/:*?"<>|]/g, "_").slice(0, 40) + ".json";
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 30000);
 }
@@ -93,12 +98,25 @@ function Confidence({ value, onChoose }) {
   </div>;
 }
 
-function Explanation({ session, onAdvance }) {
+function MarkedText({ text, focus }) {
+  const at = focus ? text.indexOf(focus) : -1;
+  return at === -1 ? text : <>{text.slice(0, at)}<mark>{focus}</mark>{text.slice(at + focus.length)}</>;
+}
+
+function Explanation({ session, onAction }) {
   const card = session.plan.cards[session.card];
+  const [focus, setFocus] = useState("");
+  const onAdvance = () => onAction({ type: "advance" });
   return <section className="online-explain">
-    <div className="online-card-label">讲解 {session.card + 1} / {session.plan.cards.length}</div>
-    <h3>{card.title}</h3><p>{card.body}</p>
-    <div className="online-example"><b>例子</b><span>{card.example}</span></div>
+    <div className="online-card-label"><span>讲解 {session.card + 1} / {session.plan.cards.length}</span>
+      {session.card > 0 && <button type="button" className="online-quiet" onClick={() => onAction({ type: "review" })}>
+        <RotateCcw size={14} />回看上一页</button>}
+    </div>
+    <h3><MarkedText text={card.title} focus={focus} /></h3>
+    {card.visual && <Suspense fallback={null}><CourseVisual card={card} onSelect={setFocus} /></Suspense>}
+    <p><MarkedText text={card.body} focus={focus} /></p>
+    <div className="online-example"><img src="/assets/campus/heyu/Heyu.svg" alt="河羽" width="46" height="49" />
+      <span><MarkedText text={card.example} focus={focus} /></span></div>
     <div className="online-actions">
       {session.card === 0 ? <button type="button" className="online-primary" onClick={onAdvance}><ChevronRight size={16} />看下一张</button> :
         <button type="button" className="online-primary" onClick={onAdvance}><Cpu size={16} />进入动手验证</button>}
@@ -145,7 +163,7 @@ function Practice({ session, onAction, model }) {
           <b>我的预测 · {task.options[session.prediction]}</b>
           <span>已测 {session.observed.length} / {session.readings.length} 组</span>
           <p>{allObserved ? "用三组读数核对预测，再做一次判断。" :
-            "点击器材下方的每组条件完成测量。滑块用于自由试验，不计入测量次数。"}</p>
+            "点刻度尺上方的各组条件测量。自由试调不计分。"}</p>
         </div> : <div className="online-readings" aria-label="模型读数">
           <p>只改变一个条件。点开三组读数，再回到你的预测。</p>
           <div>{session.readings.map((reading, index) => <button type="button" key={reading.value}
@@ -219,7 +237,7 @@ function LessonStep({ session, onAction }) {
   }, [stage, session.card]);
   const content = <>
     {stage === 0 && <Warmup session={session} onAction={onAction} />}
-    {stage === 1 && <Explanation session={session} onAdvance={() => onAction({ type: "advance" })} />}
+    {stage === 1 && <Explanation key={session.card} session={session} onAction={onAction} />}
     {stage === 2 && <Practice session={session} onAction={onAction} model={model} />}
     {stage === 3 && <Transfer session={session} onAction={onAction} />}
     {stage === 4 && <Reflection session={session} onAction={onAction} />}
@@ -232,16 +250,10 @@ function LessonStep({ session, onAction }) {
   </div>;
 }
 
-export default function OnlineClassroomPage({ courseId = "", standalone = false, webOnly = false, onStudy }) {
-  const [cue, setCue] = useState(false);
-  const [dialActivity, setDialActivity] = useState(0);
-  const deskInputs = useRef({});
-  function recordDial(source, key) {
-    const counts = deskInputs.current[source] ??= { turns: 0, presses: 0 };
-    counts[key === "P" ? "presses" : "turns"]++;
-  }
+export default function OnlineClassroomPage({ courseId = "", standalone = false, webOnly = false }) {
   const lab = useMemo(() => webOnly ? "" : classroomService(import.meta.env.VITE_HEWAN_CLASSROOM_URL, 18947, location), [webOnly]);
   const frameRef = useRef(null);
+  const bookInput = useRef(null);
   const pending = useRef(null);
   const coursePath = courseId ? "/courses/" + encodeURIComponent(courseId) : "";
   const localAvailable = import.meta.env.DEV && ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
@@ -302,22 +314,51 @@ export default function OnlineClassroomPage({ courseId = "", standalone = false,
     setSession(previous => previous?.stage === 2 ? progress(previous, { type: "evidence", record }) : previous);
   }, []);
   function quick(topicValue) { setTopic(topicValue); setError(""); }
+  async function openBook(event) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file || busy) return;
+    setBusy(true);
+    setTrace(null);
+    setError("");
+    try {
+      const imported = await openLessonBook(file);
+      setShowDevice(null);
+      setSession(imported);
+    } catch (cause) {
+      setError(cause.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  function saveBook() {
+    try {
+      const book = lessonBook(session);
+      download("河湾课堂-", book.topic, book);
+      setError("");
+    } catch {
+      setError("这堂课暂时不支持导出到学习终端，仍可继续学习或保存报告。");
+    }
+  }
   function tryLesson(lesson) {
     setSession(lesson ? startSession(lesson.plan, lesson.readings) : startLeverExample());
     setShowDevice(null);
     setTrace(null);
     setError("");
   }
-  function reset() { deskInputs.current = {}; setSession(null); setTopic(""); setNotes(""); setError(""); setTrace(null); }
-  const sourceLabel = session && (sources[session.plan.source] || "生成课程");
+  function reset() { setSession(null); setTopic(""); setNotes(""); setError(""); setTrace(null); }
+  const sourceLabel = session?.imported ? "已导入课包" : session && (sources[session.plan.source] || "生成课程");
 
   return <div className="online-classroom">
     <header className="online-header">
       <div><span className="online-eyebrow"><BookOpen size={16} />河湾学苑 · 在线自学课堂</span>
         <h1>{session ? session.plan.topic : "输入任何想学的内容，生成一堂课"}</h1>
-        {!session && <p>先理解，再练习，最后换个情境检验自己。全程可以只用网页完成。</p>}
       </div>
       <div className="online-header-actions">
+        {!session && <>
+          <input hidden ref={bookInput} type="file" accept=".json,application/json" onChange={openBook} aria-label="选择河湾课程包" />
+          <button type="button" className="online-quiet" disabled={busy} onClick={() => bookInput.current.click()}><FolderOpen size={16} />打开课包</button>
+        </>}
         {courseId && <Link className="online-quiet" to={coursePath}>返回课程</Link>}
         {standalone ? lab && <a className="online-quiet" href="./inquiry.html?mode=islands" target={session ? "_blank" : undefined}
           rel="noreferrer"><Cpu size={16} />进入群岛实验室</a> :
@@ -328,7 +369,7 @@ export default function OnlineClassroomPage({ courseId = "", standalone = false,
     </header>
     {!session ? <section className="online-create">
       <div className="online-create-copy"><img src="/assets/campus/heyu/Heyu.svg" width="76" height="76" alt="河羽" />
-        <div><h2>你现在想弄明白什么？</h2><p>河羽提示 · 试着说清楚你想比较的两个事物，或者想解释的一个现象。</p></div>
+        <div><h2>你现在想弄明白什么？</h2><p>告诉河羽你想解释的现象，或是想比较的两件事。</p></div>
       </div>
       <section className="online-experiments" aria-label="直接试学三维实验">
         <b>三维实验 · 直接试学</b>
@@ -354,7 +395,7 @@ export default function OnlineClassroomPage({ courseId = "", standalone = false,
           placeholder="把课本要点或自己的笔记贴在这里，生成会优先围绕它们。" />
         </fieldset>
         <Preparation trace={trace} />
-        {busy && <button type="button" className="online-quiet" onClick={cancel}>取消生成</button>}
+        {busy && trace && <button type="button" className="online-quiet" onClick={cancel}>取消生成</button>}
         {error && <p className="online-error" role="alert">{error}</p>}
       </form>
       <div className="online-examples"><b>选择示例填入课题</b>{examples.map(item => <button type="button" disabled={busy} key={item.topic} onClick={() => quick(item.topic)}><span>{item.subject} · {item.task}</span>{item.title}</button>)}</div>
@@ -362,8 +403,7 @@ export default function OnlineClassroomPage({ courseId = "", standalone = false,
     </section> : <div className="online-main">
       <div className="online-track">
         <Stepper current={current} done={session.finished} />
-        {!session.finished && <ClassroomBar selfStudy dialActivity={dialActivity}
-          onCueChange={deviceActivity && showDevice !== null ? undefined : setCue} readingTask={
+        {!session.finished && <ClassroomBar selfStudy readingTask={
         current === 0 ? quiz(session.plan.activities[0]).question :
           current === 1 ? session.plan.cards[session.card]?.title + " · " + session.plan.cards[session.card]?.body :
             current === 2 ? session.plan.activities[1].interaction.params.prompt :
@@ -374,18 +414,21 @@ export default function OnlineClassroomPage({ courseId = "", standalone = false,
         <details key={current}><summary>易错点</summary><p>{session.plan.pitfall}</p></details>
       </section>
       <LessonStep session={session} onAction={onAction} />
-      {(!deviceActivity || showDevice === null) && <StudyDesk {...lessonMenu(session, onAction, onStudy)}
-        context={[session.stage, session.card, session.practice.length, session.transfer.length]}
-        physical={!webOnly} cue={cue} onDial={recordDial} onActivity={() => setDialActivity(n => n + 1)} />}
       {deviceActivity && (lab ? <>
-        {showDevice !== null && <button type="button" className="online-quiet" onClick={() => setShowDevice(null)}>断开验证台，返回学习旋钮</button>}
         <button type="button" aria-expanded={!!showDevice} className="online-device-toggle" onClick={() => setShowDevice(value => !value)}><Cpu size={17} />{showDevice ? "收起物联网验证台" : "打开物联网验证台（可选）"}</button>
         {showDevice !== null && <section className="online-device" hidden={!showDevice}>
           <ClassroomBar frameRef={frameRef} src={lab} selfStudy activity={deviceActivity} onEvidence={onEvidence} collapsed={!showDevice} />
           <iframe ref={frameRef} title="可选外接交互设备" src={lab} allow="autoplay; fullscreen; serial" referrerPolicy="no-referrer" />
         </section>}
       </> : !webOnly && <p className="online-muted">此站点未接入验证台，可直接完成上方练习。</p>)}
-      <footer className="online-footer"><Preparation trace={trace} source={sourceLabel} /><button type="button" className="online-export" onClick={() => downloadReport(session, deskInputs.current)}><Download size={15} />导出学习报告</button></footer>
+      <footer className="online-footer">
+        <Preparation trace={trace} source={sourceLabel} />
+        <div className="online-downloads">
+          <button type="button" className="online-export" title="含讲解、插图、题目与答案，可在终端离线打开" onClick={saveBook}><BookDown size={15} />导出课包</button>
+          <button type="button" className="online-export" onClick={() => downloadReport(session)}><Download size={15} />导出学习报告</button>
+        </div>
+        {error && <p className="online-error" role="alert">{error}</p>}
+      </footer>
     </div>}
   </div>;
 }

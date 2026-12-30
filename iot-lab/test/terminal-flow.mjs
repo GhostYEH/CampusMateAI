@@ -187,6 +187,43 @@ await browserTest(lab,async page=>{
     assert.equal(await page.locator('#lessonList>div').count(),1)
     await tap('#libraryClose')
     console.log('PASS save, reopen and remove an offline lesson without duplicates')
+    // A book carries drawing data, never an image URL. Reuse the exported
+    // course so adding a diagram cannot change the registered activities.
+    assert.equal(await page.locator('.hewan-picture').count(),0)
+    assert(!await page.evaluate(()=>performance.getEntriesByType('resource').some(e=>e.name.endsWith('/course-picture.mjs'))))
+    const illustrated=structuredClone(saved)
+    illustrated.cards[0].visual={
+      title:'电源和电阻',
+      paths:[
+        {fill:'none',d:'M 145 40 L 50 40 L 50 140 L 125 140 M 195 140 L 270 140 L 270 40 L 175 40'},
+        {fill:'none',d:'M 145 15 L 145 65 M 175 27 L 175 53'},
+        {fill:'gold',d:'M 125 126 L 195 126 L 195 154 L 125 154 Z'},
+      ],
+      points:[
+        {x:160,y:40,label:'电压',note:'电源的电压保持不变。'},
+        {x:160,y:140,label:'电阻',note:'这一处是要更换的电阻。'},
+      ],
+    }
+    await page.locator('#file').setInputFiles({name:'book.json',mimeType:'application/json',
+      buffer:Buffer.from(JSON.stringify(illustrated))})
+    await tap('.hewan-spot:last-child')
+    await see('.hewan-spread[open] .hewan-plate-note','要更换的电阻')
+    await see('.hewan-passage mark','电阻')
+    await visible('.hewan-spread .hewan-plate-note')
+    await page.locator('.hewan-key').first().tap()
+    await see('.hewan-passage mark','电压')
+    await snap('illustrated-book')
+    await tap('.hewan-fold')
+    await page.locator('.hewan-spread').waitFor({state:'detached'})
+    assert.equal(await page.locator('.hewan-spot').first().getAttribute('aria-pressed'),'true')
+    const reexport=page.waitForEvent('download')
+    await tap('#studyPack')
+    const copy=JSON.parse(await readFile(await (await reexport).path(),'utf8'))
+    assert.deepEqual(copy.cards,illustrated.cards)
+    await page.locator('#file').setInputFiles(file)
+    await page.locator('.hewan-picture').waitFor({state:'detached'})
+    assert.equal(await page.locator('#course option').count(),courseCount)
+    console.log('PASS lazy offline drawings, touch, text, export and return to a plain book')
     await tap('#roam')
     await page.waitForTimeout(1500)
     const back=await state()

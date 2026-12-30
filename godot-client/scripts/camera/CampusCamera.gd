@@ -19,6 +19,9 @@ var _arrival_position := Vector3.ZERO
 var _arrival_heading := 0.
 var _focus := Vector3.ZERO
 var _atlas: Environment
+var _bench: Node3D
+var _bench_pose := Transform3D.IDENTITY
+var _bench_blend := 0.0
 
 func setup(player: Node3D, atlas_size: float = 27.0) -> void:
 	target = player
@@ -176,6 +179,26 @@ func _process(delta: float) -> void:
 	_focus = _focus.lerp(goal,1.-exp(-11.*delta))
 	_focus.y = height
 	_position_camera(delta)
+	if is_instance_valid(_bench) or _bench_blend > 0.:
+		# Compute the walking view as usual so closing the lesson recovers the
+		# exact orbit, pitch and player zoom, even if the panel is closed early.
+		var active := is_instance_valid(_bench) and target.global_position.distance_to(_bench.global_position) < 12.
+		_bench_blend = move_toward(_bench_blend,1. if active else 0.,delta*3.1)
+		global_transform = global_transform.interpolate_with(_bench_pose,smoothstep(0.,1.,_bench_blend))
+
+func frame_bench(bench: Node3D, clear_width: float) -> void:
+	_bench = null
+	var view := get_viewport().get_visible_rect().size
+	if bench == null or clear_width < 360. or overview_enabled or view.y <= 0.:
+		return
+	_bench = bench
+	# Fit a 6.45 m desk in the left part of the same viewport. Keep the lens
+	# parallel to the beam so its cm graduations can be compared directly.
+	var height := maxf(7.4, 8.82 * view.y / clear_width)
+	var depth := height / (2. * tan(deg_to_rad(fov * .5)))
+	var shift := (view.x - clear_width) * .5 * height / view.y
+	var lens := Basis(Vector3.RIGHT, deg_to_rad(-17.))
+	_bench_pose = bench.global_transform.orthonormalized() * Transform3D(lens, Vector3(shift,1.94,0) + lens.z * depth)
 
 func _orbit_distance() -> float:
 	if _arrival_extra <= 0.: return distance

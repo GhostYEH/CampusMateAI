@@ -10,6 +10,8 @@
 
 `/classroom` 和 `/inquiry.html` 通过 `src/features/classroom/session.mjs` 在开发环境调用同源 `POST /__classroom/lesson`。群岛实验台在自己的来源调用 `POST /api/study-plan`。本机计算、课程网关和失败处理见[本机自学课生成接口](integration.md#本机自学课生成接口)。
 
+`OnlineClassroomPage.jsx` 只在有图的讲解页加载 `CourseVisual.jsx`。`iot-lab/public/app.mjs` 复用同一张[可点读的课堂插图](response-contracts.md#课堂插图结构)。两处都不需要额外的图片下载地址。在线对话生成只在规划选图后才请求绘图数据。
+
 ## Web 路由
 
 | 页面路径 | 页面 / 重定向 |

@@ -1,18 +1,38 @@
 /* The course is the primary classroom. The device is a bounded optional panel. */
-.online-classroom{min-height:100dvh;padding:28px clamp(18px,4vw,68px) 42px;background:radial-gradient(circle at 12% 5%,#e8f6ef 0,transparent 32rem),#f5f7f3;color:#173f3a;font-family:"Noto Sans SC","Microsoft YaHei UI","PingFang SC",sans-serif}
+.online-classroom{
+  --parchment:#fffaf0;
+  --reed:#b88640;
+  --lake:#11564e;
+  --ink:#173f3a;
+  min-height:100dvh;
+  padding:28px clamp(18px,4vw,68px) 42px;
+  background:linear-gradient(#0c3639a8,#163a334d 46%,#21393372),url('/assets/campus/teaching-hall.webp') center/cover fixed;
+  color:var(--ink);
+  font-family:"Microsoft YaHei UI","PingFang SC",sans-serif;
+}
 .page-frame.online-page{padding:0;max-width:none;overflow-wrap:anywhere}
 .online-page .online-classroom{padding-top:clamp(22px,3vw,40px)}
 .online-classroom,.online-classroom *{box-sizing:border-box}
 @media(max-width:720px){.online-page .online-classroom{padding-top:16px}.online-page .online-header{margin-bottom:16px}.online-page .online-header h1{font-size:24px}.online-page .online-create-copy{margin-bottom:16px}.online-form-row label{display:block;margin-top:8px}.online-page .online-create{padding:17px}.online-page .online-form-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.online-page .online-form-row button{grid-column:1/-1}.online-page .online-form-row select{padding:11px 4px}}
-.online-header{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;max-width:1120px;margin:0 auto 28px}
+.online-header{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;max-width:1120px;margin:0 auto 24px;color:#fff9e0;text-shadow:0 2px 4px #0a312bd1}
 .online-header h1{font-size:clamp(27px,4vw,48px);line-height:1.14;letter-spacing:-.04em;margin:9px 0}
-.online-header p{color:#58746d;max-width:690px;margin:0;line-height:1.7}
-.online-eyebrow{display:inline-flex;align-items:center;gap:8px;color:#14665b;font-size:14px;font-weight:700;letter-spacing:.08em}
+.online-header p{color:#fff8e0;max-width:690px;margin:0;line-height:1.7}
+.online-eyebrow{display:inline-flex;align-items:center;gap:8px;color:#ffe3a1;font-size:14px;font-weight:700;letter-spacing:.08em}
 .online-header-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;white-space:nowrap;font-size:14px}
 .online-header-actions a{text-decoration:none}
-.online-quiet,.online-export{display:inline-flex;align-items:center;gap:6px;border:1px solid #c6d9d1;border-radius:10px;padding:8px 11px;color:#306158;background:#fffefb;font:inherit;cursor:pointer}
-.online-quiet:hover,.online-export:hover{background:#e9f5ee}
-.online-create{max-width:1120px;margin:0 auto;border:1px solid #d6e4da;border-radius:24px;padding:clamp(22px,4vw,44px);background:#fffefb;box-shadow:0 15px 45px #214d3a0d}
+.online-quiet,.online-export{display:inline-flex;align-items:center;gap:6px;border:0;border-bottom:1px solid currentColor;padding:8px 4px;color:#225c50;background:transparent;font:inherit;cursor:pointer}
+.online-header .online-quiet{color:#fff6cf;text-shadow:inherit}
+.online-header .online-quiet:hover{color:white;border-color:#e7bc65}
+.online-quiet:hover,.online-export:hover{color:#865123}
+.online-main,.online-create{
+  position:relative;
+  background:
+    radial-gradient(ellipse at 0 0,#eac57f24,transparent 45%),
+    repeating-linear-gradient(4deg,transparent 0 3px,#8b735002 3px 4px),
+    linear-gradient(104deg,#f3ecd7,#fffcf3 20%,#fcf6e6 85%,#f6efd8);
+  box-shadow:0 2px #d2b074,0 5px #eee0bf,0 6px #a8793a,0 8px #f8eaca,0 15px 34px #09282369;
+}
+.online-create{max-width:1120px;margin:0 auto;padding:clamp(22px,4vw,44px)}
 .online-create-copy{display:flex;gap:16px;align-items:center;margin-bottom:26px}
 .online-create-copy h2{margin:0 0 4px;font-size:24px}
 .online-create-copy p{margin:0;color:#638079}
@@ -21,24 +41,32 @@
 .online-create form>button{margin-top:10px}
 .online-create label{font-weight:700;font-size:14px}
 .online-create label small{display:inline;margin-left:8px;color:#78928b;font-weight:400}
-.online-create input,.online-create select,.online-create textarea,.online-reflection textarea{width:100%;border:1px solid #c8dad2;border-radius:11px;padding:12px 13px;color:#173f3a;background:#fff;font:inherit;line-height:1.55}
+.online-create input,.online-create select,.online-create textarea,.online-reflection textarea{width:100%;border:0;border-bottom:1px solid #a49877;border-radius:0;padding:12px 8px;color:#173f3a;background:#fffef66e;font:inherit;line-height:1.55}
 .online-create input:focus,.online-create select:focus,.online-create textarea:focus,.online-reflection textarea:focus{outline:3px solid #d4eee1;border-color:#4f9e89}
 .online-create textarea{min-height:105px;resize:vertical}
 .online-form-row{display:flex;align-items:end;gap:12px}
 .online-form-row label{flex:1}
 .online-form-row select{margin-top:7px}
-.online-generate,.online-primary{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:11px;padding:11px 18px;color:#fffdf2;background:#12675c;font:inherit;font-weight:700;cursor:pointer}
+.online-generate,.online-primary{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:0;padding:12px 24px;clip-path:polygon(5% 0,97% 2%,100% 50%,95% 100%,0 96%,3% 50%,0 3%);color:#fffdf2;background:#12675c;font:inherit;font-weight:700;cursor:pointer}
 .online-generate:hover,.online-primary:hover{background:#0b554c}
 .online-generate:disabled,.online-primary:disabled{opacity:.55;cursor:default}
 .online-error{padding:10px 12px;border-radius:9px;color:#8c4c21;background:#fff2df}
 .online-privacy{margin:25px 0 0;color:#718982;font-size:12px}
 .online-examples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:26px;padding-top:21px;border-top:1px solid #e1ece5}
 .online-examples>b{grid-column:1/-1;font-size:13px;color:#426b61}
-.online-examples button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;border:1px solid #d4e4da;border-radius:12px;padding:12px;color:#205d53;background:#f7fcf8;font:inherit;text-align:left;cursor:pointer}
+.online-examples button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;border:0;border-left:2px solid #c19a57;border-radius:0;padding:3px 12px;color:#205d53;background:none;font:inherit;text-align:left;cursor:pointer}
 .online-examples button:hover{border-color:#73ad98;background:#effaf2}
 .online-examples button span{font-size:11px;color:#77958c}
-.online-main{max-width:1120px;margin:0 auto}
-.online-track{display:flex;align-items:center;gap:22px;background:#103e39;border-radius:14px;padding:8px 12px 8px 18px}
+.online-main{max-width:1120px;margin:0 auto;padding-bottom:5px}
+.online-main>.online-actions,.online-main>.online-device-toggle,.online-main>.online-preparation,.online-main>.online-footer{margin-inline:24px}
+.online-main .online-lesson-head{padding:13px 24px 12px; border-bottom:1px solid #cdbc925e}
+.online-main .online-header-actions a{color:#f4dfac}
+.online-main .online-lesson-head>div>span{color:#855122;font-weight:bold}
+.online-main .online-lesson-head h2{font-weight:500}
+.online-main .online-track:before{content:"";position:absolute;inset:4px;pointer-events:none;border-block:1px dashed #ffdd9663}
+.online-main .online-track{position:relative;background:linear-gradient(115deg,#0d4641,#12584d 85%,#103f3c);border-bottom:2px solid #c9a255;border-radius:0;padding:12px 24px}
+
+.online-track{display:flex;align-items:center;gap:22px}
 .online-track .inquiry-reading{padding:0;border:0;background:none}
 .online-step-body,.experiment-bench,.experiment-lesson>.online-task{scroll-margin-top:14px}
 .online-page .online-step-body,.online-page .experiment-bench,.online-page .experiment-lesson>.online-task{scroll-margin-top:76px}
@@ -51,7 +79,7 @@
 .online-stepper .current{color:#ffe0a3;font-weight:700}
 .online-stepper .current span{border-color:#ffe0a3;color:#593913;background:#ffe0a3}
 .online-stepper .done span{border-color:#8bc6ab;color:#fff;background:#25715d}
-.online-lesson-head{display:flex;align-items:baseline;justify-content:space-between;gap:18px;padding:14px 6px}
+.online-lesson-head{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px 6px}
 .online-lesson-head>div{display:flex;align-items:baseline;gap:10px}
 .online-lesson-head>div>span{font-size:13px;color:#486c63;flex:none}
 .online-lesson-head h2{font-size:16px;line-height:1.5;margin:0}
@@ -60,28 +88,41 @@
 .online-evidence{margin-bottom:12px}
 .online-lesson-head summary,.online-evidence summary{cursor:pointer;font-weight:600}
 .online-lesson-head p,.online-evidence p{margin:6px 0}
-.online-explain,.online-task{padding:clamp(20px,3vw,31px);border:1px solid #d6e4da;border-radius:18px;background:#fffefb;box-shadow:0 10px 32px #214d3a09}
+.online-explain:has(.hewan-picture){display:flow-root}
+.online-explain .course-visual:not(:empty){float:right;width:46%;margin:-28px 0 18px 36px}
+.online-explain:has(.hewan-picture) .online-example{background:transparent;border-left:3px solid #c4964e;padding:0 15px;border-radius:0}
+.experiment-lesson .online-explain .course-visual:not(:empty){float:none;width:100%;margin:0 auto 14px}
+@media(max-width:760px){
+  .online-explain .course-visual:not(:empty){float:none;width:100%;margin:0 auto 14px}
+}
+.online-explain,.online-task{padding:clamp(20px,3vw,36px)}
+.online-step-body>.online-task,.online-step-body>.online-explain{max-width:990px;margin:auto}
+.online-explain h3,.online-task h3,.online-header h1{font-family:"KaiTi","STKaiti","Noto Serif SC","Songti SC",serif}
 .online-card-label,.online-task-meta{display:flex;justify-content:space-between;gap:10px;color:#4d8575;font-size:12px;font-weight:700}
 .online-explain h3,.online-task h3{font-size:clamp(19px,2.4vw,27px);line-height:1.45;margin:16px 0 18px}
 .online-explain>p{max-width:760px;line-height:1.85;color:#355e55}
-.online-example{display:flex;gap:13px;padding:13px 15px;border-radius:11px;color:#42665e;background:#f1f8f2;line-height:1.65}
-.online-example b{color:#14665b;white-space:nowrap}
+.online-example{display:flex;gap:13px;padding:3px 15px;border-left:2px solid #c59b57;color:#42665e;line-height:1.65}
+.online-example img{flex:none;object-fit:contain;align-self:flex-start;transform:rotate(-4deg)}
+.online-explain mark{color:inherit;font-weight:700;background:linear-gradient(175deg,transparent 20%,#f9d285ad 25% 88%,transparent 94%)}
+.online-card-label{align-items:center}
+.online-card-label .online-quiet{padding-block:4px}
+.online-explain .online-example,.online-explain:has(.hewan-picture) .online-example{border:0;padding:6px 0;align-items:center}
 .online-actions{display:flex;align-items:center;gap:10px;margin-top:21px}
-.online-options{display:grid;gap:10px;max-width:800px}
-.online-option{display:flex;align-items:flex-start;gap:12px;border:1px solid #cbded5;border-radius:12px;padding:12px 14px;color:#204f47;background:#fff;font:inherit;text-align:left;line-height:1.55;cursor:pointer}
-.online-option:hover:not(:disabled),.online-option.active{border-color:#207966;background:#eff9f2}
-.online-option>span{display:grid;place-items:center;width:24px;height:24px;flex:none;border-radius:7px;color:#4a766d;background:#edf3ee;font-weight:700}
+.online-options{display:grid;gap:2px;max-width:800px}
+.online-option{display:flex;align-items:center;gap:12px;border:0;border-top:1px dashed #b3ae8a83;border-radius:0;padding:12px 5px;color:#204f47;background:transparent;font:inherit;text-align:left;line-height:1.55;cursor:pointer}
+.online-option:hover:not(:disabled),.online-option.active{border-color:#94ad85;background:linear-gradient(100deg,#c0dcc180,transparent)}
+.online-option>span{display:grid;place-items:center;width:24px;height:24px;flex:none;border-radius:50%;color:#315f54;border:1px solid #ad9155;font:bold 14px Georgia}
 .online-option.active>span{color:#fff;background:#197564}
 .online-option:disabled{cursor:default;opacity:.8}
-.online-feedback{max-width:800px;padding:11px 14px;margin-top:16px;border-radius:10px;line-height:1.55}
+.online-feedback{max-width:800px;padding:11px 14px;margin-top:16px;border-left:3px solid currentColor;line-height:1.55}
 .online-feedback strong{font-size:13px}
 .online-feedback p{margin:3px 0 0}
 .online-feedback.good{color:#17664c;background:#e6f7ed}
 .online-feedback.warn{color:#885326;background:#fff3df}
-.online-confidence{max-width:800px;padding:13px 15px;margin:18px 0;border:1px solid #dae8df;border-radius:12px;background:#f7fbf7}
+.online-confidence{max-width:800px;padding:6px 0;margin:18px 0}
 .online-confidence small{color:#67827a}
 .online-confidence>div{display:flex;gap:8px;margin-top:10px}
-.online-confidence button{flex:1;border:1px solid #c8dcd1;border-radius:9px;padding:9px;color:#356a5f;background:#fff;font:inherit;cursor:pointer}
+.online-confidence button{flex:1;border:0;border-bottom:1px solid #bbaf92;border-radius:0;padding:9px;color:#356a5f;background:none;font:inherit;cursor:pointer}
 .online-confidence button.selected{border-color:#197564;color:#fff;background:#197564}
 .online-confidence button span{margin-right:6px;font-weight:700}
 .online-readings{max-width:800px;padding:14px;border:1px solid #d8e7dc;border-radius:12px;background:#f5faf5}
@@ -93,7 +134,7 @@
 .online-readings .read small{margin-top:3px;color:#5d7b72;font-size:12px}
 .online-muted{color:#6b837c;line-height:1.6}
 .online-reflection textarea{min-height:140px;resize:vertical}
-.online-reference{width:100%;padding:13px 15px;border-radius:11px;background:#f0f8f1;line-height:1.65}
+.online-reference{width:100%;padding:13px 15px;border-left:3px solid #317a65;background:#e9eddb;line-height:1.65}
 .online-reference p{margin:5px 0 9px}
 .online-reference small{color:#5b7b70}
 .online-device-toggle{display:inline-flex;align-items:center;gap:8px;margin-top:13px;border:1px solid #b9d9ca;border-radius:11px;padding:10px 13px;color:#176354;background:#effaf2;font:inherit;cursor:pointer}
@@ -101,6 +142,7 @@
 .online-device>.inquiry-bar{border-radius:15px 15px 0 0}
 .online-device>iframe{display:block;width:100%;height:680px;border:0}
 .online-footer{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-top:18px;color:#41675f;font-size:13px}
+.online-downloads{display:flex;gap:12px;margin-left:auto;flex-wrap:wrap}
 .online-preparation{min-width:0;max-width:100%;line-height:1.6;color:#315f56}
 .online-create .online-preparation{margin-block:12px;border-block:1px solid #c9ddd2;font-size:14px}
 .online-preparation summary{padding:8px 0;cursor:pointer;font-weight:600}
@@ -111,15 +153,23 @@
 
 .online-experiments{display:flex;align-items:center;gap:7px;flex-wrap:wrap;color:#164d43;margin-bottom:23px;font-size:14px}
 .online-experiments>b{margin-right:5px}
-.online-experiments button{display:flex;align-items:center;justify-content:center;gap:6px;flex:1 0 auto;min-height:43px;padding:9px 10px;border-radius:11px;border:1px solid #adcfc2;background:#f3f9f3;color:#12594e;font:inherit;font-weight:600;cursor:pointer}
+.online-experiments button{display:flex;align-items:center;justify-content:center;gap:6px;flex:1 0 auto;min-height:43px;padding:9px 10px;border-radius:0;border:0;border-bottom:1px solid #9ba582;background:transparent;color:#12594e;font:inherit;font-weight:600;cursor:pointer}
 .online-experiments button:hover:not(:disabled){background:#d7f2e5;border-color:#47917d}
 .online-classroom:has(.online-main){padding-top:18px}
 .online-classroom:has(.online-main)>.online-header{margin-bottom:12px;align-items:center}
 .online-classroom:has(.online-main)>.online-header h1{font-size:clamp(22px,3vw,30px);margin:4px 0 0}
-.experiment-workspace{display:grid;grid-template-columns:minmax(0,1.23fr) minmax(0,1fr);gap:14px;align-items:start;container-type:inline-size}
-.experiment-bench,.experiment-guide{border:1px solid #cbded3;border-radius:12px;background:#fffefb;box-shadow:0 5px 18px #214d3a08;overflow:hidden}
+.experiment-workspace{position:relative;display:grid;grid-template-columns:minmax(0,1.23fr) minmax(0,1fr);gap:14px;align-items:start;container-type:inline-size;isolation:isolate}
+.experiment-bench,.experiment-guide{min-width:0;overflow:hidden}
 .experiment-bench{font-size:14px;font-variant-numeric:tabular-nums}
-.experiment-lesson{display:grid;gap:12px;min-width:0}
+.experiment-lesson{display:grid;gap:4px;min-width:0}
+@media(min-width:871px){
+  .experiment-workspace{gap:0}
+  .experiment-workspace:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(90deg,transparent 52%,#7053160a 54.5%,#54300c21 55.1%,#fff6d24a 55.3%,transparent 57%)}
+  .experiment-guide{border-top:1px dashed #a9966d82;margin-inline:18px;padding-inline:4px}
+  .experiment-guide:before{content:"";width:54px;height:6px;display:block;position:absolute;top:0;left:10px;background:repeating-linear-gradient(110deg,#e2b25a 0 5px,transparent 5px 7px)}
+}
+.experiment-guide{background:repeating-linear-gradient(transparent 0 29px,#997c3e10 29px 30px)}
+
 .experiment-lesson :is(.online-explain,.online-task){padding:clamp(16px,2vw,23px);min-width:0}
 .experiment-lesson h3{margin:11px 0 14px;font-size:clamp(17px,2vw,21px)}
 .experiment-lesson .online-options{gap:7px}
@@ -128,64 +178,72 @@
 .experiment-lesson .online-task>.online-primary{margin-top:13px}
 .experiment-lesson .online-actions{margin-top:15px}
 .experiment-workspace :is(button,input):focus-visible,.online-experiments button:focus-visible{outline:3px solid #bf761a;outline-offset:2px}
-.experiment-workspace :is(.experiment-bench,.experiment-guide) button{display:inline-flex;align-items:center;justify-content:center;gap:4px;background:#fffef9;border:1px solid #c5d9d0;border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;line-height:1.45;color:#225b53;cursor:pointer}
-.experiment-workspace :is(.experiment-bench,.experiment-guide) button:hover:where(:not(:disabled,[aria-pressed=true],[aria-expanded=true])){border-color:#459884;background:#effaf4}
-.experiment-workspace :is(.experiment-bench,.experiment-guide) button:is([aria-pressed=true],[aria-expanded=true]){background:#145e53;border-color:#145e53;color:#fffdef}
-.experiment-workspace :is(.experiment-bench,.experiment-guide) button:disabled{cursor:default;color:#607971;background:#f3f6f1}
+.experiment-workspace :is(.experiment-bench,.experiment-guide) button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:39px;background:transparent;border:0;border-radius:0;padding:5px 8px;font:inherit;font-size:14px;line-height:1.45;color:#195650;cursor:pointer}
+.experiment-workspace :is(.experiment-bench,.experiment-guide) button:hover:not(:disabled){color:#8b4715}
+.experiment-workspace :is(.experiment-bench,.experiment-guide) button:is([aria-pressed=true],[aria-expanded=true]){color:#0b5245;font-weight:700;background:linear-gradient(176deg,transparent 0 43%,#e9bd595c 47% 77%,transparent 82%)}
+.experiment-workspace :is(.experiment-bench,.experiment-guide) button:disabled{cursor:default;color:#607971}
 .experiment-caption,.experiment-telemetry,.experiment-row,.experiment-views,.experiment-buttons,.experiment-mentor,.experiment-range{display:flex;align-items:center;gap:7px}
 .experiment-caption,.experiment-telemetry,.experiment-row{justify-content:space-between;flex-wrap:wrap}
 .experiment-caption,.experiment-telemetry{padding:10px 16px;color:#3f695e;font-size:12px}
 .experiment-caption strong,.experiment-caption span,.experiment-samples button span{display:inline-flex;align-items:center;gap:6px}
 .experiment-caption strong{font-size:16px;color:#16554b}
-.experiment-scene{position:relative;background:radial-gradient(circle at 2px 2px,#22654f13 1px,transparent 1.2px) 0 0/16px 16px,radial-gradient(ellipse at 50% 30%,#fffef2,#e3f1e7 68%,#d2e9de);border-bottom:1px solid #cedfd4}
+.experiment-scene{position:relative;background:radial-gradient(circle at 2px 2px,#221c0f0f 1px,transparent 1.1px) 0 0/16px 16px,radial-gradient(ellipse at 52% 38%,#fffef4,#ebeedb 60%,#d5dfc4);border-bottom:1px solid #c4b48c}
+.experiment-caption:before,.experiment-caption:after{content:"";width:6px;height:6px;border-radius:50%;background:linear-gradient(135deg,#ffe8ac,#aa6925);box-shadow:0 0 0 1px #b58d52}
+.experiment-caption strong{margin-right:auto}
+.experiment-caption{border-bottom:1px solid #c5b48b69}
+.experiment-row label b{font:700 19px Georgia,serif;margin-left:8px}
+.experiment-buttons svg,.experiment-row svg,.experiment-views svg{color:#925017}
+.experiment-guide .experiment-buttons{justify-content:flex-start;column-gap:6px}
+.experiment-guide .experiment-buttons>button{padding-inline:3px}
+.experiment-workspace .experiment-guide button[aria-pressed]{font-size:14px}
+
 .experiment-canvas{position:relative;height:clamp(225px,29cqw,335px)}
 .experiment-canvas canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
 .experiment-canvas canvas:active{cursor:grabbing}
 .experiment-loading{font-size:14px;line-height:1.6;text-align:center;padding:14px 18px;color:#365e57;margin:0}
 .experiment-canvas:not([hidden])+.experiment-loading{position:absolute;inset:48% 0 auto}
 .experiment-views,.experiment-buttons{flex-wrap:wrap}
-.experiment-views{padding:9px 12px 12px;justify-content:center;gap:5px}
+.experiment-views{padding:4px 8px 5px;justify-content:space-evenly;gap:2px}
 .experiment-workspace .experiment-views button,.experiment-workspace .experiment-telemetry button{font-size:12px;padding:5px 9px}
 .experiment-telemetry{padding-block:0 10px;min-height:29px}
 .experiment-instrument{padding:13px 16px 15px}
 .experiment-instrument p,.experiment-guide p,.experiment-progress p{margin:0;line-height:1.6}
 .experiment-instrument>p{display:flex;justify-content:space-between;flex-wrap:wrap;gap:3px 12px;color:#446b63;font-size:13px}
 .experiment-instrument>p span{font-weight:600;color:#205b4f}
-.experiment-samples{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:7px;margin-top:11px}
-.experiment-workspace .experiment-samples button{display:flex;flex-direction:column;padding:7px 5px;gap:1px;min-width:0}
-.experiment-workspace .experiment-samples button:not(.active){border-style:dashed;border-color:#79a992;color:#36685e;background:#f0f9f3}
-.experiment-workspace .experiment-samples button.active:not([aria-pressed=true]){background:#f6f6ee}
-.experiment-workspace .experiment-samples button.active b{font-size:15px}
+.experiment-samples{display:grid;grid-template-columns:repeat(auto-fit,minmax(82px,1fr));margin-top:9px;padding:5px 0;border-block:1px solid #b5a16966}
+.experiment-workspace .experiment-samples button{display:flex;min-width:0;gap:7px;line-height:1.45;position:relative}
+.experiment-workspace .experiment-samples button+button:before{content:"";height:62%;width:1px;position:absolute;left:0;background:#b19a634d}
+.experiment-samples button span{flex-direction:column;gap:0}
+.experiment-samples button b{color:#8a511e}
+.experiment-samples button.active b{color:#0b594c;font-size:15px}
+.experiment-workspace .experiment-range>button{width:38px;min-height:38px;flex:none;border-radius:50%;color:#fff2bb;background:#125854;border:2px solid #dab370;box-shadow:0 2px #143e3d;padding:0}
+.experiment-workspace .experiment-range>button:hover:not(:disabled){color:#fff9d2;background:#207367}
+.experiment-workspace .experiment-range>button:disabled{background:#e6dbbf;color:#695d3e;box-shadow:none}
 .experiment-variable,.experiment-route,.experiment-evidence{margin-top:12px;padding-top:10px;border-top:1px solid #deebe2}
 .experiment-variable label{font-size:14px}
 .experiment-variable label b{color:#11594e;font-size:16px}
 .experiment-variable p,.experiment-route small{color:#456d63;font-size:13px}
 .experiment-range{gap:10px;font-size:12px;color:#426d60}
-.experiment-range input{min-width:0;flex:1;margin:0;height:34px;accent-color:#137467;cursor:ew-resize}
-.experiment-comparison{display:grid;gap:5px}
-.experiment-comparison>div{display:grid;grid-template-columns:82px 1fr 87px;align-items:center;gap:8px;font-size:13px}
-.experiment-comparison b{text-align:right;font-size:14px}
-.experiment-comparison i{display:block;height:9px;overflow:hidden;border-radius:5px;background:#e4eee8}
-.experiment-comparison i i{background:#258074}
-.experiment-comparison>div+div i i{background:#df9c37}
-.experiment-progress{background:#eff7ef;border-radius:11px;padding:11px 13px;color:#215f53;font-size:14px;margin-bottom:12px}
+.experiment-comparison,.experiment-comparison>div{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.experiment-comparison{column-gap:22px;font-size:14px;padding-top:7px}
+.experiment-comparison span{display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:#14645e;color:white;font:bold 13px Georgia}
+.experiment-comparison>div+div span{background:#a04f28}
+.experiment-comparison>div+div b{color:#944521}
+.experiment-progress{padding:7px 0;color:#215f53;font-size:14px}
 .experiment-progress span{margin-left:12px}
-.experiment-progress p{margin-top:4px;font-size:13px}
-.experiment-guide{position:relative;padding:13px 15px;background:
-  linear-gradient(90deg,#f0d98e 0 5px,transparent 5px),
-  repeating-linear-gradient(0deg,#faf8ef 0 28px,#f2efe4 29px,#faf8ef 30px);
-  border-color:#c9c4ad;color:#405b53;font-size:14px}
-.experiment-guide:after{content:"HEWAN · FIELD NOTE";position:absolute;right:14px;top:9px;color:#9b8b5c;font:10px/1.2 "Arial",sans-serif;letter-spacing:.12em}
-.experiment-guide-head{display:flex;align-items:center;gap:10px;border-bottom:1px solid #d5ceb7;padding:1px 112px 10px 4px}
-.experiment-guide-head>img{width:42px;height:42px;flex:none;object-fit:contain;filter:drop-shadow(0 2px 1px #52685a22)}
+.experiment-progress p{margin-top:5px;font-size:13px}
+.experiment-guide{position:relative;padding:12px 20px 18px;color:#365549;font-size:14px}
+.experiment-guide-head{display:flex;align-items:center;gap:12px}
+.experiment-guide-head>img{flex:none;object-fit:contain;filter:drop-shadow(0 3px 1px #52685a33);transform:rotate(-5deg)}
 .experiment-guide-head>div{min-width:0}
-.experiment-guide-head>div>span{display:block;color:#7b6f49;font-size:11px;letter-spacing:.08em}
-.experiment-guide-head p{margin:4px 0 0;color:#244b42;font-size:16px;font-weight:650;line-height:1.5}
-.experiment-mentor{display:none}
+.experiment-guide-head>div>span{display:block;color:#945523;font-size:13px;font-weight:bold}
+.experiment-guide-head p{margin:3px 0 0;color:#153f3e;font-size:17px;font-weight:650;line-height:1.5}
 .experiment-buttons,.experiment-guide>p,.experiment-explain,.experiment-evidence p{margin-top:9px}
-.experiment-workspace .experiment-guide button{background:#fffef9;border-color:#d7d6bf;padding:6px 9px}
 .experiment-guide .reached{font-weight:600;color:#126352}
-.experiment-explain{display:grid;gap:7px;border-top:1px solid #ded9c8;padding-top:10px}
+.experiment-explain{display:grid;gap:3px;border-top:1px dashed #c5af7e;padding-top:10px}
+.experiment-explain>p{margin:5px 0}
+.experiment-explain>button[aria-pressed]{justify-content:flex-start!important;text-align:left}
+.experiment-explain>button>span{font:bold 15px Georgia;width:16px;text-align:center}
 .experiment-evidence{font-size:14px}
 .experiment-summary{color:#135f51;font-weight:600}
 .experiment-numbers{display:grid;grid-template-columns:repeat(15,1fr);gap:3px;margin:9px 0}
@@ -193,12 +251,13 @@
 .experiment-workspace .experiment-numbers button.excluded{background:#f3f5f2;color:#6c7873;border-color:transparent;text-decoration:line-through}
 .experiment-workspace .experiment-numbers button.midpoint{background:#ffe199;color:#654816;font-weight:700;border-color:#e0ae54}
 @media(max-width:870px){
-  .online-track{display:grid;gap:8px;padding:12px}
+  .online-main .online-track{display:grid;gap:8px;padding:12px}
   .online-track .inquiry-tools{width:100%;justify-content:space-between}
   .online-track .inquiry-popover{right:0}
   .experiment-lesson{display:contents}
   .experiment-lesson>:is(.online-task,.online-explain){order:-1}
-  .experiment-workspace{grid-template-columns:minmax(0,1fr)}
+  .experiment-workspace{grid-template-columns:minmax(0,1fr);gap:0}
+  .experiment-guide{border-top:1px dashed #cdb47f}
   .experiment-canvas{height:clamp(205px,56vw,340px)}
   .online-create-copy{flex-wrap:wrap}
   .online-create-copy>div{flex:1}
@@ -206,15 +265,14 @@
 }
 @media(max-width:580px){
   .experiment-instrument,.experiment-guide{padding:11px 12px}
-  .experiment-guide:after{right:10px}
-  .experiment-guide-head{padding-right:80px}
+  .experiment-guide-head>img{width:58px;height:58px}
   .experiment-guide-head p{font-size:15px}
   .experiment-caption{padding:9px 12px;gap:5px}
   .experiment-caption strong{font-size:14px}
   .experiment-caption span{font-size:11px}
   .experiment-canvas:has(.scene-badge:not([hidden])){height:clamp(300px,92vw,390px)}
   .experiment-numbers{grid-template-columns:repeat(5,1fr);gap:5px}
-  .experiment-workspace .experiment-views button{padding:6px 8px}
+  .experiment-workspace .experiment-views button{padding:6px 3px}
   .online-experiments{gap:6px;font-size:13px;margin-bottom:16px}
   .online-experiments button{padding-inline:6px;min-width:28%}
 }
@@ -230,7 +288,16 @@
   .online-stepper li:not([aria-current]){font-size:0}
   .online-stepper li:after{margin-left:0}
   .online-stepper span{font-size:12px}
-  .online-lesson-head{display:block;padding:10px 3px}
+  .online-main .online-lesson-head{display:block;padding:10px 14px}
+  .online-main .online-lesson-head h2{font-size:14px}
+  .online-header-actions{margin-left:auto}
+  .online-main>.online-footer,.online-main>.online-device-toggle{margin-inline:12px}
+  .online-classroom{background-position:center top}
+  .experiment-caption:before,.experiment-caption:after{display:none}
+  .experiment-samples button{font-size:13px}
+  .experiment-guide .experiment-buttons{justify-content:space-around}
+  .online-explain,.online-task{padding:17px 14px}
+  .experiment-comparison{gap:6px 12px;font-size:13px}
   .online-lesson-head h2{font-size:14px}
   .online-lesson-head details{max-width:none;margin-top:4px}
   .online-device>iframe{height:560px}

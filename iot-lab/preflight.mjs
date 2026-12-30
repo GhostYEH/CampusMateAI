@@ -21,6 +21,7 @@ export function verifyAssets() {
   for(const f of ['index.html','app.mjs','binding.mjs','exploration.mjs','record.mjs','session.mjs','import.mjs','serial.mjs','radio.mjs','board.mjs', 'diagnostics.mjs','timing.mjs','samples.mjs','review.mjs','lab.css',
     'focus-cue.mjs','live-view.mjs','assets/campus/heyu/Heyu.svg',
     'scene-tags.css','investigation.mjs','fieldbook.mjs','journey.mjs','journey.css','study-plan.mjs','terminal-library.mjs',
+    'course-picture.mjs','course-picture.css','measure-scale.mjs','measure-scale.css',
     'model-lab.mjs','model-spec.mjs','model-scene.mjs','instruments.mjs','model-lab.css','visualize/LICENSE']){
     asset(path.join(root,'public',f))
   }

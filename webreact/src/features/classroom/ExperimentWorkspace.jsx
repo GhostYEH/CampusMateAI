@@ -1,9 +1,11 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, Lightbulb, Pin, ScanEye, Undo2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CircleDot, FlaskConical, Gauge, Lightbulb, Minus, Pin, Plus, ScanEye, Undo2 } from "lucide-react";
+import { scaleTicks } from "../../../../iot-lab/public/measure-scale.mjs";
+import "../../../../iot-lab/public/measure-scale.css";
 import { guideFor, readingFor, summaryFor } from "../../../../iot-lab/public/investigation.mjs";
 import { simulate } from "../../../../iot-lab/public/model-spec.mjs";
 import { ExperimentScene } from "./ExperimentScene.jsx";
-import { firstCorrection, outputFor } from "./experiment.mjs";
+import { firstCorrection, tick } from "./experiment.mjs";
 import { challenges, completed, currentRound } from "./session.mjs";
 
 function Measurements({ session, trial, spec, onMeasure, replay }) {
@@ -15,7 +17,8 @@ function Measurements({ session, trial, spec, onMeasure, replay }) {
       if (replay && !seen && !confirmed) return null;
       return <button type="button" key={value} onClick={() => onMeasure(value, index)}
         aria-pressed={(seen || confirmed) && value === trial.value} className={seen ? "read active" : "read"}>
-        <span>{seen && <Check size={13} />}{value} {spec.unit}</span><b>{seen || confirmed ? label : "点击测量"}</b>
+        {seen || confirmed ? <Check size={17} /> : <Gauge size={17} />}
+        <span>{value} {spec.unit}<b>{seen || confirmed ? label : "测量"}</b></span>
       </button>;
     })}
   </div>;
@@ -23,11 +26,9 @@ function Measurements({ session, trial, spec, onMeasure, replay }) {
 
 function Comparison({ spec, trial }) {
   const { reference, value } = trial;
-  const max = Math.max(outputFor(spec, reference), outputFor(spec, value));
   return <div className="experiment-comparison" aria-label={spec.observable + "对照"}>
     {[reference, value].map((x, i) => <div key={i ? "current" : "reference"}>
-      <span>{i ? "B" : "A"} {x} {spec.unit}</span>
-      <i aria-hidden="true"><i style={{ width: 100 * outputFor(spec, x) / max + "%" }} /></i>
+      <span>{i ? "B" : "A"}</span>{x} {spec.unit}<ArrowRight size={14} aria-hidden="true" />
       <b>{readingFor(spec, x)}</b>
     </div>)}
   </div>;
@@ -62,19 +63,34 @@ function Variable({ spec, trial, onChange }) {
   const [min, max, step] = spec.range;
   const { value, reference } = trial;
   const binary = spec.id === "binary";
+  const ticks = scaleTicks(spec.range);
+  const major = ticks.filter(t => t.major);
+  const adjust = next => onChange({ value: tick(spec, next), reference, step: 0 });
   return <div className="experiment-variable">
     <div className="experiment-row">
       <label htmlFor="experiment-input">{spec.variable} <b>{value} {spec.unit}</b></label>
       {!binary && <button type="button" disabled={reference === value} onClick={() => onChange({ ...trial, reference: value })}>
-        <Pin size={13} />{reference === value ? "已固定为 A" : "以当前值为 A"}
+        <Pin size={15} />{reference === value ? "A 已固定" : "设为 A"}
       </button>}
     </div>
     <div className="experiment-range">
-      {min}<input id="experiment-input" type="range" min={min} max={max} step={step} value={value}
-        aria-label={spec.variable} aria-valuetext={value + " " + spec.unit}
-        onChange={event => onChange({ value: event.target.valueAsNumber, reference, step: 0 })} />{max}
+      <button type="button" disabled={value <= min} aria-label={"减小" + spec.variable + "一格"} onClick={() => adjust(value - step)}><Minus size={17} /></button>
+      <div className="instrument-ruler">
+        <div className="ruler-marks" aria-hidden="true">
+          {ticks.map(mark => <span key={mark.position} style={{ left: mark.position + "%" }}
+            className={mark.major ? ["major", major.indexOf(mark) % 2 === 0 && mark.position <= 80 ? "alternate" : "",
+              mark === major[Math.floor(major.length / 2)] ? "center" : ""].join(" ") : mark.medium ? "medium" : ""}>
+            {mark.major && mark.value}
+          </span>)}
+          {!binary && <span className="ruler-reference" style={{ left: 100 * (reference - min) / (max - min) + "%" }} />}
+        </div>
+        <input id="experiment-input" type="range" min={min} max={max} step={step} value={value}
+          aria-label={spec.variable} aria-valuetext={value + " " + spec.unit}
+          onChange={event => adjust(event.target.valueAsNumber)} />
+      </div>
+      <button type="button" disabled={value >= max} aria-label={"增大" + spec.variable + "一格"} onClick={() => adjust(value + step)}><Plus size={17} /></button>
     </div>
-    {!binary && (reference === value ? <p>{spec.observable} <b>{readingFor(spec, value)}</b> · 拖动滑块，与 A 组对照</p> :
+    {!binary && (reference === value ? <p>{spec.observable} <b>{readingFor(spec, value)}</b> · 拖动铜标，和 A 组比一比</p> :
       <Comparison spec={spec} trial={trial} />)}
   </div>;
 }
@@ -85,6 +101,7 @@ function sameTrial(a, b) {
 
 function Mentor({ spec, session, trial, view, onChange, onView, onAction }) {
   const [hint, setHint] = useState(false);
+  const [watching, setWatching] = useState(false);
   const [checked, setChecked] = useState(null);
   const [undo, setUndo] = useState(null);
   const guide = guideFor(spec, trial);
@@ -97,28 +114,35 @@ function Mentor({ spec, session, trial, view, onChange, onView, onAction }) {
   }
   return <aside className="experiment-guide" aria-label="边界检查">
     <div className="experiment-guide-head">
-      <img src="/assets/campus/heyu/Heyu.svg" width="42" height="42" alt="" />
-      <div><span>河羽的实验批注 · 可选</span><p>{guide.question}</p></div>
+      <img src="/assets/campus/heyu/Heyu.svg" width="64" height="64" alt="河羽" />
+      <div><span>河羽问你</span><p>{guide.question}</p></div>
     </div>
     <div className="experiment-buttons">
-      <button type="button" aria-label="给我提示" aria-expanded={hint} onClick={() => setHint(!hint)}><Lightbulb size={14} />提示</button>
+      <button type="button" aria-label="给我提示" aria-expanded={hint} onClick={() => { setWatching(false); setHint(!hint); }}><Lightbulb size={14} />提示</button>
       <button type="button" aria-expanded={detail} onClick={() => {
+        setHint(false);
+        setWatching(!detail);
         onView(detail ? {} : { angle: guide.angle });
       }} aria-label={guide.focus}><ScanEye size={14} />观察</button>
-      <button type="button" onClick={() => tryChange({ value: guide.tryValue, reference: trial.value, step: 0 })}>{guide.tryLabel}</button>
+      <button type="button" onClick={() => tryChange({ value: guide.tryValue, reference: trial.value, step: 0 })}><FlaskConical size={15} />{guide.tryLabel}</button>
       {undo && <button type="button" aria-label="撤销试调" onClick={() => { onChange(undo); setUndo(null); }}><Undo2 size={14} />撤销</button>}
       {!reached && <button type="button" aria-label="验证这一格" onClick={() => setChecked(trial)}><Check size={14} />检查</button>}
     </div>
     {hint && <p>{guide.hint}</p>}
-    {detail && <p>{guide.detail}</p>}
-    {(reached || sameTrial(checked, trial)) && <p className={reached ? "reached" : ""} role="status">{guide.feedback}</p>}
+    {detail && watching && <p>{guide.detail}</p>}
+    {!feedback && !reached && sameTrial(checked, trial) && <p role="status">{guide.feedback}</p>}
     {reached && <div className="experiment-explain">
       {neighbor != null && trial.reference !== neighbor &&
         <button type="button" onClick={() => tryChange({ ...trial, reference: neighbor })}>与小一格的读数对照</button>}
       <p>{explain.prompt}</p>
       {explain.options.map((option, index) => <button type="button" key={option}
-        aria-pressed={feedback?.selected === option} onClick={() => onAction({ type: "explain", index })}>{option}</button>)}
-      {feedback && <p role="status">{feedback.correct ? "判断成立。" : "再想想。" }{feedback.why}</p>}
+        aria-pressed={feedback?.selected === option} onClick={() => {
+          setHint(false);
+          setWatching(false);
+          onAction({ type: "explain", index });
+        }}>
+        {feedback?.selected === option ? <CircleDot size={16} /> : <span>{String.fromCharCode(65 + index)}</span>}{option}</button>)}
+      {feedback && <p className={feedback.correct ? "reached" : ""} role="status">{feedback.correct ? "判断成立。" : "再想想。" }{feedback.why}</p>}
     </div>}
   </aside>;
 }

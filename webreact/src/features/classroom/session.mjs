@@ -2,7 +2,9 @@ import { compileOnline, onlinePrompt, readJSON, requestFor } from "./design.mjs"
 import { exampleLesson } from "./examples.mjs";
 import { investigationFor, lessonModel, leverExample } from "./experiment.mjs";
 import { guideFor } from "../../../../iot-lab/public/investigation.mjs";
-import { capabilitiesFor } from "../../../../iot-lab/public/study-plan.mjs";
+import { capabilitiesFor, classroomReadings, studyPlan } from "../../../../iot-lab/public/study-plan.mjs";
+import { illustrateLesson, illustrationShape } from "../../../../architecture/ai-learning-loop/course/lesson-illustration.mjs";
+import { readVisual } from "../../../../world-design-app/public/course-visual.js";
 
 export const steps = ["先猜一猜", "理解原理", "动手验证", "换个情境", "学习手账"];
 export const confidence = ["还在猜", "有点把握", "能讲清楚"];
@@ -10,6 +12,20 @@ export const sources = { sample: "精选示例", local: "计算模型", model: "
 
 export function optionalCapabilities(plan) {
   return Array.isArray(plan?.capabilities) ? plan.capabilities.slice() : [];
+}
+
+export function lessonBook({ plan }) {
+  return studyPlan(plan.source === "online" ? { ...plan, source: "model" } : plan);
+}
+
+export async function openLessonBook(file) {
+  if (file.size > 12e6) throw Error("请选择 12 MB 以内的河湾课程包。");
+  try {
+    const plan = studyPlan(JSON.parse((await file.text()).replace(/^\uFEFF/, "")));
+    return { ...startSession(plan, classroomReadings(plan)), imported: true };
+  } catch {
+    throw Error("无法打开这份文件。请选择从河湾课堂导出的课程包，学习报告不能用来开课。");
+  }
 }
 
 export function startLeverExample() {
@@ -42,21 +58,30 @@ export async function generateLesson(raw, { provider, signal, chat, fetcher = fe
     return startSession(plan, readings);
   }
   onStep("等待在线课堂响应");
-  let output = "", failure, done = false;
-  await chat(onlinePrompt(input), {
-    signal,
-    onChunk(chunk) {
-      if (signal.aborted) return;
-      if (!output && chunk) onStep("接收课程内容");
-      if (output.length < 32000) output += chunk;
-    },
-    onError(e) { failure = e; },
-    onDone() { done = true; },
-  });
-  signal.throwIfAborted();
-  if (failure || !done) throw Error("这次在线生成没有完成。请检查网络后重试，或选择下方示例。");
+  async function request(prompt, requestSignal, notice) {
+    let output = "", failure, done = false;
+    await chat(prompt, {
+      signal: requestSignal,
+      onChunk(chunk) {
+        if (requestSignal.aborted) return;
+        if (!output && chunk && notice) onStep(notice);
+        if (output.length < 32000) output += chunk;
+      },
+      onError(e) { failure = e; },
+      onDone() { done = true; },
+    });
+    requestSignal.throwIfAborted();
+    if (failure || !done) throw Error("这次在线生成没有完成。请检查网络后重试，或选择下方示例。");
+    return readJSON(output);
+  }
+  const draft = await request(onlinePrompt(input), signal, "接收课程内容");
   onStep("校验讲解卡与课堂任务");
-  return startSession(compileOnline(input, readJSON(output), "online"));
+  const plan = compileOnline(input, draft, "online");
+  const illustrated = await illustrateLesson(plan, draft, options => {
+    onStep("绘制本课的观察图");
+    return request([options.system, illustrationShape, options.user].join("\n"), options.signal);
+  }, signal);
+  return startSession(illustrated);
 }
 
 export function taskName(activity) {
@@ -120,7 +145,12 @@ export function startSession(plan, readings = null) {
   challenges(plan.activities[1], readings);
   quiz(plan.activities[2]);
   const capabilities = plan.capabilities ?? [...new Set(plan.activities.flatMap(capabilitiesFor))];
-  plan = { ...plan, capabilities };
+  const cards = plan.cards.map(card => {
+    if (!card.visual) return card;
+    const visual = readVisual(card.visual);
+    return { ...card, visual: visual ?? undefined };
+  });
+  plan = { ...plan, cards, capabilities };
   return { plan, readings, started: Date.now(), stage: 0, card: 0, guesses: [], practice: [],
     transfer: [], confidence: null, prediction: null, observed: [], evidence: null,
     reflection: "", revealed: false, finished: false, notes: "" };
@@ -148,7 +178,7 @@ export function progress(state, action) {
   const { stage, plan, practice, readings, observed } = state;
   if (state.finished) return state;
   if (action.type === "note") return { ...state, notes: action.text.slice(0, 1200) };
-  if (action.type === "review" && stage <= 4) return { ...state, stage: Math.min(stage, 1) };
+  if (action.type === "review" && stage <= 4) return { ...state, stage: Math.min(stage, 1), card: 0 };
   if (action.type === "advance") {
     if (stage === 1 && state.card === 0) return { ...state, card: 1 };
     if (!completed(state)) return state;

@@ -54,11 +54,14 @@ func setup(params: Dictionary) -> void:
 
     var profile := INSTRUMENT.profile_for(params)
     if not profile.is_empty():
+        TRIAL.style_control(_prediction)
+        TRIAL.style_control(_condition)
+        TRIAL.style_control(_run, true)
         _toggle = Button.new()
         _toggle.toggle_mode = true
         _toggle.custom_minimum_size.y = 42
-        _toggle.add_theme_color_override("font_pressed_color", Palette.ink())
-        _toggle.add_theme_color_override("font_hover_pressed_color", Palette.ink())
+        TRIAL.style_control(_toggle)
+        _toggle.alignment = HORIZONTAL_ALIGNMENT_LEFT
         _prediction.add_theme_color_override("font_disabled_color", Palette.ink())
         _toggle.toggled.connect(_switch_trial)
         add_child(_toggle)
@@ -76,6 +79,8 @@ func setup(params: Dictionary) -> void:
     _readings.add_theme_color_override("font_color", Palette.teal_dark())
     add_child(_readings)
     _conclusion = _trend_picker("根据记录：" + question)
+    if _trial != null:
+        TRIAL.style_control(_conclusion)
     set_process(false)
     _refresh()
 
@@ -277,7 +282,7 @@ func _refresh() -> void:
     _readings.text = "\n".join(lines)
     if _trial != null:
         _toggle.visible = not _runs.is_empty() and not _running
-        _toggle.text = "返回课堂测量" if _trial.visible else "河羽的追问  ·  试一试其他条件"
+        _toggle.text = "←  返回课堂测量" if _trial.visible else "试试河羽的追问  →"
     _sync_display()
     _diagram.queue_redraw()
     changed.emit()
