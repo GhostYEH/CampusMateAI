@@ -62,7 +62,8 @@ export function simulationStudy(input) {
     reference:'先固定条件（'+controls+'），再选择两组不同的'+variable+'。例如，'+a.detail+' 对照 '+c.detail,
     next:variable+'与'+observable+'的关系在什么条件下不再适用'
   }
-  return studyPlan({format:'hewan-study/1',topic,level,source:'local',...content,
+  return studyPlan({format:'hewan-study/1',topic,level,source:'local',capabilities:['planner'],
+    ...content,
     activities:[modelTask(spec,easy?0:1),{interaction:game},modelTask(spec,challenge?3:2)]})
 }
 

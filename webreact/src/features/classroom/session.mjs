@@ -2,10 +2,15 @@ import { compileOnline, onlinePrompt, readJSON, requestFor } from "./design.mjs"
 import { exampleLesson } from "./examples.mjs";
 import { investigationFor, lessonModel, leverExample } from "./experiment.mjs";
 import { guideFor } from "../../../../iot-lab/public/investigation.mjs";
+import { capabilitiesFor } from "../../../../iot-lab/public/study-plan.mjs";
 
 export const steps = ["先猜一猜", "理解原理", "动手验证", "换个情境", "学习手账"];
 export const confidence = ["还在猜", "有点把握", "能讲清楚"];
 export const sources = { sample: "精选示例", local: "计算模型", model: "课程网关", online: "在线生成" };
+
+export function optionalCapabilities(plan) {
+  return Array.isArray(plan?.capabilities) ? plan.capabilities.slice() : [];
+}
 
 export function startLeverExample() {
   const { plan, readings } = leverExample();
@@ -114,6 +119,8 @@ export function startSession(plan, readings = null) {
   quiz(plan.activities[0]);
   challenges(plan.activities[1], readings);
   quiz(plan.activities[2]);
+  const capabilities = plan.capabilities ?? [...new Set(plan.activities.flatMap(capabilitiesFor))];
+  plan = { ...plan, capabilities };
   return { plan, readings, started: Date.now(), stage: 0, card: 0, guesses: [], practice: [],
     transfer: [], confidence: null, prediction: null, observed: [], evidence: null,
     reflection: "", revealed: false, finished: false, notes: "" };

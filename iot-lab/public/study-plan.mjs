@@ -22,6 +22,18 @@ export function instrument(activity) {
   return validator==='field.rounds'?'分轮决策':'单项判断'
 }
 
+// The planner, rather than the renderer, chooses optional classroom hardware.
+// A normal subject keeps the original lesson path and never mounts an IoT
+// frame or a three-dimensional instrument bundle.
+export function capabilitiesFor(activity) {
+  const {validator, params} = activity.interaction
+  if (validator === 'experiment.comparison' && ['lever','sliding-friction','pendulum-period','ohm-current'].includes(params.model)) {
+    return ['model-scene','iot-device']
+  }
+  if (validator === 'field.rounds' && activity.hardware?.mode === 'binary') return ['iot-device']
+  return []
+}
+
 // Whitelist the same data on generation, import and playback. Never execute model
 // output, accept device packets from a lesson or include the source notes.
 export function studyPlan(raw) {
@@ -43,12 +55,13 @@ export function studyPlan(raw) {
   })
   const prompts=activities.map(a=>a.interaction.params.prompt)
   check(new Set(prompts).size===3)
+  const capabilities = activities.flatMap(capabilitiesFor)
   return {
     format:'hewan-study/1',topic,level:raw.level,
     source:raw.source==='model'?'model':'local',
     goal:line(raw.goal,140,5),cards,pitfall:line(raw.pitfall,200,5),
     recall:line(raw.recall,155,4),reference:line(raw.reference,260,6),next:line(raw.next,80),
-    activities
+    activities, capabilities:[...new Set(capabilities)]
   }
 }
 

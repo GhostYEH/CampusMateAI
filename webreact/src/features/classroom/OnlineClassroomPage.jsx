@@ -244,7 +244,8 @@ export default function OnlineClassroomPage({ courseId = "", standalone = false,
   const [showDevice, setShowDevice] = useState(null);
   const [trace, setTrace] = useState(null);
   const current = session?.stage ?? 0;
-  const deviceActivity = session?.stage === 2 ? session.plan.activities[1] : null;
+  const deviceActivity = session?.stage === 2 && session.plan.capabilities?.includes("iot-device")
+    ? session.plan.activities[1] : null;
   useEffect(() => () => pending.current?.abort(), []);
 
   function cancel() {
