@@ -74,7 +74,7 @@ test('短课兼顾首尾章节，长课按批讲解，缺失编号单独补写�
     if (name==='课堂审校员') return {issues:[{id:'point7',reason:'题意不清'}]};
     if (name==='地图任务修订员') return {tasks:input.facts.map(f=>station(f.index,'修订后的新情境'))};
   })});
-  assert.deepEqual(batches,[[0,1,2,3,4],[2],[0,1,2,3,4]]);
+  assert.deepEqual(batches,[[0,1,2,3,4],[0,1,2,3,4],[2]]);
   assert.equal(teaching.studio.narration['kp.7'].focus,s.topics[7].title);
   assert.equal(teaching.studio.stationChecks['kp.7'].prompt,'修订后的新情境');
   assert.equal(teaching.studio.stationChecks['kp.2'].prompt,'场景2');

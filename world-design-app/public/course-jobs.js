@@ -22,6 +22,14 @@ export async function submitCourse(body) {
   return jobId;
 }
 
+// The local build and publish steps are short. Once the model has finished,
+// avoid leaving a ready world waiting for a full authoring poll interval.
+export function voyagePollInterval(job) {
+  if (job.mode === 'deterministic') return 350;
+  if (job.stages?.some(stage => stage.name === 'course-parse' && stage.status === 'done')) return 250;
+  return job.notebook?.draft === false ? 1200 : 600;
+}
+
 export async function followCourse(jobId, onProgress, onRetry, pollInterval = () => 1200) {
   let retries = 0;
   while (true) {

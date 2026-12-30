@@ -30,6 +30,7 @@ const pipeline = {
 function roleTask(id, notes) {
   if (id === 'director') return ['lesson', '设计本课目标', '从大纲中选出本课重点'];
   if (id === 'teacher') return ['lesson', '编写导师讲解', notes.question];
+  if (id === 'illustrator') return ['lesson', '绘制课堂插图', notes.focus];
   if (id.startsWith('narrator')) return ['talk', '编写导师对话', notes.question];
   if (id.startsWith('stations')) return ['island', '设计探索站点'];
   if (id.startsWith('check') || id === 'coach') return ['quiz', '准备随堂练习', notes.question];
@@ -74,9 +75,11 @@ export function notebookStage(job) {
       detail: count ? '已写下 ' + count + (expected ? ' / ' + expected : '') + ' 个要点，待校对' :
         outline?.attempts > 1 ? '正在补充缺少的知识点' : '正在梳理课题中的关键概念' };
   }
-  const current = active[0];
+  // An optional drawing can span several required reviews. Keep those
+  // visible even if the drawing request was the first one to start.
+  const current = active.find(agent => agent.id !== 'illustrator') || active[0];
   const [art, task, preview] = current ? roleTask(current.id, notebook) : ['lesson', '整理课堂活动'];
-  const parallel = new Set(active.slice(1).map(agent => roleTask(agent.id, notebook)[1]));
+  const parallel = new Set(active.map(agent => roleTask(agent.id, notebook)[1]));
   parallel.delete(task);
   const detail = current?.attempts > 1 ? '正在修订第 ' + current.attempts + ' 稿' :
     preview || (parallel.size ? '同时' + [...parallel].join('、') : art === 'island' ? route : activity);

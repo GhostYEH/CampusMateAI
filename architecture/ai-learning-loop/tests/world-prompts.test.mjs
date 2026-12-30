@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { setImmediate as nextTurn } from 'node:timers/promises';
 import {runPipeline} from '../course/course-parser.mjs';
+import {createAgentQueue} from '../course/agent-queue.mjs';
 import {directorRequest,contractError,fieldTrial} from '../course/world-prompts.mjs';
 import {selectApproach} from '../course/lesson-planning.mjs';
 import {stationPlan} from '../course/field-plan.mjs';
@@ -65,7 +67,7 @@ test('分类指令识别常用近义动词，依然拒绝额外操作',()=>{
   assert.ok(contractError({mode:'sort'},'将两列卡片一一配对。'));
 });
 
-function teamFixture() {
+function teamFixture({beforeReply,progress,duration=20}={}) {
   const input={
     courseName:spec.courseName,educationLevel:'primary',
     topics:facts.map((f,i)=>({knowledgePointId:'kp.'+i,title:f.title,sourceReferences:[{quote:f.detail}]})),
@@ -108,16 +110,211 @@ function teamFixture() {
   };
   const requests=[];
   const run=()=>designPlayableLesson(input,{
-    duration:20,useLlm:true,modelLed:true,expedition:true,
-    call:async({agentId,user,reasoningEffort,timeoutMs})=>{
+    duration,useLlm:true,modelLed:true,expedition:true,progress,
+    call:async({agentId,user,reasoningEffort,timeoutMs,signal})=>{
       const data=JSON.parse(user.split('\n')[0].slice(3));
       requests.push({id:agentId,data,user,reasoningEffort,timeoutMs});
+      if(beforeReply) await beforeReply(agentId,signal);
       const response=responses[agentId];
       return {model:'stub-model',data:typeof response==='function'?response(data):response,usage:{prompt_tokens:1,completion_tokens:1}};
     },
   });
   return {run,responses,requests,input};
 }
+
+function concurrency(t,value) {
+  const saved=process.env.COURSE_AGENT_CONCURRENCY;
+  const set=limit=>{
+    if(limit==null) delete process.env.COURSE_AGENT_CONCURRENCY;
+    else process.env.COURSE_AGENT_CONCURRENCY=String(limit);
+  };
+  set(value);
+  t.after(()=>set(saved));
+  return set;
+}
+
+test('并发配置限制在每门课 1 到 6 个请求，取消当前课不会影响另一门课',async t=>{
+  const set=concurrency(t);
+  for(const [value,expected] of [[-2,1],['invalid',4],[30,6]]) {
+    set(value);
+    const queue=createAgentQueue(),other=createAgentQueue();
+    const slots=[];
+    const requests=Array.from({length:8},async()=>{
+      const release=await queue.acquire();
+      if(release) slots.push(release);
+    });
+    await nextTurn();
+    assert.equal(slots.length,expected);
+    queue.cancel();
+    await Promise.all(requests);
+    for(const release of slots) release();
+    assert.equal(slots.length,expected);
+    assert.equal(await queue.acquire(),null);
+    assert(!other.signal.aborted);
+    const release=await other.acquire();
+    release();
+  }
+});
+
+test('首题先返回即可设计和试做现场任务，站点慢时仍能建模，向导等全部复核',async t=>{
+  concurrency(t,4);
+  const hold=new Map();
+  const held=['teacher','stations','model-trial','illustrator','review-stations-1'];
+  const {run,responses,requests}=teamFixture({
+    beforeReply:id=>held.includes(id) ? new Promise(resolve=>hold.set(id,resolve)) : null,
+  });
+  responses.director.drawing='描绘两块大小一致的湿布，突出对照条件。';
+  responses.illustrator=()=>{throw Object.assign(Error('offline'),{code:'connection_failed'});};
+  const asked=id=>requests.find(r=>r.id===id);
+  const done=run();
+  await nextTurn();
+  assert.equal(asked('field-game').data.firstQuestion,responses.check.prompt);
+  assert(asked('review-field') && asked('review'));
+  assert.deepEqual(asked('review').data.candidates.check,responses.check);
+  assert(!asked('stations') && !asked('narrator'));
+  hold.get('teacher')();
+  await nextTurn();
+  assert.equal(asked('stations').data.example,responses.teacher.example);
+  assert.equal(asked('illustrator').data.pages[0].example,responses.narrator.lines[2].say);
+  assert(asked('model-trial') && asked('model-fit'));
+  assert(!asked('review-stations-1') && !asked('expedition'));
+  hold.get('stations')();
+  hold.get('model-trial')();
+  hold.get('illustrator')();
+  await nextTurn();
+  assert(asked('review-stations-1') && !asked('expedition'));
+  hold.get('review-stations-1')();
+  const lesson=await done;
+  assert.equal(lesson.agents.find(a=>a.id==='illustrator').status,'skipped');
+  assert.equal(lesson.studio.visual,undefined);
+  assert.equal(asked('expedition').data.mission,lesson.practice.prompt);
+  assert.equal(lesson.agents.some(a=>a.status==='running'),false);
+});
+
+test('整堂课共用请求上限，串行与并行得到相同课件和用量',async t=>{
+  const set=concurrency(t);
+  let serial;
+  for(const cap of [1,2,undefined]) {
+    set(cap);
+    let active=0,peak=0;
+    const {run,responses}=teamFixture({beforeReply:async()=>{
+      peak=Math.max(peak,++active);
+      await nextTurn();
+      active--;
+    }});
+    responses.director.drawing='描绘两块大小一致的湿布，突出对照条件。';
+    responses.illustrator={pictures:[]};
+    const {calls,agents,...lesson}=await run();
+    assert.equal(peak,cap || 4);
+    assert.equal(active,0);
+    assert.equal(agents.some(a=>a.status==='running'),false);
+    assert.equal(calls.length,15);
+    assert.deepEqual(lesson.usage,{inputTokens:15,outputTokens:15});
+    if(cap===1) serial=lesson;
+    else assert.deepEqual(lesson,serial);
+  }
+});
+
+test('短时限流后整课降低并发且只重发受影响请求，长冷却不继续请求',async t=>{
+  concurrency(t,4);
+  let slow=false,active=0,peak=0;
+  const {run,requests}=teamFixture({beforeReply:async id=>{
+    if(!slow && id==='check') {
+      slow=true;
+      throw Object.assign(Error('HTTP 429'),{upstreamStatus:429,retryAfter:'0'});
+    }
+    if(slow) {
+      peak=Math.max(peak,++active);
+      await nextTurn();
+      active--;
+    }
+  }});
+  const lesson=await run();
+  assert.equal(peak,2);
+  assert.equal(requests.filter(r=>r.id==='teacher').length,1);
+  const checks=requests.filter(r=>r.id==='check');
+  assert.equal(checks.length,2);
+  assert.deepEqual(checks[0],checks[1]);
+  assert.equal(lesson.agents.find(a=>a.id==='check').attempts,2);
+  assert.equal(lesson.calls.filter(c=>c.status==='unavailable').length,1);
+  assert.equal(lesson.usage.inputTokens,lesson.calls.length-1);
+  const blocked=teamFixture({beforeReply:()=>{
+    throw Object.assign(Error('HTTP 429'),{upstreamStatus:429,retryAfter:'120'});
+  }});
+  await assert.rejects(blocked.run,{code:'model_stage_incomplete'});
+  assert.deepEqual(blocked.requests.map(r=>r.id),['director']);
+});
+
+test('必需复核失败会中止并行请求，保留原始失败原因并停止更新进度',async t=>{
+  concurrency(t,4);
+  let cancelled=false;
+  const progress=[];
+  const {run,responses,requests}=teamFixture({
+    progress:rows=>progress.push(rows),
+    beforeReply:(id,signal)=>{
+      if(id==='review-stations-1') return nextTurn();
+      if(id==='model-design') return new Promise((resolve,reject)=>{
+        signal.addEventListener('abort',()=>{cancelled=true;reject(signal.reason);},{once:true});
+      });
+    },
+  });
+  delete responses['review-stations-1'];
+  await assert.rejects(run,{code:'model_stage_incomplete',message:/站点题审校员/});
+  assert(cancelled);
+  assert(!requests.some(r=>['model-trial','model-fit','expedition'].includes(r.id)));
+  assert(!progress.at(-1).some(a=>a.status==='running'));
+  const count=progress.length;
+  await nextTurn();
+  assert.equal(progress.length,count);
+});
+
+test('长课跨批乱序返回时按原编号去重，修订单独复核，不覆盖已通过的站点题',async t=>{
+  concurrency(t,30);
+  const hold=new Map();
+  const {run,input,responses,requests}=teamFixture({
+    duration:45,beforeReply:id=>['stations','narrator','review-stations-1-recheck'].includes(id)
+      ? new Promise(resolve=>hold.set(id,resolve)) : null,
+  });
+  const extra=['布料','温度','湿度'];
+  for(const [i,title] of extra.entries()) input.topics.push({title,knowledgePointId:'kp.'+(3+i),
+    sourceReferences:[{quote:'比较时要保持'+title+'相同。'}]});
+  const task=(index,question)=>({...responses.stations.tasks[0],index,question});
+  const line=(index,focus)=>({index,focus,say:'比较之前，先想想'+focus+'改变时会有什么影响？'});
+  responses.stations.tasks.push(task(3,'怎样比较布料？'),task(4,'怎样比较温度？'));
+  responses.narrator.lines.push(line(3,'布料'),line(4,'温度'));
+  responses['narrator-2']={lines:[line(0,'湿度')]};
+  responses['stations-2']={tasks:[task(0,responses.stations.tasks[0].question)]};
+  responses['stations-2-repair']={tasks:[task(0,'怎样比较湿度？')]};
+  const issue=id=>({id:'point'+id,reason:'条件不足'});
+  responses['review-stations-1']={issues:[issue(0),issue(2)]};
+  responses['review-stations-2']={issues:[issue(3),issue(5)]};
+  responses['stations-revision']={tasks:[task(0,'零号修订'),task(2,'二号修订'),task(3,'三号修订')]};
+  responses['stations-revision-batch-2']={tasks:[task(0,'五号修订')]};
+  responses['review-stations-1-recheck']={issues:[issue(2)]};
+  responses['review-stations-2-recheck']={issues:[]};
+  responses['stations-revision-2']={tasks:[task(2,'二号再修订')]};
+  responses['review-stations-1-2-recheck']={issues:[]};
+  const asked=id=>requests.find(r=>r.id===id);
+  const done=run();
+  await nextTurn();
+  assert(asked('stations-2') && asked('narrator-2'));
+  assert(!asked('stations-2-repair'));
+  hold.get('narrator')();
+  hold.get('stations')();
+  await nextTurn();
+  assert(asked('review-stations-2-recheck') && !asked('stations-revision-2'));
+  assert(!asked('expedition'));
+  hold.get('review-stations-1-recheck')();
+  const {studio,agents}=await done;
+  assert.equal(studio.narration['kp.5'].focus,'湿度');
+  assert.equal(asked('stations-2-repair').data.facts[0].title,'湿度');
+  assert.deepEqual(Object.keys(asked('review-stations-2-recheck').data.candidates),['point5']);
+  assert.equal(asked('stations-revision-2').data.facts[0].rejected.prompt,'二号修订');
+  assert.equal(new Set(agents.map(a=>a.id)).size,agents.length);
+  assert.deepEqual(Object.values(studio.stationChecks).map(q=>q.prompt),[
+    '零号修订',responses.stations.tasks[1].question,'二号再修订','三号修订','怎样比较温度？','五号修订',
+  ]);
+});
 
 test('只有导演选定画面后才画首站插图，图稿失败不影响已经复核的现场任务',async()=>{
   for(const mode of ['none','valid','invalid']) {
@@ -190,12 +387,14 @@ test('多解配对改为逐轮推演，使用新玩法试做，最终向导和�
   responses['review-field']={issue:'多解'};
   responses['field-revision']={...responses['field-game'],prompt:'核对假设记录，按相同条件配对。'};
   responses['review-field-recheck']={issue:'仍有多种配法'};
+  responses['review-challenge-recheck']={issues:[{id:'challenge',reason:'假设条件不完整'}]};
   responses['field-revision-2']={prompt:'根据假设记录，逐轮判断哪些条件相同。',steps:['温度','湿度','面积'].map(k=>({
     text:k+'不同时还能比较吗？',right:'不能',wrong:'能',why:k+'也会影响结果。'}))};
   responses['review-field-2-recheck']=({turns})=>({answers:turns.map(t=>t.options.indexOf('不能')),issue:''});
   responses['review-challenge-2-recheck']={issues:[]};
   const lesson=await run();
   assert.equal(lesson.studio.plan.fieldPlan.mode,'rounds');
+  assert.match(requests.find(r=>r.id==='field-revision-2').data.revision.reason,/仍有多种配法 假设条件不完整/);
   assert.equal(lesson.practice.interaction.validator,'field.rounds');
   assert.equal(requests.find(r=>r.id==='expedition').data.mission,lesson.practice.prompt);
   assert.equal(requests.find(r=>r.id==='model-design').data.mission,lesson.practice.prompt);
@@ -340,6 +539,8 @@ test('教具试做不接收回访草稿，预测前泄露读数的讲解定点�
   input.courseName='太阳高度角如何改变竖杆的影长？';
   responses.director.method='experiment-trend';
   responses.director.mission='调节太阳高度角比较三组影长。';
+  responses.director.drawing='画出竖杆和投影的位置。';
+  responses.illustrator={pictures:[]};
   responses['field-game']={prompt:'先预测，再只改变太阳高度角，比较三组影长读数。'};
   responses['review-field']={issue:''};
   const draft=responses.expedition;
@@ -360,6 +561,7 @@ test('教具试做不接收回访草稿，预测前泄露读数的讲解定点�
   assert.equal(result.studio.narration['kp.0'].speech,responses.narrator.lines[0].say);
   assert.deepEqual(req('review-example-recheck').candidates,{example,line2:say});
   assert.equal(req('expedition').example,example);
+  assert.equal(req('illustrator').pages[0].example,say);
   assert.deepEqual(result.studio.summary,responses.teacher.summary);
 });
 

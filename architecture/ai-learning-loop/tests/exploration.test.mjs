@@ -79,13 +79,18 @@ test('算对了旁支问题也要重做，目标审校只对原题，不继承�
   assert.deepEqual(calls,['model-design','model-trial','model-fit','model-design-2','model-trial-2','model-fit-2']);
 });
 
-test('目标核对员可以要求更换表现方式，新模型必须重新试做',async()=>{
+test('试做与目标核对并行，两个意见在同一轮修订中处理，新模型必须重新试做',async()=>{
+  let solve;
   const model=await buildExploration(async(id,label,task,shape,read,input)=>{
     switch(id) {
       case 'model-design': return read(logic);
-      case 'model-trial': return read({answers:[true,false,true,true],issue:''});
-      case 'model-fit': return read({target:'追踪过程',observed:'真假判断',issue:'未追踪过程',switchTo:'network'});
-      case 'model-design-2': return read(graph);
+      case 'model-trial': return new Promise(resolve=>{solve=()=>resolve(read({issue:'条件不足'}));});
+      case 'model-fit':
+        solve();
+        return read({target:'追踪过程',observed:'真假判断',issue:'未追踪过程',switchTo:'network'});
+      case 'model-design-2':
+        assert.equal(input.revision.issue,'条件不足 未追踪过程');
+        return read(graph);
       case 'model-trial-2': return read({answers:['b','c'],issue:''});
       case 'model-fit-2': return read({target:'追踪过程',observed:'关系图',issue:''});
       default: throw Error(id);
@@ -105,8 +110,9 @@ test('有实质分歧时仅重做模型，不能跳过盲测或在服务不可�
   };
   const model=await buildExploration(fixture,{topic:'未知课题'},'logic');
   assert.equal(model.kind,'cases');
-  assert.equal(inputs[2].input.revision.issue,'情境缺条件');
-  assert.equal(inputs.length,7);
+  assert.equal(inputs.find(x=>x.id==='model-design-2').input.revision.issue,'情境缺条件');
+  assert.deepEqual(inputs.map(x=>x.id),['','-2','-3'].flatMap(suffix=>
+    ['model-design','model-trial','model-fit'].map(name=>name+suffix)));
   assert.equal(await buildExploration(async()=>null,{},'cases'),null);
   assert.equal(await buildExploration(async id=>id.startsWith('model-design')?model:null,{},'cases'),null);
   assert.equal(await buildExploration(async id=>id.startsWith('model-design')?model:{issue:'仍不成立'},{},'cases'),null);

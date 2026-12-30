@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { chatJSON } from '../lib/llm.js';
 import { snapshotJob } from '../lib/ai-course/jobs.js';
+import { voyagePollInterval } from '../public/course-jobs.js';
 import { excerpt, notebookStage } from '../public/course-notes.js';
 import { atlasTheme } from '../public/course-atlas.js';
 import { sketches } from '../public/atlas-art.js';
@@ -160,6 +161,17 @@ test('mixed-language previews keep the directions and mathematical conditions in
   assert.equal(excerpt(concepts[0].explanation), concepts[0].explanation);
 });
 
+test('only the short local build polls faster after AI authoring is complete', () => {
+  const job = { mode: 'ai', notebook: { draft: true } };
+  assert.equal(voyagePollInterval(job), 600);
+  job.notebook.draft = false;
+  job.stages = [{ name: 'course-parse', status: 'running' }];
+  assert.equal(voyagePollInterval(job), 1200);
+  job.stages[0].status = 'done';
+  assert.equal(voyagePollInterval(job), 250);
+  assert.equal(voyagePollInterval({ ...job, mode: 'deterministic' }), 350);
+});
+
 test('the notebook follows actual parallel work, revision, assembly and publication', () => {
   const running = id => ({ id, status: 'running' });
   assert.equal(notebookStage({ agents: [running('outline')] }).art, 'outline');
@@ -175,6 +187,11 @@ test('the notebook follows actual parallel work, revision, assembly and publicat
   assert.equal(notebookStage({ agents: [running('check')] }).art, 'quiz');
   assert.equal(notebookStage({ agents: [running('model-design')], notebook }).detail, notebook.quiz);
   assert.equal(notebookStage({ agents: [running('review-stations-1')] }).art, 'check');
+  const drawing = running('illustrator');
+  assert.match(notebookStage({ agents: [drawing] }).title, /绘制课堂插图/);
+  const checking = notebookStage({ agents: [drawing, running('review-field')] });
+  assert.match(checking.title, /试做课堂挑战/);
+  assert.match(checking.detail, /绘制课堂插图/);
   const building = notebookStage({ stage: 'world-compose', notebook: { place: '科学实验岛' } });
   assert.equal(building.art, 'island');
   assert.equal(building.title, '世界建设中');

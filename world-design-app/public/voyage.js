@@ -1,4 +1,4 @@
-import { followCourse, submitCourse } from './course-jobs.js';
+import { followCourse, submitCourse, voyagePollInterval } from './course-jobs.js';
 import { travelUrl } from './world-visits.js';
 import { createNotebook } from './course-notebook.js';
 import { createAtlas } from './course-atlas.js';
@@ -92,7 +92,7 @@ async function observe(id) {
   try {
     job = await followCourse(id, snapshot => notebook.update(snapshot),
       count => showStatus('正在恢复连接', `第 ${count} / 4 次尝试`, 'check', -1),
-      snapshot => snapshot.mode === 'deterministic' ? 350 : snapshot.notebook?.draft === false ? 1200 : 600);
+      voyagePollInterval);
   } catch {
     reconnect('暂时读不到生成进度。重新连接可继续查看本次任务。', () => {
       showStatus('正在恢复连接', '正在读取上次的课堂笔记', 'check', -1);

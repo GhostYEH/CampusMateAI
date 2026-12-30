@@ -164,19 +164,16 @@ export async function buildExploration(role,brief,preferred) {
       kind==='logic'?'按经典命题逻辑判断复合命题 rule 在 conditions 各行的真值。按原顺序逐行返回“真”或“假”，不要回答哪个是反例、不要输出序号。':
       kind==='network'?'对 conditions 中的每个起点和问题，从 nodes 里选一个直接终点，原样写出节点名称。不要写序号或起点。':
       '每组 conditions 按该组 condition 判断，选择符合标准的 A 或 B，按原顺序只写三个大写字母。';
-    const verdict=await role('model-trial'+id,'模型独立试做员',
+    // Both checks depend only on this compiled draft. The solver still sees
+    // just the student view, never the key or the target reviewer's result.
+    const solve=role('model-trial'+id,'模型独立试做员',
       '只用 student 呈现的材料独立试做。'+instruction+
       '核实模型与原题相符，前提和单位自洽，依据足够。'+
       '出现真实科学错误、答案不唯一、偏题或缺条件时只报告 issue，限80字。不要因措辞或有明确假设而退回。通过时 issue 必须是空字符串。',
       '{"answers":['+(kind==='quantity'?'实际数值':kind==='logic'?'"每行真值"':kind==='network'?'"节点名称"':'"A或B"')+'],"issue":""}',trial.read,{topic:brief.topic,student:trial.student},2);
-    if(!verdict) return null;
-    if(verdict.issue) {
-      revision={issue:verdict.issue,previous:trial.student};
-      continue;
-    }
     // Review the learning target separately from the solver. Only the user's
     // question is authoritative here, even when the outline broadened it.
-    const fit=await role('model-fit'+id,'学习目标核对员',
+    const checkTarget=role('model-fit'+id,'学习目标核对员',
       '只依据 topic 原话，分别写原题要验证的关系或能力 target 与学生实际改变、观察到的内容 observed。'+
       '核实指定的自变量、固定条件、目标量和推理方向，不能用相关的另一指标代替。检查每组反馈 why 和条件是否一致。'+
       '题目宽泛时允许用一个代表性技能，允许换情境、改变数字。若只练到旁支、回答了别的问题或反馈有事实错误，issue 写明差异和改法，否则 issue 为空字符串。每项60字内。如果当前表现方式本身不适合原目标，switchTo 推荐更合适的一种模型，其他情况留空。',
@@ -184,10 +181,14 @@ export async function buildExploration(role,brief,preferred) {
       data=>[data?.target,data?.observed].every(v=>typeof v==='string' && v.trim()) && typeof data.issue==='string'
         ? {issue:data.issue.trim().slice(0,180),switchTo:data.switchTo} : null,
       {topic:brief.topic,model:{...trial.student,rule:model.rule,results:model.states.map(s=>({result:s.choices[s.answer],why:s.why}))}},2);
-    if(!fit) return null;
-    if(!fit.issue) return model;
-    if(typeof fit.switchTo==='string' && Object.hasOwn(representations,fit.switchTo)) kind=fit.switchTo;
-    revision={issue:fit.issue,previous:trial.student};
+    const [verdict,fit]=await Promise.all([solve,checkTarget]);
+    if(!verdict || (!fit && !verdict.issue)) return null;
+    if(!verdict.issue && !fit.issue) return model;
+    if(fit?.issue && typeof fit.switchTo==='string' && Object.hasOwn(representations,fit.switchTo)) kind=fit.switchTo;
+    // Both comments refer to the same rejected draft. Address them in one
+    // revision and require both checks again on the replacement.
+    const reasons=[...new Set([verdict.issue,fit?.issue].filter(Boolean))];
+    revision={issue:reasons.join(' '),previous:trial.student};
   }
   return null;
 }
