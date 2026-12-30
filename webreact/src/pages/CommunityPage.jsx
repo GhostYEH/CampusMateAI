@@ -74,7 +74,7 @@ function PostCard({ post, categories, onLike, onFavorite, onOpen }) {
         <div className="forum-card-meta">
           <strong>{post.is_anonymous ? "匿名同学" : post.author_name || "校园用户"}</strong>
           <small>
-            <span className="forum-cat-tag" style={{ background: meta.color + "22", color: meta.color }}><Icon name={meta.icon} size={13} />{meta.label}</span>
+            <span className="forum-cat-tag" style={{ "--category": meta.color }}><Icon name={meta.icon} size={13} />{meta.label}</span>
             · {timeText(post.created_at)}
           </small>
         </div>

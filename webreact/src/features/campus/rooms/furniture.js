@@ -25,15 +25,30 @@ export function furniture(kit) {
       box(frame, i === levels ? oak : wood, 0, base, 0, width + .08, .1, .61);
       box(frame, brass, 0, base + .025, .31, width + .08, .022, .02);
       if (i === levels) break;
-      let edge = -width / 2 + .12;
-      while (edge < width / 2 - .26) {
-        const w = .085 + random() * .095, height = .32 + random() * .18;
-        const center = edge + w / 2, front = .15 + random() * .10;
+      // Leave room for oversize volumes and atlases laid flat. A run of
+      // matching bindings reads as one edition beside the individual books.
+      const ledge = base + .05;
+      const end = width / 2 - .12;
+      const stack = random() < .47 ? (random() < .5 ? -1 : 1) : 0;
+      if (stack) {
+        pile(frame, stack * (end - .29), ledge, .075, random() < .52 ? 2 : 3);
+        box(frame, brass, stack * (end - .63), ledge + .14, .047, .027, .28, .336);
+      }
+      let edge = -end + (stack < 0 ? .67 : 0);
+      const stop = end - (stack > 0 ? .67 : 0);
+      while (edge < stop - .093) {
+        const edition = random() < .32;
+        const copies = edition ? 2 + Math.floor(random() * 3) : 1;
+        const w = .105 + random() * .105, height = .32 + random() * .18;
         const color = binding[Math.floor(random() * binding.length)];
-        box(frame, color, center, base + .05 + height / 2, front - .14, w, height, .28);
-        box(frame, gold, center, base + .14, front, w * .85, .027, .012);
-        if (random() < .4) box(frame, ivory, center, base + height - .06, front, w * .6, .09, .012);
-        edge += w + .01;
+        for (let j = 0; j < copies && edge < stop - .093; j++) {
+          const thickness = Math.min(stop - edge, w);
+          const center = edge + thickness / 2, front = .159 + random() * .086;
+          box(frame, color, center, ledge + height / 2, front - .14, thickness, height, .28);
+          box(frame, gold, center, ledge + .087, front, thickness * .85, .027, .012);
+          if (edition || random() < .18) box(frame, ivory, center, ledge + height - .11, front, thickness * .6, .09, .012);
+          edge += thickness + .009;
+        }
       }
     }
     box(frame, walnut, 0, .08, 0, width + .1, .16, .64);

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 228">
+  <defs>
+    <linearGradient id="brass" x2=".78" y2="1">
+      <stop stop-color="#9d6734"/><stop offset=".26" stop-color="#f2d794"/>
+      <stop offset=".52" stop-color="#ae7944"/><stop offset=".86" stop-color="#d8b477"/><stop offset="1" stop-color="#804621"/>
+    </linearGradient>
+    <radialGradient id="dial"><stop stop-color="#f9edc9"/><stop offset=".89" stop-color="#e3cf9f"/><stop offset="1" stop-color="#a68653"/></radialGradient>
+    <path id="chain" d="M209 49c57-81 125 0 80 42s-40 95 11 94"/>
+  </defs>
+  <use href="#chain" fill="none" stroke="#0a1a19" stroke-width="9" transform="translate(0 4)"/>
+  <use href="#chain" fill="none" stroke="#936438" stroke-width="6"/>
+  <use href="#chain" fill="none" stroke="#e7bf7d" stroke-width="5" stroke-dasharray="2 4"/>
+  <g transform="translate(149 134) rotate(36)">
+    <circle cy="-106" r="14" fill="none" stroke="url(#brass)" stroke-width="6"/>
+    <rect x="-10" y="-98" width="20" height="24" rx="3" fill="url(#brass)"/>
+    <path d="M-9-94H9M-9-90H9" stroke="#5d351b"/>
+    <circle cx="6" cy="8" r="82" fill="#09181a" opacity=".6"/>
+    <circle r="82" fill="url(#brass)" stroke="#573819" stroke-width="2"/>
+    <circle r="76" fill="none" stroke="#fff0af"/>
+    <circle r="71" fill="url(#dial)" stroke="#734725" stroke-width="3"/>
+    <circle r="64" fill="none" stroke="#593b25" stroke-width="5" stroke-dasharray=".9 5.802"/>
+    <circle r="56" fill="none" stroke="#5a3520" stroke-width="10" stroke-dasharray="2.4 26.922"/>
+    <circle r="45" fill="none" stroke="#9d804c"/>
+    <g stroke="#947342" fill="none"><circle cy="27" r="13"/><circle cy="27" r="10" stroke-dasharray="1 1.62"/><path d="M0 27l5-6"/></g>
+    <path d="M4 4-37-14-5 1 38-37 4-1z" fill="#3d342c" stroke="#3d342c" stroke-width="3"/>
+    <path d="M5 13-20-55" stroke="#9e4033" stroke-width="1.5"/>
+    <circle r="5" fill="url(#brass)" stroke="#4a3422" stroke-width="2"/>
+  </g>
+</svg>

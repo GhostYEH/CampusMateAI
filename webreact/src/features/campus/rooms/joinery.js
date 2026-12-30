@@ -142,3 +142,19 @@ export function blade() {
   geometry.computeVertexNormals();
   return geometry;
 }
+
+export function cushionGeometry() {
+  // A shallow seam runs around the shared perimeter of the two fabric
+  // panels. Tuck the corners in instead of stretching a sphere over them.
+  const geometry = new THREE.SphereGeometry(1, 48, 24);
+  const pos = geometry.attributes.position;
+  const rounded = v => Math.sign(v) * Math.pow(Math.abs(v), .526);
+  for (let i = 0; i < pos.count; i++) {
+    const u = rounded(pos.getX(i)), v = rounded(pos.getY(i)), w = rounded(pos.getZ(i));
+    const pinch = Math.pow(Math.abs(u), 5) * Math.pow(Math.abs(v), 3);
+    const tension = Math.sin(22 * u + 2 * v) * Math.pow(Math.abs(v), 5);
+    pos.setXYZ(i, u, v, w * (1 - .19 * pinch) + .127 * tension);
+  }
+  geometry.computeVertexNormals();
+  return geometry;
+}

@@ -56,9 +56,20 @@ function wing(bay, kit, furniture, id, side, x) {
   const { box, post, plate } = kit;
   const inner = x === 5.93;
   const { shelf, plant, gear } = furniture;
-  if (id === "post" || id === "registrar") return cabinets(bay, kit, id === "post");
+  if (id === "post" || id === "registrar") {
+    const mail = id === "post";
+    // Keep the open sorting slots on the side of the receiving counter.
+    const receiving = mail ? 1 : -1;
+    if (side === receiving && inner) return sortingShelves(bay, kit, mail);
+    return cabinets(bay, kit, mail, side, x);
+  }
   if (id === "archive") {
-    shelf(bay, 0, 0, 2.23, 9);
+    // Step down towards the outer walls. A shorter run on the right
+    // leaves a place to display a folio without blocking the window.
+    if (x === 10.53 || (inner && side === 1)) {
+      shelf(bay, 0, 0, 2.23, inner ? 5 : 6);
+      displayMap(bay, kit, inner);
+    } else shelf(bay, 0, 0, 2.23, 9);
     return;
   }
   if (id === "clock") {
@@ -164,7 +175,74 @@ function counterweights(win, kit, side) {
   }
 }
 
-function cabinets(bay, kit, post) {
+function displayMap(bay, { box, plate }, inner) {
+  const mount = group(bay, 0, inner ? 4.48 : 4.86, -.152);
+  mount.rotation.x = -.072;
+  box(mount, walnut, 0, 0, 0, 2.06, 1.91, .121);
+  box(mount, ivory, 0, 0, .069, 1.94, 1.79, .034);
+  plate(mount, 0, 0, .094, 1.803, 1.652, (ctx, w, h) => {
+    diagramGrid(ctx, w, h, "#cbb797", 11);
+    text(ctx, inner ? "河 湾 学 苑" : "阅 览 索 引", 11, 16, 12);
+    rule(ctx, "#90633e", .8, 10, 29, w - 10, 29);
+    if (inner) {
+      rule(ctx, "#6e9893", 11, 3, 118, 58, 88, 93, 91, 149, 48, w, 42);
+      rule(ctx, "#946140", 2, 10, 55, 57, 52, 78, 113, 115, 124, 171, 118);
+      for (const [x, y, width, height] of [[25,66,22,12], [68,45,36,18], [95,101,24,10], [128,86,32,20], [41,121,33,16]]) {
+        ctx.fillStyle = "#945e40";
+        ctx.fillRect(x, y, width, height);
+      }
+      circle(ctx, 154, 137, 14, "#665942", 1.2);
+      rule(ctx, "#665942", 1.2, 154, 118, 154, 155);
+      rule(ctx, "#665942", 1.2, 136, 137, 172, 137);
+    } else {
+      for (let i = 0; i < 4; i++) {
+        const y = 48 + i * 30;
+        text(ctx, String.fromCharCode(65 + i), 16, y, 14, "#8f4b36");
+        rule(ctx, "#866b48", 1.3, 38, y, w - 27 - i * 12, y);
+      }
+    }
+  });
+}
+
+function sortingShelves(bay, { box, plate }, mail) {
+  const trim = mail ? "#7a4230" : "#405854";
+  const base = mail ? .27 : 1.19;
+  const rows = mail ? 5 : 3, step = mail ? .634 : .73;
+  const top = base + step * rows;
+  box(bay, ink, 0, top / 2, -.236, 2.18, top, .115);
+  box(bay, trim, 0, base / 2, .054, 2.18, base, .62);
+  for (const x of [-1.04, 0, 1.04]) box(bay, trim, x, (base + top) / 2, .06, .105, top - base, .69);
+  for (let row = 0; row <= rows; row++) {
+    const y = base + row * step;
+    box(bay, trim, 0, y, .04, 2.225, .072, .708);
+    box(bay, brass, 0, y, .402, 2.194, .024, .025);
+    if (row === rows) break;
+    for (const s of [-1, 1]) {
+      if (mail && s < 0 && row === 2) continue;
+      const packet = group(bay, s * .52, y + .037, .12 + s * row * .018, (s + row % 2) * .079);
+      if (mail) {
+        for (let i = 0; i <= (row + s * 3 + 4) % 4; i++) {
+          box(packet, i % 2 ? "#c8a06c" : ivory, i * .027 * s, .057 + i * .113, 0, .674, .111, .499);
+        }
+      } else {
+        box(packet, s > 0 ? "#b28554" : "#d7ba8d", 0, .235, 0, .79, .47, .489);
+        box(packet, oak, 0, .476, 0, .822, .098, .511);
+        box(packet, brass, 0, .238, .25, .387, .205, .026);
+        box(packet, ivory, 0, .238, .27, .309, .134, .017);
+      }
+    }
+  }
+  const sign = group(bay, 0, top + .697, -.3);
+  box(sign, trim, 0, 0, 0, 1.94, .532, .161);
+  plate(sign, 0, 0, .091, 1.84, .458, (ctx, w, h) => {
+    ctx.strokeStyle = gold;
+    ctx.lineWidth = 1.24;
+    ctx.strokeRect(2, 2, w - 4, h - 4);
+    text(ctx, mail ? "待 分 拣" : "卷 宗 库", w / 2, h / 2, 21, ivory, "center");
+  });
+}
+
+function cabinets(bay, kit, post, side, x) {
   const { box } = kit;
   const rows = post ? 6 : 8;
   box(bay, post ? walnut : ink, 0, 2.52, 0, 2.19, 5.04, .54);
@@ -172,7 +250,9 @@ function cabinets(bay, kit, post) {
   for (let i = 0; i < rows; i++) {
     for (let j = -1; j <= 1; j++) {
       const y = .22 + (i + .5) * h;
-      const drawer = group(bay, .684 * j, y, .315 + ((i + j * 3) % 7 === 3 ? .16 : 0));
+      const pulled = i < rows - 2 && (i * 3 + j + Math.round(x * 7) + side) % 13 === 0;
+      const drawer = group(bay, .684 * j, y, pulled ? .457 : .315);
+      if (pulled) box(drawer, walnut, 0, 0, -.189, .598, h - .071, .182);
       box(drawer, post ? (i % 3 ? "#844839" : "#753c32") : i % 2 ? "#394c46" : "#435a55", 0, 0, 0, .645, h - .04, .205);
       box(drawer, brass, 0, .055, .11, .38, .154, .033);
       box(drawer, ivory, 0, .055, .13, .297, .098, .015);

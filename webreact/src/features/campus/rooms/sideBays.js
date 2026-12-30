@@ -1,3 +1,4 @@
+import { floorPlans } from "./floorPlans.js";
 import { teaCup } from "./teaTerrace.js";
 import { cabinet, openBook, penCup } from "./stationery.js";
 import { blueprint, circle, rule } from "./lettering.js";
@@ -57,12 +58,12 @@ function controlDesk(bay, kit, room, side) {
   }
 }
 
-function studyDesk(bay, kit, furniture, id, side) {
-  if (side < 0) {
+function studyDesk(bay, kit, furniture, kind) {
+  if (kind !== "writing") {
     cabinet(bay, kit, 1.98, 1.051, 1, 2, 2);
     furniture.pile(bay, -.567, 1.063, .029, 3);
     penCup(bay, kit, .67, 1.064, -.243);
-    if (id === "studio") {
+    if (kind === "charts") {
       kit.plate(bay, .229, 1.072, .087, .864, .642, blueprint).rotation.x = -Math.PI / 2;
     } else openBook(bay, kit, .206, 1.061, .101, .737, -.093);
   } else {
@@ -73,18 +74,34 @@ function studyDesk(bay, kit, furniture, id, side) {
 }
 
 function teaTable(bay, kit, side) {
-  const { post } = kit;
+  const { post, box } = kit;
   for (const [r, y, h, c] of [[.591, .09, .137, walnut], [.114, .511, .917, wood], [.963, .932, .126, oak],
     [.979, .985, .045, brass], [.918, 1.024, .047, ivory]]) {
     post(bay, c, 0, y, 0, r, h);
   }
   for (const s of [-1, 1]) {
-    post(bay, walnut, 0, .29, 1.13 * s, .243, .58);
-    post(bay, s === side ? "#374f43" : "#905141", 0, .6, 1.13 * s, .435, .117);
-    teaCup(bay, kit, .475 * s, 1.052, s * .166);
+    const stool = group(bay, s === side ? .255 : -.119, 0, s * (s === side ? 1.3 : 1.04));
+    post(stool, walnut, 0, .29, 0, .243, .58);
+    post(stool, s === side ? "#374f43" : "#905141", 0, .6, 0, .435, .117);
   }
-  post(bay, teal, 0, 1.075, .14, .277, .041);
-  for (const i of [-1, 0, 1]) post(bay, i === 0 ? "#b87b46" : oak, .094 * i, 1.139 + i * .018, .127 + Math.abs(i) * .063, .109, .048);
+  if (side < 0) {
+    teaCup(bay, kit, .504, 1.048, .048);
+    // A folded campus paper with a masthead and two narrow columns.
+    const paper = group(bay, -.238, 1.065, -.07, -.308);
+    box(paper, "#e1cfac", 0, 0, 0, .66, .032, .916);
+    box(paper, ink, 0, .018, -.31, .533, .005, .089);
+    box(paper, "#937558", -.143, .018, -.071, .25, .005, .255);
+    for (const x of [-.143, .143]) {
+      for (let j = x < 0 ? 5 : 0; j < 10; j++) {
+        box(paper, "#9b8e77", x, .018, j * .063 - .192, j % 4 ? .228 : .167, .005, .017);
+      }
+    }
+  } else {
+    teaCup(group(bay, -.43, 0, -.295, 2.98), kit, 0, 1.048, 0);
+    teaCup(bay, kit, .498, 1.048, .169);
+    post(bay, teal, -.055, 1.07, .148, .277, .041);
+    for (let i = 0; i < 3; i++) post(bay, i === 1 ? "#b87b46" : oak, -.072 + i * .033, 1.115 + i * .048, .148, .13, .048);
+  }
 }
 
 function sortingDesk(bay, kit, furniture, room, side) {
@@ -119,7 +136,7 @@ function sortingDesk(bay, kit, furniture, room, side) {
 function windowSeat(bay, kit, furniture, room, side) {
   const { box, ball, post } = kit;
   const frame = walnut, inset = room.id === "quarters" ? "#70413a" : "#345047";
-  const couch = group(bay, .127 * side, 0, 0, -side * .51);
+  const couch = group(bay, .127 * side);
   for (const y of [.162, .54]) box(couch, frame, 0, y, 0, 1.977, .231, 1.117);
   box(couch, inset, 0, .716, 0, 1.887, .288, 1.106);
   box(couch, inset, 0, 1.18, -.387, 1.923, .892, .262).rotation.x = -.1;
@@ -127,10 +144,11 @@ function windowSeat(bay, kit, furniture, room, side) {
     box(couch, frame, s * .906, .956, .077, .179, .398, 1.016);
     box(couch, brass, s * .909, 1.15, .078, .181, .034, 1.007);
   }
-  const cushion = group(couch, side * .47, 1.093, -.063, -.169 * side);
-  cushion.rotation.set(-.268, -.145 * side, .153 * side);
-  box(cushion, "#b69c74", 0, 0, 0, .602, .579, .174);
-  for (const x of [-.206, -.14, .14, .206]) box(cushion, ivory, x, 0, .089, .029, .573, .01);
+  const pillow = kit.cushion(couch, "#cbb18b", side * .47, 1.151, -.052, .343, .295, .151);
+  pillow.rotation.set(-.268, -.145 * side, .153 * side);
+  if (room.id === "quarters") {
+    kit.cushion(couch, "#456b61", .116, 1.056, .06, .218, .192, .134).rotation.set(-.33, -.17, -.215);
+  }
   furniture.book(couch, -side * .266, .873, .169, "#654034", .356);
   const light = group(bay, side * .692, 0, -1.26);
   post(light, frame, 0, .08, 0, .318, .154);
@@ -151,21 +169,85 @@ function plantingBed(bay, kit, furniture, side) {
   }
 }
 
-export function sideBays(scene, kit, furniture, room) {
+// Separate exam desks face the tower. A pulled-out seat keeps its gap
+// behind the desk while the writing surface stays square to the clock.
+function examDesks(bay, kit, furniture, side) {
+  const { box, post } = kit;
+  for (let row = 0; row < 2; row++) {
+    const desk = group(bay, 0, 0, row * 2.05 - .97);
+    furniture.bench(desk, 0, 0, 1.68, .93, .93);
+    const slack = row === 0 && side < 0;
+    const chair = group(desk, slack ? -.14 : .04, 0, slack ? .91 : .62, slack ? -.23 : 0);
+    box(chair, wood, 0, .5, 0, .79, .12, .68);
+    for (const sign of [-1, 1]) {
+      post(chair, walnut, .317 * sign, .25, -.24, .042, .5);
+      post(chair, walnut, .317 * sign, .55, .274, .043, 1.08);
+    }
+    box(chair, oak, 0, 1, .273, .79, .28, .096);
+    const paper = group(desk, -.08, .942, 0, slack ? .12 : .015);
+    box(paper, ivory, 0, 0, 0, .49, .011, .68);
+    for (let i = 0; i < 6; i++) box(paper, "#a79d86", 0, .007, i * .085 - .216, i ? .387 : .26, .003, .012);
+    box(desk, ink, .36, .953, .02, .032, .033, .43).rotation.y = -.12;
+  }
+}
+
+function trolley(bay, kit, furniture, kind) {
+  const { box, post, rod } = kit;
+  const steel = kind === "parts" ? "#456060" : walnut;
   for (const side of [-1, 1]) {
-    const bay = group(scene, side * 4.81, 0, 3.391, -side * .263);
-    switch (room.id) {
-      case "lecture": theatre(bay, kit, furniture, side); break;
-      case "registrar":
-      case "post": sortingDesk(bay, kit, furniture, room, side); break;
-      case "lab":
-      case "atelier": controlDesk(bay, kit, room, side); break;
-      case "board":
-      case "studio": studyDesk(bay, kit, furniture, room.id, side); break;
-      case "commons": teaTable(bay, kit, side); break;
-      case "greenhouse": plantingBed(bay, kit, furniture, side); break;
-      case "clock": theatre(bay, kit, furniture, -side); break;
-      default: windowSeat(bay, kit, furniture, room, side);
+    for (const end of [-1, 1]) {
+      const x = side * .755, z = end * .362;
+      post(bay, ink, x, .171, z, .133, .081).rotation.x = Math.PI / 2;
+      post(bay, brass, x, .171, z, .056, .095).rotation.x = Math.PI / 2;
+      post(bay, steel, x, .71, z, .038, end > 0 ? .943 : 1.11);
+    }
+  }
+  rod(bay, brass, [-.755, 1.247, -.362], [.755, 1.247, -.362], .045);
+  for (const y of [.339, .913]) {
+    box(bay, steel, 0, y, 0, 1.637, .111, .827);
+    box(bay, brass, 0, y + .042, .414, 1.64, .023, .024);
+    for (const x of [-.47, .12, .531]) {
+      if (kind === "parcels") {
+        const h = x < 0 ? .38 : .263;
+        const parcel = group(bay, x, y + .058 + h / 2, x * .17, x * .16);
+        const w = x < 0 ? .569 : .359;
+        box(parcel, x < 0 ? "#aa6e45" : "#c89d70", 0, 0, 0, w, h, .522);
+        box(parcel, ivory, 0, 0, 0, .026, h + .012, .536);
+        box(parcel, ivory, 0, 0, .095, w + .012, h + .012, .021);
+        box(parcel, "#e2cea9", w * .244, .024, .264, w * .329, .114, .009);
+      } else if (kind === "parts") {
+        const reel = group(bay, x, y + .212, 0);
+        post(reel, "#af663d", 0, 0, 0, .146, .222);
+        for (const h of [-.126, .126]) post(reel, ink, 0, h, 0, .188, .046);
+        post(reel, brass, 0, .151, 0, .084, .047);
+      } else if (x !== .12) furniture.pile(bay, x * .82, y + .058, x * .16, x < 0 ? 3 : 2);
+    }
+  }
+}
+
+export function sideBays(scene, kit, furniture, room) {
+  for (const { kind, x, z, yaw } of floorPlans[room.id].bays) {
+    const bay = group(scene, x, 0, z, yaw);
+    const side = Math.sign(x);
+    switch (kind) {
+      case "benches": theatre(bay, kit, furniture, side); break;
+      case "exam": examDesks(bay, kit, furniture, side); break;
+      case "sorting": sortingDesk(bay, kit, furniture, room, side); break;
+      case "console": controlDesk(bay, kit, room, side); break;
+      case "charts":
+      case "dispatch":
+      case "writing": studyDesk(bay, kit, furniture, kind); break;
+      case "tea": teaTable(bay, kit, side); break;
+      case "planter": plantingBed(bay, kit, furniture, side); break;
+      case "armchair": windowSeat(bay, kit, furniture, room, side); break;
+      case "pots":
+        furniture.plant(bay, -.36, 0, -.27, 1.39);
+        furniture.plant(bay, .39, 0, .12, .81, true);
+        break;
+      case "cart":
+      case "parcels":
+      case "parts": trolley(bay, kit, furniture, kind); break;
+      default: throw new Error(`Unknown furnishing: ${kind}`);
     }
   }
 }

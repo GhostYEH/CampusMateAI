@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { ACADEMY, SPAWN, canStand, distance, doorAt, outsideEntrance } from "../src/features/campus/academyMap.js";
 import { createMotion, GATE_SECONDS } from "../src/features/campus/academyMotion.js";
 import { campusBuildingFor, isCurrentStation, roomFor, ROOMS } from "../src/features/campus/rooms/rooms.js";
-import { roomMotion, STOPS } from "../src/features/campus/rooms/roomMotion.js";
+import { floorPlans } from "../src/features/campus/rooms/floorPlans.js";
+import { roomMotion, approachPoints } from "../src/features/campus/rooms/roomMotion.js";
 
 test("every door opens into the corresponding part of campus, and returning never triggers a loop", () => {
   for (const place of ACADEMY) {
@@ -34,10 +35,12 @@ test("every door opens into the corresponding part of campus, and returning neve
 });
 
 test("all rooms have three distinct, routable stations with known buildings", () => {
+  assert.deepEqual(Object.keys(floorPlans).sort(), Object.keys(ROOMS).sort());
   for (const room of Object.values(ROOMS)) {
+    assert.equal(room.stations.length, 3);
     assert.ok(ACADEMY.some(p => p.id === room.building));
-    assert.equal(room.stations.length, STOPS.length);
-    assert.equal(new Set(room.stations.map(s => s.to)).size, STOPS.length);
+    assert.equal(room.stations.length, floorPlans[room.id].stations.length);
+    assert.equal(new Set(room.stations.map(s => s.to)).size, floorPlans[room.id].stations.length);
     for (const { to, label } of room.stations) {
       assert.ok(roomFor(to), to);
       assert.ok(label);
@@ -78,29 +81,51 @@ test("the homepage, login, island and all live classrooms keep their own stage",
   assert.equal(campusBuildingFor("/island"), "study");
 });
 
-test("walking to a station activates it once, including in reduced motion", () => {
-  for (const instant of [true, false]) {
-    const avatar = roomMotion();
-    for (const [index, point] of STOPS.entries()) {
-      avatar.go(point, index);
-      const events = [];
-      for (let i = 0; i < (instant ? 1 : 90); i++) {
-        const { arrived } = avatar.step(1 / 60, 0, 0, instant);
-        if (arrived !== null) events.push(arrived);
-      }
-      assert.deepEqual(events, [index]);
-      assert.equal(avatar.nearest, index);
-      assert.deepEqual(avatar.position, point);
-      assert.equal(avatar.target, null);
-      assert.equal(avatar.step(1 / 60, 0, 0).arrived, null);
-    }
+function checkClearance([x, z], id) {
+  for (const item of floorPlans[id].stations) {
+    const dx = x - item.x, dz = z - item.z;
+    const c = Math.cos(item.yaw), s = Math.sin(item.yaw);
+    const across = Math.abs(dx * c - dz * s) - item.width / 2;
+    const along = Math.abs(dx * s + dz * c - item.offset) - item.depth / 2;
+    assert.ok(Math.hypot(Math.max(0, across), Math.max(0, along)) > .47, `${id} intersects a desk`);
   }
-});
+}
+
+for (const id of Object.keys(ROOMS)) {
+  test(`${id}: walking between furnishings keeps the aisle clear and activates each link once`, () => {
+    const stops = approachPoints(id);
+    const walker = roomMotion(id);
+    for (let i = 0; i < 90; i++) {
+      walker.step(1 / 60, 0, -1);
+      checkClearance(walker.position, id);
+    }
+    assert.equal(walker.nearest, 1, "the main station is reachable straight from the entrance");
+    for (const instant of [true, false]) {
+      const avatar = roomMotion(id);
+      assert.equal(avatar.nearest, -1);
+      checkClearance(avatar.position, id);
+      for (const index of [0, 1, 2, 0, 2, 1, 0]) {
+        avatar.approach(index);
+        const events = [];
+        for (let i = 0; i < (instant ? 1 : 90); i++) {
+          const { arrived } = avatar.step(1 / 60, 0, 0, instant);
+          checkClearance(avatar.position, id);
+          if (arrived !== null) events.push(arrived);
+        }
+        assert.deepEqual(events, [index]);
+        assert.equal(avatar.nearest, index);
+        assert.deepEqual(avatar.position, stops[index]);
+        assert.equal(avatar.target, null);
+        assert.equal(avatar.step(1 / 60, 0, 0).arrived, null);
+      }
+    }
+  });
+}
 
 test("manual movement cancels auto-travel and cannot slip behind a desk", () => {
-  const a = roomMotion(), b = roomMotion();
+  const a = roomMotion("lecture"), b = roomMotion("lecture");
   const start = a.position;
-  a.go(STOPS[1], 1);
+  a.approach(1);
   a.step(.1, 1, 1);
   b.step(.1, 1, 0);
   assert.equal(a.target, null);
@@ -111,7 +136,7 @@ test("manual movement cancels auto-travel and cannot slip behind a desk", () => 
   a.go([1e4, 1e4]);
   assert.equal(a.step(.02, 0, 0, true).arrived, null);
   assert.ok(a.position[0] < 2.5 && a.position[1] < 3.2);
-  a.go(STOPS[0], 0);
+  a.approach(0);
   a.stop();
   assert.deepEqual(a.step(1, 0, 0), { moving: false, arrived: null });
 });

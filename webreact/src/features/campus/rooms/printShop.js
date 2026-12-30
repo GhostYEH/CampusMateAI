@@ -36,7 +36,6 @@ export function printShop(root) {
     canvas.width = right;
     canvas.height = bottom;
     const ctx = canvas.getContext("2d");
-    root.updateMatrixWorld(true);
     const inverse = root.matrixWorld.clone().invert();
     const matrix = new THREE.Matrix4();
     const normal = new THREE.Vector3();

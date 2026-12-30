@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 228">
+  <defs>
+    <linearGradient id="wood" x2="0" y2="1">
+      <stop stop-color="#e9c78b"/><stop offset=".18" stop-color="#c09860"/><stop offset=".22" stop-color="#d6ab69"/>
+      <stop offset=".8" stop-color="#bd8b51"/><stop offset=".83" stop-color="#93653f"/><stop offset="1" stop-color="#b58453"/>
+    </linearGradient>
+    <linearGradient id="metal">
+      <stop stop-color="#805633"/><stop offset=".27" stop-color="#cd9e57"/><stop offset=".36" stop-color="#f8de9a"/>
+      <stop offset=".67" stop-color="#c89951"/><stop offset="1" stop-color="#694b30"/>
+    </linearGradient>
+    <pattern id="marks" width="20" height="13" patternUnits="userSpaceOnUse">
+      <path d="M.5 0v12M4 0v5M8 0v5M12 0v5M16 0v5" stroke="#5a3425" stroke-width=".85"/>
+    </pattern>
+    <g id="leg">
+      <path d="M-5 2h10v126l-3 9H-3l-2-9Z" fill="url(#metal)" stroke="#583a1f"/>
+      <path d="M-2 137v13l2 14 2-14v-13" fill="#c7bdae"/>
+      <rect x="-7" y="111" width="14" height="9" rx="2" fill="#483631"/>
+      <path d="M-5 112H5M-5 118H5" stroke="#bb9158"/>
+    </g>
+  </defs>
+  <g transform="translate(26 135) rotate(-16)">
+    <rect x="0" y="6" width="285" height="37" rx="4" fill="#081319" opacity=".5"/>
+    <rect width="285" height="36" rx="3" fill="url(#wood)" stroke="#795035"/>
+    <path d="M5 2H280" stroke="#ffe6af"/>
+    <rect x="10" y="3" width="261" height="13" fill="url(#marks)"/>
+    <path d="M10 23H275" stroke="#7f522c"/>
+    <circle cx="268" cy="27" r="3.5" fill="#173438" stroke="#f4d29a"/>
+  </g>
+  <g transform="translate(145 48) rotate(21)">
+    <path d="M-65 150 0 0 65 150" stroke="#171512" opacity=".38" stroke-width="11" fill="none" transform="translate(4 5)"/>
+    <path d="M-8-2v-25H8v25" fill="url(#metal)"/>
+    <path d="M-7-22H7m-14 4H7m-14 4H7" stroke="#4b3728"/>
+    <path d="M-50 75H50" stroke="#382e29" stroke-width="4"/>
+    <path d="M-50 74H50" stroke="#dbc498"/>
+    <rect x="-5" y="63" width="10" height="24" rx="3" fill="url(#metal)"/>
+    <use href="#leg" transform="rotate(-24)"/>
+    <use href="#leg" transform="rotate(24)"/>
+    <circle r="17" fill="#7e5731" stroke="#523825"/>
+    <circle r="14" fill="url(#metal)" stroke="#f8dea1"/>
+    <circle r="7" fill="#715233" stroke="#473225"/>
+    <path d="M-5 1 5-1" stroke="#423026" stroke-width="2"/>
+  </g>
+</svg>

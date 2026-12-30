@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { floorPlans } from "./floorPlans.js";
 import { campusVista } from "./campusVista.js";
 import { sideBays } from "./sideBays.js";
 import { installFloor } from "./flooring.js";
@@ -54,19 +55,22 @@ export function buildInterior(scene, kit, furnishings, room) {
   outdoor.scale.set(100, 62, 1);
   outdoor.position.set(0, 0, -13);
   scene.add(outdoor);
-  const clouds = group(scene);
-  if (!stars && !workshop) campusVista(scene, kit, clouds, room);
-  for (const x of stars ? [] : [-8, -4, 1, 4, 6, 9]) {
-    const y = 3.2 + random() * 3;
-    for (let i = -1; i <= 1; i++) ball(clouds, ivory, x + i * .65, y, -11, .84, .53 - Math.abs(i) * .27, .6, "leaf");
+  // The workshop has a solid wall, and the observatory has its own sky.
+  const clouds = stars || workshop ? null : group(scene);
+  const canopy = clouds && campusVista(scene, kit, clouds, room);
+  if (clouds) {
+    for (const x of [-8, -4, 1, 4, 6, 9]) {
+      const y = 3.2 + random() * 3;
+      for (let i = -1; i <= 1; i++) ball(clouds, ivory, x + i * .65, y, -11, .84, .53 - Math.abs(i) * .27, .6, "leaf");
+    }
+    animate(clouds, (p, time) => { p.position.x = Math.sin(time * .12) * 1.7; });
   }
-  animate(clouds, (p, time) => { p.position.x = Math.sin(time * .12) * 1.7; });
 
   const sunlight = installFloor(scene, room, kit);
   if (stars) observatory(scene, kit, furnishings);
   else if (workshop) machineShop(scene, kit);
   else if (room.id === "studio") draftingStudio(scene, kit, furnishings);
-  else if (conservatory || terrace) gardenWall(scene, kit, furnishings, conservatory);
+  else if (conservatory || terrace) gardenWall(scene, kit, furnishings, conservatory, canopy);
   else campusWall(scene, kit, furnishings, room);
   hallArchitecture(scene, kit, room);
 
@@ -78,17 +82,18 @@ export function buildInterior(scene, kit, furnishings, room) {
       }
     }
   }
-  for (const side of terrace || stars || ["clock", "greenhouse"].includes(room.id) ? [] : [-1, 1]) {
-    const light = group(scene, side * (workshop ? 2.36 : 2.79), 7.58, -.39);
-    rod(light, trim, [0, 0, 0], [0, -2.56, 0], .032);
+  for (const [x, y, z] of floorPlans[room.id].lamps) {
+    const suspension = group(scene, x, 8.2, z);
+    rod(suspension, trim, [0, 0, 0], [0, y + .14 - 8.2, 0], .032);
+    const light = group(suspension, 0, y + 2.69 - 8.2);
     post(light, teal, 0, -2.52, 0, .39, .25, "taper");
     post(light, gold, 0, -2.65, 0, .402, .039);
     ball(light, "#ffedac", 0, -2.69, 0, .236, .206, .236, "sphere", true);
     const halo = softLight(kit, "#ffbe6b", 1.68, .41, true);
     halo.position.set(0, -2.8, .26);
     light.add(halo);
-    animate(light, (node, t) => {
-      node.rotation.z = Math.sin(t * .92 + side * 1.14) * .037;
+    animate(suspension, (node, t) => {
+      node.rotation.z = Math.sin(t * .92 + x * .43) * .037;
       halo.material.opacity = .28 + Math.cos(t * 1.6) * .047;
     });
   }
@@ -131,7 +136,7 @@ export function buildInterior(scene, kit, furnishings, room) {
     [, , , skyPower, sunPower, lampPower] = light;
     windowPower = phase === "night" ? .09 : phase === "day" ? 1 : .67;
     if (stars) { skyPower *= .83; sunPower *= .89; lampPower *= .67; }
-    clouds.visible = phase !== "night";
+    if (clouds) clouds.visible = phase !== "night";
     if (!initialized) blend(1);
     initialized = true;
   };

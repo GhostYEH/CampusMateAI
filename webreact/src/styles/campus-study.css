@@ -85,6 +85,8 @@
 }
 .room-workspace .study-summer-room :is(.study-summer-goal,.study-summer-start label,.study-summer-presets button:not(.is-active),.study-summer-todos p,.study-summer-options label,.white-noise-control__copy span) { color: #c9dad2; }
 .room-workspace .study-summer-room input::placeholder, .room-workspace .study-summer-subpage input::placeholder { color: #adbfba; }
+.room-workspace .desk-reading input#reading-goal { background: #f6f5e7; color: #193328; }
+.room-workspace .desk-reading input#reading-goal::placeholder { color: #526451; }
 .room-workspace .study-summer-todos { grid-column: auto; min-height: 320px; max-height: 680px; background: #09211db3; }
 .room-workspace .study-summer-atmosphere { grid-column: 1 / -1; order: 3; display: grid; gap: 5px; }
 .room-workspace .study-summer-atmosphere__quote { max-width: 100%; margin: 0; font-size: 13px; color: #d4e8d8; }

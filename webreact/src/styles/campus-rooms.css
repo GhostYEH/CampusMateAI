@@ -13,20 +13,23 @@
 .campus-room {
   --scene-width: clamp(400px, 43%, 900px);
   --glass: linear-gradient(132deg, #224b51f5, #0f2b34f2);
-  --paper: #fff9e9;
-  --sheet: #fffdf6;
-  --wash: #f1ead8;
-  --ink: #223e3c;
-  --muted: #5c7068;
+  --paper: #f2e7ce;
+  --sheet: #fff9ea;
+  --wash: #ece1c8;
+  --ink: #203836;
+  --muted: #515e56;
   --surface: var(--sheet);
-  --line: #dbd3ba;
+  --line: #d2c19e;
+  --binding: color-mix(in srgb, var(--room-cloth) 64%, #092631);
+  --spine: color-mix(in srgb, var(--room-cloth) 42%, #081e26);
+  --display-face: "Songti SC", "STSong", "SimSun", serif;
   --light: color-mix(in srgb, var(--room-cloth) 10%, var(--sheet));
   --blue: var(--room-accent);
   --blue-soft: var(--light);
   --green: #20704f;
   --orange: #9f571d;
   --red: #ad3c30;
-  --shadow: 0 4px 0 #5941210b, 0 8px 27px #603c160a;
+  --shadow: 0 2px 1px #62402116, 0 5px 12px #5030180a;
   min-height: 100svh;
   position: relative;
   isolation: isolate;
@@ -321,14 +324,15 @@ body:has(> .campus-crossing) .room-guide-portrait img { visibility: hidden; }
   color: var(--ink);
   outline: none;
   container: workspace / inline-size;
+  color-scheme: light;
 }
 .room-ribbon {
-  background: var(--glass);
+  background: linear-gradient(105deg, var(--binding), var(--spine));
   color: var(--campus-ink);
   border: 1px solid var(--brass);
-  border-bottom: 0;
-  border-radius: 21px 21px 0 0;
-  padding: 10px 15px;
+  border-bottom: 1px solid #f4d59833;
+  border-radius: 12px 12px 0 0;
+  padding: 10px clamp(16px, 3.2cqi, 34px);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -337,7 +341,52 @@ body:has(> .campus-crossing) .room-guide-portrait img { visibility: hidden; }
 }
 .room-ribbon > span { display: flex; align-items: center; gap: 8px; font-size: 14px; letter-spacing: .06em; font-weight: 700; }
 .room-ribbon > span svg { color: var(--gold); }
-.room-focus { min-height: 33px; padding: 5px 10px; font-size: 12px; background: #fff2cc10; }
+.room-focus { border-radius: 6px; min-height: 33px; padding: 5px 10px; font-size: 12px; background: #fff2cc10; }
+.room-blotter { display: none; }
+/* The mat only occupies unused desk space. A long list or a short viewport
+   should never acquire an extra scroll range to accommodate the artwork. */
+@media (min-width: 900px) {
+  .campus-room[data-mode="split"] .room-workspace {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+  }
+  .campus-room[data-mode="split"] .room-blotter {
+    display: block;
+    flex: 1 0 0;
+    container: blotter / size;
+    position: relative;
+    pointer-events: none;
+    user-select: none;
+  }
+}
+@container blotter (min-height: 125px) {
+  .room-blotter::before, .room-blotter::after {
+    content: "";
+    position: absolute;
+    top: 51%;
+    translate: 0 -50%;
+  }
+  .room-blotter::before {
+    left: 50%;
+    width: min(39cqi, 83cqb, 294px);
+    aspect-ratio: 1.12;
+    rotate: 8deg;
+    border: min(1cqi, 9px) solid #d6c6a3;
+    box-shadow: inset 0 0 0 1px #82603c, inset 0 0 23px #7e4e2066, 0 2px #887455, 0 7px 10px #01101373;
+    background: linear-gradient(122deg,#c6985540,#3a2b226b), var(--room-atlas) center / cover no-repeat;
+  }
+  .room-blotter::after {
+    right: 44%;
+    width: min(51cqi, 119cqb, 375px);
+    aspect-ratio: 340/228;
+    background: var(--instrument, url("./engravings/letter.svg")) center / contain no-repeat;
+  }
+  .room-lecture .room-blotter::after, .room-studio .room-blotter::after {
+    --instrument: url("./engravings/instruments.svg");
+  }
+  .room-clock .room-blotter::after { --instrument: url("./engravings/timepiece.svg"); }
+}
 .campus-room[data-mode="desk"] .room-workspace { max-width: 1640px; margin: auto; }
 .campus-room[data-mode="desk"]::before {
   content: "";
@@ -415,6 +464,9 @@ body:has(> .campus-crossing) .room-guide-portrait img { visibility: hidden; }
   .campus-room[data-mode="explore"] .room-pin:nth-child(2) { top: max(157px, var(--pin-y)); }
 }
 @media (max-width: 899px) and (max-height: 540px) {
+  /* In landscape the floating navigation moves to the top edge. The
+     split scene already has a 30px inset above its projected markers. */
+  .campus-room[data-mode="split"] .room-stage[data-status="ready"] .room-pin:nth-child(2) { top: max(77px, var(--pin-y)); }
   .campus-room[data-mode="explore"] .room-pin:nth-child(2) { top: max(98px, var(--pin-y)); }
   .campus-room[data-mode="explore"] .room-guide { display: none; }
 }

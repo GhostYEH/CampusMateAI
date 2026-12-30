@@ -5,7 +5,8 @@ export { prepareRoom } from "./roomScene.js";
 import { gardenDensity, preferredQuality, travelInterval } from "../gardenQuality.js";
 import { ROOMS } from "./rooms.js";
 import { createRoomGuide } from "./roomGuide.js";
-import { roomMotion, STOPS, clamp } from "./roomMotion.js";
+import { floorPlans } from "./floorPlans.js";
+import { roomMotion, clamp } from "./roomMotion.js";
 
 const floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 const directions = ["KeyA", "KeyD", "KeyW", "KeyS", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"];
@@ -65,14 +66,14 @@ export async function createRoomView(surface, labels, signal, events, path, id) 
   if (!arrival) mount();
   else canvas.dataset.walked = "";
 
-  let interior, roomId, stations, daylight, animate, motion, phase;
+  let interior, roomId, plan, stations, hitZones, daylight, animate, motion, phase;
   let current = actions.idle;
   let reduced = false, visible = false, enabled = true, failed = false;
   const hasOverlay = () => document.body.classList.contains("study-summer-body-lock") ||
     Boolean(document.querySelector("body > :is(.modal-backdrop, .study-summer-breakdown-backdrop, .study-summer-immersive)"));
   let covered = hasOverlay();
   let frame = 0, elapsed = 0, last = 0, near = -1;
-  let width = 0, height = 0, yaw = 0, pointer = 0, roomSpan = 0;
+  let width = 0, height = 0, yaw = 0, pointer = 0;
   let density = 0;
   let releaseTimer;
   let cameraDirty = true;
@@ -120,7 +121,14 @@ export async function createRoomView(surface, labels, signal, events, path, id) 
       elapsed = entrance?.elapsed || 0;
       yaw = 0;
       near = -1;
-      motion = roomMotion();
+      motion = roomMotion(roomId);
+      plan = floorPlans[roomId];
+      hitZones = plan.stations.map(({ x, z, yaw, width, height, depth, offset }) => ({
+        local: new THREE.Matrix4().makeRotationY(yaw).setPosition(x, 0, z).invert(),
+        box: new THREE.Box3(
+          new THREE.Vector3(-width / 2, 0, Math.min(0, offset) - depth / 2),
+          new THREE.Vector3(width / 2, height, Math.max(0, offset) + depth / 2)),
+      }));
       ({ interior, daylight, stations, animate } = entrance?.chamber || buildChamber(scene, resources, ROOMS[roomId]));
       renderer.shadowMap.needsUpdate = !entrance;
       phase = entrance?.phase;
@@ -146,7 +154,7 @@ export async function createRoomView(surface, labels, signal, events, path, id) 
     density = ratio;
     guide.resize();
     camera.aspect = width / height;
-    roomSpan = Math.max(9.18, 11.35 / camera.aspect);
+    const roomSpan = Math.max(9.18, 11.35 / camera.aspect);
     camera.fov = 2 * Math.atan(roomSpan / 27.64) * 180 / Math.PI;
     camera.updateProjectionMatrix();
     // Changing the ratio and then the size reallocates the same MSAA
@@ -198,7 +206,7 @@ export async function createRoomView(surface, labels, signal, events, path, id) 
       events.activate(index);
       return;
     }
-    motion.go(STOPS[index], index);
+    motion.approach(index);
     schedule();
   }
 
@@ -209,14 +217,18 @@ export async function createRoomView(surface, labels, signal, events, path, id) 
     if (distance > 7) return;
     const rect = canvas.getBoundingClientRect();
     screen.set((event.clientX - rect.left) * 2 / rect.width - 1, 1 - (event.clientY - rect.top) * 2 / rect.height);
-    // Hit zones follow the same camera projection as the HTML nameplates.
-    const hit = stations.findIndex(([x, h, z]) => {
-      point.set(x, h * .49, z).project(camera);
-      return Math.abs(point.x - screen.x) * width < (x === 0 ? 3.7 : 2.04) * pixelsPerMetre()
-        && Math.abs(point.y - screen.y) * height < h * pixelsPerMetre();
+    // Pick the closest oriented volume. A shifted centre desk need not
+    // face the camera and a taller object can stand behind a shorter one.
+    ray.setFromCamera(screen, camera);
+    const local = new THREE.Ray();
+    let nearest = Infinity, hit = -1;
+    hitZones.forEach((zone, i) => {
+      local.copy(ray.ray).applyMatrix4(zone.local);
+      if (!local.intersectBox(zone.box, point)) return;
+      const distance = point.distanceToSquared(local.origin);
+      if (distance < nearest) { hit = i; nearest = distance; }
     });
     if (hit !== -1) return choose(hit);
-    ray.setFromCamera(screen, camera);
     if (!ray.ray.intersectPlane(floor, point)) return;
     motion.go([point.x, point.z]);
     schedule();
@@ -237,7 +249,6 @@ export async function createRoomView(surface, labels, signal, events, path, id) 
     }
   }
 
-  const pixelsPerMetre = () => height / roomSpan;
   function frameRoom(delta, moving) {
     const reveal = arrival ? revealRoom() : 1;
     const entry = reduced || arrival ? 0 : (1 - Math.min(1, elapsed / .83)) ** 3;
@@ -245,12 +256,15 @@ export async function createRoomView(surface, labels, signal, events, path, id) 
     const target = reduced ? 0 : pointer * .076 + x * .024;
     yaw = reduced ? 0 : yaw + (target - yaw) * (1 - Math.exp(-3.6 * delta));
     const distance = 13.82 + entry * 2.57;
-    const pitch = .413 + entry * .106;
+    // Start the hand-off on the garden's centre line, then turn towards
+    // the room as the camera clears the doorway.
+    const bearing = yaw + plan.yaw * reveal * (1 - entry);
+    const pitch = plan.pitch + entry * .106;
     const horizontal = distance * Math.cos(pitch);
-    const nextCameraX = Math.sin(yaw) * horizontal;
+    const nextCameraX = Math.sin(bearing) * horizontal;
     const centre = 1.696 + .622 * reveal;
     let nextCameraY = centre + distance * Math.sin(pitch);
-    let nextCameraZ = Math.cos(yaw) * horizontal;
+    let nextCameraZ = Math.cos(bearing) * horizontal;
     if (arrival) {
       nextCameraY = THREE.MathUtils.lerp(original.y, nextCameraY, reveal);
       nextCameraZ = THREE.MathUtils.lerp(original.z, nextCameraZ, reveal);

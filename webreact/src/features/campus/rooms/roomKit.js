@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { interleaveAttributes } from "three/addons/utils/BufferGeometryUtils.js";
-import { blade, finishSurfaces, joineryBox, shapeEdges, surfaceSample } from "./joinery.js";
+import { blade, cushionGeometry, finishSurfaces, joineryBox, shapeEdges, surfaceSample } from "./joinery.js";
 
 export const tau = Math.PI * 2;
 export const brass = "#b5894c";
@@ -51,17 +51,20 @@ export function roomResources() {
   };
   // For the fixed primitives the GPU always fetches the same vertex data
   // together. Interleave it once. Animated matrices keep their own stream.
-  for (const geometry of Object.values(geometries)) {
-    const fields = Object.keys(geometry.attributes);
-    const packed = interleaveAttributes(Object.values(geometry.attributes));
-    fields.forEach((name, index) => geometry.setAttribute(name, packed[index]));
-  }
+  for (const geometry of Object.values(geometries)) packAttributes(geometry);
   // All unbent planes share a single four-vertex receiver. Point sprites,
   // contact shadows and the two pendant halos use the same radial mask.
   const plane = new THREE.PlaneGeometry();
+  packAttributes(plane);
   const radial = lightMask();
   const shared = new Set([map, plane, radial, solid, depth, open, lit, ...Object.values(geometries)]);
   return { solid, depth, open, lit, geometries, plane, radial, shared };
+}
+
+function packAttributes(geometry) {
+  const fields = Object.keys(geometry.attributes);
+  const packed = interleaveAttributes(Object.values(geometry.attributes));
+  fields.forEach((name, index) => geometry.setAttribute(name, packed[index]));
 }
 
 export function roomKit(root, resources = roomResources()) {
@@ -78,6 +81,19 @@ export function roomKit(root, resources = roomResources()) {
     parts.push({ node, geometry: geometries[shape], color, material: glow ? lit : shape === "arc" || shape === "blade" ? open : solid });
     return node;
   }
+  // Only the library and the bedroom need cloth. Bake the sofa and bed
+  // cushions into one batch there, and release it with the room.
+  let cloth;
+  function cushion(parent, color, x, y, z, a, b, c) {
+    if (!cloth) {
+      const geometry = cushionGeometry();
+      cloth = { geometry, material: new THREE.MeshStandardMaterial({ roughness: .94 }) };
+    }
+    const node = group(parent, x, y, z);
+    node.scale.set(a, b, c);
+    parts.push({ ...cloth, node, color });
+    return node;
+  }
   const { box, post, ball, ring, rod } = solidShapes(piece);
   // A shared update (e.g. an articulated arm) may move several pivots.
   // Never bake their relative rotations into the parent instance batch.
@@ -87,8 +103,11 @@ export function roomKit(root, resources = roomResources()) {
     for (const pivot of pivots) moving.add(pivot);
     return node;
   }
-  function assemble() {
+  function assemble(bindPrints) {
+    // The atlas and the instance batches both need the same snapshot of
+    // the construction tree. Walk its transforms just once before pruning.
     root.updateMatrixWorld(true);
+    bindPrints?.();
     const batches = new Map();
     const dynamic = [];
     const color = new THREE.Color();
@@ -157,6 +176,11 @@ export function roomKit(root, resources = roomResources()) {
     // A moving group must keep updating its whole subtree, including props
     // that are positioned relative to other animated groups.
     function finish(node, movingParent = false) {
+      // Interleave the print sheet, cloth, lenses and page surfaces after
+      // shaping. Particle streams and dynamic instance matrices stay separate.
+      if (node.isMesh && !node.geometry.attributes.position.isInterleavedBufferAttribute) {
+        packAttributes(node.geometry);
+      }
       const active = movingParent || (node !== root && moving.has(node));
       for (let i = node.children.length - 1; i >= 0; i--) finish(node.children[i], active);
       if (node.isGroup && !node.children.length && !moving.has(node)) node.removeFromParent();
@@ -198,7 +222,7 @@ export function roomKit(root, resources = roomResources()) {
       syncBatches();
     };
   }
-  return { random, box, post, ball, ring, rod, animate, assemble, plane: resources.plane, radial: resources.radial };
+  return { random, box, post, ball, ring, rod, cushion, animate, assemble, plane: resources.plane, radial: resources.radial };
 }
 
 // The outdoor masonry baker consumes the same dimensions as the instanced room kit.

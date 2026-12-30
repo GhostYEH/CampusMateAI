@@ -248,6 +248,7 @@ export default function CampusRoom({ room, reduced, children }) {
         </button>
       </div>
       {children}
+      <div className="room-blotter" aria-hidden="true" />
     </div>
   </div>;
 }

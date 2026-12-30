@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { FACADES } from "../architecture.js";
+import { floorPlans } from "./floorPlans.js";
 import { tau } from "./roomKit.js";
 
 const pitch = 96;
@@ -17,11 +18,12 @@ const tiles = {
   registrar: ["#b8a88e", "#a69984", "#b3a48e"],
 };
 const rugs = {
-  lecture: [4.2, 5.68, "#284e4a", "#a5875b"],
-  board: [3.12, 8.9, "#633731", "#bd9862"],
-  archive: [4.68, 6.28, "#324a43", "#b09162"],
-  quarters: [4.54, 4.13, "#774740", "#c0a17b"],
-  studio: [3.44, 4.7, "#334751", "#9d937b"],
+  // width, length, weave, border, centre x/z and direction of the pile
+  lecture: [3.86, 4.89, "#284e4a", "#a5875b", 0, .56, 0],
+  board: [2.34, 9.18, "#633731", "#bd9862", -.15, 2.81, -.048],
+  archive: [5.2, 3.72, "#324a43", "#b09162", -.78, 1.56, .091],
+  quarters: [4.18, 3.04, "#774740", "#c0a17b", .82, .98, -.091],
+  studio: [3.89, 2.94, "#334751", "#9d937b", -.82, -.35, -.225],
 };
 
 function rect(ctx, w, h, color, width) {
@@ -72,11 +74,11 @@ function marquetry(ctx, random, id) {
 
 function carpet(ctx, room, random) {
   const { id } = room;
-  const [w, h, field, yarn] = rugs[id];
+  const [w, h, field, yarn, cx, cz, angle] = rugs[id];
   const x = w / 2, y = h / 2;
   ctx.save();
-  ctx.translate(id === "quarters" ? -.14 : 0, id === "board" ? 2.5 : id === "quarters" ? 1 : .82);
-  if (id === "quarters") ctx.rotate(-.084);
+  ctx.translate(cx, cz);
+  ctx.rotate(angle);
   ctx.fillStyle = "rgba(27,14,14,.39)";
   ctx.fillRect(-x - .03, -y, w + .07, h + .067);
   ctx.fillStyle = field;
@@ -130,10 +132,10 @@ function carpet(ctx, room, random) {
   ctx.restore();
 }
 
-function scale(ctx, id) {
+function scale(ctx, id, centre) {
   const sky = id === "lab";
   ctx.save();
-  ctx.translate(0, .44);
+  ctx.translate(centre.x, sky ? .16 : .44);
   for (const radius of [2.69, 2.76, 3.08, 3.14]) {
     ctx.beginPath();
     ctx.arc(0, 0, radius, 0, tau);
@@ -167,30 +169,49 @@ function paving(room, random) {
   marquetry(ctx, random, room.id);
   const { frame, tile } = FACADES[room.building];
   const { id } = room;
-  for (const sign of [-1, 1]) {
-    ctx.fillStyle = frame;
-    ctx.fillRect(sign * 1.06, 4.1, .052, 3.5);
-    ctx.fillStyle = tile;
-    ctx.fillRect(sign * .964, 4.1, .019, 3.5);
+  const plan = floorPlans[id];
+  if (id === "lecture" || id === "registrar") {
+    for (const sign of [-1, 1]) {
+      ctx.fillStyle = frame;
+      ctx.fillRect(sign * 1.06, 4.1, .052, 3.5);
+      ctx.fillStyle = tile;
+      ctx.fillRect(sign * .964, 4.1, .019, 3.5);
+    }
   }
   if (rugs[id]) carpet(ctx, room, random);
-  if (id === "clock" || id === "lab") scale(ctx, id);
-  if (id === "registrar" || id === "post" || id === "greenhouse") {
+  if (id === "clock" || id === "lab") scale(ctx, id, plan.stations[1]);
+  if (id === "registrar") {
     ctx.save();
     ctx.translate(0, .85);
     for (const d of [0, .13]) rect(ctx, 4.5 - d, 5.5 - d, frame, d ? .033 : .064);
     ctx.restore();
   }
   if (id === "atelier") {
-    ctx.fillStyle = "#b99a59";
-    for (const s of [-1, 1]) {
-      for (let i = 0; i < 9; i++) ctx.fillRect(2.32 * s, i * .64 - 1.77, .044, .38);
-      ctx.fillRect(2.04 * s - .27, -1.77, .54, .048);
+    // A painted safety apron follows the robot's actual working angle.
+    const arm = plan.stations[1];
+    ctx.save();
+    ctx.translate(arm.x, arm.z);
+    ctx.rotate(-arm.yaw);
+    for (let i = -10; i <= 10; i++) {
+      ctx.fillStyle = i % 2 ? "#b99a59" : "#323938";
+      ctx.save();
+      ctx.translate(i * .22, 1.36);
+      ctx.transform(1, 0, -.56, 1, 0, 0);
+      ctx.fillRect(-.112, -.107, .224, .214);
+      ctx.restore();
     }
+    ctx.restore();
   }
-  function shadow(x, z, w, h, alpha) {
+  if (id === "post") {
+    // A brass line in the tile marks the queue in front of the counter.
+    ctx.fillStyle = frame;
+    for (let i = 0; i < 3; i++) ctx.fillRect(-.83, -.64 + i * 1.37, 1.66, .045);
+  }
+  function shadow(x, z, w, h, alpha, yaw = 0, offset = 0) {
     ctx.save();
     ctx.translate(x, z);
+    ctx.rotate(-yaw);
+    ctx.translate(0, offset);
     ctx.scale(w, h);
     const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
     gradient.addColorStop(0, "rgba(22,13,13," + alpha + ")");
@@ -201,10 +222,14 @@ function paving(room, random) {
     ctx.restore();
   }
   shadow(0, -3.85, 12, 2.34, .61);
-  shadow(0, -2.65, 2.72, 1.12, .54);
+  for (const { x, z, width, depth, yaw, offset } of plan.stations) {
+    shadow(x, z, width * .74 + .16, depth * .82 + .22, .56, yaw, offset);
+  }
+  for (const { x, z, yaw, kind } of plan.bays) {
+    const seating = kind === "benches" || kind === "exam";
+    shadow(x, z, seating ? 1.98 : 1.53, seating ? 2.64 : 1.31, .49, yaw);
+  }
   for (const s of [-1, 1]) {
-    shadow(3.48 * s, .18, 1.45, .84, .57);
-    shadow(5.1 * s, 3.75, 2.65, 2.67, .49);
     shadow(6.94 * s, -1.43, 2.94, 7.3, .39);
   }
   // Encode sunlight in the otherwise unused alpha channel of the opaque

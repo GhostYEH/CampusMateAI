@@ -25,14 +25,15 @@ export function disposeTree(root, shared) {
 
 export function buildChamber(scene, resources, room) {
   const interior = new THREE.Group();
+  // This origin stays fixed, including during the camera hand-off.
+  interior.matrixAutoUpdate = false;
   scene.add(interior);
   const { plate, bind } = printShop(interior);
   const kit = { ...roomKit(interior, resources), plate };
   const furnishings = furniture(kit);
   const daylight = buildInterior(interior, kit, furnishings, room);
   const stations = addStations(interior, kit, furnishings, room);
-  bind();
-  const animate = kit.assemble();
+  const animate = kit.assemble(bind);
   return { interior, daylight, stations, animate };
 }
 

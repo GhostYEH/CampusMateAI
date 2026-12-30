@@ -4,7 +4,7 @@ import { brass, gold, group, ivory, tau, teal, walnut } from "./roomKit.js";
 // Each crown is made of overlapping sprays facing in different directions.
 // The tiny alpha mask is local to the room. Entering from a direct link
 // never has to fetch the garden or its landscape textures.
-function canopy(scene, { animate, random, plane }) {
+function canopy(scene, { animate, random, plane }, terrace) {
   const mask = document.createElement("canvas");
   mask.width = mask.height = 256;
   const ctx = mask.getContext("2d");
@@ -22,22 +22,25 @@ function canopy(scene, { animate, random, plane }) {
   map.colorSpace = THREE.SRGBColorSpace;
   const leaf = new THREE.MeshLambertMaterial({ map, alphaTest: .41, alphaToCoverage: true });
   const count = 36;
-  const grove = new THREE.InstancedMesh(plane, leaf, 11 * count);
+  // Eleven distant trees and, on the terrace alone, ten closer forks.
+  // Fill one instanced mesh so the foreground can share the cutout map.
+  const grove = new THREE.InstancedMesh(plane, leaf, (terrace ? 21 : 11) * count);
+  grove.count = 0;
   const spray = new THREE.Object3D();
   const color = new THREE.Color();
   scene.add(grove);
   animate(grove, (node, t) => { node.rotation.z = Math.sin(.72 * t) * .004; });
-  return function crown(i, x, y, z, blossom) {
+  return function crown(x, y, z, blossom, spread = 1) {
     const palette = blossom ? ["#db8e85", "#f1b5ae", "#ffd1bd", "#ffe3ca"]
       : ["#376449", "#548459", "#98ae61", "#b4ca82"];
     for (let j = 0; j < count; j++) {
       const a = j * 2.4, h = random() * 2 - 1;
       const size = Math.sqrt(1 - h * h) * (.8 + random() * .56);
-      spray.position.set(x + size * Math.sin(a), y + h * .963, z + size * Math.cos(a) * .812);
+      spray.position.set(x + size * Math.sin(a) * spread, y + h * .963, z + size * Math.cos(a) * .812);
       spray.rotation.set(-.42 + random() * .83, random() - .5, a);
       spray.scale.set(.99 + random() * .803, .946 + random() * .812, 1);
       spray.updateMatrix();
-      const index = i * count + j;
+      const index = grove.count++;
       grove.setMatrixAt(index, spray.matrix);
       grove.setColorAt(index, color.set(palette[Math.floor(1.46 + 1.42 * h + random())]));
     }
@@ -46,7 +49,7 @@ function canopy(scene, { animate, random, plane }) {
 
 export function campusVista(scene, kit, clouds, room) {
   const { box, ball, post, rod } = kit;
-  const crown = canopy(scene, kit);
+  const crown = canopy(scene, kit, room.id === "commons");
   const slate = "#2c6776";
   const stone = "#dbcaa9";
   const grove = group(scene, 0, 0, -7.8);
@@ -66,7 +69,7 @@ export function campusVista(scene, kit, clouds, room) {
     post(tree, walnut, 0, -1.23, 0, .113, 2.37);
     const z = grove.position.z + tree.position.z;
     for (const s of [-1, 1]) rod(tree, walnut, [0, -1.42, 0], [s * .76, .14, .016], .043);
-    crown(i + 5, x, y + (i === 0 ? -.726 : .157), z, blossom);
+    crown(x, y + (i === 0 ? -.726 : .157), z, blossom);
   }
 
   // The copper-roofed towers and gold finials echo the main gate. The two
@@ -102,4 +105,5 @@ export function campusVista(scene, kit, clouds, room) {
     post(balloon, brass, 0, -.478, 0, .114, .327);
     box(balloon, walnut, 0, -.678, 0, .22, .175, .198);
   }
+  return crown;
 }

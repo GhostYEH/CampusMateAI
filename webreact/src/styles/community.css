@@ -90,7 +90,14 @@
 .forum-card-meta { min-width: 0; }
 .forum-card-meta strong { font-size: 14px; }
 .forum-card-meta small { color: var(--muted); font-size: 11px; margin-top: 3px; flex-wrap: wrap; }
-.forum-cat-tag { padding: 3px 7px; border-radius: 7px; gap: 4px; font-size: 11px; }
+.forum-cat-tag {
+  padding: 3px 7px;
+  border-radius: 5px;
+  gap: 4px;
+  font-size: 11px;
+  background: color-mix(in srgb, var(--category) 10%, var(--sheet));
+  color: color-mix(in srgb, var(--category) 32%, #202c26);
+}
 .forum-page .forum-card-title { font-size: 18px; margin: 15px 0 6px; color: var(--ink); }
 .forum-page .forum-card-title button { padding: 0; text-align: left; line-height: 1.52; font-weight: 750; }
 .forum-page .forum-card-content { color: #435950; white-space: pre-wrap; font-size: 14px; line-height: 1.77; }

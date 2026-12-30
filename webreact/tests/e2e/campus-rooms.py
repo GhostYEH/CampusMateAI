@@ -4,7 +4,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-from campus_fixture import ROOMS, fixture
+from campus_fixture import ROOMS, fixture, populated_workspace
 
 
 BASE_URL = os.environ.get("WEB_BASE_URL", "http://127.0.0.1:5174")
@@ -37,7 +37,9 @@ def inspect_layout(page, route):
         const body = document.documentElement
         const main = document.querySelector('.room-workspace main')
         const pins = [...document.querySelectorAll('.room-pin')].map(el => el.getBoundingClientRect())
-        const overlaps = pins.some((a, i) => pins.slice(i + 1).some(b =>
+        const hud = [...document.querySelectorAll('.room-building,.room-topline > *,.floating-nav,.topbar-info-surface,.topbar-search-surface')]
+            .map(el => el.getBoundingClientRect()).filter(r => r.width && r.height)
+        const overlaps = pins.some((a, i) => [...pins.slice(i + 1), ...hud].some(b =>
             a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom))
         return {
             room: room?.dataset.room,
@@ -265,6 +267,70 @@ def animated_walk(page):
     print("The hourglass and archive sign both work with motion enabled", flush=True)
 
 
+def populated_pages(page):
+    # Use the same student routes with lengthy data. Keep these fixtures
+    # independent from the performance baseline and the empty states above.
+    page.route("**/api/**", populated_workspace)
+    try:
+        for route, expected in {
+            "courses": ".course-volume:nth-child(5)",
+            "courses/1": ".course-summary-stats",
+            "tasks": ".task-row",
+            "tasks/homework/1": ".task-brief .rich-copy",
+            "tasks/assignment/8": ".assignment-attachments button",
+            "exams": ".timeline-item:nth-child(3)",
+            "exams/1": ".exam-countdown-card",
+            "community": ".forum-card-title",
+            "community/1": ".forum-detail .page-heading h1",
+            "university": ".university-row",
+            "notifications": ".notice-row",
+            "announcements/1": ".page-heading h1",
+            "profile/learning": ".list-row",
+            "profile/id-card": ".identity-card",
+        }.items():
+            page.set_viewport_size({"width": 1440, "height": 900})
+            inspect_layout(page, route)
+            page.locator(".room-workspace " + expected).first.wait_for()
+            for width in (1440, 1024, 320):
+                page.set_viewport_size({"width": width, "height": 820})
+                # Include wrapped action bars and individual interactive
+                # elements, which can overflow even when the page fits.
+                problems = page.locator(".room-workspace main").first.evaluate("""main => {
+                    const selectors = '.page-heading,.page-actions,.course-volume,.course-summary-stats,' +
+                        '.timeline-copy,.timeline-item-main,.form-footer,.task-row,.university-row,' +
+                        '.assignment-attachments button,.secondary-nav,.notice-row,.identity-card'
+                    return [main, ...main.querySelectorAll(selectors)].filter(el =>
+                        el.clientWidth && el.scrollWidth > el.clientWidth + 2
+                    ).map(el => [el.className, el.scrollWidth - el.clientWidth])
+                }""")
+                assert not problems, (route, width, problems)
+            if route == "community":
+                last = page.locator(".forum-filter-sidebar .line-sidebar__item").last
+                last.locator("button").click()
+                assert last.get_attribute("aria-current") == "true"
+            elif route == "courses/1":
+                tabs = page.locator(".course-tabs")
+                tabs.get_by_text("教师信息", exact=True).click()
+                assert tabs.locator('[aria-pressed="true"]').inner_text() == "教师信息"
+                tabs.get_by_text("课程概览", exact=True).click()
+            elif route == "exams":
+                page.locator(".timeline-item-main").filter(has_text="网络原理").click()
+                page.wait_for_url("**/exams/1")
+                page.locator(".exam-countdown-card").wait_for()
+                assert page.locator(".exam-brief").get_by_text("A-103").is_visible()
+            elif route == "notifications":
+                page.locator(".notice-row .list-row").first.click()
+                page.locator(".notice-expand-body").wait_for()
+            elif route == "tasks/assignment/8":
+                page.locator(".submission-editor").fill("未提交的草稿")
+                page.locator(".room-focus").click()
+                assert page.locator(".submission-editor").input_value() == "未提交的草稿"
+                page.keyboard.press("Escape")
+        print("Long titles, timetable, profile, attachment and category navigation passed", flush=True)
+    finally:
+        page.unroute("**/api/**", populated_workspace)
+
+
 def fallback(page):
     page.add_init_script(NO_WEBGL)
     page.set_viewport_size({"width": 390, "height": 820})
@@ -296,7 +362,7 @@ def run():
             animated_walk(page)
             room_controls(page)
             workspaces(page)
-            for width, height in [(1440, 900), (360, 780)]:
+            for width, height in [(1440, 900), (360, 780), (740, 380)]:
                 page.set_viewport_size({"width": width, "height": height})
                 for route, room in ROOMS.items():
                     result = inspect_layout(page, route)
@@ -304,6 +370,7 @@ def run():
                     assert not result["overlaps"] and result["controls"] == 3
                     assert result["mainOverflow"] <= 1 and result["docOverflow"] <= 1
                     check_hit_targets(page)
+            populated_pages(page)
             fallback(page)
             assert not errors, errors
         except Exception:

@@ -1,26 +1,6 @@
 import * as THREE from "three";
 import { brass, group, ivory, walnut, wood } from "./roomKit.js";
 
-function pillow(x, z, twist, color) {
-  // A shallow seam runs around the shared perimeter of the two fabric
-  // panels. Tuck the corners in instead of stretching a sphere over them.
-  const geometry = new THREE.SphereGeometry(1, 48, 24);
-  const pos = geometry.attributes.position;
-  const rounded = v => Math.sign(v) * Math.pow(Math.abs(v), .526);
-  for (let i = 0; i < pos.count; i++) {
-    const u = rounded(pos.getX(i)), v = rounded(pos.getY(i)), w = rounded(pos.getZ(i));
-    const pinch = Math.pow(Math.abs(u), 5) * Math.pow(Math.abs(v), 3);
-    const tension = Math.sin(22 * u + 2 * v) * Math.pow(Math.abs(v), 5);
-    pos.setXYZ(i, u * .492, v * .357, w * (.204 - .039 * pinch) + .026 * tension);
-  }
-  geometry.computeVertexNormals();
-  const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color, roughness: .94 }));
-  mesh.position.set(x, 1.173, z);
-  mesh.rotation.set(-.614, twist, -.066 + twist);
-  mesh.receiveShadow = mesh.castShadow = true;
-  return mesh;
-}
-
 function blanket() {
   // The cloth crosses the mattress and curves over three sides. Its
   // contrasting hem follows the surface rather than floating above it.
@@ -54,7 +34,7 @@ function blanket() {
   return mesh;
 }
 
-export function bed(p, { box, post, ball }) {
+export function bed(p, { box, post, ball, cushion }) {
   const base = group(p, -.396, 0, .164, .037);
   box(base, walnut, 0, .373, .061, 2.646, .252, 2.133);
   box(base, ivory, 0, .665, .063, 2.456, .353, 2.054);
@@ -66,6 +46,8 @@ export function bed(p, { box, post, ball }) {
   }
   for (const y of [.579, 1.744, 1.897]) box(base, wood, 0, y, -.988, 2.668, .094, .143);
   for (let i = -7; i <= 7; i++) box(base, walnut, i * .163, 1.159, -.991, .076, 1.129, .068);
-  base.add(pillow(-.529, -.629, .104, "#e2d3b9"), pillow(.521, -.638, -.048, "#d2bfa5"), blanket());
+  cushion(base, "#e2d3b9", -.529, 1.173, -.629, .492, .357, .204).rotation.set(-.614, .104, .038);
+  cushion(base, "#d2bfa5", .521, 1.173, -.638, .492, .357, .204).rotation.set(-.614, -.048, -.114);
+  base.add(blanket());
   return base;
 }

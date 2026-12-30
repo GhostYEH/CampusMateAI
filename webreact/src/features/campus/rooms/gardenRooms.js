@@ -18,25 +18,24 @@ function balustrade(wall, kit, color) {
   box(wall, gold, 0, 1.19, 0, 26, .024, .22);
 }
 
-function bower(parent, kit, side) {
-  const { rod, ball, random, animate } = kit;
+function bower(parent, kit, side, canopy) {
+  const { rod, random, animate } = kit;
   const tree = group(parent, side * 4.86, 0, -.22);
   rod(tree, walnut, [0, -.2, 0], [.3 * side, 2.86, -.4], .38);
   rod(tree, wood, [.06 * side, .17, .27], [.34 * side, 2.75, -.14], .13);
   // The crowns lean towards the centre of the terrace and move as pairs.
   const crown = group(tree, .3 * side, 2.75, -.4);
-  const colors = side > 0 ? ["#f79897", "#f7b1b1", "#ffcdc1", "#f99097"] : ["#5e953e", "#8bc14e", "#a9ca5b", "#bddd71"];
-  for (let j = 0; j < 9; j++) {
-    const x = side * (j * .95 - 4.18);
-    const y = 3.2 + (1 - Math.abs(x) / 4.2) * .42 + random() * .75;
+  const tip = new THREE.Vector3();
+  for (let j = 0; j < 5; j++) {
+    const x = side * (j * 1.78 - (side > 0 ? 3.19 : 4.61));
+    const y = 3.08 + .58 * Math.cos(j * 1.44 + side) + random() * .72;
     const z = random() * 1.76 - .91;
-    const fork = [x * .5, y * .57, z * .43];
+    const fork = [x * .48, y * .59, z * .41];
     rod(crown, walnut, [0, 0, 0], fork, .16);
     rod(crown, wood, fork, [x, y, z], .108);
-    for (let k = 0; k < 5; k++) {
-      ball(crown, colors[(j + k) % 4], x + random() - .52, y + random() - .57, z + random() * .9, 1.24,
-        .65 + random() * .45, 1.24, "leaf");
-    }
+    rod(crown, walnut, fork, [x + .49, y - .16, z + .26], .061);
+    crown.localToWorld(tip.set(x, y, z));
+    canopy(tip.x, tip.y, tip.z, side > 0, 1.21);
   }
   animate(crown, (node,t) => { node.rotation.z = .015 * Math.sin(t * .79 + side); });
 }
@@ -139,14 +138,14 @@ function butterfly(scene, kit, side) {
   });
 }
 
-export function gardenWall(scene, kit, furniture, greenhouse) {
+export function gardenWall(scene, kit, furniture, greenhouse, canopy) {
   const wall = group(scene, 0, 0, -4.6);
   balustrade(wall, kit, greenhouse ? teal : wood);
   if (greenhouse) {
     hangingGarden(wall, kit, furniture);
     for (const side of [-1, 1]) butterfly(scene, kit, side);
   } else {
-    for (const side of [-1,1]) bower(wall, kit, side);
+    for (const side of [-1,1]) bower(wall, kit, side, canopy);
     bulbs(wall, kit);
     breeze(scene, kit);
   }

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 228">
+  <defs>
+    <linearGradient id="paper" x2=".83" y2="1">
+      <stop stop-color="#f3e6c5"/><stop offset="1" stop-color="#caa872"/>
+    </linearGradient>
+    <linearGradient id="lacquer" x2="0" y2="1">
+      <stop stop-color="#101e24"/><stop offset=".23" stop-color="#396366"/>
+      <stop offset=".31" stop-color="#739894"/><stop offset=".42" stop-color="#265052"/>
+      <stop offset=".76" stop-color="#1e383d"/><stop offset="1" stop-color="#07191e"/>
+    </linearGradient>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#8f612d"/><stop offset=".31" stop-color="#ffe7a3"/>
+      <stop offset=".64" stop-color="#c89e59"/><stop offset="1" stop-color="#75401b"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(61 25) rotate(11)">
+    <rect x="2" y="6" width="228" height="146" fill="#061519" opacity=".57" rx="4"/>
+    <rect width="228" height="146" fill="url(#paper)" stroke="#ab8b60" rx="4"/>
+    <path d="M1 144 109 58q5-5 10 0L227 144" fill="url(#paper)" stroke="#b48d56"/>
+    <path d="M0 8 106 97q8 6 16 0L228 8" fill="#946f43" opacity=".48"/>
+    <path d="M1 2 106 91q8 6 16 0L227 2" fill="#e9d6ae" stroke="#bf975d"/>
+    <path d="M3 2 106 87q8 6 16 0L225 2" fill="none" stroke="#fff3cd"/>
+    <g transform="translate(114 85)">
+      <path d="M-17-15Q0-28 12-19T22-2Q23 16 7 21T-12 19Q-25 14-23 0T-17-15Z" fill="#933e31" stroke="#6a2822" stroke-width="2"/>
+      <circle r="16" stroke="#c07447" fill="#7b2f24"/>
+      <path d="M-10-5 0-2 10-5V6L0 9-10 6ZM0-2V9M-3-9 0-12 3-9 0-6Z" fill="none" stroke="#c68252" stroke-width="1.6"/>
+    </g>
+  </g>
+  <g transform="translate(74 198) rotate(-13)">
+    <path d="M-39 7 7-4H237L250 7 234 16H5Z" fill="#15201b" opacity=".53"/>
+    <path d="M-40 0-17-9 9-6V6L-17 9Z" fill="url(#gold)" stroke="#5f3d21"/>
+    <path d="M-39 0h21" stroke="#54311d"/><circle cx="-17" r="2" fill="#57341c"/>
+    <rect x="0" y="-8" width="69" height="16" rx="5" fill="url(#lacquer)"/>
+    <rect x="51" y="-11" width="190" height="22" rx="10" fill="url(#lacquer)" stroke="#122424"/>
+    <path d="M52-10h7v20h-7zm10 0h3v20h-3zm156 0h5v20h-5z" fill="url(#gold)"/>
+    <rect x="162" y="-6" width="60" height="5" rx="2" fill="url(#gold)"/>
+  </g>
+</svg>

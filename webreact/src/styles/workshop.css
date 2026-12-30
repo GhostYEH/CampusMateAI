@@ -296,7 +296,7 @@
   padding: 0;
   outline: 0;
 }
-.counselor-reference .reference-composer textarea::placeholder { color: #71807b; }
+.counselor-reference .reference-composer textarea::placeholder { color: #566a64; }
 .counselor-reference .reference-composer-tools { margin-top: 4px; min-width: 0; gap: 5px; }
 .counselor-reference .reference-composer-tools > span { display: flex; gap: 8px; }
 .counselor-reference .reference-composer-tools > span button { color: var(--muted); gap: 4px; padding: 2px; }

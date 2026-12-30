@@ -261,6 +261,7 @@
   color: #fff6d8;
   box-shadow: 0 2px 0 #54142766;
 }
+.room-workspace .profile-liquid-nav .floating-nav-button::before { display: none; }
 .room-workspace .profile-liquid-nav .sylva-liquid-stage { display: block; width: 100%; background: none; box-shadow: none; }
 .room-workspace .profile-liquid-nav .sylva-liquid-plate { display: none; }
 .room-workspace .profile-redesign .profile-liquid-nav nav :is(ul, li) { flex: 1 1 0; min-width: 0; width: 100%; }
