@@ -1,0 +1,32 @@
+/* Keep labels facing the reader as the camera orbits. Their positions are
+   projected from the two saddles, independently of the canvas resolution. */
+.lever-tags{position:absolute;inset:0;overflow:hidden;pointer-events:none;container-type:size}
+.lever-tags span{
+  position:absolute;transform:translate(-50%,-50%);white-space:nowrap;background:#103c40;
+  color:#fff8e4;font-size:clamp(11px,min(2.8cqw,5.15cqh),19px);font-weight:650;line-height:1.35;
+  border-radius:6px;border:1px solid #fff9d7a1;padding:.18em .53em;box-shadow:0 2px 5px #072e3721
+}
+.lever-tags span::before{
+  content:'';display:inline-block;width:.5em;height:.5em;border-radius:50%;background:#83d8ff;margin-right:.37em;vertical-align:.1em
+}
+.lever-tags span.moving::before{background:#ff8e62}
+.lever-dimension{
+  position:absolute;height:12px;color:#176b85;border-inline:1px solid;border-top:2px solid;box-sizing:border-box
+}
+.lever-dimension.moving{color:#ba4925}
+.lever-dimension::before,.lever-dimension::after{
+  content:'';position:absolute;width:7px;height:7px;border-left:2px solid;border-top:2px solid;top:-4.5px
+}
+.lever-dimension::before{left:1px;transform:rotate(-45deg)}
+.lever-dimension::after{right:1px;transform:rotate(135deg)}
+.lever-grip{position:absolute;transform:translateX(-50%);pointer-events:auto;touch-action:none;cursor:ew-resize}
+.lever-tags:has(.lever-grip:not([hidden])) span.moving:last-of-type::after{content:' ↔';color:#ffb18c}
+.scene-badge,.scene-section,.scene-split{position:absolute;pointer-events:none}
+.scene-badge,.scene-section{
+  z-index:1;white-space:nowrap;color:#fff3cb;background:#103e41;
+  padding:3px 8px;border-radius:6px;font:600 12px/17px system-ui,"Microsoft YaHei",sans-serif;
+  font-variant-numeric:tabular-nums;box-shadow:0 1px 5px #103c4021
+}
+.scene-badge.current{color:#553309;background:#ffe0a1}
+.scene-section{background:#fffff3eb;color:#694422;font-weight:500}
+.scene-split{background:#91b5a5}
