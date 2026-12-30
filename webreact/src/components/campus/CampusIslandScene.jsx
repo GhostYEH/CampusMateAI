@@ -2,6 +2,8 @@ import { Suspense, useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Html, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
+import { useCampusClockProgress } from "../../features/campus/campusClock.js";
+import { useAmbientFrames } from "./useAmbientFrames.js";
 import CampusScenery from "./CampusScenery.jsx";
 import CampusAtmosphere from "./CampusAtmosphere.jsx";
 import CampusBoards from "./CampusBoards.jsx";
@@ -41,23 +43,23 @@ function clamp(value, min, max) {
 
 /* ── camera ───────────────────────────────────────────────────────── */
 
+function StillClock() {
+  const { tick } = useCampusClockProgress();
+  const invalidate = useThree(state => state.invalidate);
+  useEffect(() => { invalidate(); }, [tick, invalidate]);
+  return null;
+}
+
 function CampusCamera({ reducedMotion }) {
   const controls = useRef(null);
   const { camera, size, invalidate } = useThree();
-  const { selectedId } = useCampusSelection();
+  const selectedId = useCampusSelection(state => state.selectedId);
   const focusUntil = useRef(0);
   const desired = useRef(null);
   const pressedKeys = useRef(new Set());
   const overviewMode = useRef(false);
 
-  // OrbitControls invalidates immediately on camera changes. Only the
-  // background animations need a periodic frame when the camera is still.
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      if (!document.hidden && window.scrollY < size.height) invalidate();
-    }, 1000 / 30);
-    return () => window.clearInterval(timer);
-  }, [invalidate, size.height]);
+  useAmbientFrames(30, reducedMotion, size.height);
 
   const view = useMemo(() => {
     const mobile = size.width < 880;
@@ -183,7 +185,8 @@ function CampusCamera({ reducedMotion }) {
     }
 
     if (desired.current && now < focusUntil.current) {
-      invalidate();
+      if (reducedMotion) focusUntil.current = 0;
+      else invalidate();
       const blend = reducedMotion ? 1 : 1 - Math.exp(-dt * 5);
       t.x += (desired.current.target.x - t.x) * blend;
       t.y += (desired.current.target.y - t.y) * blend;
@@ -227,12 +230,15 @@ function CampusCamera({ reducedMotion }) {
 
 /* ── clickable spots ──────────────────────────────────────────────── */
 
-function SpotRing({ radius, active }) {
+function SpotRing({ radius, active, reducedMotion }) {
   const ring = useRef(null);
+  const invalidate = useThree(state => state.invalidate);
+  useEffect(() => { if (reducedMotion) invalidate(); }, [active, reducedMotion, invalidate]);
   useFrame((_, delta) => {
     if (!ring.current) return;
-    const blend = 1 - Math.exp(-delta * 9);
+    const blend = reducedMotion ? 1 : 1 - Math.exp(-delta * 9);
     ring.current.material.opacity += ((active ? 0.42 : 0) - ring.current.material.opacity) * blend;
+    ring.current.visible = active || ring.current.material.opacity > 0.0001;
   });
   return (
     <mesh ref={ring} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.075, 0]}>
@@ -242,15 +248,18 @@ function SpotRing({ radius, active }) {
   );
 }
 
-function BuildingSpot({ building }) {
-  const { selectedId, hoveredId } = useCampusSelection();
+function useSpotHighlight(id) {
+  return useCampusSelection(state => state.selectedId === id || state.hoveredId === id);
+}
+
+function BuildingSpot({ building, reducedMotion }) {
   const lift = useRef(null);
-  const active = selectedId === building.id || hoveredId === building.id;
+  const active = useSpotHighlight(building.id);
   const footprint = BUILDING_FOOTPRINTS[building.id] || [5, 4];
   const radius = Math.max(footprint[0], footprint[1]) * (building.scale || 1) * BUILDING_PLAN_SCALE * 0.68 + 0.5;
 
   useFrame((_, delta) => {
-    const blend = 1 - Math.exp(-delta * 10);
+    const blend = reducedMotion ? 1 : 1 - Math.exp(-delta * 10);
     if (lift.current) lift.current.position.y += ((active ? 0.06 : 0) - lift.current.position.y) * blend;
   });
 
@@ -278,9 +287,9 @@ function BuildingSpot({ building }) {
         onPointerOut={leave}
       >
         <circleGeometry args={[radius, 28]} />
-        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        <meshBasicMaterial visible={false} />
       </mesh>
-      <SpotRing radius={radius} active={active} />
+      <SpotRing radius={radius} active={active} reducedMotion={reducedMotion} />
       <group
         ref={lift}
         scale={[
@@ -298,9 +307,8 @@ function BuildingSpot({ building }) {
   );
 }
 
-function AreaSpot({ building }) {
-  const { selectedId, hoveredId } = useCampusSelection();
-  const active = selectedId === building.id || hoveredId === building.id;
+function AreaSpot({ building, reducedMotion }) {
+  const active = useSpotHighlight(building.id);
   const radius = AREA_RINGS[building.id] || 4.5;
   const elongated = building.id === "sports";
 
@@ -329,9 +337,9 @@ function AreaSpot({ building }) {
         onPointerOut={leave}
       >
         {elongated ? <planeGeometry args={[1, 1]} /> : <circleGeometry args={[1, 32]} />}
-        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        <meshBasicMaterial visible={false} />
       </mesh>
-      <SpotRing radius={radius} active={active} />
+      <SpotRing radius={radius} active={active} reducedMotion={reducedMotion} />
     </group>
   );
 }
@@ -339,7 +347,8 @@ function AreaSpot({ building }) {
 /* ── labels ───────────────────────────────────────────────────────── */
 
 function LabelButton({ building, register }) {
-  const { selectedId, hoveredId } = useCampusSelection();
+  const selected = useCampusSelection(state => state.selectedId === building.id);
+  const hovered = useCampusSelection(state => state.hoveredId === building.id);
   const ref = useRef(null);
   useEffect(() => {
     if (ref.current) register(building.id, ref.current);
@@ -350,7 +359,7 @@ function LabelButton({ building, register }) {
     <button
       ref={ref}
       type="button"
-      className={`campus-scene-label campus-scene-label--projected${selectedId === building.id ? " is-selected" : ""}${hoveredId === building.id ? " is-hovered" : ""}`}
+      className={`campus-scene-label campus-scene-label--projected${selected ? " is-selected" : ""}${hovered ? " is-hovered" : ""}`}
       style={{ "--label-tone": building.color }}
       onPointerDown={(event) => event.stopPropagation()}
       onClick={(event) => {
@@ -372,7 +381,7 @@ function intersection(a, b) {
 }
 
 function CampusLabels() {
-  const { camera, size } = useThree();
+  const { camera, size, invalidate } = useThree();
   const buttons = useRef(new Map());
   const sizes = useRef(new Map());
   const labelState = useRef(new Map());
@@ -386,6 +395,7 @@ function CampusLabels() {
           if (!node.isConnected) return;
           sizes.current.set(id, { width: node.offsetWidth || 112, height: node.offsetHeight || 30 });
           dirty.current = true;
+          invalidate();
         };
         requestAnimationFrame(measure);
       } else {
@@ -394,7 +404,7 @@ function CampusLabels() {
         labelState.current.delete(id);
       }
     },
-    [],
+    [invalidate],
   );
   const ordered = useMemo(() => {
     const core = new Set(["library", "teaching", "canteen", "sports", "community", "lab"]);
@@ -490,20 +500,17 @@ function FloatingCampus({ children }) {
 }
 
 function CampusInterior({ reducedMotion, bulletin, onNavigate }) {
-  const { selectedId } = useCampusSelection();
-
   useEffect(() => {
     document.body.style.cursor = "";
-    return () => { document.body.style.cursor = ""; };
-  }, []);
-
-  useEffect(() => {
     const onKeyDown = (event) => {
-      if (event.key === "Escape" && selectedId) selectCampusBuilding(null);
+      if (event.key === "Escape") selectCampusBuilding(null);
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selectedId]);
+    return () => {
+      document.body.style.cursor = "";
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, []);
 
   const models = CAMPUS_LABELLED_BUILDINGS.filter((building) => building.kind === "building");
   const areas = CAMPUS_LABELLED_BUILDINGS.filter((building) => building.kind === "area");
@@ -511,15 +518,16 @@ function CampusInterior({ reducedMotion, bulletin, onNavigate }) {
   return (
     <Suspense fallback={null}>
       <CampusCamera reducedMotion={reducedMotion} />
+      {reducedMotion && <StillClock />}
       <CampusAtmosphere reducedMotion={reducedMotion} />
 
       <FloatingCampus>
         <CampusScenery reducedMotion={reducedMotion} />
         {models.map((building) => (
-          <BuildingSpot key={building.id} building={building} />
+          <BuildingSpot key={building.id} building={building} reducedMotion={reducedMotion} />
         ))}
         {areas.map((building) => (
-          <AreaSpot key={building.id} building={building} />
+          <AreaSpot key={building.id} building={building} reducedMotion={reducedMotion} />
         ))}
         <CampusBoards
           todayCourses={bulletin?.todayCourses || []}

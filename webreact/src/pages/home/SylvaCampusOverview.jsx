@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Cube, MapPin, EyeSlash, CompassRose } from "@phosphor-icons/react";
+import { preloadRoute } from "../../app/routePreload.js";
 import { Icon } from "../../components/Icon.jsx";
 import { useGuideReactions } from "../../components/campus/GuideReactions.jsx";
 import { useCampusClock } from "../../features/campus/campusClock.js";
@@ -59,11 +60,15 @@ function TodayBrief({ state, onNavigate }) {
 
 function Shortcuts({ onNavigate }) {
   const { react } = useGuideReactions();
+  function preview(entry) {
+    react(entry.motion);
+    preloadRoute(entry.path);
+  }
   return (
     <nav className="campus-shortcuts" aria-label="学习工具" onPointerLeave={() => react(null)} onBlur={() => react(null)}>
       {SHORTCUTS.map((entry) => (
         <button type="button" className="sylva-agent-entry" key={entry.path}
-          onPointerEnter={() => react(entry.motion)} onFocus={() => react(entry.motion)}
+          onPointerEnter={() => preview(entry)} onFocus={() => preview(entry)}
           style={{ "--shortcut": entry.color }} onClick={() => onNavigate?.(entry.path)}>
           <span><Icon name={entry.icon} weight="duotone" size={25} /></span>
           {entry.label}
@@ -128,6 +133,12 @@ export default function SylvaCampusOverview({ state, onNavigate, exploring, onEx
   const [panel, setPanel] = useState(null);
   const controls = useRef(null);
 
+  function prepareSandbox() {
+    if (!exploring && !navigator.connection?.saveData) {
+      import("../../components/campus/CampusIslandScene.jsx").catch(() => {});
+    }
+  }
+
   useEffect(() => {
     if (!panel) return undefined;
     const close = (event) => {
@@ -163,7 +174,7 @@ export default function SylvaCampusOverview({ state, onNavigate, exploring, onEx
         </div>
         {exploring ? <TourDock onNavigate={onNavigate} /> : <Shortcuts onNavigate={onNavigate} />}
         <div className="campus-view-switch">
-          <button type="button" onClick={() => {
+          <button type="button" onPointerEnter={prepareSandbox} onFocus={prepareSandbox} onClick={() => {
             setPanel(null);
             react(exploring ? "Greet" : "Inspect");
             onExplore(!exploring);

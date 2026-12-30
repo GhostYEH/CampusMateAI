@@ -23,7 +23,10 @@ function formatBoardDate(now) {
 function BoardLamp() {
   const light = useRef(null);
   useFrame(() => {
-    if (light.current) light.current.intensity = campusEnvironment.night * 2.4;
+    if (light.current) {
+      light.current.visible = campusEnvironment.night > 0;
+      light.current.intensity = campusEnvironment.night * 2.4;
+    }
   });
 
   return (

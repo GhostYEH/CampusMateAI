@@ -1,4 +1,4 @@
-import { MathUtils, Vector3 } from "three";
+import { MathUtils, Quaternion, Vector3 } from "three";
 import { canStand, distance } from "./academyMap.js";
 
 const { clamp, lerp, smootherstep } = MathUtils;
@@ -13,14 +13,14 @@ function inFrame(x, limit) {
 // inside the same viewport can share a rig. The footer and sandbox stay local.
 const portraits = new WeakMap();
 
-export function registerPortrait(canvas, mesh, pose, setFlying, signal) {
+export function registerPortrait(canvas, mesh, pose, setFlying, signal, handOver) {
   const viewport = canvas.closest(".academy-viewport[data-status]");
   if (!viewport) return;
   const dock = canvas.closest(".heyu-guide");
   const body = mesh.clone();
   body.renderOrder = 3;
   body.frustumCulled = false;
-  const portrait = { canvas, dock, body, pose, setFlying };
+  const portrait = { canvas, dock, body, pose, setFlying, handOver };
   portraits.set(viewport, portrait);
   signal.addEventListener("abort", () => {
     body.removeFromParent();
@@ -88,6 +88,7 @@ export function createGuideFlight(canvas, scene, groundShadow) {
   const centre = new Vector3();
   const target = new Vector3();
   const local = new Vector3();
+  const inverse = new Quaternion();
   const screen = { x: 0, y: 0, radius: 0 };
   let guide, dock, side, lastX;
   let elapsed = 0, progress = 0, bank = 0, arrival = 0, beats = 0;
@@ -98,6 +99,7 @@ export function createGuideFlight(canvas, scene, groundShadow) {
     if (!guide) return;
     guide.body.removeFromParent();
     guide.body.material.color.setScalar(1);
+    guide.body.material.depthTest = true;
     guide.setFlying(false);
     delete guide.dock.dataset.flight;
     guide = null;
@@ -114,7 +116,7 @@ export function createGuideFlight(canvas, scene, groundShadow) {
     dock = { x, y, size: rect.height, width, height };
   }
 
-  function draw(dt, motion, view, settings, camera, width, height, night = 0) {
+  function draw(dt, motion, view, settings, camera, width, height, night = 0, passage) {
     const portrait = portraits.get(viewport);
     if (guide && guide !== portrait) release();
     if (!portrait || settings.reducedMotion || portrait.dock.dataset.open === "true") {
@@ -157,7 +159,7 @@ export function createGuideFlight(canvas, scene, groundShadow) {
       centre.lerp(target, elapsed ? 1 - Math.exp(-10.5 * dt) : 1);
     }
     elapsed += dt;
-    if (motion.entering) arrival = Math.min(1, arrival + dt / .22);
+    if (motion.entering && !passage) arrival = Math.min(1, arrival + dt / .22);
     else arrival = 0;
     const enter = smootherstep(arrival, 0, 1);
     const flapRate = 1.65 + .68 * (1 - blend) + .28 * Math.abs(bend) - .43 * near;
@@ -171,7 +173,7 @@ export function createGuideFlight(canvas, scene, groundShadow) {
     const focal = height * camera.projectionMatrix.elements[5] / 2;
     const depth = Math.max(.5, -local.z);
     const span = clamp(2.25 * focal / depth, Math.min(48, height * .115), Math.min(height * .14, width * .27));
-    const size = lerp(dock.size, span, blend) * (1 - enter);
+    let size = lerp(dock.size, span, blend) * (1 - enter);
     const arc = Math.sin(blend * Math.PI);
     const projectedX = local.x * focal / depth;
     const x = inFrame(projectedX, Math.max(1, width / 2 - span * .56 - 10));
@@ -181,8 +183,21 @@ export function createGuideFlight(canvas, scene, groundShadow) {
     const y = Math.max(height * .17, projectedY - clearance * Math.max(0, projectedY - height * .485));
     screen.x = lerp(dock.x, width / 2 + x, blend);
     screen.y = lerp(dock.y, y, blend) - height * .115 * arc;
+    // Drift clear of the opening while the student steps up, then lead
+    // them in a shallow arc through the centre of the portal.
+    const follow = passage?.align || 0;
+    let d = lerp(3, depth, blend ** 3);
+    if (follow) {
+      const p = passage.progress;
+      const cross = Math.sin(Math.PI * smootherstep(p, .45, .93));
+      const lateral = Math.min(width * .309, height * (.211 - .104 * cross));
+      screen.x = lerp(screen.x, width / 2 + side * lateral, follow);
+      screen.y = lerp(screen.y, height * (.424 - .155 * cross + .011 * Math.sin(phase)), follow);
+      size = lerp(size, Math.min(height * .124, width * .192) * (1 - .261 * cross), follow);
+      d = lerp(d, 2, follow);
+    }
+    body.material.depthTest = follow < .97;
     screen.radius = size / 2;
-    const d = lerp(3, depth, blend ** 3);
     body.position.set((screen.x - width / 2) * d / focal, (height / 2 - screen.y) * d / focal, -d);
     body.position.applyMatrix4(camera.matrixWorld);
     body.scale.setScalar(size * d / (2 * focal));
@@ -203,18 +218,44 @@ export function createGuideFlight(canvas, scene, groundShadow) {
     body.rotateX(-pitch * .32 + .069 * Math.sin(phase - .4));
     pose.beats = beats;
     pose.airborne = smootherstep(progress, .04, .56) * (1 - enter);
-    const dusk = night * pose.airborne;
+    const dusk = night * pose.airborne * (1 - smootherstep(passage?.progress || 0, .54, .98));
     body.material.color.setRGB(1 - dusk * .29, 1 - dusk * .21, 1 - dusk * .08);
     pose.flightBank = bank;
     pose.flightPitch = pitch;
     pose.flightYaw = heading;
     guide.pose(dt, pose, clamp(facing, -.95, .95), -.14 - .42 * near);
-    shade.visible = blend > .8;
+    shade.visible = blend > .8 && follow < .95;
     const shift = (x - projectedX) * depth / focal;
     shade.position.set(centre.x + shift * Math.cos(view.yaw), .065, centre.z - shift * Math.sin(view.yaw));
     shade.scale.set(1.14 - .09 * Math.cos(phase), .72, 1);
-    shade.material.opacity = groundShadow.material.opacity * .73 * smootherstep(blend, .8, 1) * (1 - enter);
+    shade.material.opacity = groundShadow.material.opacity * .73 * smootherstep(blend, .8, 1) * (1 - enter) * (1 - follow);
     return screen;
   }
-  return { draw, release };
+  function flyInside(indoor, camera, outerCamera) {
+    if (!guide || !guide.body.visible) return;
+    const { body } = guide;
+    body.position.applyMatrix4(outerCamera.matrixWorldInverse).applyMatrix4(camera.matrixWorld);
+    body.quaternion.premultiply(inverse.copy(outerCamera.quaternion).invert()).premultiply(camera.quaternion);
+    indoor.add(body);
+  }
+
+  function returnOutside() {
+    if (guide && guide.body.parent !== scene) scene.add(guide.body);
+  }
+
+  function handOver(indoor, renderer) {
+    if (!guide) return;
+    const carried = guide.handOver(indoor, renderer);
+    const { mesh } = carried.actor;
+    mesh.position.copy(guide.body.position);
+    mesh.quaternion.copy(guide.body.quaternion);
+    mesh.scale.copy(guide.body.scale);
+    mesh.visible = true;
+    mesh.material.color.setScalar(1);
+    guide.body.removeFromParent();
+    guide = null;
+    return { ...carried, beats, bank, pitch, heading, size: screen.radius * 2,
+      u: screen.x / dock.width, v: screen.y / dock.height };
+  }
+  return { draw, release, flyInside, returnOutside, handOver };
 }

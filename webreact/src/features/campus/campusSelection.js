@@ -38,6 +38,9 @@ export function hoverCampusBuilding(id) {
   emit();
 }
 
-export function useCampusSelection() {
-  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+// A spot only needs to wake up when its own highlight changes. Selectors
+// must return a primitive or a stable reference between store updates.
+export function useCampusSelection(select) {
+  const read = select ? () => select(snapshot) : getSnapshot;
+  return useSyncExternalStore(subscribe, read, read);
 }

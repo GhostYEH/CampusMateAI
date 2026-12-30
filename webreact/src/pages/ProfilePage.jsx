@@ -186,6 +186,7 @@ export default function ProfilePage() {
   return (
     <main id="main-content" className="student-page campus-redesign profile-redesign">
       <TargetCursor
+        scopeSelector=".profile-redesign"
         targetSelector={'.profile-redesign button, .profile-redesign a, .profile-redesign [role="button"]'}
         disabled={reduceMotion}
         spinDuration={2}

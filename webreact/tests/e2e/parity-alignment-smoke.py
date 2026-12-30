@@ -9,6 +9,8 @@ BASE_URL = os.environ.get("WEB_BASE_URL", "http://127.0.0.1:5174")
 
 def fixture(route):
     path = route.request.url.split("?")[0]
+    if path.endswith("/health"):
+        return {"study_checkins_supported": True}
     if path.endswith("/courses"):
         return {"items": [{"id": "course-1", "name": "数据结构", "code": "CS101", "semester": "2026 秋", "resource_count": 3, "updated_at": "2026-09-05"}]}
     if path.endswith("/student/assignments"):
@@ -36,7 +38,7 @@ def run():
         page.on("pageerror", lambda error: errors.append(str(error)))
 
         def fulfill(route):
-            if "/auth/trusted-device/" in route.request.url or route.request.url.split("?")[0].endswith("/health"):
+            if "/auth/trusted-device/" in route.request.url:
                 route.fulfill(status=404, content_type="application/json", body='{"detail":"not available in fixture"}')
                 return
             route.fulfill(status=200, content_type="application/json", body=json.dumps(fixture(route), ensure_ascii=False))
@@ -50,22 +52,49 @@ def run():
         }""")
 
         page.goto(f"{BASE_URL}/courses", wait_until="networkidle")
-        assert page.get_by_text("待完成作业").is_visible()
-        assert "100%" in page.locator("main").inner_text(), page.locator("main").inner_text()
-        page.get_by_label("课程排序").select_option("updated")
+        shelf = page.get_by_role("region", name="已选课程")
+        course = shelf.get_by_role("link", name="数据结构")
+        assert course.is_visible() and "CS101" in course.inner_text()
+        assert course.get_attribute("href") == "/courses/course-1"
+        assert page.locator("main").get_by_role("link", name="在线课堂").get_attribute("href") == "/classroom"
+        with page.expect_response(lambda response: response.url.split("?")[0].endswith("/courses")):
+            page.get_by_role("button", name="刷新课程").click()
+        course.wait_for()
 
         page.goto(f"{BASE_URL}/exams/exam-1", wait_until="networkidle")
         assert page.get_by_text("距离开考").is_visible()
         assert page.get_by_role("button", name="刷新").is_visible()
 
         page.goto(f"{BASE_URL}/study", wait_until="networkidle")
-        assert page.get_by_text("专注趋势（本周）").is_visible()
         page.get_by_role("button", name="进入沉浸模式").click()
-        assert page.get_by_role("dialog").is_visible()
-        page.get_by_role("button", name="返回学习陪伴").click()
+        immersive = page.locator(".study-summer-immersive")
+        immersive.wait_for()
+        assert immersive.locator(".study-summer-immersive__time").inner_text() == "25:00"
+        immersive.get_by_role("button", name="长按退出").hover()
+        page.mouse.down()
+        try:
+            immersive.wait_for(state="hidden", timeout=5000)
+        finally:
+            page.mouse.up()
+
+        page.locator('main a[href="/statistics"]').first.click()
+        chart = page.get_by_label("近七日专注趋势")
+        chart.wait_for()
+        assert chart.locator(":scope > div").count() == 7
+        summary = page.locator(".study-sub-stats").inner_text()
+        assert "累计专注" in summary and "30" in summary and "100%" in summary, summary
 
         page.goto(f"{BASE_URL}/tasks", wait_until="networkidle")
         assert page.get_by_text("近七日完成趋势").is_visible()
+        assert "100% 完成率" in page.locator("main").inner_text()
+        page.get_by_label("任务排序").select_option("latest")
+        assert page.get_by_label("任务排序").input_value() == "latest"
+        page.get_by_label("任务状态").select_option("done")
+        completed = page.locator(".task-group-toggle", has_text="已完成")
+        if completed.get_attribute("aria-expanded") == "false":
+            completed.click()
+        assert completed.get_attribute("aria-expanded") == "true"
+        page.get_by_text("实验报告", exact=True).first.wait_for()
 
         page.goto(f"{BASE_URL}/university", wait_until="networkidle")
         dialog_messages = []

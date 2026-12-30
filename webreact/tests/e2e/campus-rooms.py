@@ -1,18 +1,13 @@
 """Regression checks for walkable campus interiors. Run against the local Vite preview."""
 import os
-from urllib.parse import urlsplit
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
+from campus_fixture import ROOMS, fixture
+
 
 BASE_URL = os.environ.get("WEB_BASE_URL", "http://127.0.0.1:5174")
-ROOMS = {
-    "courses": "lecture", "tasks": "board", "community": "commons",
-    "exams": "clock", "notifications": "post", "learning-state": "lab",
-    "counselor": "atelier", "agent/final-review": "studio", "study": "greenhouse",
-    "docs": "archive", "profile": "quarters", "profile/academic": "registrar",
-}
 SCREENSHOTS = os.environ.get("CAMPUS_ROOM_SHOTS")
 
 
@@ -55,25 +50,6 @@ def inspect_layout(page, route):
     }""")
     print(route, width, info, flush=True)
     return info
-
-
-def fixture(route):
-    """Keep all student actions local, including starting a study session."""
-    path = urlsplit(route.request.url).path.split("/api/")[-1].removeprefix("v1/")
-    if path == "study/sessions/active":
-        return route.fulfill(content_type="application/json", body="null")
-    if path == "study/sessions" and route.request.method == "POST":
-        return route.fulfill(json={"id": 42, "status": "active", "goal": "整理笔记",
-                                   "planned_minutes": 45, "elapsed_seconds": 0})
-    courses = [{"id": 1, "name": "高等数学", "teacher_name": "任老师", "semester": "秋季学期"}]
-    responses = {
-        "agent-jobs": [], "dashboard/student": {"courses": courses}, "courses": courses,
-        "courses/1": courses[0], "student/courses": courses, "study/sessions": [],
-        "study/goals/daily": {"target_minutes": 90}, "community/posts/categories": ["校园生活"],
-        "exams": [{"id": 1, "title": "高等数学", "exam_date": "2030-06-01"}],
-        "student/exams": [{"id": 1, "title": "高等数学", "exam_date": "2030-06-01"}],
-    }
-    route.fulfill(json=responses.get(path, {"items": []}))
 
 
 def check_hit_targets(page):
@@ -303,7 +279,8 @@ def fallback(page):
 
 def run():
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(headless=True, args=["--enable-unsafe-swiftshader"])
+        browser = playwright.chromium.launch(headless=True, args=["--enable-unsafe-swiftshader"],
+                                             executable_path=os.environ.get("WEB_CHROME_EXECUTABLE"))
         page = browser.new_page(reduced_motion="reduce")
         page.set_default_timeout(20_000)
         errors = []

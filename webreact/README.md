@@ -39,6 +39,16 @@ python tests/e2e/counselor-assets-smoke.py
 
 `lint` 检查自研 JS/JSX/TS/TSX 源码的基础错误、未使用符号及 Hook 调用与依赖规则。`typecheck` 只对 TS/TSX 源码执行严格类型检查，目前主要覆盖 `LearningIsland.tsx`；JS/JSX 由 lint 与测试覆盖，不能将 typecheck 通过等同于全站类型检查通过。测试还会检查实际生产分包，防止路由专属引擎和样式进入首屏。
 
+### 场景性能回归
+
+先运行 `npm run build`，再用 `npm run preview -- --port 5174 --strictPort` 启动生产预览。在另一个终端运行 `npm run test:performance`。测试默认连接本机 5174 端口，使用已安装的 Chrome。可以用 `WEB_BASE_URL` 和 `WEB_CHROME_EXECUTABLE` 指定其他预览地址和 Chromium 浏览器路径。浏览器需要硬件加速、WebGL 2 和 `EXT_disjoint_timer_query_webgl2`。缺失 GPU 计时能力时检查会失败，软件渲染结果不能用于判断显卡开销。
+
+检查涵盖登录面板、校园步行、沙盘、12 个房间，以及初始和解锁后的小岛。首帧时间计至首次提交绘制命令，GPU 时间取入场动画结束后的中位数。测试同时核对实际绘制尺寸、抗锯齿、帧率、绘制和缓冲区数量、切换房间后的资源释放、遮挡暂停、模型传输与解码回退。测试数据来自本地模拟接口。
+
+生产构建为校园模型生成带内容指纹的无损压缩副本，浏览器解压后复用原解析逻辑。开发服务器、缺少解压能力的浏览器和解压失败的请求使用原 GLB、MOC3 和动作文件。分包测试逐个比对解压后的模型字节和动作数据，同时检查地图、学习背景、模型和动作目录是否存在未使用的素材。
+
+室内场景与小岛把河羽绘制在已有画布中。登录页在用户探索地图后才加载动态向导。角色沿用原始 2048 像素图集，按实际绘制尺寸保留 GPU 生成的纹理层级。性能测试会逐像素对照 13 套动作在 18 种尺寸下的渲染结果，允许极少数像素出现一个色阶的舍入误差。此外还会检查切换房间是否重复下载、关闭向导后是否释放资源，以及动态模型不可用时的导航操作。
+
 学习状态页由 `pages/LearningStatePage.jsx` 编排，数据与操作在 `hooks/useLearningState.js`，展示组件在 `components/learningState/`。学习状态页与趋势页共用 `useAsyncResource`，避免刷新或切换条件时旧响应覆盖新结果。
 
 上面的浏览器检查使用 Python Playwright 和 Chromium。先运行 `npm run dev`，或用 `WEB_BASE_URL` 指向已构建的本地预览。检查覆盖登录保护、各路由、校园往返、室内互动、素材加载和桌面与移动端导航。设置 `CAMPUS_ROOM_SHOTS` 可以将场景截图保存到仓库外的指定目录。

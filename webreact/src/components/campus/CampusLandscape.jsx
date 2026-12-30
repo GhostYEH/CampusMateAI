@@ -91,7 +91,7 @@ function LakeWater() {
   });
 
   return (
-    <group position={[LAKE.x, 0, LAKE.z]}>
+    <group position={[LAKE.x, 0, LAKE.z]} userData={{ noStaticMerge: true }}>
       <mesh position={[0, 0.045, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[LAKE.radiusX + 0.12, LAKE.radiusZ + 0.12, 1]} receiveShadow>
         <circleGeometry args={[1, 64]} />
         <meshStandardMaterial color={C.waterDeep} roughness={0.5} />

@@ -1,6 +1,8 @@
 import * as THREE from "three";
 import { ACADEMY, CENTER } from "./academyMap.js";
 import { getCampusClock } from "./campusClock.js";
+import { FACADES } from "./architecture.js";
+import { createPassage, passagePose } from "./gardenPassage.js";
 import { buildGarden } from "./gardenScene.js";
 import { createFrameMonitor, gardenDensity } from "./gardenQuality.js";
 import { createGuideFlight } from "./heyuFlight.js";
@@ -8,6 +10,23 @@ import { rememberTeachingHall, TEACHING_VIEW } from "./teachingHall.js";
 
 const floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 const INITIAL_ROUTE_CAPACITY = 128;
+
+// Follow the treads in the authored models even when approaching by hand.
+function floorHeight(x, z) {
+  for (const p of ACADEMY) {
+    const facade = FACADES[p.id === "teaching" ? "court" : p.id];
+    const u = (x - p.x) * p.cos - (z - p.z) * p.sin;
+    if (Math.abs(u) > facade.half) continue;
+    const d = (x - p.x) * p.sin + (z - p.z) * p.cos - facade.depth;
+    if (d > 1.5 || d < -1) continue;
+    let height = 0;
+    for (const [edge, step] of facade.steps) {
+      height += step * (1 - THREE.MathUtils.smoothstep(d, edge - .09, edge + .09));
+    }
+    return height;
+  }
+  return 0;
+}
 
 function circle(inner, outer, color, opacity = 1) {
   const mesh = new THREE.Mesh(
@@ -48,12 +67,19 @@ export async function createGardenView(canvas, hud, signal, quality) {
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
-  signal.addEventListener("abort", () => renderer.dispose(), { once: true });
+  let passage;
+  signal.addEventListener("abort", () => {
+    if (passage?.transferred) return;
+    renderer.dispose();
+    // A StrictMode re-mount may still reuse the attached canvas.
+    if (!canvas.isConnected) renderer.forceContextLoss();
+  }, { once: true });
   const garden = await buildGarden(signal);
   if (signal.aborted) {
     garden.dispose();
     return;
   }
+  passage = createPassage(renderer, garden);
   const { scene, student, buildings, sun, night, clock, mixer, actions } = garden;
   const camera = new THREE.PerspectiveCamera(TEACHING_VIEW.fov, 1, .15, 130);
   const ray = new THREE.Raycaster();
@@ -96,7 +122,7 @@ export async function createGardenView(canvas, hud, signal, quality) {
   function resize() {
     const w = Math.max(1, canvas.clientWidth);
     const h = Math.max(1, canvas.clientHeight);
-    const ratio = gardenDensity(quality, w, h, window.devicePixelRatio, constrained);
+    const ratio = gardenDensity(quality, w, h, window.devicePixelRatio);
     if (w === width && h === height && ratio === density) return;
     width = w;
     height = h;
@@ -114,6 +140,7 @@ export async function createGardenView(canvas, hud, signal, quality) {
   signal.addEventListener("abort", () => {
     observer.disconnect();
     flight.release();
+    passage.close();
     garden.dispose();
   }, { once: true });
 
@@ -217,10 +244,10 @@ export async function createGardenView(canvas, hud, signal, quality) {
   }
 
   function draw(dt, motion, movement, view, settings, frameTime) {
-    const limited = monitor(frameTime);
-    if (quality !== settings.quality || limited !== constrained) {
+    // Under load, space out shadow refreshes without resizing the image.
+    constrained = monitor(frameTime);
+    if (quality !== settings.quality) {
       quality = settings.quality;
-      constrained = limited;
       resize();
     }
     const progress = getCampusClock().progress;
@@ -235,7 +262,11 @@ export async function createGardenView(canvas, hud, signal, quality) {
     const skip = settings.reducedMotion && !movement.arrived;
     const approach = skip ? 0 : motion.entranceProgress;
     const gate = motion.enteringWorld && !skip ? motion.entering : null;
-    const next = movement.running ? actions.run : gate || movement.moving ? actions.walk : actions.idle;
+    const doorway = motion.entering && !skip && passage.place === motion.entering ? motion.entering : null;
+    const pose = doorway ? passagePose(doorway, approach) : null;
+    const facing = gate || doorway;
+    const stride = gate || (pose && (pose.progress < .31 || pose.progress > .492));
+    const next = movement.running || (pose && pose.through < .96) ? actions.run : stride || movement.moving ? actions.walk : actions.idle;
     const freeze = settings.reducedMotion && !movement.moving;
     if (freeze && !frozen) {
       needsRedraw = true;
@@ -250,7 +281,7 @@ export async function createGardenView(canvas, hud, signal, quality) {
     }
     frozen = freeze;
     if (!freeze) mixer.update(dt);
-    const turn = (gate ? gate.angle + Math.PI : motion.direction) - student.rotation.y;
+    const turn = (facing ? facing.angle + Math.PI : motion.direction) - student.rotation.y;
     const yawStep = Math.atan2(Math.sin(turn), Math.cos(turn)) * (1 - Math.exp(-24 * dt));
     student.rotation.y += yawStep;
     student.position.set(x, .055, z);
@@ -259,7 +290,14 @@ export async function createGardenView(canvas, hud, signal, quality) {
       student.position.x = THREE.MathUtils.lerp(x, gate.x - gate.sin * 1.3, approach);
       student.position.z = THREE.MathUtils.lerp(z, gate.z - gate.cos * 1.3, approach);
     }
-    ring.position.set(x, .07, z);
+    if (pose) {
+      const d = pose.depth + pose.stride;
+      student.position.x = THREE.MathUtils.lerp(x, doorway.x + doorway.sin * d, pose.align);
+      student.position.z = THREE.MathUtils.lerp(z, doorway.z + doorway.cos * d, pose.align);
+    }
+    const base = floorHeight(student.position.x, student.position.z);
+    student.position.y += base;
+    ring.position.set(x, base + .07, z);
 
     // Align the student's soft grounded shadow ellipse opposite the current sun direction.
     const sunDx = sun.position.x - CENTER[0];
@@ -267,18 +305,18 @@ export async function createGardenView(canvas, hud, signal, quality) {
     const horiz = Math.hypot(sunDx, sunDz) || 1;
     const stretch = Math.min(1.88, 1 + .48 / Math.max(.26, sun.position.y / horiz));
     const offset = (stretch - 1) * .34;
-    shadow.position.set(student.position.x - sunDx / horiz * offset, .057, student.position.z - sunDz / horiz * offset);
+    shadow.position.set(student.position.x - sunDx / horiz * offset, base + .057, student.position.z - sunDz / horiz * offset);
     shadow.rotation.z = Math.atan2(sunDx, sunDz);
     shadow.scale.set(.92, stretch, 1);
     shadow.material.opacity = .40 * (.52 + .48 * (1 - night.value));
 
-    const showStudent = !motion.entering || Boolean(gate);
+    const showStudent = !motion.entering || Boolean(gate) || Boolean(pose && !pose.entered);
     if (student.visible !== showStudent) needsRedraw = true;
     student.visible = shadow.visible = showStudent;
     ring.visible = !motion.entering;
 
     const { zoom, pitch } = view;
-    const range = (width < 650 ? 18.2 : 20.8) * zoom * (gate ? 1 : 1 - .3 * approach ** 2);
+    const range = (width < 650 ? 18.2 : 20.8) * zoom * (facing ? 1 : 1 - .3 * approach ** 2);
     let distance = Math.cos(pitch) * range;
     let elevation = Math.sin(pitch) * range;
     let tilt = -pitch + (height < 520 ? .114 : width < 650 ? .102 : .202);
@@ -301,6 +339,19 @@ export async function createGardenView(canvas, hud, signal, quality) {
       distance = Math.cos(angle) * radius;
       elevation = TEACHING_VIEW.eye + Math.sin(angle) * radius + lift;
     }
+    if (pose) {
+      const { align, depth } = pose;
+      const eye = pose.eye + pose.sill;
+      const heading = doorway.angle - yaw;
+      yaw += align * Math.atan2(Math.sin(heading), Math.cos(heading));
+      focusX = THREE.MathUtils.lerp(x, doorway.x + doorway.sin * depth, align);
+      focusZ = THREE.MathUtils.lerp(z, doorway.z + doorway.cos * depth, align);
+      const angle = Math.atan2(elevation - eye, distance) * (1 - align);
+      const radius = THREE.MathUtils.lerp(Math.hypot(elevation - eye, distance), pose.distance, align);
+      distance = Math.cos(angle) * radius;
+      elevation = eye + Math.sin(angle) * radius;
+      tilt = THREE.MathUtils.lerp(tilt, pose.tilt, align);
+    }
     const sinYaw = Math.sin(yaw);
     const cosYaw = Math.cos(yaw);
     camera.position.set(focusX + sinYaw * distance, elevation, focusZ + cosYaw * distance);
@@ -322,7 +373,7 @@ export async function createGardenView(canvas, hud, signal, quality) {
       const along = dx * sinYaw + dz * cosYaw;
       const side = dx * cosYaw - dz * sinYaw;
       const p = model.userData.place;
-      const visible = (gate && p.id === gate.id) ||
+      const visible = (facing && p.id === facing.id && (gate || pose.align >= .8)) ||
         !(along > 0 && along < distance + 4 && Math.abs(side) < Math.min(p.halfWidth, 6.5));
       model.visible = visible;
       if (!visible) anyCutaway = true;
@@ -345,13 +396,13 @@ export async function createGardenView(canvas, hud, signal, quality) {
       goal.scale.setScalar(.93 + .13 * Math.cos(clock.value * 6));
       updateRouteLine(motion.position, motion.route);
     }
-    const guide = flight.draw(dt, motion, view, settings, camera, width, height, night.value);
+    const guide = flight.draw(dt, motion, view, settings, camera, width, height, night.value, pose);
     projectSigns(motion.destination, guide);
-    renderer.render(scene, camera);
+    if (!passage.render(pose, dt, progress, camera, flight)) renderer.render(scene, camera);
     if (gate && movement.arrived) rememberTeachingHall(canvas);
     drawnRoute = motion.route;
     // An updated shadow pass can defer the new instance order by one draw.
     needsRedraw = viewChanged;
   }
-  return { pick, draw };
+  return { pick, draw, prepare: passage.prepare };
 }

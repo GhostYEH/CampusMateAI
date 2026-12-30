@@ -18,8 +18,6 @@ def install_fixtures(page):
     )
     page.add_init_script(
         """
-        window.requestAnimationFrame = callback =>
-          window.setTimeout(() => callback(performance.now()), 50);
         localStorage.setItem('campus_access_token', 'floating-nav-collapse-regression');
         localStorage.setItem('campus_session', JSON.stringify({role: 'student', name: '测试同学'}));
         """
@@ -29,120 +27,67 @@ def install_fixtures(page):
 def run():
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True)
-        page = browser.new_page(viewport={"width": int(os.environ.get("WEB_VIEWPORT_WIDTH", "1440")), "height": 900})
+        desktop = int(os.environ.get("WEB_VIEWPORT_WIDTH", "1440"))
+        page = browser.new_page(viewport={"width": desktop, "height": 900})
         page.set_default_timeout(10_000)
         install_fixtures(page)
 
         page.goto(f"{BASE_URL}/home", wait_until="networkidle", timeout=30_000)
         page.locator(".floating-nav").wait_for()
-        page.mouse.move(1400, 880)
-        page.wait_for_timeout(500)
+        page.evaluate("document.fonts.ready")
+        nav = page.locator(".floating-nav")
+        home = nav.get_by_role("button", name="首页", exact=True)
+        tasks = nav.get_by_role("button", name="待办与作业", exact=True)
 
-        collapsed = page.locator(".floating-nav").evaluate(
-            """nav => {
-              const navRect = nav.getBoundingClientRect();
-              const stages = [...nav.querySelectorAll('.sylva-liquid-stage--nav')]
-                .map(stage => stage.getBoundingClientRect());
-              return {
-                clientWidth: nav.clientWidth,
-                scrollWidth: nav.scrollWidth,
-                leftInset: stages[0].left - navRect.left,
-                rightInset: navRect.right - stages.at(-1).right,
-              };
-            }"""
-        )
-        task_box = page.get_by_role("button", name="待办与作业", exact=True).bounding_box()
-        assert task_box is not None
-        page.mouse.move(task_box["x"] + task_box["width"] / 2, task_box["y"] + task_box["height"] / 2)
-        page.wait_for_timeout(500)
-        home_box = page.get_by_role("button", name="首页", exact=True).bounding_box()
-        assert home_box is not None
-        page.mouse.move(home_box["x"] + home_box["width"] / 2, home_box["y"] + home_box["height"] / 2)
-        page.get_by_role("button", name="首页", exact=True).focus()
-        page.wait_for_timeout(300)
-        expanded = page.locator(".floating-nav").evaluate(
-            """nav => {
-              const navRect = nav.getBoundingClientRect();
-              const stages = [...nav.querySelectorAll('.sylva-liquid-stage--nav')]
-                .map(stage => stage.getBoundingClientRect());
-              const stageGaps = stages.slice(1)
-                .map((stage, index) => stage.left - stages[index].right);
-              const iconLabelGaps = [...nav.querySelectorAll('.floating-nav-button')]
-                .map(button => {
-                  const icon = button.querySelector('.floating-nav-icon')?.getBoundingClientRect();
-                  const label = button.querySelector('.floating-nav-label')?.getBoundingClientRect();
-                  return icon && label ? label.left - icon.right : Number.POSITIVE_INFINITY;
-                });
-              return {
-                width: navRect.width,
-                clientWidth: nav.clientWidth,
-                scrollWidth: nav.scrollWidth,
-                firstStageInset: stages[0].left - navRect.left,
-                lastStageInset: navRect.right - stages.at(-1).right,
-                minStageGap: Math.min(...stageGaps),
-                minIconLabelGap: Math.min(...iconLabelGaps),
-              };
-            }"""
-        )
-        expanded_effect = page.locator(".floating-nav").evaluate(
-            """nav => {
-              const stage = nav.querySelector('.floating-nav-list > li.active .sylva-liquid-stage--nav');
-              const canvasBox = stage?.querySelector('.sylva-liquid-fx')?.getBoundingClientRect();
-              const iconBox = stage?.querySelector('.floating-nav-icon')?.getBoundingClientRect();
-              if (!canvasBox || !iconBox) return null;
-              return {
-                horizontalPadding: canvasBox.width - iconBox.width,
-                verticalPadding: canvasBox.height - iconBox.height,
-              };
-            }"""
-        )
-        page.locator(".floating-nav").evaluate(
-            """nav => {
-              window.__floatingNavCollapseStart = null;
-              nav.addEventListener('pointerleave', () => queueMicrotask(() => {
-                const activeStage = nav.querySelector('.floating-nav-list > li.active .sylva-liquid-stage--nav');
-                const icon = activeStage?.querySelector('.floating-nav-icon');
-                const plate = activeStage?.querySelector('.sylva-liquid-plate');
-                const iconBox = icon?.getBoundingClientRect();
-                window.__floatingNavCollapseStart = {
-                  iconWidth: iconBox?.width ?? 0,
-                  plateOpacity: plate ? getComputedStyle(plate).opacity : null,
-                };
-              }), {once: true});
-            }"""
-        )
-        page.mouse.move(1400, 880)
-        page.wait_for_timeout(100)
-        collapse_start = page.evaluate("() => window.__floatingNavCollapseStart")
-        failures = []
-        if collapsed["scrollWidth"] > collapsed["clientWidth"] + 1:
-            failures.append(f"收起态内容溢出：{collapsed}")
-        if collapsed["leftInset"] < -1 or collapsed["rightInset"] < -1:
-            failures.append(f"收起态入口超出容器：{collapsed}")
-        if expanded["width"] < collapsed["clientWidth"] + 200:
-            failures.append(f"导航未正常展开：{expanded}")
-        if expanded["width"] < 950:
-            failures.append(f"展开态宽度不足以容纳统一间距：{expanded}")
-        if expanded["scrollWidth"] > expanded["clientWidth"] + 1:
-            failures.append(f"展开态内容溢出：{expanded}")
-        if expanded["firstStageInset"] < 14 or expanded["lastStageInset"] < 14:
-            failures.append(f"展开态首尾留白不足：{expanded}")
-        if expanded["minStageGap"] < 3.5:
-            failures.append(f"展开态入口间距过密：{expanded}")
-        if expanded["minIconLabelGap"] < 11.5:
-            failures.append(f"展开态图标与文字间距过密：{expanded}")
-        if expanded_effect and abs(expanded_effect["horizontalPadding"] - expanded_effect["verticalPadding"]) >= 1:
-            failures.append(f"液态画布未固定到选中图标：{expanded_effect}")
-        if not collapse_start:
-            failures.append("未捕获导航收缩起始帧")
-        elif collapse_start["iconWidth"] > 44.5:
-            failures.append(f"收缩开始时选中图标意外放大：{collapse_start}")
-        if collapse_start and collapse_start["plateOpacity"] != "1":
-            failures.append(f"收缩开始时选中底板透明度闪动：{collapse_start}")
+        # The campus toolbar collapses labels at responsive breakpoints.
+        # Hover and keyboard focus must not shift any of its hit targets.
+        def layout(width):
+            state = nav.evaluate("""nav => {
+              const rect = nav.getBoundingClientRect();
+              const buttons = [...nav.querySelectorAll(".floating-nav-button")].filter(b => b.offsetWidth);
+              const boxes = buttons.map(b => {
+                const {x, y, width, height} = b.getBoundingClientRect();
+                const icon = b.querySelector(".floating-nav-icon").getBoundingClientRect();
+                const label = b.querySelector(".floating-nav-label").getBoundingClientRect();
+                const gap = icon.width && label.width ? label.left - icon.right : null;
+                const target = document.elementFromPoint(x + width/2, y + height/2);
+                // Compare layout positions since hover intentionally floats the button up by 1px.
+                return {x, y, top: b.offsetTop, width, height, gap, label: !!label.width, hit: b.contains(target)};
+              });
+              return {boxes, left: rect.left, right: rect.right, overflow: nav.scrollWidth - nav.clientWidth};
+            }""")
+            boxes = state["boxes"]
+            assert len(boxes) == 8 and state["overflow"] <= 1, state
+            assert 0 <= state["left"] and state["right"] <= width, state
+            assert boxes[0]["x"] >= state["left"] - 1, state
+            assert boxes[-1]["x"] + boxes[-1]["width"] <= state["right"] + 1, state
+            assert sum(b["label"] for b in boxes) == (0 if width < 900 else 1 if width <= 1100 else 8), state
+            for index, box in enumerate(boxes):
+                assert box["hit"] and min(box["width"], box["height"]) >= 32, box
+                assert box["gap"] is None or box["gap"] >= 4, box
+                if index:
+                    assert box["x"] >= boxes[index - 1]["x"] + boxes[index - 1]["width"] - 0.5, state
+            assert home.get_attribute("aria-current") == "page"
+            assert nav.locator("canvas").count() == 0
+            assert max(b["y"] for b in boxes) - min(b["y"] for b in boxes) <= 1.1, state
+            return [(b["x"], b["top"], b["width"], b["height"]) for b in boxes]
 
-        assert not failures, "\n".join(failures)
-
+        for width in (desktop, 1100, 900, 899, 360, 320, desktop):
+            page.set_viewport_size({"width": width, "height": 900})
+            page.mouse.move(width - 1, 450)
+            page.wait_for_function("w => innerWidth === w", arg=width)
+            page.evaluate("document.fonts.ready")
+            before = layout(width)
+            tasks.hover()
+            home.focus()
+            page.evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+            focused = layout(width)
+            assert before == focused, (width, before, focused)
+            page.mouse.move(width - 1, 450)
+            home.blur()
+            assert before == layout(width), f"toolbar shifted after blur at {width}px"
         browser.close()
+        print("Campus toolbar collapse and focus passed")
 
 
 if __name__ == "__main__":

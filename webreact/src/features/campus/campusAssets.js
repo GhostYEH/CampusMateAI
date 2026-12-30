@@ -1,33 +1,14 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-
-const BASE = "/assets/campus/";
-export const STUDENT_MODELS = ["char-student-01", "explorer_pack"];
-// Only share the encoded models. Each scene owns its material instances,
-// skeleton, animation state and GPU resources.
-const glbBufferCache = new Map();
-
-function fetchGlbBuffer(key) {
-  let pending = glbBufferCache.get(key);
-  if (!pending) {
-    pending = fetch(BASE + key + ".glb").then(res => {
-      if (!res.ok) throw new Error(`Failed to load ${key}.glb (${res.status})`);
-      return res.arrayBuffer();
-    }).catch(err => {
-      glbBufferCache.delete(key);
-      throw err;
-    });
-    glbBufferCache.set(key, pending);
-  }
-  return pending;
-}
+import { fetchGlbBuffer, MODEL_BASE } from "./modelBuffers.js";
+export { STUDENT_MODELS } from "./modelBuffers.js";
 
 export async function loadModels(keys, signal) {
   const loader = new GLTFLoader();
   const entries = await Promise.all([...keys].map(async key => {
     const buffer = await fetchGlbBuffer(key);
     signal?.throwIfAborted();
-    return [key, await loader.parseAsync(buffer, BASE)];
+    return [key, await loader.parseAsync(buffer, MODEL_BASE)];
   }));
   return Object.fromEntries(entries);
 }

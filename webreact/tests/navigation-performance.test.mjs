@@ -6,6 +6,7 @@ const appShell = readFileSync(new URL("../src/components/AppShell.jsx", import.m
 const floatingNav = readFileSync(new URL("../src/components/FloatingNav/FloatingNav.jsx", import.meta.url), "utf8");
 const preloadModule = new URL("../src/app/routePreload.js", import.meta.url);
 const roomSource = readFileSync(new URL("../src/components/campus/CampusRoom.jsx", import.meta.url), "utf8");
+const roomPreload = readFileSync(new URL("../src/features/campus/rooms/roomPreload.js", import.meta.url), "utf8");
 
 test("primary navigation preloads the target route on pointer or keyboard intent", () => {
   assert.doesNotThrow(() => readFileSync(preloadModule, "utf8"));
@@ -26,7 +27,8 @@ test("global primary navigation does not sample or mutate scene contrast", () =>
 test("the room renderer is deferred until a room is visited", () => {
   assert.doesNotMatch(appShell, /from "three"|Iridescence|Prism/);
   assert.match(appShell, /room \? <CampusRoom/);
-  assert.match(roomSource, /import\(".*\/roomView\.js"\)/);
+  assert.match(roomSource, /preloadCampusRoom\(\)\.then/);
+  assert.match(roomPreload, /import\("\.\/roomView\.js"\)/);
   assert.doesNotMatch(roomSource, /from "three"/);
 });
 

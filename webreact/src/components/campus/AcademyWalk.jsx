@@ -8,6 +8,8 @@ import { ACADEMY, clamp, outsideEntrance } from "../../features/campus/academyMa
 import { createMotion } from "../../features/campus/academyMotion.js";
 import { useCampusClock } from "../../features/campus/campusClock.js";
 import { createGardenFrameTimer, GARDEN_QUALITY, preferredQuality, saveQuality } from "../../features/campus/gardenQuality.js";
+import { MODELS } from "../../features/campus/gardenModels.js";
+import { preloadModels } from "../../features/campus/modelBuffers.js";
 
 const initialView = () => ({ yaw: 0, pitch: .552, zoom: 1, manual: false });
 const directions = ["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
@@ -73,6 +75,10 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
     settings.current = { onNavigate, reducedMotion, open, running, quality };
   }, [onNavigate, reducedMotion, open, running, quality]);
 
+  useLayoutEffect(() => {
+    if (!open) controls.current.resume?.();
+  }, [open]);
+
   function toggle() {
     setGuideFocus(null);
     controls.current.keys.clear();
@@ -110,10 +116,12 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
     let lastWalking = "";
     let lastSprint = false;
     let lastEntering = null;
+    let lastGate = false;
 
     const sizeObserver = new ResizeObserver(() => {
       nodeHeight = node.clientHeight || window.innerHeight;
-      resumeOnScroll();
+      if (settings.current.open) schedule();
+      else resumeOnScroll();
     });
     sizeObserver.observe(node);
 
@@ -128,6 +136,7 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
         frame = requestAnimationFrame(tick);
       }
     }
+    c.resume = schedule;
     function resumeOnScroll() {
       if (paused && window.scrollY < nodeHeight * .95) schedule();
     }
@@ -245,7 +254,13 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
       const input = keyX || keyZ ? [keyX, keyZ] : c.stick;
       const sprint = settings.current.running || held("ShiftLeft", "ShiftRight");
       // Reading the map pauses the walk, including the doorway arrival timer.
-      const movement = inspecting ? { moving: false } : motion.step(dt, input, c.view.yaw, sprint, settings.current.reducedMotion);
+      const target = motion.entering || motion.destination;
+      let passage = c.engine.prepare(target, settings.current.reducedMotion);
+      const movement = inspecting ? { moving: false } : motion.step(dt, input, c.view.yaw, sprint, settings.current.reducedMotion, passage);
+      // Keyboard and touch movement can cross a threshold without a prior
+      // destination. Prepare it before drawing that first entrance frame.
+      const nextTarget = motion.entering || motion.destination;
+      if (nextTarget !== target) passage = c.engine.prepare(nextTarget, settings.current.reducedMotion);
       // Bring the facade into view on the way to the southern and side
       // buildings. Dragging the camera immediately takes back control.
       if (!inspecting && motion.destination && !c.view.manual && c.view.pitch < 1) {
@@ -255,13 +270,14 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
       }
       if (movement.arrived) {
         // Draw the exact endpoint even on a skipped frame or with reduced motion.
-        if (motion.enteringWorld) c.engine.draw(dt, motion, movement, c.view, settings.current, dt);
+        if (motion.enteringWorld || passage) c.engine.draw(dt, motion, movement, c.view, settings.current, dt);
         if (entrance) entrance.current = { building: movement.arrived.id, route: movement.arrived.route };
         settings.current.onNavigate(movement.arrived.route);
         return;
       }
       const active = movement.moving || (!inspecting && motion.entering);
-      const drawDelta = frameTimer(now, c.view, active, settings.current);
+      const autoTrip = !c.view.manual && (motion.destination || motion.entering);
+      const drawDelta = frameTimer(now, c.view, active, settings.current, autoTrip);
       if (drawDelta !== null) {
         const [x, z] = motion.position;
         const facing = Math.round((180 - motion.direction * 180 / Math.PI) * 10) / 10;
@@ -295,8 +311,12 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
         const enteringId = motion.entering?.id || "";
         if (enteringId !== lastEntering) {
           node.dataset.entering = enteringId;
-          node.toggleAttribute("data-gate", motion.enteringWorld);
           lastEntering = enteringId;
+        }
+        const gate = Boolean(enteringId && (motion.enteringWorld || passage));
+        if (gate !== lastGate) {
+          node.toggleAttribute("data-gate", gate);
+          lastGate = gate;
         }
         const current = motion.entering || motion.destination || (motion.route.length ? true : null);
         if (current !== lastTrip) {
@@ -305,7 +325,10 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
         }
         c.engine.draw(drawDelta, motion, movement, c.view, settings.current, dt);
       }
-      frame = requestAnimationFrame(tick);
+      // Keep the last frame behind the map. Closing it resumes from the
+      // same point on the path, without advancing the arrival timer.
+      if (inspecting) last = undefined;
+      else schedule();
     }
     function failed(error) {
       if (abort.signal.aborted) return;
@@ -322,12 +345,14 @@ export default function AcademyWalk({ showLabels, onNavigate, reducedMotion, pla
       tick(performance.now());
       setStatus("ready");
     }).catch(failed);
+    if (window.WebGL2RenderingContext) preloadModels(MODELS);
     return () => {
       window.removeEventListener("keydown", keyDown);
       abort.abort();
       sizeObserver.disconnect();
       cancelAnimationFrame(frame);
       c.engine = null;
+      c.resume = null;
     };
   }, [entrance]);
 

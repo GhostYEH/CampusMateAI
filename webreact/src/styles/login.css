@@ -100,12 +100,24 @@ main.login-page {
 }
 .login-guide {
   position: absolute;
+  aspect-ratio: 400 / 420;
   width: 24%;
   right: -3%;
   bottom: 0;
   filter: drop-shadow(0 9px 5px #061e26aa);
   animation: gate-float 3s ease-in-out infinite alternate;
 }
+.login-guide img { display: block; width: 100%; }
+.login-guide canvas {
+  position: absolute;
+  width: 116%;
+  height: auto;
+  aspect-ratio: 1;
+  bottom: -5%;
+  left: -8%;
+  pointer-events: none;
+}
+.login-guide canvas:not([data-ready]), .login-guide canvas[data-ready] + img { visibility: hidden; }
 .login-page .login-copy { position: relative; margin: 0; }
 .login-page .login-copy h1 {
   margin: 0;
@@ -137,7 +149,8 @@ main.login-page {
   border-radius: inherit;
   opacity: .17;
   mix-blend-mode: soft-light;
-  mask-image: radial-gradient(ellipse farthest-corner,transparent 67%,#000);
+  --chrome-clear: 67%;
+  mask-image: radial-gradient(ellipse farthest-corner,transparent var(--chrome-clear),#000);
 }
 .login-page .login-panel-content { position: relative; z-index: 1; color: #193a35; }
 .login-page .login-panel-head .eyebrow { display: inline-flex; align-items: center; gap: 6px; color: #85602b; font-size: 12px; }

@@ -360,7 +360,7 @@ function Fountain() {
     waterMaterial.emissiveIntensity = 0.15 + campusEnvironment.night * 0.55;
   });
   return (
-    <group position={[0, 0, 1.2]}>
+    <group position={[0, 0, 1.2]} userData={{ noStaticMerge: true }}>
       <mesh position={[0, 0.20, 0]} receiveShadow castShadow>
         <cylinderGeometry args={[2.35, 2.5, 0.34, 40]} />
         <meshStandardMaterial color={C.stone} roughness={0.9} />

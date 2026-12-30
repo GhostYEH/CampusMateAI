@@ -190,7 +190,7 @@ export function exhibits(kit, furniture, room) {
       plant(p, side * 1.37, 1.13, .493, .694, true);
     }
     for (let i = -4; i <= 4; i++) {
-      const color = i % 2 ? ivory : "#db6243";
+      const color = i % 2 ? ivory : teal;
       const x = i * .479;
       box(p, color, x, 3.402, .338, .478, .1, 1.828).rotation.x = .356;
       ball(p, color, x, 3.06, 1.181, .24, .275, .082);

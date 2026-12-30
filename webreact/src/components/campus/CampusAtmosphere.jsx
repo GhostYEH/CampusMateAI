@@ -89,7 +89,10 @@ function StarField() {
   }, []);
 
   useFrame(() => {
-    if (material.current) material.current.opacity = campusEnvironment.night * 0.88;
+    if (material.current) {
+      material.current.visible = campusEnvironment.night > 0;
+      material.current.opacity = campusEnvironment.night * 0.88;
+    }
   });
 
   return (
@@ -136,6 +139,7 @@ function Fireflies({ reducedMotion }) {  const material = useRef(null);
   useFrame((state) => {
     const t = state.clock.elapsedTime;
     if (material.current) {
+      material.current.visible = campusEnvironment.night > 0;
       material.current.opacity = campusEnvironment.night * (0.55 + Math.sin(t * 1.35) * 0.12);
     }
     if (group.current && !reducedMotion) {
@@ -291,6 +295,7 @@ export default function CampusAtmosphere({ reducedMotion = false }) {
   const keyLight = useRef(null);
   const fillLight = useRef(null);
   const rimLight = useRef(null);
+  const nightLights = useRef(null);
   const libraryLight = useRef(null);
   const canteenLight = useRef(null);
   const plazaLight = useRef(null);
@@ -323,7 +328,7 @@ export default function CampusAtmosphere({ reducedMotion = false }) {
     const glows = new Map();
     const contacts = new Map();
     const scan = () => {
-      scene.traverse((object) => {
+      scene.traverseVisible((object) => {
         if (!object.isMesh) return;
         const materials = Array.isArray(object.material) ? object.material : [object.material];
         for (const material of materials) {
@@ -388,7 +393,7 @@ export default function CampusAtmosphere({ reducedMotion = false }) {
     }
 
     const view = visual.current;
-    const blend = 1 - Math.exp(-delta * 4.2);
+    const blend = reducedMotion ? 1 : 1 - Math.exp(-delta * 4.2);
     view.top.lerp(sample.top, blend);
     view.horizon.lerp(sample.horizon, blend);
     view.sun.lerp(sample.sun, blend);
@@ -445,7 +450,9 @@ export default function CampusAtmosphere({ reducedMotion = false }) {
       rimLight.current.intensity = view.fillIntensity * 0.9;
     }
 
-    const warmPool = view.night;
+    // Finish the exponential fade so the daytime shader drops all eight lights.
+    const warmPool = sample.night === 0 && view.night < 1e-6 ? 0 : view.night;
+    if (nightLights.current) nightLights.current.visible = warmPool > 0;
     if (libraryLight.current) libraryLight.current.intensity = warmPool * 15;
     if (canteenLight.current) canteenLight.current.intensity = warmPool * 10;
     if (plazaLight.current) plazaLight.current.intensity = warmPool * 9;
@@ -468,7 +475,7 @@ export default function CampusAtmosphere({ reducedMotion = false }) {
 
   return (
     <>
-      <mesh geometry={skyGeometry} frustumCulled={false} renderOrder={-100}>
+      <mesh geometry={skyGeometry} frustumCulled={false} renderOrder={100}>
         <shaderMaterial
           uniforms={skyUniforms}
           vertexShader={SKY_VERTEX}
@@ -500,14 +507,16 @@ export default function CampusAtmosphere({ reducedMotion = false }) {
       <directionalLight ref={fillLight} position={[-22, 14, -18]} intensity={0.34} color="#eaf3ff" />
       <directionalLight ref={rimLight} position={[-8, 10, 24]} intensity={0.3} color="#fff4e4" />
 
-      <pointLight ref={libraryLight} position={[0, 3.4, -14.5]} color="#ffc780" intensity={0} distance={18} decay={2} />
-      <pointLight ref={canteenLight} position={[-18, 2.6, 10]} color="#ffd494" intensity={0} distance={13} decay={2} />
-      <pointLight ref={plazaLight} position={[0, 2.6, 1.2]} color="#ffd7a1" intensity={0} distance={13} decay={2} />
-      <pointLight ref={lakeLight} position={[-3, 1.8, 15.2]} color="#ffcf8c" intensity={0} distance={16} decay={2} />
-      <pointLight ref={sportsLight} position={[19, 5.2, 16]} color="#fff0c8" intensity={0} distance={22} decay={2} />
-      <pointLight ref={gymLight} position={[29.5, 3.4, 17.5]} color="#ffd9a0" intensity={0} distance={13} decay={2} />
-      <pointLight ref={gateLight} position={[0, 3.8, 24.8]} color="#ffca84" intensity={0} distance={14} decay={2} />
-      <pointLight ref={researchLight} position={[26, 3.2, -11]} color="#ffd7a6" intensity={0} distance={16} decay={2} />
+      <group ref={nightLights}>
+        <pointLight ref={libraryLight} position={[0, 3.4, -14.5]} color="#ffc780" intensity={0} distance={18} decay={2} />
+        <pointLight ref={canteenLight} position={[-18, 2.6, 10]} color="#ffd494" intensity={0} distance={13} decay={2} />
+        <pointLight ref={plazaLight} position={[0, 2.6, 1.2]} color="#ffd7a1" intensity={0} distance={13} decay={2} />
+        <pointLight ref={lakeLight} position={[-3, 1.8, 15.2]} color="#ffcf8c" intensity={0} distance={16} decay={2} />
+        <pointLight ref={sportsLight} position={[19, 5.2, 16]} color="#fff0c8" intensity={0} distance={22} decay={2} />
+        <pointLight ref={gymLight} position={[29.5, 3.4, 17.5]} color="#ffd9a0" intensity={0} distance={13} decay={2} />
+        <pointLight ref={gateLight} position={[0, 3.8, 24.8]} color="#ffca84" intensity={0} distance={14} decay={2} />
+        <pointLight ref={researchLight} position={[26, 3.2, -11]} color="#ffd7a6" intensity={0} distance={16} decay={2} />
+      </group>
 
       <StarField />
       <MoonBillboard />

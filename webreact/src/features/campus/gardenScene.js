@@ -1,19 +1,15 @@
 import * as THREE from "three";
-import { createStudent, loadModels, STUDENT_MODELS } from "./campusAssets.js";
-import { ACADEMY, CENTER, GROVE, LAKES, LAMPS, ROADS } from "./academyMap.js";
+import { createStudent, loadModels } from "./campusAssets.js";
+import { LEAVES, FLOWERS, MODELS } from "./gardenModels.js";
+import { ACADEMY, CENTER, GROVE, LAKES, LAMPS, POND_LAMP, ROADS } from "./academyMap.js";
 import { applyPlantShader, bindPennants, bindPlantVisibility, bindPlantWind, createLeafFall } from "./gardenWind.js";
+import { dressBuildings } from "./portico.js";
 import { teachingCourt } from "./teachingCourt.js";
 import { addMeadow } from "./gardenFloor.js";
 import { addKoi, floatLotuses } from "./gardenPond.js";
 
 const BASE = "/assets/campus/";
 const TAU = 2 * Math.PI;
-const LEAVES = ["elm", "spruce", "blossom", "shrub", "verge_rose", "meadow", "far_elm", "far_spruce"];
-const FLOWERS = ["verge_blue", "verge_coral", "verge_gold", "verge_rose"];
-const MODELS = new Set([
-  ...ACADEMY.map(p => p.model), ...LEAVES, ...FLOWERS,
-  "lamp", "lotus", "rushes", "coping", "rail_garden", "verge_bench", "rock", "balloon", ...STUDENT_MODELS,
-]);
 
 const SOUTH_LAMPS = [-1, 1].flatMap(side => [[side * 2.64, 26.2], [side * 2.64, 31.2]]);
 const ALL_LAMPS = [...LAMPS, ...SOUTH_LAMPS, [-2.64, -14.2], [2.64, -14.2]];
@@ -350,6 +346,8 @@ function terrain(flowerBeds) {
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(96, 96), material);
   mesh.rotation.x = -Math.PI / 2;
   mesh.position.z = 9;
+  // Skip the paving shader under opaque buildings and foreground props.
+  mesh.renderOrder = 1;
   mesh.receiveShadow = true;
   return freezeStatic(mesh);
 }
@@ -369,7 +367,7 @@ function pond(x, z, rx, rz, shared) {
       uNight: shared.night,
       uLampA: { value: new THREE.Vector3(side * 2.64, 2.57, 5.85) },
       uLampB: { value: new THREE.Vector3(side * 2.64, 2.57, 14.7) },
-      uLampC: { value: new THREE.Vector3(side * 12.5, 2.57, 3.52) },
+      uLampC: { value: new THREE.Vector3(side * POND_LAMP[0], 2.57, POND_LAMP[1]) },
       uRise: { value: new THREE.Vector3() },
     },
     vertexShader: `
@@ -522,8 +520,14 @@ function skyDome(shared) {
       }
       void main() {
         vec3 d = normalize(direction);
+        // Below the fog line the final mix has zero sky contribution.
+        if (d.y <= -.06) {
+          gl_FragColor = vec4(horizon, 1.);
+          #include <colorspace_fragment>
+          return;
+        }
         vec2 p = d.xz * 1.85 / max(d.y + .14, .05) + vec2(uTime * .013, 0.);
-        float n = fbm(p);
+        float n = d.y > -.04 ? fbm(p) : 0.;
         vec3 sky = mix(horizon, zenith, smoothstep(-.055, .28, d.y));
 
         // Atmospheric horizon Mie scattering + crisp glowing sun/moon disc.
@@ -537,11 +541,14 @@ function skyDome(shared) {
 
         // Directional sunlit cloud shading: silver/golden rims facing the sun, softer cool undersides.
         float cover = smoothstep(-.04, .06, d.y) * smoothstep(.49, .70, n);
-        vec2 sunStep = sunDir.xz * .26;
-        float nSun = fbm(p + sunStep);
-        float cloudLit = clamp(.55 + (n - nSun) * 2.2 + pow(sunCos, 5.) * .42, .15, 1.35);
-        vec3 cloudBase = mix(mix(zenith, cloud, .72), cloud, clamp(cloudLit, 0., 1.));
-        cloudBase += sunHalo * pow(sunCos, 6.) * .26 * (1. - .7 * stars) * (1. - cover * .35);
+        vec3 cloudBase = vec3(0.);
+        if (cover > 0.) {
+          vec2 sunStep = sunDir.xz * .26;
+          float nSun = fbm(p + sunStep);
+          float cloudLit = clamp(.55 + (n - nSun) * 2.2 + pow(sunCos, 5.) * .42, .15, 1.35);
+          cloudBase = mix(mix(zenith, cloud, .72), cloud, clamp(cloudLit, 0., 1.));
+          cloudBase += sunHalo * pow(sunCos, 6.) * .26 * (1. - .7 * stars) * (1. - cover * .35);
+        }
 
         if (stars > .005 && d.y > .02) {
           vec2 sp = vec2(atan(d.x, d.z) * 26., asin(clamp(d.y, -1., 1.)) * 52.);
@@ -559,7 +566,7 @@ function skyDome(shared) {
   const dome = new THREE.Mesh(new THREE.SphereGeometry(100, 24, 16), material);
   dome.frustumCulled = false;
   // Opaque surfaces can reject covered pixels before the cloud shader runs.
-  dome.renderOrder = 1;
+  dome.renderOrder = 2;
   return freezeStatic(dome);
 }
 
@@ -1092,6 +1099,7 @@ export async function buildGarden(signal) {
   const { school, deskLights } = teachingCourt(models);
   school.userData.place = ACADEMY[0];
   scene.add(school);
+  dressBuildings(buildings, school);
   buildings.push(school);
 
   const orrery = buildings[2].getObjectByName("Orrery");

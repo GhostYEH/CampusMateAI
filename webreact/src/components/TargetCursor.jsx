@@ -31,6 +31,7 @@ const getContainingBlockOffset = (block) => {
 
 const TargetCursor = ({
   targetSelector = ".cursor-target",
+  scopeSelector,
   spinDuration = 2,
   hideDefaultCursor = true,
   hoverDuration = 0.2,
@@ -114,6 +115,15 @@ const TargetCursor = ({
     };
 
     createSpinTimeline();
+    let shown = true;
+    function setVisible(next) {
+      if (shown === next) return;
+      shown = next;
+      cursor.style.visibility = next ? "" : "hidden";
+      if (next && !activeTarget) spinTl.current?.resume();
+      if (!next) spinTl.current?.pause();
+    }
+    setVisible(!scopeSelector);
 
     const tickerFn = () => {
       if (!targetCornerPositionsRef.current || !cursorRef.current || !cornersRef.current) return;
@@ -138,7 +148,9 @@ const TargetCursor = ({
 
     tickerFnRef.current = tickerFn;
 
-    const moveHandler = (e) => moveCursor(e.clientX, e.clientY);
+    const moveHandler = (e) => {
+      if (shown) moveCursor(e.clientX, e.clientY);
+    };
     window.addEventListener("mousemove", moveHandler);
 
     const scrollHandler = () => {
@@ -156,12 +168,12 @@ const TargetCursor = ({
     window.addEventListener("scroll", scrollHandler, { passive: true });
 
     const mouseDownHandler = () => {
-      if (!dotRef.current) return;
+      if (!shown || !dotRef.current) return;
       gsap.to(dotRef.current, { scale: 0.7, duration: 0.3 });
       gsap.to(cursorRef.current, { scale: 0.9, duration: 0.2 });
     };
     const mouseUpHandler = () => {
-      if (!dotRef.current) return;
+      if (!shown || !dotRef.current) return;
       gsap.to(dotRef.current, { scale: 1, duration: 0.3 });
       gsap.to(cursorRef.current, { scale: 1, duration: 0.2 });
     };
@@ -177,15 +189,20 @@ const TargetCursor = ({
 
     const enterHandler = (e) => {
       const directTarget = e.target;
-      const allTargets = [];
-      let current = directTarget;
-      while (current && current !== document.body) {
-        if (current.matches(targetSelector)) {
-          allTargets.push(current);
+      if (scopeSelector) {
+        const inside = Boolean(directTarget.closest(scopeSelector));
+        if (!inside) {
+          currentLeaveHandler?.();
+          setVisible(false);
+          return;
         }
-        current = current.parentElement;
+        if (!shown) {
+          const offset = getOffset();
+          gsap.set(cursor, { x: e.clientX - offset.x, y: e.clientY - offset.y });
+          setVisible(true);
+        }
       }
-      const target = allTargets[0] || null;
+      const target = directTarget.closest(targetSelector);
       if (!target || !cursorRef.current || !cornersRef.current) return;
       if (activeTarget === target) return;
       if (activeTarget) {
@@ -268,7 +285,7 @@ const TargetCursor = ({
         }
 
         resumeTimeout = setTimeout(() => {
-          if (!activeTarget && cursorRef.current && spinTl.current) {
+          if (shown && !activeTarget && cursorRef.current && spinTl.current) {
             const currentRotation = gsap.getProperty(cursorRef.current, "rotation");
             const normalizedRotation = currentRotation % 360;
             spinTl.current.kill();
@@ -278,7 +295,7 @@ const TargetCursor = ({
               duration: spinDuration * (1 - normalizedRotation / 360),
               ease: "none",
               onComplete: () => {
-                spinTl.current?.restart();
+                if (shown) spinTl.current?.restart();
               },
             });
           }
@@ -309,17 +326,19 @@ const TargetCursor = ({
       window.removeEventListener("resize", resizeHandler);
       window.removeEventListener("mousedown", mouseDownHandler);
       window.removeEventListener("mouseup", mouseUpHandler);
+      clearTimeout(resumeTimeout);
       targetObserver.disconnect();
       if (activeTarget) {
         cleanupTarget(activeTarget);
       }
+      gsap.killTweensOf([cursor, ...cornersRef.current, activeStrengthRef]);
       spinTl.current?.kill();
       document.body.style.cursor = originalCursor;
       isActiveRef.current = false;
       targetCornerPositionsRef.current = null;
       activeStrengthRef.current = 0;
     };
-  }, [targetSelector, spinDuration, moveCursor, constants, hideDefaultCursor, isMobile, reduceMotion, disabled, hoverDuration, parallaxOn, cursorColor, cursorColorOnTarget]);
+  }, [targetSelector, scopeSelector, spinDuration, moveCursor, constants, hideDefaultCursor, isMobile, reduceMotion, disabled, hoverDuration, parallaxOn, cursorColor, cursorColorOnTarget]);
 
   useEffect(() => {
     if (isMobile || reduceMotion || disabled || !cursorRef.current || !spinTl.current) return;

@@ -5,8 +5,9 @@ import { Icon } from "../Icon.jsx";
 import { useApp } from "../../app/AppContext.jsx";
 import { preloadRoute } from "../../app/routePreload.js";
 import { ACADEMY } from "../../features/campus/academyMap.js";
-import { readPreferences } from "../../features/settings/settingsPreferences.js";
+import { useGuideEnabled } from "./useGuideEnabled.js";
 import { isCurrentStation } from "../../features/campus/rooms/rooms.js";
+import { preloadCampusRoom } from "../../features/campus/rooms/roomPreload.js";
 import { CAMPUS_CLOCK_PHASES, selectCampusPhase, useRunningCampusClock } from "../../features/campus/campusClock.js";
 
 const phaseIcons = { dawn: SunHorizon, day: Sun, dusk: SunDim, night: MoonStars };
@@ -22,27 +23,17 @@ function RoomTime({ phase }) {
   </button>;
 }
 
-function guideEnabled() {
-  try { return readPreferences().showGuide; } catch { return true; }
-}
-
-function RoomGuide({ room, pending, unread }) {
-  const [show, setShow] = useState(guideEnabled);
+function RoomGuide({ room, pending, unread, portrait }) {
+  const show = useGuideEnabled();
   const details = useRef(null);
   useEffect(() => {
-    const sync = () => setShow(guideEnabled());
+    if (!show) return;
     const close = event => {
       if (details.current && !details.current.contains(event.target)) details.current.open = false;
     };
-    window.addEventListener("storage", sync);
-    window.addEventListener("campus-guide-change", sync);
     document.addEventListener("pointerdown", close);
-    return () => {
-      window.removeEventListener("storage", sync);
-      window.removeEventListener("campus-guide-change", sync);
-      document.removeEventListener("pointerdown", close);
-    };
-  }, []);
+    return () => document.removeEventListener("pointerdown", close);
+  }, [show]);
   if (!show) return null;
   return <details className="room-guide" ref={details} onKeyDown={event => {
     if (event.key === "Escape" && details.current.open) {
@@ -52,8 +43,11 @@ function RoomGuide({ room, pending, unread }) {
     }
   }}>
     <summary aria-label="河羽带路" title="河羽带路">
-      <img src="/assets/campus/heyu/Heyu.svg" alt="" draggable="false" />
-      <span>河羽带路</span>
+      <span className="room-guide-portrait" ref={portrait} aria-hidden="true">
+        <Compass size={22} weight="duotone" />
+        <img src="/assets/campus/heyu/Heyu.svg" alt="" draggable="false" />
+      </span>
+      <span className="room-guide-label">河羽带路</span>
     </summary>
     <div className="room-guide-card">
       <strong>{room.name}</strong>
@@ -74,15 +68,21 @@ function RoomStage({ room, mode, changeMode, canvas, phase, reduced, openDesk })
   const [status, setStatus] = useState("loading");
   const [near, setNear] = useState(-1);
   const labels = useRef(null);
+  const surface = useRef(null);
   const latest = useRef(null);
   const view = useRef(null);
+  const anchor = useRef(null);
+  const setPortrait = useCallback(node => {
+    anchor.current = node;
+    view.current?.guide.attach(node);
+  }, []);
   const exploring = mode === "explore";
   const building = ACADEMY.find(item => item.id === room.building);
   const selected = near === -1 ? null : room.stations[near];
 
   useLayoutEffect(() => {
     latest.current = {
-      state: { id: room.id, phase, reduced, enabled: mode !== "desk" },
+      pathname, state: { id: room.id, phase, reduced, enabled: mode !== "desk" },
       activate(index) {
         const { to } = room.stations[index];
         if (isCurrentStation(pathname, to)) openDesk();
@@ -92,27 +92,33 @@ function RoomStage({ room, mode, changeMode, canvas, phase, reduced, openDesk })
   });
 
   useEffect(() => {
-    const node = canvas.current;
+    const node = surface.current;
     const controller = new AbortController();
     const { signal } = controller;
     const fail = () => {
       if (signal.aborted) return;
       setStatus("fallback");
       controller.abort();
+      canvas.current = null;
       view.current = null;
     };
-    import("../../features/campus/rooms/roomView.js").then(async ({ createRoomView }) => {
+    preloadCampusRoom().then(async ({ createRoomView }) => {
       if (signal.aborted) return;
       const engine = await createRoomView(node, labels.current, signal, {
         activate: index => latest.current.activate(index), approach: setNear, fail,
-      });
+        ready(element) {
+          canvas.current = element;
+          setStatus("ready");
+        },
+      }, latest.current.pathname, latest.current.state.id);
       if (signal.aborted) return;
       view.current = engine;
+      engine.guide.attach(anchor.current);
       engine.setState(latest.current.state);
-      if (!signal.aborted) setStatus("ready");
     }).catch(fail);
     return () => {
       controller.abort();
+      canvas.current = null;
       view.current = null;
     };
   }, [canvas]);
@@ -123,7 +129,8 @@ function RoomStage({ room, mode, changeMode, canvas, phase, reduced, openDesk })
 
   useLayoutEffect(() => {
     setNear(-1);
-  }, [room.id, status]);
+    canvas.current?.setAttribute("aria-label", `在${room.name}走动，方向键或 WASD 移动，靠近后按 E 互动`);
+  }, [canvas, room.id, room.name, status]);
 
   useLayoutEffect(() => {
     view.current?.setState(latest.current.state);
@@ -131,8 +138,7 @@ function RoomStage({ room, mode, changeMode, canvas, phase, reduced, openDesk })
 
   return <section className="room-stage" aria-label={`${building.name} · ${room.name}`} hidden={mode === "desk"}
     data-status={status} style={{ "--campus-map": `url("/assets/campus/map/${phase}.webp")` }}>
-    <canvas className="room-world" ref={canvas} tabIndex={status === "ready" ? 0 : -1}
-      aria-label={`在${room.name}走动，方向键或 WASD 移动，靠近后按 E 互动`} />
+    <div className="room-surface" ref={surface} />
     <div className="room-vignette" />
     <div className="room-topline">
       <Link to="/home" className="room-exit" onFocus={() => preloadRoute("/home")} onPointerEnter={() => preloadRoute("/home")}>
@@ -150,7 +156,10 @@ function RoomStage({ room, mode, changeMode, canvas, phase, reduced, openDesk })
         const count = to === "/tasks" ? pendingCount : to === "/notifications" ? unreadCount : 0;
         return <Link key={i} to={to} className="room-pin" data-near={near === i || undefined}
           aria-current={active ? "page" : undefined} title={active ? "展开工作区" : label}
-          onPointerEnter={() => preloadRoute(to)} onFocus={() => preloadRoute(to)}
+          onPointerEnter={() => { preloadRoute(to); view.current?.guide.preview(i); }}
+          onFocus={() => { preloadRoute(to); view.current?.guide.preview(i); }}
+          onPointerLeave={() => view.current?.guide.preview(-1)}
+          onBlur={() => view.current?.guide.preview(-1)}
           onClick={event => {
             if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
             event.preventDefault();
@@ -169,7 +178,7 @@ function RoomStage({ room, mode, changeMode, canvas, phase, reduced, openDesk })
         </Link>;
       })}
     </nav>
-    <RoomGuide key={pathname} room={room} pending={pendingCount} unread={unreadCount} />
+    <RoomGuide key={pathname} portrait={setPortrait} room={room} pending={pendingCount} unread={unreadCount} />
     <footer className="room-instructions">
       <span role="status">
         {status === "loading" ? "正在进入房间…" : status === "fallback" ? "地图模式 · 点击路标前往"

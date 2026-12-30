@@ -31,7 +31,7 @@
   position: relative;
   isolation: isolate;
   background:
-    radial-gradient(ellipse at 64% 0, color-mix(in srgb, var(--room-cloth) 51%, transparent), transparent 58%),
+    radial-gradient(ellipse at 64% 0 in srgb, color-mix(in srgb, var(--room-cloth) 51%, transparent), transparent 58%),
     repeating-linear-gradient(45deg, #ffe3ad05 0 1px, transparent 1px 14px), #112f36;
   background-attachment: fixed;
 }
@@ -41,6 +41,9 @@
 
 .room-stage {
   --hud-pad: clamp(14px, 1.7vw, 28px);
+  --guide-size: clamp(86px, 7.2vw, 120px);
+  --guide-bottom: 74px;
+  --guide-label: 24px;
   position: fixed;
   z-index: 1;
   top: 0;
@@ -53,7 +56,16 @@
   user-select: none;
   isolation: isolate;
 }
-.room-world, .room-vignette, .room-stations, .room-stage::before {
+.campus-crossing {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  width: 100vw;
+  height: 100dvh;
+  pointer-events: none;
+  display: block;
+}
+.room-surface, .room-world, .room-vignette, .room-stations, .room-stage::before {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -67,15 +79,30 @@
   pointer-events: none;
   z-index: -1;
 }
+/* The full-screen walk already contains the room. Don't fetch a fallback
+   map or paint a second owl behind it while the workspace is mounting. */
+body:has(> .campus-crossing) .room-stage::before,
 .room-stage[data-status="ready"]::before { content: none; }
+body:has(> .campus-crossing) .room-guide-portrait img { visibility: hidden; }
+.room-stage[data-status="ready"]:has(.room-world[data-walked])
+  :is(.room-topline, .room-stations, .room-building, .room-instructions, .room-guide-label) {
+  animation: room-title-in .27s ease-out both;
+}
 .room-stage:not([data-status="ready"]) .room-world { visibility: hidden; }
-.room-stage[data-status="ready"] .room-world { animation: enter-room .56s ease-out; }
+.room-stage[data-status="ready"] .room-world:not([data-walked]) { animation: enter-room .56s ease-out; }
 .room-vignette {
   pointer-events: none;
   background:
     linear-gradient(180deg, #0b242df0 0%, #102b35b5 12%, transparent 32%, transparent 71%, #13272656 85%, #11252ced),
     radial-gradient(ellipse at center, transparent 51%, #19152736);
   box-shadow: inset -8px 0 42px #29150729;
+}
+.room-stage:has(.room-guide-portrait[data-live]) .room-vignette {
+  /* Let the button's animated face keep the same light as its SVG fallback. */
+  mask-image: radial-gradient(circle var(--guide-size)
+    at left calc(var(--hud-pad) + var(--guide-size) / 2)
+    bottom calc(var(--guide-bottom) + var(--guide-label) + var(--guide-size) / 2),
+    transparent 42%, #000 92%);
 }
 .room-topline, .room-instructions {
   display: flex;
@@ -92,9 +119,9 @@
 .room-instructions { bottom: max(var(--hud-pad), env(safe-area-inset-bottom)); }
 .room-guide {
   position: absolute;
-  bottom: 74px;
+  bottom: var(--guide-bottom);
   left: var(--hud-pad);
-  width: clamp(65px, 5.8vw, 98px);
+  width: var(--guide-size);
   z-index: 3;
 }
 .room-guide summary {
@@ -106,13 +133,30 @@
 }
 .room-guide summary::-webkit-details-marker { display: none; }
 .room-guide summary:focus-visible { outline: 3px solid #ffcd79; }
-.room-guide summary img {
-  width: 86%;
-  filter: drop-shadow(0 5px 6px #31170257);
-  animation: room-guide-float 3.6s ease-in-out infinite;
+.room-guide-portrait {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 1;
+  place-items: center;
   pointer-events: none;
 }
-.room-guide summary span {
+.room-guide-portrait img {
+  width: 85%;
+  filter: drop-shadow(0 5px 6px #31170257);
+}
+.room-guide-portrait[data-live] img { visibility: hidden; }
+.room-guide-portrait > * { grid-area: 1 / 1; }
+.room-guide-portrait svg { display: none; }
+.room-guide-portrait[data-live="flying"] svg {
+  display: block;
+  box-sizing: content-box;
+  padding: 7px;
+  border: 1px solid #f4ce7799;
+  border-radius: 50%;
+  color: #ffe9a9;
+  background: var(--glass);
+}
+.room-guide-label {
   color: #ffe9a9;
   border: 1px solid #f4ce7766;
   background: var(--glass);
@@ -138,9 +182,13 @@
 .room-guide-card p { margin: 5px 0 12px; line-height: 1.65; }
 .room-guide-card > div { display: flex; flex-wrap: wrap; gap: 8px; }
 .room-guide-card a { color: #ffdc89; font-size: 12px; border-bottom: 1px solid currentColor; }
-@keyframes room-guide-float { 50% { translate: 0 -7px; rotate: 3deg; } }
 @media (max-height: 685px) or (max-width: 899px) {
-  .campus-room[data-mode="split"] .room-guide { display: none; }
+  .campus-room[data-mode="split"] .room-stage {
+    --guide-bottom: 53px;
+    --guide-size: clamp(56px, 16vw, 68px);
+    --guide-label: 0px;
+  }
+  .campus-room[data-mode="split"] .room-guide-label { display: none; }
 }
 .room-instructions > span {
   display: flex;
@@ -233,6 +281,8 @@
   background: linear-gradient(#fff1b4, #efbd64);
   border-color: #fff3c7;
 }
+/* Keep the opaque brass border separate from the gradient fill. */
+.room-stage .room-pin { background-clip: padding-box; }
 .room-pin:is([aria-current], [data-near]) svg { color: #604216; }
 .room-pin[data-near] { box-shadow: 0 0 0 3px #fdf4ce80, 0 0 22px #ffc75b; }
 .room-pin sup {
@@ -296,12 +346,12 @@
   .room-workspace { margin-left: 0; padding: 0 var(--room-gap) calc(var(--floating-nav-bottom-clearance) + env(safe-area-inset-bottom)); }
   .campus-room[data-mode="desk"] .room-workspace { padding-top: var(--toolbar-space); }
   .campus-room[data-mode="explore"] .room-instructions { bottom: calc(84px + env(safe-area-inset-bottom)); }
-  .room-guide { bottom: 145px; }
+  .room-stage { --guide-bottom: 145px; }
   .room-topline { top: 12px; right: auto; }
   .room-topline > *, .room-instructions button { min-height: 36px; padding: 6px 9px; font-size: 12px; gap: 4px; }
   .room-building { top: 60px; }
   .campus-room[data-mode="split"] .room-building { display: none; }
-  .campus-room[data-mode="split"] .room-world, .campus-room[data-mode="split"] .room-stations { top: 30px; height: calc(100% - 56px); }
+  .campus-room[data-mode="split"] .room-surface, .campus-room[data-mode="split"] .room-stations { top: 30px; height: calc(100% - 56px); }
   .room-pin { min-height: 33px; left: clamp(55px, var(--pin-x), calc(100% - 55px)); }
   .room-instructions > span { font-size: 11px; }
   .room-instructions { bottom: 11px; }
@@ -331,7 +381,7 @@
 
 @keyframes enter-room { from { opacity: .08; filter: brightness(1.38); } }
 @keyframes room-title-in { from { opacity: 0; transform: translateY(-12px); } }
-@keyframes beacon-bob { 50% { margin-top: 4px; } }
+@keyframes beacon-bob { 50% { translate: 0 4px; } }
 @keyframes page-unfold { from { opacity: .2; translate: 0 10px; } }
 @keyframes card-arrival { from { opacity: 0; transform: translateY(8px); } }
 @keyframes stamp { 0% { scale: .69; rotate: -8deg; } 67% { scale: 1.08; rotate: 2deg; } }

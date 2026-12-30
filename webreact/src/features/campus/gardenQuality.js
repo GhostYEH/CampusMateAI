@@ -23,12 +23,19 @@ export function gardenDensity(quality, width, height, dpr, constrained = false) 
   return Math.min(target, Math.max(1, Math.sqrt(4_665_600 / pixels)), maxRatio);
 }
 
+// Keep automatic camera travel smooth without submitting two or three
+// full-resolution passes per 60 Hz frame on high-refresh displays. Direct
+// controls and the ultra setting always follow the display.
+export function travelInterval(quality) {
+  return quality === "ultra" ? 0 : 9.5;
+}
+
 // A held pointer or the 10 Hz daylight clock doesn't move the camera.
-// Keep ambient animation at its usual cadence on high-refresh displays.
 export function createGardenFrameTimer() {
   let last, yaw, pitch, zoom;
-  return (now, view, active, settings) => {
+  return (now, view, active, settings, automatic = false) => {
     const elapsed = now - (last ?? 0);
+    if (active && automatic && last !== undefined && elapsed < travelInterval(settings.quality)) return null;
     const interval = settings.reducedMotion || settings.quality === "light" ? 60 : 32;
     if (!active && elapsed < interval && yaw === view.yaw && pitch === view.pitch && zoom === view.zoom) {
       return null;

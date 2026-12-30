@@ -116,7 +116,7 @@ body:has(.campus-room) .modal-backdrop .modal.study-room-modal {
   border: 1px solid #c9df9c66;
   background: linear-gradient(150deg, #1b483c, #102a29);
 }
-body:has(.campus-room) .modal.study-room-modal :is(.modal-head h2,.modal-header h2,.modal-close) { color: #fff7de; }
+body:has(.campus-room) .modal.study-room-modal > header :is(h2,.icon-button) { color: #fff7de; }
 .study-room-modal .modal-body { min-width: 0; }
 .study-room-modal :is(.study-room-head,.study-room-row,.study-room-create,.study-room-member) { flex-wrap: wrap; }
 .study-room-modal .study-room-create input { min-width: 0; flex: 1 1 145px; }

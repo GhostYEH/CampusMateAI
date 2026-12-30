@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
+import { campusModels } from "./scripts/campus-models.mjs";
 import { classroomGeneration } from "./scripts/classroom-generation.mjs";
 
 const backendPort = process.env.VITE_BACKEND_PORT || "8000";
@@ -21,7 +22,7 @@ export default defineConfig({
       "/static": { target: `http://127.0.0.1:${backendPort}`, changeOrigin: true },
     },
   },
-  plugins: [react(), classroomGeneration()],
+  plugins: [react(), classroomGeneration(), campusModels()],
   build: {
     rollupOptions: {
       input: {
@@ -34,10 +35,11 @@ export default defineConfig({
           const moduleId = id.replaceAll("\\", "/");
           if (!moduleId.includes("node_modules")) return undefined;
           if (moduleId.endsWith(".css")) return undefined;
-          // Iframe scene wrappers remain separate from the actual WebGL engine.
-          // The campus walk uses Three directly. Leave Fiber and its helpers
-          // with the island scene, even though both views share the renderer.
-          if (moduleId.includes("node_modules/three/build/")) return "route-3d-vendor";
+          // The simulator owns a different Three release. Never make a
+          // campus visit load the simulator's copy (or the other way round).
+          const family = moduleId.includes("/iot-lab/node_modules/") ? "experiment" : "three";
+          if (moduleId.endsWith("node_modules/three/build/three.core.js")) return family + "-core";
+          if (moduleId.endsWith("node_modules/three/build/three.module.js")) return family + "-renderer";
           return undefined;
         },
       },

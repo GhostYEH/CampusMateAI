@@ -1,14 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { mountLiquidMetal } from "./liquidMetalScene";
+import "../styles/button-effects.css";
 
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
-
-function stageModifier(className, variant) {
-  if (variant === "nav") return "sylva-liquid-stage--nav";
-  if (className.includes("sylva-priority-more")) return "sylva-liquid-stage--wide";
-  if (className.includes("sylva-card-link")) return "sylva-liquid-stage--compact";
-  return "sylva-liquid-stage--overview";
-}
 
 export default function LiquidMetalButton({
   children,
@@ -70,7 +64,7 @@ export default function LiquidMetalButton({
   return (
     <span
       ref={stageRef}
-      className={`sylva-liquid-stage ${stageModifier(className, variant)}`}
+      className={variant === "nav" ? "sylva-liquid-stage sylva-liquid-stage--nav" : "sylva-liquid-stage"}
       data-liquid-metal="explore"
       data-active={active ? "true" : undefined}
     >

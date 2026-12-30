@@ -45,7 +45,7 @@
 .room-lab .ls-first-record p { margin: 0 0 12px; color: #495d77; font-size: 14px; line-height: 1.8; }
 .room-lab .ls-first-record nav { display: flex; flex-wrap: wrap; gap: 6px 15px; }
 .room-lab .ls-first-record a, .room-lab .pred-empty a { font-size: 13px; color: var(--room-accent); text-decoration: underline; text-underline-offset: 4px; }
-.room-lab :is(.ls-goal-grid,.ls-card-grid,.ls-knowledge__cards,.pred-cards) { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit,minmax(min(250px,100%),1fr)); }
+.room-lab :is(.ls-goal-grid,.ls-card-grid,.pred-cards) { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit,minmax(min(250px,100%),1fr)); }
 .room-lab :is(.ls-state-card,.ls-goal-card,.ls-forecast-card,.pred-card) { min-width: 0; border-radius: 12px; border: 1px solid #d8dcec; background: linear-gradient(120deg,#f1f3fd, #fffdfb); padding: 15px; }
 .room-lab .ls-empty { padding: 13px 8px; color: var(--muted); font-size: 13px; }
 .room-lab .ls-layout__side > .ls-empty { border: 1px dashed var(--line); border-radius: 10px; }

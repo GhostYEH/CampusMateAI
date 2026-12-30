@@ -1,6 +1,8 @@
 import { clamp, distance, doorAt, outsideEntrance, steer, walkingRoute } from "./academyMap.js";
 
 export const GATE_SECONDS = 1.9;
+export const DOOR_SECONDS = 2.65;
+export const COURT_SECONDS = 1.72;
 
 // Shared by keyboard, touch and point-and-click. Positions are metres and
 // velocities are metres per second, independent of the display refresh rate.
@@ -26,10 +28,13 @@ export function createMotion(buildingId) {
     destination = route.length ? building : undefined;
   }
 
-  function step(dt, input, yaw, sprint, reducedMotion = false) {
+  function step(dt, input, yaw, sprint, reducedMotion = false, passage) {
     if (entering) {
-      const duration = enteringWorld() && !reducedMotion ? GATE_SECONDS : .22;
-      progress = Math.min(1, progress + dt / duration);
+      const court = passage?.id === "court" ? COURT_SECONDS : 0;
+      const duration = reducedMotion ? .22 : enteringWorld() ? GATE_SECONDS : passage ? court + DOOR_SECONDS : .22;
+      // Hold for a late chunk at the closed door, then fall back to direct navigation.
+      const limit = !reducedMotion && passage?.loading ? (court + DOOR_SECONDS * .39) / duration : 1;
+      progress = Math.min(limit, progress + dt / duration);
       return { arrived: progress === 1 ? entering : undefined, moving: false };
     }
     const strength = clamp(Math.hypot(...input), 0, 1);

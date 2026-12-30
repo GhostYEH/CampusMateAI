@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",
     "test": "node --test tests/**/*.test.mjs",
+    "test:performance": "node scripts/run-python.mjs tests/e2e/campus-room-performance.py && node scripts/run-python.mjs tests/e2e/home-scroll-performance.py",
     "test:e2e:study": "node scripts/run-python.mjs tests/e2e/run_study_e2e.py",
     "test:e2e:agent": "node scripts/run-python.mjs tests/e2e/run_agent_golden_paths.py",
     "test:e2e:learner-state": "node scripts/run-python.mjs tests/e2e/learner-state-closed-loop.py",

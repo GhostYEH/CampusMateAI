@@ -13,6 +13,7 @@ import "../styles/campus-navigation.css";
 import "../styles/campus-rooms.css";
 import "../styles/campus-workspace.css";
 import "../styles/campus-academics.css";
+import { checkDestination } from "../features/campus/rooms/roomArrival.js";
 import CampusRoom from "./campus/CampusRoom.jsx";
 import { campusBuildingFor, roomFor } from "../features/campus/rooms/rooms.js";
 import { readStudyScene, STUDY_SCENE_ASSETS } from "../features/study/scenes.js";
@@ -95,12 +96,13 @@ export default function AppShell() {
   const room = useMemo(() => roomFor(location.pathname), [location.pathname]);
   const entrance = useRef(null);
   useLayoutEffect(() => {
+    checkDestination(location.pathname, Boolean(room));
     const building = campusBuildingFor(location.pathname);
     if (building && entrance.current?.route !== location.pathname) {
       entrance.current = { building, route: location.pathname };
     }
     if (location.pathname === "/home") window.scrollTo(0, 0);
-  }, [location.pathname]);
+  }, [location.pathname, room]);
   const [studyScene, setStudyScene] = useState(() => readStudyScene());
   const motionPaused = reduceMotion || systemReducedMotion;
   const today = useMemo(() => new Intl.DateTimeFormat("zh-CN", { month: "long", day: "numeric", weekday: "short" }).format(new Date()).replace("星期", "周"), []);

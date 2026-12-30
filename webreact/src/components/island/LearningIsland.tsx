@@ -1,29 +1,22 @@
 "use client";
 
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
-import { MathUtils, type Group } from "three";
+import {
+  CircleGeometry, Color, CylinderGeometry, DynamicDrawUsage, RingGeometry, Sphere, SphereGeometry, Vector3, type Group,
+} from "three";
+import { buildTerrain, UNIT, type Layer, type Tile, type TileKind } from "./islandTerrain";
+import { useAmbientFrames } from "../campus/useAmbientFrames.js";
+import { useGuideEnabled } from "../campus/useGuideEnabled.js";
+import { IslandGuide } from "./IslandGuide";
 import { useApp } from "../../app/AppContext.jsx";
 
 // ── 小单元、绵密感 ──
-const UNIT = 0.34;
 const GRID_X = { min: -12, max: 12 };
 const GRID_Z = { min: -8, max: 8 };
 const INITIAL_TILES = 150;
 const TILES_PER_CHECKIN = 5;
-
-type TileKind = "forest" | "moss" | "water" | "rock" | "river" | "village" | "waterfall";
-
-type Tile = {
-  x: number;
-  z: number;
-  height: number;
-  elevation: number; // 海拔 — 高则浮空，低则下陷
-  delay: number;
-  kind: TileKind;
-  unlockOrder: number;
-};
 
 type SceneType = "rain" | "snow" | "cloud";
 
@@ -313,9 +306,28 @@ const totalTiles = tiles.length;
 // ── 装饰组件（按新比例缩小） ──
 // ============================================================
 
-function NewTileSparkle({ color, reducedMotion }: { color: string; reducedMotion: boolean }) {
+// Keep one set of GPU buffers per island. Individual meshes still sort
+// from back to front as the user turns the camera over the water.
+function decorationGeometry() {
+  return {
+    halo: new RingGeometry(0.14, 0.22, 32),
+    core: new SphereGeometry(0.04, 6, 4),
+    glow: new SphereGeometry(0.08, 6, 4),
+    spark: new SphereGeometry(0.035, 5, 3),
+    cascade: new CylinderGeometry(0.04, 0.06, 0.35, 8),
+    foam: new SphereGeometry(0.07, 6, 4),
+    spray: new SphereGeometry(0.05, 5, 3),
+    pool: new CircleGeometry(0.1, 8),
+    surface: new CircleGeometry(0.13, 8),
+    ripple: new RingGeometry(0.05, 0.07, 16),
+  };
+}
+
+type Decoration = { geometry: ReturnType<typeof decorationGeometry> };
+
+function NewTileSparkle({ geometry, color, reducedMotion }: Decoration & { color: string; reducedMotion: boolean }) {
   const group = useRef<Group>(null);
-  useFrame((state) => {
+  useFrame((state, delta) => {
     if (reducedMotion) return;
     if (!group.current) return;
     const t = state.clock.elapsedTime;
@@ -327,28 +339,24 @@ function NewTileSparkle({ color, reducedMotion }: { color: string; reducedMotion
     const breathe = 1 + Math.sin(t * 1.2) * 0.1;
     group.current.scale.setScalar(breathe);
     const ring = group.current.children[0];
-    if (ring) ring.rotation.z += 0.004;
+    if (ring) ring.rotation.z += 0.24 * delta;
   });
   return (
     <group ref={group}>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.05, 0]}>
-        <ringGeometry args={[0.14, 0.22, 32]} />
-        <meshBasicMaterial color={color} transparent opacity={0.7} side={2} />
+      <mesh geometry={geometry.halo} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.05, 0]}>
+        <meshBasicMaterial color={color} transparent opacity={0.7} side={2} forceSinglePass />
       </mesh>
-      <mesh position={[0, 0.11, 0]}>
-        <sphereGeometry args={[0.04, 6, 4]} />
+      <mesh geometry={geometry.core} position={[0, 0.11, 0]}>
         <meshBasicMaterial color="#fffef0" transparent opacity={0.9} />
       </mesh>
-      <mesh position={[0, 0.1, 0]}>
-        <sphereGeometry args={[0.08, 6, 4]} />
+      <mesh geometry={geometry.glow} position={[0, 0.1, 0]}>
         <meshBasicMaterial color={color} transparent opacity={0.3} />
       </mesh>
       {Array.from({ length: 6 }).map((_, i) => {
         const angle = (i / 6) * Math.PI * 2;
         const radius = 0.2;
         return (
-          <mesh key={i} position={[Math.cos(angle) * radius, 0.16, Math.sin(angle) * radius]}>
-            <sphereGeometry args={[0.035, 5, 3]} />
+          <mesh geometry={geometry.spark} key={i} position={[Math.cos(angle) * radius, 0.16, Math.sin(angle) * radius]}>
             <meshBasicMaterial color="#fffbe6" transparent opacity={0.85} />
           </mesh>
         );
@@ -357,315 +365,162 @@ function NewTileSparkle({ color, reducedMotion }: { color: string; reducedMotion
   );
 }
 
-function TinyTree({ variant, reducedMotion }: { variant: number; reducedMotion: boolean }) {
-  const palette = usePalette();
-  const crown = useRef<Group>(null);
-  useFrame((state) => {
-    if (reducedMotion || !crown.current) return;
-    crown.current.rotation.z = Math.sin(state.clock.elapsedTime * 0.85 + variant * 0.7) * 0.03;
-    crown.current.rotation.x = Math.cos(state.clock.elapsedTime * 0.7 + variant) * 0.015;
-  });
-  const tall = variant % 3 === 0;
-  const s = tall ? 1.05 : 0.82;
-  return (
-    <group scale={s}>
-      <mesh castShadow position={[0, 0.2, 0]}>
-        <cylinderGeometry args={[0.03, 0.05, 0.4, 5]} />
-        <meshStandardMaterial color={palette.treeTrunk} roughness={1} />
-      </mesh>
-      <group ref={crown} position={[0, 0.4, 0]}>
-        <mesh castShadow position={[0, 0.04, 0]}>
-          <icosahedronGeometry args={[0.18, 0]} />
-          <meshStandardMaterial color={palette.treeCrown1} flatShading roughness={0.94} />
-        </mesh>
-        <mesh castShadow position={[-0.12, -0.01, 0.02]}>
-          <icosahedronGeometry args={[0.14, 0]} />
-          <meshStandardMaterial color={palette.treeCrown2} flatShading roughness={0.92} />
-        </mesh>
-        <mesh castShadow position={[0.12, 0, -0.02]}>
-          <icosahedronGeometry args={[0.13, 0]} />
-          <meshStandardMaterial color={palette.treeCrown3} flatShading roughness={0.92} />
-        </mesh>
-        <mesh castShadow position={[0.03, 0.18, 0.01]}>
-          <icosahedronGeometry args={[0.12, 0]} />
-          <meshStandardMaterial color={palette.treeCrown4} flatShading roughness={0.9} />
-        </mesh>
-      </group>
-    </group>
-  );
-}
-
-
-function TinyFern({ variant }: { variant: number }) {
-  const palette = usePalette();
-  return (
-    <group rotation={[0, variant * 0.65, 0]}>
-      {[0, 1, 2, 3, 4].map((leaf) => (
-        <mesh
-          key={leaf}
-          castShadow
-          position={[Math.cos(leaf * 1.26) * 0.06, 0.06, Math.sin(leaf * 1.26) * 0.06]}
-          rotation={[0.35, -leaf * 1.26, 0.65]}
-        >
-          <coneGeometry args={[0.032, 0.17, 4]} />
-          <meshStandardMaterial color={leaf % 2 ? palette.fern1 : palette.fern2} flatShading roughness={1} />
-        </mesh>
-      ))}
-    </group>
-  );
-}
-
-function TinyRock({ variant }: { variant: number }) {
-  const palette = usePalette();
-  return (
-    <group rotation={[0, variant * 0.8, 0]}>
-      <mesh castShadow position={[0, 0.08, 0]} scale={[1, 0.72, 0.82]}>
-        <dodecahedronGeometry args={[0.13, 0]} />
-        <meshStandardMaterial color={palette.rock1} flatShading roughness={1} />
-      </mesh>
-      <mesh castShadow position={[0.08, 0.04, 0.05]} scale={0.55}>
-        <dodecahedronGeometry args={[0.1, 0]} />
-        <meshStandardMaterial color={palette.rock2} flatShading roughness={1} />
-      </mesh>
-    </group>
-  );
-}
-
-function TinyHouse() {
-  const palette = usePalette();
-  const woodColor = palette.treeTrunk;
-  const roofColor = palette.villageRoof;
-  const wallColor = palette.villageWall;
-  return (
-    <group>
-      {/* 屋体 — 使用场景色 */}
-      <mesh castShadow position={[0, 0.1, 0]}>
-        <boxGeometry args={[0.18, 0.2, 0.15]} />
-        <meshStandardMaterial color={wallColor} roughness={0.85} />
-      </mesh>
-      {/* 横向木纹条 */}
-      {[0.04, 0.1, 0.16].map((y) => (
-        <mesh key={y} position={[0, y, 0.08]}>
-          <boxGeometry args={[0.19, 0.02, 0.01]} />
-          <meshStandardMaterial color={woodColor} roughness={0.9} />
-        </mesh>
-      ))}
-      {/* 三角屋顶 — 深陶瓦色 */}
-      <mesh castShadow position={[0, 0.23, 0]}>
-        <coneGeometry args={[0.15, 0.12, 4]} />
-        <meshStandardMaterial color={roofColor} flatShading roughness={0.95} />
-      </mesh>
-      {/* 小窗户 — 暖黄光 */}
-      <mesh position={[0.06, 0.12, 0.08]}>
-        <boxGeometry args={[0.03, 0.04, 0.01]} />
-        <meshBasicMaterial color="#fdf6e3" />
-      </mesh>
-      {/* 门 */}
-      <mesh position={[-0.04, 0.06, 0.08]}>
-        <boxGeometry args={[0.035, 0.08, 0.01]} />
-        <meshStandardMaterial color={woodColor} roughness={0.8} />
-      </mesh>
-      {/* 烟囱 */}
-      <mesh position={[0.05, 0.28, -0.02]}>
-        <boxGeometry args={[0.03, 0.08, 0.03]} />
-        <meshStandardMaterial color={woodColor} roughness={0.9} />
-      </mesh>
-    </group>
-  );
-}
-
-function Waterfall() {
+function Waterfall({ geometry }: Decoration) {
   const palette = usePalette();
   return (
     <group>
       {/* 水流柱 */}
-      <mesh position={[0, -0.12, 0]}>
-        <cylinderGeometry args={[0.04, 0.06, 0.35, 8]} />
+      <mesh geometry={geometry.cascade} position={[0, -0.12, 0]}>
         <meshStandardMaterial color={palette.riverTop} roughness={0.1} emissive={palette.riverEmissive} emissiveIntensity={0.5} transparent opacity={0.75} />
       </mesh>
       {/* 水花 */}
-      <mesh position={[0.03, -0.26, 0.02]}>
-        <sphereGeometry args={[0.07, 6, 4]} />
+      <mesh geometry={geometry.foam} position={[0.03, -0.26, 0.02]}>
         <meshBasicMaterial color={palette.waterTop} transparent opacity={0.25} />
       </mesh>
-      <mesh position={[-0.04, -0.28, -0.01]}>
-        <sphereGeometry args={[0.05, 5, 3]} />
+      <mesh geometry={geometry.spray} position={[-0.04, -0.28, -0.01]}>
         <meshBasicMaterial color={palette.waterTop} transparent opacity={0.2} />
       </mesh>
       {/* 顶部小水池 */}
-      <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[0.1, 8]} />
+      <mesh geometry={geometry.pool} position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <meshStandardMaterial color={palette.riverTop} roughness={0.15} emissive={palette.riverEmissive} emissiveIntensity={0.3} transparent opacity={0.8} />
       </mesh>
     </group>
   );
 }
 
-function RiverSurface() {
+function RiverSurface({ geometry }: Decoration) {
   const palette = usePalette();
   return (
     <group>
-      <mesh position={[0, 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[0.13, 8]} />
+      <mesh geometry={geometry.surface} position={[0, 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <meshStandardMaterial color={palette.riverTop} roughness={0.15} emissive={palette.riverEmissive} emissiveIntensity={0.4} transparent opacity={0.9} />
       </mesh>
       {/* 波纹 */}
-      <mesh position={[0.04, 0.02, 0.02]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[0.05, 0.07, 16]} />
-        <meshBasicMaterial color={palette.waterTop} transparent opacity={0.35} side={2} />
+      <mesh geometry={geometry.ripple} position={[0.04, 0.02, 0.02]} rotation={[-Math.PI / 2, 0, 0]}>
+        <meshBasicMaterial color={palette.waterTop} transparent opacity={0.35} side={2} forceSinglePass />
       </mesh>
     </group>
   );
 }
 
-function TinyPond({ variant }: { variant: number }) {
-  const palette = usePalette();
-  return (
-    <group>
-      <mesh position={[-0.07, 0.02, 0.03]} rotation={[-Math.PI / 2, 0, variant * 0.7]}>
-        <circleGeometry args={[0.055, 6]} />
-        <meshStandardMaterial color={palette.pond} roughness={0.75} />
-      </mesh>
-      {variant % 2 === 0 && (
-        <mesh position={[0.08, 0.03, -0.05]}>
-          <sphereGeometry args={[0.022, 6, 4]} />
-          <meshStandardMaterial color={palette.pondFlower} emissive="#7a4058" emissiveIntensity={0.2} />
-        </mesh>
-      )}
-    </group>
-  );
-}
-
-function TileDecoration({ tile, index, reducedMotion }: { tile: Tile; index: number; reducedMotion: boolean }) {
-  const { kind } = tile;
-  if (kind === "rock") return <TinyRock variant={index} />;
-  if (kind === "water") return <TinyPond variant={index} />;
-  if (kind === "river") return <RiverSurface />;
-  if (kind === "waterfall") return <Waterfall />;
-  if (kind === "village") return <TinyHouse />;
-  if (kind === "moss") {
-    if ((tile.x * 7 + tile.z * 11 + 30) % 3 !== 0) return <TinyFern variant={index} />;
-    return null;
+function LayerGeometry({ layer }: { layer: Layer }) {
+  const width = UNIT * 0.92;
+  switch (layer) {
+    case "pond": return <circleGeometry args={[0.055, 6]} />;
+    case "pondFlower": return <sphereGeometry args={[0.022, 6, 4]} />;
+    case "villageWall": return <boxGeometry args={[0.18, 0.2, 0.15]} />;
+    case "villageRoof": return <coneGeometry args={[0.15, 0.12, 4]} />;
+    case "door": return <boxGeometry args={[0.035, 0.08, 0.01]} />;
+    case "window": return <boxGeometry args={[0.03, 0.04, 0.01]} />;
+    case "wood": return <boxGeometry />;
+    case "tileSide": return <boxGeometry args={[width, 1, width]} />;
+    case "treeTrunk": return <cylinderGeometry args={[0.03, 0.05, 0.4, 5]} />;
+    case "treeCrown1": return <icosahedronGeometry args={[0.18, 0]} />;
+    case "treeCrown2": return <icosahedronGeometry args={[0.14, 0]} />;
+    case "treeCrown3": return <icosahedronGeometry args={[0.13, 0]} />;
+    case "treeCrown4": return <icosahedronGeometry args={[0.12, 0]} />;
+    case "fern": return <coneGeometry args={[0.032, 0.17, 4]} />;
+    case "rock1": return <dodecahedronGeometry args={[0.13, 0]} />;
+    case "rock2": return <dodecahedronGeometry args={[0.1, 0]} />;
+    default: return <boxGeometry args={[width, 0.04, width]} />;
   }
-  // forest
-  return <TinyTree variant={index} reducedMotion={reducedMotion} />;
 }
 
-// ============================================================
-// ── 单个地块 ──
-// ============================================================
+const roughness: Partial<Record<Layer, number>> = {
+  villageRoof: 0.95, villageWall: 0.85, pond: 0.75, pondFlower: 1, door: 0.8,
+  tileSide: 0.96, waterTop: 0.34, treeTrunk: 1, treeCrown1: 0.94, treeCrown2: 0.92,
+  treeCrown3: 0.92, treeCrown4: 0.9, rock1: 1, rock2: 1, fern: 1,
+};
 
-function GrowingTile({
-  tile,
-  index,
-  reducedMotion,
-  isTodayNew,
-  isFloating,
-}: {
-  tile: Tile;
-  index: number;
-  reducedMotion: boolean;
-  isTodayNew: boolean;
-  isFloating: boolean;
-}) {
+function LayerMaterial({ layer }: { layer: Layer }) {
   const palette = usePalette();
-  const group = useRef<Group>(null);
-  const hovered = useRef(false);
-  const hoverOffset = useRef(0);
-  const invalidate = useThree((state) => state.invalidate);
-  const baseY = -tile.height + tile.elevation;
-
-  useFrame((state, delta) => {
-    if (!group.current) return;
-    const raw = reducedMotion ? 1 : MathUtils.clamp((state.clock.elapsedTime - tile.delay) / 0.55, 0, 1);
-    const progress = 1 - Math.pow(1 - raw, 3);
-    hoverOffset.current = reducedMotion
-      ? (hovered.current ? 0.25 : 0)
-      : MathUtils.damp(hoverOffset.current, hovered.current ? 0.25 : 0, 10, delta);
-    // 浮空单元微微上下浮动
-    const floatBob = isFloating && !reducedMotion ? Math.sin(state.clock.elapsedTime * 1.2 + tile.x * 0.5 + tile.z * 0.7) * 0.08 : 0;
-    group.current.position.y = baseY + hoverOffset.current + floatBob;
-    group.current.scale.set(0.7 + progress * 0.3, Math.max(progress, 0.001), 0.7 + progress * 0.3);
-  });
-
-  const topColor =
-    tile.kind === "water" ? palette.waterTop
-    : tile.kind === "river" || tile.kind === "waterfall" ? palette.riverTop
-    : tile.kind === "village" ? palette.villageTop
-    : tile.kind === "rock" ? palette.rockTop
-    : tile.kind === "moss" ? palette.mossTop
-    : palette.forestTop;
-
-  const tileW = UNIT * 0.92;
-
-  return (
-    <group
-      ref={group}
-      position={[tile.x * UNIT, baseY, tile.z * UNIT]}
-      scale={[0.7, 1, 0.7]}
-      onPointerOver={(e) => { e.stopPropagation(); hovered.current = true; invalidate(); }}
-      onPointerOut={() => { hovered.current = false; invalidate(); }}
-    >
-      {/* 柱体侧面 */}
-      <mesh castShadow receiveShadow position={[0, tile.height / 2, 0]}>
-        <boxGeometry args={[tileW, tile.height, tileW]} />
-        <meshStandardMaterial color={palette.tileSide} roughness={0.96} />
-      </mesh>
-      {/* 顶面 */}
-      <mesh castShadow receiveShadow position={[0, tile.height + 0.02, 0]}>
-        <boxGeometry args={[tileW, 0.04, tileW]} />
-        <meshStandardMaterial
-          color={topColor}
-          emissive={tile.kind === "water" ? "#124f4a" : (tile.kind === "river" || tile.kind === "waterfall") ? palette.riverEmissive : "#000000"}
-          emissiveIntensity={tile.kind === "water" ? 0.4 : (tile.kind === "river" || tile.kind === "waterfall") ? 0.35 : 0}
-          roughness={tile.kind === "water" ? 0.34 : 0.9}
-        />
-      </mesh>
-      {/* 装饰 */}
-      <group position={[0, tile.height + 0.04, 0]}>
-        <TileDecoration tile={tile} index={index} reducedMotion={reducedMotion} />
-      </group>
-      {/* 今日标记 */}
-      {isTodayNew && (
-        <group position={[0, tile.height + 0.22, 0]}>
-          <NewTileSparkle color="#fff9c4" reducedMotion={reducedMotion} />
-        </group>
-      )}
-    </group>
-  );
+  if (layer === "window") return <meshBasicMaterial color="#fdf6e3" />;
+  const color = layer === "landTop" || layer === "fern" ? "#ffffff"
+    : layer === "door" || layer === "wood" ? palette.treeTrunk : palette[layer];
+  const flat = layer === "villageRoof" || /^(treeCrown|fern|rock[12])/.test(layer);
+  const glow = layer === "waterTop" ? "#124f4a" : layer === "riverTop" ? palette.riverEmissive
+    : layer === "pondFlower" ? "#7a4058" : "#000000";
+  const intensity = layer === "waterTop" ? 0.4 : layer === "riverTop" ? 0.35 : layer === "pondFlower" ? 0.2 : 0;
+  return <meshStandardMaterial color={color} roughness={roughness[layer] ?? 0.9}
+    flatShading={flat} emissive={glow} emissiveIntensity={intensity} />;
 }
-
-// ============================================================
-// ── 主岛 ──
-// ============================================================
 
 function Island({ unlockedCount, todayCount, reducedMotion }: { unlockedCount: number; todayCount: number; reducedMotion: boolean }) {
   const island = useRef<Group>(null);
-
-  useFrame((state) => {
-    if (!island.current || reducedMotion) return;
-    island.current.position.y = Math.sin(state.clock.elapsedTime * 0.55) * 0.025;
-  });
-
+  const hovered = useRef(-1);
+  const invalidate = useThree(state => state.invalidate);
+  const palette = usePalette();
+  const terrain = useMemo(() => buildTerrain(tiles, unlockedCount), [unlockedCount]);
+  const geometry = useMemo(decorationGeometry, []);
+  useEffect(() => () => {
+    Object.values(geometry).forEach(shape => shape.dispose());
+  }, [geometry]);
   const todayStartOrder = Math.max(1, unlockedCount - todayCount + 1);
+
+  function hover(index: number) {
+    if (hovered.current === index) return;
+    hovered.current = index;
+    invalidate();
+  }
+
+  useFrame((state, delta) => {
+    if (!island.current) return;
+    const time = state.clock.elapsedTime;
+    island.current.position.y = reducedMotion ? 0 : Math.sin(time * 0.55) * 0.025;
+    if (terrain.update(time, delta, reducedMotion, hovered.current)) invalidate();
+  });
 
   return (
     <group ref={island} rotation={[0, -0.18, 0]}>
-      {tiles.map((tile, index) => {
-        const isUnlocked = tile.unlockOrder <= unlockedCount;
-        if (!isUnlocked) return null;
-        const isTodayNew = todayCount > 0 && tile.unlockOrder >= todayStartOrder && tile.unlockOrder <= unlockedCount;
-        const isFloating = tile.elevation > 0.6;
-        return (
-          <GrowingTile
-            key={`${tile.x}-${tile.z}`}
-            tile={tile}
-            index={index}
-            reducedMotion={reducedMotion}
-            isTodayNew={isTodayNew}
-            isFloating={isFloating}
-          />
-        );
+      {terrain.layers.map(batch => {
+        const { layer, parts } = batch;
+        const ground = layer === "tileSide" || layer.endsWith("Top");
+        return <instancedMesh
+          key={layer}
+          args={[undefined, undefined, parts.length]}
+          ref={mesh => {
+            batch.mesh = mesh;
+            if (!mesh) return;
+            // The bounds must include the grown island, even if the first
+            // pointer event arrives while the columns are just sprouting.
+            if (!mesh.boundingSphere) mesh.boundingSphere = new Sphere(new Vector3(0, 1, 0), 9);
+            mesh.instanceMatrix.setUsage(DynamicDrawUsage);
+            if (layer === "landTop" || layer === "fern") {
+              const color = new Color();
+              parts.forEach(({ tint }, i) => {
+                if (tint) mesh.setColorAt(i, color.set(palette[tint]));
+              });
+              if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+            }
+          }}
+          castShadow={!["wood", "door", "window", "pond", "pondFlower"].includes(layer)} receiveShadow={ground}
+          onPointerOver={e => {
+            e.stopPropagation();
+            if (e.instanceId !== undefined) hover(parts[e.instanceId].cell.index);
+          }}
+          onPointerOut={() => hover(-1)}
+        >
+          <LayerGeometry layer={layer} />
+          <LayerMaterial layer={layer} />
+        </instancedMesh>;
+      })}
+      {/* Transparent water and sparkles keep their individual depth sorting. */}
+      {terrain.cells.map(cell => {
+        const { index, tile } = cell;
+        const today = todayCount > 0 && tile.unlockOrder >= todayStartOrder;
+        if (!today && tile.kind !== "river" && tile.kind !== "waterfall") return null;
+        return <group key={index} matrixAutoUpdate={false}
+          ref={node => { cell.decoration = node; if (node) node.matrix.copy(cell.transform); }}
+          onPointerOver={e => { e.stopPropagation(); hover(index); }}
+          onPointerOut={() => hover(-1)}>
+          <group position={[0, tile.height + 0.04, 0]}>
+            {tile.kind === "river" && <RiverSurface geometry={geometry} />}
+            {tile.kind === "waterfall" && <Waterfall geometry={geometry} />}
+          </group>
+          {today && <group position={[0, tile.height + 0.22, 0]}>
+            <NewTileSparkle geometry={geometry} color="#fff9c4" reducedMotion={reducedMotion} />
+          </group>}
+        </group>;
       })}
     </group>
   );
@@ -704,7 +559,7 @@ function SceneLights() {
 
 // Orthographic zoom is pixels per world unit. Leave enough room for
 // the full island at every angle, including the floating outer tiles.
-function IslandFraming() {
+function IslandFraming({ reducedMotion }: { reducedMotion: boolean }) {
   const { camera, size, invalidate } = useThree();
   useLayoutEffect(() => {
     if (!size.width || !size.height) return;
@@ -712,6 +567,7 @@ function IslandFraming() {
     camera.updateProjectionMatrix();
     invalidate();
   }, [camera, size.width, size.height, invalidate]);
+  useAmbientFrames(60, reducedMotion);
   return null;
 }
 
@@ -732,6 +588,7 @@ export function LearningIsland({
 }: LearningIslandProps) {
   const { reduceMotion: appReduceMotion } = useApp();
   const systemReduceMotion = useSystemReducedMotion();
+  const guideEnabled = useGuideEnabled();
   const reducedMotion = appReduceMotion || systemReduceMotion;
   const unlockedCount = Math.min(totalTiles, INITIAL_TILES + totalCheckins * TILES_PER_CHECKIN);
 
@@ -743,14 +600,14 @@ export function LearningIsland({
         aria-label={`小岛，累计 ${totalCheckins} 次打卡，连续 ${streak} 天，学习 ${Math.round(totalHours * 10) / 10} 小时`}
       >
         <Canvas
-          frameloop={reducedMotion ? "demand" : "always"}
+          frameloop="demand"
           dpr={[1, 1.5]}
           shadows="basic"
           orthographic
           camera={{ position: [8, 8, 9], near: 0.1, far: 120 }}
-          gl={{ antialias: true, alpha: true }}
+          gl={{ antialias: true, alpha: true, powerPreference: "default" }}
         >
-          <IslandFraming />
+          <IslandFraming reducedMotion={reducedMotion} />
           <ambientLight intensity={1.4} />
           <SceneLights />
           <directionalLight
@@ -766,6 +623,7 @@ export function LearningIsland({
             shadow-camera-bottom={-8}
           />
           <Island unlockedCount={unlockedCount} todayCount={todayCheckins} reducedMotion={reducedMotion} />
+          {guideEnabled && !reducedMotion && <IslandGuide weather={scene} />}
           <OrbitControls
             makeDefault
             enablePan={false}

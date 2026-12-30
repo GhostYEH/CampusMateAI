@@ -11,9 +11,41 @@ import TiltedCard from "../components/TiltedCard.jsx";
 
 import { useCampusClock } from "../features/campus/campusClock.js";
 import RippleDistortion from "../components/RippleDistortion.jsx";
+import HeyuPortrait from "../components/campus/HeyuPortrait.jsx";
+import { useGuideEnabled } from "../components/campus/useGuideEnabled.js";
 import "../styles/login.css";
 
-function AcademyGate({ reduced }) {
+function GateGuide({ reduced, exploring, phase, mode }) {
+  const show = useGuideEnabled();
+  const animation = useRef({ activity: "greet", phase });
+  const [awake, setAwake] = useState(false);
+  useEffect(() => {
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let timer;
+    function sync() {
+      clearTimeout(timer);
+      if (motion.matches || reduced || !show) setAwake(false);
+      // Give the form priority. Only start the live guide when the visitor
+      // lingers over the campus map, or taps it on a touch screen.
+      else if (exploring && !navigator.connection?.saveData) timer = setTimeout(() => setAwake(true), 280);
+    }
+    sync();
+    motion.addEventListener("change", sync);
+    return () => {
+      clearTimeout(timer);
+      motion.removeEventListener("change", sync);
+    };
+  }, [reduced, exploring, show]);
+  useEffect(() => {
+    animation.current = { activity: exploring ? "greet" : "idle", phase,
+      cue: mode === "qr" ? { motion: "Inspect" } : undefined };
+  }, [exploring, mode, phase]);
+  if (!show) return null;
+  return <HeyuPortrait className="login-guide" state={animation} reducedMotion={!awake || reduced} />;
+}
+
+function AcademyGate({ reduced, mode }) {
+  const [exploring, setExploring] = useState(false);
   const { phaseId } = useCampusClock();
   const map = `/assets/campus/map/${phaseId}.webp`;
   return <section className="login-story" aria-label="河湾学苑">
@@ -21,7 +53,9 @@ function AcademyGate({ reduced }) {
       <span className="brand-mark"><Icon name="PhGraduationCap" size={24} weight="fill" /></span>
       <span><strong>CampusMate AI</strong><small>校园学习伙伴</small></span>
     </div>
-    <div className="login-atlas" aria-hidden="true">
+    <div className="login-atlas" aria-hidden="true"
+      onPointerEnter={() => setExploring(true)}
+      onPointerLeave={event => { if (event.pointerType !== "touch") setExploring(false); }}>
       <div className="login-compass" />
       <div className="login-map" style={{ backgroundImage: `url("${map}")` }}>
         {!reduced && <RippleDistortion className="login-ripple" src={map} brushSize={90}
@@ -29,7 +63,7 @@ function AcademyGate({ reduced }) {
           clickStrength={1.2} tint="#e2e183" tintAmount={0.04} glint={0.18} quality="low" />}
         <span className="login-beacon" />
       </div>
-      <img className="login-guide" alt="" src="/assets/campus/heyu/Heyu.svg" />
+      <GateGuide reduced={reduced} exploring={exploring} phase={phaseId} mode={mode} />
     </div>
     <div className="login-copy">
       <h1>河湾学苑</h1>
@@ -145,7 +179,7 @@ export default function LoginPage() {
 
   return (
     <main className="login-page" data-motion={reduceMotion ? "reduced" : "full"} data-entry={mode}>
-      <AcademyGate reduced={reduceMotion} />
+      <AcademyGate reduced={reduceMotion} mode={mode} />
 
       <TiltedCard className="login-panel-tilted" containerHeight="auto" containerWidth="calc(100% - 64px)" imageHeight="auto" imageWidth="100%" rotateAmplitude={20} scaleOnHover={1.2} showMobileWarning={false} showTooltip={false}>
         <section className="login-panel">

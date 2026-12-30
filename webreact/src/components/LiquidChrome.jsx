@@ -16,6 +16,7 @@ const vertexShader = `
 const fragmentShader = `
   precision highp float;
   uniform float uTime;
+  uniform float uClearRadiusSquared;
   uniform vec3 uResolution;
   uniform vec3 uBaseColor;
   uniform float uAmplitude;
@@ -44,6 +45,10 @@ const fragmentShader = `
   }
 
   void main() {
+    // The panel's CSS mask makes the centre fully transparent. Avoid the
+    // nine samples and nested trigonometry only inside that clear region.
+    vec2 centre = vUv - 0.5;
+    if (dot(centre, centre) < uClearRadiusSquared) discard;
     vec4 color = vec4(0.0);
     int samples = 0;
 
@@ -77,7 +82,9 @@ export default function LiquidChrome({
 
     let renderer;
     try {
-      renderer = new Renderer({ antialias: true });
+      const canvas = document.createElement("canvas");
+      canvas.className = "liquidChrome-canvas";
+      renderer = new Renderer({ canvas, antialias: true });
     } catch {
       // The decorative highlight must not block sign-in without WebGL.
       return undefined;
@@ -90,6 +97,7 @@ export default function LiquidChrome({
       fragment: fragmentShader,
       uniforms: {
         uTime: { value: 0 },
+        uClearRadiusSquared: { value: 0 },
         uResolution: { value: new Float32Array([1, 1, 1]) },
         uBaseColor: { value: new Float32Array([red, green, blue]) },
         uAmplitude: { value: amplitude },
@@ -99,21 +107,35 @@ export default function LiquidChrome({
       },
     });
     const mesh = new Mesh(gl, { geometry, program });
-    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let visible = false;
+    let animationId = 0;
+    let nextFrame = 0;
+    let pointerMoved = false;
 
     function resize() {
       const width = Math.max(1, container.offsetWidth);
       const height = Math.max(1, container.offsetHeight);
+      const style = getComputedStyle(container);
+      const clear = style.maskImage?.startsWith("radial-gradient")
+        ? Number.parseFloat(style.getPropertyValue("--chrome-clear")) || 0 : 0;
+      // A centred farthest-corner ellipse has radius sqrt(1/2) in UVs.
+      // Leave an inset for compositing and fractional CSS coordinates.
+      const radius = Math.max(0, clear / 100 * Math.SQRT1_2 - 2 / Math.min(width, height));
+      program.uniforms.uClearRadiusSquared.value = radius * radius;
       renderer.setSize(width, height);
       const resolution = program.uniforms.uResolution.value;
       resolution[0] = gl.canvas.width;
       resolution[1] = gl.canvas.height;
       resolution[2] = gl.canvas.width / gl.canvas.height;
+      sync();
     }
 
     function updateMouse(clientX, clientY) {
+      if (!visible || document.hidden || motion.matches) return;
       const rect = container.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
+      pointerMoved = true;
       const mouse = program.uniforms.uMouse.value;
       mouse[0] = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
       mouse[1] = Math.max(0, Math.min(1, 1 - (clientY - rect.top) / rect.height));
@@ -133,28 +155,45 @@ export default function LiquidChrome({
       renderer.render({ scene: mesh });
     }
 
-    resize();
+    function update(time) {
+      if (pointerMoved || time >= nextFrame) {
+        render(time);
+        const interval = 1000 / 60;
+        nextFrame = pointerMoved || time - nextFrame >= interval ? time + interval : nextFrame + interval;
+        pointerMoved = false;
+      }
+      animationId = requestAnimationFrame(update);
+    }
+    function sync() {
+      cancelAnimationFrame(animationId);
+      if (!visible || document.hidden) return;
+      nextFrame = performance.now();
+      if (motion.matches) render(0);
+      else animationId = requestAnimationFrame(update);
+    }
+
     container.appendChild(gl.canvas);
-    window.addEventListener("resize", resize);
+    const size = new ResizeObserver(resize);
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    });
+    resize();
+    size.observe(container);
+    observer.observe(container);
+    document.addEventListener("visibilitychange", sync);
+    motion.addEventListener("change", sync);
     if (interactive) {
       window.addEventListener("mousemove", handleMouseMove);
       window.addEventListener("touchmove", handleTouchMove, { passive: true });
     }
 
-    let animationId;
-    if (reducedMotion) {
-      render(0);
-    } else {
-      const update = (time) => {
-        render(time);
-        animationId = requestAnimationFrame(update);
-      };
-      animationId = requestAnimationFrame(update);
-    }
-
     return () => {
-      if (animationId) cancelAnimationFrame(animationId);
-      window.removeEventListener("resize", resize);
+      cancelAnimationFrame(animationId);
+      observer.disconnect();
+      size.disconnect();
+      document.removeEventListener("visibilitychange", sync);
+      motion.removeEventListener("change", sync);
       if (interactive) {
         window.removeEventListener("mousemove", handleMouseMove);
         window.removeEventListener("touchmove", handleTouchMove);

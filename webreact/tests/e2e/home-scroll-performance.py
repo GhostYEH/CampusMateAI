@@ -9,7 +9,9 @@ BASE_URL = os.environ.get("WEB_BASE_URL", "http://127.0.0.1:5174")
 
 def run():
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(headless=True)
+        executable = os.environ.get("WEB_CHROME_EXECUTABLE")
+        browser = playwright.chromium.launch(headless=True, executable_path=executable,
+                                             channel=None if executable else "chrome")
         page = browser.new_page(viewport={"width": 1440, "height": 1000})
         page.set_default_timeout(10000)
         page.add_init_script("""
@@ -17,6 +19,7 @@ def run():
             window.__particleFrames = 0;
             window.__smoothCursorFrames = 0;
             window.__webglDraws = 0;
+            window.__campusDraws = 0;
             const original = CanvasRenderingContext2D.prototype.clearRect;
             CanvasRenderingContext2D.prototype.clearRect = function (...args) {
               if (this.canvas?.classList?.contains('particle-text__canvas')) {
@@ -29,10 +32,12 @@ def run():
             };
             for (const Context of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) {
               if (!Context) continue;
-              for (const method of ['drawArrays', 'drawElements']) {
+              for (const method of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced']) {
+                if (!Context.prototype[method]) continue;
                 const draw = Context.prototype[method];
                 Context.prototype[method] = function (...args) {
-                  window.__webglDraws += 1;
+                  if (this.canvas.matches?.('.academy-world')) window.__campusDraws++;
+                  else window.__webglDraws++;
                   return draw.apply(this, args);
                 };
               }
@@ -66,7 +71,7 @@ def run():
           localStorage.setItem('campus_session', JSON.stringify({role: 'student', name: '测试同学'}));
         }""")
         page.goto(f"{BASE_URL}/home", wait_until="domcontentloaded", timeout=15000)
-        page.wait_for_timeout(700)
+        page.locator('.academy-viewport[data-status="ready"]').wait_for(timeout=30000)
         page.evaluate("document.fonts.ready")
         page.wait_for_timeout(1400)
         layout_snapshot = """() => {
@@ -108,7 +113,7 @@ def run():
             backdrop = page.evaluate("selector => getComputedStyle(document.querySelector(selector)).backdropFilter", selector)
             assert backdrop == "none", f"{selector} still uses scroll-time backdrop filtering: {backdrop}"
 
-        webgl_before = page.evaluate("window.__webglDraws")
+        webgl_before, garden_before = page.evaluate("[window.__webglDraws, window.__campusDraws]")
         scroll_sample = page.evaluate("""() => new Promise((resolve) => {
           const samples = [];
           const start = performance.now();
@@ -123,17 +128,31 @@ def run():
           }
           requestAnimationFrame(step);
         })""")
-        webgl_after = page.evaluate("window.__webglDraws")
+        webgl_after, garden_after = page.evaluate("[window.__webglDraws, window.__campusDraws]")
         slow_frames = sum(1 for duration in scroll_sample if duration > 34)
         slow_ratio = slow_frames / max(1, len(scroll_sample))
-        assert len(scroll_sample) >= 1, f"scroll produced only {len(scroll_sample)} frames"
-        if len(scroll_sample) >= 35:
-            assert slow_ratio <= 0.2, f"{slow_ratio:.0%} of scroll frames exceeded 34ms"
+        assert len(scroll_sample) >= 35, f"scroll produced only {len(scroll_sample)} frames"
+        assert slow_ratio <= 0.2, f"{slow_ratio:.0%} of scroll frames exceeded 34ms"
         # 底部栏（rising sheet）的视频与涟漪特效在上升过程中持续播放，所以滚动期间允许
         # WebGL 继续绘制；这里守住"每帧不超过若干次绘制"，避免装饰层失控重绘。
         draws = webgl_after - webgl_before
         draws_per_frame = draws / max(1, len(scroll_sample))
         assert draws_per_frame <= 4, f"decorative WebGL drew {draws_per_frame:.1f} times per scroll frame"
+        # Include shadow and instanced draws in the separate campus budget.
+        garden_draws = garden_after - garden_before
+        assert 0 < garden_draws <= 32 * 105 * 1.6, f"garden drew {garden_draws} times during scroll"
+        # At desktop height the sheet leaves a strip of campus visible. A
+        # short viewport allows it to cover the whole canvas.
+        page.set_viewport_size({"width": 1280, "height": 480})
+        page.wait_for_function("document.documentElement.scrollHeight >= innerHeight * 2")
+        page.evaluate("window.scrollTo({top: document.documentElement.scrollHeight, behavior:'instant'})")
+        page.wait_for_function("window.scrollY >= innerHeight")
+        page.wait_for_timeout(400)
+        at_bottom = page.evaluate("window.__campusDraws")
+        page.wait_for_timeout(500)
+        assert page.evaluate("window.__campusDraws") == at_bottom, "campus rendered behind the sheet"
+        page.evaluate("window.scrollTo({top:0,behavior:'instant'})")
+        page.wait_for_function("n => window.__campusDraws > n", arg=at_bottom)
         browser.close()
         print(f"home scroll performance passed: {len(scroll_sample)} frames, {slow_ratio:.0%} slow")
 

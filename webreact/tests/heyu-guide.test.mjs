@@ -3,12 +3,21 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { readHeyu, sampleMotion } from "../src/features/campus/heyuRig.js";
 import { BufferAttribute } from "three";
+import { ROOM_GESTURES } from "../src/features/campus/rooms/roomGuide.js";
+import { ROOMS } from "../src/features/campus/rooms/rooms.js";
 import { heyuAnimator, writeHeyuVertices } from "../src/features/campus/heyuView.js";
 
 const asset = name => readFileSync(new URL("../public/assets/campus/heyu/" + name, import.meta.url));
 const { FileReferences: refs } = JSON.parse(asset("Heyu.model3.json"));
 const motions = Object.fromEntries(Object.entries(refs.Motions).map(([name, [entry]]) =>
   [name, JSON.parse(asset(entry.File))]));
+
+test("each room greets the student with an authored gesture", () => {
+  assert.deepEqual(Object.keys(ROOM_GESTURES).sort(), Object.keys(ROOMS).sort());
+  for (const [id, motion] of Object.entries(ROOM_GESTURES)) {
+    assert.ok(motions[motion]?.Curves.length, id + " needs a playable motion");
+  }
+});
 
 function model() {
   const bytes = asset(refs.Moc);

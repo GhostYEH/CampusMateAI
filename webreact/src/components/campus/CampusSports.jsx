@@ -292,7 +292,7 @@ function Floodlight({ position, rotation = 0 }) {
     lampMaterial.emissiveIntensity = 0.08 + campusEnvironment.night * 0.95;
   });
   return (
-    <group position={position} rotation={[0, rotation, 0]}>
+    <group position={position} rotation={[0, rotation, 0]} userData={{ noStaticMerge: true }}>
       <mesh position={[0, 2.4, 0]} castShadow>
         <cylinderGeometry args={[0.07, 0.1, 4.8, 8]} />
         <meshStandardMaterial color={C.metal} metalness={0.28} roughness={0.56} />

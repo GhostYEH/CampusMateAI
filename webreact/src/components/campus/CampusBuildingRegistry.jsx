@@ -1,3 +1,4 @@
+import { memo } from "react";
 import {
   ActivityCenter,
   Administration,
@@ -60,14 +61,14 @@ const MODELS = {
   gym: Gymnasium,
 };
 
-export function CampusBuildingModel({ id }) {
+export const CampusBuildingModel = memo(function CampusBuildingModel({ id }) {
   const Model = MODELS[id];
   return Model ? (
     <StaticGeometryMerge id={id}>
       <Model />
     </StaticGeometryMerge>
   ) : null;
-}
+});
 
 export function hasCampusBuildingModel(id) {
   return Boolean(MODELS[id]);

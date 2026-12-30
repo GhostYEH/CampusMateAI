@@ -1,4 +1,7 @@
 import * as THREE from "three";
+import { campusVista } from "./campusVista.js";
+import { sideBays } from "./sideBays.js";
+import { hallArchitecture, threshold } from "./hallDetails.js";
 import { gardenWall } from "./gardenRooms.js";
 import { machineShop, observatory } from "./instrumentRooms.js";
 import { campusWall } from "./campusWall.js";
@@ -13,11 +16,10 @@ const daylight = {
 
 export function buildInterior(scene, kit, furnishings, room) {
   const { box, post, ball, ring, rod, animate, random } = kit;
-  const { plant, bench, pile, lamp } = furnishings;
+  const { plant } = furnishings;
   const { cloth } = room;
   const terrace = room.id === "commons";
   const conservatory = room.id === "greenhouse", stars = room.id === "lab";
-  const library = ["archive", "registrar", "quarters"].includes(room.id);
   const workshop = ["atelier", "studio"].includes(room.id);
   const trim = workshop || stars ? ink : walnut;
   const mat = group(scene, 0, .018, .6);
@@ -47,17 +49,12 @@ export function buildInterior(scene, kit, furnishings, room) {
         #include <colorspace_fragment>
       }`,
   }));
+  // Only shade the sky through the openings left by the opaque room.
+  outdoor.renderOrder = 1;
   outdoor.position.set(0, 0, -13);
   scene.add(outdoor);
-  for (let i = 0; !stars && i < 40; i++) {
-    const x = random() * 28 - 14;
-    const height = random() * 3.7 + 1;
-    const lane = i % 3;
-    const z = -11 + lane * 2;
-    post(scene, ["#72aba3", "#46887a", "#44794e"][lane], x, -.9, z, 1.08, height * 2, "cone");
-    if (lane === 2) ball(scene, i % 2 ? "#f2a494" : "#93bc4b", x, .45, z, 1.02, .78, 1, "leaf");
-  }
   const clouds = group(scene);
+  if (!stars && !workshop) campusVista(scene, kit, clouds, room);
   for (const x of stars ? [] : [-8, -4, 1, 4, 6, 9]) {
     const y = 3.2 + random() * 3;
     for (let i = -1; i <= 1; i++) ball(clouds, ivory, x + i * .65, y, -11, .84, .53 - Math.abs(i) * .27, .6, "leaf");
@@ -69,13 +66,15 @@ export function buildInterior(scene, kit, furnishings, room) {
     : workshop ? ["#517281", "#456675", "#486777"]
     : conservatory ? ["#dbb895", "#deac84", "#c99268"]
     : terrace ? ["#af6944", "#bc764b", "#b07040"] : ["#d59154", "#ca8047", "#d68b51", "#ce8748"];
-  box(scene, trim, 0, -.15, 1.9, 30, .2, 16);
+  // Draw the parquet behind the rug and furniture, and its backing last.
+  // Depth rejection then skips lighting the covered parts of both layers.
+  box(scene, trim, 0, -.15, 1.9, 30, .2, 16).renderOrder = 2;
   const tile = workshop || stars || conservatory;
   for (let i = 0; i < (tile ? 16 : 32); i++) {
     const n = tile ? 8 : 3;
     for (let j = -n; j <= n; j++) {
       box(scene, boards[Math.floor(random() * boards.length)], tile ? j * 1.8 : j * 4 + (i % 2) * 2, -.05,
-        i * (tile ? .9 : .45) - 4.6, tile ? 1.78 : 3.987, .1, tile ? .883 : .438);
+        i * (tile ? .9 : .45) - 4.6, tile ? 1.78 : 3.987, .1, tile ? .883 : .438).renderOrder = 1;
     }
   }
   if (stars || workshop) {
@@ -100,7 +99,8 @@ export function buildInterior(scene, kit, furnishings, room) {
     weave.rotation.x = Math.PI / 2;
     weave.scale.z = .16;
   }
-  for (let i = 0; i < 16; i++) {
+  threshold(scene, mat, kit, room);
+  for (let i = 0; room.building === "teaching" && i < 16; i++) {
     const a = i * tau / 16;
     const star = group(mat, 0, .042, 0, a);
     ball(star, gold, 0, 0, .6, .106, .008, i % 2 ? .22 : .56, "gem");
@@ -110,16 +110,11 @@ export function buildInterior(scene, kit, furnishings, room) {
   else if (workshop) machineShop(scene, kit, furnishings, room.id === "atelier");
   else if (conservatory || terrace) gardenWall(scene, kit, furnishings, conservatory);
   else campusWall(scene, kit, furnishings, room);
+  hallArchitecture(scene, kit, room);
 
-  for (const side of [-1, 1]) {
-    const angle = side * -.24;
-    const table = group(scene, side * 4.86, 0, 3.68, angle);
-    bench(table, 0, 0, 1.83, .85, 1);
-    pile(table, .37, .85, 0, library ? 6 : 3);
-    if (side === 1) lamp(table, -.51, .85, 0);
-    else plant(table, -.412, .85, 0, 1.05, true);
-    plant(scene, side * 4.72, 0, 1.74, 1.75, !stars);
-    if (conservatory || terrace) {
+  sideBays(scene, kit, furnishings, room);
+  if (conservatory || terrace) {
+    for (const side of [-1, 1]) {
       for (let i = 0; i < 7; i++) {
         plant(scene, side * (4.32 + random() * 2.31), 0, random() * 3.14 - 3.83, .87 + random() * .67, i % 2 === 0);
       }

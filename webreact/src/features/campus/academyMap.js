@@ -51,9 +51,11 @@ export const GROVE = [
   [-18, 19, "spruce", .91], [18, 19, "elm", .9],
   [-4.1, 23.8, "blossom", .61], [4.1, 23.8, "elm", .64],
 ];
+// Off the centreline of both the library and observatory approaches.
+export const POND_LAMP = [10.24, 3.86];
 export const LAMPS = [-1, 1].flatMap(side => [
   [side * 2.64, -3.5], [side * 2.64, 5.85], [side * 2.64, 14.7],
-  [side * 12.5, 3.52], [side * 16.3, 16.5], [side * 4.1, 16.4],
+  [side * POND_LAMP[0], POND_LAMP[1]], [side * 16.3, 16.5], [side * 4.1, 16.4],
 ]);
 
 export function doorAt(point, range = 1) {

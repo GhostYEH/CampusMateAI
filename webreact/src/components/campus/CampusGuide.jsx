@@ -6,6 +6,7 @@ import { preloadRoute } from "../../app/routePreload.js";
 import { ACADEMY } from "../../features/campus/academyMap.js";
 import { findCampusBuilding } from "../../features/campus/campusModel.js";
 import { useCampusSelection, selectCampusBuilding } from "../../features/campus/campusSelection.js";
+import HeyuPortrait from "./HeyuPortrait.jsx";
 import { useGuideReactions } from "./GuideReactions.jsx";
 import "../../styles/campus-guide.css";
 
@@ -32,28 +33,6 @@ export function SandboxGuide({ phase, reducedMotion }) {
   </div>;
 }
 
-function Portrait({ state, reducedMotion, onError }) {
-  const canvas = useRef(null);
-  useEffect(() => {
-    if (reducedMotion) return;
-    const abort = new AbortController();
-    const node = canvas.current;
-    import("../../features/campus/heyuView.js").then(({ mountHeyu }) => {
-      if (!abort.signal.aborted) return mountHeyu(node, state, abort.signal);
-    }).catch(error => {
-      if (!abort.signal.aborted) {
-        console.warn("河羽使用静态立绘", error);
-        onError(true);
-      }
-    });
-    return () => abort.abort();
-  }, [reducedMotion, state, onError]);
-  return <span className="heyu-portrait" aria-hidden="true">
-    {!reducedMotion && <canvas ref={canvas} className="heyu-live" />}
-    <img src="/assets/campus/heyu/Heyu.svg" alt="" draggable="false" />
-  </span>;
-}
-
 export default function CampusGuide({ go, trip, walking, sprinting, focus, phase, reducedMotion, light, mapOpen, tour }) {
   const { cue, react, footer, day, preferences, showGuide, onNavigate } = useGuideReactions();
   const root = useRef(null);
@@ -75,7 +54,7 @@ export default function CampusGuide({ go, trip, walking, sprinting, focus, phase
   const pending = day.tasks.count;
 
   useEffect(() => {
-    if (trip?.route === "/classroom/world") preloadRoute(trip.route).catch(() => {});
+    if (trip?.route) preloadRoute(trip.route);
   }, [trip]);
 
   function currentReaction() {
@@ -141,7 +120,7 @@ export default function CampusGuide({ go, trip, walking, sprinting, focus, phase
     return () => abort.abort();
   }, [expanded, close]);
 
-  const portrait = <Portrait state={animation} reducedMotion={still} onError={setUnavailable} />;
+  const portrait = <HeyuPortrait state={animation} reducedMotion={still} onError={setUnavailable} />;
   if (footer) return minimized ? null : createPortal(portrait, footer);
   return <aside ref={root} className="heyu-guide" data-state={activity} data-motion={reaction?.motion}
     data-skin={preferences.theme} data-panel={panel} data-map={Boolean(mapOpen)} data-moves={showMoves} inert={mapOpen ? "" : undefined}
