@@ -3,7 +3,7 @@ import { campusPhaseFor } from "./campusClock.js";
 import { COURT_SECONDS, DOOR_SECONDS } from "./academyMotion.js";
 import { FACADES } from "./architecture.js";
 import { movingDoors } from "./portico.js";
-import { transferRoom } from "./rooms/roomArrival.js";
+import { ROOM_EXPOSURE, transferRoom } from "./rooms/roomArrival.js";
 import { preloadCampusRoom } from "./rooms/roomPreload.js";
 import { roomFor, ROOMS } from "./rooms/rooms.js";
 
@@ -99,13 +99,7 @@ export function createPassage(renderer, garden) {
     actions.idle.stop();
     actions.walk.play();
     camera.position.set(0, 2, SILL + 6);
-    const tone = renderer.toneMapping;
-    try {
-      renderer.toneMapping = THREE.NoToneMapping;
-      renderer.compile(scene, camera);
-    } finally {
-      renderer.toneMapping = tone;
-    }
+    renderer.compile(scene, camera);
     trip.loading = false;
   }
 
@@ -198,13 +192,13 @@ export function createPassage(renderer, garden) {
     const { progress } = pose;
     const { mask, visit, stone, place } = pending;
     const { scene } = garden;
-    const tone = renderer.toneMapping;
+    const exposure = renderer.toneMappingExposure;
     const refresh = renderer.shadowMap.needsUpdate;
     const background = scene.background;
     const inside = pose.distance <= .18 || progress >= .8;
     try {
       animate(pending, pose, progress, dt, daylight, camera);
-      renderer.toneMapping = THREE.NoToneMapping;
+      renderer.toneMappingExposure = ROOM_EXPOSURE;
       // Only shade what can be seen through the opening. Render the first
       // shadow pass at its own size, regardless of the aperture dimensions.
       const clipped = !inside && pending.lit;
@@ -219,7 +213,7 @@ export function createPassage(renderer, garden) {
         if (clipped) renderer.setScissorTest(false);
         mask.visible = pending.doors.visible = true;
         stone.geometry.setDrawRange(0, stone.userData.masonryCount);
-        renderer.toneMapping = tone;
+        renderer.toneMappingExposure = exposure;
         renderer.shadowMap.needsUpdate = refresh;
         renderer.autoClear = false;
         renderer.clearDepth();
@@ -230,13 +224,12 @@ export function createPassage(renderer, garden) {
       if (inside) flight.returnOutside();
       if (renderer.getScissorTest()) renderer.setScissorTest(false);
       renderer.autoClear = true;
-      renderer.toneMapping = tone;
+      renderer.toneMappingExposure = exposure;
       scene.background = background;
       mask.visible = pending.doors.visible = false;
     }
     if (progress === 1) {
-      renderer.toneMapping = THREE.NoToneMapping;
-      renderer.toneMappingExposure = 1;
+      renderer.toneMappingExposure = ROOM_EXPOSURE;
       const carried = pending.id === "library" ? undefined : flight.handOver(visit.stage.scene, renderer);
       transferRoom({ ...visit, renderer, route: place.route, carried });
       transferred = true;

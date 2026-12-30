@@ -1,4 +1,5 @@
 """Hardware WebGL budgets for the production preview, with local student data."""
+import base64
 import os
 import subprocess
 from pathlib import Path
@@ -55,6 +56,34 @@ def check_resume(page, action):
     page.wait_for_function("n => campusProbe.visits.at(-1).frames.length > n", arg=count)
 
 
+def check_room_colour(page, scene):
+    """Catch uncoloured instanced geometry even when the sky and HUD still draw."""
+    # The WebGL buffer is cleared after presentation. Sample the compositor
+    # output in memory, away from the title, buttons, avatar and room guide.
+    png = page.locator(".room-world").screenshot(scale="css")
+    result = page.evaluate("""async data => {
+        const image = new Image();
+        image.src = 'data:image/png;base64,' + data;
+        await image.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = 160;
+        canvas.height = 96;
+        const ctx = canvas.getContext('2d', {willReadFrequently: true});
+        ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+        const pixels = ctx.getImageData(23, 35, 114, 22).data;
+        let dark = 0, tinted = 0;
+        const count = pixels.length / 4;
+        for (let i = 0; i < pixels.length; i += 4) {
+            const r = pixels[i], g = pixels[i+1], b = pixels[i+2];
+            const brightest = Math.max(r,g,b);
+            if (brightest < 25) dark++;
+            if (brightest - Math.min(r,g,b) > 18) tinted++;
+        }
+        return {dark: dark/count, tinted: tinted/count};
+    }""", base64.b64encode(png).decode("ascii"))
+    assert result["dark"] < .55 and result["tinted"] > .21, (scene, result)
+
+
 def measure(page, kind, start=0):
     limit, buffers, low, high, first_limit = BUDGETS[kind]
     name = "island" if kind == "grown" else kind
@@ -105,6 +134,8 @@ def measure(page, kind, start=0):
     assert low <= fps <= high, (scene, fps)
     assert draws <= limit and data["live"]["Buffer"] <= buffers, (scene, draws, data["live"])
     assert median(gpu) <= 1000 / 60, (scene, gpu)
+    if kind == "room":
+        check_room_colour(page, scene)
 
 
 def model_bytes(page, expected, budget):

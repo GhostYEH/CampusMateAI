@@ -1,3 +1,6 @@
+// Use the same filmic exposure through the open doors and after arrival.
+export const ROOM_EXPOSURE = 1.04;
+
 // Single-use handoff. Keep the live canvas above the route while React mounts
 // the workspace. Never retain an unclaimed context after a redirect or error.
 let pending;

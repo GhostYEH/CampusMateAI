@@ -93,7 +93,7 @@ body:has(> .campus-crossing) .room-guide-portrait img { visibility: hidden; }
 .room-vignette {
   pointer-events: none;
   background:
-    linear-gradient(180deg, #0b242df0 0%, #102b35b5 12%, transparent 32%, transparent 71%, #13272656 85%, #11252ced),
+    linear-gradient(180deg, #0b222bec 0%, #102b35a3 12%, transparent 30%, transparent 75%, #1327264a 86%, #11252cea),
     radial-gradient(ellipse at center, transparent 51%, #19152736);
   box-shadow: inset -8px 0 42px #29150729;
 }
@@ -253,38 +253,53 @@ body:has(> .campus-crossing) .room-guide-portrait img { visibility: hidden; }
   top: var(--pin-y);
   left: clamp(64px, var(--pin-x), calc(100% - 64px));
   transform: translate(-50%, -100%);
-  border: 1px solid #dfb570;
-  color: #fff3d3;
-  background: linear-gradient(#24515afb, #142f3afc);
-  box-shadow: 0 4px 0 #3f2b1594, 0 8px 18px #1c242b3b, inset 0 0 0 2px #ffffff0f;
+  min-height: 36px;
+  padding: 7px 13px;
+  border-radius: 6px;
+  border-color: #dec18dde;
+  color: #fff6e2;
+  letter-spacing: .03em;
+  background: linear-gradient(154deg, #284b4cf7, #102a30fa);
+  box-shadow: 0 2px 4px #1a16183d, 0 5px 15px #16141729, inset 0 1px #ffffff16;
 }
 .room-pin:first-child { --pin-x: 20%; --pin-y: 49%; }
 .room-pin:last-child { --pin-x: 80%; --pin-y: 49%; }
 .room-stage:not([data-status="ready"]) .room-pin { top: 47%; left: 50%; }
 .room-stage:not([data-status="ready"]) .room-pin:first-child { top: 62%; left: 27%; }
 .room-stage:not([data-status="ready"]) .room-pin:last-child { top: 62%; left: 73%; }
-.room-pin::after {
+.room-pin::before, .room-pin::after {
   content: "";
   position: absolute;
-  top: calc(100% + 8px);
+  pointer-events: none;
   left: 50%;
-  width: 8px;
-  height: 8px;
-  border: 1px solid #5632118c;
-  background: #ffd37b;
-  transform: translateX(-50%) rotate(45deg);
-  box-shadow: 0 0 10px 3px #ffcb5d96;
-  animation: beacon-bob 2s ease-in-out infinite;
+  translate: -50% 0;
 }
-.room-pin[aria-current], .room-pin[data-near] {
-  color: #242f2b;
-  background: linear-gradient(#fff1b4, #efbd64);
-  border-color: #fff3c7;
+.room-pin::before {
+  top: 100%;
+  height: 12px;
+  width: 1px;
+  background: #f6da9c;
+  box-shadow: 1px 0 1px #33261759;
 }
-/* Keep the opaque brass border separate from the gradient fill. */
+.room-pin::after {
+  top: calc(100% + 10px);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  border: 1px solid #f7ddb1;
+  background: #e5b365;
+  box-shadow: 0 0 0 2px #352e2173;
+  transition: scale .18s ease;
+}
+.room-pin:is([aria-current], [data-near]) {
+  background: linear-gradient(158deg, #f7e6bd, #e0c191);
+  color: #243538;
+  border-color: #fff0ce;
+}
 .room-stage .room-pin { background-clip: padding-box; }
-.room-pin:is([aria-current], [data-near]) svg { color: #604216; }
-.room-pin[data-near] { box-shadow: 0 0 0 3px #fdf4ce80, 0 0 22px #ffc75b; }
+.room-pin:is([aria-current], [data-near]) svg { color: #674c29; }
+.room-pin:is(:hover, :focus-visible, [data-near])::after { scale: 1.35; background: #fff2c5; }
+.room-pin[data-near] { box-shadow: 0 0 0 2px #fff0c675, 0 3px 14px #44321a73; }
 .room-pin sup {
   position: absolute;
   top: -9px;
@@ -352,7 +367,9 @@ body:has(> .campus-crossing) .room-guide-portrait img { visibility: hidden; }
   .room-building { top: 60px; }
   .campus-room[data-mode="split"] .room-building { display: none; }
   .campus-room[data-mode="split"] .room-surface, .campus-room[data-mode="split"] .room-stations { top: 30px; height: calc(100% - 56px); }
-  .room-pin { min-height: 33px; left: clamp(55px, var(--pin-x), calc(100% - 55px)); }
+  .room-pin::before { height: 7px; }
+  .room-pin::after { top: calc(100% + 6px); }
+  .room-pin { min-height: 34px; left: clamp(55px, var(--pin-x), calc(100% - 55px)); }
   .room-instructions > span { font-size: 11px; }
   .room-instructions { bottom: 11px; }
   .room-ribbon { padding: 8px 12px; }
@@ -381,7 +398,6 @@ body:has(> .campus-crossing) .room-guide-portrait img { visibility: hidden; }
 
 @keyframes enter-room { from { opacity: .08; filter: brightness(1.38); } }
 @keyframes room-title-in { from { opacity: 0; transform: translateY(-12px); } }
-@keyframes beacon-bob { 50% { translate: 0 4px; } }
 @keyframes page-unfold { from { opacity: .2; translate: 0 10px; } }
 @keyframes card-arrival { from { opacity: 0; transform: translateY(8px); } }
 @keyframes stamp { 0% { scale: .69; rotate: -8deg; } 67% { scale: 1.08; rotate: 2deg; } }

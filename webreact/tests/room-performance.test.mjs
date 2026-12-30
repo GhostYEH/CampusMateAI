@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { Color, DynamicDrawUsage, Group, Matrix4 } from "three";
+import { Color, DynamicDrawUsage, Group, Matrix4, Vector3 } from "three";
 import { group, roomKit, roomResources } from "../src/features/campus/rooms/roomKit.js";
 import { fetchGlbBuffer, preloadModels } from "../src/features/campus/modelBuffers.js";
 
@@ -65,6 +65,44 @@ test("a visit reuses primitive resources, never reuses a room's per-instance sta
   assert.equal(first.material, second.material);
   assert.notEqual(first.instanceMatrix, second.instanceMatrix);
   assert.notEqual(first.geometry, draw(roomResources()).geometry);
+});
+
+test("joinery has outward-facing indexed bevels and a matching shadow pass", () => {
+  const resources = roomResources();
+  const box = resources.geometries.box;
+  assert.equal(box.getAttribute("position").count, 24);
+  assert.equal(box.index.count, 44 * 3);
+  const point = i => new Vector3().fromBufferAttribute(box.getAttribute("position"), box.index.getX(i));
+  for (let i = 0; i < box.index.count; i += 3) {
+    const origin = point(i);
+    const normal = point(i + 1).sub(origin).cross(point(i + 2).sub(origin));
+    assert.ok(normal.dot(origin) > 0, "all bevels must face outward");
+  }
+  const root = new Group();
+  const kit = roomKit(root, resources);
+  kit.box(root, "#736141", 0, 0, 0, 2, .25, 4);
+  kit.assemble();
+  assert.equal(root.children[0].customDepthMaterial, resources.depth);
+  assert.ok(resources.shared.has(resources.depth));
+});
+
+test("one joint update can move several nested instance groups", () => {
+  const root = new Group();
+  const kit = roomKit(root);
+  const shoulder = group(root);
+  const elbow = group(shoulder, 1);
+  kit.box(shoulder, "red", .5, 0, 0, 1, .1, .1);
+  kit.box(elbow, "blue", .5, 0, 0, 1, .1, .1);
+  kit.animate(shoulder, (node, angle) => {
+    node.rotation.z = angle;
+    elbow.rotation.z = -angle;
+  }, elbow);
+  const update = kit.assemble();
+  update(Math.PI / 2);
+  const batch = root.children.find(node => node.isInstancedMesh);
+  const matrix = new Matrix4();
+  batch.getMatrixAt(1, matrix);
+  assert.ok(new Vector3().setFromMatrixPosition(matrix).distanceTo(new Vector3(.5, 1, 0)) < 1e-6);
 });
 
 test("model prefetched for travel is shared, and a failed transfer can be retried", async t => {

@@ -42,7 +42,7 @@ export function teachingCourt(models) {
   // desks in metre units, independent of the scale of the distant facade.
   const { shelf, bench, lamp, pile, plant } = furniture(kit);
   const arch = group(trim, 0, 0, 10);
-  const warmth = softLight("#ffab3e", 1.3, .5, true);
+  const warmth = softLight(kit, "#ffab3e", 1.3, .5, true);
   for (const side of [-1, 1]) {
     const bay = group(arch, 2.32 * side);
     box(bay, ivory, side * .9, -.044, .37, 3.52, .17, 2.52);

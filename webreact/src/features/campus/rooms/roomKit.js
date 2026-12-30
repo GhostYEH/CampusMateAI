@@ -1,16 +1,17 @@
 import * as THREE from "three";
-import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { interleaveAttributes } from "three/addons/utils/BufferGeometryUtils.js";
+import { blade, finishSurfaces, joineryBox, shapeEdges, surfaceSample } from "./joinery.js";
 
 export const tau = Math.PI * 2;
-export const brass = "#e9ad51";
-export const gold = "#ffd684";
-export const walnut = "#683e30";
-export const wood = "#aa6740";
-export const oak = "#d89655";
-export const ink = "#243941";
-export const ivory = "#fff1cb";
-export const teal = "#216761";
-export const binding = ["#c05b40", "#376583", "#e6ac48", "#2e8479", "#8d5364", "#f3d49c"];
+export const brass = "#b5894c";
+export const gold = "#e3c080";
+export const walnut = "#4d3129";
+export const wood = "#89563b";
+export const oak = "#b88658";
+export const ink = "#1f3339";
+export const ivory = "#efe3c6";
+export const teal = "#255650";
+export const binding = ["#773f37", "#334b5b", "#b1824d", "#345950", "#53363c", "#c9b58e"];
 
 export function group(parent, x = 0, y = 0, z = 0, yaw = 0) {
   const node = new THREE.Group();
@@ -25,33 +26,46 @@ export function group(parent, x = 0, y = 0, z = 0, yaw = 0) {
 export function roomResources() {
   // Closed solids have no visible interior. Keep both shadow faces, and
   // retain double-sided colour on the open ends of the half-circle arches.
+  const map = surfaceSample();
   const solid = new THREE.MeshStandardMaterial({
-    shadowSide: THREE.DoubleSide, vertexColors: true, roughness: .74, metalness: .06,
+    map, shadowSide: THREE.DoubleSide, roughness: .76, metalness: .045,
   });
+  solid.onBeforeCompile = shader => finishSurfaces(shader, brass, gold);
+  const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
+  depth.onBeforeCompile = shapeEdges;
   const open = new THREE.MeshStandardMaterial({
-    side: THREE.DoubleSide, vertexColors: true, roughness: .58, metalness: .04,
+    side: THREE.DoubleSide, roughness: .58, metalness: .04,
   });
-  const lit = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, vertexColors: true });
+  const lit = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, toneMapped: false });
   const geometries = {
-    // A small physical bevel catches highlights on desks, frames and books.
-    // It is subtle enough to keep the hand-built campus language while
-    // removing the harsh computer-cut silhouette on close camera passes.
-    box: new RoundedBoxGeometry(1, 1, 1, 3, .055),
-    post: new THREE.CylinderGeometry(1, 1, 1, 32),
-    taper: new THREE.CylinderGeometry(.68, 1, 1, 24),
-    cone: new THREE.ConeGeometry(1, 1, 20),
-    sphere: new THREE.SphereGeometry(1, 24, 16),
-    leaf: new THREE.DodecahedronGeometry(1),
+    box: joineryBox(),
+    post: new THREE.CylinderGeometry(1, 1, 1, 36),
+    taper: new THREE.CylinderGeometry(.68, 1, 1, 32),
+    cone: new THREE.ConeGeometry(1, 1, 32),
+    sphere: new THREE.SphereGeometry(1, 20, 12),
+    blade: blade(),
+    leaf: new THREE.IcosahedronGeometry(1, 1),
     gem: new THREE.OctahedronGeometry(1),
-    ring: new THREE.TorusGeometry(1, .05, 6, 48),
-    arc: new THREE.TorusGeometry(1, .062, 8, 48, Math.PI),
+    ring: new THREE.TorusGeometry(1, .029, 8, 72),
+    arc: new THREE.TorusGeometry(1, .062, 10, 64, Math.PI),
   };
-  const shared = new Set([solid, open, lit, ...Object.values(geometries)]);
-  return { solid, open, lit, geometries, shared };
+  // For the fixed primitives the GPU always fetches the same vertex data
+  // together. Interleave it once. Animated matrices keep their own stream.
+  for (const geometry of Object.values(geometries)) {
+    const fields = Object.keys(geometry.attributes);
+    const packed = interleaveAttributes(Object.values(geometry.attributes));
+    fields.forEach((name, index) => geometry.setAttribute(name, packed[index]));
+  }
+  // All unbent planes share a single four-vertex receiver. Point sprites,
+  // contact shadows and the two pendant halos use the same radial mask.
+  const plane = new THREE.PlaneGeometry();
+  const radial = lightMask();
+  const shared = new Set([map, plane, radial, solid, depth, open, lit, ...Object.values(geometries)]);
+  return { solid, depth, open, lit, geometries, plane, radial, shared };
 }
 
 export function roomKit(root, resources = roomResources()) {
-  const { solid, open, lit, geometries } = resources;
+  const { solid, depth, open, lit, geometries } = resources;
   const parts = [];
   const movement = [];
   const moving = new Set([root]);
@@ -61,13 +75,16 @@ export function roomKit(root, resources = roomResources()) {
   function piece(parent, shape, color, x, y, z, a, b, c, glow) {
     const node = group(parent, x, y, z);
     node.scale.set(a, b, c);
-    parts.push({ node, geometry: geometries[shape], color, material: glow ? lit : shape === "arc" ? open : solid });
+    parts.push({ node, geometry: geometries[shape], color, material: glow ? lit : shape === "arc" || shape === "blade" ? open : solid });
     return node;
   }
   const { box, post, ball, ring, rod } = solidShapes(piece);
-  function animate(node, update) {
+  // A shared update (e.g. an articulated arm) may move several pivots.
+  // Never bake their relative rotations into the parent instance batch.
+  function animate(node, update, ...pivots) {
     movement.push(time => update(node, time));
     moving.add(node);
+    for (const pivot of pivots) moving.add(pivot);
     return node;
   }
   function assemble() {
@@ -92,6 +109,7 @@ export function roomKit(root, resources = roomResources()) {
     function createBatch(parent, { geometry, material }, count) {
       const mesh = new THREE.InstancedMesh(geometry, material, count);
       mesh.castShadow = mesh.receiveShadow = material !== lit;
+      if (geometry === geometries.box && mesh.castShadow) mesh.customDepthMaterial = depth;
       parent.add(mesh);
       return mesh;
     }
@@ -102,13 +120,13 @@ export function roomKit(root, resources = roomResources()) {
       // clockwork and hanging plants. Their colours never need re-uploading.
       const small = new Set();
       for (const [parent, items] of byParent) {
-        if (parent !== root && items.length <= 32) small.add(parent);
+        if (parent !== root && items.length <= 64) small.add(parent);
       }
       const groups = [];
       let count = 0;
       for (const [parent, items] of byParent) {
         inverse.copy(parent.matrixWorld).invert();
-        if (small.size >= 3 && small.has(parent)) {
+        if (small.size >= 2 && small.has(parent)) {
           const parts = items.map(part => ({
             local: new THREE.Matrix4().multiplyMatrices(inverse, part.node.matrixWorld),
             color: new THREE.Color(part.color),
@@ -180,7 +198,7 @@ export function roomKit(root, resources = roomResources()) {
       syncBatches();
     };
   }
-  return { random, box, post, ball, ring, rod, animate, assemble };
+  return { random, box, post, ball, ring, rod, animate, assemble, plane: resources.plane, radial: resources.radial };
 }
 
 // The outdoor masonry baker consumes the same dimensions as the instanced room kit.
@@ -203,23 +221,7 @@ export function solidShapes(piece) {
   return { box, post, ball, ring, rod };
 }
 
-// Thin painted details on the easels and work surfaces. These surfaces are
-// local, deterministic canvas textures, including when the app is offline.
-export function painting(parent, x, y, z, width, height, draw) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 768;
-  canvas.height = Math.round(canvas.width * height / width);
-  draw(canvas.getContext("2d"), canvas.width, canvas.height);
-  const map = new THREE.CanvasTexture(canvas);
-  map.colorSpace = THREE.SRGBColorSpace;
-  map.anisotropy = 4;
-  const plane = new THREE.Mesh(new THREE.PlaneGeometry(width, height), new THREE.MeshBasicMaterial({ map, transparent: true }));
-  plane.position.set(x, y, z);
-  parent.add(plane);
-  return plane;
-}
-
-export function softLight(color, size, strength, additive = false) {
+function lightMask() {
   const side = 48;
   const data = new Uint8Array(side * side * 4);
   for (let i = 0; i < side * side; i++) {
@@ -230,7 +232,13 @@ export function softLight(color, size, strength, additive = false) {
   const map = new THREE.DataTexture(data, side, side);
   map.magFilter = map.minFilter = THREE.LinearFilter;
   map.needsUpdate = true;
-  const material = new THREE.MeshBasicMaterial({ color, map, transparent: true, opacity: strength, depthWrite: false,
+  return map;
+}
+
+export function softLight({ plane, radial }, color, size, strength, additive = false) {
+  const material = new THREE.MeshBasicMaterial({ color, map: radial, transparent: true, opacity: strength, depthWrite: false,
     blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending });
-  return new THREE.Mesh(new THREE.PlaneGeometry(size, size), material);
+  const mesh = new THREE.Mesh(plane, material);
+  mesh.scale.set(size, size, 1);
+  return mesh;
 }

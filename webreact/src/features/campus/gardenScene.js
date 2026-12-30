@@ -1295,6 +1295,7 @@ export async function buildGarden(signal) {
       if (!node.isMesh && !node.isLine && !node.isPoints) return;
       resources.add(node.geometry);
       resources.add(node.material);
+      if (node.customDepthMaterial) resources.add(node.customDepthMaterial);
       if (node.material.map) resources.add(node.material.map);
     });
     resources.forEach(resource => resource.dispose());

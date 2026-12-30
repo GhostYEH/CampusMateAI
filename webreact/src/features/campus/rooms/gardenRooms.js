@@ -114,9 +114,9 @@ function hangingGarden(wall, kit, furniture) {
       const length = 4 + Math.floor(random() * 10);
       const vine = group(wall, x, 7.8 - j * .207, .35);
       for (let k = 0; k < length; k++) {
-        const leaf = ball(vine, k >= length - 2 ? "#e4b5ef" : k % 2 ? "#9dc455" : "#569348",
-          Math.sin(k) * .133, -k * .198, .01, .207, .29, .104, "leaf");
-        leaf.rotation.z = k % 2 ? .75 : -.74;
+        const leaf = ball(vine, k >= length - 2 ? "#aac88a" : k % 2 ? "#829d57" : "#386c49",
+          Math.sin(k) * .081, -k * .198, .01, .13, .231, .11, "blade");
+        leaf.rotation.z = Math.PI + (k % 2 ? .75 : -.74);
       }
       animate(vine, (node,t) => { node.rotation.z = Math.sin(t * .92 + x) * .069; });
     }
@@ -128,8 +128,8 @@ function butterfly(scene, kit, side) {
   const body = group(scene);
   for (const dir of [-1,1]) {
     const wing = group(body);
-    ball(wing, side < 0 ? "#ffc954" : "#a3e4ff", .13 * dir, 0, 0, .159, .19, .044, "leaf", true);
-    ball(wing, ivory, .094 * dir, -.12, 0, .101, .105, .032, "leaf");
+    ball(wing, side < 0 ? "#e8a244" : "#96c4d8", .079 * dir, 0, 0, .093, .111, .029, "leaf");
+    ball(wing, ivory, .056 * dir, -.066, 0, .062, .061, .024, "leaf");
     animate(wing, (node,t) => { node.rotation.y = dir * (.48 + .84 * Math.sin(t * 12)); });
   }
   animate(body, (node,t) => {

@@ -27,19 +27,19 @@ function room(id, building, name, icon, accent, cloth, stations) {
 }
 
 export const ROOMS = {
-  lecture: room("lecture", "teaching", "阶梯教室", "PhChalkboardTeacher", "#206859", "#268c7c", [tasks, courses, exams]),
-  board: room("board", "teaching", "委托大厅", "PhClipboardText", "#985027", "#bf5d38", [courses, tasks, mail]),
-  clock: room("clock", "teaching", "钟楼考场", "PhClock", "#795132", "#a26743", [tasks, exams, review]),
-  commons: room("commons", "community", "树下茶座", "PhCoffee", "#a74439", "#ce5b49",
+  lecture: room("lecture", "teaching", "阶梯教室", "PhChalkboardTeacher", "#206859", "#2b534b", [tasks, courses, exams]),
+  board: room("board", "teaching", "委托大厅", "PhClipboardText", "#985027", "#793d32", [courses, tasks, mail]),
+  clock: room("clock", "teaching", "钟楼考场", "PhClock", "#795132", "#75492d", [tasks, exams, review]),
+  commons: room("commons", "community", "树下茶座", "PhCoffee", "#a74439", "#714237",
     [station("发布动态", "PhNotePencil", "/community/create"), forum, station("高校信息", "PhBuildings", "/university")]),
-  post: room("post", "community", "校园邮局", "PhEnvelopeOpen", "#9e4933", "#cb5636", [forum, mail, notices]),
-  lab: room("lab", "lab", "星图室", "PhPlanet", "#404985", "#49609d", [stats, model, forecast]),
-  atelier: room("atelier", "innovation", "机械实验室", "PhRobot", "#176483", "#2587a6", [review, chat, research]),
-  studio: room("studio", "innovation", "研习工作台", "PhLightbulb", "#435593", "#5264a0", [chat, research, notices]),
-  greenhouse: room("greenhouse", "study", "玻璃花房", "PhTree", "#3a704b", "#669657", [plans, study, docs]),
-  archive: room("archive", "study", "藏书阁", "PhBookOpenText", "#42694f", "#4a876c", [study, docs, stats]),
-  quarters: room("quarters", "profile", "阁楼卧室", "PhHouse", "#844765", "#aa5772", [edu, profile, settings]),
-  registrar: room("registrar", "profile", "教务档案室", "PhGraduationCap", "#316079", "#407799",
+  post: room("post", "community", "校园邮局", "PhEnvelopeOpen", "#9e4933", "#883a2a", [forum, mail, notices]),
+  lab: room("lab", "lab", "星图室", "PhPlanet", "#404985", "#313f67", [stats, model, forecast]),
+  atelier: room("atelier", "innovation", "机械实验室", "PhRobot", "#176483", "#285761", [review, chat, research]),
+  studio: room("studio", "innovation", "研习工作台", "PhLightbulb", "#435593", "#374761", [chat, research, notices]),
+  greenhouse: room("greenhouse", "study", "玻璃花房", "PhTree", "#3a704b", "#526c51", [plans, study, docs]),
+  archive: room("archive", "study", "藏书阁", "PhBookOpenText", "#42694f", "#354c41", [study, docs, stats]),
+  quarters: room("quarters", "profile", "阁楼卧室", "PhHouse", "#844765", "#694041", [edu, profile, settings]),
+  registrar: room("registrar", "profile", "教务档案室", "PhGraduationCap", "#316079", "#315056",
     [profile, edu, station("超星学习通", "PhBookOpenText", "/profile/chaoxing")]),
 };
 

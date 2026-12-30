@@ -2,9 +2,9 @@ import * as THREE from "three";
 import { createStudent, loadModels, STUDENT_MODELS } from "../campusAssets.js";
 import { buildInterior } from "./architecture.js";
 import { addStations } from "./exhibits.js";
+import { printShop } from "./printShop.js";
 import { furniture } from "./furniture.js";
 import { roomKit, roomResources, softLight } from "./roomKit.js";
-import { craftRoom } from "./roomCraft.js";
 
 export function disposeTree(root, shared) {
   const resources = new Set();
@@ -26,11 +26,12 @@ export function disposeTree(root, shared) {
 export function buildChamber(scene, resources, room) {
   const interior = new THREE.Group();
   scene.add(interior);
-  const kit = roomKit(interior, resources);
+  const { plate, bind } = printShop(interior);
+  const kit = { ...roomKit(interior, resources), plate };
   const furnishings = furniture(kit);
   const daylight = buildInterior(interior, kit, furnishings, room);
   const stations = addStations(interior, kit, furnishings, room);
-  craftRoom(interior, kit, furnishings, room);
+  bind();
   const animate = kit.assemble();
   return { interior, daylight, stations, animate };
 }
@@ -63,7 +64,7 @@ export async function roomStage(signal) {
     node.castShadow = false;
     node.receiveShadow = true;
   });
-  const shadow = softLight("#29150b", 1.78, .62);
+  const shadow = softLight(resources, "#29150b", 1.78, .62);
   shadow.rotation.x = -Math.PI / 2;
   // Prepare the two input markers with the rest of the room. Creating the
   // untextured shader at handoff would force a synchronous first-use link.
