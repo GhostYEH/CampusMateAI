@@ -6,16 +6,16 @@
 
 2026-10-23 分发范围调整：表情识别训练、评估源码及论文资料仅在本地保留，不随仓库分发。下文对 `ml/expression_recognition/` 的记录描述历史本地工作区，克隆仓库不会取得该目录；客户端部署模型及其运行契约仍随各端工程保留。
 
-统一口径：两项能力都在设备本地推理，画面**不上传服务器、不保存原始图像、不写图像日志**；识别结果只是辅助观察，不代表专注度、心理状态或学习效果。后端不加载任何推理运行时（`backend/requirements.txt` 无 onnxruntime / torch / tensorflow / mindspore / mediapipe），工作区内也没有任何模型权重文件；它只接收端侧算好的结构化信号。
+统一口径：两项能力都在设备本地推理，画面**不上传服务器、不保存原始图像、不写图像日志**；识别结果只是辅助观察，不代表专注度、心理状态或学习效果。后端不加载任何推理运行时（`backend/requirements.txt` 无 onnxruntime / torch / tensorflow / mindspore / mediapipe），只接收端侧算好的结构化信号。Web 课堂的视觉资产随 `webreact/src/features/inquiry/` 打包，移动端资产仍按各端目录和本文件清单管理。
 
 ## 1. 能力与运行时总览
 
 | 能力 | Android | HarmonyOS | 微信小程序 | Web（`webreact/`） |
 | --- | --- | --- | --- | --- |
-| 行为识别 | CameraX + ONNX Runtime（V3.4 单帧、V4 TSM 8 帧，V3.2 回退）；人体检测用打包的 EfficientDet-Lite0 int8 | CameraKit + CoreVisionKit 系统人体检测（无打包模型）+ MindSpore Lite（V3.4、TSM V4） | 未实现 | 未实现 |
-| 表情识别 | CameraX + ML Kit 人脸检测 + LiteRT（resnet18） | CameraKit + CoreVisionKit faceDetector + MindSpore Lite | 微信原生 `createInferenceSession` 本机跑 ONNX；模型不随包分发，需用户配置 HTTPS 下载地址 | 未实现 |
-| 人脸/人体检测 | Android 打包模型或系统能力（见上） | 均为系统 CoreVisionKit 能力，不随应用打包 | 无独立检测环节：整帧中心正方形裁剪后直接送表情分类器（见 §6.1） | — |
-| 成熟度 | 参考实现，资产与契约齐全 | 已实现，V3.2 回退资产缺失（§8.3） | 链路已接入代码，真机模型验证未完成（§6.1） | 零代码（§6.2） |
+| 行为识别 | CameraX + ONNX Runtime（V3.4 单帧、V4 TSM 8 帧，V3.2 回退）；人体检测用打包的 EfficientDet-Lite0 int8 | CameraKit + CoreVisionKit 系统人体检测（无打包模型）+ MindSpore Lite（V3.4、TSM V4） | 未实现 | 姿态、存在、举手、手机附近等可观察证据由 MediaPipe Pose + EfficientDet |
+| 表情识别 | CameraX + ML Kit 人脸检测 + LiteRT（resnet18） | CameraKit + CoreVisionKit faceDetector + MindSpore Lite | 微信原生 `createInferenceSession` 本机跑 ONNX；模型不随包分发，需用户配置 HTTPS 下载地址 | Face Landmarker blendshapes 只显示嘴角、张口、眉部动作，不作为心理或情绪概率 |
+| 人脸/人体检测 | Android 打包模型或系统能力（见上） | 均为系统 CoreVisionKit 能力，不随应用打包 | 无独立检测环节：整帧中心正方形裁剪后直接送表情分类器（见 §6.1） | Face Landmarker、Pose Landmarker Lite、EfficientDet-Lite0，失败时回退 BlazeFace |
+| 成熟度 | 参考实现，资产与契约齐全 | 已实现，V3.2 回退资产缺失（§8.3） | 链路已接入代码，真机模型验证未完成（§6.1） | 在线课堂已接入，需按本节数据和实际摄像头继续验收 |
 
 ## 2. 模型资产（已核验）
 
@@ -199,12 +199,12 @@ CameraKit → CoreVisionKit faceDetector
 
 ### 6.2 Web（`webreact/`）
 
-- 现状是零实现：`webreact/src` 与 `webreact/tests` 中 `getUserMedia` / `mediaDevices` / `expression_signal` / `behavior_summary` 全部零命中；唯一与 "camera" 相关的代码是 `LearningIsland` 里 three.js 的相机对象。
-- `webreact/package-lock.json:895` 出现的 `@mediapipe/tasks-vision@0.10.17` 是 `@react-three/drei@9.122.0` 的**传递依赖**（`package-lock.json:2522`），`webreact/package.json` 并未声明它，业务代码也没有 import。不要据此认为 Web 端已具备人脸检测能力。
-- 若要补齐链路，Web 侧需要新增：摄像头采集与生命周期门控（对齐 §5 的启动条件）、人脸检测与 ROI 裁剪、两套互不复用的预处理（§8.5）、稳定性判定、`expression_signal` 装配上报。
-- 可直接复用的资产：行为侧 `campusmate_behavior_v34.onnx`（5.81 MB）与 `campusmate_tsm_mobilenetv2_v4.onnx`（8.67 MB）本身就是 ONNX，可在 onnxruntime-web（WASM / WebGPU）直接加载，输入形状、softmax 温度与阈值契约按 §3.2 复用。
-- 表情侧没有 Web 可用格式：部署模型只有 Android assets 里那份 `.tflite`，而 `ml/expression_recognition/` 内没有 ONNX 导出脚本（§2.3）。上 Web 需要从 `exports_v2/best_checkpoint.pt` 新增一条导出路线，并把产物的 SHA-256 登记回本文；不要用 `exports_v2/expression_resnet18_full_int8.tflite`（`19685408…`）或 `exports_v2/models_v1_backup/expression_model.tflite`（`c4f6852b…`，旧 clean-v1）冒名替代。
-- Web 若落地，隐私边界必须与移动端一致：浏览器端同样不得把帧或人脸图发往后端，只发 §4.3 的结构化信号。
+- 在线课堂入口 `webreact/src/features/inquiry/ClassroomBar.jsx` 已接入学生自愿开启的本地观察。摄像头默认关闭，帧只进入浏览器 Worker，页面只保留校准、可观察状态、眼睛状态、可见动作和提醒计时，不保存帧、关键点、身份或“专注度分数”。
+- 主模型链路为 Face Landmarker、Pose Landmarker Lite 和 EfficientDet-Lite0。Face Landmarker 产出姿态、眼部开合和 blendshape 动作，Pose 用于举手、局部复查和遮挡辅助，EfficientDet 只作为 person / cell phone 的可观察物体证据。检测到多人、弱光、画面冻结、处理超时或模型失败时会暂停计时。Worker 不可用时才回退到原有 BlazeFace 基础模式。
+- 提醒策略使用个人正面校准。正面睁眼至少 2 秒后才进入观察，连续侧脸或离开画面 20 秒、闭眼 5 秒、低头且手机证据持续 12 秒才提示。低头、举手、表情动作、单独手机或多人入镜都不会单独触发提示。提示由学生自己关闭、暂停或标记误报，操作和答题会打断候选计时。
+- 模型资产和 SHA-256 如下。Face Landmarker `64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff`，Pose Landmarker Lite `59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a`，EfficientDet-Lite0 `2e04c53bfeac0ac2a30c057c7e2a777594ce39baaac35a92f74fb1e8c4fc4e0b`，BlazeFace fallback `b4578f35940bf5a1a655214a1cce5cab13eba73c1297cd78e1a04c2380b0152f`。许可文件见 `webreact/public/assets/classroom-vision-LICENSE.txt`。
+- 可复跑的帧级评测命令是 `node webreact/scripts/evaluate-classroom-vision.mjs --biwi <BIWI目录> --cew <CEW目录>`。该脚本只读本地样本，不上传图像，不把样本放进仓库。当前独立参与者 BIWI 评测为 2,378 帧，明显转头 727 帧，头部方向精确率 96.7%、召回率 76.2%，启用低头和举手保护后精确率 96.9%、召回率 73.3%。CEW 闭眼原图 1,373 帧中，闭眼精确率 96.3%、召回率 84.3%。这些是单帧开发指标，不代表课堂级专注度准确率。
+- 评测和联调入口包括 `node iot-lab/test/focus-vision.mjs <BIWI目录>`、`node iot-lab/test/focus-flow.mjs` 和 `node iot-lab/test/live-flow.mjs`。后者验证同步课堂的跟随学生可以独立预演专注提醒，观察状态不会发送给发起人。Web 端尚未把这些信号上传后端，也不支持开发板直接采集摄像头。
 
 ## 7. 各端源码入口索引
 

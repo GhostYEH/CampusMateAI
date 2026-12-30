@@ -1,23 +1,99 @@
-// Only the four coarse observations leave this module. No frames, landmarks or
-// personal identifiers are retained between samples.
+// Cameras are opt-in. A lesson and its embedded experiment share one device.
 const SAMPLE_MS = 250;
+const STALE_MS = 1200;
+let owner;
 
-async function loadDetector() {
-  const { FaceDetector, FilesetResolver } = await import("@mediapipe/tasks-vision");
-  // The package does not export wasm/* subpaths. Literal URLs let Vite emit
-  // these as local assets, including the classic (non-ESM) loader script.
-  const files = await FilesetResolver.isSimdSupported() ? {
-    wasmLoaderPath: new URL("../../../node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_internal.js", import.meta.url).href,
-    wasmBinaryPath: new URL("../../../node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_internal.wasm", import.meta.url).href,
-  } : {
-    wasmLoaderPath: new URL("../../../node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_nosimd_internal.js", import.meta.url).href,
-    wasmBinaryPath: new URL("../../../node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_nosimd_internal.wasm", import.meta.url).href,
+function modelAssets() {
+  // Vite emits these literal URLs as local files. Never fetch a remote model.
+  return {
+    bundle: new URL("../../../node_modules/@mediapipe/tasks-vision/vision_bundle.mjs", import.meta.url).href,
+    evidence: new URL("./focusEvidence.js", import.meta.url).href,
+    face: new URL("./face_landmarker.task", import.meta.url).href,
+    pose: new URL("./pose_landmarker_lite.task", import.meta.url).href,
+    object: new URL("./efficientdet_lite0_int8.tflite", import.meta.url).href,
+    simd: {
+      wasmLoaderPath: new URL("../../../node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_internal.js", import.meta.url).href,
+      wasmBinaryPath: new URL("../../../node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_internal.wasm", import.meta.url).href,
+    },
+    scalar: {
+      wasmLoaderPath: new URL("../../../node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_nosimd_internal.js", import.meta.url).href,
+      wasmBinaryPath: new URL("../../../node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_nosimd_internal.wasm", import.meta.url).href,
+    },
   };
-  return FaceDetector.createFromOptions(files, {
+}
+
+// At most one frame can be in flight. Aborting also cancels Wasm initialization.
+async function openWorker(signal, assets) {
+  const worker = new Worker(new URL("./visionWorker.js", import.meta.url));
+  let pending;
+  function fail() {
+    pending?.reject(new Error("本地视觉模型不可用"));
+  }
+  function close() {
+    signal.removeEventListener("abort", close);
+    worker.terminate();
+    fail();
+  }
+  function request(data, transfer, timeout) {
+    const timer = setTimeout(fail, timeout);
+    return new Promise((resolve, reject) => {
+      pending = { resolve, reject };
+      worker.postMessage(data, transfer);
+    }).finally(() => {
+      clearTimeout(timer);
+      pending = null;
+    });
+  }
+  worker.onerror = fail;
+  worker.onmessageerror = fail;
+  worker.onmessage = ({ data }) => data.failed ? fail() : pending?.resolve(data);
+  signal.addEventListener("abort", close, { once: true });
+  try {
+    await request({ assets }, [], 20000);
+  } catch (error) {
+    close();
+    throw error;
+  }
+  return {
+    close,
+    async detect(video) {
+      const frame = await createImageBitmap(video);
+      try {
+        if (signal.aborted) return;
+        return (await request({ frame }, [frame], 5000)).sample;
+      } finally {
+        frame.close();
+      }
+    },
+  };
+}
+
+async function loadDetector(signal) {
+  const assets = modelAssets();
+  if (globalThis.Worker && globalThis.OffscreenCanvas && globalThis.createImageBitmap) {
+    try {
+      return await openWorker(signal, assets);
+    } catch {
+      if (signal.aborted) return;
+    }
+  }
+  // Basic mode stays available when workers or the larger models cannot load.
+  const { FaceDetector, FilesetResolver } = await import("@mediapipe/tasks-vision");
+  if (signal.aborted) return;
+  const files = await FilesetResolver.isSimdSupported() ? assets.simd : assets.scalar;
+  const detector = await FaceDetector.createFromOptions(files, {
     baseOptions: { modelAssetPath: new URL("./blaze_face_short_range.tflite", import.meta.url).href, delegate: "CPU" },
     runningMode: "VIDEO",
     minDetectionConfidence: 0.5,
   });
+  return {
+    basic: true,
+    close: () => detector.close(),
+    detect(video, now, light) {
+      const { detections } = detector.detectForVideo(video, now);
+      return cameraObservation(detections, video.videoWidth, video.videoHeight, light);
+    },
+  };
 }
 
 // BlazeFace gives normalized eyes, nose, mouth and ears, in that order.
@@ -48,15 +124,20 @@ export function cameraObservation(detections, width, height, luma) {
   return "unknown";
 }
 
-function frameLuma(context, video) {
+export function frameStats(context, video) {
   context.drawImage(video, 0, 0, 24, 18);
   const { data } = context.getImageData(0, 0, 24, 18);
   context.clearRect(0, 0, 24, 18);
-  let sum = 0;
+  let sum = 0, min = 255, max = 0, signature = 0;
   for (let i = 0; i < data.length; i += 4) {
-    sum += 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+    const luma = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+    sum += luma;
+    min = Math.min(luma, min);
+    max = Math.max(luma, max);
+    signature = (Math.imul(signature, 31) + Math.round(luma)) | 0;
   }
-  return sum / (data.length / 4);
+  const light = sum / (data.length / 4);
+  return { light, signature, usable: usableLight(light) && max - min >= 18 };
 }
 
 function usableLight(luma) {
@@ -74,11 +155,12 @@ function cameraError(error) {
   }
 }
 
-export async function startCamera({ signal, onSample, onError, canObserve = () => true }) {
+export async function startCamera({ signal, onSample, onError, onReady, deviceId, canObserve = () => true }) {
   if (signal.aborted) return;
   if (!globalThis.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
     throw new Error("当前页面无法使用摄像头，请通过 HTTPS 或本机地址打开课堂。");
   }
+  if (owner) throw new Error("此页面已有课堂在使用摄像头，请先关闭原来的提醒。");
   const video = document.createElement("video");
   video.muted = true;
   video.playsInline = true;
@@ -88,10 +170,12 @@ export async function startCamera({ signal, onSample, onError, canObserve = () =
   const context = canvas.getContext("2d", { willReadFrequently: true });
   if (!context) throw new Error("浏览器不支持本地画面分析。");
 
+  owner = signal;
   let stream, detector, timer;
   let stopped = false;
   function stop() {
     stopped = true;
+    if (owner === signal) owner = null;
     signal.removeEventListener("abort", stop);
     clearInterval(timer);
     for (const track of stream?.getTracks() || []) {
@@ -111,44 +195,57 @@ export async function startCamera({ signal, onSample, onError, canObserve = () =
 
   signal.addEventListener("abort", stop, { once: true });
   try {
+    const source = deviceId ? { deviceId: { exact: deviceId } } : { facingMode: "user" };
     stream = await navigator.mediaDevices.getUserMedia({
       audio: false,
-      video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 10 } },
+      video: { ...source, width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 10 } },
     });
-    // Permission requests and model creation cannot be cancelled mid-flight.
-    // Dispose any late resource even if this session has already ended.
+    // Permission requests cannot be cancelled. Dispose even a late stream.
     if (stopped) return stop();
     const [track] = stream.getVideoTracks();
     track.addEventListener("ended", disconnected);
     video.srcObject = stream;
     await video.play();
     if (stopped) return;
-    detector = await loadDetector();
+    detector = await loadDetector(signal);
     if (stopped) return stop();
+    onReady?.({ basic: !!detector.basic, current: track.getSettings?.().deviceId });
 
-    let lastTime = -1;
-    let lastLight, changedAt;
-    timer = setInterval(() => {
+    let lastTime = -1, busy = false;
+    let signature, changedAt, startedAt;
+    timer = setInterval(async () => {
       if (stopped) return;
-      if (document.hidden || !canObserve() || track.muted || video.readyState < 2 || video.currentTime <= lastTime) {
-        onSample("unknown");
+      const now = performance.now();
+      if (document.hidden || !canObserve() || track.muted || video.readyState < 2) {
+        onSample({ quality: "unknown" }, now);
         return;
       }
+      if (busy) {
+        if (now - startedAt > STALE_MS) onSample({ quality: "slow" }, now);
+        return;
+      }
+      if (video.currentTime <= lastTime) return onSample({ quality: "frozen" }, now);
       lastTime = video.currentTime;
+      busy = true;
+      startedAt = now;
       try {
-        const light = frameLuma(context, video);
-        const now = performance.now();
-        // Some drivers repeat a frozen frame while still advancing currentTime.
-        if (light !== lastLight) {
-          lastLight = light;
+        const stats = frameStats(context, video);
+        if (stats.signature !== signature) {
+          signature = stats.signature;
           changedAt = now;
         }
-        if (!usableLight(light) || now - changedAt >= 3000) return onSample("unknown");
-        const { detections } = detector.detectForVideo(video, now);
-        onSample(cameraObservation(detections, video.videoWidth, video.videoHeight, light));
+        if (!stats.usable) return onSample({ quality: "light" }, now);
+        if (now - changedAt >= 3000) return onSample({ quality: "frozen" }, now);
+        const result = await detector.detect(video, now, stats.light);
+        if (stopped) return;
+        if (performance.now() - now > STALE_MS) return onSample({ quality: "slow" }, performance.now());
+        onSample(result, now);
       } catch {
+        if (stopped) return;
         stop();
         onError(new Error("本地画面分析中断，请重新开启观察。"));
+      } finally {
+        busy = false;
       }
     }, SAMPLE_MS);
   } catch (error) {

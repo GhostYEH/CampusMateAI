@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import {fileURLToPath} from 'node:url'
 import {build} from '../../webreact/node_modules/vite/dist/node/index.js'
+import {classroomGeneration} from '../../webreact/scripts/classroom-generation.mjs'
 import {browserTest} from './browser.mjs'
 
 const origin = 'http://127.0.0.1:5174'
@@ -13,9 +14,9 @@ async function buildEntry() {
   const {output} = await build({
     root, configFile: false, publicDir: false, envFile: false, logLevel: 'error',
     esbuild: {jsx: 'automatic'},
-    // Replace only the model. The camera sampler, pose classifier, policy,
-    // React lifecycle and device bridge all run their production code.
-    plugins: [{
+    // Exercise basic mode with a fake detector. The camera sampler, pose
+    // classifier, policy, React lifecycle and device bridge use production code.
+    plugins: [classroomGeneration(), {
       name: 'synthetic-face-landmarks', enforce: 'pre',
       resolveId(id) { if (id === '@mediapipe/tasks-vision') return '\0test-detector' },
       load(id) {
@@ -144,6 +145,7 @@ await browserTest(lab, async page => {
   await page.evaluate(() => {
     // Only the parent sees accelerated time. Leave the board, MQTT and Godot
     // untouched. A moving grey canvas avoids the frozen-frame safeguard.
+    Object.defineProperty(window, 'OffscreenCanvas', {value: undefined})
     const realNow = performance.now.bind(performance)
     const start = realNow()
     performance.now = () => start + 2 * (realNow() - start)
@@ -153,6 +155,8 @@ await browserTest(lab, async page => {
     const draw = setInterval(() => {
       ctx.fillStyle = 'rgb(' + Array(3).fill(shade).join(',') + ')'
       ctx.fillRect(0, 0, canvas.width, canvas.height)
+      ctx.fillStyle = '#141414'
+      ctx.fillRect(0, 0, 60, 60)
       shade = shade >= 200 ? 60 : shade + 3
     }, 40)
     window.synthetic = {

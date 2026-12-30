@@ -199,7 +199,10 @@
   overflow-wrap: anywhere;
   pointer-events: none;
 }
-.hw-follow { padding: 14px 22px; color: #fff; background: #103e39; border-radius: 14px; }
+.hw-follow { padding: 14px 22px; color: #fff; background: #103e39; border-radius: 14px; flex-wrap: wrap; }
+.hw-follow .inquiry-reading { padding: 0; border: 0; }
+.hw-follow .inquiry-reading .inquiry-settings, .hw-follow .inquiry-reading .inquiry-cue { right: 0; left: auto; }
+.hw-follow:has(.inquiry-reading) h1 { margin-right: auto; }
 .hw-follow h1 { font-size: 18px; line-height: 1.5; margin: 0; color: inherit; }
 .hw-board {
   min-width: 0;
@@ -279,6 +282,11 @@
   .hw-task { font-size: 16px; }
   .hw-follow { padding: 10px; }
   .hw-follow h1 { font-size: 15px; }
+  .hw-follow:has(.inquiry-reading) h1 { flex-basis: 100%; }
+  .hw-follow .inquiry-reading { position: static; }
+  .hw-follow { position: relative; }
+  .hw-follow .inquiry-focus { position: static; }
+  .hw-follow .inquiry-reading .inquiry-settings, .hw-follow .inquiry-reading .inquiry-cue { right: 12px; }
   .hw-uid-row { margin: 4px 0 8px; }
   .hw-card-title { margin-bottom: 4px; }
   .hw-identity p { margin: 5px 0 0; }

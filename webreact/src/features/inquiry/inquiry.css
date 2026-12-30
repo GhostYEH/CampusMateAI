@@ -101,7 +101,7 @@
   box-shadow: 0 12px 32px #0f312e2b;
 }
 .hewan-classroom-page .inquiry-bar { border-radius: 14px; }
-.hewan-classroom-page #inquiry-settings { right: -60px; }
+.hewan-classroom-page .inquiry-settings { right: -60px; }
 .inquiry-popover, .inquiry-cue {
   position: absolute;
   z-index: 15;
@@ -123,6 +123,49 @@
 .inquiry-bar .inquiry-popover button:not(:disabled):hover, .inquiry-cue button:hover { background: #e4f4ea; }
 .inquiry-bar .inquiry-popover button[aria-label] { padding: 5px; border: none; }
 .inquiry-info { padding: 9px 10px; margin: 14px 0; border-radius: 8px; background: #eef5ef; font-size: 13px; overflow-wrap: anywhere; }
+.inquiry-settings {
+  width: min(386px, calc(100vw - 24px));
+  max-height: calc(100dvh - 120px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  text-align: left;
+}
+.inquiry-signs, .inquiry-reading-card {
+  margin: 12px 0;
+  border-radius: 10px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.inquiry-signs { display: grid; gap: 7px; }
+.inquiry-signs div { display: flex; justify-content: space-between; gap: 6px; }
+.inquiry-signs dt { color: #46655e; }
+.inquiry-signs dd { margin: 0; font-weight: 600; }
+.inquiry-reading-card { padding: 12px; background: #e7f5ed; }
+.inquiry-reading-card[data-timing="true"] { background: #fff3d8; color: #744606; }
+.inquiry-reading-card span { font-size: 12px; }
+.inquiry-reading-card progress {
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin-top: 9px;
+  accent-color: #11715f;
+}
+.inquiry-reading-card[data-timing="true"] progress { accent-color: #ba7610; }
+.inquiry-reading-card small { font-size: 12px; color: inherit; margin-top: 5px; }
+.inquiry-camera { border-top: 1px solid #deebe4; padding-block: 6px 10px; }
+.inquiry-camera select {
+  flex: 1;
+  min-width: 8em;
+  max-width: 100%;
+  padding: 7px;
+  border-radius: 8px;
+  border: 1px solid #c6dad2;
+  color: inherit;
+  background: white;
+  font: inherit;
+  font-size: 12px;
+}
+.inquiry-bar .inquiry-camera button { border: 0; padding: 6px 4px; color: #0c6557; }
 .inquiry-bar .inquiry-cue {
   display: grid;
   grid-template-columns: 24px minmax(0,1fr);
@@ -148,7 +191,7 @@
   .inquiry-focus, .inquiry-demo .inquiry-tools { position: static; }
   .inquiry-demo .inquiry-tools { gap: 4px; }
   .inquiry-demo .inquiry-tools > button, .inquiry-demo .inquiry-focus > button { padding: 8px 6px; gap: 4px; }
-  .inquiry-popover, .hewan-classroom-page #inquiry-settings { right: 12px; top: calc(100% + 4px); }
+  .inquiry-popover, .hewan-classroom-page .inquiry-settings { right: 12px; top: calc(100% + 4px); }
   .hewan-classroom-page .inquiry-tools { gap: 4px; }
   .hewan-classroom-page .inquiry-tools button { padding: 8px; }
   .inquiry-cue .inquiry-line { grid-column: 1 / -1; }

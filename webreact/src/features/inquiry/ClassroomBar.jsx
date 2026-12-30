@@ -1,13 +1,18 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { BookOpenCheck, Camera, ChevronDown, CirclePause, CirclePlay, EyeOff, History, Lightbulb, NotebookPen, X } from "lucide-react";
 import { createReminder, SNOOZE, validLesson } from "./reminder.js";
+import { FocusIntro, FocusReading } from "./FocusReading.jsx";
 import "./inquiry.css";
 
 const labels = {
   off: "专注提醒", starting: "正在开启", on: "提醒已开启", paused: "提醒已暂停",
 };
-const observations = {
-  front: "可以观察", away: "面部朝向偏侧", missing: "暂未看到人脸", unknown: "画面不确定，暂不判断",
+const prompts = {
+  preview: "提醒预演 · 未开启摄像头",
+  missing: "暂时没看到你，回来时从这里继续",
+  closed: "眼睛闭了一会儿，需要休息一下吗？",
+  phone: "手边有手机，要先放下它继续学习吗？",
+  away: "要不要回到当前任务？",
 };
 
 const steps = ["自主选课", "动手练习", "回看思路"];
@@ -31,11 +36,18 @@ export function ClassroomBar({ frameRef, src, children, selfStudy = false, activ
   const [open, setOpen] = useState(null);
   const [mode, setMode] = useState("off");
   const [status, setStatus] = useState("");
-  const [signal, setSignal] = useState("");
+  const [view, setView] = useState(null);
+  const [camera, setCamera] = useState(null);
+  const [deviceId, setDeviceId] = useState("");
+  const id = useId();
+  const settingsId = activity ? id + "-settings" : "inquiry-settings";
+  const guideId = activity ? id + "-guide" : "inquiry-guide";
+  const interruptedAt = useRef(0);
   const [cue, setCue] = useState(null);
   const panel = useRef(null);
   const guide = useRef(null);
-  const policy = useRef(createReminder());
+  const policy = useRef(null);
+  if (!policy.current) policy.current = createReminder();
   const live = useRef(null);
   const lastHeartbeat = useRef(0);
   const alerting = useRef(false);
@@ -51,7 +63,9 @@ export function ClassroomBar({ frameRef, src, children, selfStudy = false, activ
     if (alerting.current) send("clear");
     alerting.current = false;
     setCue(null);
+    interruptedAt.current = performance.now();
     policy.current.interrupt();
+    setView(null);
   }, [send]);
 
   useEffect(() => {
@@ -66,9 +80,25 @@ export function ClassroomBar({ frameRef, src, children, selfStudy = false, activ
     dismiss();
     setStatus(message);
     setMode("off");
-    setSignal("");
+    setCamera(null);
+    setDeviceId("");
     resumeAt.current = 0;
     policy.current.resetView();
+  }, [dismiss]);
+
+  useEffect(() => {
+    // Inputs outside the frame include live votes, discussion and local study.
+    const active = event => {
+      if (!panel.current?.contains(event.target) && !event.target?.closest?.("[data-desk-key], .inquiry-cue")) dismiss();
+    };
+    document.addEventListener("pointerdown", active);
+    document.addEventListener("keydown", active);
+    document.addEventListener("input", active);
+    return () => {
+      document.removeEventListener("pointerdown", active);
+      document.removeEventListener("keydown", active);
+      document.removeEventListener("input", active);
+    };
   }, [dismiss]);
 
   useEffect(() => {
@@ -79,17 +109,7 @@ export function ClassroomBar({ frameRef, src, children, selfStudy = false, activ
       setLesson(step);
       lastHeartbeat.current = Infinity;
       dismiss();
-      const active = event => {
-        if (!panel.current?.contains(event.target) && !event.target?.closest?.("[data-desk-key]")) dismiss();
-      };
-      document.addEventListener("pointerdown", active);
-      document.addEventListener("keydown", active);
-      document.addEventListener("input", active);
-      return () => {
-        document.removeEventListener("pointerdown", active);
-        document.removeEventListener("keydown", active);
-        document.removeEventListener("input", active);
-      };
+      return;
     }
     const frame = frameRef.current;
     const started = performance.now();
@@ -190,22 +210,35 @@ export function ClassroomBar({ frameRef, src, children, selfStudy = false, activ
       return live.current?.ready && !guide.current && !alerting.current && !document.hidden &&
         performance.now() - lastHeartbeat.current <= 3000;
     }
-    function observe(sample) {
+    async function ready({ basic, current }) {
       if (control.signal.aborted) return;
-      setSignal(sample);
+      setCamera({ basic, current });
+      setMode("on");
+      try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const inputs = devices.filter(d => d.kind === "videoinput" && d.deviceId);
+        if (inputs.length > 1 && !control.signal.aborted) setCamera({ basic, current, inputs });
+      } catch {
+        // Browsers may allow the active stream without listing other cameras.
+      }
+    }
+    function observe(sample, capturedAt) {
+      if (control.signal.aborted || capturedAt <= interruptedAt.current) return;
       if (!canObserve()) {
         policy.current.interrupt();
+        setView(null);
         return;
       }
-      if (policy.current.sample(sample, performance.now())) remind(sample);
+      const triggered = policy.current.sample(sample, capturedAt);
+      const next = policy.current.view();
+      setView(next);
+      if (triggered) remind(next.state);
     }
     import("./camera.js").catch(() => {
       throw new Error("本地摄像头组件加载失败，请刷新后重试。");
     }).then(({ startCamera }) => startCamera({
-      signal: control.signal, onSample: observe, onError: fail, canObserve,
-    })).then(() => {
-      if (!control.signal.aborted) setMode("on");
-    }).catch(fail);
+      signal: control.signal, deviceId, onReady: ready, onSample: observe, onError: fail, canObserve,
+    })).catch(fail);
     function leave() {
       control.abort();
       stop("页面已离开，摄像头已关闭。");
@@ -218,7 +251,7 @@ export function ClassroomBar({ frameRef, src, children, selfStudy = false, activ
       document.removeEventListener("visibilitychange", visibility);
       window.removeEventListener("pagehide", leave);
     };
-  }, [running, remind, stop]);
+  }, [running, deviceId, remind, stop]);
 
   useEffect(() => {
     if (!open) return;
@@ -250,7 +283,7 @@ export function ClassroomBar({ frameRef, src, children, selfStudy = false, activ
 
   function snooze(reason) {
     dismiss();
-    setSignal("");
+    setCamera(null);
     policy.current.resetView();
     const duration = SNOOZE[reason] || 0;
     resumeAt.current = duration ? performance.now() + duration : 0;
@@ -258,8 +291,11 @@ export function ClassroomBar({ frameRef, src, children, selfStudy = false, activ
     setMode("paused");
   }
 
-  function enable() {
+  function enable(nextDevice = deviceId) {
     dismiss();
+    policy.current.resetView();
+    setDeviceId(nextDevice);
+    setCamera(null);
     resumeAt.current = 0;
     setStatus("");
     setMode("starting");
@@ -292,14 +328,14 @@ export function ClassroomBar({ frameRef, src, children, selfStudy = false, activ
     </div>}
     <div className="inquiry-tools" ref={panel}>
       {selfStudy && <button type="button" disabled={!!cue || !(lesson?.ready || lesson?.passed)}
-        aria-expanded={open === "guide"} aria-controls="inquiry-guide" onClick={() => {
-          policy.current.interrupt();
+        aria-expanded={open === "guide"} aria-controls={guideId} onClick={() => {
+          dismiss();
           setOpen(open === "guide" ? null : "guide");
         }}><Lightbulb size={16} />自学提示</button>}
       {!readingTask && <button type="button" disabled={!lesson?.reviewable} onClick={review}>
         <History size={16} />回看{lesson?.actions ? " · " + lesson.actions + " 步" : "过程"}
       </button>}
-      {open === "guide" && lesson && <section id="inquiry-guide" className="inquiry-popover" ref={guide} aria-label="自学提示">
+      {open === "guide" && lesson && <section id={guideId} className="inquiry-popover" ref={guide} aria-label="自学提示">
         <div className="inquiry-line">
           <strong>{lesson.passed ? "练习已通过，回想一下" : "先想一想"}</strong>
           <button type="button" aria-label="关闭提示" onClick={() => setOpen(null)}><X size={16} /></button>
@@ -312,19 +348,27 @@ export function ClassroomBar({ frameRef, src, children, selfStudy = false, activ
           : <small>在「课程」里选想学的内容，转动旋钮选择，按下确认。想用自己的数据练习，可以点「按键测时出题」。</small>}
       </section>}
       <div className="inquiry-focus">
-        <button type="button" className="inquiry-toggle" aria-expanded={open === "focus"} aria-controls="inquiry-settings" onClick={() => setOpen(open === "focus" ? null : "focus")}>
+        <button type="button" className="inquiry-toggle" aria-expanded={open === "focus"} aria-controls={settingsId} onClick={() => setOpen(open === "focus" ? null : "focus")}>
           {running ? <Camera size={16} /> : <EyeOff size={16} />}{labels[mode]}<ChevronDown size={14} />
         </button>
-        {open === "focus" && <section id="inquiry-settings" className="inquiry-popover" aria-label="专注提醒设置">
+        {open === "focus" && <section id={settingsId} className="inquiry-popover inquiry-settings" aria-label="专注提醒设置">
           <div className="inquiry-line"><strong>学习专注提醒</strong><button type="button" aria-label="关闭设置" onClick={() => setOpen(null)}><X size={16} /></button></div>
-          <p>先正对摄像头 2 秒。连续 20 秒侧脸或离开画面，{readingTask
-            ? onCueChange ? "期间没有操作时，屏幕会提示当前任务，已连接的学习旋钮会亮黄灯。" : "期间没有点击或输入，屏幕会提示当前学习步骤。"
-            : "期间没有操作旋钮或作答，灯环会短暂亮黄，屏幕提示当前任务。"}</p>
-          <p>画面仅在本机处理，不录制、不识别身份。低头记笔记也可能被误判，提醒不计入成绩。</p>
-          <div className="inquiry-info" role="status">
-            {status || (mode === "on" ? (!lesson?.ready ? "当前任务暂不提醒" : observations[signal] || "等待画面") :
-              mode === "starting" ? "正在准备本地摄像头…" : "摄像头默认关闭")}
-          </div>
+          {mode === "off" && <FocusIntro linked={!readingTask || !!onCueChange} />}
+          {mode === "on" && lesson?.ready && !cue ? <>
+            <FocusReading view={view} basic={camera?.basic} />
+            <div className="inquiry-line inquiry-camera">
+              {camera?.inputs && <select aria-label="选择摄像头" value={camera.current || deviceId}
+                onChange={event => enable(event.target.value)}>
+                {camera.inputs.map((device, index) => <option key={device.deviceId} value={device.deviceId}>
+                  {device.label || "摄像头 " + (index + 1)}
+                </option>)}
+              </select>}
+              <button type="button" onClick={() => { dismiss(); policy.current.resetView(); }}>重新校准</button>
+            </div>
+          </> : <div className="inquiry-info" role="status">
+            {status || (mode === "starting" ? "正在准备摄像头和本地模型…" :
+              mode === "on" ? "当前任务暂不提醒" : "摄像头默认关闭")}
+          </div>}
           <div className="inquiry-line">
             {running ? <>
               {mode === "on" && <>
@@ -333,13 +377,14 @@ export function ClassroomBar({ frameRef, src, children, selfStudy = false, activ
               </>}
               <button type="button" onClick={() => stop()}>关闭摄像头</button>
             </> : <>
-              <button type="button" className="inquiry-toggle" disabled={!lesson?.ready} onClick={enable}>
+              <button type="button" className="inquiry-toggle" disabled={!lesson?.ready || !!cue} onClick={() => enable()}>
                 <Camera size={15} />{mode === "paused" ? "恢复提醒" : "开启摄像头"}
               </button>
               {mode === "paused" ? <button type="button" onClick={() => stop()}>结束提醒</button> :
                 <button type="button" onClick={() => remind("preview")} disabled={!lesson?.ready || !!cue}><CirclePlay size={15} />预演提醒</button>}
             </>}
           </div>
+          <small>画面仅在本机处理，不录制、不上传、不识别身份。提醒可能误判，不计入成绩。</small>
           {mode === "off" && <small>预演仅测试{readingTask && !onCueChange ? "屏幕提示" : "屏幕和灯环"}，不调用摄像头。</small>}
           {!lesson?.ready && <small>请等当前任务可操作后再开启或预演。</small>}
         </section>}
@@ -349,7 +394,7 @@ export function ClassroomBar({ frameRef, src, children, selfStudy = false, activ
     {cue && <aside className="inquiry-cue" aria-label="课堂提醒">
       <Lightbulb size={22} aria-hidden="true" />
       <div role="status">
-        <strong>{cue === "preview" ? "提醒预演 · 未开启摄像头" : cue === "missing" ? "暂时没看到你，回来时从这里继续" : "要不要回到当前任务？"}</strong>
+        <strong>{prompts[cue]}</strong>
         <p>{lesson?.task || lesson?.title}</p>
       </div>
       <div className="inquiry-line">

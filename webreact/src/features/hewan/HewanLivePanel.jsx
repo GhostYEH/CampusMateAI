@@ -8,6 +8,7 @@ import { useLiveClass } from "./useLiveClass.js";
 import { VirtualClassmates, Notebook } from "./VirtualClassmates.jsx";
 import { recordStep } from "./classmates.js";
 import { SharedLesson, Votes } from "./SharedLesson.jsx";
+import { ClassroomBar } from "../inquiry/ClassroomBar.jsx";
 import "./live.css";
 
 const stateText = {
@@ -160,6 +161,8 @@ function Classroom({ uid, frameRef, src, toolbar }) {
   const practice = guest && practiceId === room.id;
   const follow = guest && !practice;
   const topic = follow ? room.lesson : live.localLesson;
+  const followingTask = follow && live.online && topic?.task && !topic.passed &&
+    room.members.some(member => member.uid === room.host_uid && member.online);
   const scope = follow ? room.id : "local";
   const toggle = (id) => setMuted((current) => ({ ...current, [id]: !current[id] }));
 
@@ -185,6 +188,8 @@ function Classroom({ uid, frameRef, src, toolbar }) {
     {follow ? <header className="hw-follow">
       <h1><Radio size={21} />河湾学苑 · 同步课堂</h1>
       {src && <button className="hw-button" type="button" onClick={() => setPractice(room.id)}>切到个人练习</button>}
+      {/* Guests use only their own screen. Never relay an observation to the host or the hidden lab. */}
+      {followingTask && <ClassroomBar key={room.id + "-" + topic.rev} readingTask={topic.task} />}
     </header> : toolbar}
     <div className="hewan-classroom-content">
       {src && <section className="hw-lab" hidden={follow} aria-label="河湾学苑物联网课堂">
