@@ -99,7 +99,8 @@ def surface_signature(page):
 
 def run():
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(headless=True, args=["--enable-unsafe-swiftshader"])
+        browser = playwright.chromium.launch(headless=True, args=["--enable-unsafe-swiftshader"],
+                                             executable_path=os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH"))
         page = browser.new_page(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
         page.set_default_timeout(20_000)
         errors = []
@@ -109,6 +110,7 @@ def run():
         page.locator(".academy-viewport").wait_for()
         before = assert_controls(page, 1440, 900)
         home_surface = surface_signature(page)
+        assert float(home_surface[2].removesuffix("px")) >= bounds(page, ".floating-nav-glass")["height"] / 2
         tasks = page.locator('.floating-nav-button[aria-label="待办与作业"]')
         tasks.hover()
         assert before == assert_controls(page, 1440, 900), "悬停时导航位置或尺寸变化"
@@ -118,7 +120,8 @@ def run():
         page.wait_for_url("**/tasks")
         page.locator('.room-stage[data-status="ready"]').wait_for()
         assert tasks.get_attribute("aria-current") == "page"
-        assert surface_signature(page) == home_surface
+        room_surface = surface_signature(page)
+        assert room_surface[2] == "12px" and room_surface != home_surface
         page.keyboard.press("Control+k")
         page.locator(".topbar-search input:focus").wait_for()
         assert bounds(page, ".search-wrap")["width"] >= 250
@@ -130,7 +133,7 @@ def run():
         for width, height in [(1439, 900), (1321, 850), (1101, 800), (900, 700),
                               (899, 820), (360, 780), (320, 640), (740, 360), (1440, 900)]:
             assert_controls(page, width, height)
-            assert surface_signature(page) == home_surface
+            assert surface_signature(page) == room_surface
             dock = bounds(page, ".study-summer-dock")
             nav = bounds(page, ".floating-nav")
             assert dock["y"] >= nav["y"] + nav["height"] or dock["y"] + dock["height"] <= nav["y"], (width, dock, nav)

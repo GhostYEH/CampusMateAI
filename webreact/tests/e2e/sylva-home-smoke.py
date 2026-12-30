@@ -475,10 +475,9 @@ def run():
         assert global_nav.get_attribute("data-ogui-tone") is None
         assert global_nav.locator(".floating-nav-glass").count() == 1
         assert global_nav.locator(".sylva-liquid-plate, canvas").count() == 0
-        glass_filter = global_nav.locator(".floating-nav-glass").evaluate(
-            "el => getComputedStyle(el).backdropFilter || getComputedStyle(el).webkitBackdropFilter"
+        assert page.locator(".floating-nav-glass, .topbar-chrome-glass, .campus-journal, .sylva-agent-entry").evaluate_all(
+            "controls => controls.every(el => getComputedStyle(el).backdropFilter === 'none')"
         )
-        assert glass_filter and glass_filter != "none", glass_filter
         nav_color = page.locator(".floating-nav-button").first.evaluate("el => getComputedStyle(el).color")
         assert nav_color and nav_color != "rgba(0, 0, 0, 0)", nav_color
         print(f"global primary navigation color={nav_color}", flush=True)
@@ -508,6 +507,13 @@ def run():
             assert page.locator(".floating-nav").is_visible()
             assert page.locator(".campus-journal").is_visible()
             assert page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
+            assert page.locator(".campus-view-switch > button + button, .academy-zoom button:not(.academy-quality)").evaluate_all(
+                """buttons => buttons.length === 4 && buttons.every(button => {
+                    const {x, y, width, height} = button.getBoundingClientRect();
+                    return width === height && parseFloat(getComputedStyle(button).borderRadius) >= height / 2 &&
+                        button.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+                })"""
+            ), (width, height)
             page.wait_for_function("""() => {
                 const labels = [...document.querySelectorAll('.academy-label:not([hidden])')];
                 return labels.length && labels.every(label => {

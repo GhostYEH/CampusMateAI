@@ -9,6 +9,58 @@ html:has(.sylva-home-page) { scrollbar-gutter: auto; }
   background: #102539;
 }
 
+/* The sandbox and rooms share the header. Only the walking view mounts this viewport. */
+.app-layout.campus-world:has(.academy-viewport[data-status]) {
+  --campus-glass: linear-gradient(138deg, #1b414b, #112f38);
+  --walk-key-size: 42px;
+
+  .topbar :is(.floating-nav-glass, .topbar-chrome-glass) {
+    border-radius: 999px !important;
+  }
+  .topbar :is(.floating-nav, .floating-nav-button, .topbar-notification, .topbar-account, .topbar-search, .search-results button),
+  .campus-controls :is(.campus-journal, .sylva-overview-actions button, .campus-view-switch button),
+  .academy-zoom button, .academy-trip, .academy-instructions, .academy-map-panel header button,
+  .heyu-dialog :is(.heyu-tabs, button) {
+    border-radius: 999px;
+  }
+  :is(.floating-nav-glass, .topbar-chrome-glass, .search-results, .campus-journal, .campus-brief,
+      .campus-view-switch, .campus-time-control, .campus-shortcuts, .sylva-agent-entry) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .campus-view-switch, .campus-shortcuts {
+    padding: 0;
+    background: none;
+    border: none;
+    box-shadow: none;
+  }
+  .campus-view-switch { width: auto; gap: 6px; }
+  .campus-view-switch > button, .sylva-agent-entry {
+    height: var(--walk-key-size);
+    border: 1px solid var(--brass);
+    background: var(--campus-glass);
+    box-shadow: var(--campus-shadow);
+  }
+  .campus-view-switch > button {
+    min-width: var(--walk-key-size);
+    padding: 0 14px;
+  }
+  .campus-view-switch > button + button { width: var(--walk-key-size); padding: 0; }
+  .campus-time-control button { height: 35px; }
+  .campus-time-control button:not([aria-pressed="true"]) { padding: 0; min-width: 35px; }
+  .heyu-guide .heyu-trigger { border-radius: 30%; corner-shape: superellipse(1.45); }
+  .heyu-dialog header > button { width: 30px; flex: none; }
+  .heyu-dialog .heyu-tabs { min-width: 0; }
+  .campus-view-switch > button:hover, .sylva-agent-entry:hover {
+    color: var(--gold);
+    border-color: var(--gold);
+    background: #21505a;
+  }
+  @media (max-width: 899px) {
+    --walk-key-size: 36px;
+    .campus-view-switch > button { padding-inline: 8px; }
+  }
+}
 
 .academy-viewport, .academy-world, .academy-signs, .campus-skylight {
   position: absolute;
@@ -72,7 +124,7 @@ html:has(.sylva-home-page) { scrollbar-gutter: auto; }
   top: 0;
   left: 0;
   min-height: 34px;
-  border-radius: 18px;
+  border-radius: 999px;
   letter-spacing: .045em;
   font-weight: 600;
   background: #103840ee;
@@ -100,14 +152,16 @@ html:has(.sylva-home-page) { scrollbar-gutter: auto; }
   display: block;
   width: 164px;
   padding: 4px 4px 0;
-  border-radius: 15px;
+  border-radius: 31%;
+  corner-shape: superellipse(1.45);
   background: #12393fef;
 }
 .academy-mini > svg, .academy-map-sheet > svg {
   display: block;
   width: 100%;
-  border-radius: 11px;
 }
+.academy-mini > svg { border-radius: 29% 29% 16% 16%; corner-shape: superellipse(1.45); }
+.academy-map-sheet > svg { border-radius: 11px; }
 .academy-map-sheet::after {
   content: "";
   position: absolute;
@@ -127,6 +181,14 @@ html:has(.sylva-home-page) { scrollbar-gutter: auto; }
   color: var(--campus-ink);
   font: bold 10px/1 system-ui;
   pointer-events: none;
+}
+.academy-mini .academy-north {
+  top: 14px;
+  left: 14px;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
 }
 .academy-map-sheet .academy-north {
   display: grid;
@@ -172,7 +234,7 @@ html:has(.sylva-home-page) { scrollbar-gutter: auto; }
   align-items: center;
   gap: 7px;
 }
-.academy-map-caption { height: 30px; padding: 0 6px; font-size: 13px; }
+.academy-map-caption { height: 30px; padding: 0 15px; font-size: 13px; }
 .academy-map-caption svg, .academy-map-panel header > svg, .academy-index svg { color: var(--gold); }
 .academy-map-caption kbd {
   margin-left: auto;
@@ -273,8 +335,8 @@ html:has(.academy-map-dialog[open]) { overflow: hidden; }
   display: flex;
   gap: 8px;
 }
-.academy-zoom button { width: 42px; padding: 0; }
-.academy-zoom .academy-quality { width: 3.8em; font-size: 13px; font-weight: 600; color: var(--gold); }
+.academy-zoom button { width: var(--walk-key-size); min-height: var(--walk-key-size); padding: 0; }
+.academy-zoom .academy-quality { width: auto; padding-inline: 16px; font-size: 13px; font-weight: 600; color: var(--gold); }
 .academy-instructions { bottom: 22px; left: var(--campus-margin); font-size: 13px; }
 .academy-instructions span { color: var(--gold); max-width: 8em; text-overflow: ellipsis; overflow: hidden; }
 .academy-trip { bottom: 100px; left: 50%; translate: -50%; }
@@ -479,22 +541,20 @@ html:has(.academy-map-dialog[open]) { overflow: hidden; }
   gap: 6px;
 }
 
+.campus-shortcuts { gap: 8px; }
 .campus-shortcuts .sylva-agent-entry {
-  height: 36px;
-  padding: 0 10px;
+  padding: 0 clamp(9px, 3vw - 24px, 13px);
   gap: 5px;
   display: inline-flex;
   align-items: center;
-  border: 0;
-  border-radius: 7px;
+  justify-content: center;
+  border-radius: 999px;
   color: var(--campus-ink);
-  background: transparent;
   font-size: 13px;
   white-space: nowrap;
 }
 .campus-shortcuts .sylva-agent-entry span { color: var(--gold); display: inline-flex; }
 .campus-shortcuts .sylva-agent-entry svg { width: 19px; }
-.campus-shortcuts .sylva-agent-entry:hover { background: #ffffff23; }
 /* Tour mode */
 .campus-scene-fallback,
 .campus-hint {
@@ -570,15 +630,25 @@ html:has(.academy-map-dialog[open]) { overflow: hidden; }
     gap: 0;
     padding: 5px;
   }
-  .campus-shortcuts .sylva-agent-entry { flex: 1; flex-direction: column; font-size: 11px; padding: 0; height: 47px; gap: 0; }
+  .campus-shortcuts { gap: 6px; }
+  .campus-shortcuts .sylva-agent-entry {
+    flex: 1;
+    flex-direction: column;
+    font-size: 11px;
+    padding: 0;
+    min-height: 56px;
+    gap: 0;
+    border-radius: 32%;
+    corner-shape: superellipse(1.45);
+  }
   .academy-radar { top: 63px; }
   .academy-viewport .academy-mini { width: 108px; padding: 3px 3px 0; }
-  .academy-map-caption { height: 24px; justify-content: center; font-size: 11px; }
+  .academy-map-caption { height: 24px; padding: 0 6px; justify-content: center; font-size: 11px; }
   .academy-map-caption kbd { display: none; }
-  .academy-mini .academy-north { left: 6px; top: 6px; padding: 2px 3px; font-size: 9px; }
+  .academy-mini .academy-north { left: 9px; top: 9px; padding: 2px 3px; font-size: 9px; }
   .academy-viewport .academy-label { padding: 0 10px; font-size: 12px; min-height: 30px; gap: 4px; }
   .academy-zoom { bottom: 245px; right: 16px; gap: 6px; }
-  .academy-zoom button { width: 34px; min-height: 34px; }
+  .academy-zoom .academy-quality { padding-inline: 12px; }
   .academy-trip { bottom: 292px; }
   .campus-hint { display: none; }
   .campus-focus-bar { max-width: 100%; gap: 4px; font-size: 12px; }
