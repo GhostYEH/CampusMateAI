@@ -135,10 +135,35 @@ test("a weak landscape phone needs two different hands at the same box", () => {
   assert.equal(detected(), false);
   pose[20] = point(0.6, 0.71);
   assert.equal(detected(), true);
-  device.categories[0].score = 0.25;
+  device.categories[0].score = 0.24;
   assert.equal(detected(), false);
   device.categories[0] = { categoryName: "book", score: 0.99 };
   assert.equal(detected(), false);
+});
+
+test("an edge-on phone needs a narrow box with opposing grips and can be disabled independently", () => {
+  const pose = body();
+  const box = { originX: 240, originY: 320, width: 160, height: 54 };
+  const device = { boundingBox: box, categories: [{ categoryName: "cell phone", score: 0.29 }] };
+  const detect = (enabled = true) => sceneEvidence(eyes(), { landmarks: [pose] },
+    { detections: [person, device] }, width, height, null, enabled);
+  pose[19] = point(0.39, 0.72);
+  pose[20] = point(0.61, 0.72);
+  assert.equal(detect().phone, true);
+  assert.equal(detect(false).phone, false);
+  assert.equal(detect(false).handVisible, true);
+  assert.equal(detect(false).eyes, "open");
+  pose[20] = point(0.49, 0.72);
+  assert.equal(detect().phone, false);
+  pose[20] = point(0.51, 0.72);
+  pose[19] = point(0.49, 0.72);
+  assert.equal(detect().phone, false);
+  pose[19] = point(0.39, 0.72);
+  pose[20] = point(0.61, 0.72);
+  box.height = 110;
+  assert.equal(detect().phone, false);
+  Object.assign(box, { originX: 120, width: 400, height: 70 });
+  assert.equal(detect().phone, false);
 });
 
 test("an eyeglass-sized box or upright writing tool under a deeply bowed head is not phone evidence", () => {

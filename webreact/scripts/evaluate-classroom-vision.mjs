@@ -1,15 +1,19 @@
 // Frame-level diagnostics only. No camera, uploads, stored predictions or downloads.
-// node webreact/scripts/evaluate-classroom-vision.mjs --biwi <biwi_head_pose> --cew <CEW> --sit <archive> [--dev]
+// node webreact/scripts/evaluate-classroom-vision.mjs --biwi <biwi_head_pose> --cew <CEW> --sit <archive> [--dev] [--jobs 2] [--biwi-stride 1] [--canvas-stream]
 import {createHash} from "node:crypto";
 import {readdirSync, readFileSync} from "node:fs";
 import {join} from "node:path";
 import {parseArgs} from "node:util";
 import {withVisionBrowser} from "./classroom-vision-browser.mjs";
 
-const {values: {biwi, cew, sit, dev}} = parseArgs({options: {
+const {values: {biwi, cew, sit, dev, jobs, "biwi-stride": stride, "canvas-stream": stream}} = parseArgs({options: {
   biwi: {type: "string"}, cew: {type: "string"}, sit: {type: "string"}, dev: {type: "boolean", default: false},
+  jobs: {type: "string", default: "1"}, "biwi-stride": {type: "string", default: "5"},
+  "canvas-stream": {type: "boolean", default: false},
 }});
 if (!biwi && !cew && !sit) throw Error("Pass --biwi, --cew or --sit with unpacked local dataset roots.");
+if (stream && !sit) throw Error("--canvas-stream requires --sit");
+if (!/^[1-4]$/.test(jobs) || !/^(1|5)$/.test(stride)) throw Error("Expected --jobs 1..4 and --biwi-stride 1 or 5");
 
 function headFrames() {
   const frames = [];
@@ -19,12 +23,13 @@ function headFrames() {
     const folder = join(biwi, String(i).padStart(2, "0"));
     const files = readdirSync(folder).filter(n => /_rgb\.(jpg|png)$/.test(n)).sort();
     if (!files.length) throw Error("Expected RGB frames in " + folder);
-    for (let j = 0; j < files.length; j += 5) {
+    const subject = ({15: 3, 18: 5, 21: 2, 22: 7})[i] ?? i;
+    for (let j = 0; j < files.length; j += Number(stride)) {
       const path = join(folder, files[j]);
       const rotation = readFileSync(path.replace(/_rgb\.(jpg|png)$/, "_pose.txt"), "utf8").trim().split(/\s+/).map(Number);
       const yaw = Math.atan2(-rotation[6], Math.hypot(rotation[0], rotation[3])) * 180 / Math.PI;
       if (!Number.isFinite(yaw)) throw Error("Invalid rotation matrix");
-      frames.push({path, positive: Math.abs(yaw) >= 35});
+      frames.push({path, subject, positive: Math.abs(yaw) >= 35});
     }
   }
   return frames;
@@ -73,21 +78,34 @@ function homeFrames() {
 
 function report(name, frames, predictions) {
   let tp = 0, fp = 0, positives = 0, abstained = 0;
-  frames.forEach(({positive}, i) => {
+  const subjects = new Map();
+  frames.forEach(({positive, subject}, i) => {
     if (positive) positives++;
     if (predictions[i] === null) abstained++;
     if (predictions[i] === true) positive ? tp++ : fp++;
+    if (subject !== undefined && positive) {
+      const record = subjects.get(subject) ?? {tp: 0, positive: 0};
+      record.positive++;
+      if (predictions[i] === true) record.tp++;
+      subjects.set(subject, record);
+    }
   });
   const ratio = (a, b) => b ? +(a / b).toFixed(4) : null;
   console.log(name, {frames: frames.length, positives, abstained, tp, fp, fnIncludingAbstentions: positives - tp,
     precision: ratio(tp, tp + fp), recall: ratio(tp, positives), falsePositiveRate: ratio(fp, frames.length - positives),
     f1: ratio(2 * tp, positives + tp + fp)});
+  if (subjects.size) {
+    const recalls = [...subjects.values()].map(r => r.tp / r.positive);
+    console.log("BIWI participants with turns", subjects.size, "mean/min recall",
+      ratio(recalls.reduce((a, b) => a + b, 0), recalls.length), Math.min(...recalls).toFixed(4));
+  }
 }
 
 async function evaluate(task, frames) {
-  const results = [];
-  await withVisionBrowser(frames, async page => {
-    await page.evaluate(async task => {
+  const results = new Array(frames.length);
+  let next = 0, done = 0;
+  await Promise.all(Array.from({length: Number(jobs)}, () => withVisionBrowser(frames, async page => {
+    await page.evaluate(async ({task, stream}) => {
       const eyes = task === "eyes", home = task === "home";
       const mp = await import("/mp.js");
       const {createFaceModel, measureFace, createVision} = await import("/focusEvidence.js");
@@ -104,19 +122,45 @@ async function evaluate(task, frames) {
       });
       const canvas = new OffscreenCanvas(24, 18);
       const context = canvas.getContext("2d", {willReadFrequently: true});
-      const webcam = new OffscreenCanvas(1, 1);
+      const webcam = stream ? document.createElement("canvas") : new OffscreenCanvas(1, 1);
       const scaleContext = webcam.getContext("2d");
+      // Isolate the browser video conversion step. One new stream per
+      // still prevents accidentally measuring the preceding image.
+      async function asVideo(image) {
+        const video = document.createElement("video");
+        video.muted = true;
+        video.playsInline = true;
+        const capture = webcam.captureStream(0);
+        const track = capture.getVideoTracks()[0];
+        let timer;
+        try {
+          video.srcObject = capture;
+          const ready = video.play();
+          scaleContext.drawImage(image, 0, 0, webcam.width, webcam.height);
+          track.requestFrame();
+          await Promise.race([ready, new Promise((_, reject) => {
+            timer = setTimeout(() => reject(Error("No first video frame")), 3000);
+          })]);
+          return await createImageBitmap(video);
+        } finally {
+          clearTimeout(timer);
+          track.stop();
+          video.srcObject = null;
+        }
+      }
       window.predict = async index => {
         const image = await createImageBitmap(await (await fetch("/frame/" + index)).blob());
+        let captured;
         const {width, height} = image;
         try {
           if (home) {
             const scale = Math.min(1, 640 / width, 480 / height);
             webcam.width = Math.round(width * scale);
             webcam.height = Math.round(height * scale);
-            scaleContext.drawImage(image, 0, 0, webcam.width, webcam.height);
+            if (stream) captured = await asVideo(image);
+            else scaleContext.drawImage(image, 0, 0, webcam.width, webcam.height);
           }
-          const frame = home ? webcam : image;
+          const frame = captured ?? (home ? webcam : image);
           const {usable, light} = frameStats(context, frame);
           if (eyes) {
             const state = usable && measureFace(model.detect(frame), width, height)?.eyes;
@@ -127,6 +171,7 @@ async function evaluate(task, frames) {
           const sample = usable ? model(frame) : {quality: "light"};
           const state = observation(sample);
           if (home) return {
+            state,
             value: state === "phone" ? true : ["front", "closed", "down", "away", "raised"].includes(state) ? false : null,
             ms: performance.now() - start,
           };
@@ -139,32 +184,41 @@ async function evaluate(task, frames) {
             ms: performance.now() - start,
           };
         } finally {
+          captured?.close();
           image.close();
         }
       };
-    }, task);
-    for (let i = 0; i < frames.length; i += 50) {
+    }, {task, stream: task === "home" && stream});
+    while (next < frames.length) {
+      const i = next;
+      next += 50;
       const batch = await page.evaluate(async ([from, to]) => {
         const rows = [];
         for (let i = from; i < to; i++) rows.push(await window.predict(i));
         return rows;
       }, [i, Math.min(frames.length, i + 50)]);
-      results.push(...batch);
-      if (results.length % 500 === 0) console.log("Processed", results.length, "/", frames.length);
+      batch.forEach((row, j) => { results[i + j] = row; });
+      done += batch.length;
+      if (done % 500 === 0) console.log("Processed", done, "/", frames.length);
     }
-  });
+  })));
   if (task === "head") {
     report("BIWI BlazeFace", frames, results.map(x => x.legacy));
     report("BIWI head direction", frames, results.map(x => x.direction));
     console.log("Multiple people", results.filter(x => x.multiple).length);
   }
-  if (task !== "eyes") {
+  if (task !== "eyes" && jobs === "1") {
     const times = results.map(x => x.ms).sort((a, b) => a - b);
     console.log("Inference ms p50/p95", ...[0.5, 0.95].map(q => times[Math.floor(q * times.length)].toFixed(1)));
   }
   if (task === "home") {
     const notes = results.filter((_, i) => frames[i].notes);
     console.log("SiTBehavior reading/writing labeled as phone", notes.filter(x => x.value).length, "/", notes.length);
+    const states = {};
+    results.forEach(({state}, i) => {
+      if (frames[i].positive) states[state] = (states[state] ?? 0) + 1;
+    });
+    console.log("Observed states on all phone-positive images, including abstentions", states);
   }
   const labels = {home: "SiTBehavior head down with handheld phone", eyes: "CEW closed eyes",
     head: "BIWI turn after suppressing notes / raised hand"};
@@ -173,5 +227,11 @@ async function evaluate(task, frames) {
 
 console.log(dev ? "Development" : "Test", "single images, without personal calibration or reminder timing");
 if (cew) await evaluate("eyes", eyeFrames());
-if (biwi) await evaluate("head", headFrames());
-if (sit) await evaluate("home", homeFrames());
+if (biwi) {
+  console.log("BIWI file stride", stride);
+  await evaluate("head", headFrames());
+}
+if (sit) {
+  console.log("SiTBehavior input", stream ? "canvas stream (one still per video)" : "direct canvas");
+  await evaluate("home", homeFrames());
+}

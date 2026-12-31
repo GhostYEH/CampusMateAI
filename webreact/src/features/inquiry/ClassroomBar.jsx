@@ -1,17 +1,17 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { BookOpenCheck, Camera, ChevronDown, CirclePause, CirclePlay, EyeOff, History, Lightbulb, NotebookPen, X } from "lucide-react";
 import { createReminder, SNOOZE, validLesson } from "./reminder.js";
-import { FocusIntro, FocusReading } from "./FocusReading.jsx";
+import { CameraPreview, FocusIntro, FocusReading } from "./FocusReading.jsx";
 import "./inquiry.css";
 
 const labels = {
-  off: "专注提醒", starting: "正在开启", on: "提醒已开启", paused: "提醒已暂停",
+  off: "专注提醒", starting: "正在开启", calibrating: "等待校准", on: "提醒已开启", paused: "提醒已暂停",
 };
 const prompts = {
   preview: "提醒预演 · 未开启摄像头",
   missing: "暂时没看到你，回来时从这里继续",
   closed: "眼睛闭了一会儿，需要休息一下吗？",
-  phone: "手边有手机，要先放下它继续学习吗？",
+  phone: "如果暂时用不到手机，先放下它继续学习吧。",
   away: "要不要回到当前任务？",
 };
 
@@ -39,6 +39,10 @@ export function ClassroomBar({ frameRef, src, children, selfStudy = false, activ
   const [view, setView] = useState(null);
   const [camera, setCamera] = useState(null);
   const [deviceId, setDeviceId] = useState("");
+  const [phoneEnabled, setPhoneEnabled] = useState(true);
+  // The running camera reads this per frame. Changing only the phone
+  // preference must not restart the stream or discard calibration.
+  const checkPhone = useRef(true);
   const id = useId();
   const settingsId = activity ? id + "-settings" : "inquiry-settings";
   const guideId = activity ? id + "-guide" : "inquiry-guide";
@@ -67,6 +71,17 @@ export function ClassroomBar({ frameRef, src, children, selfStudy = false, activ
     policy.current.interrupt();
     setView(null);
   }, [send]);
+
+  const checkPosition = useCallback(target => {
+    // Discard an in-flight frame captured before the requested action.
+    interruptedAt.current = performance.now();
+    policy.current.checkPosition(target, interruptedAt.current);
+    setView(policy.current.view());
+  }, []);
+
+  useEffect(() => {
+    if (open !== "focus" && policy.current.view()?.check) checkPosition(null);
+  }, [open, checkPosition]);
 
   useEffect(() => {
     if (dialActivity) dismiss();
@@ -196,7 +211,8 @@ export function ClassroomBar({ frameRef, src, children, selfStudy = false, activ
   useEffect(() => {
     if (collapsed) { stop(); setOpen(null); }
   }, [collapsed, stop]);
-  const running = !collapsed && (mode === "starting" || mode === "on");
+  const observing = mode === "calibrating" || mode === "on";
+  const running = !collapsed && (mode === "starting" || observing);
   useEffect(() => {
     if (!running) return;
     const control = new AbortController();
@@ -210,14 +226,14 @@ export function ClassroomBar({ frameRef, src, children, selfStudy = false, activ
       return live.current?.ready && !guide.current && !alerting.current && !document.hidden &&
         performance.now() - lastHeartbeat.current <= 3000;
     }
-    async function ready({ basic, current }) {
+    async function ready({ basic, current, stream }) {
       if (control.signal.aborted) return;
-      setCamera({ basic, current });
-      setMode("on");
+      setCamera({ basic, current, stream });
+      setMode("calibrating");
       try {
         const devices = await navigator.mediaDevices.enumerateDevices();
         const inputs = devices.filter(d => d.kind === "videoinput" && d.deviceId);
-        if (inputs.length > 1 && !control.signal.aborted) setCamera({ basic, current, inputs });
+        if (inputs.length > 1 && !control.signal.aborted) setCamera({ basic, current, stream, inputs });
       } catch {
         // Browsers may allow the active stream without listing other cameras.
       }
@@ -229,8 +245,10 @@ export function ClassroomBar({ frameRef, src, children, selfStudy = false, activ
         setView(null);
         return;
       }
+      const wasReady = policy.current.view()?.ready;
       const triggered = policy.current.sample(sample, capturedAt);
       const next = policy.current.view();
+      if (!wasReady && next.ready) setMode("on");
       setView(next);
       if (triggered) remind(next.state);
     }
@@ -238,6 +256,7 @@ export function ClassroomBar({ frameRef, src, children, selfStudy = false, activ
       throw new Error("本地摄像头组件加载失败，请刷新后重试。");
     }).then(({ startCamera }) => startCamera({
       signal: control.signal, deviceId, onReady: ready, onSample: observe, onError: fail, canObserve,
+      checkPhone: () => checkPhone.current,
     })).catch(fail);
     function leave() {
       control.abort();
@@ -353,9 +372,10 @@ export function ClassroomBar({ frameRef, src, children, selfStudy = false, activ
         </button>
         {open === "focus" && <section id={settingsId} className="inquiry-popover inquiry-settings" aria-label="专注提醒设置">
           <div className="inquiry-line"><strong>学习专注提醒</strong><button type="button" aria-label="关闭设置" onClick={() => setOpen(null)}><X size={16} /></button></div>
-          {mode === "off" && <FocusIntro linked={!readingTask || !!onCueChange} />}
-          {mode === "on" && lesson?.ready && !cue ? <>
-            <FocusReading view={view} basic={camera?.basic} />
+          {mode === "off" && <FocusIntro linked={!readingTask || !!onCueChange} phoneEnabled={phoneEnabled} />}
+          {observing && lesson?.ready && !cue ? <>
+            <FocusReading view={view} basic={camera?.basic} phoneEnabled={phoneEnabled} onCheck={checkPosition} />
+            {camera?.stream && <CameraPreview stream={camera.stream} />}
             <div className="inquiry-line inquiry-camera">
               {camera?.inputs && <select aria-label="选择摄像头" value={camera.current || deviceId}
                 onChange={event => enable(event.target.value)}>
@@ -363,15 +383,27 @@ export function ClassroomBar({ frameRef, src, children, selfStudy = false, activ
                   {device.label || "摄像头 " + (index + 1)}
                 </option>)}
               </select>}
-              <button type="button" onClick={() => { dismiss(); policy.current.resetView(); }}>重新校准</button>
+              <button type="button" onClick={() => {
+                dismiss();
+                policy.current.resetView();
+                setMode("calibrating");
+              }}>重新校准</button>
             </div>
           </> : <div className="inquiry-info" role="status">
             {status || (mode === "starting" ? "正在准备摄像头和本地模型…" :
-              mode === "on" ? "当前任务暂不提醒" : "摄像头默认关闭")}
+              observing ? "当前任务暂不提醒" : "摄像头默认关闭")}
           </div>}
+          {!camera?.basic && (mode === "off" || observing) && <label className="inquiry-phone-option">
+            <input type="checkbox" checked={phoneEnabled} aria-label="手机提醒" onChange={event => {
+              checkPhone.current = event.target.checked;
+              setPhoneEnabled(event.target.checked);
+              dismiss();
+            }} />
+            <span>手机提醒<small>使用计算器或手机查资料时，可单独关闭这项提醒。</small></span>
+          </label>}
           <div className="inquiry-line">
             {running ? <>
-              {mode === "on" && <>
+              {observing && <>
                 <button type="button" onClick={() => snooze()}><CirclePause size={15} />暂停</button>
                 <button type="button" onClick={() => snooze("notes")}>记笔记 5 分钟</button>
               </>}

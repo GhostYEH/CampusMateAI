@@ -14,7 +14,7 @@
 | --- | --- | --- | --- | --- |
 | 行为识别 | CameraX + ONNX Runtime（V3.4 单帧、V4 TSM 8 帧，V3.2 回退）；人体检测用打包的 EfficientDet-Lite0 int8 | CameraKit + CoreVisionKit 系统人体检测（无打包模型）+ MindSpore Lite（V3.4、TSM V4） | 未实现 | 姿态、存在、举手、手机附近等可观察证据由 MediaPipe Pose + EfficientDet |
 | 表情识别 | CameraX + ML Kit 人脸检测 + LiteRT（resnet18） | CameraKit + CoreVisionKit faceDetector + MindSpore Lite | 微信原生 `createInferenceSession` 本机跑 ONNX；模型不随包分发，需用户配置 HTTPS 下载地址 | Face Landmarker blendshapes 只显示嘴角、张口、眉部动作，不作为心理或情绪概率 |
-| 人脸/人体检测 | Android 打包模型或系统能力（见上） | 均为系统 CoreVisionKit 能力，不随应用打包 | 无独立检测环节：整帧中心正方形裁剪后直接送表情分类器（见 §6.1） | Face Landmarker、Pose Landmarker Lite、EfficientDet-Lite0，失败时回退 BlazeFace |
+| 人脸/人体检测 | Android 打包模型或系统能力（见上） | 均为系统 CoreVisionKit 能力，不随应用打包 | 无独立检测环节：整帧中心正方形裁剪后直接送表情分类器（见 §6.1） | Face Landmarker、Pose Landmarker Lite、EfficientDet-Lite2，失败时回退 BlazeFace |
 | 成熟度 | 参考实现，资产与契约齐全 | 已实现，V3.2 回退资产缺失（§8.3） | 链路已接入代码，真机模型验证未完成（§6.1） | 在线课堂已接入，需按本节数据和实际摄像头继续验收 |
 
 ## 2. 模型资产（已核验）
@@ -199,12 +199,66 @@ CameraKit → CoreVisionKit faceDetector
 
 ### 6.2 Web（`webreact/`）
 
-- 在线课堂入口 `webreact/src/features/inquiry/ClassroomBar.jsx` 已接入学生自愿开启的本地观察。摄像头默认关闭，帧只进入浏览器 Worker，页面只保留校准、可观察状态、眼睛状态、可见动作和提醒计时，不保存帧、关键点、身份或“专注度分数”。
-- 主模型链路为 Face Landmarker、Pose Landmarker Lite 和 EfficientDet-Lite0。Face Landmarker 产出姿态、眼部开合和 blendshape 动作，Pose 用于举手、局部复查和遮挡辅助，EfficientDet 只作为 person / cell phone 的可观察物体证据。检测到多人、弱光、画面冻结、处理超时或模型失败时会暂停计时。Worker 不可用时才回退到原有 BlazeFace 基础模式。
-- 提醒策略使用个人正面校准。正面睁眼至少 2 秒后才进入观察，连续侧脸或离开画面 20 秒、闭眼 5 秒、低头且手机证据持续 12 秒才提示。低头、举手、表情动作、单独手机或多人入镜都不会单独触发提示。提示由学生自己关闭、暂停或标记误报，操作和答题会打断候选计时。
-- 模型资产和 SHA-256 如下。Face Landmarker `64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff`，Pose Landmarker Lite `59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a`，EfficientDet-Lite0 `2e04c53bfeac0ac2a30c057c7e2a777594ce39baaac35a92f74fb1e8c4fc4e0b`，BlazeFace fallback `b4578f35940bf5a1a655214a1cce5cab13eba73c1297cd78e1a04c2380b0152f`。许可文件见 `webreact/public/assets/classroom-vision-LICENSE.txt`。
-- 可复跑的帧级评测命令是 `node webreact/scripts/evaluate-classroom-vision.mjs --biwi <BIWI目录> --cew <CEW目录>`。该脚本只读本地样本，不上传图像，不把样本放进仓库。当前独立参与者 BIWI 评测为 2,378 帧，明显转头 727 帧，头部方向精确率 96.7%、召回率 76.2%，启用低头和举手保护后精确率 96.9%、召回率 73.3%。CEW 闭眼原图 1,373 帧中，闭眼精确率 96.3%、召回率 84.3%。这些是单帧开发指标，不代表课堂级专注度准确率。
-- 评测和联调入口包括 `node iot-lab/test/focus-vision.mjs <BIWI目录>`、`node iot-lab/test/focus-flow.mjs` 和 `node iot-lab/test/live-flow.mjs`。后者验证同步课堂的跟随学生可以独立预演专注提醒，观察状态不会发送给发起人。Web 端尚未把这些信号上传后端，也不支持开发板直接采集摄像头。
+- 在线课堂入口 `webreact/src/features/inquiry/ClassroomBar.jsx` 已接入学生自愿开启的本地观察。摄像头默认关闭，完整模型在浏览器 Worker 推理。学生可主动展开本机镜像预览，复用同一视频流，收起后解绑预览。页面不保存帧、关键点、身份或“专注度分数”。
+- 完整模式使用 Face Landmarker（头部方向、眼部开合和面部动作）、Pose Landmarker Lite（手部与头肩位置）及 EfficientDet-Lite2 int8（人和手机）。手机候选须靠近可见的手，低分的窄横框还需双手分握两端。识别不到人脸时只在头肩关键点一致的明显侧脸上使用姿态补充。主模型初始化失败会尝试 BlazeFace 基础模式，仅观察侧脸和人脸离开。
+- 正面稳定至少 2 秒且采样至少 4 次后校准，闭眼提醒另需先观察到 3 帧正面睁眼。持续侧脸或离开画面 20 秒、闭眼 5 秒、低头且手持疑似手机 12 秒才提醒。单独低头、举手、面部动作、手边有手机均不会触发。弱光、多人、冻结、处理超时和答题等操作会打断累计。保持低头时允许短暂丢失手机框，单次不超过 750 毫秒、累计不超过 2 秒，缺失时段不计时。
+- 支持换摄像头、重新校准、机位自检、单独关闭手机提醒、记笔记和标记误报。用法和现场验收见[在线课堂](aiot-inquiry-classroom.md#专注提醒由学生控制)。本地提醒可联动灯环，识别标签不发送给教师或后端，开发板不直接采集摄像头。
+
+| Web 本地资产 | SHA-256 |
+| --- | --- |
+| Face Landmarker | `64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff` |
+| Pose Landmarker Lite | `59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a` |
+| [EfficientDet-Lite2 int8](https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite2/int8/1/efficientdet_lite2.tflite) | `b3f50554cb0ea559e90328845f7d9ba4d13c8bff372914d24e06bc8bb72fa896` |
+| BlazeFace | `b4578f35940bf5a1a655214a1cce5cab13eba73c1297cd78e1a04c2380b0152f` |
+
+模型来源和许可见 `webreact/public/assets/classroom-vision-LICENSE.txt`。下列数据集分别遵循各自的使用条件，样本和逐人结果不进仓库。
+
+#### 可用于扩充训练或验收的数据集
+
+这些资源解决的是不同子任务，不能直接合并为“专注度”标签。先按人的身份或视频划分，再将动作起止时间转换为本项目的事件格式。下载前核对许可和发布方的使用条件。
+
+| 数据集 | 适合补什么 | 主要限制 |
+| --- | --- | --- |
+| [IMPROVE](https://www.nature.com/articles/s41597-025-05681-7) / [Science Data Bank](https://www.scidb.cn/en/detail?dataSetId=8947f4564a6d4cee95d5676ffcfbf2fb) | 真实在线学习中的手机干扰事件、RGB/眼动和多模态同步 | 120 次约 30 分钟会话、约 2.83 TB，需按数据平台条件申请，部分文件受限 |
+| [在线课堂实时注意力数据集](https://doi.org/10.17632/smzggbnkd2.1) | 人脸、手部、头部姿态、手机使用的特征基线 | 主要发布特征和标签，不是可直接重放的完整摄像头视频，不能检验本地 Worker 帧率 |
+| [Student Concentration HAR](https://www.kaggle.com/datasets/huyhon/student-concentration-har) | 手机、睡觉、饮食和分心的短视频回归 | 片段级类别，机位和人物与本课堂不同，缺少精确动作起止标注 |
+| [CMOSE](https://huggingface.co/datasets/cwuau/CMOSE) | 多人课堂场景和专注标签的一致性分析 | 标签是标注者判断，四级一致率有限，不能当作摄像头真值 |
+| [EduGage v9](https://doi.org/10.6084/m9.figshare.32145994.v9) | 在线讲课中的自评注意困难与眼动、头部信号对齐 | 16 名参与者，包含可穿戴设备和自评，适合研究边界，不适合作为手机动作训练集 |
+| [FL3D](https://www.kaggle.com/datasets/matjazmuc/frame-level-driver-drowsiness-detection-fl3d) / [NITYMED](https://datasets.esdalab.ece.uop.gr/) | 闭眼、打哈欠和微睡眠的帧级补充 | 车内夜间场景，不能代表教室光照和姿态，使用前需确认 CC BY-SA 与原始数据条件 |
+| [UniData webcam behavior](https://www.kaggle.com/datasets/unidpro/web-camera-people-behavior-dataset) | Webcam / 手机拍摄下的行为外观变化 | 许可为 CC BY-NC-ND，不能直接用于参赛产品分发或商业化，需单独审查视频用途 |
+
+#### 帧级评测
+
+表中正例包含所有标注为该动作的图片。无法判断的正例计入漏检。单帧评测不做个人校准或持续计时，不能推算整堂课的提醒效果。
+
+| 数据与判定 | 总帧数 | 正例 | 命中 | 误报 | 精确率 | 召回率 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [BIWI](https://huggingface.co/datasets/ETHZurich/biwi_kinect_head_pose) 侧脸，BlazeFace 基础规则 | 11,852 | 3,621 | 666 | 212 | 75.85% | 18.39% |
+| BIWI 侧脸，头部方向 | 11,852 | 3,621 | 2,754 | 98 | 96.56% | 76.06% |
+| BIWI 侧脸，加入低头和举手保护 | 11,852 | 3,621 | 2,653 | 82 | 97.00% | 73.27% |
+| [CEW](https://www.kaggle.com/datasets/ahamedfarouk/cew-dataset) 双眼闭合，仅人脸模型 | 1,373 | 651 | 549 | 21 | 96.32% | 84.33% |
+| [SiTBehavior](https://www.kaggle.com/datasets/danielsun1974/sitbehavior) 看手机，直接缩放 | 348 | 57 | 26 | 1 | 96.30% | 45.61% |
+| SiTBehavior 看手机，同图转浏览器视频帧 | 348 | 57 | 25 | 2 | 92.59% | 43.86% |
+
+- BIWI 按人划分，序列 01、02、07、08、21、22 用于开发，剩余 16 人全部 RGB 帧用于评测。真值为绝对偏航角至少 35°。保护后按人平均召回率 74.37%，最低为 0。复查最低一组时，画面中有旁人，抽查的 47 个转头帧均因多人入镜暂停判断。表中保留这组漏检。相邻帧高度相关。
+- CEW 仅用未增强原图，按文件名前缀分组取哈希留出。SiTBehavior 用官方 val 开发，test 做回归检查，最长边受 640 × 480 约束。训练集和测试集存在同源文件名前缀且开发中重复检查过测试结果，不能视作独立新学生的盲测。两种输入下，149 张标注为读写且未标注看手机的图均未判为看手机。计算器、遮挡和画面外的手仍是风险。
+- [Student Concentration HAR](https://www.kaggle.com/datasets/huyhon/student-concentration-har) 五类共 106 段测试视频，按媒体时间每 250 毫秒采一帧，共 12,758 帧。逐段重置，无人工补校准。仅 2 段完成校准，21 段手机视频中 9 段至少一帧判为低头手持疑似手机，0 段持续 3 秒，0 段完成校准。全部视频共触发 0 次提醒。片段类别不能代替动作起止标注，低覆盖时没有提示也不能证明低误报。
+- [CMOSE](https://huggingface.co/datasets/cwuau/CMOSE) 的 42,911 对同片段、同参与者标注，四级完全一致率 65.65%，合并为二级后为 77.51%。对 [EduGage v9](https://doi.org/10.6084/m9.figshare.32145994.v9) 的独立分析中，13 名有两类自评的参与者，按头部方向偏移和视线偏移区分自报注意困难的个人内平均 AUC 分别为 0.548 和 0.525，两者的 95% 自助法区间均包含 0.5。两项分析只用于检查标签和推断边界，详见[复现方法](../ml/behavior_recognition/README.md#what-do-the-classroom-labels-measure)。
+
+#### 本地复跑
+
+从仓库根目录运行，数据目录指向已解压的本地副本。图片选项可分开运行，`--dev` 切到开发集，`--jobs` 可选 1–4，BIWI 默认每 5 帧取 1 帧，表中为逐帧。视频脚本读取 `test/<类别>/*.mp4`，统计媒体时间上的结果，不能衡量设备吞吐量。
+
+```powershell
+node webreact/scripts/evaluate-classroom-vision.mjs --biwi $env:BIWI_ROOT --biwi-stride 1 --cew $env:CEW_ROOT --sit $env:SIT_ROOT --jobs 4
+node webreact/scripts/evaluate-classroom-vision.mjs --sit $env:SIT_ROOT --canvas-stream --jobs 3
+node webreact/scripts/evaluate-classroom-clips.mjs --har $env:HAR_ROOT --jobs 4
+node iot-lab/test/focus-vision.mjs $env:BIWI_ROOT
+node iot-lab/test/focus-flow.mjs
+node iot-lab/test/live-flow.mjs
+```
+
+`focus-vision.mjs` 使用真实本地模型和模拟摄像头。单独运行无参版本并设置 `HEWAN_SIT_DIR` 指向 SiTBehavior 根目录，可分别用 `HEWAN_SIT_CUE=phone`、`closed`、`missing` 测试提示流程。训练集静态图加变化的画面角标只用于验证程序行为。真实镜头、教室光线和实体灯环仍需现场验收。
 
 ## 7. 各端源码入口索引
 

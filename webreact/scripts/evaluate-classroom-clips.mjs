@@ -49,8 +49,8 @@ async function setup() {
       const context = canvas.getContext("2d");
       const gate = createFrameGate(), policy = createReminder();
       const row = {clips: 1, frames: 0, visibleFrames: 0, calibrated: 0, handPhone: 0, lookingDownWithPhone: 0,
-        timeForPhone: 0, phoneCues: 0, closedCues: 0, awayCues: 0, missingCues: 0};
-      let calibratedAt;
+        continuous3s: 0, continuous12s: 0, timeForPhone: 0, phoneCues: 0, closedCues: 0, awayCues: 0, missingCues: 0};
+      let calibratedAt, phoneSince;
       for (let ms = 0; ms < duration * 1000; ms += SAMPLE_MS) {
         if (ms) {
           const seeked = waitFor("seeked");
@@ -70,7 +70,14 @@ async function setup() {
           if (ms - calibratedAt >= LIMITS.phone + SAMPLE_MS) row.timeForPhone = 1;
         }
         if (view.phone) row.handPhone = 1;
-        if (view.state === "phone") row.lookingDownWithPhone = 1;
+        // Measure sustained visual evidence even when the clip never
+        // contained the initial calibration. Never bypass it to send a cue.
+        if (view.state === "phone") {
+          phoneSince ??= ms;
+          row.lookingDownWithPhone = 1;
+          if (ms - phoneSince >= 3000) row.continuous3s = 1;
+          if (ms - phoneSince >= 12000) row.continuous12s = 1;
+        } else phoneSince = undefined;
         if (cue) row[view.state + "Cues"]++;
       }
       return row;
@@ -90,9 +97,11 @@ await Promise.all(Array.from({length: Number(jobs)}, () => withVisionBrowser(cli
   while (next < clips.length) {
     const index = next++;
     const row = await page.evaluate(i => window.replay(i), index);
-    const counts = summary[clips[index].label];
+    const label = clips[index].label;
+    const counts = summary[label];
     for (const [name, n] of Object.entries(row)) counts[name] = (counts[name] ?? 0) + n;
     if (++finished % 10 === 0) console.log("Processed", finished, "/", clips.length);
+    if (counts.clips === clips.filter(c => c.label === label).length) console.log(label, JSON.stringify(counts));
   }
 })));
 console.log("Counts by source label. Cues are events. Other columns count clips unless marked as frames.");

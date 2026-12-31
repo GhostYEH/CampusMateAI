@@ -60,7 +60,7 @@ const RIGHT_HAND = [16, 18, 20, 22];
 function phoneAtHand(detections, pose, width, height, pitch, crop) {
   return detections.some(({ categories, boundingBox: box }) => {
     const top = categories?.[0];
-    if (!box || top?.categoryName !== "cell phone" || !(top.score >= 0.35 && top.score <= 1)) return false;
+    if (!box || top?.categoryName !== "cell phone" || !(top.score >= 0.25 && top.score <= 1)) return false;
     const { width: w, height: h } = box;
     const x = box.originX + (crop?.x ?? 0) + w / 2;
     const y = box.originY + (crop?.y ?? 0) + h / 2;
@@ -76,7 +76,17 @@ function phoneAtHand(detections, pose, width, height, pitch, crop) {
     const right = RIGHT_HAND.some(near);
     // A nearly edge-on, landscape phone can score low. Require both hands
     // at the same box to accept it. Crops alone need stronger evidence.
-    if (left && right && w >= width * 0.12 && w >= h * 1.15) return true;
+    if (left && right && w >= width * 0.12 && w >= h * 1.15) {
+      if (top.score >= 0.35) return true;
+      // Only accept a weaker, edge-on detection when the hands grip
+      // opposite ends. Exclude boxes spanning most of a book or desk.
+      if (w < width * 0.15 || w > width * 0.5 || w < h * 2.25) return false;
+      return LEFT_HAND.some(i => near(i) && RIGHT_HAND.some(j => {
+        if (!near(j)) return false;
+        const a = pose[i].x * width - x, b = pose[j].x * width - x;
+        return a * b < 0 && Math.abs(a - b) >= 0.35 * w;
+      }));
+    }
     return (left || right) && top.score >= (crop ? 0.6 : 0.55);
   });
 }
@@ -101,7 +111,7 @@ export function profileTurn(pose, width, height) {
     eyeHeight >= -0.36 && eyeHeight <= 0.06 && vertical(nose) - eyeHeight >= 0.12;
 }
 
-export function sceneEvidence(faces, poses, objects, width, height, crop) {
+export function sceneEvidence(faces, poses, objects, width, height, crop, checkPhone = true) {
   const people = poses.landmarks;
   const detections = objects.detections;
   if (!Array.isArray(people) || !Array.isArray(faces.faceLandmarks) || !Array.isArray(detections)) {
@@ -121,7 +131,7 @@ export function sceneEvidence(faces, poses, objects, width, height, crop) {
     return { quality: mesh.faceLandmarks.length ? "unclear" : "obscured", raised };
   }
   const handVisible = LEFT_HAND.some(i => visible(pose[i])) || RIGHT_HAND.some(i => visible(pose[i]));
-  const phone = handVisible && phoneAtHand(detections, pose, width, height, face.pitch);
+  const phone = checkPhone && handVisible && phoneAtHand(detections, pose, width, height, face.pitch);
   return { quality: "visible", ...face, raised, phone, handVisible };
 }
 
@@ -154,7 +164,7 @@ export async function createVision(vision, files, assets) {
     try { return { x, y, size, result: model.detect(canvas) }; }
     finally { context.clearRect(0, 0, size, size); }
   }
-  return frame => {
+  return (frame, checkPhone = true) => {
     const { width, height } = frame;
     const faces = face.detect(frame);
     const poses = body.detect(frame);
@@ -162,8 +172,8 @@ export async function createVision(vision, files, assets) {
     const pose = poses.landmarks.length === 1 ? poses.landmarks[0] : [];
     const crop = !faces.faceLandmarks.length && visible(pose[0]) && context
       ? localDetect(frame, pose[0], Math.min(height, Math.round(width * 0.51)), face) : null;
-    const sample = sceneEvidence(faces, poses, objects, width, height, crop);
-    if (context && sample.quality === "visible" && !sample.phone && !sample.raised && sample.pitch >= 6) {
+    const sample = sceneEvidence(faces, poses, objects, width, height, crop, checkPhone);
+    if (checkPhone && context && sample.quality === "visible" && !sample.phone && !sample.raised && sample.pitch >= 6) {
       // Even with the highest camera angle allowed by calibration, a head
       // pitch under 6 degrees cannot start a phone timer. Skip the extra work.
       const size = Math.min(width, height, Math.round(Math.max(width, height) * 0.43));

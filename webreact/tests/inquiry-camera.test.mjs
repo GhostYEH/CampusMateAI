@@ -47,12 +47,13 @@ test("only a well-lit empty detection is missing", () => {
   assert.equal(observe([{ ...face(), boundingBox: { width: 50 } }]), "unknown");
 });
 
-function mockCapture(t, getUserMedia) {
+function mockCapture(t, getUserMedia, extra = {}) {
   const video = { play: async () => {} };
   for (const [key, value] of Object.entries({
     isSecureContext: true,
     navigator: { mediaDevices: { getUserMedia } },
     document: { createElement: (tag) => tag === "video" ? video : { getContext: () => ({}) } },
+    ...extra,
   })) {
     const original = Object.getOwnPropertyDescriptor(globalThis, key);
     Object.defineProperty(globalThis, key, { configurable: true, value });
@@ -103,4 +104,66 @@ test("aborting during playback startup immediately stops video and detaches it",
 test("permission denial rejects with a helpful message and no camera data", async (t) => {
   mockCapture(t, async () => { throw new DOMException("browser detail", "NotAllowedError"); });
   await assert.rejects(startCamera({ signal: new AbortController().signal }), /摄像头权限/);
+});
+
+test("slow inference schedules one fresh frame, rejects stale or muted replies and stops on abort", async t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  let now = 0, worker, enabled = true;
+  const flush = () => new Promise(resolve => setImmediate(resolve));
+  async function advance(ms) {
+    now += ms;
+    t.mock.timers.tick(ms);
+    await flush();
+  }
+  const captured = [], samples = [];
+  class CameraWorker {
+    constructor() { worker = this; }
+    postMessage(data) {
+      if (data.assets) this.onmessage({ data: { ready: true } });
+      else captured.push([now, data.checkPhone]);
+    }
+    reply() { this.onmessage({ data: { sample: { quality: "visible" } } }); }
+    terminate() {}
+  }
+  const track = Object.assign(new EventTarget(), { stop: t.mock.fn() });
+  const video = mockCapture(t, async () => ({ getTracks: () => [track], getVideoTracks: () => [track] }), {
+    Worker: CameraWorker, OffscreenCanvas: class {}, createImageBitmap: async () => ({ close() {} }),
+    performance: { now: () => now },
+  });
+  const make = document.createElement;
+  document.createElement = tag => tag === "video" ? make(tag) : { getContext: () => ({
+    drawImage() {}, clearRect() {},
+    getImageData: () => ({ data: [90, 90, 90, 255, 160, 160, 160, 255] }),
+  }) };
+  video.readyState = 4;
+  Object.defineProperty(video, "currentTime", { get: () => now / 1000 });
+  const control = new AbortController();
+  t.after(() => control.abort());
+  await startCamera({
+    signal: control.signal, onError: assert.fail, checkPhone: () => enabled,
+    onSample: (sample, at) => samples.push([sample.quality, at]),
+  });
+  await advance(250);
+  await advance(320);
+  assert.deepEqual(captured, [[250, true]]);
+  worker.reply();
+  await flush();
+  enabled = false;
+  await advance(25);
+  assert.deepEqual(captured, [[250, true], [595, false]]);
+  await advance(1200);
+  assert.deepEqual(samples, [["visible", 250], ["slow", 1795]]);
+  worker.reply();
+  await flush();
+  assert.equal(samples.length, 2);
+  await advance(25);
+  track.muted = true;
+  worker.reply();
+  await flush();
+  assert.deepEqual(samples.at(-1), ["unknown", 1820]);
+  control.abort();
+  await advance(2500);
+  assert.equal(track.stop.mock.callCount(), 1);
+  assert.equal(captured.length, 3);
+  assert.equal(samples.length, 3);
 });

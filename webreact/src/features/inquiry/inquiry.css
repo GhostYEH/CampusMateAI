@@ -152,6 +152,29 @@
 }
 .inquiry-reading-card[data-timing="true"] progress { accent-color: #ba7610; }
 .inquiry-reading-card small { font-size: 12px; color: inherit; margin-top: 5px; }
+.inquiry-phone-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 8px 0 14px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.inquiry-phone-option input { flex: none; margin: 2px 0; width: 16px; height: 16px; accent-color: #11715f; }
+.inquiry-phone-option small { margin-top: 2px; font-size: 12px; }
+.inquiry-position-check { margin: 8px 0; font-size: 13px; color: #0c6557; }
+.inquiry-position-check summary { cursor: pointer; padding: 4px 0; }
+.inquiry-position-check .inquiry-line { justify-content: flex-start; flex-wrap: wrap; gap: 5px; }
+.inquiry-bar .inquiry-position-check button { padding: 6px 9px; }
+.inquiry-viewfinder {
+  display: block;
+  width: 100%;
+  max-height: 172px;
+  object-fit: contain;
+  transform: scaleX(-1);
+  background: #152f2b;
+  border-radius: 9px;
+}
 .inquiry-camera { border-top: 1px solid #deebe4; padding-block: 6px 10px; }
 .inquiry-camera select {
   flex: 1;

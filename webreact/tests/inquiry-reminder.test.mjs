@@ -55,6 +55,45 @@ const closed = { ...front, eyes: "closed" };
 const phone = { ...front, pitch: 25, phone: true };
 const side = { ...front, eyes: "unknown", yaw: -45, offset: 0.35 };
 
+test("voluntary camera checks need calibration and consecutive samples, and never prime a real cue", () => {
+  const policy = createReminder();
+  policy.checkPosition("closed", 0);
+  assert.equal(policy.view(), null);
+  replay(policy, front, 0, 2000);
+  replay(policy, closed, 2250, 4500);
+  policy.checkPosition("closed", 6800);
+  assert.equal(policy.view().check.status, "running");
+  assert.equal(policy.view().limit, 0);
+  assert.deepEqual(replay(policy, closed, 7000, 1750), []);
+  policy.sample(front, 9000);
+  assert.deepEqual(replay(policy, closed, 9250, 1750), []);
+  assert.equal(policy.view().check.status, "running");
+  assert.equal(policy.sample(closed, 11250), false);
+  assert.equal(policy.view().check.status, "seen");
+  assert.deepEqual(replay(policy, closed, 11500, 5000), [16500]);
+  policy.checkPosition("away", 16600);
+  assert.deepEqual(replay(policy, side, 16750, 2000), []);
+  assert.equal(policy.view().check.status, "seen");
+  assert.ok(policy.view().quiet > 0);
+});
+
+test("camera check times out, cancels on interaction, and leaves all normal thresholds intact", () => {
+  const policy = createReminder();
+  replay(policy, front, 0, 2000);
+  policy.checkPosition("phone", 2250);
+  assert.deepEqual(replay(policy, closed, 2500, 7750), []);
+  assert.equal(policy.view().check.status, "retry");
+  assert.deepEqual(replay(policy, closed, 10500, 4750), []);
+  policy.checkPosition("down", 15300);
+  policy.interrupt();
+  policy.sample(phone, 15500);
+  assert.equal(policy.view().check, null);
+  policy.checkPosition("raised", 15600);
+  policy.checkPosition(null, 15700);
+  assert.equal(policy.view().check, null);
+  assert.deepEqual(replay(policy, phone, 15750, 12000), [27750]);
+});
+
 test("an unseen hand suggests framing only after two seconds and never starts a cue", () => {
   const policy = createReminder();
   const hidden = { ...front, handVisible: false };

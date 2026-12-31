@@ -352,3 +352,34 @@ hysteresis, and reminder cooldown. Promotion is decided by
 `promotion_gate.evaluate_promotion`, using event Macro-F1, PHONE event
 Precision/Recall, false reminders per hour, p95 detection latency, coverage,
 and per-device precision. Frame Accuracy alone cannot approve a candidate.
+
+## What do the classroom labels measure?
+
+Use the existing Python environment from this directory. Set `PYTHONPATH=src`
+and point either or both options at local data outside the repository.
+
+```powershell
+python -m behavior_recognition.classroom_evidence --cmose $env:CMOSE_RATINGS --edugage $env:EDUGAGE_ROOT
+python -m unittest discover -s tests -p test_classroom_evidence.py
+```
+
+- [CMOSE](https://huggingface.co/datasets/cwuau/CMOSE) needs only the `ratings`
+  folder. Match session, clip, frame bounds and annotated participant within
+  each clip. Ignore empty and NA scores. Count every unordered rater pair once
+  for four-level agreement, then combine the two engagement levels on each
+  side for binary agreement. A clip with more raters contributes more pairs.
+- [EduGage v9](https://doi.org/10.6084/m9.figshare.32145994.v9) needs only the
+  engagement logs and matching Beam eye-tracking CSVs. Use the [authors'
+  attention-difficulty grouping](https://github.com/ZikangLeng/EduGage)
+  of 1–2 vs 3–5. For this independent diagnostic, take 44 seconds of uninterrupted
+  playback immediately before the pause, using the first resumed tick for the
+  response. Drop external interruptions, missing reports, clock jumps and
+  windows with valid data in fewer than 36 one-second bins. Use each session's
+  practice medians as the reference for head angle and gaze distance. Rank
+  difficulty by each signal's 90th percentile. Average AUC across participants
+  with both levels and bootstrap participants 10,000 times with seed 2026.
+
+The command prints aggregate results only. Rater agreement and self-reported
+effort answer different questions. Neither tests the camera models. See the
+[Web pipeline](../../docs/on-device-recognition-pipeline.md#62-webwebreact)
+for frame and clip replay.

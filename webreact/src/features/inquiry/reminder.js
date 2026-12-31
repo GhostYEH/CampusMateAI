@@ -4,6 +4,7 @@ export const COOLDOWN = 120_000;
 export const SNOOZE = { notes: 300_000, mistake: 600_000 };
 export const LIMITS = { away: DELAY, missing: DELAY, closed: 5_000, phone: 12_000 };
 const CALIBRATION = 2000;
+const CHECK_WINDOW = 8000;
 const NEUTRAL = { yaw: 0, pitch: 0 };
 const clamp = (value, bound) => Math.max(-bound, Math.min(bound, value));
 
@@ -37,12 +38,12 @@ export function observation(sample, baseline = NEUTRAL, turned = sideFacing(samp
 }
 
 export function createReminder() {
-  let baseline, calibration, candidate, expression, last, handsUnseenSince;
+  let baseline, calibration, candidate, expression, last, handsUnseenSince, check;
   let repetitions = 0, openFrames = 0, quietUntil = 0;
   let view = null;
 
   function interrupt() {
-    calibration = candidate = expression = view = null;
+    calibration = candidate = expression = view = check = null;
     handsUnseenSince = undefined;
     last = -Infinity;
     repetitions = 0;
@@ -88,6 +89,33 @@ export function createReminder() {
     return { elapsed: now - candidate.start - candidate.skipped, limit };
   }
 
+  // This is a camera placement check, never a shortened reminder. A user
+  // starts it explicitly. Its samples cannot prime the normal reminder timer.
+  function checkView(now) {
+    if (!check) return null;
+    return { target: check.target, status: check.status, remaining: Math.max(0, Math.ceil((check.until - now) / 1000)) };
+  }
+
+  function checkPosition(target, now) {
+    if (!baseline || !view || !Number.isFinite(now)) return;
+    if (target !== null && !["away", "down", "raised", "closed", "phone"].includes(target)) return;
+    if (target === "closed" && !view.eyesReady) return;
+    candidate = null;
+    check = target ? { target, status: "running", until: now + CHECK_WINDOW, count: 0 } : null;
+    view = { ...view, check: checkView(now), limit: 0, elapsed: 0 };
+  }
+
+  function checking(state, now) {
+    if (check?.status !== "running") return false;
+    if (now >= check.until) check.status = "retry";
+    else if (state !== check.target) check.count = 0;
+    else {
+      if (check.count++ === 0) check.since = now;
+      if (check.count >= 4 && now - check.since >= 2000) check.status = "seen";
+    }
+    return true;
+  }
+
   function sample(input, now) {
     if (!Number.isFinite(now)) {
       interrupt();
@@ -108,9 +136,9 @@ export function createReminder() {
     expression = motion;
     if (input?.quality === "visible" && input.handVisible === false) handsUnseenSince ??= now;
     else handsUnseenSince = undefined;
-    const timer = timing(state, now, eyesReady);
+    const timer = checking(state, now) ? null : timing(state, now, eyesReady);
     view = {
-      state, ready: !!baseline, eyesReady, turned,
+      state, ready: !!baseline, eyesReady, turned, check: checkView(now),
       progress: baseline ? 100 : calibration ? Math.min(99, Math.round(100 * (now - calibration.start) / CALIBRATION)) : 0,
       expression: repetitions >= 3 ? motion : "unknown",
       eyes: input?.eyes || "unknown", phone: !!input?.phone,
@@ -127,7 +155,7 @@ export function createReminder() {
   }
 
   return {
-    sample, interrupt,
+    sample, interrupt, checkPosition,
     view: () => view,
     resetView() {
       baseline = undefined;

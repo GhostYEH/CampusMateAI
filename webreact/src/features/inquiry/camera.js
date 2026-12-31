@@ -23,7 +23,7 @@ function modelAssets() {
 }
 
 // At most one frame can be in flight. Aborting also cancels Wasm initialization.
-async function openWorker(signal, assets) {
+async function openWorker(signal, assets, checkPhone) {
   const worker = new Worker(new URL("./visionWorker.js", import.meta.url));
   let pending;
   function fail() {
@@ -60,7 +60,7 @@ async function openWorker(signal, assets) {
       const frame = await createImageBitmap(video);
       try {
         if (signal.aborted) return;
-        return (await request({ frame }, [frame], 5000)).sample;
+        return (await request({ frame, checkPhone: checkPhone() }, [frame], 5000)).sample;
       } finally {
         frame.close();
       }
@@ -68,11 +68,11 @@ async function openWorker(signal, assets) {
   };
 }
 
-async function loadDetector(signal) {
+async function loadDetector(signal, checkPhone) {
   const assets = modelAssets();
   if (globalThis.Worker && globalThis.OffscreenCanvas && globalThis.createImageBitmap) {
     try {
-      return await openWorker(signal, assets);
+      return await openWorker(signal, assets, checkPhone);
     } catch {
       if (signal.aborted) return;
     }
@@ -168,7 +168,9 @@ function cameraError(error) {
   }
 }
 
-export async function startCamera({ signal, onSample, onError, onReady, deviceId, canObserve = () => true }) {
+export async function startCamera({
+  signal, onSample, onError, onReady, deviceId, canObserve = () => true, checkPhone = () => true,
+}) {
   if (signal.aborted) return;
   if (!globalThis.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
     throw new Error("当前页面无法使用摄像头，请通过 HTTPS 或本机地址打开课堂。");
@@ -184,13 +186,14 @@ export async function startCamera({ signal, onSample, onError, onReady, deviceId
   if (!context) throw new Error("浏览器不支持本地画面分析。");
 
   owner = signal;
-  let stream, detector, timer;
+  let stream, detector, timer, watchdog;
   let stopped = false;
   function stop() {
     stopped = true;
     if (owner === signal) owner = null;
     signal.removeEventListener("abort", stop);
-    clearInterval(timer);
+    clearTimeout(timer);
+    clearTimeout(watchdog);
     for (const track of stream?.getTracks() || []) {
       track.removeEventListener("ended", disconnected);
       track.stop();
@@ -220,34 +223,32 @@ export async function startCamera({ signal, onSample, onError, onReady, deviceId
     video.srcObject = stream;
     await video.play();
     if (stopped) return;
-    detector = await loadDetector(signal);
+    detector = await loadDetector(signal, checkPhone);
     if (stopped) return stop();
-    onReady?.({ basic: !!detector.basic, current: track.getSettings?.().deviceId });
+    // The optional local viewfinder reuses this stream and never owns its tracks.
+    onReady?.({ basic: !!detector.basic, current: track.getSettings?.().deviceId, stream });
 
-    let lastTime = -1, busy = false;
-    let startedAt;
+    let lastTime = -1;
     const frameGate = createFrameGate();
-    timer = setInterval(async () => {
+    const unavailable = () => document.hidden || !canObserve() || track.muted || video.readyState < 2;
+    async function sampleFrame() {
       if (stopped) return;
       const now = performance.now();
-      if (document.hidden || !canObserve() || track.muted || video.readyState < 2) {
-        onSample({ quality: "unknown" }, now);
-        return;
-      }
-      if (busy) {
-        if (now - startedAt > STALE_MS) onSample({ quality: "slow" }, now);
-        return;
-      }
-      if (video.currentTime <= lastTime) return onSample({ quality: "frozen" }, now);
-      lastTime = video.currentTime;
-      busy = true;
-      startedAt = now;
+      let expired = false;
       try {
+        if (unavailable()) return onSample({ quality: "unknown" }, now);
+        if (video.currentTime <= lastTime) return onSample({ quality: "frozen" }, now);
+        lastTime = video.currentTime;
         const stats = frameStats(context, video);
         const quality = frameGate(stats, now);
         if (quality) return onSample({ quality }, now);
+        watchdog = setTimeout(() => {
+          expired = true;
+          if (!stopped) onSample({ quality: "slow" }, performance.now());
+        }, STALE_MS);
         const result = await detector.detect(video, now, stats.light);
-        if (stopped) return;
+        if (stopped || expired) return;
+        if (unavailable()) return onSample({ quality: "unknown" }, performance.now());
         if (performance.now() - now > STALE_MS) return onSample({ quality: "slow" }, performance.now());
         onSample(result, now);
       } catch {
@@ -255,9 +256,14 @@ export async function startCamera({ signal, onSample, onError, onReady, deviceId
         stop();
         onError(new Error("本地画面分析中断，请重新开启观察。"));
       } finally {
-        busy = false;
+        clearTimeout(watchdog);
+        // Keep a single frame in flight. A 270 ms inference should not
+        // have to wait for the 500 ms tick before seeing a fresh frame.
+        const remaining = SAMPLE_MS - (performance.now() - now);
+        if (!stopped) timer = setTimeout(sampleFrame, Math.max(25, Math.ceil(remaining)));
       }
-    }, SAMPLE_MS);
+    }
+    timer = setTimeout(sampleFrame, SAMPLE_MS);
   } catch (error) {
     if (stopped) return;
     stop();
