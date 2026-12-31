@@ -121,7 +121,7 @@ func _ready() -> void:
     _input_box.add_theme_color_override("caret_color",GOLD)
     _input_box.add_theme_color_override("font_placeholder_color",Color("#d3d7da"))
     var writing := StyleBoxFlat.new()
-    writing.bg_color = Color("#07142532")
+    writing.bg_color = Color("#07142508")
     writing.border_color = GOLD
     writing.border_width_bottom = 2
     writing.content_margin_left = 12
