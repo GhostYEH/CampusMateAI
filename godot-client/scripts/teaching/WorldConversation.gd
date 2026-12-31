@@ -147,17 +147,15 @@ func _draw_picture_icon() -> void:
     var scale_factor := _inspect.get_theme_font_size("font_size") / 19.
     var at := Vector2(22 * scale_factor,_inspect.size.y * .5)
     _inspect.draw_set_transform(at,0,Vector2.ONE * scale_factor)
-    at = Vector2.ZERO
     var ink := GOLD if _inspect.is_hovered() else PAPER
-    _inspect.draw_polyline(PackedVector2Array([at+Vector2(-14,7),at+Vector2(-7,-4),at+Vector2(-1,2),at+Vector2(6,-9),at+Vector2(14,7),at+Vector2(-14,7)]),ink,2,true)
+    _inspect.draw_polyline(PackedVector2Array([Vector2(-14,7),Vector2(-7,-4),Vector2(-1,2),Vector2(6,-9),Vector2(14,7),Vector2(-14,7)]),ink,2,true)
     _inspect.draw_circle(Vector2(-4,-9),2.5,ink,true,-1,true)
 
 func _draw_arrow() -> void:
     var p := _advance_arrow.size * .5
     var tint := PAPER if _advance_arrow.is_hovered() else GOLD
     _advance_arrow.draw_set_transform(p,0,Vector2.ONE * _advance_arrow.size.y/54.)
-    p = Vector2.ZERO
-    _advance_arrow.draw_colored_polygon(PackedVector2Array([p+Vector2(-11,-4),p+Vector2(11,-4),p+Vector2(0,5)]),tint)
+    _advance_arrow.draw_colored_polygon(PackedVector2Array([Vector2(-11,-4),Vector2(11,-4),Vector2(0,5)]),tint)
 
 func _continue_line() -> void:
     if _default_action.is_valid() and not _reading.visible: _default_action.call()
@@ -193,7 +191,7 @@ func _button(caption: String, callback: Callable, host: Control, primary := fals
     style.content_margin_right = 12
     style.content_margin_top = 6
     style.content_margin_bottom = 6
-    for state in ["normal","hover","pressed","disabled"]:
+    for state in ["normal","hover","pressed","hover_pressed","disabled"]:
         b.add_theme_stylebox_override(state,style)
     b.add_theme_color_override("font_color",GOLD if primary else PAPER)
     b.add_theme_color_override("font_hover_color",GOLD)
@@ -223,12 +221,11 @@ func _draw_reply(b: Button, primary: bool) -> void:
             PackedColorArray([Color(tint,0),tint,Color(tint,0),Color(tint,0),tint]))
     # A speech tail for a reply, a gilt pointer for the default response.
     b.draw_set_transform(at,0,Vector2.ONE * scale_factor)
-    at = Vector2.ZERO
     if pointed:
-        b.draw_colored_polygon(PackedVector2Array([at+Vector2(-7,-8),at+Vector2(7,0),at+Vector2(-7,8),at+Vector2(-4,0)]),ink)
+        b.draw_colored_polygon(PackedVector2Array([Vector2(-7,-8),Vector2(7,0),Vector2(-7,8),Vector2(-4,0)]),ink)
     else:
-        b.draw_arc(at,8.5,2.12,TAU+1.39,30,ink,2,true)
-        b.draw_polyline(PackedVector2Array([at+Vector2(-4,7),at+Vector2(-6,11),at+Vector2(2,8)]),ink,2,true)
+        b.draw_arc(Vector2.ZERO,8.5,2.12,TAU+1.39,30,ink,2,true)
+        b.draw_polyline(PackedVector2Array([Vector2(-4,7),Vector2(-6,11),Vector2(2,8)]),ink,2,true)
 
 func _select_reply(index: int) -> void:
     var buttons := _picks.get_children() + _actions.get_children()
@@ -241,6 +238,22 @@ func _select_reply(index: int) -> void:
         b.add_theme_color_override("font_color",GOLD if i == index or (index < 0 and b.get_meta("primary")) else PAPER)
         b.queue_redraw()
         if i == index: _replies.ensure_control_visible(b)
+
+func _subtitle_width(available: float, px: int) -> float:
+    # Balance short dialogue without inserting line breaks into speech,
+    # selected text or a lesson's own paragraph breaks.
+    if _current_line.is_empty() or _current_line.contains("\n"): return available
+    var font := _message.get_theme_font("normal_font")
+    var natural := font.get_string_size(_current_line,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
+    var lines := ceili(natural / available)
+    if lines < 2 or lines > 4: return available
+    var balanced := ceilf(natural / lines + px)
+    if balanced >= available: return available
+    var flags := TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+    var height := font.get_multiline_string_size(_current_line,HORIZONTAL_ALIGNMENT_LEFT,available,px,-1,flags).y
+    if font.get_multiline_string_size(_current_line,HORIZONTAL_ALIGNMENT_LEFT,balanced,px,-1,flags).y > height:
+        return available
+    return balanced
 
 func _fit() -> void:
     var vp := get_viewport().get_visible_rect().size
@@ -283,8 +296,9 @@ func _fit() -> void:
     _nameplate.position = Vector2((vp.x-width)*.5,name_y)
     _nameplate.size = Vector2(width,row)
     _nameplate.queue_redraw()
-    _message.position = _nameplate.position + Vector2(0,row)
-    _message.size = Vector2(width,text_h)
+    var subtitle_width := _subtitle_width(width,px)
+    _message.position = Vector2((vp.x-subtitle_width)*.5,name_y+row)
+    _message.size = Vector2(subtitle_width,text_h)
     _input_box.position = Vector2(_nameplate.position.x,bottom - row)
     _input_box.size = Vector2(width,row)
     _advance_arrow.visible = _default_action.is_valid() and not inspecting and not _input_box.visible
@@ -459,19 +473,22 @@ func _resize_view() -> void:
 
 func _compose_view(camera: Camera3D, bearing: Vector3) -> void:
     # Keep both characters in frame when a touch display rotates.
-    var width_factor := smoothstep(.46,.82,get_viewport_rect().size.aspect())
+    var aspect := get_viewport_rect().size.aspect()
+    var width_factor := smoothstep(.46,1.05,aspect)
+    var side_room := smoothstep(.84,1.13,aspect)
     camera.set("distance",lerpf(4.7,3.25,width_factor))
     camera.set("pitch",10.0)
     # Keep the mentor on the same side of the student as we move closer.
     var direct := rad_to_deg(atan2(bearing.x,bearing.z))
     var side := 1.0 if wrapf(_walking_view.heading-direct,-180.,180.) > 0.0 else -1.0
-    var angle := side * lerpf(26.0,35.0,width_factor)
+    var angle := side * lerpf(29.0,35.0,width_factor)
     camera.set("heading",direct+angle)
     if _walking_view.has("conversation_pan"):
         var to_npc := Vector2(bearing.x,bearing.z).length()
         var across := sin(deg_to_rad(angle)) * to_npc
         var depth: float = camera.distance + cos(deg_to_rad(angle)) * to_npc
-        camera.conversation_pan = Vector2(atan2(across,depth)*.5 + width_factor*.12,(1.-width_factor)*.19)
+        var tilt := (1. - side_room) * lerpf(.19,.10,width_factor)
+        camera.conversation_pan = Vector2(atan2(across,depth)*.5 + side_room*.12,tilt)
 
 func _restore_view() -> void:
     if is_instance_valid(_speaker): _speaker.set_conversation(false)

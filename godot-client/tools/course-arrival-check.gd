@@ -69,18 +69,31 @@ func _run() -> void:
 		shot._process(.1)
 		_check(name + " skips to the same pose",state.phase == "done" and cam.global_transform.is_equal_approx(landing) and is_equal_approx(cam.fov,fov) and actor.input_enabled and ui.visible)
 		var dialogue = world.hud.teaching_dialogue
-		dialogue._npc_id = name
 		var heading: float = cam.get("heading")
+		var distance: float = cam.get("distance")
+		var pitch: float = cam.get("pitch")
+		var pan: Vector2 = cam.get("conversation_pan")
 		var direct := rad_to_deg(atan2(-facing.x,-facing.z))
-		dialogue._frame_conversation()
+		dialogue.open_encounter(name,"向导","从哪一站开始？",[])
 		var shoulder := wrapf(float(cam.get("heading")) - direct,-180.,180.)
-		var closeup: float = cam.get("distance")
-		dialogue._restore_view()
-		var same_side := shoulder * wrapf(heading - direct,-180.,180.) > 0.
-		var narrow := root.get_visible_rect().size.aspect() < .6
-		var framed := closeup > 6. and absf(shoulder) < 30. if narrow else absf(shoulder) <= 35.1
-		_check(name + " keeps the mentor on the same side in close-up",same_side and framed
-			and absf(shoulder) >= 25.9 and is_equal_approx(cam.get("heading"),heading))
+		# Check the final projection after collision avoidance. A fixed boom
+		# length does not tell us whether the faces clear the response area.
+		cam.call("_position_camera",0.)
+		var person: Vector3 = _wa.vec3(_wa.get_npc(name).position)
+		var student := cam.unproject_position(actor.global_position + Vector3.UP*1.5)
+		var teacher := cam.unproject_position(person + Vector3.UP*1.5)
+		var viewport := root.get_visible_rect()
+		var safe := viewport.grow(-viewport.size.y*.065)
+		var replies: Rect2 = dialogue._replies.get_global_rect()
+		_check(name + " shows both faces clear of replies",safe.has_point(student) and safe.has_point(teacher)
+			and absf(student.x - teacher.x) > viewport.size.y*.1 and not replies.has_point(teacher)
+			and not replies.has_point(student),str([student,teacher,replies]))
+		dialogue.close_panel()
+		_check(name + " keeps the mentor on the planned shoulder",absf(shoulder) >= 25.9 and absf(shoulder) <= 35.1)
+		_check(name + " restores the walking camera on close",is_equal_approx(cam.get("heading"),heading)
+			and is_equal_approx(cam.get("distance"),distance) and is_equal_approx(cam.get("pitch"),pitch)
+			and pan.is_equal_approx(cam.get("conversation_pan")))
+		cam.call("_position_camera",0.)
 		await physics_frame
 	# A stalled browser animation must not strand the player in the sky.
 	var waiting := {"phase":"", "ready":false, "skip":false}
