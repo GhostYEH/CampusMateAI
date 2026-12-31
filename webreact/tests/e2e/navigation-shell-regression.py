@@ -113,6 +113,20 @@ def run():
         page.locator(".heyu-tabs").get_by_text("直达").click()
         direct = page.get_by_role("navigation", name="校园直达")
         assert direct.locator("button").count() == 10
+        for width, height in [(320, 720), (568, 320), (1440, 900)]:
+            page.set_viewport_size({"width": width, "height": height})
+            assert direct.locator("button").evaluate_all("""buttons => buttons.every(button => {
+                const box = button.getBoundingClientRect();
+                const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+                return button.contains(hit) && button.scrollWidth <= button.clientWidth &&
+                    parseFloat(getComputedStyle(button).borderRadius) >= box.height / 2;
+            })"""), (width, height)
+        page.locator(".heyu-tabs").get_by_text("今日").click()
+        assert page.locator(".heyu-today button").first.evaluate("""button => {
+            const radius = parseFloat(getComputedStyle(button).borderTopLeftRadius);
+            return radius > 0 && radius < button.offsetHeight / 2;
+        }""")
+        page.locator(".heyu-tabs").get_by_text("直达").click()
         direct.get_by_role("button", name="待办与作业").press("Enter")
         page.wait_for_url("**/tasks")
         page.locator('.room-stage[data-status="ready"]').wait_for()
@@ -140,6 +154,18 @@ def run():
             dock = bounds(page, ".study-summer-dock")
             nav = bounds(page, ".floating-nav")
             assert dock["y"] >= nav["y"] + nav["height"] or dock["y"] + dock["height"] <= nav["y"], (width, dock, nav)
+        # The online classroom has a wider search field than the campus rooms.
+        page.locator('.floating-nav-button[aria-label="在线课堂"]').click()
+        page.wait_for_url("**/classroom")
+        page.locator(".online-classroom").wait_for()
+        search = bounds(page, ".topbar-search-surface")
+        nav = bounds(page, ".floating-nav")
+        account = bounds(page, ".topbar-info-surface")
+        assert search["x"] + search["width"] < nav["x"], (search, nav)
+        assert nav["x"] + nav["width"] < account["x"], (nav, account)
+        assert page.locator(".online-experiments button").first.evaluate(
+            "button => parseFloat(getComputedStyle(button).borderRadius) >= button.offsetHeight / 2"
+        )
         assert not errors, errors
         browser.close()
 

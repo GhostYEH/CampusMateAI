@@ -18,7 +18,7 @@ html {
   padding-top: 0 !important;
 }
 
-/* The global dock uses one shared liquid-glass surface across every route. */
+/* The campus map uses the guide. Other pages keep the shared navigation. */
 
 .floating-nav {
   --floating-nav-item-size: 44px;
@@ -79,6 +79,23 @@ html {
   white-space: nowrap;
   font-size: 12px;
   font-weight: 650;
+}
+
+.app-layout:not(.campus-world) .topbar :is(.floating-nav-glass, .topbar-chrome-glass) {
+  background: #f7faff;
+  border-color: #dce5ef;
+  box-shadow: 0 4px 12px #142e4912;
+}
+
+.app-layout:not(.campus-world) .floating-nav-button:hover,
+.app-layout:not(.campus-world) .floating-nav-list > li.active .floating-nav-button {
+  background: #dcecff;
+  box-shadow: none;
+}
+
+/* At desktop widths the same account and notification actions sit on the right. */
+@media (min-width: 1440px) {
+  .floating-nav li:is([data-nav-key="profile"], [data-nav-key="notifications"]) { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

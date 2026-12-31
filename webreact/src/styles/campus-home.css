@@ -567,7 +567,7 @@ html:has(.academy-map-dialog[open]) { overflow: hidden; }
   .academy-map-caption kbd { display: none; }
   .academy-mini .academy-north { left: 9px; top: 9px; padding: 2px 3px; font-size: 9px; }
   .academy-viewport .academy-label { padding: 0 10px; font-size: 12px; min-height: 30px; gap: 4px; }
-  .academy-zoom { bottom: calc(118px + env(safe-area-inset-bottom)); right: 16px; gap: 6px; }
+  .academy-zoom { right: 16px; gap: 6px; }
   .academy-zoom .academy-quality { padding-inline: 12px; }
   .academy-trip { bottom: calc(168px + env(safe-area-inset-bottom)); }
   .campus-hint { display: none; }

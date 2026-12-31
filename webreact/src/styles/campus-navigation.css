@@ -151,13 +151,7 @@
 }
 
 
-.app-layout.campus-world .topbar :is(.floating-nav-glass,.topbar-chrome-glass) {
-  border-radius: 999px !important;
-}
-.app-layout.campus-world .topbar .glass-surface::before,
-.app-layout.campus-world .topbar .glass-surface::after { display: none; }
 .app-layout.campus-world .floating-nav { --floating-nav-foreground: #f7ebcd; border-radius: 999px; }
-.app-layout.campus-world .floating-nav .floating-nav-button { border-radius: 999px; }
 .app-layout.campus-world .floating-nav .floating-nav-button:hover { color: var(--gold); }
 .app-layout.campus-world .topbar :is(.topbar-notification, .topbar-account) { color: var(--gold); }
 .app-layout.campus-world .topbar-notification { position: relative; }

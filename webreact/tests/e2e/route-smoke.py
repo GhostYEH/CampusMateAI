@@ -26,7 +26,9 @@ CUSTOM_PAGE_CONTENT = {
 
 def run():
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(headless=True)
+        browser = playwright.chromium.launch(
+            headless=True, executable_path=os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH"),
+        )
         # Navigation checks use the supported reduced-motion preference so
         # software-rendered backgrounds do not monopolize the headless renderer.
         page = browser.new_page(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")

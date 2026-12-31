@@ -1,24 +1,26 @@
 /* Keep square actions circular and let labelled actions grow into capsules.
    Route styles are lazy-loaded, so scope these rules to the application shell. */
-:is(#root, body) :is(.button, .icon-button, .back-link, .skip-link),
-#root :is(.topbar, .campus-room, .island-scene, .sylva-home-page, .login-page, .study-summer-immersive)
+:is(#root, body) :is(.button, .icon-button, .back-link, .skip-link, .home-footer-mail-button),
+#root :where(.topbar, .campus-room, .island-scene, .sylva-home-page, .login-page)
   :is(button, .floating-nav-button, .room-exit, .room-pin, .room-guide summary,
     .island-return, .secondary-nav a, .profile-liquid-nav li a, .ls-prediction-link,
     .pred-back-link, .study-summer-dock a, .link-button):where(:not(.academy-mini, .heyu-trigger,
-    .campus-brief-row, .academy-index button, .skeuomorphic-glass-toggle, .desk-console *)),
-body .modal button {
+    .campus-brief-row, .announcement-row, .tip-row, .study-course-row, .focus-task,
+    .academy-index button, .skeuomorphic-glass-toggle, .desk-console *)),
+:is(#root, body) :where(.modal, .study-summer-breakdown, .study-summer-immersive) button {
   border-radius: 999px;
 }
 
 /* Multi-line choices need room for the first and last lines of text. */
 :is(#root, body) :is(
-  .profile-quick-card, .profile-tool-large, .profile-card[role="button"],
-  button.list-row, .heyu-today button, .study-summer-scenes button,
+  .profile-quick-card, .profile-tool-large, .campus-card[role="button"],
+  :is(button, a).list-row, .heyu-today button, .study-summer-scenes button,
   .study-summer-subpage__scene-picker button, .study-summer-todos__list > button,
   .reference-question-list button, .reference-session-list button, .schedule-course-card,
-  .task-row-main, .timeline-item-main, button.resource-row, .home-search-results button
+  .task-row-main, .timeline-item-main, button.resource-row, .home-search-results button,
+  .search-results button
 ) {
-  border-radius: min(22px, 28%) / min(22px, 32%);
+  border-radius: 20px;
   corner-shape: superellipse(1.45);
 }
 
@@ -28,4 +30,9 @@ body .modal button {
   border-radius: 999px !important;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
+}
+
+#root .topbar :is(.glass-surface, .floating-nav-button)::before,
+#root .topbar .glass-surface::after {
+  display: none;
 }

@@ -129,10 +129,12 @@ test("the fixed background layer does not move or transform with scroll", async 
   assert.doesNotMatch(sylvaStyles, /scrollY/);
 });
 
-test("global navigation keeps one liquid-glass state system across page scenes", async () => {
+test("shared navigation keeps its active state and capsule shape without backdrop filters", async () => {
   const navStyles = await readFile(new URL("src/styles/floating-layout.css", webRoot), "utf8");
   const studyStyles = await readFile(new URL("src/styles/study-summer.css", webRoot), "utf8");
+  const controls = await readFile(new URL("src/styles/control-shapes.css", webRoot), "utf8");
 
+  assert.match(controls, /\.floating-nav-glass, \.topbar-chrome-glass\)\s*\{[^}]*border-radius: 999px[^}]*backdrop-filter: none/);
   assert.match(navStyles, /--floating-nav-foreground:\s*#17304f/);
   assert.match(navStyles, /--floating-nav-active-foreground:\s*#073b70/);
   assert.match(navStyles, /background:\s*transparent/);

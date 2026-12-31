@@ -220,7 +220,7 @@
 @media (max-height: 540px) {
   .heyu-guide { bottom: 135px; left: 13px; --guide-size: 62px; }
   .heyu-name, .heyu-hint { display: none; }
-  .heyu-dialog { left: 166px; bottom: -55px; width: clamp(212px, 100vw - 335px, 294px); max-height: calc(100svh - 150px); overflow-y: auto; }
+  .heyu-dialog { left: 180px; bottom: -55px; width: clamp(212px, 100vw - 350px, 294px); max-height: calc(100svh - 150px); }
   .heyu-choices button { min-height: 32px; }
 }
 @media (max-height: 540px) and (min-width: 540px) {
@@ -239,6 +239,10 @@
   .heyu-today { gap: 3px; margin-top: 3px; }
   .heyu-today button { min-height: 34px; padding: 1px 4px; }
   .heyu-today strong, .heyu-today small { line-height: 15px; }
+}
+@media (max-height: 350px) and (min-width: 471px) {
+  .heyu-dialog { bottom: -74px; max-height: calc(100svh - 122px); }
+  .heyu-direct { margin-top: 6px; }
 }
 @media (max-height: 540px) and (max-width: 470px) {
   .heyu-dialog { left: 64px; bottom: 0; width: calc(100vw - 92px); max-height: calc(100svh - 205px); }

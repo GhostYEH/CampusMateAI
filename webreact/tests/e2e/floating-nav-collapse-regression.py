@@ -26,7 +26,9 @@ def install_fixtures(page):
 
 def run():
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(headless=True)
+        browser = playwright.chromium.launch(
+            headless=True, executable_path=os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH"),
+        )
         desktop = int(os.environ.get("WEB_VIEWPORT_WIDTH", "1440"))
         page = browser.new_page(viewport={"width": desktop, "height": 900})
         page.set_default_timeout(10_000)

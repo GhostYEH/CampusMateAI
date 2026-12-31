@@ -30,9 +30,12 @@ const directLinks = [
   { path: "/agent/course-research", label: "课程研究", icon: "PhMagnifyingGlass" },
   { path: "/agent/notice-workflow", label: "通知事务", icon: "PhBell" },
 ];
-const linkMotions = {
-  "/classroom": "Greet", "/agent/final-review": "Read", "/counselor": "Stargaze",
-  "/agent/course-research": "Inspect", "/agent/notice-workflow": "Ring",
+const linkCues = {
+  "/classroom": { motion: "Greet" },
+  "/counselor": { motion: "Stargaze" },
+  "/agent/final-review": { motion: "Read" },
+  "/agent/course-research": { motion: "Inspect" },
+  "/agent/notice-workflow": { motion: "Ring" },
 };
 const mapCue = { motion: "Inspect", text: "点地图上的金色菱形，就能出发。" };
 const footerCue = { motion: "Greet" };
@@ -62,7 +65,7 @@ export default function CampusGuide({ go, trip, walking, sprinting, focus, phase
   const today = panel === "today";
   const direct = panel === "direct";
   const places = tour ? CAMPUS_BUILDINGS : ACADEMY;
-  const place = expanded ? panel === "places" && places.find(p => p.id === preview) : focus;
+  const place = panel === "places" ? places.find(p => p.id === preview) : expanded ? null : focus;
   const flying = !expanded && (trip || walking);
   const pending = day.tasks.count;
 
@@ -74,7 +77,7 @@ export default function CampusGuide({ go, trip, walking, sprinting, focus, phase
     if (footer) return footerCue;
     if (mapOpen) return mapCue;
     if (today) return day.stops.find(s => s.id === preview) ?? day.stops[0];
-    if (direct && linkMotions[preview]) return { motion: linkMotions[preview] };
+    if (direct) return linkCues[preview];
     if (expanded) return showMoves ? replay : null;
     return flying ? null : cue;
   }
